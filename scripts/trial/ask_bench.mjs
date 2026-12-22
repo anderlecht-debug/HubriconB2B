@@ -48,7 +48,8 @@ const topOf = (span, o, of) => (t) => { const r = t.by(t.pick(span ?? t.year, o)
 const WHO = (r) => r.who, WHAT = (r) => r.what;
 const lastBuy = (who, o = {}) => (t) => ({ day: t.last(t.pick(undefined, { who, ...o })) });
 const allOwed = (t) => ({ usd: t.sum(t.open()), total: new Set(t.open().map(WHO)).size, top: t.by(t.open(), WHO)[0][0] });
-const late = (t) => { const xs = t.open().filter((r) => r.due < t.asOf); return { usd: t.sum(xs) }; };
+/** Late on the last day the files speak of: the last payment, where one came after the last invoice. */
+const late = (t) => { const to = t.rows.reduce((m, r) => (r.paid > m ? r.paid : m), t.asOf), xs = t.open().filter((r) => r.due < to); return { usd: t.sum(xs) }; };
 const list = (recipe) => () => ({ list: recipe });
 const spent = (span, o) => (t) => ({ usd: t.billSum(t.billed(span ?? t.year, o)) });
 

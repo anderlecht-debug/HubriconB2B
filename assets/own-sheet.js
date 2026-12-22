@@ -76,7 +76,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     // another sheet of the same file has columns of its own
     if (e.target.matches?.("[data-own-sheet-tab]")) { held = { ...held, which: Number(e.target.value), picks: null, head: null }; await look(); $("[data-own-sheet-tab]")?.focus(); return; }
     // a tick is kept with the sheet, so it stays as the owner left it when the card is drawn again
-    for (const [what, tick] of [["change", "[data-own-sheet-change]"], ["maybe", "[data-own-sheet-maybe]"]]) if (e.target.matches?.(tick)) { held = { ...held, [what]: e.target.checked }; await look(); $(tick)?.focus(); return; }
+    for (const [what, tick] of [["change", "[data-own-sheet-change]"], ["maybe", "[data-own-sheet-maybe]"], ["grow", "[data-own-sheet-grow]"]]) if (e.target.matches?.(tick)) { held = { ...held, [what]: e.target.checked }; await look(); $(tick)?.focus(); return; }
     const picks = e.target.closest?.("[data-own-sheet-picks]");
     if (picks) {
       const name = e.target.name;

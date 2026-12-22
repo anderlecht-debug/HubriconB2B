@@ -21,6 +21,8 @@ checked against the map, so a document made for one business is made of the part
 `checkDocument` refuses what the map does not have. `fillDocument` fills it for one thing, or for the whole business.
 `lib/document_page.js` draws it. `DOCUMENTS` holds the ones built so far, and is where a builder adds one.
 
+A built list prints on the same page, with every row (`docs/build/OUT.md`).
+
 ## What a customer's document may carry
 
 Each document says who reads it. One a customer reads may print only what `OUTSIDE` lists, and may only walk links

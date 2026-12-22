@@ -23,7 +23,11 @@ import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountHalf } from "/assets/owner-half.js";
+import { mountGetOut } from "/assets/get-out.js";
 import { mountShape } from "/assets/shape.js";
+import { mountShelf } from "/assets/shelf.js";
+import { mountPages } from "/assets/pages.js";
+import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
 
@@ -46,6 +50,7 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
+let pages = null;   // a page being made, or left open on a screen (assets/pages.js)
 let live = null;   // Settings' drop folder: it forgets everything when anyone signs in or out
 const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
@@ -80,9 +85,20 @@ function settle() {
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
 /** The owner's own day, which can be a day behind or ahead of the server's. */
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+/** On a slow signal a screen takes a while: after a moment a line runs under the bar and a screen reader is told, until it is here. */
+let waits = 0, waitTimer = 0;
+async function waiting(asked) {
+  if (++waits === 1) waitTimer = setTimeout(() => { document.body.classList.add("is-waiting"); $("[data-waiting]").textContent = "Opening."; }, 250);
+  try { return await asked; } finally {
+    if (--waits === 0) { clearTimeout(waitTimer); document.body.classList.remove("is-waiting"); $("[data-waiting]").textContent = ""; }
+  }
+}
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
-  const { status, data } = await businessScreen();
+  const asked = location.hash;
+  const { status, data } = await waiting(businessScreen());
+  // the owner has opened something else since: this answer is not for the screen they are on
+  if (location.hash !== asked) return PASSED;
   if (status === 200 && view) view = { ...view, businessMap: data };
   return status;
 }
@@ -93,6 +109,7 @@ async function businessScreen() {
   return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)tool=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
+const PASSED = -1;   // an answer that came after the owner had moved on
 const lost = (status) => status === 0 || status >= 500;
 function sayLost() {
   $("[data-lost]")?.remove();
@@ -136,6 +153,7 @@ function draw({ glide = false } = {}) {
   drawnStage = stage;
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
+  pages?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -153,6 +171,7 @@ function draw({ glide = false } = {}) {
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
+  ownKind?.again();
   document.title = "Hubricon.com";
   intro.drawn();
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
@@ -209,6 +228,7 @@ async function open() {
   if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
   settle();   // the address can have changed while the page was on its way
+  markSeen();
   view = data.view;
   draw();
   carryIn();
@@ -420,28 +440,64 @@ document.addEventListener("visibilitychange", async () => {
   if (await freshToday() && roomNow() === "home" && !writing()) draw();
 });
 let shownAt = location.href;   // the address of the screen drawn now
+// where each screen was left, so going back to a long list lands on the row it was left at (the newest 40 screens). A
+// screen already seen carries a mark in the browser's history, which is how going back is told from opening it anew
+const leftAt = new Map();
+/** At a desk a long table scrolls in its own box, so its place is kept beside the page's. */
+const longBoxes = () => [...document.querySelectorAll(".ow-main .ws-scroll")];
+let goingBack = false, cameFrom = null;   // cameFrom: the screen the one on show was opened from, while it is the very next one back
+let moves = 0, drawnMove = 0;   // a tap whose screen never came leaves its own step in the browser's history
+/** A screen that could not be fetched: the owner stays, and nothing is known of what is one step back. */
+function stayed() { history.replaceState(null, "", shownAt); cameFrom = null; ownKind?.again(); sayLost(); }
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+/** Two addresses of one screen, however each spells its spaces and in whatever order. */
+const sameScreen = (a, b) => { const said = (u) => { const [room, q = ""] = new URL(u).hash.split("?"), p = new URLSearchParams(q); p.sort(); return `${room}?${p}`; }; return said(a) === said(b); };
+const markSeen = () => history.replaceState({ seen: true }, "", location.href);
+addEventListener("popstate", (e) => { goingBack = Boolean(e.state?.seen); });
+addEventListener("scroll", () => {
+  if (!view || location.href !== shownAt) return;
+  leftAt.delete(shownAt); leftAt.set(shownAt, { y: scrollY, boxes: longBoxes().map((b) => b.scrollTop) });
+  if (leftAt.size > 40) leftAt.delete(leftAt.keys().next().value);
+}, { capture: true, passive: true });
+document.addEventListener("click", (e) => {
+  // "Back to the list", pressed on a screen opened from that list, is the browser's own Back: the same place in it
+  const back = e.target.closest?.("a.ws-back, a[data-back]");
+  if (back && cameFrom && sameScreen(back.href, cameFrom) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); history.back(); }
+});
 addEventListener("hashchange", async () => {
   if (!view) return;
   settle();
+  const back = goingBack, move = ++moves;
+  goingBack = false;
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
-    const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
+    const asked = location.hash;
+    const { status, data } = await waiting(api("GET", null, `?account=${encodeURIComponent(accountNow())}`));
+    if (location.hash !== asked) return;
     if (status === 401) return showSignin();
-    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+    if (lost(status)) return stayed();
     if (status === 200) view = data.view;
   }
   if (businessNow() != null) {
+    // what takes this screen out (assets/get-out.js) waits: until the next one is drawn it would take the one just left
+    const outs = [...document.querySelectorAll(".ob-docs, .dc-side")];
+    for (const el of outs) el.inert = true;
     const status = await loadBusiness();
-    if (status === 401) return;
-    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+    if (status === 401 || status === PASSED) return;
+    if (lost(status)) { for (const el of outs) el.inert = false; return stayed(); }
   }
   if (todayMoved && roomNow() === "home") await freshToday();
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
+  cameFrom = back || move !== drawnMove + 1 ? null : shownAt;
+  drawnMove = move;
   shownAt = location.href;
+  markSeen();
+  const place = back ? leftAt.get(shownAt) : null, to = place?.y ?? 0;
   draw({ glide: true });
-  scrollTo(0, 0);
+  scrollTo({ top: to, behavior: "instant" });
+  if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
   if (toPanel) panelShown();
   toPanel = false;
 });
@@ -462,6 +518,7 @@ document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
   live?.reset();
   half.clear();
+  ownKind?.forget();
   sitForget();
   view = null;
   await signOut();
@@ -706,7 +763,7 @@ document.addEventListener("click", async (e) => {
     drop.disabled = true;
     const { status, data } = await api("POST", { own: { do: "drop", name: drop.dataset.ownDrop } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; draw(); }
+    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else drop.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -974,6 +1031,17 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// a screen taken out as a spreadsheet, and the weekly report. A file travels as itself, not as JSON, so it is asked for apart
+// from api(); a sitting opens no business screen, so it is always the signed-in person's own cookie that asks
+mountGetOut({ root: $("#app"), post: (body) => api("POST", { ...body, report: { ...body.report, today: today() } }), signin: () => showSignin(),
+  fetchFile: (query) => fetch(`/api/owner?business=${encodeURIComponent(query)}&today=${today()}`).catch(() => null),
+  drawn: async (html) => {
+    // the owner may have moved on while it was being kept: their screen stays, and the report is there when they open it
+    if (!view) return;
+    if (businessNow() === "report=1") { view = { ...view, businessMap: { html } }; draw(); scrollTo(0, 0); }
+    // Today and Built say what the report is now
+    const { status, data } = await api("GET"); if (status === 200) view = { ...data.view, businessMap: view.businessMap };
+  } });
 // a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
 mountBoard({ root: $("#app"), api, showSignin, today, writing, drawnAt: () => view?.businessMap?.stamp ?? null,
   async redraw(still) {
@@ -1005,6 +1073,16 @@ document.addEventListener("click", (e) => {
   document.title = paper.dataset.doc;
   print();
 });
+// the document's words, handed to the phone's own share sheet with what was typed in its boxes; a line left empty is left off, a figure the document needs shows as a blank
+if (navigator.share) document.documentElement.classList.add("can-share");
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-doc-share]");
+  if (!b) return;
+  const typed = [...document.querySelectorAll("[data-doc] [data-doc-slot]")].map((s) => s.textContent.trim());
+  const text = b.dataset.docShare.split("\n").filter((l) => { const at = l.match(/\{\{slot (\d+)\}\}$/); return !at || typed[at[1]]; })
+    .map((l) => l.replace(/\{\{(?:slot|gap) (\d+)\}\}/g, (_, i) => typed[i] || "____")).join("\n");
+  try { await navigator.share({ title: document.querySelector("[data-doc]").dataset.doc, text }); } catch { /* they closed the sheet */ }
+});
 // a blank emptied again shows its hint, and is left off the printed page
 document.addEventListener("input", (e) => {
   const slot = e.target.closest?.("[data-doc-slot]");
@@ -1021,7 +1099,7 @@ document.addEventListener("submit", async (e) => {
   const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args, today: today() } });
   if (status === 401) return showSignin();
   if (status === 200) half.done(f);
-  if (data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }   // the page it was on is gone with it
+  if (status === 200 && data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note ob-kept" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
@@ -1036,7 +1114,7 @@ const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } 
 mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
-mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
+const ownKind = mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
   drawn(html, at = null) { if (at != null) { history.replaceState(null, "", at); shownAt = location.href; } redrawn(html); } });
 // a tool built or changed by hand, drawn on their own numbers on every change (lib/shape.js)
 mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
@@ -1044,6 +1122,25 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
     history.replaceState(null, "", `#business?tool=${encodeURIComponent(data.name)}`); shownAt = location.href;
     view = { ...data.view, businessMap: { html: data.html } }; draw(); scrollTo(0, 0);
     const said = $("[data-yours-said]"); if (said) said.textContent = data.said;
+  } });
+// many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
+mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
+  drawn(next, words) { view = next; draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
+// a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
+pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
+  html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
+  shown(data, at) {
+    if (location.hash !== at) history.replaceState(null, "", at);
+    shownAt = location.href;
+    view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
+    const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
+  } });
+// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Built
+mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
+  kept(data) {
+    history.replaceState(null, "", data.id ? `#business?rule=${encodeURIComponent(data.id)}` : "#built"); shownAt = location.href;
+    view = { ...data.view, ...(data.html ? { businessMap: { html: data.html } } : {}) }; draw(); scrollTo(0, 0);
+    const said = $(data.id ? "[data-rule-said]" : "[data-yours-said]"); if (said) said.textContent = data.said;
   } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
