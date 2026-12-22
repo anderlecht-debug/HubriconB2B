@@ -29,7 +29,8 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
 
 - **A list is offered only when it is proven.** `proven()` works it out on the owner's own files first. One that does not
   show the very thing the gap is about, by name and by the lines it stands on, gets no button. The gap still stands, with what to do.
-- **"Build this" opens what we built for it** (`docs/build/BUILD.md`): what it stands on, what it found, and "Turn it on". Nothing is on until they do.
+- **"Build this" opens what we built for it** (`docs/build/BUILD.md`): what it stands on, what it found with the one they pressed followed
+  back to their files, and "Turn it on". Nothing is on until they do.
 - **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest.
 - **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
 - **Order is by what is pressing.** A yearly figure counts a quarter beside money that is out today. That weight is a

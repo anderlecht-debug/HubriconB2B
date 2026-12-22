@@ -2203,7 +2203,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .bw-tb td { padding: 10px var(--s-2); border-bottom: 1px solid var(--rule); vertical-align: middle; white-space: nowrap; }
 .bw-tb td:first-child { padding-left: var(--s-4); }
 .bw-tb td:last-child { padding-right: var(--s-4); }
-.bw-tb td:nth-child(3) { width: 100%; max-width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bw-tb td:nth-child(3) { width: 100%; max-width: 0; min-width: 0; white-space: normal; overflow-wrap: break-word; }
 .bw-tb .bw-src { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .bw-tb .ic-tile { margin-right: var(--s-2); vertical-align: middle; }
 .bw-tb .is-n { text-align: right; font-weight: var(--strong); font-variant-numeric: tabular-nums; }
@@ -2246,6 +2246,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .bw-c { position: relative; }
   .bw-l + .bw-c { margin-top: var(--s-5); }
   .bw-l + .bw-c::before { content: ""; position: absolute; left: 25px; top: -20px; height: 16px; border-left: 1.5px solid var(--blue); }
+  .bw-l:not(:has(.is-on)) + .bw-c::before { border-left: 1.5px dashed var(--ws-ink-4); }
   .bw-h { flex-direction: column; gap: var(--s-4); padding: var(--s-4); }
   .bw-acts { justify-content: flex-start; }
   .bw-acts :is(.ws-btn, .ow-yes, .ow-save) { min-height: 44px; }
