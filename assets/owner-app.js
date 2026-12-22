@@ -12,6 +12,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { mountBoard } from "/assets/board.js";
 import { mountWork } from "/assets/owner-work.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
@@ -24,6 +25,7 @@ import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
 import { mountRules } from "/assets/rules.js";
+import { mountIntro } from "/assets/owner-intro.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -72,10 +74,15 @@ const roomNow = () => { const r = accountNow() ? "account" : businessNow() != nu
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
+  const { status, data } = await businessScreen();
+  if (status === 200 && view) view = { ...view, businessMap: data };
+  return status;
+}
+/** The screen of the map this address is of: its HTML, and which save a board on it was drawn from. */
+async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
-  return status;
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const lost = (status) => status === 0 || status >= 500;
@@ -88,6 +95,8 @@ function sizes() {
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
+// the introduction (assets/owner-intro.js): four short jobs on their own business, watched for as they are done
+const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, room: () => roomNow(), draw: () => draw() });
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
@@ -102,7 +111,8 @@ function draw({ glide = false } = {}) {
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   const half = work?.half();   // who has a row of a list, half filled in
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
+  intro.ready();
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), ...sizes() });
   if (mcpWasOpen) mcpShow();
   if (half) work.put(half);
   const box = $("[data-gap-words]");
@@ -133,6 +143,7 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
+  intro.drawn();
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
 }
 
@@ -363,7 +374,7 @@ addEventListener("hashchange", async () => {
   shownAt = location.href;
   draw({ glide: true });
   scrollTo(0, 0);
-  if (toPanel) $("[data-work-panel]")?.scrollIntoView({ block: "center" });
+  if (toPanel) panelShown();
   toPanel = false;
 });
 addEventListener("keydown", (e) => {
@@ -634,7 +645,7 @@ document.addEventListener("submit", async (e) => {
   button.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "say", words } });
   if (status === 401) return showSignin();
-  if (status === 200) { box.value = ""; view = data.view; draw(); }
+  if (status === 200) { box.value = ""; view = data.view; draw(); intro.did("gap"); }
   else button.disabled = false;
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
@@ -847,15 +858,27 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
+mountBoard({ root: $("#app"), api, showSignin, today, writing, drawnAt: () => view?.businessMap?.stamp ?? null,
+  async redraw(still) {
+    const from = location.hash;
+    if (businessNow() == null) return false;
+    const { status, data } = await businessScreen();
+    if (status !== 200 || !view || location.hash !== from || !still()) return false;
+    view = { ...view, businessMap: data };
+    draw();
+    return true;
+  } });
 // who has each row of a list, and what is yours (lib/work.js)
 work = mountWork({ root: $("#app"), api, showSignin, address: () => businessNow() ?? "",
   shown(data) { if (!view) return; view = data.view ? { ...data.view, ...(view.businessMap ? { businessMap: view.businessMap } : {}) } : { ...view, businessMap: { html: data.html } }; if (!data.view) todayMoved = true; draw(); } });
-// a row's name in "Who has it" opens that row's form, which a phone puts under the table
+// a row's name in "Who has it", or a card's where its tool shows it beside the board, opens what is under the table or the board
 let toPanel = false;
+const panelShown = () => $("[data-work-panel], .bd ~ .ws-lower .ws-details")?.scrollIntoView({ block: "center" });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest?.("[data-work-open]")) return;
+  if (!e.target.closest?.('[data-work-open], .bd-t[href*="selected="]')) return;
   toPanel = true;
-  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); $("[data-work-panel]")?.scrollIntoView({ block: "center" }); }
+  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); panelShown(); }
 });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
@@ -881,7 +904,7 @@ document.addEventListener("submit", async (e) => {
   const args = Object.fromEntries(new FormData(f));
   const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
