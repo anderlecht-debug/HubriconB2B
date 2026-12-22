@@ -289,6 +289,39 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "fill-in-many", says: "an owner fills in several customers at once; one wrong box and nothing is saved; put right, all are kept, and the save can be put back",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
+      await page.click("text=Fill in many at once");
+      await page.waitForSelector("[data-sheet=customer]");
+      const kind = page.locator('.bs-in[data-prop="kind"]'), days = page.locator('.bs-in[data-prop="terms_days"]'), said = page.locator("[data-sheet-said]");
+      for (const i of [0, 1, 2]) await page.locator("[data-tick]").nth(i).check();
+      await page.fill('[data-fill] input[name="value"]', "machine shop");
+      await page.click("[data-fill] button");
+      await days.nth(3).fill("soon");
+      check("what is typed is counted", (await page.locator("[data-save]").innerText()) === "Save 4 changes", await page.locator("[data-save]").innerText());
+      await page.click("[data-save]");
+      await page.waitForSelector(".bs-wrong");
+      check("the wrong box says why, and nothing is saved", /Nothing is saved yet/.test(await said.innerText()), await said.innerText());
+      await shot("one-wrong");
+      await days.nth(3).fill("45");
+      await page.click("[data-save]");
+      await said.filter({ hasText: "Saved: 4 changes" }).waitFor();
+      await shot("saved");
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("[data-sheet=customer]");
+      check("they are there after a reload", (await kind.first().inputValue()) === "machine shop" && (await days.nth(3).inputValue()) === "45", await kind.first().inputValue());
+      await kind.first().fill("fabricator");
+      await page.click("[data-save]");
+      await said.filter({ hasText: "Saved: 1 change" }).waitFor();
+      await page.click("[data-undo]");
+      await said.filter({ hasText: "Put back" }).waitFor();
+      check("a save put back shows what was there before", (await kind.first().inputValue()) === "machine shop", await kind.first().inputValue());
+    },
+    // the refused save answers 400 with what is wrong
+    allow: [/400/],
+  },
+  {
     surface: "app", name: "interrupted", says: "a dropped connection or a phone turned round does not lose what the owner was writing",
     async go({ page, url, context, check, shot }) {
       const words = "Which customers owe me the most?";

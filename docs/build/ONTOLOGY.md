@@ -216,6 +216,35 @@ never the code. Half the businesses were looked at while this was built; the las
 The second row was a fault: a bill for one grade of screw was joined to the item of another grade, so that item's cost
 was wrong and nothing said so. The names it still misses are mostly trade slang and converted sizes (inches for feet).
 
+## Sorted into groups (`lib/sort_text.js`, `lib/groups_book.js`)
+
+Hagen, 2026-12-21, pointed at Palantir's example of sorting text into groups inside the pipeline. Most invoice files say
+neither what product line an item is in nor what kind of business a customer is, so no list could be made by them, and an
+owner set a customer's kind one at a time. Now their names are read against a book of 46 product lines and 30 kinds of business [count] [measured],
+general trade words written by hand, with no outside service and no cost.
+
+- **What a thing is comes before what it comes in**: an epoxy primer in a pail is paint, a steel pail is
+  packaging. The longest phrase wins, then the last word before the first comma.
+- **The rest of the list settles a word that reads two ways**: "Rose" is a wine at a beer and wine house.
+- **"None of these" is an answer.** What fits nothing, or two groups as well, is listed as such on the same card.
+- **The owner, or a manager who sees costs and prices, keeps a group or leaves it out**, all at once or one by one, on the page of all their items or customers (`docs/build/ACCESS.md`).
+  Each group says how many it holds and what they come to. Kept, it fills the item's `product_line` or the customer's
+  `kind`, a new item joins by itself, what is kept stays put as the list grows, and either answer can be
+  taken back. What is set by hand on one thing stands over it.
+
+Measured by `node scripts/trial/groups_bench.mjs` (under a second) on names an agent sorted having seen the groups and
+never the words. Half was looked at while the words were written; this is the half that was not:
+
+| The half not looked at | As the other agent sorted it | Another group | Left out | Basis |
+|---|---|---|---|---|
+| Items of 18 invented businesses | 251 of 331 | 24 | 56 | [measured] [count] |
+| Invented customer names, 16 in 100 of which say nothing | 84 of 100 | 10 | 6 | [measured] [count] |
+
+Of the names it does put in a group, about 1 item in 11 and 1 customer in 9 is in the wrong one [measured] [count], which is why a group waits for
+the owner's yes and shows what is in it. Palantir's version asks a language model for each row
+[sourced: build.palantir.com, the example Hagen named, 2026]. For the
+names the book leaves out, that is the next step here, inside the business's monthly limit and with a scored test first.
+
 ## In the owner app (`lib/owner_business.js`)
 
 The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
@@ -237,6 +266,16 @@ and the app only shows it, so nothing about the map lives in the browser.
   button does nothing.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
+- **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every
+  customer, item or supplier in one table with a box for what the files cannot say, because a list such as machine
+  shops not buying an item needs to know which customers are machine shops. The owner types in a box, or ticks several
+  and fills them together, and can narrow to the ones still empty. One save keeps every change or none: each goes
+  through `checkAction`, a wrong one says why under its box, and a value changed on another screen since is never
+  written over unseen. An emptied box shows the file's own value again, and "Put them back" undoes the last save. One
+  line of the log (`edits_kept`) holds every change with what it was. An item's units are left out: they are counted
+  from the invoices. When two names are joined, what was set on either goes to the one kept. It is the edit action many
+  times over, so the owner and a manager have it and no other role does (`lib/access.js`). Two sheets saved at the same
+  moment are both kept, and the same box on both is refused to the second.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
   a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
@@ -262,11 +301,13 @@ of the set's kind, refused otherwise). It is offered as a button and never done 
 Fourteen recipes [count]. Thirteen were each measured against an owner's gap in the bench below [count]; the fourteenth, sales
 month by month for each customer or item, is checked cell by cell against the invoice lines it reads
 (`lib/tool_pivot.test.mjs`). The thirteen: gone quiet, gone quiet on one item,
-late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
+past due invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
 materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
 fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
 problem it serves, sentences an owner says, and a few inputs (an item, a kind of customer, a number of days).
-Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
+A recipe with a period is fitted to how far the invoices go back: nothing is compared with days the file does not
+hold, and nobody on its first pages is called new. A tool that follows too many links (`MAX_FOLLOWED`) is stopped, so
+one list never holds up the owner's page. Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
 tool spec checked by `checkTool`.
 
 ## Measured (`scripts/trial/ontology_bench.mjs`)
@@ -532,7 +573,7 @@ order more or less moves it. A supplier often gets no range because a business h
 
 | Step | What |
 |---|---|
-| The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
+| The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
 | What-if and forecasts | Trying a change, trends and the next 4 weeks are built on the map's pages. Next, in order: a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |

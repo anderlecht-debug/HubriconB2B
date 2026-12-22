@@ -11,6 +11,7 @@ import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
+import { mountSheet } from "/assets/owner-sheet.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
@@ -84,6 +85,8 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  // a grid opens on its latest months: the older ones are a scroll to the left
+  for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -521,7 +524,7 @@ document.addEventListener("click", async (e) => {
     keep.disabled = true;
     const { status, data } = await api("POST", { own: { do: "keep", key: keep.dataset.ownKeep } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; draw(); }
+    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else keep.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -699,6 +702,8 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = data.said ?? data.say ?? "";
   b.disabled = false;
 });
+// many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
+mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
 // the owner's yes or no to a change their own AI proposed (lib/owner_proposals.js): one at a time, so every button in the
 // card waits while one is kept
 document.addEventListener("click", async (e) => {

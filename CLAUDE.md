@@ -67,20 +67,23 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
 - After a new migration: `node --test scripts/trial/first_client.test.mjs` (about 15 seconds). It walks one invented client
   from the payment to the cancel on a throwaway Postgres with every migration applied.
 - The proving ground (`docs/build/PROVING.md`), on invented companies that answer back. `node scripts/trial/gaps.mjs`
-  puts an invented owner's gaps to the product and sets each list it builds beside what is true in the world (about
-  2 minutes): run it after a change to what reads an owner's words, the parts a list is made of, or the data model.
+  puts an invented owner's gaps to the product and sets each list it builds beside what is true in the world (under a
+  minute): run it after a change to what reads an owner's words, the parts a list is made of, or the data model.
   `node scripts/trial/ontology_bench.mjs` builds the
   same gaps from the ontology's recipe book and judges each against the world (about 45 seconds): run it after a change
   to `lib/ontology.js`, `lib/tool.js` or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the
   world's sales and bills the way real exports and people write them and sets what the importers and the ontology read
   beside the truth (about 4 minutes): run it after a change to an importer, `lib/resolve.js` or how the ontology reads
-  its inputs. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
+  its inputs. `node scripts/trial/ear.mjs` puts sentences Hubris's ear was never taught to
+  it and counts the right lists (about 5 seconds): run it after a change to `data/ear.json`, `lib/ear.js` or
+  `lib/own_intents.js`. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
   importer finds its columns. `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
   (a few seconds): run it after a change to `lib/ontology_search.js`, `lib/trade_words.js` or its word book.
   `node scripts/trial/twins_bench.mjs` asks whether two names are one item (a second): run it after a change to
-  `lib/same_item.js` or `lib/resolve.js`.
+  `lib/same_item.js` or `lib/resolve.js`. `node scripts/trial/groups_bench.mjs` sorts names into product lines and
+  kinds of business (under a second): run it after a change to `lib/sort_text.js` or `lib/groups_book.js`.
   `node scripts/trial/trend_bench.mjs` sets each trend and next-4-weeks range beside what the
   invented companies then did (about 15 seconds): run it after a change to `lib/trend.js`.
   `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
