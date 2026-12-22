@@ -10,7 +10,7 @@ open on a screen on the wall.
   order, each half the page or the whole of it: a list's big numbers, its chart, its first rows, or a short note. The
   page is drawn beside the boxes on every change and nothing is kept until they say so. A part taken off can be put back
   where it was; a page taken out can be put back from Built.
-- **Given to a person**, it is the first thing on their Today, the newest given first and any others by name. The owner
+- **Given to a person**, it is the first thing on their Today (under the introduction while they are new), the newest given first and any others by name. The owner
   can give one to themselves. Nobody is told outside the app.
 - **"Leave it open on a screen"**: the page fills the window with large type and no menus. It asks for the page again
   every 5 minutes while it can be seen [inference], and says the day the files reach and when it last checked. With no answer it

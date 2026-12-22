@@ -1444,7 +1444,8 @@ await context.setOffline(true);
       await page.goto(`${url}/as/warehouse`, { waitUntil: "load" });
       await page.locator("[data-today-page]").waitFor();
       const mine = await page.locator("[data-today-page]").innerText();
-      check("the page is the first thing on their Today", await page.evaluate(() => document.querySelector(".ow-home > .ow-head + *")?.matches("[data-today-page]")), "not first");
+      // someone in their first days has the introduction over it, which goes once it is done or put away (lib/intro.js)
+      check("the page is the first thing on their Today, under the introduction while they are new", await page.evaluate(() => [...document.querySelectorAll(".ow-home > :not(.ow-head)")].find((x) => !x.querySelector("#in-h"))?.matches("[data-today-page]")), "not first");
       check("they see the machines and the note", /Press 4/.test(mine) && /Second shift/.test(mine), mine);
       check("nothing hidden from them is on it, nor said to be", !/What we ship|\$|hidden/i.test(mine), mine);
       await shot("warehouse-today", { fullPage: true });
