@@ -223,6 +223,41 @@ Measured by `node scripts/trial/search_bench.mjs` (a few seconds): run it after 
 says only that they are in. About four searches in ten by a new owner will use a word the book does not have [inference]. Next: when the box
 finds nothing, Hubris reads the words once with the AI, inside the business's monthly limit, and the word is kept.
 
+## Asking a question (`lib/ask.js`, `lib/ask_page.js`)
+
+A plain question in the search box ("what does Calloway owe", "how much did we sell in October", "who buys gloves",
+"invoice 43517") gets its answer above what the search finds: the figures, how the question was read, the file it came
+from, the lines behind it with each name opening its page, and, where the answer is a list worth keeping, one tap that
+keeps it in Built. No AI service is called. The request to keep one carries the question alone; the list is worked out
+again on the server.
+
+- **Reading.** Trade words become a few ideas (sell, owe, late, price), periods become dates, and names are matched to
+  the owner's own customers, suppliers and items. Lists the gap box already knows go through the gap box's reader
+  (`proposeForGaps`), so both say the same thing.
+- **Every word has to be used.** A word it can't place, a name nobody has, or two questions in one gets no figure: it
+  says which word stopped it and offers two or three questions it can answer. A question that needs a file not sent yet
+  names the file. A name several customers share is said to be several, and each is shown.
+- **"This month" is by today's date; "the last 90 days" counts back from the last day in the files**, and the answer
+  prints the dates it used.
+- **Roles.** It reads the map already cut to the person's role (`docs/build/ACCESS.md`), so a figure they may not see is
+  not in the answer, its order, or the questions offered. Keeping one is the owner's.
+
+Measured by `node scripts/trial/ask_bench.mjs` (15 to 70 seconds, by how busy the machine is), on one invented wholesaler,
+each answer set beside the raw invoice and bill lines:
+
+| Questions | Asked | First run: right, wrong, unanswered | Now: right, wrong | Basis |
+|---|---|---|---|---|
+| In view while it was built | 56 | not kept | 56, 0 | [measured] [count] |
+| Written once it was done | 54 | 46, 0, 8 | 54, 0 | [measured] [count] |
+| Written after mending for those | 46 | 42, 3, 1 | 46, 0 | [measured] [count] |
+| Written after mending again | 50 | 44, 3, 3 | 50, 0 | [measured] [count] |
+| Its files can't answer | 40 | 39 rightly refused, 1 wrong | 40 refused, 0 | [measured] [count] |
+
+**The first run is the fair score**: 132 of 150 right and 6 wrong [measured] [count]. The last column says only that
+those questions are now handled. The same author wrote the reader and the questions, on one company, and the first
+print read 123 right and 15 wrong [measured] [count]: nine of those were mistakes in the expected answers, corrected
+afterwards. Expect an owner's own words to do worse than this [inference]. Next: score questions typed by people who have not seen the reader.
+
 ## One item under two names (`lib/same_item.js`, `lib/resolve.js`)
 
 The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under the supplier's own part number. Until the two are one item, its cost and its price never meet. Two names are read as words
@@ -293,11 +328,11 @@ names the book leaves out, that is the next step here, inside the business's mon
 
 ## In the owner app (`lib/owner_business.js`)
 
-The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
-top bar keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
+The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Built. A
+built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 
-- **The map** (`#business`): the drawing and cards above, with a search box across everything on it. With no file yet
+- **The map** (`#business`): the drawing and cards above, with the top bar's search box across everything on it. With no file yet
   it says the map fills from the first file, and shows nothing invented.
 - **One kind** (`#business?thing=customer`): the object explorer's list first, every customer (or item, supplier,
   order) in a table, biggest first by the first dollar column, at most fifty rows, each opening its own page;
@@ -310,6 +345,23 @@ and the app only shows it, so nothing about the map lives in the browser.
   the new quote or job among what is linked. A note is kept too, and shows at the top of the page
   (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
   button does nothing.
+- **The top of a page** (`lib/thing_top.js`): what answers a phone call in ten seconds, above the full properties and
+  lines. A customer: what they owe and what is past due by invoice, when they last ordered and whether that is late for
+  them, what they usually buy at the price they pay now, what they bought and stopped (3 days or more, then nothing for
+  over twice their usual wait and 45 days at least), and the quotes, jobs and agreed prices still open. An item: price,
+  cost and what is left between, who buys it, who stopped, each cost it has had, who supplies it. A supplier: what went
+  up, what is still to arrive. An order: its lines and whether it is paid. Days are counted to the last day in the
+  files, a price `lib/odd.js` calls a slip is never read as what someone pays, what the files don't say is left out, and
+  each fact opens its source. It is read on the whole map and drawn through the person's own (`lib/access.js`), in an
+  order that never comes from dollars.
+- **One page a customer**: every customer's name in the app opens it, and an old `#account=` link does too
+  (`assets/owner-app.js` `settle`). Before the owner's own sign-in the map is closed, so there a customer still opens as
+  their branch of the tree (`lib/owner_account.js`).
+- **What is typed in an action's form** (`lib/act_words.js`): "$149.9 each", "next friday", "net 45" and part of an
+  item's name are read as an owner means them, what was read is said back, and what could be two things is asked about
+  with everything typed left in place. A form half filled is put back when the page is drawn again
+  (`assets/owner-half.js`). A quote, job, agreed price or material entered by mistake has "Take it out" on its own page,
+  for a role that may enter one; the log keeps what it was.
 - **A board or a calendar** (`#business?thing=machine&view=board&by=state`, `view=calendar&by=next_service`, with `at` and
   `span` for another month or week): the kind's things moved by hand, "A board and a calendar" above. The buttons that open them are on the
   kind's page once it holds something. A move is `POST { move }`.
@@ -332,8 +384,8 @@ and the app only shows it, so nothing about the map lives in the browser.
   goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
-  with what it would set, what stands there now, the AI's reason, "Keep it" and "No"; Today carries one line that opens
-  them (`lib/owner_proposals.js`). The tap names the proposal by its id only. A yes is checked again on the files as
+  with what it would set, what stands there now, the AI's reason, "Keep it" and "No"; Today shows them too
+  (`lib/owner_proposals.js`). The tap names the proposal by its id only. A yes is checked again on the files as
   they stand and kept as the owner's own form is, logged as `action_taken` with `proposed_by: assistant`; one the files
   have overtaken says why and can only be cleared. A no is logged as `proposal_refused`.
 
@@ -516,15 +568,25 @@ Nothing is ever taken out because a newer file lacks it: a file of one customer,
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place.
 
-A wrong file can be taken back out, from Settings or from its row in setup: the last file of each kind, named with its
+An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
+Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
+then they count for nothing, as does a line whose status says void or cancelled.
+
+**What it changed is shown** (`lib/since_last.js`, `lib/since_card.js`): at the top of Today, from the moment a file lands
+until the next of its kind, the new orders and what they came to, who came back, who went quiet, who is new, what was paid,
+which costs went up, what was corrected and which new lines are worth a look. It is worked out from the marks a file leaves on
+the lines it touched, so nothing is stored for it, and it goes when the file is taken back out.
+
+A wrong file can be taken back out, from that card, from Settings or from its row in setup: the last file of each kind, named with its
 lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
 has joined, the one before it stays.
 
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
-Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
-how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
-one, as is a bill's.
+Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays until the owner
+answers for it; a line corrected in a file with no invoice or bill numbers is kept beside the old one. A stock count, purchase
+orders and the unpaid invoices report replace the last one whole, so a wrong one is put right by sending the right one: the
+one before it is not kept.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 

@@ -1,8 +1,8 @@
 // The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with Hubricon's own sign-in
 // (passkeys, assets/sign-in.js, 2026-12-19; the session is a cookie this script never sees), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
-// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Two tabs (2026-12-19) along the top
-// bar: Today and Built, with Settings and signing out behind the person's initial.
+// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. The tabs along the top
+// bar: Today, Built and Your business, with Settings and signing out behind the person's initial.
 // There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
@@ -12,6 +12,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { dressToday, mountToday } from "/assets/owner-today.js";
 import { mountBoard } from "/assets/board.js";
 import { mountWork } from "/assets/owner-work.js";
 import { WORDS } from "/lib/sign_in.js";
@@ -21,6 +22,7 @@ import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
+import { mountHalf } from "/assets/owner-half.js";
 import { mountGetOut } from "/assets/get-out.js";
 import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
@@ -66,11 +68,20 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 
 // ── Home ──
 let view = null;
-// #home, #built, #wiring, or #account=<name> (an old #yours or #record opens Built): an account's page is the tree zoomed in on its branch (task 7d)
-const accountNow = () => (location.hash.startsWith("#account=") ? decodeURIComponent(location.hash.slice(9)) : null);
+// #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Built)
+const accountNow = () => { if (!location.hash.startsWith("#account=")) return null; const n = location.hash.slice(9).replace(/\+/g, " "); try { return decodeURIComponent(n); } catch { return n; } };
 const WAS = { yours: "built", record: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
 const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
+/**
+ * One page a customer: an old #account= link opens their page on the map, whoever made it. Before the owner's own sign-in
+ * (a sitting) the map is not open yet, so there a customer still opens as their branch.
+ */
+function settle() {
+  const name = accountNow(), p = new URLSearchParams(businessNow() ?? ""), to = (hash) => history.replaceState(null, "", hash);
+  if (name && !sitLoad()) to(`#business?${new URLSearchParams({ thing: "customer", key: name })}`);
+  else if (sitLoad() && p.get("thing") === "customer" && p.get("key") && p.size === 2) to(`#account=${encodeURIComponent(p.get("key"))}`);
+}
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
 /** The owner's own day, which can be a day behind or ahead of the server's. */
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -95,7 +106,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)tool=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -113,6 +124,8 @@ function sizes() {
 const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, room: () => roomNow(), draw: () => draw() });
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
+mountToday();
+const half = mountHalf();   // an action's form, half filled (assets/owner-half.js)
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
@@ -124,11 +137,13 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
-  const half = work?.half();   // who has a row of a list, half filled in
+  const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), ...sizes() });
   if (mcpWasOpen) mcpShow();
-  if (half) work.put(half);
+  dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
+  half.back();
+  if (held) work.put(held);
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
@@ -203,6 +218,7 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
 }
 
 async function open() {
+  settle();
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
@@ -211,6 +227,7 @@ async function open() {
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
+  settle();   // the address can have changed while the page was on its way
   markSeen();
   view = data.view;
   draw();
@@ -254,19 +271,39 @@ function unread(say) {
   if (st) st.textContent = hubrisState(view).words;
   if (line) line.textContent = view.line;
   if (count) count.textContent = "";
-  if (said) { said.textContent = say; said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
+  if (said) { said.textContent = say; said.classList.add("is-unread"); said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
 }
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
-function take(files) {
+async function take(files) {
   const papers = files.filter(isPaper);
-  if (!papers.length) return send(files[0]);
+  await sendAll(files.filter((f) => !isPaper(f)));
+  if (!papers.length) return;
   // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
-  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "Papers and photos come once your business is open. Send the export from your software here."; return; }
+  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here. Papers open once your business does."; return; }
   return sendPapers(papers);
+}
+/** Files chosen together (last year and this year) are read one after another, and what came of each is said by its name.
+ *  One that has a question for the owner stops the line there: the rest go on once it is answered. */
+let rest = [], tellings = [], stillNeeds = null;
+async function sendAll(files) { rest = [...files]; tellings = []; stillNeeds = null; return sendNext(); }
+async function sendNext() {
+  while (rest.length) {
+    const file = rest.shift(), many = rest.length || tellings.length;
+    await send(file);
+    if ($(".ow-pick")) return;
+    if (many) tellIt(file.name);
+  }
+}
+function tellIt(name) {
+  const said = $("[data-said]");
+  if (!said) return;
+  tellings.push(`${name}: ${said.textContent}`);
+  said.innerHTML = tellings.concat(!rest.length && stillNeeds ? stillNeeds : []).map((t) => `<span class="ow-told">${escHtml(t)}</span>`).join("");
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
+  $("[data-said]")?.classList.remove("is-unread");
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
@@ -288,6 +325,8 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   draw();
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
+  stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
+  if (told && stillNeeds && !rest.length && !tellings.length) told.textContent += ` ${stillNeeds}`;
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "LINE" : "LINES"} READ`;
   return true;
@@ -302,17 +341,26 @@ const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;"
  */
 function askColumns(name, text, pick, notes = []) {
   const at = $("[data-said]");
-  if (!at || !pick?.missing?.length) return;
+  if (!at || !(pick?.missing?.length || pick?.dates)) return;
   const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
   const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
     [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
-  form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
-    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button>`;
+  const dates = pick.dates ? `<label class="ob-in"><span class="ob-in-l">Which day is ${escHtml(pick.dates.said)}?</span><select name="dates" required><option value="">Choose a day</option><option value="month">${escHtml(pick.dates.month)}</option><option value="day">${escHtml(pick.dates.day)}</option></select></label>` : "";
+  form.innerHTML = dates + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
+    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>`;
   at.after(form);
+  $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (more) tellIt(name); sendNext(); });
   form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
-  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const more = rest.length || tellings.length;
+    await read(name, text, { notes, picks: { ...pick.picks, ...Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) } });
+    if ($(".ow-pick")) return;
+    if (more) tellIt(name);
+    sendNext();
+  });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that
@@ -400,7 +448,7 @@ const longBoxes = () => [...document.querySelectorAll(".ow-main .ws-scroll")];
 let goingBack = false, cameFrom = null;   // cameFrom: the screen the one on show was opened from, while it is the very next one back
 let moves = 0, drawnMove = 0;   // a tap whose screen never came leaves its own step in the browser's history
 /** A screen that could not be fetched: the owner stays, and nothing is known of what is one step back. */
-function stayed() { history.replaceState(null, "", shownAt); cameFrom = null; finding = false; ownKind?.again(); sayLost(); }
+function stayed() { history.replaceState(null, "", shownAt); cameFrom = null; ownKind?.again(); sayLost(); }
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 /** Two addresses of one screen, however each spells its spaces and in whatever order. */
 const sameScreen = (a, b) => { const said = (u) => { const [room, q = ""] = new URL(u).hash.split("?"), p = new URLSearchParams(q); p.sort(); return `${room}?${p}`; }; return said(a) === said(b); };
@@ -415,13 +463,10 @@ document.addEventListener("click", (e) => {
   // "Back to the list", pressed on a screen opened from that list, is the browser's own Back: the same place in it
   const back = e.target.closest?.("a.ws-back, a[data-back]");
   if (back && cameFrom && sameScreen(back.href, cameFrom) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); history.back(); }
-  // the search in the bar, pressed on the screen that has it: straight to its box
-  if (e.target.closest?.("[data-bar-search]")) { finding = true; if (location.hash === "#business") { e.preventDefault(); findNow(); } }
 });
-let finding = false;
-function findNow() { if (!finding) return; finding = false; if (businessNow() == null) return; scrollTo({ top: 0, behavior: "instant" }); $("[data-business-search] input")?.focus({ preventScroll: true }); }
 addEventListener("hashchange", async () => {
   if (!view) return;
+  settle();
   const back = goingBack, move = ++moves;
   goingBack = false;
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
@@ -453,7 +498,6 @@ addEventListener("hashchange", async () => {
   draw({ glide: true });
   scrollTo({ top: to, behavior: "instant" });
   if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
-  findNow();
   if (toPanel) panelShown();
   toPanel = false;
 });
@@ -473,6 +517,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
   live?.reset();
+  half.clear();
   ownKind?.forget();
   sitForget();
   view = null;
@@ -688,6 +733,17 @@ document.addEventListener("click", async (e) => {
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
+  // an answer kept as a list (lib/ask.js): the question alone goes, and the server works the list out again
+  const askKeep = e.target.closest?.("[data-answer-keep]");
+  if (askKeep) {
+    askKeep.disabled = true;
+    const { status, data } = await api("POST", { own: { do: "keep", words: askKeep.dataset.answerKeep } });
+    if (status === 401) return showSignin();
+    const said = askKeep.parentElement.querySelector("[data-answer-said]");
+    if (status === 200) { view = data.view; askKeep.remove(); said.innerHTML = '<a href="#built">Open it in Built</a>'; said.prepend(`${data.said} `); }
+    else { askKeep.disabled = false; said.textContent = data.say ?? "That didn't go through. Try it again."; }
+    return;
+  }
   // Argo: a list changed since it was kept goes back to the version before its last change
   const back = e.target.closest?.("[data-own-back]");
   if (back) {
@@ -724,11 +780,35 @@ document.addEventListener("submit", async (e) => {
   const words = box.value.trim();
   if (!words) { box.focus(); return; }
   button.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: "say", words } });
+  button.textContent = "Reading it…";
+  const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
-  if (status === 200) { box.value = ""; view = data.view; draw(); intro.did("gap"); }
-  else button.disabled = false;
+  // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
+  const now = $("[data-gap-words]");
+  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; draw(); intro.did("gap"); }
+  else { button.disabled = false; button.textContent = "Tell Hubris"; }
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
+  const said = $("[data-gap-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+// an example about their own business goes in the box, and so do the words of a gap to say another way: the owner sends it
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-gap-try], [data-gap-again]"), box = b && $("[data-gap-words]");
+  if (!box) return;
+  box.value = b.dataset.gapTry ?? b.dataset.words;
+  if (b.dataset.gapAgain) box.form.dataset.instead = b.dataset.gapAgain; else delete box.form.dataset.instead;
+  box.focus();
+  box.scrollIntoView({ block: "center" });
+});
+// which list a gap meant, picked from the ones its words could have (lib/owner_gaps.js nearOf)
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-gap-mean]");
+  if (!b) return;
+  b.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: "mean", id: b.dataset.gapOf, key: b.dataset.gapMean } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else b.disabled = false;
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
@@ -755,6 +835,18 @@ document.addEventListener("click", async (e) => {
   if (status === 401) return showSignin();
   if (status === 200) { view = data.view; draw(); }
   else out.disabled = false;
+  const said = $("[data-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
+// "Since your last file": the invoices the newest file left out, said to be voided
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-file-gone]");
+  if (!b) return;
+  b.disabled = true;
+  const { status, data } = await api("POST", { take_out: { kind: "invoices", gone: true } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); } else b.disabled = false;
   const said = $("[data-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
@@ -869,7 +961,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-join], [data-draft], [data-proposal]");
   if (!b || answering || performance.now() - answeredAt < ANSWER_REST) return;
   answering = true; b.disabled = true;
-  const today = Boolean(b.closest("[data-needs]")), from = location.hash;
+  const first = Boolean(b.closest("[data-first]")), today = first || Boolean(b.closest("[data-needs]")), from = location.hash;
   const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
     : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", today: true } }
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
@@ -877,15 +969,15 @@ document.addEventListener("click", async (e) => {
   if (status === 401) return showSignin();
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
-    const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { html: data.html } : view.businessMap;
+    const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
     if (!away) draw();
     answeredAt = performance.now();
   }
   // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
-  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
+  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
@@ -1004,13 +1096,16 @@ document.addEventListener("submit", async (e) => {
   const btn = f.querySelector("[type=submit]");
   if (btn) btn.disabled = true;
   const args = Object.fromEntries(new FormData(f));
-  const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
+  const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args, today: today() } });
   if (status === 401) return showSignin();
+  if (status === 200) half.done(f);
   if (status === 200 && data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
-  if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
-  else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
+  if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note ob-kept" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
+  else if (out) out.textContent = data.say ?? "That didn't keep, and what you wrote is still here. Try again in a minute.";
+  // the box to put right, ready to type in
+  if (data.field) f.querySelector(`[name="${CSS.escape(data.field)}"]`)?.focus();   // elements.item is a method, so not by elements[name]
   if (btn) btn.disabled = false;
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept

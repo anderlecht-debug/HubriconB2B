@@ -29,7 +29,9 @@ owner's Today and Built are worked out from both. The plan, the people, a drop f
 
 `lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the page the owner gave them, first (`docs/build/PAGES.md`); the rows of a list that are theirs to finish
 (`docs/build/WORK.md`); the open jobs and quotes, for a role that may answer
-them; the items running low; and the owner's lists due that day, with the others named and linked. Keeping a list,
+them; the items running low; what their role is asked about most (sales: customers late on their usual order, or ordering
+less; the office: invoices past when each customer usually pays, and purchase orders past their usual days; the warehouse:
+those purchase orders); and the owner's lists due that day, with the others named and linked. Keeping a list,
 changing one and Built stay the owner's and a full manager's.
 
 A list opens for a person only if nothing hidden from them decides who is on it or in what order it is cut off

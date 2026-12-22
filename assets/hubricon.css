@@ -1996,6 +1996,7 @@ a.ow-yes { text-decoration: none; }
 }
 /* a room glides in when the owner moves to it (the app sets .is-gliding for one beat) */
 @media (prefers-reduced-motion: no-preference) {
+  .ow.is-gliding .ow-main { overflow-x: clip; }
   .ow.is-gliding .ow-main > section { animation: ow-glide 0.28s var(--ease-out); }
 }
 @keyframes ow-glide { from { transform: translateX(14px); opacity: 0.5; } to { transform: none; opacity: 1; } }

@@ -9,7 +9,8 @@ const $ = (s) => document.querySelector(s);
 const START = {
   why: () => $(".ob-built tbody a"),
   gap: () => $("[data-gap-words]"),
-  look: () => $("[data-business-search] input"),
+  // on a phone the box is behind the glass in the bar (assets/owner-today.js)
+  look: () => { const o = $("[data-search-open]"); if (o?.offsetParent) o.click(); return $("[data-business-search] input"); },
   note: () => { const f = $('form[data-act="add_note"]'), d = f?.closest("details"); if (d) d.open = true; return f?.querySelector("textarea, input") ?? null; },
 };
 /** The pages each job's line is true on. Anywhere else it is not drawn. */
