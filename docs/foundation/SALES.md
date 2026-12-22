@@ -152,8 +152,9 @@ three is the one in `data/offer.json`.
 Hagen, 2026-12-21: "it has to be easy for the lead to get access and to segment 300 numbers per day to each employee."
 Built that way (`lib/team_data.js`, `supabase/migrations/20261222000003_call_teams.sql`):
 
-- **A lead has one private link and nothing to sign in to.** Hagen makes a team on his private page (`/admin`, Teams):
-  its name, its lead, and the states its numbers come from. The lead opens the link, types their team's names once,
+- **A lead has one private link and nothing to sign in to.** Hagen makes a team on his private page (`/admin`, Team):
+  the lead's name is enough, and he can type the team's names there himself, limit it to some states, and add or take
+  off a person later. The lead opens the link, types their team's names once,
   and copies one message for the team's chat with each person's own link in it. The links stay the same every day.
 - **Each person has 300 numbers ready every day,** on a page that works on a phone: the number to call, the script with
   the owner's name in it, and one press for what happened. A lead or a rep can download the numbers for a dialer.
@@ -173,8 +174,13 @@ Built that way (`lib/team_data.js`, `supabase/migrations/20261222000003_call_tea
 
 ### 5. Managing them: what Hagen sees
 
-One screen on the private page, a row per caller, for today, the week and all time: dials, conversations, demos booked,
-demos held, customers signed, cash collected, commission owed and paid, and certification status. Under it, a
+Built 2026-12-22 on the private page (`/admin`): **Today** says the one next thing to do, what needs a look and who is
+calling; **Team** has a row per caller with today's and the week's calls, talks and demos booked; **Calls** ranks them,
+lists the newest calls and counts what owners push back with; **Demos** names who booked each one. Anyone can practice a
+call there on five made-up owners, and rehearse the demo, with nobody called and nothing saved.
+
+Still to build: all time beside today and the week, and each caller's demos held, customers signed, cash collected,
+commission owed and paid, and certification status. Under it, a
 leaderboard callers also see (their own row in full, others by first name and customers signed). Alerts only for what
 Hagen must act on: a do-not-call complaint, a caller's claim flagged as untrue, a chargeback.
 
@@ -220,7 +226,8 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 6. **The commission ledger,** written from the Stripe events the checkout already receives, paid once the charge clears, with
    clawback, and each caller's own view of it.
 7. **Payouts through Stripe Connect Express,** off until the live switch.
-8. **Hagen's team screen** on the private page.
+8. **Hagen's team screen** on the private page: calls and demos booked are built (2026-12-22); what each caller sold and
+   is owed waits for the ledger (step 6).
 
 ## Open questions for Hagen
 

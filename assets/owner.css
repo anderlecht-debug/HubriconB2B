@@ -455,6 +455,28 @@
 .pp-log summary { cursor: pointer; font-size: var(--t-14); }
 .pp-log .st-keys td:last-child, .pp-log .st-keys th:last-child { text-align: left; }
 
+/* Settings' drop folder (lib/owner_live_page.js): each folder a line of its own, and the four boxes that turn one on */
+.lv-list { list-style: none; flex: 1 1 100%; margin: 0; padding: 0; }
+.lv-one { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); padding: var(--s-3) 0; border-top: var(--line-hair) solid var(--rule); }
+.lv-one > * { grid-column: 1; margin: 0; }
+.lv-one > .ow-row { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+.lv-name { font-size: var(--t-14); color: var(--ink); overflow-wrap: anywhere; }
+.lv-name .ws-state { margin-left: var(--s-2); }
+.lv-name .is-on { background: var(--ws-green); border-color: var(--ws-green); color: var(--paper-3); }
+.lv-name .is-asks { background: var(--ws-gold); border-color: var(--ws-gold); color: var(--ws-ink); }
+.lv-said { grid-column: 1 / -1; max-width: 60ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.lv-form { flex: 1 1 100%; display: grid; gap: var(--s-4); padding: var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+.lv-box { display: grid; gap: 2px; margin: 0; }
+.lv-box label { font: var(--strong) var(--t-14) / 1.3 var(--font); color: var(--ink); }
+.lv-box input { width: 100%; box-sizing: border-box; min-height: 36px; margin-top: var(--s-1); padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / 1.4 var(--font); }
+.lv-box input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+.lv-box.is-wrong input { border-color: var(--ws-red); }
+.lv-box.is-wrong .ow-note { color: var(--ws-red); }
+@media (max-width: 760px) {
+  .lv-one > .ow-row { grid-column: 1; grid-row: auto; }
+  .lv-box input { min-height: 44px; font-size: 16px; }
+}
+
 /* Your business (lib/owner_business.js): the map, opened from the top of Built; the joins offered to the owner */
 .ow-app .ow-main.ow-wide { max-width: 1440px; }
 .ob-open { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-4); align-items: center; margin: var(--s-4) 0; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: 3px; color: var(--ink); text-decoration: none; }
