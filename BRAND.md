@@ -7,6 +7,20 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v17, 2026-12-22: the work, not the totals
+
+Hagen, of the signed-in product: "a lot of our software just has a lot of filler things that don't really matter. Big
+numbers showing how much money they have. I don't think that's a worry of manufacturers. They have bookkeeping." (Hagen, 2026) This
+is about `/app` and Hagen's own page; it adds to v15 and takes out its four figures.
+
+- **No total stands on Today.** It opens on what looks wrong, who to call and what waits for a yes. A dollar figure
+  shows only on the thing it is about: the bill entered twice, the invoice that is late.
+- **A figure is working type,** 16px beside its label, on every screen. None is set as a headline.
+- **Nothing is said twice.** A sentence the rows under it already say is read out to a screen reader and not shown.
+- **What waits is a row across the page:** what it is on the left, the words, its answer on the right.
+- **The introduction is one row,** with the other jobs as links under it.
+- **Built is one list a row,** and the places to go from it are rows of one panel.
+
 ## v16, 2026-12-22: the hiring band is a word, not a picture
 
 Hagen, of the photo of a telephone on the home page: it "looks like it was just used by AI ... Just make it more
@@ -31,7 +45,6 @@ entrepreneurs and their teams." This is about `/app`; it adds to v10.
 - **Names open under a list when asked for.** Built shows how many are on a list; one press shows the first three.
 - **Links are blue and plain.** No underline until pointed at, no bold underlined name.
 - **Search is in the bar** on every room wider than 900px, and across the top of Your business.
-- **Today opens on four figures:** customers, their sales over twelve months, how many are slipping, how many stopped.
 - **A customer's name opens their record** on the map (orders, prices, payments, trend), not the drawn branch.
 - **One field, one button:** white, a hairline, 3px corners, 32px (44px on a phone); the label is 12px above the field.
 
