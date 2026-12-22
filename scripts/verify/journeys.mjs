@@ -636,6 +636,77 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "shape", says: "an owner builds a tool by hand and sees it on their own numbers before keeping it, changes it, and puts the earlier version back",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, lists = async () => (await store.inputs(id)).own ?? [], before = (await lists()).length;
+      const see = page.locator("[data-shape-preview]"), said = page.locator("[data-sh-said]"), app = page.locator(APP);
+      const settled = () => page.waitForFunction(() => { const s = document.querySelector("[data-shape-preview]"); return s && !s.hasAttribute("aria-busy"); });
+      const part = (k) => page.locator(`[data-sh-rows="${k}"] > li`), pick = async (row, name, v) => { await row.locator(`select[name="${name}"]`).selectOption(v); await settled(); };
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.locator('a[href="#business?shape=1"]').click();
+      await page.locator('.sh-kinds a[href*="on=customer"]').waitFor();
+      await shot("about");
+      await page.locator('.sh-kinds a[href*="on=customer"]').click();
+      await page.locator("[data-shape-form]").waitFor();
+      check("it is on their own numbers from the first screen", (await see.locator(".ws-table tbody tr").count()) > 3 && /\$/.test(await see.innerText()), await see.innerText());
+      await shot("start", { fullPage: true });
+      // what the owner never had: how much each customer still owes, and how much of their buying that is
+      await page.locator('[data-sh-more="calcs"]').click();
+      await part("calcs").last().locator('[name="name"]').fill("Still owed");
+      await pick(part("calcs").last(), "how", "linked");
+      check("a half-made column says what it needs", /“Still owed”: choose what it is worked out from\./.test(await said.innerText()), await said.innerText());
+      await pick(part("calcs").last(), "agg", "sum");
+      await pick(part("calcs").last(), "over", "places|total_usd");
+      await pick(part("calcs").last(), "cp", "open");
+      check("half made, what was shown stays until it is whole again", (await said.innerText()) === "", await said.innerText());
+      await page.locator('[data-sh-more="show"]').click();
+      await pick(part("show").last(), "p", "still_owed");
+      check("the new column is on their numbers", /still owed/i.test(await see.locator(".ws-table thead").innerText()), await see.locator(".ws-table thead").innerText());
+      await part("show").last().locator("[data-sh-up]").click();
+      await settled();
+      await page.waitForFunction(() => /still owed/i.test(document.querySelector("[data-shape-preview] .ws-table thead th:nth-last-child(2)")?.textContent ?? ""));
+      await page.locator('[name="sort_p"]').selectOption("still_owed");
+      await settled();
+      await page.locator('[data-sh-more="where"]').click();
+      await pick(part("where").last(), "p", "still_owed");
+      await part("where").last().locator('[name="v"]').fill("0");
+      await page.locator('[data-sh-more="charts"]').click();
+      await pick(part("charts").last(), "agg", "sum");
+      await pick(part("charts").last(), "mp", "still_owed");
+      await part("charts").last().locator('[name="label"]').fill("Owed in all");
+      await page.waitForFunction(() => /owed in all/i.test(document.querySelector("[data-shape-preview]")?.innerText ?? ""));
+      const figure = await see.locator(".ws-figure-v").first().innerText();
+      check("the total is worked out", /^\$[1-9]/.test(figure), figure);
+      check("nothing is kept by looking", (await lists()).length === before, "kept");
+      await page.locator('[name="name"]').first().fill("Who owes us");
+      await page.locator('[name="every"]').selectOption("1");
+      await settled();
+      await shot("made", { fullPage: true });
+      await page.getByRole("button", { name: "Keep it", exact: true }).click();
+      await page.getByText("Kept: Who owes us. It shows on Today every Monday.").waitFor();
+      check("it opens as the tool it was shown as", (await app.locator(".ws-figure-v").first().innerText()) === figure && (await app.locator(".ws-tool-t").innerText()) === "Who owes us", await app.innerText());
+      await shot("kept");
+      // changed: one condition more, a column off, then put back
+      await page.getByRole("link", { name: "Change it" }).click();
+      await page.locator("[data-shape-form]").waitFor();
+      const rows = await part("show").count();
+      await part("show").nth(1).locator("[data-sh-less]").click();
+      await settled();
+      await page.waitForFunction((k) => document.querySelectorAll('[data-sh-rows="show"] > li').length === k, rows - 1);
+      await page.locator('[name="every"]').selectOption("0");
+      await settled();
+      await page.getByRole("button", { name: "Keep these changes" }).click();
+      await page.getByText("Kept: Who owes us, as you changed it.").waitFor();
+      const kept = (await lists()).find((o) => o.name === "Who owes us");
+      check("the change is kept, with the version before behind it", kept.every === 0 && kept.versions.length === 1 && kept.versions[0].every === 1, JSON.stringify(kept).slice(0, 300));
+      page.on("dialog", (d) => d.accept());
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.locator('[data-own-back="Who owes us"]').click();
+      await page.getByText("Put back: Who owes us").waitFor();
+      check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
+    },
+  },
+  {
     surface: "app", name: "own-sheet", says: "an owner fills a kind of their own from their Excel sheet: sees what would be kept, says which column is which, keeps it, and takes it back out",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, { setup } = await store.inputs(id);
