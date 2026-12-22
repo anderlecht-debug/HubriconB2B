@@ -1,0 +1,133 @@
+#!/usr/bin/env node
+/**
+ * The signed-in product on the files of a mid-size business, timed step by step.
+ *
+ *   node scripts/trial/big_bench.mjs [--lines 120000] [--json] [--keep folder]
+ *
+ * --keep writes each answer to a file in that folder. Two runs kept before and after a change made only for speed must
+ * be the same, byte for byte: diff -r before after
+ *
+ * An invented wholesaler (every name and figure made up): 1,200 customers, 6,000 items, three years of invoice lines and
+ * a seventh as many bill lines. Its exports go through the app's one door (lib/owner_route.js handleOwner) as a
+ * browser sends them, then each screen an owner opens is asked for, over a store that writes and reads its rows as JSON,
+ * as the database does. What is not here: the network, and the database's own time.
+ *
+ *   bigFiles({ lines }) -> { invoices, bills }      the same text every time
+ *   bigApp({ lines }) -> { ask(method, query, body), files, store, id }
+ */
+import { gzipSync } from "node:zlib";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { memoryStore } from "../../lib/agent_store.js";
+import { fakeDb } from "../../lib/checkout_fakes.mjs";
+import { handleOwner } from "../../lib/owner_route.js";
+import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
+import { startSession } from "../../lib/sign_in_server.js";
+
+/** The day it is for this company, whatever the clock says. */
+export const TODAY = "2026-12-14";
+const DAY = 86400000, FROM = Date.parse("2023-12-15T12:00:00Z"), DAYS = 1094;
+const dice = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const FIRST = "Harlow Kestrel Brightwater Tamarack Osprey Fenwick Larkin Redfern Stonebridge Calloway Wexford Ironvale Northgate Alder Corbin Thistle Marlow Pinecrest Dunmore Eastlake Fairmont Granger Hollis Ingram Jasper Kirkwood Linden Millbrook Norwood Oakhurst Prescott Quarry Ridgeway Sheffield Tilden Underwood Vantage Westbrook Yarrow Zephyr".split(" ");
+const LAST = ["Machine", "Fabrication", "Mechanical", "Equipment Repair", "Manufacturing", "Precision", "Steel Works", "Industrial Services", "Tool & Die", "Welding", "Plumbing Supply", "Contractors", "Hydraulics", "Millwork", "Plastics", "Foundry", "Electric", "Marine", "Packaging", "Foods", "Conveyor", "Pump & Valve", "Sheet Metal", "Castings", "Builders", "Restoration", "Truck Parts", "Farm Supply", "Coatings", "Sign Co"];
+const FAMILY = [["Hex cap screws", "HCS"], ["Hex nuts", "NUT"], ["Flat washers", "WSH"], ["Wedge anchors", "ANC"], ["Threaded rod", "TRD"], ["Cut-off wheels", "COW"], ["Flap discs", "FLD"], ["Grinding wheels", "GRW"], ["Carbide end mills", "EM"], ["Carbide inserts", "INS"], ["Drill bits", "DRL"], ["Cutting fluid", "CTF"], ["Hydraulic hose", "HYH"], ["Hose fittings", "HYF"], ["Quick couplers", "QDC"], ["Welding wire", "WWR"], ["Stick electrodes", "ROD"], ["Contact tips", "TIP"], ["Cut-resistant gloves", "GLV"], ["Safety glasses", "GLS"], ["Ear plugs", "EAR"], ["Absorbent pads", "ABS"], ["Ball valves", "BLV"], ["Pipe nipples", "PIP"], ["Roller chain", "RCH"], ["V-belts", "VBT"], ["Pillow block bearings", "PBB"], ["Cable ties", "CBT"], ["Shop rags", "RAG"], ["Epoxy adhesive", "EPX"]];
+const SIZES = ["1/4", "5/16", "3/8", "7/16", "1/2", "9/16", "5/8", "3/4", "7/8", "1", "1-1/8", "1-1/4", "1-1/2", "1-3/4", "2", "2-1/2", "3", "4", "5", "6"];
+const GRADES = ["zinc", "stainless", "grade 5", "grade 8", "black oxide", "brass", "galvanized", "plain", "316 stainless", "nylon"];
+const MAKERS = "NORDEN FASTENER|HALVARD ABRASIVES|TESSON TOOLING|MERIDIAN FLUID POWER|CALDER WELDING PRODUCTS|PRESCOTT SAFETY|OSTLER VALVE|VANTREY BEARING|DELMONT CHAIN|KIRBY CHEMICAL".split("|");
+const q = (s) => (/[",]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s), usd = (c) => (c / 100).toFixed(2), iso = (t) => new Date(t).toISOString().slice(0, 10);
+
+export function bigFiles({ lines = 120_000 } = {}) {
+  const r = dice(20261214), pick = (xs) => xs[Math.floor(r() * xs.length)];
+  const customers = FIRST.flatMap((f) => LAST.map((l) => `${f} ${l}`)).map((name, i) => ({ name, no: `C${String(10001 + i)}`, at: r() })).sort((a, b) => a.at - b.at)
+    .map((c, i) => ({ ...c, weight: 1 / (i + 12), leaves: r() < 0.12 ? 500 + r() * 500 : Infinity, terms: pick([15, 30, 30, 45]), slow: r() < 0.15 }));
+  const items = FAMILY.flatMap(([words, code], f) => SIZES.flatMap((s, i) => GRADES.map((g, j) => ({ code: `${code}-${String(i + 1).padStart(2, "0")}${String(j + 1).padStart(2, "0")}`, name: `${words}, ${s} in, ${g}`, cost: 300 + Math.floor(r() * 9000), maker: MAKERS[f % MAKERS.length], at: r() }))))
+    .sort((a, b) => a.at - b.at);
+  for (const c of customers) c.buys = Array.from({ length: 12 + Math.floor(r() * 40) }, () => items[Math.floor(r() ** 2 * items.length)]);
+  const sum = customers.reduce((s, c) => s + c.weight, 0), ladder = []; let run = 0;
+  for (const c of customers) ladder.push(run += c.weight / sum);
+  const who = () => { const x = r(); let lo = 0, hi = ladder.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (ladder[m] < x) lo = m + 1; else hi = m; } return customers[lo]; };
+  const costAt = (it, day) => Math.round(it.cost * (1 + 0.04 * Math.floor(day / 365)));
+  const out = ["Invoice No,Invoice Date,Customer No,Customer,Item Code,Item Description,Qty,Unit Price,Amount,Due Date,Paid Date"];
+  for (let no = 100001; out.length <= lines; no++) {
+    const day = Math.floor(((out.length - 1) / lines) * DAYS), c = who();
+    if (day > c.leaves) continue;
+    const t = FROM + day * DAY, due = t + c.terms * DAY, paid = due + (c.slow ? 10 + r() * 40 : r() * 14 - 7) * DAY, n = 1 + Math.floor(r() * 7);
+    for (const it of new Set(Array.from({ length: n }, () => pick(c.buys)))) {
+      const qty = 1 + Math.floor(r() ** 2 * 40), price = Math.round(costAt(it, day) * 1.35);
+      out.push([no, iso(t), c.no, q(c.name), it.code, q(it.name), qty, usd(price), usd(price * qty), iso(due), paid < Date.parse(`${TODAY}T12:00:00Z`) ? iso(paid) : ""].join(","));
+    }
+  }
+  const bills = ["Bill No,Bill Date,Supplier,Item Code,Item Description,Qty,Unit Cost,Amount"], many = Math.round(lines / 7);
+  for (let no = 5001; bills.length <= many; no++) {
+    const day = Math.floor(((bills.length - 1) / many) * DAYS), maker = pick(MAKERS), its = items.filter((x) => x.maker === maker);
+    for (const it of new Set(Array.from({ length: 1 + Math.floor(r() * 12) }, () => its[Math.floor(r() ** 2 * its.length)]))) {
+      const qty = 10 + Math.floor(r() * 200), cost = costAt(it, day);
+      bills.push([`B${no}`, iso(FROM + day * DAY), maker, it.code, q(it.name), qty, usd(cost), usd(cost * qty)].join(","));
+    }
+  }
+  return { invoices: `${out.join("\n")}\n`, bills: `${bills.join("\n")}\n` };
+}
+
+const ID = "big";
+export async function bigApp({ lines = 120_000 } = {}) {
+  const files = bigFiles({ lines }), now = () => new Date(`${TODAY}T16:00:00Z`);
+  const user = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
+  const db = fakeDb({ clients: [{ id: ID, company_name: "Invented Supply", contact_name: "Marcus", retainer_started_at: `${TODAY}T10:00:00Z` }], client_users: [{ user_id: user.id, client_id: ID, role: "owner" }] }, { users: [user] });
+  const signIn = memorySignInStore({ users: db.users }), store = memoryStore({ clients: { [ID]: {} } });
+  const cookie = (await startSession(signIn, { userId: user.id, now: now() })).cookie.split(";")[0];
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
+  const ask = async (method, query = "", body = null) => {
+    const r = await handleOwner(new Request(`https://hubricon.com/api/owner${query}`, { method, headers: { cookie, origin: "https://hubricon.com", "sec-fetch-site": "same-origin", ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }),
+      { env, db, makeStore: () => store, signIn: () => signIn, now });
+    return { status: r.status, data: await r.json() };
+  };
+  return { ask, files, store, id: ID };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const args = process.argv.slice(2), lines = Number(args.includes("--lines") ? args[args.indexOf("--lines") + 1] : 120_000);
+  const app = await bigApp({ lines }), mb = (s) => `${(s.length / 1e6).toFixed(1)} MB`;
+  console.log(`invoices ${mb(app.files.invoices)} (${mb(gzipSync(app.files.invoices))} squeezed), bills ${mb(app.files.bills)}`);
+  const said = [], keep = args.includes("--keep") ? args[args.indexOf("--keep") + 1] : null;
+  if (keep) mkdirSync(keep, { recursive: true });
+  // an id made at random is the one thing that differs between two runs
+  const plain = (x) => { const ids = new Map(); return JSON.stringify(x, null, 1).replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g, (id) => ids.get(id) ?? ids.set(id, `id-${ids.size + 1}`).get(id)); };
+  const time = async (what, fn) => {
+    const t = performance.now(), r = await fn(), ms = Math.round(performance.now() - t);
+    said.push({ what, ms, status: r.status, kb: Math.round(JSON.stringify(r.data).length / 1024), peak_mb: Math.round(process.memoryUsage().rss / 1e6) });
+    if (keep) writeFileSync(path.join(keep, `${String(said.length).padStart(2, "0")}-${what.replace(/\W+/g, "-").slice(0, 60)}.json`), plain(r.data));
+    if (r.status !== 200) said.at(-1).say = r.data.say;
+    if (!args.includes("--json")) { const s = said.at(-1); console.log(`${String(s.ms).padStart(7)} ms  ${String(s.kb).padStart(6)} KB  ${String(s.peak_mb).padStart(5)} MB  ${s.status}  ${s.what}${s.say ? `: ${s.say}` : ""}`); }
+    return r;
+  };
+  const b = (q) => `?business=${encodeURIComponent(q)}`;
+  await time("send three years of invoices", () => app.ask("POST", "", { file: { name: "invoices.csv", text: app.files.invoices } }));
+  await time("send three years of bills", () => app.ask("POST", "", { file: { name: "bills.csv", text: app.files.bills } }));
+  await time("this is my business", () => app.ask("POST", "", { map: true }));
+  await time("open Today", () => app.ask("POST", "", { open: true }));
+  await time("Home", () => app.ask("GET"));
+  await time("the map", () => app.ask("GET", b("")));
+  await time("customers", () => app.ask("GET", b("thing=customer")));
+  await time("items", () => app.ask("GET", b("thing=item")));
+  await time("orders", () => app.ask("GET", b("thing=order")));
+  const cust = app.files.invoices.split("\n")[1].split(",")[3];
+  const found = await time("search a customer", () => app.ask("GET", b(`q=${cust}`)));
+  const key = /thing=customer&amp;key=([^"&]+)/.exec(found.data.html ?? "")?.[1];
+  if (key) await time("one customer", () => app.ask("GET", b(`thing=customer&key=${key}`)));
+  await time("search an item", () => app.ask("GET", b("q=stainless ball valves")));
+  await time("search a question", () => app.ask("GET", b("q=who has not ordered lately")));
+  for (const words of ["Tell me who hasn't ordered in 60 days", "Late invoices, who owes me money past due", "Tell me when a customer stops buying one item", "Which items cost me more than they did"]) {
+    const r = await time(`tell Hubris: ${words}`, () => app.ask("POST", "", { gap: { do: "say", words } }));
+    const ready = r.data.view?.yours?.proposed?.find((p) => p.from === "gap");
+    if (ready) await time(`keep it: ${ready.name}`, () => app.ask("POST", "", { own: { do: "keep", key: ready.key } }));
+  }
+  await time("Home, with those lists kept", () => app.ask("GET"));
+  const kept = (await app.store.inputs(app.id)).own[0]?.name;
+  if (kept) await time(`open a list: ${kept}`, () => app.ask("GET", b(`tool=${encodeURIComponent(kept)}`)));
+  await time("one item", () => app.ask("GET", b(`thing=item&key=${app.files.invoices.split("\n")[1].split(",")[4]}`)));
+  await time("fill in many customers", () => app.ask("GET", b("thing=customer&sheet=1")));
+  const newer = app.files.invoices.split("\n"), week = [newer[0], ...newer.slice(-800)].join("\n");
+  await time("send this week's invoices", () => app.ask("POST", "", { file: { name: "week.csv", text: week } }));
+  if (args.includes("--json")) console.log(JSON.stringify(said));
+}
