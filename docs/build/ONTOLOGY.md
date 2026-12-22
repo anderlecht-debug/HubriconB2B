@@ -150,6 +150,9 @@ view shows, and a kind with two days needs one of them named, so what is not pla
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
+- the files' last day itself, which `lib/last_day.js` works out for all of `lib/`: the latest day on the lines, except that
+  one dated after tomorrow does not move it. Such an invoice stays a sale and stays owed, is never late, and is left out
+  of the last four weeks, the last year and every trend until its day comes. The owner is told of it while they get started
 - a day counted from the files' last day, or from today for what the business enters by hand (`dayOf(kind)`), in any
   condition: "90 days ago", "today", "in 14 days", [measured] [count]
   or a day of the calendar that moves on with it, "start of this month", "end of next week";
