@@ -528,6 +528,30 @@ export const JOURNEYS = [
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
+    surface: "app", name: "try-on-list", says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
+    async go({ page, url, world, check, shot }) {
+      await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
+        { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
+      const address = `${url}/#business?tool=What+we+sell+most`;
+      await page.goto(address, { waitUntil: "load" });
+      await page.waitForSelector(".ws-tool");
+      const open = page.locator(".ws-tool summary", { hasText: "Try a change on" }), all = Number((await open.innerText()).match(/\d+/)?.[0] ?? 1);
+      await open.click();
+      await shot("form");
+      await page.fill('form[data-to] input[name="price"]', "4");
+      await page.click("form[data-to] button");
+      await page.waitForSelector(".ob-try");
+      const said = await page.locator(".ob-try").innerText();
+      check("it says what 4% more on all of them comes to", new RegExp(`${all} items: prices up 4%`, "i").test(said) && /You keep \$[\d,]+ more/.test(said), said.slice(0, 400));
+      await shot("tried");
+      const one = page.locator(".ws-rail a").first();
+      await one.click();
+      await page.waitForFunction(() => !document.querySelector(".ob-try") && document.querySelector('.ws-rail a[aria-current="true"]'));
+      const fewer = await page.locator(".ws-tool summary", { hasText: "Try a change on" }).innerText();
+      check("a filter chosen, the change is offered on those alone", Number(fewer.match(/\d+/)?.[0] ?? 1) < all, `${fewer}, of ${all}`);
+    },
+  },
+  {
     surface: "app", name: "odd", says: "mistakes typed into the files are on the map, each opens its own line, and the item's page shows its own",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business`, { waitUntil: "load" });
