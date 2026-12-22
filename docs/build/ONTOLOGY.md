@@ -591,6 +591,9 @@ and opens the line itself. The customer's, item's and supplier's own pages carry
 - **What it leaves alone, because it is how a business runs**: a rise that moved several prices by one ratio, a price
   others pay, a quantity price, a discount of a whole percent, a price of part of a cent, freight and one-off jobs,
   standing orders, a small restock, free lines, credits, and a repeat already credited back.
+- **The owner's answer.** "This is right" (or "Not a repeat") takes a line off every page, for everyone, and "Show it again"
+  brings it back. An owner or a manager who sees costs and prices has the buttons (`lib/access.js`). The answer is kept in `setup.right` by what is on the
+  line, so the same line in the next file stays gone and one changed since is new. Both are logged (`odd_right`, `odd_again`).
 - **What it misses.** A slip smaller than a quarter of the price, a quantity under five times the usual, and a repeat that
   came as late as an ordinary order would. A real rise on one item alone is shown, since it looks the same as a slip.
 
@@ -610,7 +613,7 @@ cent, a 30% supplier rise, standing orders that come early). On seeds 1001, 1002
 | Cost, decimal right | 100% | 100% [measured: odd_bench] |
 | Cost, first digit wrong | 48% | 51% [measured: odd_bench] |
 | Bill quantity, a zero more | 90% | 87% [measured: odd_bench] |
-| Billed twice | 82% | 87% [measured: odd_bench] |
+| Billed twice | 87% | 87% [measured: odd_bench] |
 | Raised with no mistake there, every 4 weeks | 0.0 | 1.0 [measured: odd_bench] [count] |
 
 `supplier_bill` gains the bill's number (`lib/model.js`), which the importer already read.
@@ -664,4 +667,4 @@ were set: how many were said within 16 weeks, and the days until half of those w
 | The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. Next: the owner's "this one is right" on a line worth a look or a thing that waits. Then a block, so a built tool can try a change too. |
+| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. The owner can say a line worth a look is right. Next: a block, so a built tool can try a change too. Then the owner's word on a thing that waits, such as an invoice they agreed to wait for. |

@@ -439,6 +439,18 @@ export const JOURNEYS = [
       const own = await page.locator(".ob-odd").innerText();
       check("the item's own page carries it, and only its own", /slipped decimal/.test(own) && !/is there twice/.test(own), own.slice(0, 300));
       await shot("item");
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await row.getByRole("button", { name: "This is right" }).click();
+      await page.waitForFunction(() => /You said 1 line is right/.test(document.querySelector(".ob-odd")?.innerText ?? ""));
+      const left = await page.locator(".ob-odd").innerText();
+      check("one the owner says is right goes, the others stay, and it says so on the card", !/slipped decimal/.test(left) && /zero too many/.test(left) && /won't show that one again/.test(left), left.slice(0, 500));
+      await shot("right");
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".ob-odd-r");
+      check("it is still gone the next time", !/slipped decimal/.test(await page.locator(".ob-odd").innerText()));
+      await page.getByRole("button", { name: "Show it again" }).click();
+      await page.waitForFunction(() => /slipped decimal/.test(document.querySelector(".ob-odd")?.innerText ?? ""));
+      check("and comes back when they ask for it", !(await page.locator(".ob-odd-r").count()));
     },
   },
   {

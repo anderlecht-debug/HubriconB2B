@@ -735,7 +735,8 @@ document.addEventListener("click", async (e) => {
   const { status, data } = await api("POST", { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1" } });
   if (status === 401) return showSignin();
   if (status === 200 && view) { view = { ...(data.view ?? view), businessMap: { html: data.html } }; draw(); }
-  const said = $("[data-join-said]");
+  // said on the card it was pressed on, where that card has a line of its own
+  const said = $(`[data-join-said="${b.dataset.join.split("|")[0]}"]`) ?? $("[data-join-said]");
   if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   b.disabled = false;
 });

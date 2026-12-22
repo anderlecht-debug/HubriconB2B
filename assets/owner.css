@@ -568,6 +568,10 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-odd-l p { margin: 0; }
 .ob-odd-t { font-weight: 600; }
 .ob-odd-t span { font-weight: 400; color: var(--ink-3); }
+.ob-odd-l .ws-actions { padding: var(--s-2) 0 0; border: 0; }
+.ob-odd-r { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+.ob-odd > .ow-note { padding: 0 var(--s-4) var(--s-3); }
+.ob-odd > .ow-note:empty { display: none; }
 .ob-odd > .ob-why { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--ws-rule); }
 /* where work waits: a row a step, and under it the customers or suppliers whose work has waited past its usual */
 .ob-flow { margin: 0 0 var(--s-5); }
