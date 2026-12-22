@@ -3,6 +3,7 @@
  * at each width in WIDTHS (or `widths`). `go` is handed { page, url, world, shot, check, phone, context }:
  *   check(what, ok, saw)  one claim, in plain words, with what was seen when it is false
  *   shot(name)            a picture kept as evidence
+ * An app journey can ask for its own company and day with `world` (appWorld in world.mjs).
  * Beside its own checks every journey fails on an uncaught error, an error in the console, a request to this machine
  * that failed, a broken picture, or a page wider than the screen.
  * Add a journey with the feature it proves. Never loosen a check to get one through: a failing check is a finding.
@@ -10,6 +11,7 @@
 import { PAGES } from "../build-pages.mjs";
 import { BEATS } from "../../lib/demo.js";
 import { fileFor, redirectFor } from "./world.mjs";
+import { PAPERS, paperFile } from "../trial/papers.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -284,6 +286,38 @@ export const JOURNEYS = [
       await page.waitForSelector("[data-gap-words]");
       check("the list is still built after a reload", (await page.locator('[data-own-drop="Suppliers that went up"]').count()) === 1, "gone");
       await shot("built");
+    },
+  },
+  {
+    surface: "app", name: "papers", says: "an owner sends a bill that adds up, one that doesn't and an order, puts the wrong one right, changes one, and sees them side by side",
+    // the invented papers are from November and December 2026; no model reads them here, a stand-in answers with what is printed
+    world: { papers: true, today: "2026-12-21" },
+    async go({ page, url, check, shot }) {
+      const send = ["purchase_order", "bill_per_hundred", "bill_line_wrong"].map((id) => { const f = paperFile(PAPERS.find((p) => p.id === id)); return { name: f.name, mimeType: "application/pdf", buffer: Buffer.from(f.data, "base64") }; });
+      const said = page.locator("[data-papers-said]"), card = (no) => page.locator(".pp-ask", { hasText: no }), row = (no) => page.locator(".pp-used tr", { hasText: no });
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await page.click('a[href="#business?papers=1"]');
+      await page.waitForSelector("[data-papers]", { state: "attached" });
+      await page.setInputFiles("[data-papers]", send);
+      await said.filter({ hasText: "I read 3 papers." }).waitFor();
+      check("two add up and one waits", /2 add up and are in use\. 1 needs a look/.test(await said.innerText()), await said.innerText());
+      check("the line that is wrong is named", (await card("PA-20988").innerText()).includes("80 at 4.85 is $388.00, and the line reads $428.00"), await card("PA-20988").innerText());
+      check("the order and its bill are side by side", (await page.locator(".pp-beside").innerText()).includes("billed at $13.15/C, ordered at $12.90/C. $3.00 more on 1,200"), await page.locator(".pp-beside").innerText());
+      await shot("sent");
+      await card("PA-20988").locator('[name="line.1.amount"]').fill("388.00");
+      await card("PA-20988").locator('[name="total"]').fill("388.00");
+      await card("PA-20988").locator('button[value="fix"]').click();
+      await row("PA-20988").waitFor();
+      check("put right, it is in use", /adds up now and is in use/.test(await said.innerText()), await said.innerText());
+      await row("88213").locator('[data-paper-do="reopen"]').click();
+      await card("88213").locator('[name="date"]').fill("11/19/2026");
+      await card("88213").locator('button[value="fix"]').click();
+      await row("88213").waitFor();
+      check("one in use can be changed", (await row("88213").innerText()).includes("Nov 19, 2026"), await row("88213").innerText());
+      await page.reload({ waitUntil: "load" });
+      await row("88213").waitFor();
+      check("they are still there after a reload", (await page.locator(".pp-used tbody tr").count()) === 3, `${await page.locator(".pp-used tbody tr").count()} papers`);
+      await shot("in-use");
     },
   },
   {
