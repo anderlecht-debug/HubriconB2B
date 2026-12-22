@@ -260,6 +260,8 @@
 .ws-pivot .ws-sum, .ws-pivot tfoot > tr > * { font-weight: var(--strong); }
 .ws-pivot tfoot > tr > * { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--rule-2); border-bottom: 0; }
 .ws-pivot tfoot th:first-child, .ws-pivot tfoot .ws-sum { z-index: 2; background: var(--paper); }
+/* on a phone the name stays and the total scrolls with the months, so there is room for them */
+@media (max-width: 760px) { .ws-pivot .ws-sum, .ws-pivot thead .ws-sum { position: static; } .ws-pivot tfoot .ws-sum { right: auto; } }
 .ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--s-4); align-items: start; }
 .ws-lower > .ws-card { margin: 0 0 var(--s-4); }
 .ws-lower > .ws-tool-table:only-child { grid-column: 1 / -1; }
@@ -483,6 +485,12 @@
 .ob-now { color: var(--ink-3); font-size: var(--t-12); white-space: nowrap; }
 .ob > [data-business-said] { margin: 0 0 var(--s-3); color: var(--ink); }
 .ob > [data-business-said]:empty { display: none; }
+
+/* a built list, opened (lib/owner_tool.js) */
+.ob-built > .ow-note, .ob-built > .ow-greeting, .ob-built > .ow-line, .ob-built > .ow-said { margin-inline: var(--s-4); }
+.ob-built > .ws-actions { align-items: center; border-bottom: 0; }
+.ob-built a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.ow-app a.ow-save { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* Your business: an action on one thing, opened as a small form under its button */
 .ob-act { display: inline-block; vertical-align: top; }
