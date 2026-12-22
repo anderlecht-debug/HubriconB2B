@@ -223,6 +223,7 @@
    the filter rail down the right, as the field guide's Workshop screens are laid out (docs/build/ONTOLOGY.md) */
 .ws-tool { display: grid; grid-template-columns: minmax(0, 1fr) 248px; gap: 0; align-items: start; min-height: 100%; }
 .ws-tool-main { padding: var(--s-4); min-width: 0; }
+.ws-tool-main:only-child { grid-column: 1 / -1; }
 .ws-tool-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-4); }
 .ws-tool-t { margin: 0; font: var(--strong) var(--t-20) / 1.25 var(--font); letter-spacing: -0.01em; }
 .ws-tool-w { margin: 0; font-size: var(--t-14); color: var(--ink-3); flex: 1 1 20rem; }
@@ -847,6 +848,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */
 .ob-docs { display: flex; gap: var(--s-3); align-items: center; margin: 0 0 var(--s-4); padding: 0; border: 0; }
+.ob-built > .ob-docs { margin: var(--s-3) var(--s-4) var(--s-2); }
 .ob a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .dc-desk { display: grid; grid-template-columns: minmax(0, 816px) minmax(240px, 300px); gap: var(--s-5); align-items: start; }
 .dc-paper { background: var(--paper-3); border: 1px solid var(--rule); color: var(--ink); font-size: var(--t-14); line-height: 1.5; }
@@ -1003,4 +1005,101 @@ button.ow-menu-i { width: 100%; border: 0; background: none; text-align: left; f
   .in-f { padding: var(--s-1) var(--s-4) var(--s-3); }
   .in-f .ow-later { padding: 0; }
   .in-strip a.ws-btn { min-height: 44px; }
+}
+/* ── a board and a calendar (lib/board_page.js): cards moved by hand, dragged or from their Move button (assets/board.js) ── */
+.bd { margin: 0 0 var(--s-4); }
+.bd-why { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ink-2); background: var(--paper); border-bottom: 1px solid var(--rule); }
+.bd-cols { display: flex; align-items: stretch; overflow-x: auto; background: var(--paper); }
+.bd-col { flex: 1 0 220px; min-width: 0; padding: 0 var(--s-2) var(--s-3); }
+.bd-col + .bd-col { border-left: 1px solid var(--rule); }
+.bd-h { display: flex; align-items: baseline; gap: var(--s-2); padding: var(--s-3) var(--s-1) var(--s-2); }
+.bd-h h3 { margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); overflow-wrap: anywhere; }
+.bd-n, .bd-sum { font-size: var(--t-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.bd-sum { margin-left: auto; }
+.bd-lates { margin: 0; font-size: var(--t-12); font-weight: var(--strong); color: var(--ws-red); font-variant-numeric: tabular-nums; }
+.bd-lates a { color: inherit; }
+.bd-late { grid-column: 1 / -1; margin: 0; }
+.bd-who a { color: var(--blue-ink); }
+.bd-l { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); }
+.bd-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-1) var(--s-2); align-items: start; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; font-size: var(--t-14); }
+.bd-card[draggable] { cursor: grab; }
+.bd-t { color: var(--ink); font-weight: var(--strong); text-decoration: none; overflow-wrap: anywhere; line-height: 1.35; }
+.bd-t:hover { color: var(--blue-ink); text-decoration: underline; }
+.bd-v { grid-column: 1 / -1; display: grid; gap: 2px; margin: 0; font-size: 13px; }
+.bd-v > div { display: flex; gap: var(--s-2); }
+.bd-v dt { flex: none; color: var(--ink-3); }
+.bd-v dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.bd-m { grid-column: 2; grid-row: 1; min-height: 24px; padding: 0 var(--s-2); font-size: var(--t-12); color: var(--ink-2); }
+.bd-card.is-dragged { opacity: 0.45; }
+.bd-card.is-moving { border-color: var(--blue); }
+.bd .is-over { background: var(--blue-wash); box-shadow: inset 0 0 0 2px var(--blue); }
+.bd .is-shut { opacity: 0.5; }
+.bd-more { margin: var(--s-2) var(--s-1) 0; font-size: 13px; color: var(--ink-3); }
+.bd-more a { color: var(--blue-ink); }
+.ob-built .ob-docs a[aria-current], .cal-nav a[aria-current] { background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
+.cal-h { flex-wrap: wrap; justify-content: flex-start; }
+.cal-t { margin: 0; font: var(--strong) var(--t-16) / 1.3 var(--font); }
+.cal-nav { display: flex; flex-wrap: wrap; gap: var(--s-1); margin-left: auto; }
+.cal-nav .ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.cal-span { display: flex; gap: var(--s-1); margin-left: var(--s-3); }
+.cal-week, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.cal-week span { padding: var(--s-1) var(--s-2); font: var(--strong) var(--t-12) / 1.4 var(--font); color: var(--ink-3); border-bottom: 1px solid var(--rule); }
+.cal-day { min-height: 104px; padding: var(--s-1); border-bottom: 1px solid var(--rule); min-width: 0; }
+.cal-day:not(:nth-child(7n)) { border-right: 1px solid var(--rule); }
+.cal.is-week .cal-day { min-height: 260px; }
+.cal-day.is-out { background: var(--paper); }
+.cal-day.is-out .cal-x { color: var(--ink-4); }
+.cal-d { display: flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-1); padding: 2px var(--s-1); font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.cal-now { font-size: var(--t-12); font-weight: var(--strong); color: var(--blue-ink); }
+.cal-day.is-today .cal-x { font-weight: var(--strong); color: var(--blue-ink); }
+.cal-days .bd-card { grid-template-columns: minmax(0, 1fr); padding: var(--s-1) var(--s-2); font-size: 13px; }
+.cal-days .bd-m { grid-column: 1; grid-row: auto; justify-self: start; }
+.cal-tray { padding: 0 var(--s-3) var(--s-3); }
+.cal-tray .bd-l { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); min-height: 32px; }
+.cal-none { border-bottom: 1px solid var(--rule); }
+@media (min-width: 761px) {
+  .cal-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .cal:not(.is-week) .cal-days :is(.bd-v > div:not(.bd-who), .bd-who dt) { display: none; }
+  .cal:not(.is-week) .cal-days .bd-v:not(:has(.bd-who)) { display: none; }
+  /* a long board scrolls in its own frame, so which column a card is in stays in sight */
+  .bd-cols { max-height: max(420px, calc(100dvh - 120px)); overflow-y: auto; }
+  .bd-h { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+  .cal-tray .bd-h { position: static; background: none; }
+}
+.bd-said { position: fixed; z-index: 6; left: 50%; bottom: var(--s-4); translate: -50% 0; display: flex; align-items: center; gap: var(--s-3); width: max-content; max-width: calc(100vw - 2 * var(--s-3)); min-height: 0; padding: var(--s-2) var(--s-3); border-radius: 3px; background: var(--ws-ink); color: var(--ws-bar-ink); font-size: var(--t-14); }
+/* nothing said yet: there for a screen reader, and out of everyone else's way */
+.bd-said.is-off { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); pointer-events: none; }
+.bd-said-t { margin: 0; }
+.bd-do { flex: none; min-height: 32px; padding: 0 var(--s-3); border: 1px solid var(--ws-bar-ink-2); border-radius: 3px; background: none; color: inherit; font: var(--strong) var(--t-14) / 1 var(--font); cursor: pointer; }
+.bd-do[hidden] { display: none; }
+.bd-dialog { margin: auto; width: min(22rem, calc(100vw - 2 * var(--s-4))); min-height: 0; padding: var(--s-4); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
+.bd-dialog::backdrop { background: color-mix(in srgb, var(--ws-ink) 45%, transparent); }
+.bd-dialog form { display: grid; gap: var(--s-3); margin-top: var(--s-3); }
+.bd-now { margin: var(--s-1) 0 0; font-size: var(--t-14); color: var(--ink-3); }
+.bd-choices { display: grid; gap: var(--s-2); margin: var(--s-3) 0; }
+.bd-choices .ws-btn { min-height: 40px; }
+.bd-choices.is-row { display: flex; flex-wrap: wrap; margin: 0; }
+.bd-choices:empty { display: none; }
+@media (max-width: 760px) {
+  .bd-cols { scroll-snap-type: x proximity; }
+  .bd-col { flex: 0 0 min(78vw, 300px); scroll-snap-align: start; }
+  .bd-m { min-height: 40px; min-width: 60px; font-size: var(--t-14); }
+  .cal-week { display: none; }
+  .cal-nav { margin-left: 0; width: 100%; }
+  .cal-nav .ws-btn { min-height: 40px; }
+  .cal-span { margin-left: 0; }
+  /* a month on a phone is the days that hold something, one under another */
+  .cal-days { grid-template-columns: minmax(0, 1fr); }
+  .cal .cal-day.cal-day { min-height: 0; padding: var(--s-2) var(--s-3); border-right: 0; }
+  .cal-day.is-out, .cal-day.is-empty:not(.is-today) { display: none; }
+  .cal-x { display: none; }
+  .cal-w { font-weight: var(--strong); color: var(--ink); }
+  .cal-days .bd-card { grid-template-columns: minmax(0, 1fr) auto; padding: var(--s-2) var(--s-3); font-size: var(--t-14); }
+  .cal-days .bd-m { grid-column: 2; grid-row: 1; }
+  .bd-said { bottom: calc(64px + var(--s-3)); width: calc(100vw - 2 * var(--s-3)); justify-content: space-between; }
+}
+@media (hover: hover) and (min-width: 761px) {
+  /* a mouse drags; the button shows for the card under it and for the keyboard, and so does a month's card that nobody has */
+  .cal:not(.is-week) .cal-days .bd-card:not(:hover, :focus-within) .bd-who.is-none { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cal-days .bd-card:not(:hover, :focus-within) .bd-m { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); min-height: 0; padding: 0; }
 }

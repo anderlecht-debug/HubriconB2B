@@ -8,6 +8,8 @@ whether it is to do, waiting or done, the day it is due, and a note. When a new 
 - **On the list's own screen**: a line saying how many are still open, what they come to and who has them; a tick on
   each row and one form for all the ticked ones; a "Who has it" column; and, beside the row that is open, its own form
   and what has happened to it. Under the table, what closed by itself in the last 30 days [inference].
+- **On a board or a calendar they keep** (`docs/build/ONTOLOGY.md`): each card still to do says who has it, and opens the
+  same form under the board. A job moved to Done there leaves the list, so its row closes by itself.
 - **On Today, "Mine"**: every row that is yours across every list, late first, with a note and one tap for waiting or
   done. The owner, and a manager who sees costs and prices, also get "Who has what": each list someone is working on,
   what is still open on it, and what others or the files changed in the last seven days.
