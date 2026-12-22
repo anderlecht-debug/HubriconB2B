@@ -92,6 +92,24 @@ them. Owners' own words replace them once owners agree to it. [inference]
 A number said out loud is in the list (`lib/figures_said.js`): days, a percent, how many to show, a
 weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure, and an unsure ear asks the AI builder once Hagen turns it on.
 
+### Their own kinds
+
+`node scripts/trial/own_kinds.mjs` puts 320 sentences about the things only one shop has (presses, permits, bee yards) [measured] [count]
+to the same path, on 23 invented shops, and sets the rows each list shows beside the rows a sensible [measured] [count]
+person would want.
+An agent that had not seen the reader (`lib/own_kind_lists.js`) wrote the shops, the sentences and the answers.
+
+| Sentences never seen before, the first time they were read (2026-12-22) | Count | Basis |
+|---|---|---|
+| Something kept on the kind answers: the right rows | 57 of 80 | [measured: on invented sentences] [count] |
+| The same: other rows | 11 of 80 | [measured: on invented sentences] [count] |
+| The same: nothing | 12 of 80 | [measured: on invented sentences] [count] |
+| Nothing kept answers it: rightly no list | 34 of 40 | [measured: on invented sentences] [count] |
+
+Before, the same path made the right list for none of them, since the ear knew only the shared kinds. The reader has since [inference]
+learned from these too, and now gets 78 of the 80 and 39 of the 40, which shows only what was fixed. A new owner's words [measured: on invented sentences] [count]
+should be expected to do as the first reading did. [inference] The list is shown with the line it is drawn at before the owner keeps it.
+
 ### Gap by gap
 
 "True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that

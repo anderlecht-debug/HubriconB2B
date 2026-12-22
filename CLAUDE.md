@@ -77,7 +77,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   beside the truth (about 4 minutes): run it after a change to an importer, `lib/resolve.js` or how the ontology reads
   its inputs. `node scripts/trial/paper_bench.mjs` puts one misread into each of 400 invented bills and counts what
   the check stops (about 10 seconds): run it after a change to `lib/paper.js`.
-  `node scripts/trial/ear.mjs` puts sentences Hubris's ear was never taught to
+  `node scripts/trial/own_kinds.mjs` puts sentences about the things only one shop has (presses, permits, bee yards) to
+  the gap box and counts the right lists (about 2 seconds): run it after a change to `lib/own_kind_lists.js`,
+  `lib/figures_said.js` or how a kind is set up. `node scripts/trial/ear.mjs` puts sentences Hubris's ear was never taught to
   it and counts the right lists (about 5 seconds): run it after a change to `data/ear.json`, `lib/ear.js` or
   `lib/own_intents.js`. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
