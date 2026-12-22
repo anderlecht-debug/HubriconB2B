@@ -1055,6 +1055,12 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .wall > .pg-g { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; margin-top: var(--s-4); gap: var(--s-3); }
   .wall .pg-part.is-full { grid-column: auto; }
   .wall .pg-part { display: block; }
+  .wall .ws-table :is(th, td) { padding: var(--s-2) var(--s-3); }
+  .wall .pg-part .ws-table :is(tbody th, td:not(.ws-num)) { white-space: normal; max-width: none; }
+  .wall .pg-part .ws-num { white-space: nowrap; }
+  .wall .pg-part .ws-table th.ws-num { white-space: normal; }
+  .wall .pg-part .ws-table :is(tbody th, td) { font-size: 16px; line-height: 1.35; padding-inline: 10px; }
+  .wall .pg-part .ws-table thead th { padding-inline: 10px; }
   .wall .ws-scroll { overflow-x: auto; }
   .wall .pg-words { padding: var(--s-3); font-size: 22px; }
   .wall-lost { margin-top: var(--s-3); }

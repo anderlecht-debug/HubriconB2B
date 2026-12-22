@@ -316,6 +316,7 @@ drawn on their own files within a moment and nothing is kept until they say so.
   opened, and is saved with a compare and swap. A recipe changed only in its name, question or days stays that recipe.
 - A list that is one measure or reading has only its name, question, days and line to change.
 - The owner and a manager who sees costs and prices may build; nobody else, and nobody before signing in.
+- Several of them go on one screen, a page, given to a person or left open on the shop wall (`docs/build/PAGES.md`).
 - Not yet: a condition with "or", a path of two links in a worked-out column, and changing a list that is only ready
   before it is kept.
 

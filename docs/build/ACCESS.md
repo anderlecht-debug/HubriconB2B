@@ -27,8 +27,8 @@ owner's Today and Built are worked out from both. The plan, the people, a drop f
 
 ## Their own Today, and the owner's lists
 
-`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the rows of a list that are theirs to finish
-(`docs/build/WORK.md`), first; the open jobs and quotes, for a role that may answer
+`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the page the owner gave them, first (`docs/build/PAGES.md`); the rows of a list that are theirs to finish
+(`docs/build/WORK.md`); the open jobs and quotes, for a role that may answer
 them; the items running low; and the owner's lists due that day, with the others named and linked. Keeping a list,
 changing one and Built stay the owner's and a full manager's.
 
@@ -41,6 +41,9 @@ A list opens for a person only if nothing hidden from them decides who is on it 
   see, never by the order the files came in.
 - **Each measure and reading is marked** in `LIST_NEEDS` with what its sentence says. One nobody marked needs both, and a
   test fails until it is marked. Whoever adds one to `lib/own.js` marks it there.
+- **A page follows its lists** (`lib/pages.js`): each part is that list as this person may see it, so a hidden one, or a
+  chart or total of hidden figures, leaves nothing on the page, not even word that it is there. A note with a figure in
+  it is for those who see costs and prices. Making, changing and giving a page is the owner's and a full manager's.
 - **What is not worked out on their map is worked out on blinded files** (`blind`): every hidden price or cost made a
   dollar a unit first, so a tie, an order or a sentence nobody thought of has nothing to give away.
 - **The owner's words on a list are never shown** to them. A list named by a figure ("Over 5,000 a month", not "Quiet 45
