@@ -301,7 +301,8 @@ Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are 
 **Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
 done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has Keep on it, so the owner
-sees what they are keeping.
+sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
+it closes by itself when a new file settles it (`docs/build/WORK.md`).
 
 **Built by the owner (2026-12-22).** Hagen: "for us to be able to have them build their dream outcome solutions, and
 that will make the grand slam." An owner builds a tool, or changes any they keep, on a screen of their own with no AI and
