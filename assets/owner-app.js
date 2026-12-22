@@ -727,17 +727,42 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-// ── Your business: the owner's yes or no to a join the map offers, and its search ──
+// ── The owner's yes or no: to a join the map offers or a change their own AI proposed (on Today's card,
+// lib/owner_needs_card.js, and on Your business), and what became of a draft their own AI kept. No tap here sends
+// anything. One answer at a time, and none for a moment after the card is drawn again: the next one slides under the
+// pointer, and a double click must not answer that one too ──
+let answering = false, answeredAt = -Infinity;
+const ANSWER_REST = 700;
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-join]");
-  if (!b || b.disabled) return;
-  b.disabled = true;
-  const { status, data } = await api("POST", { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1" } });
+  const copy = e.target.closest?.("[data-draft-copy]");
+  if (copy) {
+    try { await navigator.clipboard.writeText(copy.dataset.draftCopy); copy.textContent = "Copied"; }
+    catch { copy.textContent = "Select the words and copy them"; }
+    return;
+  }
+  const b = e.target.closest?.("[data-join], [data-draft], [data-proposal]");
+  if (!b || answering || performance.now() - answeredAt < ANSWER_REST) return;
+  answering = true; b.disabled = true;
+  const today = Boolean(b.closest("[data-needs]")), from = location.hash;
+  const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
+    : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", today: true } }
+    : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
+  answering = false; b.disabled = false;
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...(data.view ?? view), businessMap: { html: data.html } }; draw(); }
-  const said = $("[data-join-said]");
-  if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
-  b.disabled = false;
+  if (view && (data.view || data.html)) {
+    // an account opened while the answer was on its way stays open: only what waits is taken from the reply
+    const next = data.view && view.account ? { ...view, needs: data.view.needs } : data.view ?? view;
+    // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
+    const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { html: data.html } : view.businessMap;
+    view = { ...next, ...(map ? { businessMap: map } : {}) };
+    if (!away) draw();
+    answeredAt = performance.now();
+  }
+  // beside the card, where the tap was; at the top of Today once the last one is answered
+  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : "[data-join-said]");
+  if (!said) return;
+  said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
+  if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
 });
 // a quote being written (lib/quote.js): one more line, its prices filled, or kept and opened as the page to print
 document.addEventListener("click", (e) => {
@@ -788,21 +813,6 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
-// the owner's yes or no to a change their own AI proposed (lib/owner_proposals.js): one at a time, so every button in the
-// card waits while one is kept
-document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-proposal]");
-  if (!b || b.disabled) return;
-  const all = document.querySelectorAll("[data-proposal]");
-  for (const x of all) x.disabled = true;
-  // a dropped connection says so and gives the buttons back
-  const { status, data } = await api("POST", { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1" } }).catch(() => ({ status: 0, data: {} }));
-  if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, waiting: Math.max(0, (view.waiting ?? 1) - 1), businessMap: { html: data.html } }; draw(); }
-  const said = $("[data-business-said]");
-  if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try again in a minute.";
-  for (const x of all) x.disabled = false;
-});
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-doc-print]")) return;

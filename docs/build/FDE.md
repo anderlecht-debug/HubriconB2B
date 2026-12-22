@@ -82,7 +82,7 @@ In this order:
 | Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
 | Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Built and kept with a tap ("Ready on day one" below) |
-| A follow-up on a list: a note drafted when an account enters it, waiting for the owner's tap | After kept lists |
+| Each name on a kept list opens its own page on the map (`lib/own_pages.js`) | Built 2026-12-21, on Hagen's choice ("The name opens its own page"), in place of a note drafted when an account enters a list: Hubris writes no message by itself |
 | The private page lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
 
 Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
@@ -113,7 +113,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
-| `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves until the owner taps it in the app |
+| `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today for the owner to copy and send themselves, or drop |
 | `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
 | `ask_for_a_part` | Writes, Hubricon only | The owner's words for something no block does yet, kept for Hagen (`npm run part-asks` reads them) |
 
@@ -140,8 +140,8 @@ that allow custom connectors; no developer mode), Gemini (Settings → Connected
 account, in the US, 18 or over, in English) and any other assistant that takes a custom connector. No Cursor or Claude Code
 lines for an owner.
 
-Not built yet: the draft and ask stores need `supabase/migrations/20261212000002_connector_parts.sql` applied (written,
-not applied; HAGEN.md), and the owner app's screen where the owner sees a draft and taps to send it.
+The draft and ask stores (`supabase/migrations/20261212000002_connector_parts.sql`) have been in production since
+2026-12-13. A draft waits on Today for the owner ("The inbox", below); no screen sends one.
 
 ## Ready on day one, with or without the owner's AI (2026-12-13)
 
@@ -158,6 +158,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | What Hubris watches | Once each morning, every kept list due that day is set beside what it held at its last look. Who came onto it goes out as one push that names them; nobody new, no push, and none beside Monday's. Today marks each new name for a week, puts it first, and says who is no longer on the list; a file that lands later in the day marks its new names at once. On a Monday, Monday's own push names them. An item is known by its code and a business by its key, so a changed spelling is not somebody new. A query list that reaches the 200 rows a query hands back is not watched. The first look only learns the list. The memory is one `lists_watched` line in the client's log, written only when something moved, so there is no migration. One name is one entry: a second late invoice from an account already on the list is not told as new. `lib/ontology_alerts.js` does the same for a built tool's check, and joins this pass once tools are kept per business (ARGO.md, step two) | `lib/own_watch.js`, `lib/owner_mornings.js` newOnLists |
+| The inbox | Everything that waits for the owner's yes is one card, first on Today: a change to the map their own AI proposed, with Keep it and No; a draft it kept, whole, with Copy it, I sent it and Drop it; a list built from their own words and not kept yet; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. A manager's card holds the names and the lists only: what the owner's AI drafted or proposed is the owner's alone (`docs/build/ACCESS.md`). Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
 What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.

@@ -179,14 +179,14 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "book", name: "too-small", says: "a business under the minimum is told so and offered no time",
-    async go({ page, url, world, check, shot }) {
+    surface: "book", name: "small-shop", says: "the smallest shop on the list is offered times like any other",
+    async go({ page, url, check, shot }) {
       await page.goto(`${url}/book`, { waitUntil: "load" });
       await fillApplication(page, { revenue: "under_250k" });
       await page.click("#bk-next");
-      await page.waitForURL(/not-a-fit/);
-      check("nothing was sent", world.mails.length === 0, `${world.mails.length}`);
-      await shot("answer");
+      await page.waitForSelector("#bk-book:not([hidden])");
+      check("times are offered", (await page.locator("#bk-days label:visible").count()) > 0, "none");
+      await shot("times");
     },
   },
   {

@@ -16,7 +16,7 @@
 // Henderson Supply's when there is none.
 import { personalise } from "/lib/meet.js";
 import { TRADES, demoFile } from "/lib/trades.js";
-import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, talkFor, withApplied } from "/lib/demo.js";
+import { BEATS, answersOf, codeOf, figuresFor, move, payLink, prospectOf, sayFor, talkFor, withApplied } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { EXAMPLE_ANSWERS, practiceFile } from "/lib/rehearse.js";
@@ -42,12 +42,13 @@ let room = null;          // a room of the sample app the prospect asked to see,
 let shownPos = -1;        // the screen the shared window last drew in full, so motion plays once per arrival
 
 // ── the talk, kept on this device and passed between the two windows ──
-const fresh = () => ({ pos: 0, startedAt: Date.now(), answers: {}, who: {}, saved: "" });
+const fresh = () => ({ pos: 0, startedAt: Date.now(), answers: {}, who: {}, code: "", saved: "" });
 function loadTalk() {
   try { talk = JSON.parse(localStorage.getItem(KEY)); } catch { talk = null; }
   if (!talk || !Number.isInteger(talk.pos)) talk = fresh();
   talk.answers ??= {};
   talk.who = prospectOf(talk.who ?? {});
+  talk.code = codeOf(talk.code);
 }
 const channel = "BroadcastChannel" in window ? new BroadcastChannel(KEY) : null;
 // a new screen from the other window arrives as one pressed here would, so the shared window plays it; typing is quiet
@@ -77,7 +78,7 @@ function sizes() {
   const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 96)));
   return { phone, width, height: Math.round(Math.min(innerHeight - 160, width * 0.69)) };
 }
-const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt),
+const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), code: talk.code, saved: talk.saved, left: leftSay(talk.pos, talk.startedAt),
   canSave: Boolean(meet) || PRACTICE, practice: PRACTICE, askWho: !meet, payBase: location.origin, ...sizes() });
 
 // ── drawing ──
@@ -137,7 +138,7 @@ function drawPresenter(v, { quiet }) {
   if (quiet && $(".dm-strip")?.contains(document.activeElement) && document.activeElement.matches("input")) {
     $("[data-say]").textContent = sayFor(talk.pos, talk.answers, c.figures, c.who);
     const url = $("[data-paylink-url]");
-    if (url) url.textContent = payLink(c.who, location.origin);
+    if (url) url.textContent = payLink(c.who, location.origin, c.code);
     return;
   }
   $("#app").innerHTML = presenterStrip(talk.pos, c) + (meetSay ? `<p class="dm-small dm-meet-say">${meetSay}</p>` : "");
@@ -149,6 +150,7 @@ document.addEventListener("input", (e) => {
   if (role() !== "presenter") return;
   if (e.target.matches?.("[data-answer]")) talk.answers = { ...talk.answers, [e.target.name]: e.target.value };
   else if (e.target.matches?.("[data-who]")) talk.who = prospectOf({ ...talk.who, [e.target.name]: e.target.value });
+  else if (e.target.matches?.("[data-pay-code]")) talk.code = codeOf(e.target.value);
   else return;
   talk.saved = "";
   share({ redraw: false });
@@ -164,7 +166,8 @@ document.addEventListener("click", async (e) => {
     if (by) { stepBy(Number(by.dataset.stepBy)); return; }
     // the pay link for the Meet chat (api/pay.js): copied as it reads now, with who the demo is for
     if (e.target.closest?.("[data-copy-pay]")) {
-      const link = payLink(who(), location.origin), said = $("[data-pay-copied]");
+      const link = payLink(who(), location.origin, talk.code), said = $("[data-pay-copied]");
+      if (talk.code && talk.code.length < 6) { if (said) said.textContent = "That code isn't complete. It has six characters."; return; }
       try { await navigator.clipboard.writeText(link); if (said) said.textContent = PRACTICE ? "Copied. On a real demo you paste it in the Meet chat. This one has a made-up name, so don't send it." : "Copied. Paste it in the Meet chat."; }
       catch { if (said) said.textContent = "Couldn't copy here. Select the link above and copy it."; }
       return;

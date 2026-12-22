@@ -216,6 +216,8 @@ on the close: the link in full (`hubricon.com/pay/trinity-produce-co`: their bus
 nothing else, no name and no city) and **Copy the pay link**. One tap on it opens Stripe's card page for the first month, the first place the price is written, with nothing extra
 to fill in but the card and their email. Stripe gets who it's for: the business rides on the payment, and once it's
 paid the customer in Stripe is named for the business ("Trinity Produce Co"), not only the cardholder.
+**Code** is for closers: what goes in it is on the closers' copy, and it rides on the end of the link. Leave it empty
+without one.
 Paid, they land on /start, and setup opens in the owner app on that same screen. Opening the link charges nothing; an
 unpaid card page expires by itself. While TEST_MODE is on, the card page is Stripe's test page (card 4242 4242 4242
 4242), so no real card is charged until you turn it off (api/pay.js, lib/checkout_routes.js `handlePayLink`).

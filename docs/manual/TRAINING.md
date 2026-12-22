@@ -243,9 +243,9 @@ Don't hint. "It's cheap" and "it's an investment" are both hints.
 
 **They say: We do defense work.**
 
-> **Say:** Then I'll be straight with you: we don't take on defense work. Is part of what you make for commercial customers?
+> **Say:** That's no problem. We build for the business side: your quotes, your jobs, your stock. Your drawings, specs and defense files stay with you. What does your software still leave you doing by hand?
 
-If all of it is defense, thank them and move on. If part of it is, write DEFENSE on the note. No drawings, specs or defense files are ever sent to us.
+Book them like any other shop, and write DEFENSE on the note. No drawings, specs or defense files are ever sent to us.
 
 ## 8. What never gets said
 
