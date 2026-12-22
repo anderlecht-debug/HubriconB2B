@@ -302,7 +302,7 @@
 @media (max-width: 760px) { .ws-pivot .ws-sum, .ws-pivot thead .ws-sum { position: static; } .ws-pivot tfoot .ws-sum { right: auto; } }
 .ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s-4); align-items: start; }
 .ws-lower > .ws-card { margin: 0 0 var(--s-4); }
-.ws-lower > :is(.ws-tool-table, .bs, .ws-tables):only-child { grid-column: 1 / -1; }
+.ws-lower > :is(.ws-tool-table, .bs, .wo, .ws-tables):only-child { grid-column: 1 / -1; }
 .ws-tables { min-width: 0; }
 .ws-tables > .ws-card { margin: 0 0 var(--s-4); }
 .ws-table tr[aria-selected="true"] { background: var(--blue-wash); }
@@ -1119,6 +1119,53 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 }
 @media (max-width: 1000px) { .dc-desk { grid-template-columns: minmax(0, 1fr); } .dc-side { order: -1; } }
 @media screen and (max-width: 640px) { .dc-frame > tbody > tr > td, .dc-frame > tfoot td { padding: 0 var(--s-4); } .dc-wide { overflow-x: auto; } .dc-table { min-width: 500px; } }
+/* who has each row of a list (lib/work_page.js): the bar that changes the ticked ones, one row's own form and what
+   happened to it, and Today's rows with their buttons */
+.wo { min-width: 0; }
+.wo-top { padding: var(--s-3) var(--s-4); margin: 0 0 var(--s-4); }
+.wo-open, .wo-by, .wo-t { margin: 0; font-size: var(--t-14); }
+.wo-open { font-size: var(--t-16); font-variant-numeric: tabular-nums; }
+.wo-by { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.wo-top .wo-by { margin-top: var(--s-1); }
+.wo-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.wo-bar > .ws-label { flex-basis: 100%; margin: 0; }
+.wo-bar .ow-note { flex-basis: 100%; margin: 0; }
+.wo-bar .ow-note:empty, .wo-one .ow-note:empty, .wo-do .ow-note:empty, .wo-card .ow-said:empty { display: none; }
+.wo-note { flex: 1 1 200px; }
+.wo-bar :is(input, select), .wo-one :is(input, select, textarea), .wo-do input { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); font: var(--t-14) / 1.4 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
+.wo-one textarea { padding: var(--s-2); resize: vertical; }
+.wo-bar .ws-btn { min-height: 32px; }
+.wo-cell { min-width: 150px; max-width: 260px; }
+.wo-cell > a { color: var(--blue-ink); }
+.wo-due { white-space: nowrap; font-size: var(--t-12); color: var(--ink-2); }
+.wo-n { margin: 2px 0 0; max-width: 240px; overflow-wrap: anywhere; font-size: var(--t-12); color: var(--ink-2); white-space: normal; }
+.wo-waiting { background: var(--ws-gold); border-color: var(--ws-gold); color: var(--ws-ink); }
+.wo-done { background: var(--ws-green); border-color: var(--ws-green); color: var(--paper-3); }
+.wo-late { background: var(--ws-red); border-color: var(--ws-red); color: var(--paper-3); }
+.wo-panel { display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+.wo-alone .wo-panel { border: 0; max-width: 520px; }
+.wo-one { display: grid; gap: var(--s-3); }
+.wo-one .ws-btn { justify-self: start; }
+.wo-log { list-style: none; margin: 0; padding: var(--s-2) 0 0; display: grid; gap: var(--s-1); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-2); overflow-wrap: anywhere; }
+.wo-l { list-style: none; margin: 0; padding: 0; display: grid; font-size: var(--t-14); }
+.wo-l > li { padding: var(--s-3) 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.wo-closed .wo-l > li { padding-inline: var(--s-4); }
+.wo-t { font-size: var(--t-16); font-weight: var(--strong); }
+.wo-t .ws-num { margin-left: var(--s-2); font-weight: var(--regular); font-variant-numeric: tabular-nums; }
+.wo-mine { display: grid; gap: var(--s-2); }
+.wo-do { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.wo-do input { flex: 1 1 220px; width: auto; }
+.wo-do .ow-note { flex-basis: 100%; margin: 0; }
+.wo-b { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+@media (max-width: 760px) {
+  .wo-bar .ob-in:not(.wo-note) { flex: 1 1 130px; }
+  .wo-note { flex-basis: 100%; }
+  .wo-bar :is(input, select), .wo-one :is(input, select, textarea), .wo-do input { font-size: 16px; min-height: 44px; }
+  .wo :is(.bs-tick) input { width: 22px; height: 22px; }
+  .wo-do input { flex-basis: 100%; }
+  .wo-bar .ws-btn, .wo-one .ws-btn, .wo-b .ws-btn { min-height: 44px; }
+  .wo-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+}
 /* on paper: the page alone. The margins are the frame's, repeated on every sheet, so the browser adds no header of its own */
 @page dc-paper { margin: 0; }
 @media print {
