@@ -375,6 +375,34 @@
 .os-box input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .os-box .ws-btn { min-height: 36px; }
 .os-sum { margin: 0 0 var(--s-4); }
+/* the answer to a question (lib/ask_page.js) */
+.ak { margin: 0 0 var(--s-4); }
+.ak-say { margin: 0; padding: var(--s-4); font: var(--strong) var(--t-20, 20px) / 1.35 var(--font); text-wrap: pretty; overflow-wrap: anywhere; }
+.ak-say a, .ak-keep a { color: var(--blue-ink); }
+.ak .ws-table { border-top: 1px solid var(--rule); }
+.ak .ws-table :is(th, td) { white-space: normal; vertical-align: baseline; }
+.ak .ws-table a { color: var(--blue-ink); }
+.ak-more { margin: 0; padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-3); }
+.ak-figs { margin: 0; padding: 0 var(--s-4) var(--s-4); }
+.ak-how { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
+.ak-how p { margin: 0; }
+.ak-how p + p { margin-top: 2px; }
+.ak-how b { font-weight: var(--strong); color: var(--ink); }
+.ak-keep { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
+.ak-keep .ws-btn { margin-right: var(--s-2); }
+.ak-ask { margin: 0 0 var(--s-4); }
+.ak .ak-ask { margin: 0; padding: 0 var(--s-4) var(--s-4); }
+.ak-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: var(--s-2) 0 0; }
+.ak-chips .ws-btn { height: auto; min-height: 32px; white-space: normal; text-align: left; text-decoration: none; }
+@media (max-width: 700px) {
+  .ak .ws-table, .ak .ws-table tbody { display: block; }
+  .ak .ws-table thead { display: none; }
+  .ak .ws-table tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: var(--s-1) var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+  .ak .ws-table:not(.ws-tool *, .bs *) :is(th, td):nth-child(n) { display: block; padding: 0; border: 0; text-align: left; overflow-wrap: anywhere; }
+  .ak .ws-table tbody th { grid-column: 1 / -1; }
+  .ak .ws-table td[data-l]::before { content: attr(data-l); display: block; font-size: var(--t-12); color: var(--ink-3); }
+  .ak .ws-table:not(.ws-tool *, .bs *) td:empty:nth-child(n) { display: none; }
+}
 .os-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s-4); align-items: start; }
 .os-groups > .ws-card { margin: 0; }
 .os-list { list-style: none; margin: 0; padding: 0; }

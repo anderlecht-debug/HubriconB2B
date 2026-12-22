@@ -827,6 +827,45 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "ask", says: "an owner taps a question, reads the answer, keeps it as a list, and is told when a question can't be answered",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      const chips = page.locator(".ak-chips a");
+      await chips.first().waitFor();
+      check("the map offers questions to tap", (await chips.count()) >= 3, `${await chips.count()}`);
+      await shot("offered");
+      const q = await chips.first().innerText();
+      await chips.first().click();
+      const card = page.locator('[data-answer="answer"]'), search = (words) => page.evaluate((w) => { location.hash = `business?q=${encodeURIComponent(w)}`; }, words);   // the box is in the top bar (app/today types in it)
+      await card.waitFor();
+      check("the tapped question is answered, with how it was read and which file", /How I read it: .+[\s\S]*From: .+/.test(await card.innerText()), `${q}: ${(await card.innerText()).slice(0, 400)}`);
+      await search("best customers");
+      await page.waitForSelector("[data-answer-keep]");
+      const first = card.locator("tbody th a").first();
+      check("the names it lists open their pages", /thing=customer&key=/.test(await first.getAttribute("href")), await first.getAttribute("href"));
+      await shot("answer");
+      await page.click("[data-answer-keep]");
+      const built = page.locator("[data-answer-said] a");
+      await built.waitFor();
+      await shot("kept");
+      await search("sales by rep");
+      const no = page.locator('[data-answer="unsure"]');
+      await no.waitFor();
+      check("a question the files can't answer gets no figure, and others to ask", !/\$\d/.test(await no.innerText()) && (await no.locator(".ak-chips a").count()) >= 2, await no.innerText());
+      await shot("unsure");
+      await page.evaluate(() => { location.hash = "built"; });
+      await card.waitFor({ state: "detached" });
+      const list = page.getByText(/^Top \d+ customers$/).filter({ visible: true }).first();
+      check("the kept list is in Built", await list.waitFor({ timeout: 20000 }).then(() => true, () => false), (await page.locator("main").first().innerText()).slice(0, 500));
+      await shot("built");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.evaluate(() => { location.hash = "business?q=best%20customers"; });
+      await card.waitFor();
+      check("it fits a phone", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "scrolls sideways");
+      await shot("phone");
+    },
+  },
+  {
     surface: "app", name: "quote", says: "an owner writes a quote with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
