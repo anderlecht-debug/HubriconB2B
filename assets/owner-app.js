@@ -21,6 +21,7 @@ import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountShape } from "/assets/shape.js";
+import { mountShelf } from "/assets/shelf.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -892,6 +893,9 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
     view = { ...data.view, businessMap: { html: data.html } }; draw(); scrollTo(0, 0);
     const said = $("[data-yours-said]"); if (said) said.textContent = data.said;
   } });
+// many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
+mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
+  drawn(next, words) { view = next; draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;

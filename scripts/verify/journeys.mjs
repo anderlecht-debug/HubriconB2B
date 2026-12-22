@@ -16,6 +16,8 @@ import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { fileFor, redirectFor } from "./world.mjs";
 import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
+import { manyTools } from "../trial/kept_bench.mjs";
+import { MAX_OWN } from "../../lib/own.js";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -780,6 +782,34 @@ export const JOURNEYS = [
       await page.locator('[data-own-back="Who owes us"]').click();
       await page.getByText("Put back: Who owes us").waitFor();
       check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
+    },
+  },
+  {
+    surface: "app", name: "shelf", says: "an owner who keeps 60 tools finds one by a word, puts it in a group of their own, and Today stays short",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, inputs = await store.inputs(id), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+      const own = manyTools(inputs, asOf, MAX_OWN).map((o, i) => ({ ...o, ...(i === 13 ? { name: "Who bought lately" } : {}), ...(i < 5 ? { group: "Money coming in" } : {}) }));
+      await store.putInput(id, "own", { name: "Your own", rows: own, at: new Date().toISOString() });
+      const lines = page.locator("[data-shelf-says]:visible"), find = page.locator("[data-shelf-find]");
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await find.waitFor();
+      check("all 60 are there, a line each", (await lines.count()) === MAX_OWN, `${await lines.count()}`);
+      await shot("built");
+      await find.fill("bought LATELY");
+      check("a word finds one", (await lines.count()) === 1 && /1 found/.test(await page.locator("[data-shelf-none]").innerText()), `${await lines.count()}`);
+      await lines.first().locator("summary").click();
+      await lines.first().locator('[name="group"]').fill("money coming in");
+      await shot("found");
+      await lines.first().getByRole("button", { name: "Put it there" }).click();
+      await page.getByText("Who bought lately is in Money coming in.").waitFor();
+      check("it is in the group already there", (await store.inputs(id)).own[13].group === "Money coming in" && (await lines.count()) === 1, "not grouped");
+      await find.fill("zebra");
+      check("a word none of them says is said", /None of your tools say that/.test(await page.locator("[data-shelf-none]").innerText()), "nothing said");
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator("[data-own]").waitFor();
+      check("Today shows eight in full and a way to the rest", (await page.locator("[data-own] [data-own-i]").count()) === 8 && /52 more lists today/.test(await page.locator(".ow-own-more summary").innerText()), "not eight");
+      await page.locator(".ow-own-more summary").scrollIntoViewIfNeeded();
+      await shot("today");
     },
   },
   {
