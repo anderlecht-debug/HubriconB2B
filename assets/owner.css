@@ -264,7 +264,9 @@
 @media (max-width: 760px) { .ws-pivot .ws-sum, .ws-pivot thead .ws-sum { position: static; } .ws-pivot tfoot .ws-sum { right: auto; } }
 .ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--s-4); align-items: start; }
 .ws-lower > .ws-card { margin: 0 0 var(--s-4); }
-.ws-lower > .ws-tool-table:only-child { grid-column: 1 / -1; }
+.ws-lower > :is(.ws-tool-table, .bs, .ws-tables):only-child { grid-column: 1 / -1; }
+.ws-tables { min-width: 0; }
+.ws-tables > .ws-card { margin: 0 0 var(--s-4); }
 .ws-table tr[aria-selected="true"] { background: var(--blue-wash); }
 .ws-none { color: var(--ink-4); font-style: italic; }
 .ws-details-t { margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); }
@@ -474,6 +476,15 @@
 .ob-none { margin: 0 var(--s-4) var(--s-3); }
 .ob-wait { margin: 0; padding: var(--s-3) var(--s-4); list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .ob-offers .ow-note { margin: 0 var(--s-4) var(--s-3); }
+/* Today's "Waiting for your yes": a draft is shown whole, as it would be sent */
+.nd-text { margin: 0; padding: var(--s-2) var(--s-3); max-height: 14em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-14); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
+.nd .ob-offer { align-content: start; }
+.nd .ob-offer .ws-actions { padding: var(--s-2) 0 0; border-bottom: 0; }
+.nd a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* what a tap did, kept in sight while any of the card is */
+.nd-said { position: sticky; bottom: var(--s-3); margin: 0 var(--s-4) var(--s-3); padding: var(--s-2) var(--s-3); font-size: var(--t-14); background: var(--ink); color: var(--paper-3); border-radius: 3px; }
+.nd-said:empty { display: none; }
+@media (max-width: 760px) { .nd-said { bottom: calc(56px + var(--s-3)); } }
 .ob-offer { align-content: start; }
 .ob-offer .ws-actions { padding: var(--s-2) 0 0; border: 0; align-items: center; }
 .ob-change { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--t-14); }
@@ -512,6 +523,25 @@
 .ob .ow-line + .ow-said { margin: var(--s-2) 0 var(--s-4); }
 /* a button drawn from a label or a summary centres its words as a button does */
 label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: center; }
+/* a kind of the business's own filled from a sheet (lib/own_sheet.js): what would be kept, read before it is */
+.fs { margin: 0 0 var(--s-4); }
+.fs:focus { outline: none; }
+.fs-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
+.fs-say { margin: 0; font-size: var(--t-16); max-width: 72ch; }
+.fs-l { margin: var(--s-2) 0 0; }
+.fs-list { list-style: none; display: grid; gap: var(--s-1); margin: 0; padding: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
+.fs-list b { font-weight: 600; }
+.fs-tick { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); }
+.fs-from { display: block; font-weight: 400; color: var(--ink-3); }
+.fs-tab { max-width: 420px; }
+.fs-tab select { width: 100%; min-width: 0; }
+.fs-rest[open] > summary { margin-bottom: var(--s-2); }
+:is(.fs-cols, .fs-rest) > summary { cursor: pointer; font-size: var(--t-14); color: var(--ink-2); }
+.fs-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s-3); margin: var(--s-3) 0; }
+.fs-picks select { width: 100%; min-width: 0; }
+.fs-b .ws-actions { padding: 0; border: 0; }
+.fs-b .ow-note, .fs-last { margin: 0; }
+.fs-last { margin: calc(-1 * var(--s-2)) 0 var(--s-4); }
 .ob-try { margin: 0 0 var(--s-5); }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }
@@ -548,6 +578,18 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-odd-t { font-weight: 600; }
 .ob-odd-t span { font-weight: 400; color: var(--ink-3); }
 .ob-odd > .ob-why { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--ws-rule); }
+/* where work waits: a row a step, and under it the customers or suppliers whose work has waited past its usual */
+.ob-flow { margin: 0 0 var(--s-5); }
+.ob-fl { padding: var(--s-3) 0; border-bottom: 1px solid var(--ws-rule); }
+.ob-fl:last-child { border-bottom: 0; }
+.ob-fl header { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: var(--s-1) var(--s-4); align-items: baseline; padding: 0 var(--s-4); font-size: var(--t-14); }
+.ob-fl header > * { margin: 0; }
+.ob-fl h3 { font: 600 var(--t-14) / 1.5 var(--font); color: var(--ink); }
+.ob-fl-h { color: var(--ink-3); text-align: right; }
+.ob-fl-h.is-held { font-weight: 600; color: var(--ink); }
+.ob-fl-m { margin: var(--s-1) 0 0; padding: 0 var(--s-4); font-size: var(--t-14); color: var(--ink-3); }
+.ob-fl .ob-odd-l { margin-top: var(--s-2); }
+@media (max-width: 700px) { .ob-fl header { grid-template-columns: minmax(0, 1fr); } .ob-fl-h { text-align: left; } }
 .om-every { margin-bottom: var(--s-5); }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
@@ -679,6 +721,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .bs-bar a[aria-current] { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
 .bs-scroll { max-height: none; }
 .bs-table td, .bs-table th { padding-block: 4px; }
+.ws-tool .bs-table td { white-space: nowrap; }
 .bs-table .bs-tick { width: 1%; padding-right: 0; }
 .bs-tick input { width: 16px; height: 16px; vertical-align: middle; }
 .bs-in { width: 100%; min-width: 130px; min-height: 30px; padding: 0 var(--s-2); font: inherit; color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
@@ -688,10 +731,14 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .bs-pages { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; font-size: var(--t-14); }
 .bs-save { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); }
 .bs-save .ow-note { margin: 0; }
+.bs-away { flex-basis: 100%; display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; font-size: var(--t-14); }
+.bs-away[hidden] { display: none; }
+.bs-away li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
+.bs-away .bs-wrong { flex-basis: 100%; max-width: none; }
 .bs-save .ws-btn-1:disabled { background: var(--paper-2); border-color: var(--rule-2); color: var(--ink-3); }
 @media (max-width: 760px) {
   .bs-beside { display: none; }
-  .bs-save { bottom: 56px; }
+  .bs-save { bottom: 56px; max-height: 45vh; overflow-y: auto; }
 }
 
 /* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */
@@ -732,8 +779,31 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .dc-side-b > * { margin: 0; }
 .dc-side-b > .ws-btn { justify-self: start; }
 .dc-notes { padding-left: 1.2em; color: var(--ink); }
+/* a quote being written (lib/quote.js) */
+.qt { max-width: 960px; }
+.qt-body { display: grid; gap: var(--s-4); padding: var(--s-4); }
+.qt-body > p { margin: 0; }
+.qt-lede { max-width: 60ch; font-size: var(--t-14); color: var(--ink-2); }
+.qt-day { max-width: 200px; }
+.qt-table td { vertical-align: top; }
+.qt-table th:first-child, .qt-table td:first-child { width: 52%; padding-left: 0; white-space: normal; }
+.qt-table input { width: 100%; min-width: 84px; box-sizing: border-box; font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
+.qt-table td:first-child input { min-width: 180px; }
+.qt-table td.ws-num { padding-top: var(--s-4); }
+.qt-why { margin: var(--s-1) 0 0; font-size: var(--t-12); color: var(--ink-2); }
+.qt-total { min-height: 1.5em; text-align: right; font-size: var(--t-16); font-variant-numeric: tabular-nums; }
+.qt-body .ws-actions { margin: 0; padding: 0; border: 0; }
+@media (max-width: 760px) {
+  .qt-table, .qt-table tbody { display: block; }
+  .qt-table thead { display: none; }
+  .qt-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-2) var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule-2); }
+  .ws-table.qt-table tbody td:nth-child(n) { display: block; width: auto; padding: 0; border: 0; }
+  .qt-table td:first-child { grid-column: 1 / -1; }
+  .qt-table td[data-l]::before { content: attr(data-l); display: block; margin-bottom: var(--s-1); font-size: var(--t-12); color: var(--ink-2); }
+  .qt-table input, .qt-table td:first-child input { min-width: 0; font-size: var(--t-16); }
+}
 @media (max-width: 1000px) { .dc-desk { grid-template-columns: minmax(0, 1fr); } .dc-side { order: -1; } }
-@media (max-width: 640px) { .dc-frame > tbody > tr > td, .dc-frame > tfoot td { padding: 0 var(--s-4); } .dc-part { overflow-x: auto; } }
+@media screen and (max-width: 640px) { .dc-frame > tbody > tr > td, .dc-frame > tfoot td { padding: 0 var(--s-4); } .dc-wide { overflow-x: auto; } .dc-table { min-width: 500px; } }
 /* on paper: the page alone. The margins are the frame's, repeated on every sheet, so the browser adds no header of its own */
 @page dc-paper { margin: 0; }
 @media print {

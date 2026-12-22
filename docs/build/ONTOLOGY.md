@@ -75,7 +75,7 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 | `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
 | Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
-| The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes one with the same edit action as a customer's, each logged with who and when. Not built yet: a screen where the owner defines a kind themselves (an engineer does it, or Hermes once it has the tool), and filling one from a sheet. A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
+| The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes one with the same edit action as a customer's, each logged with who and when. Or the owner fills it from the sheet they already keep, on the same page (`lib/own_sheet.js`): Excel, CSV, JSON or XML; the sheet of a workbook that names the most of the kind, the others named; a column taken only where its heading says the same words, any other left for the owner to say; what would be added, changed, left empty and left out read in full before anything is kept, a line with only a name or that reads like a total waiting for a tick of its own; and the last sheet of a kind taken back out whole, except what was changed by hand since. A yes keeps only what the owner saw. Only a person who sees everything can (`docs/build/ACCESS.md`). A business keeps at most 5,000 things of its own kinds in all [count] [sourced: lib/ontology.js MAX_OWN_THINGS]. Not built yet: a screen where the owner defines a kind themselves (an engineer does it, or Hermes once it has the tool). A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
 
 What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each, and 5,000 quote lines (ten for each of 500 quotes) [count] [sourced: lib/ontology.js maxEntered];
@@ -103,6 +103,13 @@ rules keep it true: every total, an average's too, is worked out from the things
 what is past the limit, or has no value, keeps its own row or column ("Earlier", "No value", or how many more), so the grid adds
 up to the set; and the period the files end in says "so far", so half a month never reads as a fall. A name the filter
 rail also filters by narrows the whole screen when it is chosen.
+
+A **table can be filled in** (`fill`): a box in each row for what no file says, a customer's kind and terms, an item's supplier
+and product line, a supplier's lead days (`lib/ontology.js` SHEETS). It is the sheet of "Many edits at once" below on the
+tool's own set, saved the same way: all together or not at all, by the roles that may edit, with "Put them back". So a tool
+can ask for what it is missing: the customers with no kind, biggest first, and each one leaves the list once it is filled in.
+The boxes stand right after the name, and a tool has one such table. What was typed on another screen, or on a row that
+has since left the list, is named beside Save and can be dropped by itself, so it never holds the rest back.
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
@@ -425,7 +432,8 @@ Every list on the messy report now reads as it does on clean files. What changed
 4. `lib/receivables_import.js`: QuickBooks' sales report carries no due date and no paid date, and Xero's no paid
    date. The receivables export beside it (an invoice with the payments under it, or an invoice list with its due and
    paid-in-full dates) is read by its columns' names; an invoice is paid on the day its payments reach its amount,
-   open while a balance is. `assemble` (`lib/agent_store.js`) puts the dates onto every sales line of the invoice by
+   open while a balance is, and settled with its day unknown where nothing is left to pay and no day is given. A list of
+   balances alone is enough to say what is owed. `assemble` (`lib/agent_store.js`) puts these onto every sales line of the invoice by
    number (an "INV-" in front makes no difference). The bench writes these exports in the layouts named; their exact columns in each [inference]
    product are read by name, not checked against a real export yet. Saving it needs one migration
    (`supabase/migrations/20261219000001_receivables_input.sql`, in `docs/build/HAGEN.md`).
@@ -608,6 +616,48 @@ cent, a 30% supplier rise, standing orders that come early). On seeds 1001, 1002
 
 `supplier_bill` gains the bill's number (`lib/model.js`), which the importer already read.
 
+## Where work waits (`lib/flow.js`)
+
+The map says, for each step the owner's own things pass through, how many wait in it, what they come to, how long it
+usually takes, and whose have waited past anything usual for them. A customer's or supplier's page lists each of theirs.
+The steps: invoices to be paid, purchase orders to arrive, quotes to be answered, won quotes with no order yet, jobs to
+finish, finished jobs to invoice. A step with nothing in it is not shown.
+
+- **Usual** counts what is still waiting as well as what is done (the Kaplan-Meier estimate). Measured on finished ones
+  alone, a step looks quicker than it is.
+- **Past the usual** is set by that customer's or supplier's own last year where 5 or more of theirs are done, else by
+  everyone's, and by the due date where that is later: a quarter longer than 9 in 10 of theirs took, and a week at least.
+  One with neither a usual of their own nor a due date is named only at twice everyone's.
+- **What was never marked is not late.** It reads the same as what never happened, so the card says these apart: weeks in
+  which many were never marked, a customer with nothing marked at all, anything open over a year, and, where it happens
+  often, ones that later ones have overtaken. Days are counted to the last day anything was marked, so an old export is
+  not a stall. A paid date still to come is not a payment.
+- **The longest wait is said either way**, with whose it is, and so is one customer who holds a third of the money. A large
+  new customer who never pays has no usual to be past, and is named all the same.
+- **A step that slowed** is said when most customers take longer than their own usual before. More work from a slow payer
+  is not that.
+- **What each person sees** follows their role: the days stay, and the dollars go where prices are hidden.
+- **What it misses.** An order not yet invoiced: no file here says so. One lost among many others never marked is
+  counted, and linked only if it is among the three largest or latest. A customer who drifts from paying on time to
+  paying twice as late, where their payments always swung: most of those are not said within 16 weeks. A busy season
+  that comes once a year can read as a slower step. Without due dates, a new customer on longer terms than anyone else
+  can be named before they are late.
+
+`node scripts/trial/flow_bench.mjs` reads the invented companies' invoices and purchase orders once a week for 26 weeks,
+then plants one stall at a time. "Uneven" swings payments two to three times as much, enters them twice a month, and never
+marks one paper in fifty (naming one of those is not counted as wrong). Seeds 6001, 6002 and 6003, not looked at while the rules
+were set: how many were said within 16 weeks, and the days until half of those were, from the day the thing was owed [measured, on invented companies]:
+
+| Planted stall | Regular | Uneven |
+|---|---|---|
+| A customer stops paying | 18 of 18, 21 days | 17 of 18, 36 days [measured: flow_bench] [count] |
+| A customer pays twice as late | 12 of 18, 22 days | 6 of 18, 37 days [measured: flow_bench] [count] |
+| A purchase order never comes | 18 of 18, 13 days | 18 of 18, 19 days [measured: flow_bench] [count] |
+| A supplier takes twice as long | 15 of 18, 22 days | 12 of 18, 46 days [measured: flow_bench] [count] |
+| Every customer pays a third later | 6 of 6, 51 days | 6 of 6, 61 days [measured: flow_bench] [count] |
+| Invoices named with no stall there, every 4 weeks | 0.5 | 1.0 [measured: flow_bench] [count] |
+| Purchase orders named with no stall there, every 4 weeks | 0.0 | 0.1 [measured: flow_bench] [count] |
+
 ## Next action
 
 | Step | What |
@@ -615,4 +665,4 @@ cent, a 30% supplier rise, standing orders that come early). On seeds 1001, 1002
 | The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change, trends, the next 4 weeks and lines worth a look are built on the map's pages. Next: where work stalls. Then the owner's "this one is right" on a line worth a look, and a block, so a built tool can try a change too |
+| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. Next: the owner's "this one is right" on a line worth a look or a thing that waits. Then a block, so a built tool can try a change too. |
