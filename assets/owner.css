@@ -1169,3 +1169,10 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .wall .ws-card-h { padding: var(--s-2) var(--s-3); }
   .wall-out { position: fixed; bottom: var(--s-3); right: var(--s-3); }
 }
+
+/* Built opens with three ways in side by side, then the rules and the pages, so the lists start on the first screen */
+.bt-opens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.bt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); align-items: start; }
+.bt-opens > *, .bt-two > * { margin: 0; min-width: 0; }
+.bt-two > :only-child { grid-column: 1 / -1; }
+@media (max-width: 900px) { .bt-opens, .bt-two { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); } }
