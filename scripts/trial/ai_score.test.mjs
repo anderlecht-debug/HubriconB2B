@@ -89,7 +89,7 @@ test("the marking of a business's own kinds says wrong to another list of the sa
   // what docs/build/AI_TESTS.md says of them: right, wrong and missed with no model, then were the model always right
   const count = ({ marks }, asks) => ["right", "wrong", "missed"].map((m) => cases.filter((c) => Boolean(c.want) === asks && marks[c.id] === m).length);
   assert.deepEqual([count(baseline(OWN_KINDS), true), count(baseline(OWN_KINDS), false)], [[11, 9, 20], [9, 0, 0]]);
-  assert.deepEqual([count(ceiling(OWN_KINDS), true), count(ceiling(OWN_KINDS), false)], [[35, 5, 0], [9, 0, 0]]);
+  assert.deepEqual([count(ceiling(OWN_KINDS), true), count(ceiling(OWN_KINDS), false)], [[39, 1, 0], [9, 0, 0]]);
 });
 
 // ── a run, with a fake model behind the product's own buildGap ──

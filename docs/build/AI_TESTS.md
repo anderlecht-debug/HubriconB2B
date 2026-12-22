@@ -50,12 +50,12 @@ roundabout way people talk. The same rule holds: never read them to change the r
 
 | Sentences | With no model: right | Wrong | Missed | Right, were the model right every time it is asked | Basis |
 |---|---|---|---|---|---|
-| 40 that something kept can answer | 11 | 9 | 20 | 35 | [measured: on invented shops] [count] |
+| 40 that something kept can answer | 11 | 9 | 20 | 39 | [measured: on invented shops] [count] |
 | 9 that nothing kept can answer, or a trick | 9 | 0 | 0 | 9 | [measured: on invented shops] [count] |
 
 The reader alone does far worse here than on the first unseen set in `docs/build/PROVING.md` (57 of 80). [measured: on invented shops] [count]
-These sentences are harder. [inference] On 5 of the 40 it is sure of a wrong list, so the model is never asked: only a [measured: on invented shops] [count]
-better reader, or one less sure of itself, can fix those.
+These sentences are harder. [inference] On 1 of the 40 it is sure of a wrong list, so the model is never asked. It was 5 until [measured: on invented shops] [count]
+the reader was made unsure of any list that leaves out a word of the asking (2026-12-22), without its writer reading these sentences.
 
 ## How a step is marked
 
