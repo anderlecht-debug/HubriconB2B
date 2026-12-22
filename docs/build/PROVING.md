@@ -128,6 +128,11 @@ The bench also puts a few asks for a board or a calendar to the same shops (`vie
 `node scripts/trial/gaps_bench.mjs` sets each gap Today raises beside what really happened in the invented companies. The
 figures and how each is judged are in `docs/build/GAPS.md`.
 
+### This week's orders
+
+`node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
+asks whether each number is right in files as people keep them (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+
 ### Gap by gap
 
 "True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that

@@ -31,13 +31,17 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
   show the very thing the gap is about, by name and by the lines it stands on, gets no button. The gap still stands, with what to do.
 - **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest.
 - **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
+- **Who is behind on paying always shows.** That rule never hides money owed: the few who owe the most show, with how many more there
+  are and what they owe. In weeks when hardly any payment is marked, each customer is held to the longest they have ever
+  taken, and the gap says the file may be what is behind.
 - **Order is by what is pressing.** A yearly figure counts a quarter beside money that is out today. That weight is a
-  judgement, not a measurement, and the card says it. What is left out is counted under the list.
+  judgement, not a measurement, and the card says it. What is left out is counted under the list, with the reason: only so many of a kind are shown, and so many in all.
 - **A yearly figure is what was really bought or sold.** A few weeks' burst is never stretched to a year.
 - **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days of the calendar [inference], and it
-  comes back at once when something is in it that was not there: another late invoice, a further rise. Another small
+  comes back at once when anything in it has changed since: another late invoice, a further rise, or the same order late again against a new date. Another small
   reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
   `gap_handled` with what was at stake.
+- **Days are counted to the real day.** An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
 - **What to order is not a gap.** This week's orders stand right after the gaps (`docs/build/DOCUMENTS.md`). An order that never
   came is said once, here, with what to do; the orders say only which items still rest on it.
 - **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu

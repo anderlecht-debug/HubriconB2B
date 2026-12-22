@@ -77,20 +77,60 @@ dollars. One press opens every order on one screen.
 
 - It is worked out for someone who orders once a week: each order lasts until next week's would arrive, with spare for a
   bad week 19 times in 20 [sourced: lib/stock.js THIS_WEEK, RUNNING_LOW]. Days since the files ended are made up for, up to
-  14 [sourced: lib/buying.js OLD_DAYS]; past that the card asks for a newer file first.
+  14 [sourced: lib/stock.js OLD_DAYS]; past that the card asks for a newer file first. Only the sales are estimated:
+  what came in and what is on order are read to the real day, and once the sales are some days old the screen says so.
 - A supplier ordered from in the last 6 days [sourced: lib/buying.js SAME_WEEK] has had its order. Until the next one, only what cannot wait shows.
-- A line is marked Check, with the reason, when: it runs out before the order arrives; its count comes out under zero; it
+- A line is marked Check, with the reason, when: it runs out before anything on its way or ordered today arrives; the files
+  can't tell what came, what was counted or how fast it sells (the next part); its count comes out under zero; it
   stopped selling, or sells so much faster or slower that the order would change by half; one sale is most of what it
   sold; their pack or smallest order makes it last 90 days or more [sourced: lib/buying.js ODD]; it is over twice the most ever bought at once; or the
   supplier's price rose 5% or more on the last bill, for those who see costs [sourced: lib/buying.js ODD].
 - "To check" shows only those lines. The rest stay ticked and are still ordered.
-- An order more than 7 days past that supplier's usual [sourced: lib/buying.js NEVER] is called overdue on the orders. Today calls it never came once enough orders are marked in to judge it (`lib/flow.js`). It still counts as on
+- An item left off is named where it is out before next week's order would arrive, or where it is left off only as long as a
+  guess holds. "Everything you counted lasts" is said only when it is true of every item.
+- Making the orders works every line out again on the newest files. Where a number would now differ, the new one is shown and nothing is made.
+- An order more than 7 days past that supplier's usual [sourced: lib/stock.js NEVER] is called overdue on the orders. Today calls it never came once enough orders are marked in to judge it (`lib/flow.js`). It still counts as on
   its way. A line that rests on one says so. An item left off only because of one is named, with "Order again" beside it.
 - With no stock count it asks for one, and shows what each item sold since it was last bought. No number is made up.
 - A supplier nobody has given a time for is named, with a link to type the days. Items sold but not counted are named.
 - A maker's materials are ordered from what its products use, once what each is made of is on file (`usedRows`).
 - A count made after the last invoice counts, so a shelf counted on Sunday works with invoices to Friday.
 - Once made, each order has its own Print or save, and Copy, which puts it on the clipboard as words for an email.
+
+### What came and what is still to come
+
+One file reads it for every screen (`lib/came.js`), by one rule for the owner's own purchase orders and the ones made here.
+
+- **A bill says the goods came.** An open order a bill covers, from that supplier, for that item and on or after its day,
+  counts only for what is left. Where the bill comes sooner than they usually take, or near the day of the count, the goods
+  are counted as here and the line is marked: that is the side an owner can see on the shelf and put right.
+- **An order marked in came that day,** billed or not. Billed on several days, it came in those parts.
+- **There twice is counted once** where `lib/odd.js` says so, until the owner says it is no repeat. Where nothing can tell
+  (one line twice on one bill), both count and the line is marked.
+- **Money back.** A supplier's credit near what the item cost is goods sent back, one for a small part of it a price put
+  right, and between the two goods, marked. The two cut-offs are Claude's [sourced: lib/came.js CREDIT]. With no quantity on it nothing is
+  taken off. A customer's credit with a quantity is always goods back, and marked where it is far under what they paid:
+  their prices may be hidden from the person reading the shelf, and what is on hand may not hint at one.
+- **A line dated after today counts for nothing,** and the screen names it and its line in the file.
+- **Two lines of one count add up;** a later count takes the place of an earlier one. Codes match whatever their capitals and
+  spaces, and dashes too where the name agrees. An order whose name matches nothing is listed as not counted.
+- **The pace** is over the days an item has been sold, at least 14 days [sourced: lib/stock.js LEAST]: from its first
+  sale where it is new, and without a long gap. New, back after a gap, gone quiet, or further off at this time
+  last year than its weeks swing by themselves, the line says so.
+
+`node scripts/trial/counts_bench.mjs` makes small shops at random with all of this in their files, works out the right
+order from what really happened, and sets the app's beside it (2026-12-22):
+
+| Of the made-up shops | Before | Now | Basis |
+|---|---|---|---|
+| Every quantity right, to the unit | 11.8% | 40.0% | [measured: on invented shops] |
+| Wrong somewhere, and each one marked | 14.7% | 59.5% | [measured: on invented shops] |
+| Wrong, with nothing said | 73.5% | 0.5% | [measured: on invented shops, 2,000 each; now on ones made after the rules were set] |
+
+These shops carry far more trouble than a real one, so the first two rows say little about a real shop: there is something
+to check on 40% of the right items too [measured: on invented shops]. The 0.5% are mostly a season that last year's weeks
+hardly showed, a part delivery with no bill yet, and a sale typed again the next day under another number. A bill with no
+order is taken to be dated the day the goods came; nothing in the files could say otherwise.
 
 **Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
 is a credit still open. How many days late each is, and what is past due in all, are counted to the files' last day, as on
