@@ -1,0 +1,80 @@
+/* The call teams (team.html and the private page's Teams room; lib/team_page.js), read after the design system, the
+   owner app's workspace and the private page's sheet, on their tokens only. */
+.tm .ow-top { grid-template-columns: minmax(0, 1fr) auto; }
+.tm-who { margin: 0; align-self: center; font-size: 13px; color: var(--ws-bar-ink-2); }
+.ow-app .tm-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-4); }
+.tm-head > div { display: grid; gap: var(--s-2); }
+.tm-head .tm-acts, .tm-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.tm-said { margin: 0 0 var(--s-4); font-size: var(--t-14); color: var(--ink); }
+.tm-said:empty { display: none; }
+.tm-warn { margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ws-ink); background: var(--ws-gold); border-radius: 3px; }
+.tm-scroll { max-height: none; }
+.tm-does { text-align: right; }
+.ws-table td.tm-does { white-space: nowrap; text-align: right; }
+.tm-does button + button { margin-left: var(--s-2); }
+.tm-off { min-height: 32px; padding: 0 var(--s-2); font: var(--t-14) / 1 var(--font); color: var(--ink-3); background: none; border: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.tm-off:hover { color: var(--ink); }
+.tm-add { display: grid; gap: var(--s-3); width: 100%; justify-items: start; font-size: var(--t-14); }
+.tm-add label { color: var(--ink-2); }
+.tm-add textarea, .tm-add input:not([type="checkbox"]), .tm-ask input { box-sizing: border-box; width: 100%; padding: var(--s-2) var(--s-3); font: var(--t-16) / 1.5 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); }
+.tm-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); width: 100%; }
+.tm-two label, .tm-ask label { display: grid; gap: var(--s-1); }
+.tm-add fieldset { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--s-1) var(--s-3); width: 100%; margin: 0; padding: 0; border: 0; }
+.tm-add legend { padding: 0 0 var(--s-2); color: var(--ink-2); }
+.tm-add .tm-state { display: flex; align-items: center; gap: var(--s-2); min-height: 28px; color: var(--ink); }
+.tm-file { position: relative; display: inline-flex; align-items: center; cursor: pointer; border: 1px solid var(--rule-2); font-weight: var(--strong); color: var(--ink); }
+.tm-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.tm-file:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+/* a rep: the number to call, and the day's list beside it */
+.tm-cols { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: var(--s-4); align-items: start; }
+.tm-now .hq-b { gap: var(--s-4); padding: var(--s-5); justify-items: stretch; }
+.tm-biz { display: grid; gap: var(--s-1); }
+.tm-biz h2 { margin: 0; font: var(--strong) var(--t-24) / 1.2 var(--font); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.tm-biz p, .tm-there, .tm-notes { margin: 0; }
+.tm-call { display: flex; align-items: center; justify-content: center; gap: var(--s-2); min-height: 56px; font: var(--strong) var(--t-20) / 1 var(--font); font-variant-numeric: tabular-nums; color: var(--paper-3); background: var(--blue); border-radius: 3px; text-decoration: none; }
+.tm-call:hover { background: var(--blue-ink); }
+.tm-there { font-size: var(--t-14); color: var(--ink-2); }
+.tm-there.is-shut { color: var(--ink); font-weight: var(--strong); }
+.tm-notes { padding-left: var(--s-3); border-left: 2px solid var(--rule-2); font-size: var(--t-14); color: var(--ink-2); }
+.tm-note { width: 100%; min-height: 40px; font-size: var(--t-16); }
+.tm-marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.tm-mark { min-height: 48px; padding: var(--s-1) var(--s-2); font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; cursor: pointer; }
+.tm-mark:hover { border-color: var(--ink); }
+.tm-mark.is-good { color: var(--paper-3); background: var(--ws-green); border-color: var(--ws-green); }
+.tm-ask { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper); border-radius: 3px; font-size: var(--t-14); }
+.tm-ask p { margin: 0; flex: 1 1 100%; }
+.tm-ask .ow-action { min-height: 42px; }
+.tm-script { border-top: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.5; }
+.tm-script > summary, .tm-done > summary { padding: var(--s-3) var(--s-5); font: var(--strong) var(--t-14) / 1.5 var(--font); cursor: pointer; }
+.tm-script section { padding: 0 var(--s-5) var(--s-4); }
+.tm-script h3 { margin: 0 0 var(--s-1); font: var(--strong) var(--t-14) / 1.5 var(--font); color: var(--ink-3); }
+.tm-script p { margin: 0 0 var(--s-2); max-width: 62ch; }
+.tm-script .tm-act { font-size: var(--t-14); font-style: italic; color: var(--ink-3); }
+.tm-script section details { border-top: 1px solid var(--rule); }
+.tm-script section details summary { padding: var(--s-2) 0; cursor: pointer; }
+.tm-list { list-style: none; margin: 0; padding: 0; max-height: 32rem; overflow: auto; }
+.tm-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); width: 100%; min-height: 48px; padding: 6px var(--s-4); font: var(--t-14) / 1.4 var(--font); text-align: left; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.tm-item:hover { background: var(--blue-wash); }
+.tm-item.is-here { background: var(--blue-wash); box-shadow: inset 3px 0 0 var(--blue); }
+.tm-item-b { font-weight: var(--strong); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tm-item-s { grid-row: 2; color: var(--ink-3); }
+.tm-item-o { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.tm-done > summary { padding: var(--s-3) var(--s-4); }
+.tm button:focus-visible, .tm a:focus-visible, .tm summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.tm-closed { display: grid; place-content: center; min-height: 60vh; padding: var(--s-5); text-align: center; }
+@media (max-width: 1000px) { .tm-cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .ow-app .tm-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .tm .ow-action, .tm .ow-save, .tm-does .ow-action, .tm-does .ow-save, .tm-off { min-height: 44px; }
+  .tm-marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-now .hq-b { padding: var(--s-4); }
+  .tm-list { max-height: 24rem; }
+  /* a person is a card: the name, their figures along one line, then what the lead can do */
+  .tm-reps, .tm-reps tbody { display: block; }
+  .tm-reps thead { display: none; }
+  .tm-reps tr { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+  .ow-app .ws-table.tm-reps :is(th, td):nth-child(n) { display: block; padding: 0; border: 0; }
+  .tm-reps tbody th { flex: 1 0 100%; font-weight: var(--strong); }
+  .tm-reps td[data-l]::before { content: attr(data-l) " "; color: var(--ink-3); }
+  .tm-reps .tm-does { flex: 1 0 100%; text-align: left; }
+}
