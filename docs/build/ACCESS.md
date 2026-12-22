@@ -40,6 +40,8 @@ proposes are the owner's alone.
   manager who sees both, opens them. The same holds for a paper (`docs/build/PAPER.md`): a bill or an order is costs or
   prices from its first line to its last. A document (`lib/document.js`) prints only for someone who may see every figure on
   it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
+- **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
+  own map, so someone who may not see costs is not told that a price is below one.
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.

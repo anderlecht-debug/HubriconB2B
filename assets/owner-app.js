@@ -57,9 +57,11 @@ const WAS = { yours: "built", record: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
 const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
+/** The owner's own day, which can be a day behind or ahead of the server's. */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
-  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}`);
+  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
   if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
   return status;
@@ -735,6 +737,53 @@ document.addEventListener("click", async (e) => {
   const said = $("[data-join-said]");
   if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   b.disabled = false;
+});
+// a quote being written (lib/quote.js): one more line, its prices filled, or kept and opened as the page to print
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-quote-add]")) return;
+  const rows = document.querySelectorAll("[data-quote-line]"), row = rows[rows.length - 1].cloneNode(true);
+  for (const i of row.querySelectorAll("input")) i.value = "";
+  row.querySelector(".qt-why")?.remove();
+  row.lastElementChild.textContent = "";
+  row.querySelector("[name=price]").placeholder = "Filled for you";
+  rows[rows.length - 1].after(row);
+  row.querySelector("input").focus();
+});
+// a line changed: its amount and the total are no longer so, and a price shown for another item or day is taken back
+document.addEventListener("input", (e) => {
+  const f = e.target.closest?.("form[data-quote]");
+  if (!f) return;
+  const rows = e.target.name === "date" ? f.querySelectorAll("[data-quote-line]") : [e.target.closest("[data-quote-line]")];
+  for (const row of rows) {
+    if (!row) continue;
+    row.lastElementChild.textContent = "";
+    const price = row.querySelector("[name=price]"), was = row.querySelector("[name=was]").value;
+    if (e.target.name === "item" || e.target.name === "date") row.querySelector(".qt-why")?.remove();
+    if (was.startsWith("f|") && price.value === price.defaultValue && (e.target.name === "item" || e.target.name === "date")) { price.value = ""; price.placeholder = "Filled for you"; }
+  }
+  f.querySelector(".qt-total").textContent = "";
+  f.querySelector("[data-quote-said]").textContent = "";
+});
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest?.("form[data-quote]");
+  if (!f) return;
+  e.preventDefault();
+  const buttons = [...f.querySelectorAll("button")], said = f.querySelector("[data-quote-said]");
+  if (buttons[0].disabled) return;
+  for (const b of buttons) b.disabled = true;
+  const lines = [...f.querySelectorAll("[data-quote-line]")].map((r) => Object.fromEntries([...r.querySelectorAll("input")].map((i) => [i.name, i.value])));
+  // the form comes back without its empty lines, so they go first
+  for (const r of f.querySelectorAll("[data-quote-line]")) if (!r.contains(document.activeElement) && [...r.querySelectorAll("input:not([type=hidden])")].every((i) => !i.value.trim())) r.remove();
+  const at = [...f.querySelectorAll("input")].indexOf(document.activeElement);   // the box being typed in keeps its place
+  // Enter in a box fills the prices: only a press of Keep keeps
+  const keep = e.submitter?.dataset.quoteDo === "keep";
+  const { status, data } = await api("POST", { quote: { do: keep ? "keep" : "price", customer: f.dataset.customer, date: f.elements.date.value, lines } });
+  if (status === 401) return showSignin();
+  if (status === 200 && data.go) { location.hash = data.go.slice(1); return; }
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); $("form[data-quote]")?.querySelectorAll("input")[at]?.focus(); return; }
+  // a press of Keep whose answer never came may have been kept
+  said.textContent = data.say ?? (!lost(status) ? "That didn't go through. Try again in a minute." : keep ? "The connection dropped, so this may be kept already. Look at this customer's quotes before you keep it again." : "The connection dropped. Try again.");
+  for (const b of buttons) b.disabled = false;
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });

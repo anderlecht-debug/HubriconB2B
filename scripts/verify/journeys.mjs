@@ -454,6 +454,38 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "quote", says: "an owner writes a quote with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
+      await page.locator(".om-every tbody a").first().click();
+      await page.getByRole("link", { name: "Write a quote" }).click();
+      await page.waitForSelector("form[data-quote]");
+      const box = (i, name) => page.locator("[data-quote-line]").nth(i).locator(`[name=${name}]`), money = (s) => Number(s.replace(/[^\d.]/g, ""));
+      const said = async (words) => page.waitForFunction((w) => document.querySelector("[data-quote-said]")?.textContent.includes(w), words);
+      // the items the form offers, the ones that sell most first
+      const items = await page.$$eval("#qt-items option", (os) => os.map((o) => o.value));
+      await box(0, "item").fill(items[0]); await box(0, "qty").fill("12");
+      await box(1, "item").fill("Cut to length"); await box(1, "qty").fill("4"); await box(1, "price").fill("18.50");
+      await box(1, "price").press("Enter");
+      await page.waitForFunction(() => document.querySelector("[data-quote-line] .qt-why"));
+      const price = await box(0, "price").inputValue();
+      check("a price is filled and can be seen", (await box(0, "price").isVisible()) && Number(price) > 0, `visible ${await box(0, "price").isVisible()}, "${price}"`);
+      check("it says where the price is from", /Filled from/.test(await page.locator(".qt-why").first().innerText()), await page.locator(".qt-why").first().innerText());
+      await shot("priced");
+      await box(0, "item").fill(items[1]);
+      check("another item does not keep the first one's price", (await box(0, "price").inputValue()) === "", await box(0, "price").inputValue());
+      await page.click("[data-quote-do=keep]");
+      await said("Look it over");
+      if (!(await box(0, "price").inputValue())) await box(0, "price").fill("20");
+      await page.click("[data-quote-do=keep]");
+      await page.waitForSelector("[data-doc]");
+      const cells = await page.$$eval("[data-doc] .dc-table tbody tr", (rs) => rs.map((r) => r.lastElementChild.textContent)), total = await page.locator("[data-doc] .dc-total b").innerText();
+      check("it prints every line", cells.length === 2, `${cells.length} lines`);
+      check("the lines add up to the total", Math.abs(cells.reduce((s, c) => s + money(c), 0) - money(total)) < 0.005, `${cells.join(" + ")} = ${total}`);
+      await shot("paper", { fullPage: true });
+    },
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });
