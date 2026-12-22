@@ -15,7 +15,7 @@ they open.
 | Role | Opens | Starts with | May do |
 |---|---|---|---|
 | Owner | Everything | Costs and prices | Everything, and says who else may |
-| Manager | Today, Built, the map, the files | Costs and prices | Every action on the map, filling in many at once, the lists, the gaps, joins, groups, files |
+| Manager | Today, Built, the map, the files, the papers | Costs and prices | Every action on the map, filling in many at once, the lists, the gaps, joins, groups, files |
 | Sales | The map | Prices | Log and mark quotes, log jobs |
 | Office | The map | Prices | Log and mark quotes, log jobs, mark jobs done |
 | Warehouse | The map | Neither | Mark jobs done |
@@ -37,7 +37,8 @@ proposes are the owner's alone.
   weekly pace is counted in dollars, so it is held back as a price with the days left worked out from it.
 - **What reads everything is a full seat's alone.** What the owner told Hubris (`lib/memory.js`) can say any price or
   cost in their own words, and a change tried (`lib/what_if.js`) is worked out from both, so only the owner, or a
-  manager who sees both, opens them. A document (`lib/document.js`) prints only for someone who may see every figure on
+  manager who sees both, opens them. The same holds for a paper (`docs/build/PAPER.md`): a bill or an order is costs or
+  prices from its first line to its last. A document (`lib/document.js`) prints only for someone who may see every figure on
   it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
