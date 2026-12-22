@@ -1027,5 +1027,5 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ow-app .ow-menu-i, .ow-app .ow-menu-out { padding-block: 12px; min-height: 48px; }
   .ow-app .ws-filter a { min-height: 44px; align-items: center; }
   .ow-app .ws-customers a { display: block; padding-block: 5px; }
-  .ow-app .ow-back { display: inline-flex; align-items: center; min-height: 44px; }
+  .ow-app a[data-back] { display: inline-flex; align-items: center; min-height: 44px; }
 }
