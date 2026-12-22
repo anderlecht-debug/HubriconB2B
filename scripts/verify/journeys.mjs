@@ -794,6 +794,20 @@ export const JOURNEYS = [
       await page.locator('[data-own-back="Who owes us"]').click();
       await page.getByText("Put back: Who owes us").waitFor();
       check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
+      // through two links: what each supplier's items sold for
+      await page.goto(`${url}/#business?shape=1&on=supplier`, { waitUntil: "load" });
+      await page.locator("[data-shape-form]").waitFor();
+      await page.locator('[data-sh-more="calcs"]').click();
+      await part("calcs").last().locator('[name="name"]').fill("Sold of theirs");
+      await pick(part("calcs").last(), "how", "linked");
+      await pick(part("calcs").last(), "agg", "sum");
+      await pick(part("calcs").last(), "over", "bought_from.line_item|amount_usd");
+      await page.locator('[data-sh-more="show"]').click();
+      await pick(part("show").last(), "p", "sold_of_theirs");
+      const theirs = await see.locator(".ws-table tbody tr td:last-child").allInnerTexts();
+      check("a supplier's items' sales are added up", theirs.length > 1 && theirs.every((x) => /^\$[1-9]/.test(x)), theirs.join(" "));
+      await part("calcs").last().scrollIntoViewIfNeeded();
+      await shot("through");
     },
   },
   {
