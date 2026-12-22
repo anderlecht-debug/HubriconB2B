@@ -12,6 +12,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { mountBoard } from "/assets/board.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
@@ -809,6 +810,8 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
+mountBoard({ root: $("#app"), api, showSignin, today, redraw: async () => { if (businessNow() != null && await loadBusiness() === 200) draw(); } });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-doc-print]")) return;

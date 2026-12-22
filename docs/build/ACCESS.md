@@ -80,6 +80,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   read on the map as that person sees it, so with the dollars held back there is nothing to say.
 - **Where work waits keeps its days and loses its dollars** (`lib/flow.js`): how long something has waited is open to
   everyone, what it comes to is a price, and the list then no longer comes by who owes the most.
+- **A board or a calendar follows the actions behind it** (`lib/move.js`): a card moves only for a role that may take the
+  action the move is, checked again when it is sent. The warehouse finishes a job and sales marks a quote; neither moves the
+  other's, and the board says who can. A card leaves out what is held back, and so does what a column adds up to.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.

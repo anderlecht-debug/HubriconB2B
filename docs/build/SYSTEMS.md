@@ -29,7 +29,7 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 | Property | One characteristic of an object type | A field, with its type, unit and meaning (`propertiesOf`) | Built |
 | Shared property | One property reused across object types | The interfaces' properties (below) name what is the same across kinds | Built through interfaces |
 | Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-five [count] |
-| Action type | A set of changes a user applies at once, with side effects on submission | `ACTIONS`, checked by `checkAction` (who, guardrail, types, every name one of the owner's own) and kept by `applyAction` with a log line | Built, twelve [count] |
+| Action type | A set of changes a user applies at once, with side effects on submission | `ACTIONS`, checked by `checkAction` (who, guardrail, types, every name one of the owner's own) and kept by `applyAction` with a log line | Built, fourteen [count] |
 | Object set | A group of objects | `walk(start, path)`, and Hermes's `objects` (filter, walk, sort) | Built |
 | Interfaces | The shape several object types share, for polymorphism | `INTERFACES`: party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job); `asInterface` reads a thing through one | Built 2026-12-20 |
 | Functions | Code that takes objects and returns a value | The tool blocks (`lib/tool.js`: sums, counts, rankings on a set) and the shared readings (`lib/readings`) | Built as blocks, not yet named as functions |
