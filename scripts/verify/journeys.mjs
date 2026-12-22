@@ -1189,6 +1189,110 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "rules", says: "an owner says orders over $5,000 go to Maria, sees how often that would have happened, and switches it on; a file with one lands, and it is on Maria's own Today; the owner undoes it",
+    async go({ page, url, world, check, shot }) {
+      const { app } = world, words = () => page.locator(APP).innerText(), said = page.locator("[data-rule-said]"), see = page.locator("[data-rule-preview]");
+      await page.goto(`${url}/as/sales`, { waitUntil: "load" });
+      await page.waitForSelector("[data-staff]");
+      app.db.store.business_people = app.db.store.business_people.map((p) => (p.id === "staff-sales" ? { ...p, name: "Maria Invented" } : p));
+
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.locator(".ru-built").scrollIntoViewIfNeeded();
+      await shot("built-empty");
+      await page.locator(".ru-built a", { hasText: "Add a rule" }).click();
+      const form = page.locator("[data-rule-form]"), box = (n) => form.locator(`[name="${n}"]`);
+      const looked = () => page.waitForFunction(() => !document.querySelector("[data-rule-preview]")?.hasAttribute("aria-busy"));
+      const pick = async (n, v) => { const back = page.waitForResponse((r) => r.request().method() === "POST" && /api\/owner/.test(r.url())); await box(n).last().selectOption(v); await back; await looked(); };
+      await form.waitFor();
+      check("an empty form says what to choose", /Choose what it watches first/.test(await page.locator(".ru").innerText()), await words());
+      await pick("about", { label: "Orders" });
+      await form.locator("[data-sh-more]").click();
+      await pick("p", { label: "Total" });
+      await pick("op", ">");
+      await box("v").fill("5,000");
+      await pick("what", { label: "Give it to someone" });
+      await pick("who", { label: "Maria Invented" });
+      await box("days").fill("3");
+      await see.getByText("due 3 days later").first().waitFor();
+      const seen = await see.innerText(), now = Number(seen.match(/matches now · ([\d,]+)/i)?.[1].replace(/,/g, ""));
+      check("it says what it does, what matches now, and how often it would have happened", /When an order's total is over \$5,000, give it to Maria Invented, due 3 days later\./i.test(seen) && now >= 0 && /(Once|times)\s+Over the \d+ days to/i.test(seen), seen);
+      await shot("form");
+      await see.scrollIntoViewIfNeeded();
+      await shot("preview");
+      await form.locator("button[type=submit]").click();
+      await said.filter({ hasText: "Orders for Maria Invented is on. It starts with the next new one." }).waitFor();
+      check("what matches now is left as it was", /Nothing yet/.test(await words()) && new RegExp(`${now.toLocaleString("en-US")} match`).test(await words()), await words());
+      await shot("on");
+
+      // the next export: one order over, one under
+      const { rows } = await app.store.inputs(app.id), like = rows.at(-1), day = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+      const csv = [["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount"],
+        ["INV-990001", 100, 77], ["INV-990002", 1, 50]].map((r, i) => (i ? [r[0], day, like.who, like.whoNo, like.code, `"${like.what.replace(/"/g, '""')}"`, r[1], r[2].toFixed(2), (r[1] * r[2]).toFixed(2)] : r)).map((r) => r.join(",")).join("\n");
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await page.locator("input[type=file]").first().setInputFiles({ name: "MADE-UP-orders.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+      await page.waitForFunction(() => /I read/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+
+      await page.goto(`${url}/as/sales`, { waitUntil: "load" });
+      await page.locator('form[data-work="mine"]').first().waitFor();
+      const hers = await words();
+      check("the one over $5,000 is on Maria's own Today, and only that one", /1 is yours to finish/.test(hers) && /990001/.test(hers) && !/990002/.test(hers), hers);
+      await shot("maria-today");
+
+      await page.goto(`${url}/#business?rule=r1`, { waitUntil: "load" });
+      await page.locator("[data-rule-undo]").waitFor();
+      check("its page says what it did", /990001 went to Maria Invented, due/.test(await words()), await words());
+      await shot("done");
+      await page.locator("[data-rule-undo]").click();
+      await said.filter({ hasText: "Undone:" }).waitFor();
+      check("one tap takes it back", /Undone/.test(await page.locator(".ru-runs").innerText()) && !(await page.locator("[data-rule-undo]").count()), await words());
+      await shot("undone");
+      await page.locator('[data-rule-do="off"]').click();
+      await said.filter({ hasText: "is off. What it did stays." }).waitFor();
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.locator(".ru-built li").first().scrollIntoViewIfNeeded();
+      check("Built lists it, off", /Orders for Maria Invented\s+Off/i.test(await page.locator(".ru-built").innerText()), await page.locator(".ru-built").innerText());
+      await shot("built");
+      await page.goto(`${url}/#business?tool=Orders+for+Maria+Invented`, { waitUntil: "load" });
+      await page.getByText("Do something with new ones").waitFor();
+      await page.getByText("Do something with new ones").click();
+      await form.waitFor();
+      check("a list opens the form on itself", /Each time something new comes onto Orders for Maria Invented/.test(await form.innerText()), await form.innerText());
+      await shot("from-a-list");
+
+      // a kind of their own: a machine past 500 hours gets a service job, and the ones past it now get theirs at once
+      const { setup, setupAt } = await app.store.inputs(app.id), p = (type, means) => ({ type, means });
+      await app.store.swapInput(app.id, "setup", { at: "2026-06-13T10:00:00.000Z", was: setupAt, rows: { ...setup, entered: { ...setup.entered, machine: [{ machine: "Saw 1", hours: 620 }, { machine: "Saw 2", hours: 120 }] }, kinds: { ...setup.kinds,
+        machine: { name: "Machine", plural: "Machines", means: "What we cut with.", key: "machine", title: "machine", properties: { machine: p("text", "its name"), hours: p("number", "hours run") } },
+        service_job: { name: "Service job", plural: "Service jobs", means: "Work on a machine.", key: "job", title: "job", properties: { job: p("text", "what it is"), machine: p("text", "the machine"), due: p("date", "when") }, links: [{ by: "machine", to: "machine", says: "is for", back: "has" }] } } } });
+      await page.goto(`${url}/#business?rule=new&on=machine`, { waitUntil: "load" });
+      await form.waitFor();
+      await form.locator("[data-sh-more]").click();
+      await pick("p", { label: "Hours" });
+      await pick("op", ">");
+      await box("v").first().fill("500");
+      await pick("what", { label: "Add one of your own things" });
+      if (!(await form.locator("[data-rule-fill]").count())) await pick("kind", { label: "Service job" });
+      await see.getByText("Adds Service job: Saw 1").waitFor();
+      await shot("own-kind");
+      await box("now").check();
+      await form.locator("button[type=submit]").click();
+      await said.filter({ hasText: "Service job: Saw 1 added" }).waitFor();
+      check("the machine past 500 hours has its service job, and the other has none", (await app.store.inputs(app.id)).setup.entered.service_job?.map((x) => x.machine).join() === "Saw 1", await words());
+
+      await page.goto(`${url}/#business?rule=new&on=customer`, { waitUntil: "load" });
+      await form.waitFor();
+      await box("now").check();
+      await looked();
+      await form.locator("button[type=submit]").click();
+      await said.filter({ hasText: /on Today/ }).waitFor();
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.locator("[data-rules-card]").scrollIntoViewIfNeeded();
+      check("what a rule tells the owner is on Today", /new from the rules, this week/.test(await page.locator("[data-rules-card]").innerText()), await page.locator("[data-rules-card]").innerText());
+      await shot("today");
+    },
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });

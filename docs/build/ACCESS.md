@@ -82,6 +82,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
   read on the map as that person sees it, so with the dollars held back there is nothing to say.
+- **Rules are set by the owner and full managers** (`docs/build/RULE_BOOK.md`), nobody else. A rule can give or tell only
+  someone whose role opens what it reads, checked when it is set and again on every run. What it told them is drawn on
+  their own map, so a role changed since shows them nothing it hides.
 - **Where work waits keeps its days and loses its dollars** (`lib/flow.js`): how long something has waited is open to
   everyone, what it comes to is a price, and the list then no longer comes by who owes the most.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).

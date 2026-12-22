@@ -23,6 +23,7 @@ import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
+import { mountRules } from "/assets/rules.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -910,6 +911,13 @@ pages = mountPages({ api, today, signin: () => showSignin(), address: businessNo
     shownAt = location.href;
     view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
     const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
+  } });
+// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Built
+mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
+  kept(data) {
+    history.replaceState(null, "", data.id ? `#business?rule=${encodeURIComponent(data.id)}` : "#built"); shownAt = location.href;
+    view = { ...data.view, ...(data.html ? { businessMap: { html: data.html } } : {}) }; draw(); scrollTo(0, 0);
+    const said = $(data.id ? "[data-rule-said]" : "[data-yours-said]"); if (said) said.textContent = data.said;
   } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
