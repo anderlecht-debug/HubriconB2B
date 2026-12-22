@@ -349,13 +349,13 @@
 @media (min-width: 901px) { .ws-details > .ws-actions { gap: var(--s-1); } .ws-details > .ws-actions .ws-btn { min-height: 26px; padding: 2px var(--s-2); font-size: var(--t-12); } }
 /* on a phone the first row of what can be done shows, and More opens the rest (lib/acts_row.js), so the list or the thing
    itself starts on the first screen; an open form, or a button reached with the keyboard, opens it too */
-.act-more { display: none; }
+label.ws-btn.act-more { display: none; }
 .act-more input { position: absolute; opacity: 0; pointer-events: none; }
 @media (max-width: 900px) {
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { position: relative; }
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) :is(.ws-actions, .ob-docs) { display: contents; }
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) .ow-note { order: 1; flex: 1 1 100%; }
-  :is(.ws-tool-acts, .om-obj-acts) > .act-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; color: var(--blue-ink); }
+  :is(.ws-tool-acts, .om-obj-acts) > label.ws-btn.act-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; color: var(--blue-ink); }
   .ws-tool-acts > .act-more { top: var(--s-2); right: var(--s-3); }
   .act-more:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 44px; overflow: hidden; }
