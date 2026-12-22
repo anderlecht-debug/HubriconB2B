@@ -148,6 +148,21 @@ export function unsaved(saved, items) {
 const printed = (o, c) => listPrint(o, c.inputs, c.asOf, o.query ? {} : c.views);
 const mapOf = (c) => mapPrint(c.map, Object.keys(THINGS), linksOf, c.aliases);
 
+/** A field a table gained since the record: its own query, because the saved queries are kept word for word. */
+export function newFields(kept, { inputs }) {
+  const out = {};
+  for (const [table, def] of Object.entries(TABLES)) {
+    const read = new Set(Object.values(kept).filter((o) => o.query?.table === table).flatMap((o) => [...(o.query.fields ?? []), ...(o.query.group_by ?? [])]));
+    if (!read.size) continue; // a new table: listsFor writes its queries
+    for (const f of Object.keys(def.fields)) {
+      if (read.has(f)) continue;
+      const { own } = readOwn({ name: `Query: ${table}, ${f}`, asked: `The ${table}, with ${f}`, query: { table, fields: [Object.keys(def.fields)[0], f] }, every: "day" }, { rows: inputs.rows });
+      if (own) out[own.name] = own;
+    }
+  }
+  return out;
+}
+
 /** Every saved thing that would change for a customer, one line each: company · thing · breaks or moved · why. */
 export function checkAll(rec, companies) {
   const off = [];
@@ -170,7 +185,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [t, c] of Object.entries(companies)) shown[t] = Object.fromEntries(Object.entries(toolsFor(tools, c.item)).map(([id, spec]) => [id, printOf(spec, c.ont)]));
     const lists = {};
     for (const [t, c] of Object.entries(companies)) {
-      const saved = { ...listsFor(c), ...(rec.lists?.[t]?.saved ?? {}) };
+      const kept = rec.lists?.[t]?.saved ?? {}, saved = { ...listsFor(c), ...kept, ...newFields(kept, c) };
       lists[t] = { saved, shown: Object.fromEntries(Object.entries(saved).map(([n, o]) => [n, printed(o, c)])) };
     }
     const map = Object.fromEntries(Object.entries(companies).map(([t, c]) => [t, mapOf(c)]));

@@ -183,7 +183,8 @@
 "Shape: over 1 days": {"name":"Shape: over 1 days","asked":"over 1","measure":"days_since_order","op":"over","value":1,"every":1},
 "Shape: over 7 days": {"name":"Shape: over 7 days","asked":"over 7","measure":"days_since_order","op":"over","value":7,"every":7},
 "Shape: under 1 days": {"name":"Shape: under 1 days","asked":"under 1","measure":"days_since_order","op":"under","value":1,"every":1},
-"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7}
+"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7},
+"Query: bills, bill": {"name":"Query: bills, bill","asked":"The bills, with bill","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["date","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).","digest":"f7fda0363e5c9c65"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -278,7 +279,8 @@
 "Shape: over 1 days": {"blocks":{"list":{"says":"30 rows, first Blue Door Catering: Last order 174 days ago, on Jun 9, $1,495.","digest":"49d73e48096950b4"},"later":{"says":"40 rows, first Blue Door Catering: Last order 494 days ago, on Jun 9, $1,495.","digest":"2cd36dfc5ed68d4a"},"young":{"says":"5 rows, first Blue Door Catering: Last order 13 days ago, on Jun 24, $1,617.","digest":"f9dfe0baf085382b"},"today":{"says":"10 rows, on 2026-11-30","digest":"43f218cc09fd35fe"}}},
 "Shape: over 7 days": {"blocks":{"list":{"says":"11 rows, first Blue Door Catering: Last order 174 days ago, on Jun 9, $1,495.","digest":"8cf92b7f9c1936d3"},"later":{"says":"40 rows, first Blue Door Catering: Last order 494 days ago, on Jun 9, $1,495.","digest":"926b1ba479d9cd7d"},"young":{"says":"1 rows, first Blue Door Catering: Last order 13 days ago, on Jun 24, $1,617.","digest":"91fd5127c326f3d3"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}},
 "Shape: under 1 days": {"blocks":{"list":{"says":"7 rows, first Cedar Creek Café: Last order today, on Nov 30, $852.","digest":"8913f17839120ab0"},"later":{"says":"0 rows","digest":"32bcf4d4d0c4f8c6"},"young":{"says":"6 rows, first Cedar Creek Café: Last order today, on Jul 7, $852.","digest":"3fa92aaa6f639137"},"today":{"says":"7 rows, on 2026-11-30","digest":"dec592589b556f4f"}}},
-"Shape: under 7 days": {"blocks":{"list":{"says":"29 rows, first Cedar Creek Café: Last order today, on Nov 30, $852.","digest":"7683ab125e2afcff"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Cedar Creek Café: Last order today, on Jul 7, $852.","digest":"1da18bd880853fbb"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}}
+"Shape: under 7 days": {"blocks":{"list":{"says":"29 rows, first Cedar Creek Café: Last order today, on Nov 30, $852.","digest":"7683ab125e2afcff"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Cedar Creek Café: Last order today, on Jul 7, $852.","digest":"1da18bd880853fbb"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}},
+"Query: bills, bill": {"blocks":{"list":{"says":"200 rows, first All of it: date: 2025-06-09; bill: B-7001.","digest":"426561d411514dbc"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "metals": {
@@ -375,7 +377,8 @@
 "Shape: over 1 days": {"name":"Shape: over 1 days","asked":"over 1","measure":"days_since_order","op":"over","value":1,"every":1},
 "Shape: over 7 days": {"name":"Shape: over 7 days","asked":"over 7","measure":"days_since_order","op":"over","value":7,"every":7},
 "Shape: under 1 days": {"name":"Shape: under 1 days","asked":"under 1","measure":"days_since_order","op":"under","value":1,"every":1},
-"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7}
+"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7},
+"Query: bills, bill": {"name":"Query: bills, bill","asked":"The bills, with bill","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["date","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).","digest":"0cbfa5940a6ee3a4"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -470,7 +473,8 @@
 "Shape: over 1 days": {"blocks":{"list":{"says":"29 rows, first Bluebird Trailers: Last order 174 days ago, on Jun 9, $1,365.","digest":"177e6a0826102eb5"},"later":{"says":"40 rows, first Bluebird Trailers: Last order 494 days ago, on Jun 9, $1,365.","digest":"f452d0cdc89ded47"},"young":{"says":"5 rows, first Bluebird Trailers: Last order 13 days ago, on Jun 24, $1,287.","digest":"370c934adf807b52"},"today":{"says":"10 rows, on 2026-11-30","digest":"43f218cc09fd35fe"}}},
 "Shape: over 7 days": {"blocks":{"list":{"says":"9 rows, first Bluebird Trailers: Last order 174 days ago, on Jun 9, $1,365.","digest":"3e0c5efcef0d7da5"},"later":{"says":"40 rows, first Bluebird Trailers: Last order 494 days ago, on Jun 9, $1,365.","digest":"302d0d5274be40ff"},"young":{"says":"1 rows, first Bluebird Trailers: Last order 13 days ago, on Jun 24, $1,287.","digest":"230a44e1e812d4e4"},"today":{"says":"9 rows, on 2026-12-06","digest":"7455f6517e9185c1"}}},
 "Shape: under 1 days": {"blocks":{"list":{"says":"9 rows, first Anvil & Ember Forge: Last order today, on Nov 30, $72.","digest":"4e92cfdb5fd2a6bf"},"later":{"says":"0 rows","digest":"32bcf4d4d0c4f8c6"},"young":{"says":"6 rows, first Anvil & Ember Forge: Last order today, on Jul 7, $68.","digest":"56feb856b4c494f5"},"today":{"says":"9 rows, on 2026-11-30","digest":"36e0ab04a7597780"}}},
-"Shape: under 7 days": {"blocks":{"list":{"says":"29 rows, first Anvil & Ember Forge: Last order today, on Nov 30, $72.","digest":"b02a35f5538e3ee1"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Anvil & Ember Forge: Last order today, on Jul 7, $68.","digest":"cd8d6943d1d5fb83"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}}
+"Shape: under 7 days": {"blocks":{"list":{"says":"29 rows, first Anvil & Ember Forge: Last order today, on Nov 30, $72.","digest":"b02a35f5538e3ee1"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Anvil & Ember Forge: Last order today, on Jul 7, $68.","digest":"cd8d6943d1d5fb83"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}},
+"Query: bills, bill": {"blocks":{"list":{"says":"200 rows, first All of it: date: 2025-06-09; bill: B-7001.","digest":"6418f30968ac3ee0"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "packaging": {
@@ -567,7 +571,8 @@
 "Shape: over 1 days": {"name":"Shape: over 1 days","asked":"over 1","measure":"days_since_order","op":"over","value":1,"every":1},
 "Shape: over 7 days": {"name":"Shape: over 7 days","asked":"over 7","measure":"days_since_order","op":"over","value":7,"every":7},
 "Shape: under 1 days": {"name":"Shape: under 1 days","asked":"under 1","measure":"days_since_order","op":"under","value":1,"every":1},
-"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7}
+"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7},
+"Query: bills, bill": {"name":"Query: bills, bill","asked":"The bills, with bill","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["date","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,203 in a usual 4 weeks before (-55%).","digest":"d0421ff54fd0a2c5"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -662,7 +667,8 @@
 "Shape: over 1 days": {"blocks":{"list":{"says":"29 rows, first Bayou City Bakery: Last order 174 days ago, on Jun 9, $1,400.","digest":"422342e1db7758a1"},"later":{"says":"40 rows, first Bayou City Bakery: Last order 494 days ago, on Jun 9, $1,400.","digest":"c54b362ab6d83092"},"young":{"says":"5 rows, first Bayou City Bakery: Last order 13 days ago, on Jun 24, $1,438.","digest":"97a7ae199e4dda7e"},"today":{"says":"10 rows, on 2026-11-30","digest":"43f218cc09fd35fe"}}},
 "Shape: over 7 days": {"blocks":{"list":{"says":"11 rows, first Bayou City Bakery: Last order 174 days ago, on Jun 9, $1,400.","digest":"c75c7f0db13e8ca8"},"later":{"says":"40 rows, first Bayou City Bakery: Last order 494 days ago, on Jun 9, $1,400.","digest":"b98192c23b7e8822"},"young":{"says":"1 rows, first Bayou City Bakery: Last order 13 days ago, on Jun 24, $1,438.","digest":"53e034fbec51aeae"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}},
 "Shape: under 1 days": {"blocks":{"list":{"says":"8 rows, first Brookhollow Foods Plant: Last order today, on Nov 30, $720.","digest":"bbf22adaa94e7a2e"},"later":{"says":"0 rows","digest":"32bcf4d4d0c4f8c6"},"young":{"says":"6 rows, first Brookhollow Foods Plant: Last order today, on Jul 7, $850.","digest":"51746cd98960f509"},"today":{"says":"8 rows, on 2026-11-30","digest":"f3d3138eb35059f8"}}},
-"Shape: under 7 days": {"blocks":{"list":{"says":"29 rows, first Brookhollow Foods Plant: Last order today, on Nov 30, $720.","digest":"59eaa5a96a4df790"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Brookhollow Foods Plant: Last order today, on Jul 7, $850.","digest":"36ef59ccce244d4e"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}}
+"Shape: under 7 days": {"blocks":{"list":{"says":"29 rows, first Brookhollow Foods Plant: Last order today, on Nov 30, $720.","digest":"59eaa5a96a4df790"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Brookhollow Foods Plant: Last order today, on Jul 7, $850.","digest":"36ef59ccce244d4e"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}},
+"Query: bills, bill": {"blocks":{"list":{"says":"200 rows, first All of it: date: 2025-06-09; bill: B-7001.","digest":"a1286249f2c99bf2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "fabrication": {
@@ -759,7 +765,8 @@
 "Shape: over 1 days": {"name":"Shape: over 1 days","asked":"over 1","measure":"days_since_order","op":"over","value":1,"every":1},
 "Shape: over 7 days": {"name":"Shape: over 7 days","asked":"over 7","measure":"days_since_order","op":"over","value":7,"every":7},
 "Shape: under 1 days": {"name":"Shape: under 1 days","asked":"under 1","measure":"days_since_order","op":"under","value":1,"every":1},
-"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7}
+"Shape: under 7 days": {"name":"Shape: under 7 days","asked":"under 7","measure":"days_since_order","op":"under","value":7,"every":7},
+"Query: bills, bill": {"name":"Query: bills, bill","asked":"The bills, with bill","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["date","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).","digest":"4c7af5e99aac1a23"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -854,7 +861,8 @@
 "Shape: over 1 days": {"blocks":{"list":{"says":"28 rows, first Willis Trailer Works: Last order 174 days ago, on Jun 9, $1,480.","digest":"8990c6a56f63d17e"},"later":{"says":"40 rows, first Willis Trailer Works: Last order 494 days ago, on Jun 9, $1,480.","digest":"7d1ea46612d48c6a"},"young":{"says":"4 rows, first Willis Trailer Works: Last order 13 days ago, on Jun 24, $1,396.","digest":"dff69ebc49ab039b"},"today":{"says":"10 rows, on 2026-11-30","digest":"43f218cc09fd35fe"}}},
 "Shape: over 7 days": {"blocks":{"list":{"says":"9 rows, first Willis Trailer Works: Last order 174 days ago, on Jun 9, $1,480.","digest":"a0733e4430de1a96"},"later":{"says":"40 rows, first Willis Trailer Works: Last order 494 days ago, on Jun 9, $1,480.","digest":"58ca53e53b576be6"},"young":{"says":"1 rows, first Willis Trailer Works: Last order 13 days ago, on Jun 24, $1,396.","digest":"26e265a552e756a4"},"today":{"says":"9 rows, on 2026-12-06","digest":"7455f6517e9185c1"}}},
 "Shape: under 1 days": {"blocks":{"list":{"says":"11 rows, first Bryan Ag Equipment: Last order today, on Nov 30, $1,921.","digest":"6da683c2aca0206b"},"later":{"says":"0 rows","digest":"32bcf4d4d0c4f8c6"},"young":{"says":"6 rows, first Cut and Shoot Welding: Last order today, on Jul 7, $62.","digest":"8b3748fa7450acf1"},"today":{"says":"10 rows, on 2026-11-30","digest":"43f218cc09fd35fe"}}},
-"Shape: under 7 days": {"blocks":{"list":{"says":"31 rows, first Bryan Ag Equipment: Last order today, on Nov 30, $1,921.","digest":"86c387a790f54d7b"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Cut and Shoot Welding: Last order today, on Jul 7, $62.","digest":"7bfd74f10001afd1"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}}
+"Shape: under 7 days": {"blocks":{"list":{"says":"31 rows, first Bryan Ag Equipment: Last order today, on Nov 30, $1,921.","digest":"86c387a790f54d7b"},"later":{"says":"0 rows","digest":"970981920b20fa31"},"young":{"says":"10 rows, first Cut and Shoot Welding: Last order today, on Jul 7, $62.","digest":"7bfd74f10001afd1"},"today":{"says":"10 rows, on 2026-12-06","digest":"c43c50ea7f6afce6"}}},
+"Query: bills, bill": {"blocks":{"list":{"says":"200 rows, first All of it: date: 2025-06-09; bill: B-7001.","digest":"9a63462ac1ddbbad"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 }
 },
@@ -993,6 +1001,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1385 of 1385, adding to 61312.65","digest":"05d4b9ddee4ced35"},
 "supplier_bill.amount_usd": {"says":"1385 of 1385, adding to 1552627.58","digest":"489bb765320c5a50"},
 "supplier_bill.credit": {"says":"1385 of 1385","digest":"dd62b4f7ccf008d9"},
+"supplier_bill.bill": {"says":"1385 of 1385","digest":"165d60aa3e9c9baf"},
 "supplier_bill._cite": {"says":"1385 of 1385","digest":"431e9a4a8d6f4b7a"},
 "supplier_bill sent": {"says":"1385 links","digest":"d6cc2216015a12c6"},
 "supplier_bill bill_item": {"says":"1385 links","digest":"d6cc2216015a12c6"},
@@ -1208,6 +1217,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1356 of 1356, adding to 92495.76","digest":"8f81707133eb1003"},
 "supplier_bill.amount_usd": {"says":"1356 of 1356, adding to 1561990.6","digest":"31ab414adc5e53fb"},
 "supplier_bill.credit": {"says":"1356 of 1356","digest":"40566eaca4cf8e50"},
+"supplier_bill.bill": {"says":"1356 of 1356","digest":"e673fec9f7be552a"},
 "supplier_bill._cite": {"says":"1356 of 1356","digest":"8605616be5be0d60"},
 "supplier_bill sent": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
 "supplier_bill bill_item": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
@@ -1423,6 +1433,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1378 of 1378, adding to 61687.56","digest":"ee4555824b232d5f"},
 "supplier_bill.amount_usd": {"says":"1378 of 1378, adding to 1561764.48","digest":"3c33550c7470742e"},
 "supplier_bill.credit": {"says":"1378 of 1378","digest":"ffe6dab5734a4a37"},
+"supplier_bill.bill": {"says":"1378 of 1378","digest":"55de6811cd0b220d"},
 "supplier_bill._cite": {"says":"1378 of 1378","digest":"04644bf77445fc84"},
 "supplier_bill sent": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
 "supplier_bill bill_item": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
@@ -1638,6 +1649,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1354 of 1354, adding to 64672.09","digest":"3a58a2c30e7914d4"},
 "supplier_bill.amount_usd": {"says":"1354 of 1354, adding to 1398854.43","digest":"175f277d67e62145"},
 "supplier_bill.credit": {"says":"1354 of 1354","digest":"c5ffb8ad93e106da"},
+"supplier_bill.bill": {"says":"1354 of 1354","digest":"0c17196a007d3d55"},
 "supplier_bill._cite": {"says":"1354 of 1354","digest":"390edbda69d8b029"},
 "supplier_bill sent": {"says":"1354 links","digest":"24839073f1fd0e90"},
 "supplier_bill bill_item": {"says":"1354 links","digest":"24839073f1fd0e90"},

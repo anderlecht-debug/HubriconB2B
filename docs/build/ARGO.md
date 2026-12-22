@@ -62,7 +62,7 @@ separate install per customer, the orchestration engine, maintenance windows.
 ## The release check today
 
 Saved on each of four invented companies in four trades (Henderson's food distribution, metals, packaging, a machine
-shop): the recipe book's 20 tools and 93 kept lists each, 372 in all [count] [sourced: scripts/fixtures/argo/record.json]:
+shop): the recipe book's 20 tools and 94 kept lists each, 376 in all [count] [sourced: scripts/fixtures/argo/record.json]:
 every list Built offers that company, what Hubris found, every shared reading,
 every measure (on the company's own item where it watches one), and queries that between them read every field of every
 table and ask every condition, sum, sort and line a list can. Measures and readings are worked out twice more, on the
