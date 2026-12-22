@@ -310,6 +310,36 @@ is in `docs/build/PROVING.md`.
 them, the month's line on Today and the Record went with the plan's proof step: one monthly fee, and Hubris builds what
 the owner names or keeps (`docs/history/DECISIONS.md`, 2026-12-21).
 
+## The first hour: one path from sign-in to the first thing built (2026-12-21)
+
+Hagen: "make it easy for client onboarding and the foundation of their business" (project message, 2026-12-21). Setup was one
+file and a door: the owner reached Today without having seen their map, said a gap or kept a list. It is now four
+steps, shown along the top, and each is finished by something that happened (`lib/onboarding.js` `pathOf`, drawn by
+`lib/onboarding_page.js`):
+
+| Step | What the owner does | Finished when |
+|---|---|---|
+| Your file | Sends their sales file | Its lines are in |
+| Your business, mapped | Checks what Hubris read: each kind of thing, how many, one by name, what it connects to. Answers up to three close-call joins | They press "Yes, this is my business" (`POST { map: true }`, kept as `setup.steps.map_at`) |
+| Your first gap | Says one in their own words. A gap said on the sales call already counts | A list is ready from their words |
+| Built from it | Looks at the list, with today's names, and keeps it or says it another way | They keep one |
+
+- The step is worked out from their files on every view, so a closed browser opens on the same one.
+- The map is confirmed for the customers it showed. When a newer sales file adds one before setup is over, or a file taken
+  back out takes one away, the map is asked about again.
+- A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
+  the box, so nobody is stuck. A list that needs another file names the file.
+- "Open Today now" is there from the first file on. Nobody has to finish.
+- In a setup sitting (`lib/sitting.js`) the owner sends files and confirms the map. Saying a gap, a join and Keep wait
+  for their own sign-in, one button away, and they come back to the same step.
+- A manager the owner added (`docs/build/ACCESS.md`) sends files, answers joins, says gaps and keeps lists on the same path.
+  The yes to the map and opening Today stay the owner's: the server refuses them, and the page says whose they are.
+- It adds no list, recipe or template of its own: the map is the ontology, and the lists come from their words and files.
+
+To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
+`/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
+the first step, in `readAnyFile`, and needs no change to the path.
+
 ## The ontology (2026-12-19)
 
 Hagen, 2026-12-19: a Palantir-style ontology under everything Hubris builds, "a very important layer". The data model
