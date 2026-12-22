@@ -407,7 +407,7 @@ export const JOURNEYS = [
       await shot("looked-up");
       const theirs = await next.getAttribute("href");
       await page.evaluate((h) => { location.hash = h; }, theirs);
-      await page.locator(".ob-act summary", { hasText: "Add note" }).click();
+      await page.locator(".ob-act summary", { hasText: "Add a note" }).click();
       await page.fill('form[data-act="add_note"] textarea', "Ask for Dana, ");
       await next.click();
       await onBox('form[data-act="add_note"] textarea');
