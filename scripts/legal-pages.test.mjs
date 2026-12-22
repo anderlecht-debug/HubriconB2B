@@ -46,7 +46,7 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     for (const tag of ['property="og:description"', 'name="twitter:description"']) {
       assert.ok(page.includes(`<meta ${tag} content="${description}">`), `${name}: ${tag} says what the description says`);
     }
-    assert.deepEqual([...page.matchAll(/<!-- build:([a-z-]+) -->/g)].map(([, b]) => b), ["head-shell", "nav", "foot"], `${name}: the shell's three blocks, and no other`);
+    assert.deepEqual([...page.matchAll(/<!-- build:([a-z-]+) -->/g)].map(([, b]) => b).filter((b) => b !== "close-your-data"), ["head-shell", "nav", "foot"], `${name}: the shell's three blocks, and no other but the shared ending`);
     assert.match(page, /<!-- \/build:head-shell -->\n<link rel="stylesheet" href="\/assets\/home\.css">/, `${name}: the design system, then the public pages' layout`);
     assert.match(page, /<section class="text-hero"[^>]*>\s*<div class="wrap">\s*<h1[^>]*>[\s\S]+?<\/h1>\s*<p class="lede">[^<]+<\/p>/, `${name}: a hero with its headline and one line`);
     assert.match(page, /<section class="text-page">\s*<div class="wrap">/, `${name}: the text column`);
@@ -203,9 +203,10 @@ test("/your-data says what the privacy policy and the terms say, in fewer words,
   }
   assert.ok(yd.split(" ").length < 900, "short enough to read before a demo");
   const main = yourData.slice(yourData.indexOf("<main"), yourData.indexOf("</main>"));
-  const buttons = [...main.matchAll(/<a class="btn[^>]*>[\s\S]*?<\/a>/g)].map(([a]) => a);
-  assert.deepEqual(buttons, ['<a class="btn btn-lg" href="/book" data-cta="your-data">Book a demo <span class="arrow" aria-hidden="true">→</span></a>'], "one button, the last thing on the page");
-  assert.ok(main.lastIndexOf("<h2") < main.indexOf(buttons[0]), "the page ends on it");
+  assert.doesNotMatch(main, /<a class="btn/, "no button but the ending's");
+  const ends = [...main.matchAll(/<a class="x-block[^>]*href="([^"]+)"/g)];
+  assert.deepEqual(ends.map(([, h]) => h), ["/book", "/book"], "the ending's two blocks, both to the demo");
+  assert.ok(main.lastIndexOf("<h2") < ends[0].index, "the page ends on them");
 });
 
 // The providers the privacy policy names, each with the place in the code that uses it. A provider leaves this list

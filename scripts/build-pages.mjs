@@ -11,8 +11,8 @@
 // them. scripts/build-pages.test.mjs runs the --check path, so a stale page fails CI.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { siteBlocks } from "./site-blocks.mjs";
-import { homeBlocks, offerBlocks, howBlocks, startBlocks } from "./pages-v2.mjs";
+import { closeBlocks, siteBlocks } from "./site-blocks.mjs";
+import { VALUE, homeBlocks, offerBlocks, howBlocks, startBlocks } from "./pages-v2.mjs";
 import { homeBlocks7, hubrisBlocks } from "./pages-home.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -21,7 +21,8 @@ const read = (p) => readFileSync(new URL(p, root), "utf8");
 export function figures() {
   const home = homeBlocks();
   return {
-    blocks: { ...home.blocks, ...homeBlocks7(), ...hubrisBlocks(), ...offerBlocks(), ...howBlocks(), ...startBlocks(), ...siteBlocks() },
+    blocks: { ...home.blocks, ...homeBlocks7(), ...hubrisBlocks(), ...offerBlocks(), ...howBlocks(), ...startBlocks(), ...siteBlocks(),
+      "close-who": closeBlocks(VALUE, "who"), "close-your-data": closeBlocks(VALUE, "your-data") },
     fill: { ...home.fill },
   };
 }

@@ -15,7 +15,7 @@
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
-import { ARROW, CALL, esc } from "./site-blocks.mjs";
+import { APP_NOTE, ARROW, CALL, closeBlocks, drawn, esc, reel } from "./site-blocks.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON } from "./fixtures/henderson/make.mjs";
@@ -32,10 +32,6 @@ const usd = (v) => `$${n(v)}`;
  *  them, since a buyer signs on those. */
 export const VALUE = "On the demo, we show you what it would build for your business, on your own numbers.";
 const cta = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}" data-cta="${where}">${esc(CALL.label)} ${ARROW}</a>`;
-/** The risk reversal, set large: the strongest line of the offer, never small grey text under a button. */
-const pledge = (offer, cls = "") => `<p class="pledge${cls ? ` ${cls}` : ""}"><b>See it on your own numbers first.</b> ${esc(VALUE)}</p>`;
-/** A headline with its one key word in the accent. */
-const keyed = (line, key) => esc(line).replace(esc(key), `<em class="key">${esc(key)}</em>`);
 
 /* ------------------------------------------------------------------------- home ---- */
 export const HOME = {
@@ -75,7 +71,7 @@ export const VERSUS = (offer = json("data/offer.json")) => [
 /** What the engineer does, in three steps. */
 export const STEPS = [
   ["You name the gaps.", "What your business is missing, in your own words."],
-  ["It ties in.", "To what you already run on. It models the business and finds the gaps you didn't name."],
+  ["It ties in.", "To what you already run on. It maps the business and finds the gaps you didn't name."],
   ["It builds.", "What your business needs, built into it, on your own data."],
 ];
 /** The stack: what the first fee buys, each line something that is built. */
@@ -128,12 +124,9 @@ ${JSON.stringify({
 /* ----------------------------------------------------------------------- /offer ---- */
 export const OFFER = {
   head: "One offer. An engineer for your business.",
-  key: "your business",
   line: "An AI engineer inside your business, building what it's missing.",
-  monthsHead: "From the demo on.",
-  neverHead: "What it never does.",
-  close: "See what we would build for you.",
-  closeKey: "for you",
+  monthsHead: "From the demo on",
+  neverHead: "What it never does",
 };
 /** What it never does, each as the terms say it. */
 export const NEVER = () => [
@@ -160,56 +153,62 @@ export function offerFaq(offer = json("data/offer.json")) {
 const folds = (qs, open) => qs.map(([k, q, a]) => `
       <details class="fold" data-q="${k}"${k === open ? " open" : ""}><summary>${q}</summary>
         <div class="fold-body"><p>${a}</p></div></details>`).join("") + "\n    ";
-const neverBlock = (id) => `
-    <h2 id="${id}">${esc(OFFER.neverHead)}</h2>
-    <ul class="never">${NEVER().map(([t, w]) => `
-      <li><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
-    </ul>`;
-const closeBlock = (where, offer, head = OFFER.close, key = OFFER.closeKey) => `
-    <h2 id="close-h">${keyed(head, key)}</h2>
-    <p class="lede">${esc(VALUE)}</p>
-    <div class="cta">${cta(where)}</div>`;
+/** The parts /offer and /how-it-works are made of (.lk in assets/enterprise.css). */
+const jump = (name, links) => `<nav class="sys-sub" aria-label="${name}">${links.map(([id, t]) => `<a href="#${id}">${esc(t)}</a>`).join("")}</nav>`;
+const heroOf = (id, head, line, where) => `
+<section class="lk-hero pa-in" id="top" aria-labelledby="${id}">
+  <h1 id="${id}">${esc(head)}</h1>
+  <div><p>${esc(line)}</p>${cta(where, "btn")}</div>
+</section>`;
+const cardsOf = (items, cls) => `<ul class="lk-cards ${cls}">${items.map(([t, w]) => `<li><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}</ul>`;
+const neverOf = () => `
+<section class="lk-band pa-in" id="never" aria-labelledby="never-h">
+  <h2 id="never-h">${esc(OFFER.neverHead)}</h2>
+  ${cardsOf(NEVER(), "lk-two")}
+</section>`;
+const faqOf = (head, qs, open) => `
+<section class="lk-faq pa-in" id="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">${esc(head)}</h2>
+  <div>${folds(qs, open)}</div>
+</section>`;
 
 export function offerBlocks() {
-  const offer = json("data/offer.json");
+  const offer = json("data/offer.json"), [first, ...rest] = STACK();
   return {
-    "offer-hero": `
-<div class="wrap hero-solo">
-  <p class="eyebrow mono">The offer</p>
-  <h1 id="offer-h">${keyed(OFFER.head, OFFER.key)}</h1>
-  <p class="lede">${esc(OFFER.line)}</p>
-  ${pledge(offer)}
-  <div class="cta">${cta("offer")}</div>
-</div>`,
-    "offer-gets": `
-    <h2 id="included-h">What you get.</h2>
-    <ul class="gets">${STACK().map(([t, w]) => `
-      <li><b>${esc(t)}</b><span>${esc(w)}</span></li>`).join("")}
-    </ul>`,
-    "offer-months": `
-    <h2 id="months-h">${esc(OFFER.monthsHead)}</h2>
-    <ol class="months">${months(offer).map(([k, t], i) => `
-      <li${i > 1 ? ' class="is-fork"' : ""}><span class="mono">${esc(k)}</span><b>${esc(t)}</b></li>`).join("")}
-    </ol>`,
-    "offer-never": neverBlock("never-h"),
-    "offer-faq": folds(offerFaq(offer), "cost"),
-    "offer-close": closeBlock("offer-close", offer),
+    "offer-main": `
+<div class="sys lk">
+${jump("The offer", [["included", "What you get"], ["months", "Month by month"], ["never", "What it never does"], ["faq", "Straight answers"]])}
+${heroOf("offer-h", OFFER.head, OFFER.line, "offer")}
+<section class="lk-band pa-in" id="included" aria-labelledby="included-h">
+  <h2 id="included-h">What you get</h2>
+  <div class="lk-lead"><div><h3>${esc(first[0])}</h3><p>${esc(first[1])}</p></div>
+    <figure>${reel("app-today", "The signed-in product: what needs you this morning")}<figcaption>${esc(APP_NOTE)}</figcaption></figure></div>
+  ${cardsOf(rest, "lk-four")}
+</section>
+<section class="lk-band pa-in" id="months" aria-labelledby="months-h">
+  <h2 id="months-h">${esc(OFFER.monthsHead)}</h2>
+  <ul class="lk-months">${months(offer).map(([k, t]) => `<li><h3>${esc(k)}</h3><p>${esc(t)}</p></li>`).join("")}</ul>
+</section>
+${neverOf()}
+${faqOf("Straight answers", offerFaq(offer), "cost")}
+</div>
+${closeBlocks(VALUE, "offer")}
+`,
   };
 }
 
 /* --------------------------------------------------------------- /how-it-works ---- */
 export const HOW = {
   head: "How your engineer gets to work.",
-  key: "your engineer",
   line: "It starts from what you say is missing, and ties into what you already run on.",
-  close: "See what we would build for you.",
 };
-/** From the demo to what you keep: each step says only what is built. */
+/** From the demo to what you keep: the film of the product beside each step, its name and its line. Each says only what
+ *  is built. The last is the working piece of Hermes (scripts/platform-art/live.mjs). */
 export const HOW_STEPS = [
-  ["The demo, with our team.", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
-  ["It ties in.", "To the files and systems you already run on, starting with an export they already make. It models the business and finds the gaps you didn't name."],
-  ["It builds what's missing.", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
-  ["You ask for more, in your own words.", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
+  ["app-gaps", "The demo, with our team", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
+  ["app-tiein", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
+  ["app-build", "It builds what's missing", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
+  ["answers", "You ask for more, in your own words", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
 export function howFaq(offer = json("data/offer.json")) {
   return [
@@ -222,24 +221,21 @@ export function howFaq(offer = json("data/offer.json")) {
 }
 export function howBlocks() {
   const offer = json("data/offer.json");
-  const list = (items) => `<ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+  const show = (film, t) => film === "answers" ? drawn("live-answers.html") : `<figure>${reel(film, `The signed-in product: ${t}`)}<figcaption>${esc(APP_NOTE)}</figcaption></figure>`;
   return {
-    "how-hero": `
-<div class="wrap hero-solo">
-  <p class="eyebrow mono">How it works</p>
-  <h1 id="hw-h">${keyed(HOW.head, HOW.key)}</h1>
-  <p class="lede">${esc(HOW.line)} ${esc(HOME.fde)}</p>
-  <div class="cta">${cta("how-hero")}</div>
-  ${pledge(offer)}
-</div>`,
-    "how-steps": `
-    <h2 id="steps-h">From the demo to what you're missing, built.</h2>
-    <ol class="cells cells-4">${HOW_STEPS.map(([t, w], i) => `
-      <li><span class="step-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(t)}</h3><p>${esc(w)}</p></li>`).join("")}
-    </ol>`,
-    "how-never": neverBlock("never-h"),
-    "how-faq": folds(howFaq(offer), "file"),
-    "how-close": closeBlock("how", offer, HOW.close, OFFER.closeKey),
+    "how-main": `
+<div class="sys lk">
+${jump("How it works", [["steps", "From the demo on"], ["never", "What it never does"], ["faq", "Before you book"]])}
+${heroOf("hw-h", HOW.head, HOW.line, "how-hero")}
+<section class="lk-steps pa-in" id="steps" aria-label="From the demo to what you're missing, built">${HOW_STEPS.map(([film, t, w]) => `
+  <div class="lk-step"><div><h2>${esc(t)}</h2><p>${esc(w)}</p></div>${show(film, t)}</div>`).join("")}
+</section>
+<section class="lk-say pa-in" aria-label="What the engineer is"><p>${esc(HOME.fde)}</p><a class="pu-link" href="/hubris">Meet Hubris ${ARROW}</a></section>
+${neverOf()}
+${faqOf("Before you book", howFaq(offer), "file")}
+</div>
+${closeBlocks(VALUE, "how")}
+`,
   };
 }
 
@@ -257,7 +253,7 @@ export function startBlocks() {
   const { rows, found, months: span } = startExample();
   const map = found.kept.map;
   return {
-    "start-visual": V.frame({ url: "Hubris · reading an invoice export", label: "An invented example", fig: "Fig. 01",
+    "start-visual": V.frame({ url: "Hubris · reading an invoice export", label: "An invented example",
       screen: { kind: "flow", cols: ["Your file", "Read here", "Read"],
         source: { glyph: "file", title: "henderson-invoices.csv", sub: `${span} months · ${n(rows.length)} lines` },
         targets: [{ title: "Accounts", sub: `${n(map.customer)} accounts, each with what it buys` },

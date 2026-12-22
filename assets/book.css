@@ -77,10 +77,8 @@
 .bk-manage .bk-link { margin-left: 0; padding: 0; }
 .bk-cancel-ask { margin-top: var(--s-3); padding: var(--s-4); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--radius); font-size: var(--t-16); color: var(--ink); }
 .bk-cancel-ask .bk-link { margin-left: 0; }
-.bk-check { list-style: none; display: grid; gap: var(--s-4); margin-top: var(--s-5); counter-reset: bk-check; }
-.bk-check li { display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--s-3); align-items: start; font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); counter-increment: bk-check; }
-.bk-check li::before { content: counter(bk-check); display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); font-size: var(--t-14); font-weight: var(--strong); line-height: 1; color: var(--paper-3); }
-.bk-check li > span { padding-top: 2px; }
+.bk-check { list-style: none; display: grid; gap: var(--s-4); margin-top: var(--s-5); }
+.bk-check li { padding-top: var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.5; color: var(--ink-2); }
 .bk-check b { color: var(--ink); }
 .bk-doubts { margin-top: var(--s-7); }
 .bk-doubt { padding-block: var(--s-4); border-top: 1px solid var(--rule-2); }
