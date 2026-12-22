@@ -35,7 +35,7 @@ export function mountIntro({ api, view, room, draw }) {
   async function save(key) {
     unsaved.add(key);
     const { status } = await api({ intro: { did: key } });
-    if (status > 0 && status < 500) unsaved.delete(key);   // a lost one goes again with the next screen
+    if (status > 0 && status < 500 && status !== 409) unsaved.delete(key);   // a lost one goes again with the next screen
   }
 
   /** A job was done. */
