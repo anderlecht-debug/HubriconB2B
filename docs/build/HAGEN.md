@@ -16,13 +16,13 @@ or a mock until it arrives.
   ("Yes, add it") and read back: one blank column, `meet_link`, on the empty table `closers`. It is used once the closers' pull request is on
   `main` · unblocks two closers running demos at the same hour. Each closer pastes their own Google Meet link on their page
 - [x] An owner's own AI and a person saving a list at the same moment (2026-12-22): `supabase/migrations/20261222000004_mcp_own_swap.sql` applied to production on 2026-12-22 with your yes ("Yes, add it now") and read back: one function, only the server may run it, no row touched. It is used once #356 is on `main`
-- [ ] The $2,500 monthly price in Stripe (2026-12-21, your words "$2,500 every month"). Done in the live account on
+- [x] The $2,500 monthly price in Stripe (2026-12-21, your words "$2,500 every month"). Done in the live account on
   2026-12-21: the Hubricon product's price is `price_1Up0nT1iZwPRr8FKhkCgwAAu`, $2,500 a month, with the lookup key
   `hubricon_monthly`, and the old $1,000 price is archived, so nothing can charge it. Checkout finds the price by that
   key once the pull request that reads it is on `main` (`lib/checkout.js` chargedPrice), so Vercel needs no
   `STRIPE_CHECKOUT_PRICE_ID` (Claude's Vercel access may not write Production variables); one left set to the old price
-  is passed over. Left: in the Stripe dashboard, Billing, Revenue recovery, Retries: after the last retry of a failed payment, cancel the
-  subscription · unblocks taking the first client's card
+  is passed over. Nothing is left
+  to set: when the last try at a payment fails, our own code ends the plan (`lib/stripe_events.js`)
 
 - [x] Two fixes to the live database (found 2026-12-21 by walking an invented client through on a copy of its structure, `scripts/trial/first_client.test.mjs`). (1) `supabase/migrations/20261221000009_passkey_id_check.sql`: every new passkey is refused, so nobody can sign in to /app. (2) `supabase/migrations/20261221000010_mcp_hubris_no_calls.sql`: a client's own AI can read nothing through the connector, since the tables the sealed proof kept were dropped. Neither touches a row. Both applied to production on 2026-12-21 with your yes, and read back: the check takes a passkey id, and the function reads no dropped table. The first real passkey was saved on 2026-12-22
 - [x] Drop what the sealed proof kept (2026-12-21, your words: "Delete the sealed proof", and of its tables "Do it now"): `supabase/migrations/20261221000001_drop_sealed_proof.sql` applied to production on 2026-12-21, after #311 reached `main` and its deploy was live. The tables `hubris_calls`, `hubris_records` and `record_seals` (all three empty) and the functions `mcp_proof`, `mcp_record`, `mcp_global`, `public_proof_seal` and `public_record_seal` are gone, checked after
