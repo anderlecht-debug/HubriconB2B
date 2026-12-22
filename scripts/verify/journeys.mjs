@@ -318,6 +318,64 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "intro", says: "someone new does the four jobs of the introduction on their own business, each marked done as it happens; put away it stays away, and the menu brings it back",
+    async go({ page, url, check, shot }) {
+      const strip = page.locator("[data-intro-strip]"), done = page.locator("[data-intro-strip].is-done"), next = page.locator("[data-intro-strip] [data-intro-go]");
+      const onBox = (sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.locator("[data-intro] .in-do a").waitFor();
+      check("nothing is done yet", /0 of 4 done/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      await shot("today");
+      await page.locator("[data-intro] .in-do a").click();
+      await strip.waitFor();
+      check("opening the list alone finishes nothing", (await done.count()) === 0, await strip.innerText());
+      await page.locator("[data-room=business] .ws-table tbody a").nth(1).click();
+      await done.waitFor();
+      await shot("name-opened");
+      await next.click();
+      await onBox("[data-gap-words]");
+      await page.keyboard.type("Every Monday I go through invoices to see who is late paying");
+      check("the box they are writing in is on the screen", await page.locator("[data-gap-words]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
+      await shot("say-it");
+      await page.click("[data-gap-form] button[type=submit]");
+      await done.waitFor();
+      await next.click();
+      await onBox("[data-business-search] input");
+      await page.keyboard.type("zzqx");
+      await page.keyboard.press("Enter");
+      await page.getByText("matches “zzqx”").waitFor();
+      check("a search that brought nothing back finishes nothing", (await done.count()) === 0, await strip.innerText());
+      await page.fill(".ob form[role=search] input", "Calloway");
+      await page.keyboard.press("Enter");
+      await done.waitFor();
+      await shot("looked-up");
+      await next.click();
+      await onBox('form[data-act="add_note"] textarea');
+      await page.keyboard.type("Ask for Dana, never before nine");
+      await shot("note");
+      await page.locator('form[data-act="add_note"] button[type=submit]').click();
+      await done.waitFor();
+      check("their note is on the page", (await page.locator(APP).innerText()).includes("Ask for Dana"), "not shown");
+      await strip.getByRole("link", { name: "Back to Today" }).click();
+      await page.locator("[data-intro] [data-intro-hide]").waitFor();
+      await page.reload({ waitUntil: "load" });
+      await page.locator("[data-intro]").waitFor();
+      check("all four are still done after a reload", /4 of 4 done/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      await shot("all-done");
+      const put = page.waitForResponse((r) => r.request().method() === "POST");
+      await page.locator("[data-intro-hide]").click();
+      await put;
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".ow-home");
+      check("put away, it stays away", (await page.locator("[data-intro]").count()) === 0, "still there");
+      await page.locator("[data-menu] summary").click();
+      await shot("menu");
+      await page.locator("[data-intro-again]").click();
+      await page.locator("[data-intro]").waitFor();
+      check("the menu starts it again", /0 of 4 done/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+    },
+  },
+  {
     surface: "app", name: "drop-folder-off", says: "while live connections are off, Settings says nothing of a drop folder", widths: ["desktop"],
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#wiring`, { waitUntil: "load" });

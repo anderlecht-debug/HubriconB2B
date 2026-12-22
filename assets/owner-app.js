@@ -19,6 +19,7 @@ import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
+import { mountIntro } from "/assets/owner-intro.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -82,6 +83,8 @@ function sizes() {
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
+// the introduction (assets/owner-intro.js): four short jobs on their own business, watched for as they are done
+const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, room: () => roomNow(), draw: () => draw() });
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
@@ -94,7 +97,7 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), ...sizes() });
   if (mcpWasOpen) mcpShow();
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
@@ -123,6 +126,7 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
+  intro.drawn();
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
 }
 
@@ -606,7 +610,7 @@ document.addEventListener("submit", async (e) => {
   button.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "say", words } });
   if (status === 401) return showSignin();
-  if (status === 200) { box.value = ""; view = data.view; draw(); }
+  if (status === 200) { box.value = ""; view = data.view; draw(); intro.did("gap"); }
   else button.disabled = false;
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
@@ -843,7 +847,7 @@ document.addEventListener("submit", async (e) => {
   const args = Object.fromEntries(new FormData(f));
   const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
