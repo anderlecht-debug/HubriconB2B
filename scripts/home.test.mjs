@@ -97,7 +97,7 @@ test("the engine's page: its name and line, the whole system in one drawing, the
   assert.ok(PAGES.some((x) => x.file === "hubris.html"));
   assert.match(m, /<h1[^>]*>Hubris<\/h1>/);
   assert.ok(t.includes(FDE));
-  assert.deepEqual([...m.matchAll(/<section class="pu-[^"]*" id="([a-z]+)"/g)].map((x) => x[1]), ["top", "engine", "model", "for", "screens"]);
+  assert.deepEqual([...m.matchAll(/<section class="pu-[^"]*" id="([a-z]+)"/g)].map((x) => x[1]), ["top", "engine", "said", "model", "for", "screens"]);
   assert.match(m, /<svg class="pu-art"[^>]*role="img" aria-label="Hubris: /, "the drawing says what it shows");
   assert.equal((m.match(/<video /g) || []).length, ENGINE.length);
   for (const [, , title, line] of ENGINE) assert.ok(t.includes(title) && t.includes(line), title);
@@ -114,7 +114,9 @@ test("the systems' pages: each drawn in line or glass with no invented figure on
     assert.match(m, /class="x-close" id="close"/, file);
     for (const [, label] of m.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) assert.doesNotMatch(label, /\d/, `${file}: "${label}" reads as a figure`);
   }
-  assert.match(text(main("argo.html")), /each morning Being built/, "what is not built yet says so");
+  // the morning check and putting a list back are built (docs/build/ARGO.md, steps two to four); drafts are not
+  assert.match(text(main("argo.html")), /Checks the lists you keep on your own files each morning/);
+  assert.match(text(main("hermes.html")), /Being built: drafts inside Hubricon/, "what is not built yet says so");
 });
 
 test("the close is two blocks side by side: Book a demo, saying what the demo shows, then Start building", () => {
