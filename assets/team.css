@@ -84,3 +84,19 @@
   .tm-reps td[data-l]::before { content: attr(data-l) " "; color: var(--ink-3); }
   .ws-table.tm-reps td.tm-does { flex: 1 0 100%; text-align: left; }
 }
+/* a closer: each demo given to them, and Hagen's picker of who runs one */
+.cp-demo .hq-b { gap: var(--s-3); }
+.cp-demo .hq-b > p { margin: 0; }
+.cp-note { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--ink); }
+.cp-who { min-height: 36px; max-width: 14rem; padding: 0 var(--s-2); font: var(--t-14) var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
+@media (max-width: 1000px) {
+  .cp-who { width: 7.5rem; min-height: 44px; font-size: var(--t-16); text-overflow: ellipsis; }
+  .tm .hq-acts > * { min-height: 44px; }
+  /* a closer, and a demo that was, is a card: the owner app's phone tables drop their later columns, and these need all */
+  .cp-table, .cp-table tbody { display: block; }
+  .cp-table thead { display: none; }
+  .cp-table tr { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+  .ow-app .ws-table.cp-table :is(th, td):nth-child(n) { display: block; padding: 0; border: 0; }
+  .ow-app .ws-table.cp-table .tm-does { flex: 1 0 100%; text-align: left; }
+  .ow-app .ws-table.cp-table .tm-does:empty { display: none; }
+}
