@@ -38,6 +38,7 @@ import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { fakeDb } from "../../lib/checkout_fakes.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
 import { sayGap } from "../../lib/owner_gaps.js";
+import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 
@@ -130,7 +131,13 @@ location.replace("/app" + location.hash);
     const full = path.resolve(root, `.${p}`);
     return full.startsWith(path.join(root, folder) + path.sep) ? file(path.relative(root, full)) : notHere();
   }
-  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn };
+  // a list composed for this owner, kept as Hubris's builder keeps one (lib/own.js readOwn checks it)
+  const keep = async (raw) => {
+    const had = await store.inputs(ID), r = readOwn(raw, had);
+    if (r.say) throw new Error(r.say);
+    await store.putInput(ID, "own", { name: "Your own", rows: [...(had.own ?? []), r.own], at });
+  };
+  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn, keep };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */

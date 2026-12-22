@@ -553,6 +553,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .bs-bar a[aria-current] { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
 .bs-scroll { max-height: none; }
 .bs-table td, .bs-table th { padding-block: 4px; }
+.ws-tool .bs-table td { white-space: nowrap; }
 .bs-table .bs-tick { width: 1%; padding-right: 0; }
 .bs-tick input { width: 16px; height: 16px; vertical-align: middle; }
 .bs-in { width: 100%; min-width: 130px; min-height: 30px; padding: 0 var(--s-2); font: inherit; color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
