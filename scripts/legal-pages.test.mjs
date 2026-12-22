@@ -179,7 +179,7 @@ test("the privacy policy says what the booking application takes, why, and how t
   assert.ok(p.includes("we keep the key's fingerprint (its SHA-256), so we can recognise it, and not the key itself"));
   assert.match(read("lib/mcp/keys.js"), /createHash\("sha256"\)/);
   assert.ok(p.includes("we keep the time, the kind of request and the name of the tool it used"));
-  assert.ok(p.includes("Nothing in a draft is sent unless you tap it in your app."));
+  assert.ok(p.includes("We never send a draft: it waits in your app for you to copy and send yourself, or drop."));
 });
 
 test("/your-data says what the privacy policy and the terms say, in fewer words, and ends on the button", () => {
@@ -196,7 +196,7 @@ test("/your-data says what the privacy policy and the terms say, in fewer words,
     ["Anything else goes within thirty days of asking.", "we delete your other reports, uploads and model outputs within thirty days", p],
     ["within one working day", "An export you request is delivered within one working day.", t],
     ["No sign-in to your bank or your accounting software.", "Hubricon has no sign-in to your bank", t],
-    ["Nothing in a draft is sent unless you tap it in your app.", "Nothing in a draft is sent unless you tap it in your app.", p],
+    ["We never send a draft: it waits in your app for you to copy and send yourself, or drop.", "We never send a draft: it waits in your app for you to copy and send yourself, or drop.", p],
   ]) {
     assert.ok(yd.includes(mine), `/your-data: "${mine}"`);
     assert.ok(where.includes(theirs), `the binding page: "${theirs}"`);
