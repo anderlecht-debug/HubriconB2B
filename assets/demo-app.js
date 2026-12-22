@@ -6,8 +6,8 @@
 // its step began, who it is for, and what he typed) is kept on this device and passed between the two windows,
 // so a window opened late or reloaded picks it up.
 //
-// Who it is for: a booked Meet's own (/demo?meet=<id>, from the Forest's booked panel, with this browser signed in
-// to the Forest), which also brings the figures of a file they dropped and saves the answers to the learning room;
+// Who it is for: a booked Meet's own (/demo?meet=<id>, from the private page's demos, with this browser signed
+// in there), which also brings the figures of a file they dropped and saves the answers to it;
 // or the address's (/demo?for=Trinity%20Produce%20Co.&first=Rosa&city=Plano); or what he types in the presenter.
 // With none, the sample's own name. The figures are the sample's unless their own file sent some.
 // Whose sample: their trade's (lib/trades.js), from the booked Meet's lead or the address's &trade=industrial;
@@ -18,7 +18,7 @@ import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, withAp
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { breathe, calmNow } from "/lib/motion.js";
-import { forestApi } from "/assets/forest-session.js";
+import { adminApi } from "/assets/admin-api.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const params = new URLSearchParams(location.search);
@@ -30,7 +30,7 @@ const fromAddress = prospectOf({ business: params.get("for") ?? "", first: param
 const TRADE = Object.hasOwn(TRADES, params.get("trade") ?? "") ? params.get("trade") : null;
 
 let sample = null;        // the trade's sample screens (lib/trades.js demoFile)
-let meet = null;          // a booked Meet's prospect and figures, when the Forest answered
+let meet = null;          // a booked Meet's prospect and figures, when /api/admin answered
 let meetSay = "";         // why a booked Meet's own figures are not here, for the presenter
 let talk = null;          // { pos, startedAt, answers, who, saved }
 let room = null;          // a room of the sample app the prospect asked to see, on the shared window only
@@ -83,7 +83,7 @@ function draw({ quiet = false } = {}) {
   document.body.classList.remove("dm-body-strip");
   const c = ctx(v);
   if (room) {
-    $("#app").innerHTML = `<div class="is-viewing is-demo"><p class="fo-demo-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>${ownerPage(v, { room, ...sizes() })}</div>`;
+    $("#app").innerHTML = `<div class="is-viewing is-demo"><p class="dm-tag" aria-label="Sample data">SAMPLE DATA${v.sample.city ? ` · ${v.sample.city.replace(/[<>&"]/g, "")}` : ""}</p>${ownerPage(v, { room, ...sizes() })}</div>`;
   } else if (quiet && BEATS[talk.pos].shows === "listen" && $(".dm-board")) {
     // the presenter is typing: only what changed in the workspace changes (a row, a count, its name), so the rest stays still
     const next = document.createElement("div");
@@ -154,8 +154,8 @@ document.addEventListener("click", async (e) => {
     const answers = answersOf(talk.answers);
     if (!answers.length) { $("[data-saved]").textContent = "Type an answer first."; return; }
     $("[data-saved]").textContent = "Saving.";
-    const { status, data } = await forestApi("", { demoDone: { meet: MEET, answers } });
-    talk.saved = status === 200 ? `Saved ${data.saved} answers to the Forest's learning room.` : (data.say ?? "That didn't save. Try it again.");
+    const { status, data } = await adminApi("", { demoDone: { meet: MEET, answers } });
+    talk.saved = status === 200 ? `Saved ${data.saved} answers. They are on your page, under Demos.` : (data.say ?? "That didn't save. Try it again.");
     share({ redraw: false });
     $("[data-saved]").textContent = talk.saved;
     return;
@@ -209,7 +209,7 @@ async function start() {
   // an address that names a prospect or a trade sets the trade, so one demo's never carries into the next
   if (TRADE || Object.keys(fromAddress).length) { talk.trade = TRADE; share({ redraw: false }); }
   // a booked Meet's lead names its trade; else the address's or the talk's; the trade's sample, else Henderson's
-  const booked = MEET ? await forestApi(`?demo=${encodeURIComponent(MEET)}`) : null;
+  const booked = MEET ? await adminApi(`?demo=${encodeURIComponent(MEET)}`) : null;
   const trade = (booked?.status === 200 ? booked.data.demo.trade : null) ?? talk.trade ?? null;
   sample = await fetch(demoFile(trade)).then((r) => r.json());
   if (booked?.status === 200) {
@@ -219,7 +219,7 @@ async function start() {
   }
   else if (MEET) {
     meetSay = booked?.status === 401 || booked?.status === 403
-      ? "Sign in to the Forest in this browser to show their own file's figures and save the answers. Until then: the sample's figures, and the name you type."
+      ? "Sign in at hubricon.com/admin in this browser to show their own file's figures and save the answers. Until then: the sample's figures, and the name you type."
       : "That Meet didn't open here. Showing the sample's figures and the name you type.";
   }
   draw();
