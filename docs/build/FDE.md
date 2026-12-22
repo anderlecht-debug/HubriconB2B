@@ -295,7 +295,10 @@ business's map: which kind is asked for, then a state, a yes or no, a customer, 
 most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
 that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
 gets no list, and no list of customers in its place. Where any word that asks is left out of the list it is not sure: the
-list's own line names the word, and the AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
+list's own line names the word, and the AI builder is asked once it is on. Days are counted from today where the
+business is (`lib/local_time.js` `withDay`), because a permit runs out on the calendar and not on the last invoice day.
+A condition on a thing one link away is read there: trucks asked for by their driver's license are the trucks, by
+the day kept on each one's driver, and where nothing kept on the driver answers, no list is made from the truck's own days.
 On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
 Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are the AI builder's to read. [measured: on invented sentences] [count]
 
@@ -379,6 +382,11 @@ steps, shown along the top, and each is finished by something that happened (`li
 To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
 `/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
 the first step, in `readAnyFile`, and needs no change to the path.
+
+## The introduction: getting used to it (2026-12-22)
+
+Once Today is open, four short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
+and what was looked at first: `docs/build/INTRO.md`.
 
 ## The ontology (2026-12-19)
 

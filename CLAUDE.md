@@ -21,7 +21,8 @@ Read before changing anything, in this order (about 25 KB):
    or an email is read, `docs/build/ARGO.md` before changing how a built tool
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
    connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection,
-   `docs/build/WORK.md` before touching who has a row of a list.
+   `docs/build/WORK.md` before touching who has a row of a list, `docs/build/INTRO.md` before touching how someone new
+   learns the app.
 
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
@@ -98,6 +99,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   raises for nothing (about 30 seconds): run it after a change to `lib/odd.js`.
   `node scripts/trial/flow_bench.mjs` plants stalls in their payments and purchase orders and counts how soon `lib/flow.js`
   says each and what it says for nothing (about 40 seconds): run it after a change to `lib/flow.js`.
+  `node scripts/trial/big_bench.mjs` sends an invented wholesaler's 120,000 invoice lines through the signed-in product
+  and times each screen (about a minute): run it after a change to what a screen reads. `--lines 20000 --keep <folder>` before
+  and after a change made only for speed, then `diff -r`, shows every answer is the same.
   `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
   `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and
