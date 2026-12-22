@@ -758,8 +758,8 @@ document.addEventListener("click", async (e) => {
     if (!away) draw();
     answeredAt = performance.now();
   }
-  // beside the card, where the tap was; at the top of Today once the last one is answered
-  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : "[data-join-said]");
+  // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
+  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
