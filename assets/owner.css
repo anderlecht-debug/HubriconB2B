@@ -806,6 +806,130 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .pp-out label { min-height: 44px; }
 }
 
+/* The rows (2026-12-22, BRAND.md v15; Hagen: "take away the Claude-looking features ... there needs to be a crisp B2B
+   software"). A thing that waits, a list and a setting are each one row of a panel: its icon, what it is, and what to
+   do about it on the right. No card inside a card, no quote set as a headline, no bold underlined link. */
+.ow-app .ow-main a:not([class]) { color: var(--blue-ink); text-decoration: none; }
+.ow-app .ow-main a:not([class]):hover, .ow-app .ow-main a.ow-named:hover { text-decoration: underline; }
+.ow-app .ow-main a.ow-named { color: var(--blue-ink); text-decoration: none; }
+.ow-app .ow-main a.ow-named b { color: inherit; }
+.ow-app .ow-yes, .ow-app .ow-action { border-color: var(--blue); }
+.ow-app .ow-named b, .ow-app .ow-stock-l b { font-weight: 500; }
+.ow-app .ow-save, .ow-app .ow-file:not(.is-main) { border-color: var(--rule-2); font-weight: 500; }
+.ow-app .ow-save:hover, .ow-app .ow-file:not(.is-main):hover { background: var(--paper); border-color: var(--ink-4); }
+.ow-app .ow-later { color: var(--blue-ink); text-decoration: none; }
+.ow-app .ow-later:hover { text-decoration: underline; }
+
+/* search in the bar, where there is room for it; Your business has the same search across its own top */
+.ow-app .ow-top:has(.ow-find) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.ow-find { position: relative; justify-self: end; align-self: center; width: min(22rem, 100%); margin: 0; }
+.ow-find .ic { position: absolute; left: 9px; top: 7px; width: 14px; height: 14px; color: var(--ws-bar-ink-2); pointer-events: none; }
+.ow-find input { box-sizing: border-box; width: 100%; height: 28px; padding: 0 var(--s-2) 0 30px; border: 1px solid var(--ws-ink-2); border-radius: 3px; background: var(--ws-bar-rule); color: var(--ws-bar-ink); font: 13px / 1 var(--font); }
+.ow-find input::placeholder { color: var(--ws-bar-ink-2); }
+.ow-find input:focus { outline: 2px solid var(--ws-blue); outline-offset: -1px; }
+@media (max-width: 900px) { .ow-find { display: none; } .ow-app .ow-top:has(.ow-find) { grid-template-columns: auto minmax(0, 1fr) auto; } }
+@media (max-width: 760px) { .ow-app .ow-top:has(.ow-find) { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* Today: the greeting and its one action on a line, then the four figures */
+.ow-app .ow-home > .ow-head { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px var(--s-4); margin-bottom: var(--s-4); padding: 0; border: 0; }
+.ow-app .ow-home > .ow-head > * { grid-column: 1; margin: 0; }
+.ow-app .ow-home > .ow-head > .ow-action { grid-column: 2; grid-row: 1 / span 2; }
+.ow-app .ow-home > .ow-head > .ow-said:empty { display: none; }
+.ow-figures { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ow-figures .ws-figure { box-shadow: inset 3px 0 0 transparent; }
+.ow-figures .is-slipping { box-shadow: inset 3px 0 0 var(--ws-gold); }
+.ow-figures .is-lost { box-shadow: inset 3px 0 0 var(--ws-red); }
+@media (max-width: 760px) { .ow-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ow-figures .ws-figure { padding: var(--s-2) var(--s-3); } .ow-figures .ws-figure-v { font-size: var(--t-20); } }
+
+/* what waits for a yes: a row each, its answer on the right */
+.ob-list:has(> .is-row) { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; margin-top: var(--s-3); border-top: 1px solid var(--rule); }
+.ob-offer.is-row { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: 2px; padding: var(--s-3) var(--s-4); border: 0; border-radius: 0; }
+.ob-offer.is-row + .ob-offer.is-row { border-top: 1px solid var(--rule); }
+.ob-offer.is-row > * { grid-column: 2; }
+.ob-offer.is-row > .ic-tile { grid-column: 1; grid-row: 1 / span 2; margin-top: 2px; }
+.ob-offer.is-row > .ws-label { font: 400 var(--t-12) / 1.35 var(--font); letter-spacing: 0; text-transform: none; }
+.ob-offer.is-row > .ws-label::first-letter { text-transform: uppercase; }
+.ob-offer.is-row > .ws-actions { grid-column: 3; grid-row: 1 / span 2; align-self: start; flex-wrap: nowrap; padding: 0; }
+.ob-offer.is-row > .ob-change { display: flex; flex-wrap: wrap; gap: 2px var(--s-4); margin-top: 2px; font-size: 13px; }
+.ob-offer.is-row > .ob-change dt { margin-right: calc(var(--s-1) - var(--s-4)); }
+.ob-offer.is-row > .nd-text { margin: var(--s-1) 0; max-width: 46rem; font-size: 13px; line-height: 1.45; }
+.ob-offers > .ws-tool-w { font-size: 13px; }
+@media (max-width: 760px) {
+  .ob-offer.is-row { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-3); }
+  .ob-offer.is-row > .ob-change { display: grid; }
+  .ob-offer.is-row > .ob-change dt { margin: 0; }
+  .ob-offer.is-row > .ws-actions { grid-column: 2; grid-row: auto; flex-wrap: wrap; padding-top: var(--s-2); }
+}
+
+/* Today's own lists and stock: a label over the panel's rows */
+.ow-app .ow-stock .ow-paste-h { font-size: var(--t-14); }
+.ow-app .ow-stock .ow-stock-l { width: 100%; padding: 0; list-style: none; gap: 0; }
+.ow-app .ow-stock .ow-stock-l li { padding: 6px 0; border-bottom: 1px solid var(--rule); font-size: 13px; line-height: 1.4; }
+.ow-app .ow-stock .ow-stock-l li:last-child { border-bottom: 0; }
+.ow-app .ow-stock .ow-note { font-size: 13px; }
+.ow-app .ow-own .ow-draft-card { grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--s-3); justify-items: stretch; padding-top: var(--s-3); }
+.ow-app .ow-own .ow-draft-card > * { grid-column: 2; margin: 0; }
+.ow-app .ow-own .ow-draft-card > .ic-tile { grid-column: 1; grid-row: 1 / span 2; }
+.ow-app .ow-own .ow-draft-card > p:first-of-type { font-size: var(--t-14); }
+
+/* Built: every list one row, its names under it when asked for */
+.ow-app .yr-main .yr-lists { gap: 0; border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+.ow-app .yr-main .yr-list { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2px var(--s-3); justify-items: stretch; margin: 0; padding: var(--s-3) var(--s-4); border: 0; border-radius: 0; background: none; }
+.ow-app .yr-main .yr-list + .yr-list { border-top: 1px solid var(--rule); }
+.ow-app .yr-main .yr-list > * { grid-column: 2; margin: 0; }
+.ow-app .yr-main .yr-list > .ic-tile { grid-column: 1; grid-row: 1 / span 2; margin-top: 2px; }
+.ow-app .yr-main .yr-list > .ow-row { grid-column: 3; grid-row: 1 / span 2; align-self: start; flex-wrap: nowrap; gap: var(--s-2); }
+.ow-app .yr-main .yr-name { font: var(--strong) var(--t-14) / 1.35 var(--font); letter-spacing: 0; }
+.ow-app .yr-main .yr-name a { color: var(--ink); }
+.ow-app .yr-main .yr-name a:hover { color: var(--blue-ink); }
+.ow-app .yr-main .yr-asked { font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+.ow-app .yr-main .yr-list > .ow-note { font-size: var(--t-12); line-height: 1.45; }
+.yr-peek { margin-top: 2px; }
+.yr-peek > summary { width: fit-content; list-style: none; cursor: pointer; }
+.yr-peek > summary::-webkit-details-marker { display: none; }
+.ow-app .yr-peek > summary .ow-tag { font-weight: 500; font-size: var(--t-12); letter-spacing: 0; text-transform: none; color: var(--blue-ink); }
+.yr-peek > summary .ow-tag::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 0 3px 7px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.yr-peek[open] > summary .ow-tag::after { margin-bottom: 0; transform: rotate(-135deg); }
+.ow-app .yr-peek .ow-stock-l { list-style: none; margin: var(--s-1) 0; padding: 0; gap: 0; font-size: 13px; }
+.ow-app .yr-peek .ow-stock-l li { padding: 5px 0; border-top: 1px solid var(--rule); font-size: 13px; }
+.ow-app .yr-try { gap: var(--s-2); padding: 0; background: none; border: 0; justify-items: stretch; }
+.ow-app .ow-yours > .ob-open { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-3); }
+.ow-app .ow-yours > .ob-open > .ic-tile { grid-column: 1; grid-row: 1 / span 2; }
+.ow-app .ow-yours > .ob-open > .ws-label { grid-column: 2; font-size: var(--t-14); letter-spacing: 0; text-transform: none; color: var(--ink); }
+.ow-app .ow-yours > .ob-open > .ob-open-t { grid-column: 2; font-size: 13px; }
+.ow-app .ow-yours > .ob-open > .ob-open-go { grid-column: 3; font-size: var(--t-16); color: var(--ink-3); }
+.ow-app .yr-gap { font-size: 13px; }
+.ow-app .yr-gap-x { color: var(--blue-ink); text-decoration: none; }
+.ow-app .yr-gap-x:hover { text-decoration: underline; }
+.ow-app .yr-main .yr-list > .yr-peek { order: 1; }
+.ow-app .ow-yours > .ow-greeting, .ow-app .ow-yours > .ow-line { margin: 0 0 2px; }
+.ow-app .yr-say .ow-note { font-size: 13px; line-height: 1.45; }
+@media (max-width: 760px) {
+  .ow-app .yr-main .yr-list { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-3); }
+  .ow-app .yr-main .yr-list > .ow-row { grid-column: 2; grid-row: auto; flex-wrap: wrap; padding-top: var(--s-2); }
+}
+
+/* Settings: a panel a setting, its icon, what it is, and its one action */
+.ow-app .st-rows { display: grid; gap: var(--s-3); max-width: 960px; margin: var(--s-4) 0 0; padding: 0; border: 0; }
+.ow-app .st-row { padding: var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.ow-app .st-row:not([hidden]):has(> .ic-tile) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; justify-content: stretch; }
+.ow-app .st-row > .ic-tile { grid-column: 1; }
+.ow-app .st-row:has(> .ic-tile) > :not(.ic-tile) { grid-column: 2 / -1; }
+.ow-app .st-row:has(> .ic-tile) > .st-h { grid-column: 2; }
+.ow-app .st-row:has(> .ic-tile) > :is(.ow-row, .ow-action, .ow-save):nth-child(3) { grid-column: 3; grid-row: 1; }
+.ow-app .st-k { font: var(--strong) var(--t-14) / 1.35 var(--font); letter-spacing: 0; }
+.ow-app .st-v { font-size: 13px; line-height: 1.45; }
+.ow-app .wr-plates { gap: 0; border-top: 1px solid var(--rule); }
+.ow-app .wr-plate { padding: var(--s-2) 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; }
+.ow-app .wr-plate:last-child { border-bottom: 0; }
+.ow-app .wr-name { font: 500 13px / 1.4 var(--font); letter-spacing: 0; text-transform: lowercase; }
+.ow-app .wr-name::first-letter { text-transform: uppercase; }
+.ow-app .wr-said { font-size: 13px; }
+@media (max-width: 760px) {
+  .ow-app .st-row { padding: var(--s-3); }
+  .ow-app .st-row:has(> .ic-tile) > :is(.ow-row, .ow-action, .ow-save):nth-child(3) { grid-column: 2 / -1; grid-row: auto; justify-self: start; }
+}
+
 /* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
 .op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
 .op-step { display: grid; align-content: start; gap: 2px; padding: var(--s-2) var(--s-4) 10px; border-top: 3px solid var(--rule-2); font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }

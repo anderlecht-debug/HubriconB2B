@@ -7,6 +7,24 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v15, 2026-12-22: rows, icons and search, everywhere in the signed-in product
+
+Hagen, of the software: "go back through and look at the UI components. Take away the Claude-looking features and add the
+Palantir-looking ones. There needs to be a crisp B2B software. That is not rocket science to use for the manufacturing
+entrepreneurs and their teams." This is about `/app`; it adds to v10.
+
+- **Every kind of thing has one icon and one colour** (`lib/icons.js`): a white glyph in a coloured square, the same on
+  Today, on a list, on the map, on its own page and in search. The word is always beside it. No letter in a tile.
+- **A row, not a card.** What waits for a yes, a list in Built, a setting and a place to go are each one row of a white
+  panel: icon, what it is, and its action on the right. No card sits inside a card.
+- **A quote is small.** The owner's words are 13px under the name of what was built from them, never a headline.
+- **Names open under a list when asked for.** Built shows how many are on a list; one press shows the first three.
+- **Links are blue and plain.** No underline until pointed at, no bold underlined name.
+- **Search is in the bar** on every room wider than 900px, and across the top of Your business.
+- **Today opens on four figures:** customers, their sales over twelve months, how many are slipping, how many stopped.
+- **A customer's name opens their record** on the map (orders, prices, payments, trend), not the drawn branch.
+- **One field, one button:** white, a hairline, 3px corners, 32px (44px on a phone); the label is 12px above the field.
+
 ## v14, 2026-12-22: hiring you can try, and the four systems as pictures
 
 Hagen, of the careers page: "I like the make the call. I like the images. But all the section below it is just not very
