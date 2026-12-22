@@ -8,6 +8,7 @@ or a mock until it arrives.
   production and read back. Left, once it is on `main`: on hubricon.com/admin, Teams, press "Add state lists" and pick
   the file of all ten states; then make a team and send its lead the link it copies · unblocks every caller having 300
   numbers a day. Nothing is sent to anybody until you or a lead sends it
+- [x] An owner's own AI and a person saving a list at the same moment (2026-12-22): `supabase/migrations/20261222000004_mcp_own_swap.sql` applied to production on 2026-12-22 with your yes ("Yes, add it now") and read back: one function, only the server may run it, no row touched. It is used once #356 is on `main`
 - [ ] The $2,500 monthly price in Stripe (2026-12-21, your words "$2,500 every month"). Done in the live account on
   2026-12-21: the Hubricon product's price is `price_1Up0nT1iZwPRr8FKhkCgwAAu`, $2,500 a month, with the lookup key
   `hubricon_monthly`, and the old $1,000 price is archived, so nothing can charge it. Checkout finds the price by that
