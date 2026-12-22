@@ -994,3 +994,10 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* the conditions of which any one is enough, under the ones that all hold (lib/shape.js) */
 .sh-or { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
 .sh .sh-from-h { margin-top: var(--s-6); }
+/* examples to start a new tool from, over the form */
+.sh-ex { padding: 0 var(--s-4) var(--s-4); }
+.sh-ex .ob-why { margin: 0 0 var(--s-2); }
+.sh-ex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.sh-ex a { gap: var(--s-2); text-decoration: none; }
+.sh-ex a .ws-num { color: var(--ink-3); }
+.sh-ex a[aria-current] { border-color: var(--blue); color: var(--blue-ink); }

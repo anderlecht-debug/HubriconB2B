@@ -727,7 +727,16 @@ export const JOURNEYS = [
       await page.locator('.sh-kinds a[href*="on=customer"]').click();
       await page.locator("[data-shape-form]").waitFor();
       check("it is on their own numbers from the first screen", (await see.locator(".ws-table tbody tr").count()) > 3 && /\$/.test(await see.innerText()), await see.innerText());
+      check("a chart is there already", /charts/i.test(await see.innerText()) && (await part("charts").count()) === 1, await see.innerText());
       await shot("start", { fullPage: true });
+      const tap = page.locator(".sh-ex a").nth(1), says = await tap.innerText();
+      check("three to five examples of their own", (await page.locator(".sh-ex a").count()) >= 4 && (await page.locator(".sh-ex a").count()) <= 6, says);
+      await tap.click();
+      await page.locator('.sh-ex a[aria-current]', { hasText: says.replace(/\s*[\d,]+$/, "") }).waitFor();
+      check("one tap shows as many as it said", says.endsWith((await see.locator(".ws-count").first().innerText()).trim()), `${says} / ${await see.locator(".ws-count").first().innerText()}`);
+      await shot("example");
+      await page.locator(".sh-ex a").first().click();
+      await page.locator('.sh-ex a[aria-current]', { hasText: "All" }).waitFor();
       // what the owner never had: how much each customer still owes, and how much of their buying that is
       await page.locator('[data-sh-more="calcs"]').click();
       await part("calcs").last().locator('[name="name"]').fill("Still owed");
