@@ -1,0 +1,60 @@
+/**
+ * The call teams on this machine: the real pages and the real handlers on a real Postgres with invented companies in it
+ * (scripts/trial/pg_db.mjs). Nothing leaves the machine.
+ *
+ *   node scripts/trial/teams.mjs     serves it and prints Hagen's Teams room
+ *   teamsWorld({ now })              { url, db, sql, store, links, close }, for the walk and the tests
+ */
+import http from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { handleAdmin } from "../../lib/admin_route.js";
+import { supabaseCaller } from "../../lib/caller_data.js";
+import { linksOf, supabaseTeams } from "../../lib/team_data.js";
+import { handleTeam } from "../../lib/team_route.js";
+import { openTestDatabase } from "./pg_db.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+export const SECRET = "teams-trial-only";
+
+/** An invented state's list, in the columns the real ones have. No business, name or number in it is real. */
+export function inventedList(state, n, { start = 0 } = {}) {
+  const A = ["Bluff", "Cedar", "Marlow", "Tinker", "Halden", "Osage", "Pike", "Ridgeway", "Stanton", "Vela"], B = ["Machine Works", "Metal Forming", "Tool and Die", "Millwork", "Plastics", "Gear", "Plating", "Castings"];
+  const F = ["Ana", "Marcus", "Priya", "Dale", "Rosa", "Ben", "Linh", "Joe"], L = ["Ortega", "Hill", "Raman", "Becker", "Nowak", "Price"];
+  const zip = { TX: "75201", OH: "44101", CA: "90001" }[state] ?? "10001", town = { TX: "Waco", OH: "Canton", CA: "Fresno" }[state] ?? "Anytown", area = { TX: "254", OH: "330", CA: "559" }[state] ?? "315";
+  const row = (i) => [`${A[i % 10]} ${B[(i >> 1) % 8]} ${i + 1}`, `+1${area}${String(2000000 + start + i)}`, i % 4 === 3 ? "" : `${F[i % 8]} ${L[i % 6]}`, i % 4 === 3 ? "" : "Company officer", town, state, zip, "Machined parts", String(8 + (i * 7) % 120), i % 3 ? "" : "https://example.com/", "", "ABCDEF"[Math.floor(i / Math.max(1, n / 6))], "Confirmed"];
+  return ["Company,Phone,Contact,Role,City,State,Zip,Makes,Employees,Website,Email,Wave,How sure", ...Array.from({ length: n }, (_, i) => row(i).join(","))].join("\r\n");
+}
+
+export async function teamsWorld({ now = () => new Date() } = {}) {
+  const pg = await openTestDatabase(), store = supabaseTeams(pg.db), caller = supabaseCaller(pg.db);
+  let links = null;
+  const server = http.createServer(async (req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    if (url.pathname.startsWith("/api/")) {
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const request = new Request(url, { method: req.method, headers: req.headers, ...(chunks.length ? { body: Buffer.concat(chunks) } : {}) });
+      const r = url.pathname === "/api/team" ? await handleTeam(request, { store, caller, secret: SECRET, links, now })
+        : url.pathname === "/api/admin" ? await handleAdmin(request, { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x" }, access: async () => "ok", caller, teams: store, links, now }) : new Response("{}", { status: 404 });
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end(Buffer.from(await r.arrayBuffer()));
+    }
+    const file = [url.pathname, `${url.pathname}.html`].map((p) => path.join(root, path.normalize(p))).find((f) => f.startsWith(root + path.sep) && existsSync(f) && statSync(f).isFile());
+    if (!file) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
+    res.end(readFileSync(file));
+  });
+  await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
+  const url = `http://127.0.0.1:${server.address().port}`;
+  links = linksOf(SECRET, url);
+  return { url, ...pg, store, caller, links, async close() { server.closeAllConnections(); await new Promise((ok) => server.close(ok)); await pg.close(); } };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const w = await teamsWorld();
+  console.log(`Hagen's Teams room: ${w.url}/admin#teams\nCtrl-C ends it.`);
+  process.on("SIGINT", async () => { await w.close(); process.exit(0); });
+}

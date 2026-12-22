@@ -5,7 +5,8 @@
  * check, a unique key, a grant the service role does not have. Reached over 127.0.0.1 only, and gone when it is closed.
  *
  *   noPostgres()              -> why it can't run on this machine, or false
- *   openTestDatabase()        -> { db, sql, close }   db: the supabase-js calls lib/ makes, as the service role
+ *   openTestDatabase()        -> { db, sql, close, connect }   db: the supabase-js calls lib/ makes, as the service role;
+ *                                connect(): one more connection, to ask two things at once (end it before close)
  *
  * Rows go in and come out through Postgres's own JSON functions, as they do in PostgREST. Only the filters lib/ uses are
  * here; any other call is a TypeError, never a silent pass.
@@ -92,7 +93,7 @@ export async function openTestDatabase() {
   const as = (cmd, args) => (root ? execFileSync("runuser", ["-u", "postgres", "--", cmd, ...args], { stdio: "pipe", cwd: "/" }) : execFileSync(cmd, args, { stdio: "pipe" }));
   const dir = mkdtempSync(path.join(os.tmpdir(), "hubricon-pg-"));
   if (root) execFileSync("chown", ["postgres", dir]);
-  let client;
+  let client, connect;
   const close = async () => {
     await client?.end().catch(() => {});
     try { as(path.join(bin, "pg_ctl"), ["-D", `${dir}/d`, "-m", "immediate", "stop"]); } catch { /* never started */ }
@@ -102,7 +103,7 @@ export async function openTestDatabase() {
     as(path.join(bin, "initdb"), ["-D", `${dir}/d`, "-U", "admin", "-A", "trust", "-E", "UTF8", "--no-sync"]);
     const port = await new Promise((ok) => { const s = createServer().listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => ok(p)); }); });
     as(path.join(bin, "pg_ctl"), ["-D", `${dir}/d`, "-w", "-l", `${dir}/d/log`, "-o", `-p ${port} -c listen_addresses=127.0.0.1 -c unix_socket_directories= -c fsync=off`, "start"]);
-    const connect = async () => { const c = new pg.Client({ host: "127.0.0.1", port, user: "admin", database: "postgres" }); await c.connect(); return c; };
+    connect = async () => { const c = new pg.Client({ host: "127.0.0.1", port, user: "admin", database: "postgres" }); await c.connect(); return c; };
     client = await connect();
     await client.query(SUPABASE);
     await client.end();
@@ -142,5 +143,5 @@ export async function openTestDatabase() {
       async listUsers() { return { data: { users: (await sql("select * from auth.users")).map(person) }, error: null }; },
     } },
   };
-  return { db, sql, close };
+  return { db, sql, close, connect };
 }
