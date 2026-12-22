@@ -638,7 +638,7 @@
 /* /careers: section heads over the numbered rows, and the apply link in a role's row */
 .x-sys .cr-k { margin: 0 0 var(--s-6); font-weight: 500; font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em; color: var(--x-ink); }
 .x-sys .cr-alt { background: var(--x-ground2); }
-.x-sys .cr-apply { display: inline-flex; gap: var(--s-2); margin-top: var(--s-3); color: var(--x-ink); text-decoration: none; border-bottom: 1px solid var(--x-ink); }
+.x-sys .cr-apply { display: flex; width: fit-content; gap: var(--s-2); margin-top: var(--s-3); color: var(--x-ink); text-decoration: none; border-bottom: 1px solid var(--x-ink); }
 .x-sys .cr-apply:hover { color: var(--x-blue); border-color: var(--x-blue); }
 /* a light picture carries its name in ink (/who-we-serve, /careers) */
 .x-plat .pf-img.is-ink .pf-word { color: var(--x-ink); text-shadow: 0 0 24px rgb(255 255 255 / 0.7); }

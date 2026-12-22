@@ -212,6 +212,7 @@
 .site .bk-drawer .bk-when { margin-top: 24px; font: 500 var(--t-24) / 1.25 var(--font); letter-spacing: -0.02em; color: var(--x-ink); }
 .site .bk-drawer .bk-when small { color: var(--x-ink3); }
 .site .bk-drawer .bk-card, .site .bk-drawer .bk-card.day { margin-top: 56px; padding: 28px 0 0; border: 0; border-top: 1px solid var(--x-hair); border-radius: 0; background: none; box-shadow: none; }
+@media (max-width: 640px) { .site .bk-drawer .bk-card.day { margin-inline: 0; } }
 .site .bk-drawer .bk-fit { font: 400 var(--t-12) / 1.5 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--x-ink2); }
 .site .bk-drawer .bk-cal-btns { margin-top: 20px; }
 .site .bk-drawer .bk-btn2 { min-height: 52px; border: 1px solid var(--x-ink); border-radius: 0; background: var(--x-ground); font: 400 var(--t-16) / 1 var(--font); color: var(--x-ink); }

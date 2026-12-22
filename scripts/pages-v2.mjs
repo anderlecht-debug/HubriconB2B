@@ -177,7 +177,7 @@ export function offerBlocks() {
   return {
     "offer-main": `
 <div class="sys lk">
-${jump("The offer", [["included", "What you get"], ["months", "Month by month"], ["never", "What it never does"], ["faq", "Straight answers"]])}
+${jump("The offer", [["included", "What you get"], ["months", "From the demo on"], ["never", "What it never does"], ["faq", "Straight answers"]])}
 ${heroOf("offer-h", OFFER.head, OFFER.line, "offer")}
 <section class="lk-band pa-in" id="included" aria-labelledby="included-h">
   <h2 id="included-h">What you get</h2>
@@ -206,7 +206,7 @@ export const HOW = {
  *  is built. The last is the working piece of Hermes (scripts/platform-art/live.mjs). */
 export const HOW_STEPS = [
   ["app-gaps", "The demo, with our team", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
-  ["app-tiein", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
+  ["app-map", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
   ["app-build", "It builds what's missing", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["answers", "You ask for more, in your own words", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
