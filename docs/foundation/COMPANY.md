@@ -7,7 +7,8 @@ disagrees with it, this file wins, except that `RULES.md` overrides everything.
 
 Hubricon is an enterprise software company for manufacturers, wholesalers and makers: businesses that make or move
 physical goods and sell to other businesses. It works the way Palantir works with its customers, without defence,
-government or military work. Each customer gets a forward-deployed engineer (FDE) that works inside the owner's own
+government or military work of its own; a shop that makes defence parts is called and sold to like any other, and its
+drawings, specs and defence files never come to us. Each customer gets a forward-deployed engineer (FDE) that works inside the owner's own
 business. Ours is AI instead of a hired engineer, so any business can have one. The owner tells us their gaps in
 their own words; the engineer finds more by tying into what the business already runs on, becomes the foundation of
 the company, and builds whatever software that business needs into it. Hubris is the engine it runs on. The outcome
