@@ -216,6 +216,35 @@ never the code. Half the businesses were looked at while this was built; the las
 The second row was a fault: a bill for one grade of screw was joined to the item of another grade, so that item's cost
 was wrong and nothing said so. The names it still misses are mostly trade slang and converted sizes (inches for feet).
 
+## Sorted into groups (`lib/sort_text.js`, `lib/groups_book.js`)
+
+Hagen, 2026-12-21, pointed at Palantir's example of sorting text into groups inside the pipeline. Most invoice files say
+neither what product line an item is in nor what kind of business a customer is, so no list could be made by them, and an
+owner set a customer's kind one at a time. Now their names are read against a book of 46 product lines and 30 kinds of business [count] [measured],
+general trade words written by hand, with no outside service and no cost.
+
+- **What a thing is comes before what it comes in**: an epoxy primer in a pail is paint, a steel pail is
+  packaging. The longest phrase wins, then the last word before the first comma.
+- **The rest of the list settles a word that reads two ways**: "Rose" is a wine at a beer and wine house.
+- **"None of these" is an answer.** What fits nothing, or two groups as well, is listed as such on the same card.
+- **The owner, or a manager who sees costs and prices, keeps a group or leaves it out**, all at once or one by one, on the page of all their items or customers (`docs/build/ACCESS.md`).
+  Each group says how many it holds and what they come to. Kept, it fills the item's `product_line` or the customer's
+  `kind`, a new item joins by itself, what is kept stays put as the list grows, and either answer can be
+  taken back. What is set by hand on one thing stands over it.
+
+Measured by `node scripts/trial/groups_bench.mjs` (under a second) on names an agent sorted having seen the groups and
+never the words. Half was looked at while the words were written; this is the half that was not:
+
+| The half not looked at | As the other agent sorted it | Another group | Left out | Basis |
+|---|---|---|---|---|
+| Items of 18 invented businesses | 251 of 331 | 24 | 56 | [measured] [count] |
+| Invented customer names, 16 in 100 of which say nothing | 84 of 100 | 10 | 6 | [measured] [count] |
+
+Of the names it does put in a group, about 1 item in 11 and 1 customer in 9 is in the wrong one [measured] [count], which is why a group waits for
+the owner's yes and shows what is in it. Palantir's version asks a language model for each row
+[sourced: build.palantir.com, the example Hagen named, 2026]. For the
+names the book leaves out, that is the next step here, inside the business's monthly limit and with a scored test first.
+
 ## In the owner app (`lib/owner_business.js`)
 
 The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
