@@ -7,9 +7,10 @@ that have never heard of Palantir, "because our offer is fundamentally different
 them the same way Palantir has it" (Hagen, 2026).
 
 So each system below follows how Palantir's own system works, from Palantir's public docs, under Hubricon's own name.
-The names are internal. No Palantir product name appears where a customer or a rep sees it, and neither do these
-three until Hagen says so: Poneglyph is a name from the One Piece manga, so it needs a trademark check before any
-customer surface carries it.
+No Palantir product name appears where a customer or a rep sees it. Ours do: on the site since 2026-12-21, and in the
+signed-in app since 2026-12-22, when Hagen asked to "really distinguish Poneglyph, Argo, and everything else from one
+another". Each has one mark, one colour and one job (`SYSTEMS` in `lib/icons.js`), and its name never stands without
+the job. Still open: Poneglyph is a name from the One Piece manga and has had no trademark check.
 
 | Ours | Palantir's | What it is |
 |---|---|---|
