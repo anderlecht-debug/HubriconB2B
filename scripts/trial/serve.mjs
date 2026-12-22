@@ -31,6 +31,7 @@
  *
  *   appOf({ key, day, gaps, drafts, folder, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  *     quickbooks: true, an invented company's QuickBooks answered here (lib/qbo_fakes.mjs), returned as `intuit`
+ *     database: true, an invented shop's database answered here (lib/live_database_fakes.mjs). Its password is "right"
  *     folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on (docs/build/LIVE.md; off
  *     everywhere else). Its key's secret is "right"; any other is refused
  */
@@ -53,6 +54,7 @@ import { GIVEN, ROLES } from "../../lib/access.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { memoryLiveStore } from "../../lib/live_store.js";
 import { QBO_ENV, fakeIntuit, make } from "../../lib/qbo_fakes.mjs";
+import { fakeDatabase, shopTables } from "../../lib/live_database_fakes.mjs";
 import { LiveError } from "../../lib/live_net.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
@@ -121,7 +123,7 @@ function invented(today) {
   return { Item: things.map((t) => t.it), Invoice, Payment, Bill: [bought(200, "Quickstep Metals", back(40), [[things[0].of, 500, 0.9]])], PurchaseOrder: [bought(210, "Quickstep Metals", back(6), [[things[1].of, 900, 0.3]], { DocNumber: "QB-PO-7", POStatus: "Open" })] };
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -171,15 +173,15 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
   // (lib/people.js). A Supabase token is no session here: only the cookie is
   const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
   const signIn = memorySignInStore({ users: db.users });
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks || database ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
   const intuit = quickbooks ? fakeIntuit({ now, books: invented(at.slice(0, 10)), company: "Ledger Test Works" }) : null;
-  const live = memoryLiveStore(), reach = intuit ? { fetch: intuit.fetch } : folder ? {
+  const live = memoryLiveStore(), reach = { ...(intuit ? { fetch: intuit.fetch } : {}), ...(database ? { openDatabase: fakeDatabase({ tables: shopTables() }).openDatabase } : {}), ...(folder ? {
     listFolder: async (s) => {
       if (s.secretAccessKey !== "right") throw new LiveError("The drop folder's key was refused. It needs to be allowed to list the folder and read its files.");
       return Object.entries(folder).filter(([k]) => k.startsWith(s.prefix)).map(([k, t]) => ({ key: k, tag: `${t.length}`, at, bytes: t.length }));
     },
     getFile: async (_s, k) => folder[k],
-  } : {};
+  } : {}) };
 
   /** Someone the owner added, with a role's own defaults (lib/access.js): made the first time their door is opened. */
   function staffOf(role) {

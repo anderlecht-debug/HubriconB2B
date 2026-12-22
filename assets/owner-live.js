@@ -1,7 +1,8 @@
-// Settings' drop folder and QuickBooks in the browser (lib/owner_live_page.js draws them, lib/owner_live.js answers): opened,
-// turned on and turned off. QuickBooks is also offered on the first day, beside the file box. The key's secret goes from its box to the request and nowhere else: it is not kept in this page, and it is
-// typed again if the folder can't be opened.
-import { booksFirst, booksPanel, livePanel } from "/lib/owner_live_page.js";
+// "Connect your business" in the browser (lib/owner_live_page.js draws it, lib/owner_live.js answers): QuickBooks, a
+// storage folder and a database, in Settings and on the first day, opened, turned on and turned off. A secret goes from
+// its box to the request and nowhere else: it is not kept in this page, and it is typed again if it didn't open. Between
+// looking in a database and saying which tables to read, the page holds only what the server sealed, which it can't open.
+import { booksPanel, databasePanel, livePanel, splitLine } from "/lib/owner_live_page.js";
 
 const day = (iso) => {
   const at = new Date(iso), today = new Date(), time = at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
@@ -20,42 +21,44 @@ function cameBack() {
 }
 const INTUIT = "https://appcenter.intuit.com/";
 
+/** The three rows: where each stands, how it is drawn, and the kind of connection it lists. */
+const WAYS = {
+  books: { kind: "quickbooks", draw: booksPanel }, live: { kind: "folder", draw: livePanel }, db: { kind: "database", draw: databasePanel },
+};
+const KEYS = Object.keys(WAYS);
+
 /**
- * api: the app's own. seat() -> true in a setup sitting, where this row is not the reader's. signedOut(), newView(view): the app's.
+ * api: the app's own. seat() -> true in a setup sitting, where these rows are not the reader's. signedOut(), newView(view): the app's.
  * back(): the app is open: finishes what cameBack() found. toSettings(): shows the owner where it is said.
  * reset(): called whenever anyone signs in or out. This page is not loaded again between two people on one computer, so
  * nothing one of them typed or saw may outlive them, and an answer still on its way to the first is dropped.
  */
 export function mountLive({ api, seat, signedOut, newView, toSettings }) {
   let carried = cameBack();
-  const fresh = () => ({ list: null, books: false, booksSaid: "", open: false, armed: null, drawn: null, said: "", wrong: null, typed: {} });
-  let s = fresh();   // drawn: the row last drawn in; said, wrong: what the last press did, kept through a redraw; typed: never the secret
-  const box = () => document.querySelector("[data-live-row]");
-  function say(t) { s.said = t; const out = document.querySelector("[data-live-said]"); if (out) out.textContent = t; }
-  const booksBox = () => document.querySelector("[data-books-row], [data-books-first]");
-  function booksSay(t) { s.booksSaid = t; const out = document.querySelector("[data-books-said]"); if (out) out.textContent = t; }
-  function drawBooks() {
-    const el = booksBox();
-    if (!el || !s.list) return;
-    el.hidden = !s.books && !s.list.some((c) => c.kind === "quickbooks");
-    if (el.hidden) return el.replaceChildren();
-    s.armed = null;
-    el.innerHTML = (el.matches("[data-books-first]") ? booksFirst : booksPanel)(s.list, { day });
-    if (s.booksSaid) booksSay(s.booksSaid);
-  }
+  // drawn: the row last drawn in. said, wrong: what the last press did, kept through a redraw. typed: never a secret.
+  // found: what a look in a database found, with its ticket
+  const way = () => ({ open: false, typed: {}, wrong: null, found: null, said: "", drawn: null });
+  const fresh = () => ({ list: null, books: false, armed: null, books_: way(), live_: way(), db_: way() });
+  let s = fresh();
+  const box = (k) => document.querySelector(`[data-${k}-row]`), at = (k) => s[`${k}_`];
+  const typing = (k) => Boolean(box(k)?.querySelector("form"));
+  function say(k, t) { at(k).said = t; const out = document.querySelector(`[data-${k}-said]`); if (out) out.textContent = t; }
   const take = (live) => { s.list = live.list; s.books = Boolean(live.quickbooks); };
-  function draw() {
-    drawBooks();
-    const el = box();
+  function draw(k) {
+    const el = box(k), w = at(k);
     // the owner is on another screen: what happened is drawn fresh when they come back
-    if (!el) s.drawn = null;
+    w.drawn = el;
     if (!el || !s.list) return;
+    const first = document.querySelector("[data-ways-first]");
+    if (first) first.hidden = false;
+    el.hidden = k === "books" && !s.books && !s.list.some((c) => c.kind === "quickbooks");
+    if (el.hidden) return el.replaceChildren();
     s.armed = null;   // the button is drawn unpressed, so it is
-    el.innerHTML = livePanel(s.list, { open: s.open, typed: s.typed, wrong: s.wrong, day });
-    el.hidden = false;
-    s.drawn = el;
-    if (s.said) say(s.said);
+    el.innerHTML = WAYS[k].draw(s.list, { ...w, day });
+    if (w.said) say(k, w.said);
   }
+  /** All three, but never over what is being typed in one of them. */
+  const drawAll = () => { for (const k of KEYS) if (!(at(k).drawn === box(k) && typing(k))) draw(k); };
   /** One request, or null when the person who made it has signed out since. */
   async function ask(...a) {
     const mine = s, r = await api(...a).catch(() => ({ status: 0, data: {} }));
@@ -64,47 +67,75 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
     return r;
   }
   async function load() {
-    if ((!box() && !booksBox()) || seat()) return;
+    if (!box("live") || seat()) return;
     // the page was drawn again under a half-typed form (a phone turned on its side): the row goes back in as it was
-    if (s.open && s.drawn && s.drawn !== box() && s.drawn.querySelector("[data-live-form]")) box().replaceWith(s.drawn);
-    else if (s.list) draw();
+    for (const k of KEYS) { const { drawn } = at(k); if (drawn && drawn !== box(k) && drawn.querySelector("form")) box(k).replaceWith(drawn); }
+    if (s.list) drawAll();
     const r = await ask("GET", null, "?live=1");
     if (!r) return;
-    // switched off, or not answering: the row stays hidden, as if it were not there
-    if (r.status !== 200 || !r.data.live) { s.list = null; for (const el of [box(), booksBox()]) if (el) el.hidden = true; return; }
+    // switched off, or not answering: the rows stay hidden, as if they were not there
+    if (r.status !== 200 || !r.data.live) { s.list = null; for (const el of [...KEYS.map(box), document.querySelector("[data-ways-first]")]) if (el) el.hidden = true; return; }
     // nothing new: a button being pressed is not swapped for its twin, which would lose the press
-    const known = s.drawn === box() && !(booksBox() && !booksBox().firstChild && r.data.live.quickbooks) && JSON.stringify(s.list) === JSON.stringify(r.data.live.list);
+    const known = KEYS.every((k) => at(k).drawn && at(k).drawn === box(k)) && s.books === Boolean(r.data.live.quickbooks) && JSON.stringify(s.list) === JSON.stringify(r.data.live.list);
     take(r.data.live);
-    // what is being typed is never drawn over
-    if (!known && !(s.open && document.querySelector("[data-live-form]"))) draw();
+    if (!known) drawAll();
   }
   /** No answer that says what happened: what is on is asked for again, so the screen never guesses. */
-  async function unsure() {
-    s.wrong = null; s.open = false; s.said = "I couldn't tell whether that went through. This is what is on now.";
+  async function unsure(k) {
+    Object.assign(at(k), way(), { said: "I couldn't tell whether that went through. This is what is on now." });
     const r = await ask("GET", null, "?live=1");
     if (!r) return;
-    if (r.data?.live) take(r.data.live); else s.said = "I couldn't tell whether that went through. Open this page again in a minute to see.";
-    draw();
+    if (r.data?.live) take(r.data.live); else at(k).said = "I couldn't tell whether that went through. Open this page again in a minute to see.";
+    draw(k);
   }
-  async function on(form) {
-    const { secret, ...typed } = Object.fromEntries(new FormData(form)), button = form.querySelector("[type=submit]");
-    button.disabled = true; button.textContent = "Opening the folder"; s.typed = typed; s.wrong = null; say("");
+  /** What a press on a form's button came to: turned on, something to put right, or no telling. */
+  function turnedOn(k, r) {
+    if (r.status !== 200) return unsure(k);
+    Object.assign(at(k), way(), { said: r.data.said });
+    take(r.data.live);
+    draw(k);
+    if (r.data.view) newView(r.data.view);
+  }
+  const pressed = (form, words) => { const b = form.querySelector("[type=submit]"); b.disabled = true; b.textContent = words; };
+  function putRight(k, id, r, secret) {
+    at(k).wrong = { field: r.data.field, say: r.data.say };
+    at(k).said = "";
+    draw(k);
+    document.querySelector(`#${id}-${r.data.field ?? secret}`)?.focus();
+  }
+  async function folderOn(form) {
+    const { secret, ...typed } = Object.fromEntries(new FormData(form));
+    pressed(form, "Opening the folder"); Object.assign(at("live"), { typed, wrong: null }); say("live", "");
     const r = await ask("POST", { live: { do: "on", folder: { ...typed, secret } } });
     if (!r) return;
-    if (r.status === 200) {
-      Object.assign(s, { open: false, typed: {}, said: r.data.said });
-      take(r.data.live);
-      draw();
-      if (r.data.view) newView(r.data.view);
-      return;
-    }
-    if (r.status !== 422) return unsure();
-    s.wrong = { field: r.data.field, say: r.data.say };
-    draw();
-    document.querySelector(r.data.field ? `#lv-${r.data.field}` : "#lv-secret")?.focus();
+    return r.status === 422 ? putRight("live", "lv", r, "secret") : turnedOn("live", r);
+  }
+  async function look(form) {
+    const { password, ...typed } = Object.fromEntries(new FormData(form));
+    pressed(form, "Looking"); Object.assign(at("db"), { typed, wrong: null }); say("db", "Opening the database and looking for your tables. This can take a minute.");
+    // what day a sale fell on is the business's own: this computer knows its time zone, so nobody is asked
+    const r = await ask("POST", { live: { do: "look", database: { ...typed, password, timezone: Intl.DateTimeFormat().resolvedOptions().timeZone } } });
+    if (!r) return;
+    if (r.status === 422) return putRight("db", "db", r, "password");
+    if (r.status !== 200) return unsure("db");
+    Object.assign(at("db"), { found: r.data, said: "", wrong: null });
+    draw("db");
+    document.querySelector("[data-db-tables] input")?.focus();
+  }
+  async function tablesOn(form) {
+    const tables = new FormData(form).getAll("table"), button = form.querySelector("[type=submit]"), was = button.textContent;
+    pressed(form, "Reading them"); say("db", "");
+    const r = await ask("POST", { live: { do: "database", ticket: at("db").found.ticket, tables } });
+    if (!r) return;
+    if (r.status !== 422) return turnedOn("db", r);
+    if (!r.data.again) { button.disabled = false; button.textContent = was; return say("db", r.data.say); }
+    // the login is let go of: the boxes come back as they were, but for the password
+    Object.assign(at("db"), { found: null, open: true, wrong: null, said: r.data.say });
+    draw("db");
+    document.querySelector("#db-password")?.focus();
   }
   async function off(button) {
-    const id = button.dataset.liveOff, books = s.list?.find((c) => c.id === id)?.kind === "quickbooks";
+    const id = button.dataset.liveOff, kind = s.list?.find((c) => c.id === id)?.kind, k = KEYS.find((x) => WAYS[x].kind === kind) ?? "live";
     // its key is gone for good, so the button asks once in place, and the second half of a double click is no answer
     if (s.armed?.id !== id) {
       const armed = s.armed = { id, at: Date.now() };
@@ -116,18 +147,18 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
     s.armed = null; button.disabled = true;
     const r = await ask("POST", { live: { do: "off", id } });
     if (!r) return;
-    if (!r.data.live) return unsure();
-    take(r.data.live); s[books ? "booksSaid" : "said"] = r.data.said ?? r.data.say;
-    draw();
+    if (!r.data.live) return unsure(k);
+    take(r.data.live); at(k).said = r.data.said ?? r.data.say;
+    draw(k);
   }
   /** To Intuit's own page, and only there. */
   async function booksGo(button) {
-    button.disabled = true; booksSay("Opening QuickBooks.");
+    button.disabled = true; say("books", "Opening QuickBooks.");
     const r = await ask("POST", { live: { do: "quickbooks" } });
     if (!r) return;
     if (r.status === 200 && String(r.data.go).startsWith(INTUIT)) return location.assign(r.data.go);
     button.disabled = false;
-    booksSay(r.data.say ?? "QuickBooks didn't open. Try again in a minute.");
+    say("books", r.data.say ?? "QuickBooks didn't open. Try again in a minute.");
   }
   async function back() {
     if (!carried || seat()) return;
@@ -135,25 +166,34 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
     carried = null;
     toSettings();
     await load();
-    booksSay(mine.error ? "" : "Reading your QuickBooks. This can take a minute.");
+    say("books", mine.error ? "" : "Reading your QuickBooks. This can take a minute.");
     const r = await ask("POST", { live: { do: "quickbooks_back", ...mine } });
     if (!r) return;
-    s.booksSaid = r.data.said ?? r.data.say ?? "I couldn't tell whether that went through. This is what is on now.";
+    at("books").said = r.data.said ?? r.data.say ?? "I couldn't tell whether that went through. This is what is on now.";
     if (r.data.live) take(r.data.live);
-    draw();
+    draw("books");
     if (r.data.view) newView(r.data.view); else if (!r.data.say) await load();
   }
+  const opened = (k, open, focus) => { Object.assign(at(k), way(), { open }); draw(k); if (focus) document.querySelector(focus)?.focus(); };
   document.addEventListener("click", (e) => {
-    const go = e.target.closest?.("[data-books-go]:not([disabled])");
-    if (go) return booksGo(go);
-    if (e.target.closest?.("[data-live-open]")) { Object.assign(s, { open: true, said: "", wrong: null }); draw(); document.querySelector("#lv-address")?.focus(); }
-    else if (e.target.closest?.("[data-live-close]")) { Object.assign(s, { open: false, said: "", wrong: null, typed: {} }); draw(); }
-    else { const b = e.target.closest?.("[data-live-off]"); if (b) off(b); }
+    const hit = (sel) => e.target.closest?.(sel), go = hit("[data-books-go]:not([disabled])"), b = hit("[data-live-off]");
+    if (go) booksGo(go);
+    else if (hit("[data-live-open]")) opened("live", true, "#lv-address");
+    else if (hit("[data-live-close]")) opened("live", false, "[data-live-open]");
+    else if (hit("[data-db-open]")) opened("db", true, "#db-address");
+    else if (hit("[data-db-close]")) opened("db", false, "[data-db-open]");
+    else if (b) off(b);
+  });
+  // a whole connection line, pasted into the first box, is put where each part of it goes, its password out of sight
+  document.addEventListener("input", (e) => {
+    const parts = e.target.matches?.("#db-address") && splitLine(e.target.value);
+    if (parts) for (const [k, v] of Object.entries(parts)) { const el = document.querySelector(`#db-${k}`); if (el && v) el.value = v; }
   });
   document.addEventListener("submit", (e) => {
-    if (!e.target.matches("[data-live-form]")) return;
+    const does = [["[data-live-form]", folderOn], ["[data-db-form]", look], ["[data-db-tables]", tablesOn]].find(([sel]) => e.target.matches(sel))?.[1];
+    if (!does) return;
     e.preventDefault();
-    on(e.target);
+    does(e.target);
   });
-  return { load, back, reset() { s = fresh(); box()?.replaceChildren(); booksBox()?.replaceChildren(); } };
+  return { load, back, reset() { s = fresh(); for (const k of KEYS) box(k)?.replaceChildren(); } };
 }

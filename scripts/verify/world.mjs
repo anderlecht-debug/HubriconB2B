@@ -79,8 +79,8 @@ export async function siteWorld() {
 }
 
 /** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. */
-export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, papers = false, today = null, fresh = false } = {}) {
-  const app = await appOf({ key, day, folder, quickbooks, papers, today, fresh, slips: !papers });
+export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, database = false, papers = false, today = null, fresh = false } = {}) {
+  const app = await appOf({ key, day, folder, quickbooks, database, papers, today, fresh, slips: !papers });
   const { server, url } = await listen(app, 0);
   return { url: url.replace(/\/$/, ""), app, mails: app.mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }

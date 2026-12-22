@@ -84,25 +84,41 @@ read there and then, a larger one within the hour (`NOW_PAPERS`).
 Intuit's limits above are from its own documents, read 2026-12-22 [sourced: developer.intuit.com, "Authorization FAQ",
 "Set up OAuth", "Change data capture", "Data queries", "Minor versions"].
 
-## The owner's switch
+## The owner's screen: Connect your business
 
-Settings, "Your drop folder", the owner's alone (`docs/build/ACCESS.md`): nobody they add sees it or may ask for it.
-Hidden, and its requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set where the app runs.
+One list of every way in, each row saying what it needs: QuickBooks Online, Amazon S3 storage, a Postgres database, and
+sending a file, which is always there. It heads Settings, and the first three stand under the file box on a new client's
+first day. The owner's alone (`docs/build/ACCESS.md`): nobody they add sees the first three or may ask for them, and they
+are hidden, and their requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set where the app runs
+(QuickBooks also needs Intuit's keys).
 
-- **On**: four boxes (address, folder, key ID, key secret). The folder is opened before anything is kept; one that can't be
+- **A database**: the owner gives its address, name, login and password, or pastes the one line that has all four, and
+  nothing else. We open it, turn away a login that can change anything, and look through every table and view it may
+  read (`findTables`). Each is tried on its first rows with the importers a file goes through. What reads as invoices, bills,
+  orders, stock or what customers owe is shown in those words, with its row count and two names out of it, and the
+  owner says which to read. Which column tells its rows apart and which one marks a change are found, not asked; so is
+  the time zone, from the owner's own computer. A bank table is never offered.
+- **Nothing is kept before that yes.** Between the look and the yes the login is held only in the owner's own page, sealed
+  with `LIVE_KEY`, for ten minutes, for that person and that business. It is opened again before it is kept.
+- **Two tables of one kind** are often the same invoices twice (the lines, and the totals), and every row of every table counts.
+  So only the fullest is ticked, and the screen says why. Opening the same database again changes which are read, and
+  what a table left out had brought goes.
+- **A certificate** is asked for only when the database turns out to use one its own company made.
+- **A folder**: four boxes (address, folder, key ID, key secret). The folder is opened before anything is kept; one that can't be
   opened is kept nowhere and says why. A small folder is read there and then, a large one on the hourly pass (`NOW_FILES`, `NOW_BYTES`). The
   secret is sealed, never shown again and in no log. The same folder again is the same connection with a new key. Five at most.
-- **Off**: pressed twice. Our copy of its key is deleted and nothing reads there again. What it brought stays. Turning it
-  off here does not cancel the key at the storage company: the owner does that there.
-- A key that could also write is not refused, because the only way to find out is to try writing. We send only list and get.
+- **Off**: pressed twice. Our copy of its key or login is deleted and nothing reads there again. What it brought stays. Turning it
+  off here does not cancel the key or the login on the other side: the owner does that there.
+- A folder key that could also write is not refused, because the only way to find out is to try writing. We send only list and get.
 - A file the owner sends is laid together with what the folders brought in the same request, folders on or off. If that
   fails twice, the hourly pass does it.
 - Which way round a folder's dates run is settled each time the folder is listed, and kept, so a file sent in between never
   turns them.
 - Two people on one computer: signing in or out forgets everything typed or shown here, and drops an answer still on its way.
 
-`npm run verify -- app/drop-folder app/drop-folder-off app/quickbooks app/quickbooks-first-day` drives them in a browser, against a
-folder and a QuickBooks answered in memory (`lib/qbo_fakes.mjs`).
+`npm run verify -- app/connect-business app/connect-first-day app/drop-folder app/drop-folder-off app/quickbooks app/quickbooks-first-day`
+drives them in a browser, against a folder, a QuickBooks (`lib/qbo_fakes.mjs`) and a database (`lib/live_database_fakes.mjs`)
+answered in memory. `lib/live_database.test.mjs` runs the same look against a real Postgres.
 
 ## Trying one
 
@@ -119,13 +135,14 @@ A database login for this is made on the customer's side with read access and no
 - **All of QuickBooks.** Not read: expenses and checks entered without a bill, estimates, the part of a purchase order that has
   come (one part received still counts as all on order), and QuickBooks Desktop.
 - **Reach a database inside an office.** Postgres on a public address with TLS only. The job runs on GitHub's machines,
-  whose addresses change, so a firewall cannot let only us in. A folder the customer's software exports into needs
+  and Vercel's, whose addresses change, so a firewall cannot let only us in. A folder the customer's software exports into needs
   neither, so it is the one to start with [inference].
 - **Any other database.** SQL Server and MySQL need their own reader beside `lib/live_database.js`.
 - **SFTP, Google Drive, OneDrive or Dropbox folders**, and any file that is not CSV or text. When `readAnyFile` reads more
   kinds of file, `READS` in `lib/live_run.js` lets them in.
-- **A screen for a database.** A database is still set up by us, with `scripts/live.mjs` first. One already on is listed in
-  Settings, where the owner can turn it off.
+- **Put tables together.** Many databases keep a customer's name in one table, the invoice in another and its lines in a
+  third, and a table is read as it stands. The screen then asks for a view with the customer, date, item and amount on
+  each line. It also needs one column that tells the rows apart.
 
 ## Before the first customer
 
@@ -133,7 +150,7 @@ These pages say today that we hold only the files a customer sends and have no s
 connection on, that stops being true, so each needs Hagen's yes to new words before `HUBRIS_LIVE` is set: `privacy.html`
 (the short version and Security), `terms.html` (what Hubris reads, and the line on sign-ins), `your-data.html`, `offer.html` and `how-it-works.html` (what it never does).
 Words that would be true: we have no sign-in to your bank. We hold the files you send, and, only if you turn it on, what we
-read from your QuickBooks or from a storage folder you choose. We only read, and you can take it back any day.
+read from your QuickBooks, a storage folder or the database tables you choose. We only read, and you can take it back any day.
 
 ## Next action
 

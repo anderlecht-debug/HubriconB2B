@@ -480,13 +480,14 @@ await context.setOffline(true);
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
-    surface: "app", name: "drop-folder-off", says: "while live connections are off, Settings says nothing of a drop folder", widths: ["desktop"],
+    surface: "app", name: "drop-folder-off", says: "while live connections are off, sending a file is the one way in Settings offers", widths: ["desktop"],
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#wiring`, { waitUntil: "load" });
       // the rows that wait on the server are in
       await page.locator("[data-passkeys] [data-passkey-add]").waitFor();
       await page.waitForTimeout(500);
       check("no drop folder is offered", !(await page.locator("[data-live-row]").isVisible()) && !/drop folder/i.test(await page.locator(APP).innerText()), await page.locator(APP).innerText());
+      check("nor any other connection, and a file is", !/Amazon|Postgres|Connect QuickBooks/.test(await page.locator("[data-ways]").innerText()) && /Send a file/.test(await page.locator("[data-ways]").innerText()), await page.locator("[data-ways]").innerText());
       await shot("settings");
     },
   },
@@ -569,13 +570,68 @@ await context.setOffline(true);
     async go({ page, url, world, check, shot }) {
       await intuitPage(page, url, world.app);
       await page.goto(url, { waitUntil: "load" });
-      await page.locator("[data-books-first] [data-books-go]").waitFor();
+      await page.locator("[data-ways-first] [data-books-go]").waitFor();
       check("the file box is still there, with the page's one filled button", (await page.locator(".ow-file.is-main").count()) === 1, await page.locator(APP).innerText());
       await shot("offered");
       await page.click("[data-books-go]");
       await page.click("text=Yes, connect");
       await page.locator("[data-path-map]").waitFor();
       check("their own customers are on the map to say yes to", /QuickBooks Test|Juniper Test|Harrow Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
+      await shot("map");
+    },
+  },
+  {
+    surface: "app", name: "connect-business", says: "every way in stands on one screen, and an owner connects a database by saying which of the tables found to read (switched on for this journey only)",
+    world: { quickbooks: true, folder: {}, database: true },
+    async go({ page, url, check, shot }) {
+      const ways = page.locator("[data-ways]"), row = page.locator("[data-db-row]"), said = page.locator("[data-db-said]");
+      await page.goto(`${url}/#wiring`, { waitUntil: "load" });
+      await page.locator("[data-db-open]").waitFor();
+      check("each way in is there with what it needs", (await ways.locator(".st-k").allInnerTexts()).join("|") === "QuickBooks Online|Amazon S3 storage|Postgres database|Your files" && (await ways.innerText()).match(/Needs /g)?.length === 3, await ways.innerText());
+      await shot("ways");
+      await page.click("[data-db-open]");
+      await page.fill("#db-address", "postgresql://reader:wrong@db.shop.example:5432/shop");
+      check("a whole line pasted fills every box, its password out of sight", (await page.inputValue("#db-address")) === "db.shop.example" && (await page.inputValue("#db-name")) === "shop" && (await page.inputValue("#db-user")) === "reader" && (await page.getAttribute("#db-password", "type")) === "password", await row.innerText());
+      await page.click("[data-db-form] [type=submit]");
+      await row.getByText("Nothing was kept").waitFor();
+      check("what they typed is still there, but not the password", (await page.inputValue("#db-name")) === "shop" && (await page.inputValue("#db-password")) === "", await row.innerText());
+      await shot("refused");
+      await page.fill("#db-password", "right");
+      await page.click("[data-db-form] [type=submit]");
+      await page.locator("[data-db-tables]").waitFor();
+      check("the lines are ticked, the same invoices again are not, and the bank is not offered", (await page.locator("[data-db-tables] input:checked").evaluateAll((l) => l.map((i) => i.value).join())) === "public.sales_lines" && (await page.locator("[data-db-tables] input").count()) === 2 && !/bank/i.test(await page.locator("[data-db-tables]").innerText()), await row.innerText());
+      check("nothing is on before they say yes", (await page.locator("[data-live-off]").count()) === 0, await row.innerText());
+      await shot("found");
+      await page.click("[data-db-tables] [type=submit]");
+      await page.locator("[data-live-off]").waitFor();
+      check("it says what it read", /I read its one table: 24 lines of invoices/.test(await said.innerText()), await row.innerText());
+      await shot("on");
+      await page.evaluate(() => { location.hash = "business?q=Database%20Test"; });
+      await page.locator(APP).getByText("Database Test Fabrication").first().waitFor();
+      await shot("customer");
+      await page.evaluate(() => { location.hash = "wiring"; });
+      await turnOff(page, said.filter({ hasText: "What it brought stays here" }));
+      check("nothing is on", (await page.locator("[data-live-off]").count()) === 0, await row.innerText());
+    },
+    allow: [/422/],
+  },
+  {
+    surface: "app", name: "connect-first-day", says: "a new client is offered every way in under the file box, and connects a database instead of sending a file",
+    world: { quickbooks: true, folder: {}, database: true, fresh: true },
+    async go({ page, url, check, shot }) {
+      await page.goto(url, { waitUntil: "load" });
+      const ways = page.locator("[data-ways-first]");
+      await ways.locator("[data-db-open]").waitFor();
+      check("the file box is first, with the page's one filled button, and three ways are under it", (await page.locator(".ow-file.is-main").count()) === 1 && (await ways.locator(".st-row:visible").count()) === 3, await page.locator(APP).innerText());
+      await shot("offered");
+      await page.click("[data-db-open]");
+      await page.fill("#db-address", "postgresql://reader:right@db.shop.example/shop");
+      await page.click("[data-db-form] [type=submit]");
+      await page.locator("[data-db-tables]").waitFor();
+      await shot("found");
+      await page.click("[data-db-tables] [type=submit]");
+      await page.locator("[data-path-map]").waitFor();
+      check("their own customers are on the map to say yes to", /Database Test|Marlow Test|Pike Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
       await shot("map");
     },
   },
