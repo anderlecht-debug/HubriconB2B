@@ -44,6 +44,8 @@ proposes are the owner's alone.
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.
 - **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
+- **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
+  read on the map as that person sees it, so with the dollars held back there is nothing to say.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.
