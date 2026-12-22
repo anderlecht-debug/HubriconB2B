@@ -498,6 +498,15 @@
 .ob-none { margin: 0 var(--s-4) var(--s-3); }
 .ob-wait { margin: 0; padding: var(--s-3) var(--s-4); list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .ob-offers .ow-note { margin: 0 var(--s-4) var(--s-3); }
+/* Today's "Waiting for your yes": a draft is shown whole, as it would be sent */
+.nd-text { margin: 0; padding: var(--s-2) var(--s-3); max-height: 14em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font-size: var(--t-14); background: var(--paper); border: 1px solid var(--rule); border-radius: 3px; }
+.nd .ob-offer { align-content: start; }
+.nd .ob-offer .ws-actions { padding: var(--s-2) 0 0; border-bottom: 0; }
+.nd a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+/* what a tap did, kept in sight while any of the card is */
+.nd-said { position: sticky; bottom: var(--s-3); margin: 0 var(--s-4) var(--s-3); padding: var(--s-2) var(--s-3); font-size: var(--t-14); background: var(--ink); color: var(--paper-3); border-radius: 3px; }
+.nd-said:empty { display: none; }
+@media (max-width: 760px) { .nd-said { bottom: calc(56px + var(--s-3)); } }
 .ob-offer { align-content: start; }
 .ob-offer .ws-actions { padding: var(--s-2) 0 0; border: 0; align-items: center; }
 .ob-change { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--t-14); }
