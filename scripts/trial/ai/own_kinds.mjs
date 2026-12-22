@@ -5,7 +5,7 @@
  * step of its own so that a weak score here cannot hide behind a strong one there.
  *
  * The shops are invented ones of the bench (scripts/trial/own_kinds.json). The sentences are held back
- * (own_kinds_kept.json says how they were written). A list is right when it shows the things a sensible person would
+ * and come from two writers, `kinds.` and `round.` (own_kinds_kept.json says how each set was written). A list is right when it shows the things a sensible person would
  * want and no others, whichever parts made it. For a most or a least the first shown is the answer, in a list that is
  * put in order or is that one thing alone.
  */
@@ -18,18 +18,23 @@ import { readOwn } from "../../../lib/own.js";
 import { proposeForGaps } from "../../../lib/own_propose.js";
 import { runTool } from "../../../lib/tool.js";
 
-const KEPT = JSON.parse(readFileSync(new URL("./own_kinds_kept.json", import.meta.url), "utf8")).sentences;
-const shops = new Map(SETS.last.businesses.map((b) => [b.id, filesOf(b)]));
+const KEPT = JSON.parse(readFileSync(new URL("./own_kinds_kept.json", import.meta.url), "utf8"));
+const shops = new Map([...SETS.last.businesses, ...SETS.practice.businesses].map((b) => [b.id, filesOf(b)]));
 const inputsOf = (c) => shops.get(c.company);
 
 const specOf = (said, of, where, sort, title) => ({ name: "Hand written", asked: said, tool: { name: "Hand written", of,
   where: where.map(([property, op, value]) => ({ property, op, ...(value === undefined ? {} : { value }) })),
   blocks: [{ id: "rows", block: "table", show: [title, ...(sort && sort[0] !== title ? [sort[0]] : [])], ...(sort ? { sort: [{ by: sort[0], dir: sort[1] }] } : {}) }] } });
 
+const caseOf = (id, company, said, want, of, where, sort) => ({ id, company, group: want ? "own kinds" : "no part", unseen: true, said, want, most: Boolean(sort),
+  spec: want && specOf(said, of, where, sort, shops.get(company).setup.kinds[of].title) });
+
 let made = null;
 export function cases() {
-  return (made ??= KEPT.map(([company, said, want, of, where, sort], i) => ({ id: `kinds.${i + 1}`, company, group: want ? "own kinds" : "no part", unseen: true, said, want, most: Boolean(sort),
-    spec: want && specOf(said, of, where, sort, shops.get(company).setup.kinds[of].title) })));
+  return (made ??= [
+    ...KEPT.sentences.map(([company, said, ...rest], i) => caseOf(`kinds.${i + 1}`, company, said, ...rest)),
+    ...KEPT.roundabout.map(([at, ...how]) => { const [company, said, want] = SETS.roundabout.sentences[at]; return caseOf(`round.${at}`, company, said, want, ...how); }),
+  ]);
 }
 
 export const best = (c) => (c.spec ? readOwn(c.spec, { rows: inputsOf(c).rows, map: mapShape(inputsOf(c).setup) }).own : null);
