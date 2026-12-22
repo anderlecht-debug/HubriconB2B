@@ -130,7 +130,7 @@ location.replace("/app" + location.hash);
     const full = path.resolve(root, `.${p}`);
     return full.startsWith(path.join(root, folder) + path.sep) ? file(path.relative(root, full)) : notHere();
   }
-  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn };
+  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn, store, id: ID };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */
