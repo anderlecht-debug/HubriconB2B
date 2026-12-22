@@ -23,7 +23,7 @@ as it does; it is not the current direction.
 ## The booking funnel, and what the first client needs (2026-12-15)
 
 A visitor books a demo on `/book` in three steps: an application (one question a screen, saved from the first), the
-calendar (only for a business at or above `min_annual_revenue_usd` in `data/booking.json`), and `/book/confirmed`.
+calendar (only for a trade marked `serve` and a revenue at or above `min_annual_revenue_usd`, both in `data/booking.json`), and `/book/confirmed`.
 `api/book.js` is the one endpoint (`lib/book.js`); the words of every email and text are `lib/book_mail.js`.
 
 - **Where it is kept.** `public.applications` (every application, finished or not), `public.meets` (the booked call,

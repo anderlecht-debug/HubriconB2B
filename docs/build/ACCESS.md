@@ -39,6 +39,8 @@ proposes are the owner's alone.
   cost in their own words, and a change tried (`lib/what_if.js`) is worked out from both, so only the owner, or a
   manager who sees both, opens them. A document (`lib/document.js`) prints only for someone who may see every figure on
   it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
+- **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
+  everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.
