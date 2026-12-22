@@ -47,7 +47,7 @@ test("no role is told a figure it may not see, in an answer, its order, or what 
     let told = 0;
     for (const q of asked) {
       const a = ask(q, { ...w, ont, seat, plain: true }), html = answerCard(a, { href: businessHref, words: q });
-      assert.doesNotMatch(html, /data-ask-keep/, `${role}: "${q}" can't be kept by them`);
+      assert.doesNotMatch(html, /data-answer-keep/, `${role}: "${q}" can't be kept by them`);
       if (role === "warehouse") assert.doesNotMatch(html.replace(/more than \$60|over 5000/g, ""), /\$\s?-?\d|\d%/, `${role}: "${q}" says a dollar or a percent`);
       else assert.ok(!["cost", "cost_supplier", "margin", "bought_from", "bought_supplier"].includes(a.rule), `${role}: "${q}" says a cost`);
       told += a.state === "answer";

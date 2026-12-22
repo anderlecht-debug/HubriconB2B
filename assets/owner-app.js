@@ -569,12 +569,12 @@ document.addEventListener("click", async (e) => {
     return;
   }
   // an answer kept as a list (lib/ask.js): the question alone goes, and the server works the list out again
-  const askKeep = e.target.closest?.("[data-ask-keep]");
+  const askKeep = e.target.closest?.("[data-answer-keep]");
   if (askKeep) {
     askKeep.disabled = true;
-    const { status, data } = await api("POST", { own: { do: "keep", words: askKeep.dataset.askKeep } });
+    const { status, data } = await api("POST", { own: { do: "keep", words: askKeep.dataset.answerKeep } });
     if (status === 401) return showSignin();
-    const said = askKeep.parentElement.querySelector("[data-ask-said]");
+    const said = askKeep.parentElement.querySelector("[data-answer-said]");
     if (status === 200) { view = data.view; askKeep.remove(); said.innerHTML = '<a href="#built">Open it in Built</a>'; said.prepend(`${data.said} `); }
     else { askKeep.disabled = false; said.textContent = data.say ?? "That didn't go through. Try it again."; }
     return;
