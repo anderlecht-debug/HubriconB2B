@@ -90,7 +90,7 @@ name and an email address only. In this order:
 ## The price
 
 $2,500 a month, month to month. The risk reversal is "No contract": cancel online any time (Hagen, 2026-12-21). A rep
-earns 40% of the first $2,500, once ($1,000); a sales manager earns 5% of the monthly revenue from their team's
+earns 40% of the customer's first month, once ($1,000 on $2,500); a sales manager earns 5% of the monthly revenue from their team's
 customers. The terms in full: `OFFER.md`, figures in `data/offer.json`. The website and the demo never show it: the price
 is said at the end of the sales call, and first written on Stripe's checkout (`OFFER.md`, "Where the price is said").
 

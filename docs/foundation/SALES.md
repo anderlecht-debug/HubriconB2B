@@ -57,20 +57,21 @@ coming in. We can start doing that once they're in manager positions to incentiv
 they can start getting to insane incomes. Doing that will incentivize growth. But that'll be on me to pick and choose
 who even deserves that, right? And I'll use Elon Musk's hiring playbook for that."
 
-**A caller earns 40% of each customer's first $2,500: $1,000, once.** Nothing on the months after. (The price became
-$2,500 a month on 2026-12-21; the 40% on the first month only is Hagen's rule of 2026-12-17.)
+**A caller earns 40% of what each customer paid for their first month, once: $1,000 on $2,500.** Nothing on the months
+after. (The 40% on the first month only is Hagen's rule of 2026-12-17; he confirmed on 2026-12-21 that it is 40% of the
+first month whatever that month was.)
 
 | What happens | The caller earns | When |
 | --- | --- | --- |
-| A customer they brought signs and the first $2,500 clears | $1,000 | In the first weekly payout after the charge clears |
+| A customer they brought signs and the first month clears | 40% of it, $1,000 on $2,500 | In the first weekly payout after the charge clears |
 | Any month after it | $0 | Recurring pay is for managers only |
-| The customer disputes the first $2,500 and wins, within 120 days | minus $1,000 | Off the next payout |
+| The customer disputes the first month and wins, within 120 days | minus what was paid on it | Off the next payout |
 
-- **Paid only from cash in.** No commission is paid before the customer's first $2,500 has arrived, so the team never costs
+- **Paid only from cash in.** No commission is paid before the customer's first month has arrived, so the team never costs
   Hagen money he does not have. Hagen, 2026-12-17: "commission will only be when the charge clears."
-- **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the $1,000 splits: **$250 to
-  the caller who books the demo that happens, $750 to the closer who runs it and signs the customer.** A caller who does
-  both earns all $1,000. Closers are certified on the deck at `/demo`, `docs/manual/DEMO.md` and `docs/manual/CLOSER.md`.
+- **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the 40% splits: **a quarter to
+  the caller who books the demo that happens, three quarters to the closer who runs it and signs the customer** ($250 and
+  $750 on $2,500). A caller who does both earns all of it. Closers are certified on the deck at `/demo`, `docs/manual/DEMO.md` and `docs/manual/CLOSER.md`.
   [inference: recommendation]
 - **Managers.** Recurring commission is for managers only: **5% of the monthly revenue from the customers their team
   brought, every month those customers pay** ($125 a month for each $2,500 customer). Set on 2026-12-21. Hagen picks each
@@ -83,7 +84,7 @@ right now because I don't have the money, and have the business bank account, tu
 W-2 employees managers down the road. Then have them build teams of contractors."
 
 1. **Now: contractors, Hagen as a sole owner.** Callers are paid from the Stripe account the checkout already uses.
-   Hubricon pays a caller only after the customer's first $2,500 has cleared, so it never pays out money it has not received.
+   Hubricon pays a caller only after the customer's first month has cleared, so it never pays out money it has not received.
    Each caller gives a W-9 before their first payout.
 2. **After the first 5 sales clear and are paid out:** Hagen forms the LLC and opens the business bank account.
 3. **The best callers become W-2 employees,** then managers. From that day they need at least minimum wage each week
@@ -98,7 +99,7 @@ W-2 employees managers down the road. Then have them build teams of contractors.
 - **Who first.** College students (Hagen, 2026-12-17). The same contractor setup applies to them.
 - **Where.** Free postings first (Hagen spends nothing without his yes): Indeed's free job post, LinkedIn, Facebook
   sales groups, r/salesjobs, and college sales clubs. Every posting says "commission only, independent
-  contractor" in its first line, with the real number: "$1,000 for each customer you bring."
+  contractor" in its first line, with the real number: "40% of each customer's first month, up to $1,000."
 - **The application page,** `/join`, one question a screen: name, where they are,
   sales experience, hours they expect to call, and a **60-second voice recording of them reading the opener**. The
   recording is the screen: tone and certainty are the job.
@@ -113,7 +114,7 @@ W-2 employees managers down the road. Then have them build teams of contractors.
   contractor status; commission terms exactly as above; the honesty rules as a condition (a caller who claims a
   client or result that does not exist is let go and loses unpaid commission on deals tied to the false claim); the
   do-not-call rules; confidentiality of leads and customer data; no authority to change the offer or sign on
-  Hubricon's behalf; what is owed when they leave (the $1,000 for any customer they brought whose first $2,500 cleared before
+  Hubricon's behalf; what is owed when they leave (the 40% for any customer they brought whose first month cleared before
   they left and is still in its hold, as long as the agreement was not broken).
 - **Signed online** on the same page as onboarding, with a typed name and the date stored, like the existing consent
   pages (`lib/consent_page.js`).
@@ -181,7 +182,7 @@ the prospect's consent to record), and let go of a caller who breaks the honesty
 - **Stripe Connect, Express accounts.** Hubricon already charges customers through Stripe. Each caller makes a Stripe
   Express account in onboarding; Stripe collects their W-9 and bank details, sends their payouts, and files their
   1099-NEC. [sourced: Stripe's Connect docs; to be confirmed before building]
-- **A commission ledger.** Each customer's first $2,500 that clears writes a row: customer, caller (or setter and
+- **A commission ledger.** Each customer's first month that clears writes a row: customer, caller (or setter and
   closer), commission, the day it is payable. A chargeback writes a negative row. Payouts go **weekly**, of every row
   whose charge has cleared, and only after Hagen's live switch is on.
 - **Each caller sees their own ledger,** row by row, with the customer charge it rests on, the same way a customer can
@@ -219,11 +220,11 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 
 ## Open questions for Hagen
 
-Settled on 2026-12-17, and moved to the new price on 2026-12-21: callers earn 40% of the first $2,500 only ($1,000), paid once the charge clears; managers earn 5% of their team's customers' monthly revenue; callers are
+Settled on 2026-12-17, and moved to the new price on 2026-12-21: callers earn 40% of the first month only ($1,000 on $2,500), paid once the charge clears; managers earn 5% of their team's customers' monthly revenue; callers are
 independent contractors (Hagen's choice, modelled on his own commission-only job).
 
-1. **Who runs the demo?** Recommended: callers who pass the demo certification run their own ($1,000); otherwise $250 to
-   the setter and $750 to the closer.
+1. **Who runs the demo?** Recommended: callers who pass the demo certification run their own and earn all of it; otherwise a quarter to
+   the setter and three quarters to the closer.
 2. **The lawyer's read.** A lawyer checks the contractor agreement once, before the first caller signs, and says
    whether Hubricon must register as a telephone solicitor in Texas.
 3. **What a manager earns,** when Hagen names the first one.

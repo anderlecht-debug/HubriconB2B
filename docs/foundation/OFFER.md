@@ -31,7 +31,7 @@ Nowhere else in customer-facing copy.
 
 ## Who earns what when it sells
 
-A rep earns 40% of the customer's first $2,500, once: $1,000, paid once the charge clears. A sales manager earns 5% of
+A rep earns 40% of what the customer paid for their first month, once ($1,000 on $2,500), paid once the charge clears. A sales manager earns 5% of
 the monthly revenue from the customers their team brought, every month those customers pay (`SALES.md`). Figures in
 `data/offer.json` `commission`.
 
