@@ -29,7 +29,7 @@ import { importBills } from "../lib/bill_import.js";
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
 import { checkKind, ontologyOf } from "../lib/ontology.js";
 import { RECIPES, recipe } from "../lib/tool_recipes.js";
-import { LIST_READINGS, MEASURES, readOwn } from "../lib/own.js";
+import { LIST_READINGS, MEASURES, readOwn, sameList } from "../lib/own.js";
 import { AGGS, OPS, TABLES, cutAt } from "../lib/model.js";
 import { FOUND, proposeLists } from "../lib/own_propose.js";
 import { listPrint, mapPrint, printOf, releaseCheck } from "../lib/argo.js";
@@ -91,6 +91,8 @@ export function listsFor({ inputs, asOf, item }) {
   const out = Object.fromEntries(offered.map((o) => [o.name, o]).reverse());   // as Built keeps them, checked already
   const raws = [...FOUND.map((x) => x.raw),
     ...Object.entries(LIST_READINGS).map(([k, r]) => ({ name: `Reading: ${k}`, asked: r.said, reading: k, every: "day" })),
+    // every recipe as a kept list, an item recipe on the company's own item
+    ...Object.entries(RECIPES).map(([k, r]) => ({ name: `Recipe: ${k}`, asked: r.says[0], recipe: k, inputs: ITEM.has(k) ? { item, ...(k === "item_lapsed" ? { days: 30 } : {}) } : {}, every: "day" })),
     // every measure, on the company's own item where it watches one (readOwn refuses the other form)
     ...Object.keys(MEASURES).flatMap((k) => [{ item }, {}].map((x) => ({ name: `Measure: ${k}`, asked: `Every ${k.replace(/_/g, " ")} past its line`, measure: k, op: "over", value: 0, every: "day", ...x })))];
   // every table of the owner's data as kept queries. A row says its key and four more columns, so the fields go four at
@@ -157,21 +159,6 @@ export function unsaved(saved, items) {
 const printed = (o, c) => listPrint(o, c.inputs, c.asOf, o.query ? {} : c.views);
 const mapOf = (c) => mapPrint(c.map, Object.keys(c.map.kinds), c.map.linksOf, c.aliases);
 
-/** A field a table gained since the record: its own query, because the saved queries are kept word for word. */
-export function newFields(kept, { inputs }) {
-  const out = {};
-  for (const [table, def] of Object.entries(TABLES)) {
-    const read = new Set(Object.values(kept).filter((o) => o.query?.table === table).flatMap((o) => [...(o.query.fields ?? []), ...(o.query.group_by ?? [])]));
-    if (!read.size) continue; // a new table: listsFor writes its queries
-    for (const f of Object.keys(def.fields)) {
-      if (read.has(f)) continue;
-      const { own } = readOwn({ name: `Query: ${table}, ${f}`, asked: `The ${table}, with ${f}`, query: { table, fields: [Object.keys(def.fields)[0], f] }, every: "day" }, { rows: inputs.rows });
-      if (own) out[own.name] = own;
-    }
-  }
-  return out;
-}
-
 /** Every saved thing that would change for a customer, one line each: company · thing · breaks or moved · why. */
 export function checkAll(rec, companies) {
   const off = [];
@@ -194,7 +181,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [t, c] of Object.entries(companies)) shown[t] = Object.fromEntries(Object.entries(toolsFor(tools, c.item)).map(([id, spec]) => [id, printOf(spec, c.ont)]));
     const lists = {};
     for (const [t, c] of Object.entries(companies)) {
-      const kept = rec.lists?.[t]?.saved ?? {}, saved = { ...listsFor(c), ...kept, ...newFields(kept, c) };
+      const now = listsFor(c), had = Object.entries(rec.lists?.[t]?.saved ?? {});
+      // a name Built now makes another way: the list kept before stays in the check under a name of its own, because an
+      // owner who kept it has it still
+      const saved = { ...Object.fromEntries(had.map(([n, o]) => [now[n] && !sameList(now[n], o) ? `${n}, as kept before` : n, o])) };
+      for (const [n, o] of Object.entries(now)) saved[n] ??= o;
       lists[t] = { saved, shown: Object.fromEntries(Object.entries(saved).map(([n, o]) => [n, printed(o, c)])) };
     }
     const map = Object.fromEntries(Object.entries(companies).map(([t, c]) => [t, mapOf(c)]));
