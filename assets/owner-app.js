@@ -212,21 +212,7 @@ function unread(say) {
   if (st) st.textContent = hubrisState(view).words;
   if (line) line.textContent = view.line;
   if (count) count.textContent = "";
-  if (said) { said.textContent = say; said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
-}
-/** Several files at once, one after another, and what came of each under its own name. One that asks which column is which is asked last. */
-async function sendAll(files) {
-  if (files.length < 2) return files[0] && send(files[0]);
-  const said = [];
-  let asks = null;
-  for (const f of files) {
-    await send(f);
-    if (!$("[data-said]")) return;   // signed out while it was read
-    if ($(".ow-pick")) asks ??= f; else said.push(`${f.name}: ${$("[data-said]").textContent}`);
-  }
-  if (asks) await send(asks);
-  const at = $("[data-said]");
-  if (at) at.textContent = [...said, ...(asks ? [`${asks.name}: ${at.textContent}`] : [])].join("\n");
+  if (said) { said.textContent = say; said.classList.add("is-unread"); said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
 }
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
@@ -234,12 +220,31 @@ async function take(files) {
   await sendAll(files.filter((f) => !isPaper(f)));
   if (!papers.length) return;
   // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
-  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "Papers and photos come once your business is open. Send the export from your software here."; return; }
+  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here. Papers open once your business does."; return; }
   return sendPapers(papers);
+}
+/** Files chosen together (last year and this year) are read one after another, and what came of each is said by its name.
+ *  One that has a question for the owner stops the line there: the rest go on once it is answered. */
+let rest = [], tellings = [], stillNeeds = null;
+async function sendAll(files) { rest = [...files]; tellings = []; stillNeeds = null; return sendNext(); }
+async function sendNext() {
+  while (rest.length) {
+    const file = rest.shift(), many = rest.length || tellings.length;
+    await send(file);
+    if ($(".ow-pick")) return;
+    if (many) tellIt(file.name);
+  }
+}
+function tellIt(name) {
+  const said = $("[data-said]");
+  if (!said) return;
+  tellings.push(`${name}: ${said.textContent}`);
+  said.innerHTML = tellings.concat(!rest.length && stillNeeds ? stillNeeds : []).map((t) => `<span class="ow-told">${escHtml(t)}</span>`).join("");
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
+  $("[data-said]")?.classList.remove("is-unread");
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
@@ -260,6 +265,8 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   draw();
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
+  stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
+  if (told && stillNeeds && !rest.length && !tellings.length) told.textContent += ` ${stillNeeds}`;
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "LINE" : "LINES"} READ`;
   return true;
@@ -274,18 +281,26 @@ const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;"
  */
 function askColumns(name, text, pick, notes = []) {
   const at = $("[data-said]");
-  if (!at || !pick?.missing?.length) return;
+  if (!at || !(pick?.missing?.length || pick?.dates)) return;
   const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
   const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
     [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
-  form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
+  const dates = pick.dates ? `<label class="ob-in"><span class="ob-in-l">Which day is ${escHtml(pick.dates.said)}?</span><select name="dates" required><option value="">Choose a day</option><option value="month">${escHtml(pick.dates.month)}</option><option value="day">${escHtml(pick.dates.day)}</option></select></label>` : "";
+  form.innerHTML = dates + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
     + `<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>`;
   at.after(form);
-  $("[data-pick-drop]", form).addEventListener("click", () => { form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; });
+  $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (more) tellIt(name); sendNext(); });
   form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
-  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const more = rest.length || tellings.length;
+    await read(name, text, { notes, picks: { ...pick.picks, ...Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) } });
+    if ($(".ow-pick")) return;
+    if (more) tellIt(name);
+    sendNext();
+  });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that

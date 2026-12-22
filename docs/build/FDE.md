@@ -343,6 +343,14 @@ steps, shown along the top, and each is finished by something that happened (`li
   back out takes one away, the map is asked about again.
 - A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
   the box, so nobody is stuck. A list that needs another file names the file.
+- A file that is not a sales file is named for what it is, with the one report to run instead (`lib/file_kind.js`): a
+  summary, a P&L, a customer or item list, a PDF, a Numbers file, an old or locked workbook. A report of purchases is
+  kept as supplier bills, and lines typed as estimates or payments are left out of sales and said.
+- What could be read wrongly in silence is checked (`lib/importer.js`): the lines against the report's own total, an
+  invoice's total repeated on each line, a customer's sub-customers, and dates that read either way, which the owner is
+  asked about once. The map opens with what they sold, a year at a time, for them to set against what they know.
+- Several files chosen together are read one after another. Words that ask for nothing ("no idea") are met with the lists
+  made from their files, and the box is never the only way on.
 - "Open Today now" is there from the first file on. Nobody has to finish.
 - In a setup sitting (`lib/sitting.js`) the owner sends files and confirms the map. Saying a gap, a join and Keep wait
   for their own sign-in, one button away, and they come back to the same step.

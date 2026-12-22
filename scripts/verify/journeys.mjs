@@ -656,6 +656,46 @@ export const JOURNEYS = [
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
+    surface: "app", name: "first-file", says: "a first-time owner sends the wrong report and is told which to run, then two years at once, answers the one question, and keeps a first list without knowing what to say",
+    world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      const csv = (name, rows) => ({ name, mimeType: "text/csv", buffer: Buffer.from(rows.map((r) => r.join(",")).join("\n")) });
+      const HEAD = ["Customer", "Invoice No", "Invoice Date", "Product", "Qty", "Unit Price", "Amount"], shops = ["Alder Fabrication", "Corbin Hardware", "Delmar Pump"];
+      const year = (y, day) => shops.flatMap((who, s) => Array.from({ length: 11 }, (_, m) => [who, `${y}${s}${m}`, day(y, m + 1, 2 + s), m % 2 ? "Hex bolt" : "Anchor chain", 10 + m, "2.00", `${(10 + m) * 2}.00`]));
+      const said = page.locator("[data-said]").first(), send = (files) => page.locator("[data-upload]").first().setInputFiles(files);
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector('[data-state="setup"]');
+      await send(csv("MADE-UP-summary.csv", [["Sales by Customer Summary"], ["Tidewater"], [], ["", "Total"], ...shops.map((w) => [w, "100.00"])]));
+      await page.waitForFunction(() => /This is a summary/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      check("a summary is named, with the report to run instead", /Run Sales by Customer Detail instead/.test(await said.innerText()), await said.innerText());
+      await shot("wrong-report");
+      const two = (n) => String(n).padStart(2, "0");
+      // the second file's days read either way, in no order that settles it
+      await send([csv("MADE-UP-2025.csv", [HEAD, ...year(2025, (y, m, d) => `${y}-${two(m)}-${two(d)}`)]), csv("MADE-UP-2026.csv", [HEAD, ...year(2026, (y, m, d) => `${two(d + (m % 3))}/${two(m)}/${y}`)])]);
+      await page.waitForSelector('.ow-pick select[name="dates"]');
+      await shot("which-day");
+      await page.selectOption('.ow-pick select[name="dates"]', "day");
+      await page.click(".ow-pick button");
+      await page.waitForFunction(() => /MADE-UP-2025[^]*MADE-UP-2026/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      const read = await page.locator(".op-read").innerText();
+      check("both files are in, added up a year at a time", /\$1,980 sold, Jan 2, 2025 to Nov \d, 2026/.test(read) && /2025: \$990 · 2026: \$990/.test(read), read);
+      await shot("map");
+      await page.click("[data-path-map]");
+      await page.waitForSelector("[data-gap-form]");
+      await page.fill("[data-gap-words]", "I have no idea, just make it easier");
+      await page.click("[data-gap-form] button[type=submit]");
+      await page.waitForFunction(() => /No need to know yet/.test(document.querySelector("[data-gap-said]")?.textContent ?? ""));
+      const lists = await page.locator(".op-found [data-own-keep]").count();
+      check("an owner with nothing to say has lists from their own file to choose from", lists >= 2, String(lists));
+      await shot("choices");
+      await page.locator(".op-found [data-own-keep]").first().click();
+      await page.waitForSelector('[data-stage="done"]');
+      check("the first list is theirs", /is yours\./.test(await page.locator(".ow-welcome").innerText()), await page.locator(".ow-welcome").innerText());
+      await shot("kept");
+    },
+    allow: [/422/],
+  },
+  {
     surface: "app", name: "stock-count", says: "a stock count dropped in is named for what it is",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });

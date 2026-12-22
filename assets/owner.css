@@ -706,7 +706,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
 .op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
-.op-step { display: grid; padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
+.op-step { display: grid; column-gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
 .op-step + .op-step { border-left: 1px solid var(--rule); }
 .op-step b { font-weight: var(--strong); }
 .op-said { grid-column: 2; font-size: var(--t-12); color: var(--ink-3); overflow-wrap: anywhere; }
@@ -739,6 +739,12 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .op-b .ow-note { margin: 0; }
 .op-b .ow-found { padding-top: 0; border-top: 0; }
 .op-offers .ob-list { padding: var(--s-2) 0 0; }
+.op-read { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); display: grid; gap: var(--s-1); }
+.op-read p { margin: 0; }
+.op-read-n { font-size: var(--t-16, 16px); color: var(--ink); }
+.ow-said.is-unread { color: var(--ink); border-left: 2px solid var(--ink); padding-left: var(--s-3); }
+.ow-told { display: block; }
+.ow-told + .ow-told { margin-top: var(--s-2); }
 .op-heard { list-style: none; margin: 0; padding: 0; }
 .ow-setup [data-said] { scroll-margin-block: var(--s-5); }   /* a refusal brought into view on a phone, clear of the edge */
 .op-stage { overflow-wrap: anywhere; }   /* a link pasted as a gap breaks inside its card */
