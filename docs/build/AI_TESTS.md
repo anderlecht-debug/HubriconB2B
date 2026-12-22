@@ -23,7 +23,7 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 
 | On all the sentences | Right | Wrong | Missed | Basis |
 |---|---|---|---|---|
-| Today, with no model: the ear and the word rules | 35 | 3 | 2 | [measured: on the invented companies] [count] |
+| Today, with no model: the ear and the word rules | 36 | 2 | 2 | [measured: on the invented companies] [count] |
 | The most the product can reach, were the model right every time | 40 | 0 | 0 | [measured: on the invented companies] [count] |
 
 - **Right:** the owner gets the list they asked for, or, where nothing in their files can show it, no list.
@@ -34,7 +34,7 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 Every one of today's 2 wrong and 2 missed is a sentence the ear is unsure of or hears nothing in, so the model sees it. [measured] [count]
 Until 2026-12-21 the rules' answer stood whatever it was, with 14 right and 6 wrong that no model could reach. [measured] [count]
 
-The rules were changed with these 40 sentences in view, so 35 says little about the next owner. The ear's own test, on [measured] [count]
+The rules were changed with these 40 sentences in view, so 36 says little about the next owner. The ear's own test, on [measured] [count]
 sentences it was never shown, is in `docs/build/PROVING.md`, "The ear".
 
 ## How a step is marked
