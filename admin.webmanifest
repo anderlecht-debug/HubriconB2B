@@ -1,8 +1,8 @@
 {
-  "name": "The Forest · Hubricon",
-  "short_name": "Forest",
-  "description": "Every Hubricon client as a tree.",
-  "start_url": "/forest",
+  "name": "Hubricon, every client",
+  "short_name": "Hubricon admin",
+  "description": "Every client, the money, the demos booked and the calls.",
+  "start_url": "/admin",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f3f4f6",

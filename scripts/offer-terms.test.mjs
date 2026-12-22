@@ -7,7 +7,7 @@
 // 1. Today every surface that states an offer term states data/offer.json's figures, and the charge line
 //    (itself typed text inside data/offer.json) says what the figures say.
 // 2. A counterexample run: in a throwaway copy of the tree, the fee is moved (2,500 -> 3,000) in data/offer.json
-//    and in every mirror the other tests already pin to it (lib/checkout.js, lib/forest.js), the pages are rebuilt with scripts/build-pages.mjs, and every client
+//    and in every mirror the other tests already pin to it (lib/checkout.js, lib/admin.js), the pages are rebuilt with scripts/build-pages.mjs, and every client
 //    surface is read for the OLD figures in a sentence about the offer. Each one left is a figure typed by hand.
 //    TYPED below is the ledger of them, per file, as a ceiling: a new one fails (derive it from data/offer.json or
 //    a mirror instead); one fixed passes, and its count should then be lowered so it cannot come back.
@@ -95,8 +95,8 @@ const MOVED = { fee: 3000 };
 // Each mirror another test pins to data/offer.json, moved as a careful change would move it.
 const MIRRORS = [
   ["lib/checkout.js", /MONTHLY_FEE_USD = \d+/, `MONTHLY_FEE_USD = ${MOVED.fee}`],
-  ["lib/forest.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
-  ["lib/forest_rooms.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
+  ["lib/admin.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
+  ["lib/admin_rooms.js", /FEE_CENTS = [\d_]+;/, `FEE_CENTS = ${MOVED.fee * 100};`],
 ];
 
 // The figures typed by hand, per file: sentences that kept the OLD figures after every figure was moved in
@@ -105,7 +105,7 @@ const MIRRORS = [
 const TYPED = process.env.OFFER_TERMS_DUMP ? {} : {
   "lib/caller.js": 4,                // the call script, said aloud: THE DEAL, "How much is it?", two more
   "lib/checkout.js": 5,              // Stripe's card page and receipt: the days are read, "$1,000" is typed
-  "lib/forest_page.js": 2,           // "a first $1,000 proven", "paying, at $1,000 a month"
+  "lib/admin_page.js": 2,           // "a first $1,000 proven", "paying, at $1,000 a month"
   "start.html": 8,                   // no figure on the page since 2026-12-21; the count is a ceiling
   "terms.html": 4,                   // the day counts and two figures inside longer sentences; the rest are filled (2026-12-15)
 };

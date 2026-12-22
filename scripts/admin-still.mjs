@@ -1,19 +1,18 @@
 #!/usr/bin/env node
-// The Forest (docs/history/SPEC.md section 12, tasks 8a and 8b) for Hagen's look: an invented book of nine
-// clients on a fixed day, drawn by lib/forest_page.js exactly as the browser draws it, on a desktop and a
-// phone, one tree opened ("Viewing as"), Money, Learning and the activity log, and the caller (task 9b) on
-// a desktop and a laptop, mid-call and with an objection open. Every name, number and figure here is invented. Pages go to the
-// system's temp folder; the screenshots to docs/review/.
-//   node scripts/forest-still.mjs            pages and screenshots (needs Edge or Chrome installed)
-//   node scripts/forest-still.mjs --pages    the pages only, and prints where they are
+// Hagen's private page for his look: an invented book of nine clients on a fixed day, drawn by lib/admin_page.js
+// exactly as the browser draws it, on a desktop and a phone, with one client opened ("Viewing as"), Money, Demos, Argo
+// and the activity log, and the calls room mid-call and with an objection open. Every name, number and figure here is
+// invented. Pages go to the system's temp folder; the screenshots to docs/review/.
+//   node scripts/admin-still.mjs            pages and screenshots (needs Edge or Chrome installed)
+//   node scripts/admin-still.mjs --pages    the pages only, and prints where they are
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { forestView } from "../lib/forest.js";
-import { activityLog, columnsView, learningView, moneyView } from "../lib/forest_rooms.js";
-import { forestPage, viewingStrip } from "../lib/forest_page.js";
+import { adminView } from "../lib/admin.js";
+import { activityLog, argoView, demosView, moneyView, workView } from "../lib/admin_rooms.js";
+import { adminPage, viewingStrip } from "../lib/admin_page.js";
 import { ownerPage } from "../lib/owner_page.js";
 import { hendersonViews } from "./owner-still.mjs";
 import { callerState, memoryCaller, saveCall } from "../lib/caller_data.js";
@@ -42,7 +41,7 @@ export async function inventedCaller() {
   const state = await callerState(store, { now: NOW });
   // Rosa says yes: Meet booked at 2 this afternoon, OK to text ticked
   const done = await saveCall(store, leads[0].id, { outcome: "meet_booked", step: 8, okToText: true, meet: { at: "2026-12-04T20:00:00.000Z", email: "rosa@example.com" } }, { now: NOW });
-  return { ...state, booked: done.booked };
+  return { ...state, attempts, booked: done.booked };
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -77,14 +76,11 @@ export function inventedRows() {
   events.push(
     { id: 400, kind: "self_serve_cancel_requested", client_id: clients[5].id, payload: {}, occurred_at: ago(3) },
     { id: 401, kind: "exit_answer", client_id: clients[5].id, note: "Our busy season is over; we'll come back in March.", payload: {}, occurred_at: ago(3) },
-    { id: 402, kind: "demo_done", prospect_id: "p0", payload: { business: "Blackland Produce", answers: [
+    { id: 402, kind: "demo_done", prospect_id: "p0", payload: { business: "Blackland Produce", meet: "m3", answers: [
       { question: "How do your buyers order today?", answer: "Texts and voicemails, mostly after nine at night." },
       { question: "What happens when a regular goes quiet?", answer: "Honestly, I notice a month later." }] }, occurred_at: ago(1.2) },
     { id: 403, kind: "call_logged", prospect_id: "p5", payload: { business: "Comal Bakery Supply", objection: "We tried an ordering app and our chefs hated it." }, occurred_at: ago(0.8) },
     { id: 404, kind: "call_logged", prospect_id: "p6", payload: { business: "Llano Feed & Seed", objection: "Send me something in writing first." }, occurred_at: ago(1.8) },
-    { id: 405, kind: "ordering_stuck", client_id: clients[0].id, payload: { step: "Choosing a delivery day" }, occurred_at: ago(2) },
-    { id: 406, kind: "ordering_stuck", client_id: clients[1].id, payload: { step: "Choosing a delivery day" }, occurred_at: ago(2.5) },
-    { id: 407, kind: "ordering_stuck", client_id: clients[3].id, payload: { step: "Signing in" }, occurred_at: ago(4) },
   );
   for (let k = 0; k < 3; k++) events.push({ id: 300 + k, kind: "demo_done", prospect_id: `p${k}`, occurred_at: ago(k + 0.5) });
   const ids = clients.map((c) => c.id);
@@ -105,17 +101,30 @@ export function inventedRows() {
   const time = [[0, 45], [1, 30], [2, 90], [6, 25], [7, 60], [8, 75]].map(([c, m]) => ({ client_id: ids[c], occurred_on: ago(2).slice(0, 10), minutes: m }));
   const config = { "founder.hourly_rate_usd": { value: 150, basis: "placeholder" }, "rate.anthropic.claude-opus-5.input_usd_per_mtok": { value: 5, basis: "placeholder" },
     "rate.anthropic.claude-opus-5.output_usd_per_mtok": { value: 25, basis: "placeholder" } };
-  return { clients, invoices, events, inputs, runs, log, mcp, usage, time, config, cash: 1_862_400 };
+  const meets = [
+    { id: "m1", business: "Trinity Machine Works", first_name: "Rosa", city: "Dallas", tz: "America/Chicago", starts_at: ago(-0.17), source: "call" },
+    { id: "m2", business: "Bluff Dale Cabinets", first_name: "Wes", city: "Stephenville", tz: "America/Chicago", starts_at: ago(-3.05), source: "site" },
+    { id: "m3", business: "Blackland Produce", first_name: "Ana", city: "Waco", tz: "America/Chicago", starts_at: ago(1.2), source: "call" },
+    { id: "m4", business: "Comal Bakery Supply", first_name: "Joe", city: "New Braunfels", tz: "America/Chicago", starts_at: ago(3.1), source: "call", no_show_at: ago(3) },
+    { id: "m5", business: "Llano Feed & Seed", first_name: null, city: "Llano", tz: "America/Chicago", starts_at: ago(4.1), source: "site" },
+  ];
+  // what each client's agent last reported: names, states and counts
+  const argo = ids.slice(0, 6).map((client_id, k) => ({ client_id, what: "argo", at: ago(k === 5 ? 3 : 0.04), detail: { release: k === 4 ? "f27d6f1b" : "70427e1c", files_to: "2026-12-02",
+    lists: [{ name: "Customers past their usual week", state: "shows", total: 4 + k }, ...(k === 1 ? [{ name: "Prices under what we agreed", state: "held", total: 0, why: "this release does not know its kind" }] : []),
+      ...(k === 2 ? [{ name: "Late to pay", state: "needs", total: 0, why: "an invoice export with paid dates" }] : [])] } }));
+  return { clients, invoices, events, inputs, runs, log, mcp, usage, time, config, meets, argo, cash: 1_862_400 };
 }
 
 const SHOTS = [
-  { name: "desktop", width: 1440, height: 1500 },
-  { name: "phone", width: 390, height: 2900, phone: true },
+  { name: "desktop", width: 1440, height: 1060 },
+  { name: "phone", width: 390, height: 2300, phone: true },
   { name: "desktop-viewing", width: 1440, height: 1000, viewing: true },
-  { name: "desktop-money", width: 1440, height: 1250, room: "money" },
-  { name: "desktop-learning", width: 1440, height: 900, room: "learning" },
-  { name: "desktop-activity", width: 1440, height: 1000, room: "activity" },
-  { name: "phone-money", width: 390, height: 2000, phone: true, room: "money" },
+  { name: "desktop-money", width: 1440, height: 1150, room: "money" },
+  { name: "desktop-demos", width: 1440, height: 900, room: "demos" },
+  { name: "desktop-demos-open", width: 1440, height: 1000, room: "demos", open: true },
+  { name: "phone-demos", width: 390, height: 1300, phone: true, room: "demos" },
+  { name: "desktop-argo", width: 1440, height: 1200, room: "argo" },
+  { name: "desktop-activity", width: 1440, height: 900, room: "activity" },
   { name: "desktop-caller", width: 1440, height: 900, room: "caller", ui: { step: 2, hit: [], timer: { mode: "on", label: "37:12", block: 2 } } },
   { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 6, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
   { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 4, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
@@ -126,42 +135,42 @@ const SHOTS = [
 
 function page(html, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Forest · ${s.name}</title>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private page · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><style>body{margin:0;width:${s.width}px}${s.phone ? `.ow-rail{right:auto;width:${s.width}px}` : ""}.ow-pulse i{animation:none!important}</style></head><body>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><link rel="stylesheet" href="${css.replace("hubricon.css", "admin.css")}"><style>body{margin:0;width:${s.width}px}</style></head><body>
 ${html}
 </body></html>`;
 }
 
 function browser() {
   const tries = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"];
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "/opt/pw-browsers/chromium"];
   return tries.find((p) => existsSync(p)) ?? null;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const rows = inventedRows();
-  const view = { ...forestView(rows, { now: NOW }), columns: columnsView(rows, { now: NOW }) };
-  const money = moneyView(rows, { now: NOW }), learning = learningView(rows), log = activityLog(rows);
-  const henderson = (await hendersonViews()).live;
   const caller = await inventedCaller();
-  const dir = path.join(tmpdir(), "hubricon-forest");
+  const view = { ...adminView({ ...rows, list: { leads: 1340, attempts: caller.attempts } }, { now: NOW }), work: workView(rows, { now: NOW }) };
+  const money = moneyView(rows, { now: NOW }), demos = demosView(rows, { now: NOW }), argo = argoView(rows, { now: NOW }), log = activityLog(rows);
+  const henderson = (await hendersonViews()).live;
+  const dir = path.join(tmpdir(), "hubricon-admin");
   mkdirSync(dir, { recursive: true });
   const out = path.join(root, "docs", "review");
   mkdirSync(out, { recursive: true });
   const only = process.argv.includes("--pages");
   const exe = only ? null : browser();
-  if (!only && !exe) { console.error("forest-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
+  if (!only && !exe) { console.error("admin-still: no Chrome or Edge found; run with --pages for the pages only."); process.exit(1); }
   for (const s of SHOTS) {
-    const w = s.phone ? s.width - 24 : Math.min(1120, s.width - 72 - 64);
+    const w = s.phone ? s.width - 24 : Math.min(1280, s.width - 40);
     const ui = { ...s.ui, ...(s.meetTimes ? { times: meetTimes(NOW, "America/Chicago") } : {}), ...(s.booked ? { booked: caller.booked } : {}) };
     const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : forestPage(view, { width: w, phone: s.phone, room: s.room ?? "forest", money, learning, log, push: "off", caller, callerUi: ui });
+      : adminPage(view, { width: w, phone: s.phone, room: s.room ?? "clients", money, demos, argo, log, push: "off", caller, callerUi: ui, booked: s.open ? caller.booked : null });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
     if (only) { console.log(file); continue; }
-    const shot = path.join(out, `forest-${s.name}.png`);
+    const shot = path.join(out, `admin-${s.name}.png`);
     execFileSync(exe, ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--window-size=${s.width},${s.height}`,
       "--force-device-scale-factor=2", "--virtual-time-budget=6000", `--screenshot=${shot}`, pathToFileURL(file).href], { stdio: "ignore" });
     console.log(`${s.name}: ${path.relative(root, shot)}`);
