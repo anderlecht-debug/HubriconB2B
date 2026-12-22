@@ -23,6 +23,7 @@ export function mountLive({ api, seat, signedOut, newView }) {
     // the owner is on another screen: what happened is drawn fresh when they come back
     if (!el) s.drawn = null;
     if (!el || !s.list) return;
+    s.armed = null;   // the button is drawn unpressed, so it is
     el.innerHTML = livePanel(s.list, { open: s.open, typed: s.typed, wrong: s.wrong, day });
     el.hidden = false;
     s.drawn = el;
@@ -44,9 +45,11 @@ export function mountLive({ api, seat, signedOut, newView }) {
     if (!r) return;
     // switched off, or not answering: the row stays hidden, as if it were not there
     if (r.status !== 200 || !r.data.live) { s.list = null; if (box()) box().hidden = true; return; }
+    // nothing new: a button being pressed is not swapped for its twin, which would lose the press
+    const known = s.drawn === box() && JSON.stringify(s.list) === JSON.stringify(r.data.live.list);
     s.list = r.data.live.list;
     // what is being typed is never drawn over
-    if (!(s.open && document.querySelector("[data-live-form]"))) draw();
+    if (!known && !(s.open && document.querySelector("[data-live-form]"))) draw();
   }
   /** No answer that says what happened: what is on is asked for again, so the screen never guesses. */
   async function unsure() {

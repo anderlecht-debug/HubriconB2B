@@ -302,7 +302,7 @@ export const JOURNEYS = [
       await page.locator("[data-live-off]").waitFor();
       check("it says what it read", /I read its one file: 2 lines of invoices/.test(await said.innerText()), await row.innerText());
       await shot("on");
-      await page.reload({ waitUntil: "load" });
+      await page.reload({ waitUntil: "networkidle" });   // the app draws itself again when its fresh answer lands
       await page.locator("[data-live-off]").waitFor();
       check("it is still on after a reload", /acme-exports\/daily\s*On/.test(await row.innerText()), await row.innerText());
       await page.click("[data-live-off]");
