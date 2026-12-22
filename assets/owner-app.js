@@ -64,14 +64,26 @@ const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.has
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
 /** The owner's own day, which can be a day behind or ahead of the server's. */
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+/** On a slow signal a screen takes a while: after a moment a line runs under the bar and a screen reader is told, until it is here. */
+let waits = 0, waitTimer = 0;
+async function waiting(asked) {
+  if (++waits === 1) waitTimer = setTimeout(() => { document.body.classList.add("is-waiting"); $("[data-waiting]").textContent = "Opening."; }, 250);
+  try { return await asked; } finally {
+    if (--waits === 0) { clearTimeout(waitTimer); document.body.classList.remove("is-waiting"); $("[data-waiting]").textContent = ""; }
+  }
+}
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
-  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
+  const asked = location.hash;
+  const { status, data } = await waiting(api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`));
+  // the owner has opened something else since: this answer is not for the screen they are on
+  if (location.hash !== asked) return PASSED;
   if (status === 401) showSignin();
   if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
   return status;
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
+const PASSED = -1;   // an answer that came after the owner had moved on
 const lost = (status) => status === 0 || status >= 500;
 function sayLost() {
   $("[data-lost]")?.remove();
@@ -160,6 +172,7 @@ async function open() {
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
+  markSeen();
   view = data.view;
   draw();
   carryIn();
@@ -317,26 +330,57 @@ document.addEventListener("drop", (e) => {
 // ── moving between rooms, and Today's moves (task 7c) ──
 let wasAccount = accountNow();
 let shownAt = location.href;   // the address of the screen drawn now
+// where each screen was left, so going back to a long list lands on the row it was left at (the newest 40 screens). A
+// screen already seen carries a mark in the browser's history, which is how going back is told from opening it anew
+const leftAt = new Map();
+let goingBack = false, cameFrom = null;   // cameFrom: the screen the one on show was opened from
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+/** Two addresses of one screen, however each spells its spaces and in whatever order. */
+const sameScreen = (a, b) => { const said = (u) => { const [room, q = ""] = new URL(u).hash.split("?"), p = new URLSearchParams(q); p.sort(); return `${room}?${p}`; }; return said(a) === said(b); };
+const markSeen = () => history.replaceState({ seen: true }, "", location.href);
+addEventListener("popstate", (e) => { goingBack = Boolean(e.state?.seen); });
+addEventListener("scroll", () => {
+  if (!view || location.href !== shownAt) return;
+  leftAt.delete(shownAt); leftAt.set(shownAt, scrollY);
+  if (leftAt.size > 40) leftAt.delete(leftAt.keys().next().value);
+}, { passive: true });
+document.addEventListener("click", (e) => {
+  // "Back to the list", pressed on a screen opened from that list, is the browser's own Back: the same place in it
+  const back = e.target.closest?.("a.ws-back, a[data-back]");
+  if (back && cameFrom && sameScreen(back.href, cameFrom) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); history.back(); }
+  // the search in the bar, pressed on the screen that has it: straight to its box
+  if (e.target.closest?.("[data-bar-search]")) { finding = true; if (location.hash === "#business") { e.preventDefault(); findNow(); } }
+});
+let finding = false;
+function findNow() { if (!finding) return; finding = false; scrollTo({ top: 0, behavior: "instant" }); $("[data-business-search] input")?.focus({ preventScroll: true }); }
 addEventListener("hashchange", async () => {
   if (!view) return;
+  const back = goingBack;
+  goingBack = false;
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
-    const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
+    const asked = location.hash;
+    const { status, data } = await waiting(api("GET", null, `?account=${encodeURIComponent(accountNow())}`));
+    if (location.hash !== asked) return;
     if (status === 401) return showSignin();
     if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
     if (status === 200) view = data.view;
   }
   if (businessNow() != null) {
     const status = await loadBusiness();
-    if (status === 401) return;
+    if (status === 401 || status === PASSED) return;
     if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
   }
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
+  cameFrom = back ? null : shownAt;
   shownAt = location.href;
+  markSeen();
+  const to = back ? leftAt.get(shownAt) ?? 0 : 0;
   draw({ glide: true });
-  scrollTo(0, 0);
+  scrollTo({ top: to, behavior: "instant" });
+  findNow();
 });
 addEventListener("keydown", (e) => {
   // Escape closes the company menu first, then leaves an account's page
@@ -827,6 +871,16 @@ document.addEventListener("click", (e) => {
   addEventListener("afterprint", () => { document.title = tab; }, { once: true });
   document.title = paper.dataset.doc;
   print();
+});
+// the document's words, handed to the phone's own share sheet with what was typed in its boxes; a line left empty is left off, a figure the document needs shows as a blank
+if (navigator.share) document.documentElement.classList.add("can-share");
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-doc-share]");
+  if (!b) return;
+  const typed = [...document.querySelectorAll("[data-doc] [data-doc-slot]")].map((s) => s.textContent.trim());
+  const text = b.dataset.docShare.split("\n").filter((l) => { const at = l.match(/\{\{slot (\d+)\}\}$/); return !at || typed[at[1]]; })
+    .map((l) => l.replace(/\{\{(?:slot|gap) (\d+)\}\}/g, (_, i) => typed[i] || "____")).join("\n");
+  try { await navigator.share({ title: document.querySelector("[data-doc]").dataset.doc, text }); } catch { /* they closed the sheet */ }
 });
 // a blank emptied again shows its hint, and is left off the printed page
 document.addEventListener("input", (e) => {

@@ -41,7 +41,7 @@ To show Hagen, copy the picture to `/mnt/project-files/<topic>/`: `.cache` is no
 | `site` | opens each public page | the title, every link and jump link leads somewhere, no price |
 | `book` | applies, is accepted or told no, picks a time | the times, the confirmation, the one email written |
 | `demo` | walks every screen; types in the presenter | each screen new, readable, and fits a laptop with no scroll; the name appears; a rehearsal sends nothing |
-| `app` | opens every room, says a gap and keeps its list, writes a quote, signs out | the list is there after a reload; signed out sees nothing |
+| `app` | opens every room, says a gap and keeps its list, writes a quote, signs out; at phone width reads every figure of a list, a customer and a document | the list is there after a reload; signed out sees nothing |
 | `admin` | Hagen's private page: makes a team, adds a list, practices a call, makes a real one | nothing typed is lost; nothing of a practice call is sent or saved |
 
 Every journey also fails on an uncaught error, a failed request, a broken picture, or a page wider than the screen.

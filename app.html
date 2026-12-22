@@ -37,7 +37,7 @@
         <div class="si-rule"><span>New device?</span></div>
         <form id="signin-form" class="si-form" novalidate>
           <label class="si-field-l" for="email">Work email</label>
-          <input class="si-field" id="email" name="email" type="email" autocomplete="username email" inputmode="email" required placeholder="you@yourbusiness.com">
+          <input class="si-field" id="email" name="email" type="email" autocomplete="username email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" required placeholder="you@yourbusiness.com">
           <button class="si-btn si-btn-2" type="submit">Email me a code</button>
         </form>
         <p class="si-small">We'll send a six-digit code, then this device gets a passkey.</p>
@@ -48,7 +48,7 @@
         <p class="si-p" id="signin-code-lead"></p>
         <form id="signin-code-form" class="si-form" novalidate>
           <label class="si-field-l" for="code">Six-digit code</label>
-          <input class="si-field si-code" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="7" required placeholder="000000">
+          <input class="si-field si-code" id="code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="7" enterkeyhint="go" required placeholder="000000">
           <button class="si-btn" type="submit">Continue</button>
         </form>
         <p class="si-links"><button class="si-link" type="button" id="signin-again">Send a new code</button><button class="si-link" type="button" id="signin-other">Use another email</button></p>
@@ -65,6 +65,8 @@
     <p class="si-foot"><span class="si-lock" aria-hidden="true"></span>Protected by passkeys. You're signed out after 12 hours.</p>
   </main>
 </section>
+<div class="ow-wait" aria-hidden="true"></div>
+<p class="sr-only" role="status" data-waiting></p>
 <div id="app" aria-live="polite"></div>
 <script type="module" src="/assets/owner-app.js"></script>
 </body>
