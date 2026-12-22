@@ -22,8 +22,8 @@ they open.
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens what sales does, cut to what they see, since the
-owner's Today and Built are worked out from both. The plan, the people, the key for the owner's own AI and the changes that AI
-proposes are the owner's alone.
+owner's Today and Built are worked out from both. The plan, the people, the key for the owner's own AI, the drafts that AI
+keeps and the changes it proposes are the owner's alone; a manager's "Waiting for your yes" card holds the rest.
 
 ## Their own Today, and the owner's lists
 
@@ -49,7 +49,8 @@ A list opens for a person only if nothing hidden from them decides who is on it 
 The proof is a twin (`lib/access_lists.test.mjs`): the same invented business with every hidden figure changed. Each
 recipe, measure, reading and table, 700 tools made up at random, staff's Today and every screen of the map must read the
 same on both, to the letter. One thing is let through: where invoices carry no quantity, how wide an item's
-next-4-weeks range is rests on every item together (`lib/trend.js`), so a dollar series can move it by a unit.
+next-4-weeks range is rests on every item together (`lib/trend.js`), so a dollar series can move it by a unit. Prices are
+changed in size, never in sign: whether a line is a credit or free decides what counts as an order, for everyone.
 
 ## How a figure is held back
 
