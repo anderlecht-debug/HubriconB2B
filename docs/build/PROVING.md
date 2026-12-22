@@ -32,6 +32,12 @@ here is a customer's result. Every company, owner and sentence is invented.
   trial's own store: tabs switch, a gap typed in Your gaps is kept and its list made ready, Keep builds it. Nothing
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
+- **The first client, on the real database's shape** (`first_client.test.mjs`, `pg_db.mjs`). The other rounds keep
+  their rows in memory, which takes any value. This one starts a throwaway Postgres, applies every file of
+  `supabase/migrations`, and walks Ashgrove from the payment to the cancel through the handlers production runs. It
+  is part of `npm test`, and is skipped on a machine with no Postgres. On its first run it found that no passkey could
+  be saved, that the connector could read nothing, and that the app named no business (2026-12-21).
+
 Run round three with `node scripts/trial/gaps.mjs` (about 2 minutes). `scripts/trial/gaps.test.mjs` holds what this [measured]
 file says it found, so a change to the product that makes a line here untrue fails `npm test`. Round four and the
 earlier rounds measured a month's bar the plan no longer has; they went with it on 2026-12-21 (git keeps them).

@@ -64,6 +64,8 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   `cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q -n auto --dist worksteal` (about 50 s).
 - Agent tools: `python3 -m pytest -q tools`.
 - Both suites, every test: `npm run check`.
+- After a new migration: `node --test scripts/trial/first_client.test.mjs` (about 15 seconds). It walks one invented client
+  from the payment to the cancel on a throwaway Postgres with every migration applied.
 - The proving ground (`docs/build/PROVING.md`), on invented companies that answer back. `node scripts/trial/gaps.mjs`
   puts an invented owner's gaps to the product and sets each list it builds beside what is true in the world (about
   2 minutes): run it after a change to what reads an owner's words, the parts a list is made of, or the data model.
