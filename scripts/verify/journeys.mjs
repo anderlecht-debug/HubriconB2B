@@ -400,7 +400,8 @@ export const JOURNEYS = [
       await page.keyboard.press("Enter");
       await page.getByText("matches “zzqx”").waitFor();
       check("a search that brought nothing back finishes nothing", (await done.count()) === 0, await strip.innerText());
-      await page.fill(".ob form[role=search] input", "Calloway");
+      if (await page.locator("[data-search-open]").isVisible()) await page.click("[data-search-open]");
+      await page.fill("[data-business-search] input", "Calloway");
       await page.keyboard.press("Enter");
       await done.waitFor();
       await shot("looked-up");

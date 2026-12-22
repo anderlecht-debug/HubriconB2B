@@ -27,7 +27,7 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 | Sentences | With no model: right | Wrong | Missed | Right, were the model right every time it is asked | Basis |
 |---|---|---|---|---|---|
 | 40 the ear's rules were written with in view | 36 | 2 | 2 | 40 | [measured: on the invented companies] [count] |
-| 100 nobody building the ear or the prompt has used | 72 | 7 | 21 | 98 | [measured: on the invented companies] [count] |
+| 100 nobody building the ear or the prompt has used | 72 | 6 | 22 | 98 | [measured: on the invented companies] [count] |
 
 - **Right:** the owner gets the list they asked for, or, where nothing in their files can show it, no list.
 - **Wrong:** the owner is shown a list they did not ask for.
@@ -56,14 +56,14 @@ The same rule holds: never read them to change the reader or the prompt.
 
 | Sentences | With no model: right | Wrong | Missed | Right, were the model right every time it is asked | Basis |
 |---|---|---|---|---|---|
-| First set: 40 that something kept can answer | 11 | 9 | 20 | 39 | [measured: on invented shops] [count] |
+| First set: 40 that something kept can answer | 11 | 10 | 19 | 38 | [measured: on invented shops] [count] |
 | First set: 9 that nothing kept can answer, or a trick | 9 | 0 | 0 | 9 | [measured: on invented shops] [count] |
 | Second set: 40 that something kept can answer | 1 | 8 | 31 | 38 | [measured: on invented shops] [count] |
 | Second set: 5 that nothing kept can answer | 5 | 0 | 0 | 5 | [measured: on invented shops] [count] |
 
 So for an owner who tells it as a story, the list is the AI's to make: the reader alone almost never does. [inference]
 The reader alone does far worse here than on the first unseen set in `docs/build/PROVING.md` (57 of 80). [measured: on invented shops] [count]
-These sentences are harder. [inference] On 1 of the first 40 it is sure of a wrong list, so the model is never asked, and on 2 of the second. The 1 was 5 until [measured: on invented shops] [count]
+These sentences are harder. [inference] On 2 of the first 40 it is sure of a wrong list, so the model is never asked, and on 2 of the second. It was 5 until [measured: on invented shops] [count]
 the reader was made unsure of any list that leaves out a word of the asking (2026-12-22), without its writer reading these sentences.
 
 ## How a step is marked
