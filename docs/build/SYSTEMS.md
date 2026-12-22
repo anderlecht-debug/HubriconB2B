@@ -35,6 +35,7 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 | Functions | Code that takes objects and returns a value | The tool blocks (`lib/tool.js`: sums, counts, rankings on a set) and the shared readings (`lib/readings`) | Built as blocks, not yet named as functions |
 | Object Views | A hub for one object: links, metrics, related apps | One thing's page in the owner app (`lib/ontology_page.js` objectScreen), with where each number comes from | Built |
 | Roles | Who may see and do what | `lib/access.js` and `WHO`: owner, manager, sales, office, warehouse; costs and prices held back; who saw what (`docs/build/ACCESS.md`) | Built |
+| Building applications by hand (Workshop) | A builder puts widgets on a screen and sees it on live data | "Build a tool" and "Change it" in the owner app: the boxes of `lib/shape.js`, drawn on the owner's own files on every change, kept as a spec `checkTool` accepts, with the version before it | Built 2026-12-22 |
 | Edits over backing data | An object's edits kept beside its source | `setup.edits` over the file's value | Built |
 
 What Poneglyph adds that Palantir's doesn't need: every thing cites the lines of the owner's own file it rests on
