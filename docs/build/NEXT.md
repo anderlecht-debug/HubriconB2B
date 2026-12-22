@@ -12,7 +12,7 @@ gaps disagree with this order, theirs win.
 
 | # | The job | Today, in the app | The leap | Done when |
 |---|---|---|---|---|
-| 1 | **Buying: what to order this week** | They see what is low and fill each purchase order | One tap a week: every supplier's order worked out from what sells, what is on hand, what is on order and how long each supplier takes, ready to look over. Only the odd lines are pointed at | On the invented companies: minutes from "it's Monday" to every order ready, and stockouts and dollars on the shelf against what the owner did |
+| 1 | **Buying: what to order this week** (built 2026-12-22, not merged) | Every supplier's order is worked out on Today, one press opens them all, and only the odd lines are marked (`docs/build/DOCUMENTS.md`, "This week's orders") | Next, by what the test showed: less on the shelf for the same sales kept, since the app holds more than an owner who runs lean | See "What the buying test showed", below |
 | 2 | **Typing in supplier bills and orders** | A paper is read and checked, one at a time; the reader waits for a key | A stack goes in at once. Every line is matched to its item and its purchase order, and only the lines that don't agree are shown | 100 mixed invented papers: minutes of a person's time, and wrong lines let through (0 is the bar) |
 | 3 | **Getting paid** | Late invoices are a list with a person, a state and a note | Each morning: who to chase today, in what order, with the message written from that customer's own history, and what they said last time. The owner presses send in their own mail | Minutes to work 40 late invoices; days to pay on the invented companies that answer back |
 | 4 | **Quoting** | A quote is written line by line | Paste the customer's email or list, and the quote is there: each item found, their price, whether it is in stock, and the lines that need a person marked | 50 invented requests: minutes each, and lines priced wrong (0 is the bar) |
@@ -26,7 +26,30 @@ gaps disagree with this order, theirs win.
 - **An owner's own AI still stops at 12 kept lists.** The app holds 60. The database function `mcp_own_swap` needs a
   migration to match; until then the connector says so plainly.
 
-1, 3 and 4 need nothing from him and can start at once, side by side.
+3 and 4 need nothing from him and can start at once, side by side.
+
+## What the buying test showed
+
+[measured on invented companies, `node scripts/trial/buying_bench.mjs`, 2026-12-22: two companies, three runs each, 26 weeks. How much stood on the shelf the first day and how long suppliers take are invented for the test.]
+
+| Company, spare stock on the first day | Lines sold short: the owner, the app | Average on the shelf: the owner, the app |
+|---|---|---|
+| Wholesaler, 1 week | 10.2%, 1.5% | $40,319, $81,942 |
+| Wholesaler, 2 weeks | 3.4%, 1.1% | $68,482, $84,682 |
+| Wholesaler, 4 weeks | 0.6%, 1.0% | $135,395, $91,963 |
+| Maker, 1 week | 13.2%, 3.3% | $40,059, $71,518 |
+| Maker, 2 weeks | 2.4%, 1.8% | $60,257, $75,927 |
+| Maker, 4 weeks | 0.0%, 1.3% | $119,585, $82,874 |
+
+- **It buys fewer stockouts with more stock where the owner ran lean, and does the reverse where the owner held a lot.**
+  It is not better on both at once.
+- **Before, ordering once a week from the app was worse than the owner.** The app's low list was made for someone who
+  looks every day, and sold 7.8% to 18.5% of lines short [measured]. Orders now last until next week's would arrive.
+- **A person has 0.7 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
+  Presses did not change: 2. At 10 seconds a line [inference, nobody was timed] that is 1.7 minutes before and 0.1 now.
+- **The lines pointed at for their sales are the riskier ones, and most are still fine.** The pace was wrong by half or
+  more in 18.8% of them, against 3.0% of the rest [measured].
+- Not in the test: a wrong count, stock lost or broken, packs and smallest orders, and an owner changing a number.
 
 ## Smaller things known to be missing
 

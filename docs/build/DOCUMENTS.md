@@ -36,7 +36,7 @@ carries no price, no cost and no customer's other business.
 
 ## For a whole list (`lib/paperwork.js`, `lib/owner_paperwork.js`)
 
-From a kind's page, a built tool, or Today's stock card, the owner makes a page for each row at once: they tick the rows,
+From a kind's page, a built tool, or this week's orders on Today, the owner makes a page for each row at once: they tick the rows,
 look them all over on one screen, and print them together, each on its own sheet. Nothing is sent.
 
 | From | It makes |
@@ -50,7 +50,8 @@ look them all over on one screen, and print them together, each on its own sheet
 
 **Purchase orders.**
 
-- Each quantity is `order_qty` (`lib/stock.js`), in whole cases and at least the supplier's smallest order. The owner can
+- Opened for every supplier or for one, each quantity is this week's (below). Opened from a list, it is `order_qty`
+  (`lib/stock.js`). Both are in whole cases and at least the supplier's smallest order. The owner can
   change it, take a row off, and change the price, the order number, where to ship and the note. What each order comes to,
   and all of them, is said before the button. Enter moves to the next row and never makes the orders.
 - A price comes from that supplier's own bills and no one else's. With none, the box is empty and the line prints with no price. A manager who
@@ -69,6 +70,25 @@ look them all over on one screen, and print them together, each on its own sheet
 - "It was never sent" takes one back, and the items are short again.
 - If what is on order moved while the screen was open, nothing is made and the owner is asked to look again. Two people
   pressing at once make one set.
+
+**This week's orders** (`lib/buying.js`, `lib/buying_card.js`). The first card on Today when there is something to order,
+for the owner and a manager: a row a supplier, how many items, when they would arrive, how many to check, and no
+dollars. One press opens every order on one screen.
+
+- It is worked out for someone who orders once a week: each order lasts until next week's would arrive, with spare for a
+  bad week 19 times in 20 [sourced: lib/stock.js THIS_WEEK, RUNNING_LOW]. Days since the files ended are made up for, up to
+  14 [sourced: lib/buying.js OLD_DAYS]; past that the card asks for a newer file first.
+- A supplier ordered from in the last 6 days [sourced: lib/buying.js SAME_WEEK] has had its order. Until the next one, only what cannot wait shows.
+- A line is marked Check, with the reason, when: it runs out before the order arrives; its count comes out under zero; it
+  stopped selling, or sells so much faster or slower that the order would change by half; one sale is most of what it
+  sold; their pack or smallest order makes it last 90 days or more [sourced: lib/buying.js ODD]; it is over twice the most ever bought at once; or the
+  supplier's price rose 5% or more on the last bill, for those who see costs [sourced: lib/buying.js ODD].
+- "To check" shows only those lines. The rest stay ticked and are still ordered.
+- With no stock count it asks for one, and shows what each item sold since it was last bought. No number is made up.
+- A supplier nobody has given a time for is named, with a link to type the days. Items sold but not counted are named.
+- A maker's materials are ordered from what its products use, once what each is made of is on file (`usedRows`).
+- A count made after the last invoice counts, so a shelf counted on Sunday works with invoices to Friday.
+- Once made, each order has its own Print or save, and Copy, which puts it on the clipboard as words for an email.
 
 **Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
 is a credit still open. How many days late each is, and what is past due in all, are counted to the files' last day, as on

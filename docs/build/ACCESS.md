@@ -79,7 +79,8 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   file. The weekly report is for a full seat. Each download is logged with what it was.
 - **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
   own map, so someone who may not see costs is not told that a price is below one.
-- **Paperwork for a whole list** (`lib/paperwork.js`): purchase orders are made by the owner or a manager. A manager who may
+- **Paperwork for a whole list** (`lib/paperwork.js`): purchase orders are made by the owner or a manager, and only they
+  see this week's orders on Today (`lib/buying.js`). A manager who may
   not see costs makes them with no price on the page. The rest go to anyone who may see every figure on the page: statements for who sees prices, job sheets and
   packing lists for the warehouse. Pages made before open under the same rule, so nobody reaches one through its address.
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
