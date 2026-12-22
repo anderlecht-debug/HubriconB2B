@@ -1490,6 +1490,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .by-made a { display: inline-flex; align-items: center; min-height: 44px; }
   .by-top .ws-btn, .by > .ws-actions .ws-btn { flex: 1 1 100%; min-height: 44px; }
   .by-each .ws-btn, .by-picks .ws-btn { min-height: 44px; }
+  .mk-table tbody .mk-box { align-self: end; }
 }
 @media print { .dc-stack:has(> [data-only]) > .dc-paper:not([data-only]) { display: none; } .dc-paper[data-only] { break-before: auto; } }
 .mk-code { color: var(--ink-3); font-size: var(--t-12); }
