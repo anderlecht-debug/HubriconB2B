@@ -1,0 +1,57 @@
+---
+name: verify-hubricon
+description: Prove a change works by driving Hubricon's real site, booking, demo or signed-in app in a browser on this machine, with pictures. Use before saying any change to a page, the demo, booking or the app is done, and to reproduce a bug.
+---
+
+# Verify Hubricon
+
+One command drives the real pages and the real handlers on invented companies. Nothing is sent, charged or stored, and
+production is never reached. Any number of runs can go side by side: each takes its own free ports.
+
+## Launch and doctor
+
+There is nothing to start: each journey opens its own copy and closes it. After a new clone run `npm ci`. When a run
+looks wrong, first: `npm run verify -- doctor`.
+
+## Drive
+
+```
+npm run verify -- list                      every journey and what it proves
+npm run verify -- demo                      one surface: site, book, demo or app
+npm run verify -- app/gap site/page-argo    named journeys
+npm run verify -- site --width phone        one width (desktop or phone)
+npm run verify                              all of it, about a minute
+```
+
+Exit 0: every check held. 1: a check failed, and the line under it says what was seen. 2: it could not run.
+While you work, run the surface you changed. Run all of it once before the pull request.
+
+To look around by hand: `node scripts/trial/serve.mjs` opens the signed-in app and prints its address.
+
+## Evidence
+
+Pictures and `result.json` are in `.cache/verify/<run>/`, and stay after the run. **Look at the pictures.** A pass says
+nothing is broken; it does not say the page is good. For a claim in a pull request, name the journey and paste its line.
+To show Hagen, copy the picture to `/mnt/project-files/<topic>/`: `.cache` is not kept.
+
+## What each surface covers
+
+| Surface | A person | Proved by |
+|---|---|---|
+| `site` | opens each public page | the title, every link and jump link leads somewhere, no price |
+| `book` | applies, is accepted or told no, picks a time | the times, the confirmation, the one email written |
+| `demo` | walks every screen; types in the presenter | each screen new, readable, and fits a laptop with no scroll; the name appears |
+| `app` | opens every room, says a gap and keeps its list, writes a quote, signs out | the list is there after a reload; signed out sees nothing |
+
+Every journey also fails on an uncaught error, a failed request, a broken picture, or a page wider than the screen.
+
+## Add or change a journey
+
+`scripts/verify/journeys.mjs`, one entry each. A new feature brings its journey in the same pull request. Prove it can
+fail: break the feature, see it fail, put it back. When a journey fails, the product is wrong until shown otherwise.
+Never loosen a check to pass; if the product changed on purpose, change the check to the new truth and say so.
+
+## What it cannot see
+
+Stripe's pages, real email, Google Fonts (blocked, so text shows in the fallback face where Inter is missing), Vercel's
+own behaviour, Hagen's private page (`node scripts/admin-still.mjs` draws it), and a real phone.

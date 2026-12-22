@@ -48,6 +48,9 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
 - Work that is no item of theirs ("cut to length") prints as they wrote it, at the price they set.
 - "Keep and print" keeps a quote only once each price has been on the owner's screen. It then opens as the page to print,
   and its lines stay on the map (`quote_line`), logged as `write_quote`.
+- A role that logs quotes and sees prices can write one (`docs/build/ACCESS.md`). Without costs, they are not told a
+  price is below one.
+- Two quotes kept at the same moment are both kept, each with its own number.
 - A quote holds 40 lines at most [count] [sourced: lib/quote.js MAX_QUOTE_LINES]. All of a business's quotes together
   hold 5,000 lines [count] [sourced: lib/ontology.js maxEntered]. Past either, it is refused whole and nothing is cut.
 
@@ -64,8 +67,6 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
 ## Not built yet
 
 - **Changing a quote once it is kept.** Today the owner writes it again.
-- **Two people keeping at the same moment.** The later one wins and the earlier is lost, for a quote as for any change
-  the owner makes (`store.putInput` replaces the whole setup).
 - **A document from the owner's own words.** The builder (`lib/ai_build.js`) makes tools today, not documents.
 - **The business's address and logo.** Neither is on file, so the top of the page carries the name alone.
 - **A letter or a form of the owner's own**, filled in their own layout.

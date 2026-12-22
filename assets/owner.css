@@ -1,13 +1,11 @@
-/* The owner app's own layout (app.html, and the demo and the Forest where they draw it: lib/owner_page.js), read after
+/* The owner app's own layout (app.html, and the demo and the private page where they draw it: lib/owner_page.js, lib/admin_page.js), read after
    the design system (/assets/hubricon.css) and on its tokens only: no colour of its own. Its frame since 2026-12-18
    (docs/build/FDE.md, "What the signed-in screen shows"). The rooms' parts are still in hubricon.css. */
-/* The owner app's frame since 2026-12-18 (docs/build/FDE.md, "What the signed-in screen shows"; the rail above stays
-   for the Forest). No rail: one top bar 64px tall holds Hubris's mark in its ring with the company's name and its
+/* The owner app's frame since 2026-12-18 (docs/build/FDE.md, "What the signed-in screen shows"): one top bar 64px tall holds Hubris's mark in its ring with the company's name and its
    state in words, the three tabs in the middle, and the person's name and initial on the right, which open the
    company menu. On a phone the tabs go along the bottom, in reach of a thumb, and the bar keeps the mark and the
    initial. The ring is ink; the one blue marks the tab you are in and the count of what waits for a yes, and the
    state is always said in words, so nothing is told by colour alone. */
-.ow-app .ow-top, .ow-app .ow-main { margin-left: 0; }
 .ow-app .ow-top {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-4);
   height: 64px; padding: 0 var(--s-6);
@@ -63,6 +61,9 @@
 }
 .ow-menu-out:hover { color: var(--ink); }
 .is-viewing .ow-menu-out { display: none; }
+/* a client's own screens drawn for looking only: on Hagen's private page, and as the demo's sample */
+.is-viewing .ow-main :is(button, input, select, textarea, label.ow-action, form) { pointer-events: none; opacity: 0.55; }
+.is-demo .ow-main :is(button, input, select, textarea, label.ow-action, form) { opacity: 1; }
 @media (max-width: 760px) {
   .ow-app .ow-top { grid-template-columns: minmax(0, 1fr) auto; height: 56px; padding: 0 var(--s-3); }
   .ow-app .ow-pulse.ow-ring { width: 34px; height: 34px; }
@@ -207,7 +208,8 @@
   .ow-app .ow-tab.is-here::after { top: 0; bottom: auto; left: 50%; right: auto; width: 32px; transform: translateX(-50%); }
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
   .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
-  .ws-table th:nth-child(3), .ws-table td:nth-child(3), .ws-table th:nth-child(4), .ws-table td:nth-child(4), .ws-table th:nth-child(6), .ws-table td:nth-child(6) { display: none; }
+  /* a built tool keeps every column it was asked for and scrolls sideways instead */
+  .ws-table:not(.ws-tool *) th:nth-child(3), .ws-table:not(.ws-tool *) td:nth-child(3), .ws-table:not(.ws-tool *) th:nth-child(4), .ws-table:not(.ws-tool *) td:nth-child(4), .ws-table:not(.ws-tool *) th:nth-child(6), .ws-table:not(.ws-tool *) td:nth-child(6) { display: none; }
   .ws-table th, .ws-table td { padding: 7px var(--s-3); white-space: normal; }
 }
 @media (min-width: 1100px) {
@@ -242,6 +244,22 @@
 .ws-legend i { width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .ws-legend .ws-num { margin-left: auto; padding-left: var(--s-3); font-variant-numeric: tabular-nums; color: var(--ink-3); }
 .ws-legend-row { display: flex; flex-wrap: wrap; gap: var(--s-3); margin: 0 0 var(--s-2); }
+/* a pivot: the group's name and its total stay put while the periods scroll, and the totals stand on a heavier rule */
+.ws-tool .ws-pivot { font-size: 13px; }
+.ws-tool .ws-pivot th, .ws-tool .ws-pivot td { padding-inline: var(--s-2); }
+.ws-tool .ws-pivot th:first-child { padding-left: var(--s-4); }
+.ws-tool .ws-pivot tr > :last-child { padding-right: var(--s-4); }
+.ws-tool .ws-pivot .ws-under th:first-child { padding-left: var(--s-6); }
+.ws-pivot th:first-child { position: sticky; left: 0; background: var(--paper-3); }
+.ws-pivot thead th:first-child { z-index: 2; background: var(--paper); }
+.ws-pivot tbody tr:hover th:first-child { background: var(--blue-wash); }
+.ws-pivot .ws-over > * { font-weight: var(--strong); }
+.ws-pivot .ws-sum { position: sticky; right: 0; background: var(--paper-3); border-left: 1px solid var(--rule); }
+.ws-pivot thead .ws-sum { z-index: 2; background: var(--paper); }
+.ws-pivot tbody tr:hover .ws-sum { background: var(--blue-wash); }
+.ws-pivot .ws-sum, .ws-pivot tfoot > tr > * { font-weight: var(--strong); }
+.ws-pivot tfoot > tr > * { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--rule-2); border-bottom: 0; }
+.ws-pivot tfoot th:first-child, .ws-pivot tfoot .ws-sum { z-index: 2; background: var(--paper); }
 .ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: var(--s-4); align-items: start; }
 .ws-lower > .ws-card { margin: 0 0 var(--s-4); }
 .ws-lower > .ws-tool-table:only-child { grid-column: 1 / -1; }
@@ -349,7 +367,7 @@
 .oa-more { color: var(--ink-3); font-size: var(--t-12); }
 /* search across everything (lib/ontology_search.js) */
 .os-box { display: flex; gap: var(--s-2); max-width: 720px; margin: 0 0 var(--s-3); }
-.os-box input { flex: 1; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; font: var(--t-16) / 1 var(--font); background: var(--paper-3); }
+.os-box input { flex: 1; min-width: 0; min-height: 36px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; font: var(--t-16) / 1 var(--font); background: var(--paper-3); }
 .os-box input:focus { outline: 2px solid var(--blue); outline-offset: -1px; }
 .os-box .ws-btn { min-height: 36px; }
 .os-sum { margin: 0 0 var(--s-4); }
@@ -415,6 +433,23 @@
 .st-keys td { padding: var(--s-2) var(--s-3) var(--s-2) 0; color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
 .st-keys .st-num { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .st-keys td:last-child { text-align: right; padding-right: 0; }
+/* Your people (lib/owner_page.js peoplePanel): one line a person, then the form that adds one, then who saw what */
+.st-row[data-people] { display: block; min-width: 0; }
+.st-row[data-people][hidden] { display: none; }
+.pp-l { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
+.pp-row { padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule); }
+.pp-f { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-size: var(--t-14); }
+.pp-n { flex: 1 1 200px; display: grid; margin: 0; overflow-wrap: anywhere; }
+.pp-n span { color: var(--ink-2); font-size: var(--t-12); }
+.pp-f select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.pp-c { display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap; }
+.pp-add { align-items: end; margin-top: var(--s-4); }
+.pp-add .ob-in { flex: 1 1 160px; }
+.pp-add .pp-c { min-height: 40px; }
+.pp-add .ow-note { flex: 1 0 100%; margin: 0; }
+.pp-log { margin-top: var(--s-3); }
+.pp-log summary { cursor: pointer; font-size: var(--t-14); }
+.pp-log .st-keys td:last-child, .pp-log .st-keys th:last-child { text-align: left; }
 
 /* Your business (lib/owner_business.js): the map, opened from the top of Built; the joins offered to the owner */
 .ow-app .ow-main.ow-wide { max-width: 1440px; }
@@ -431,6 +466,14 @@
 .ob-pair { margin: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
 .ob-why { margin: 0; font-size: var(--t-12); color: var(--ink-3); }
 .ob-offers .ow-note { margin: 0 var(--s-4) var(--s-3); }
+.ob-offer { align-content: start; }
+.ob-offer .ws-actions { padding: var(--s-2) 0 0; border: 0; align-items: center; }
+.ob-change { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-1) var(--s-3); margin: 0; font-size: var(--t-14); }
+.ob-change dt { color: var(--ink-3); }
+.ob-change dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
+.ob-now { color: var(--ink-3); font-size: var(--t-12); white-space: nowrap; }
+.ob > [data-business-said] { margin: 0 0 var(--s-3); color: var(--ink); }
+.ob > [data-business-said]:empty { display: none; }
 
 /* Your business: an action on one thing, opened as a small form under its button */
 .ob-act { display: inline-block; vertical-align: top; }
@@ -441,10 +484,52 @@
 .ob-in { display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .ob-in-l i { color: var(--ink-3); font-style: normal; }
 .ob-in input, .ob-in select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+/* what the owner told Hubris (lib/memory.js): quoted, each with where it came from */
+.ob-told-c { margin: 0 0 var(--s-4); }
+.ob-told-l { list-style: none; margin: 0; padding: 0; }
+.ob-told { display: grid; gap: var(--s-1); justify-items: start; padding: var(--s-3) var(--s-4); }
+.ob-told + .ob-told { border-top: 1px solid var(--rule); }
+.ob-told blockquote { display: grid; gap: var(--s-1); margin: 0; max-width: 80ch; font-size: var(--t-14); line-height: 1.5; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+.ob-told .yr-gap-x { grid-column: 1; }
+.ob-told-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: var(--s-4); align-items: start; margin: 0 0 var(--s-5); }
+.ob-told-forms .ob-act-f { max-width: none; margin: 0; background: var(--paper-3); border-radius: 3px; }
+.ob-act-f .ws-actions { padding: 0; border: 0; }
+.ob-act-f input { background: var(--paper-3); border-radius: 3px; }
+.ob .ow-line + .ow-said { margin: var(--s-2) 0 var(--s-4); }
+/* a button drawn from a label or a summary centres its words as a button does */
+label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: center; }
+.ob-try { margin: 0 0 var(--s-5); }
+.ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
+.ob-try-b .ws-figures { margin: 0; }
+/* on a phone the units give way, so the price or cost now and tried both stay */
+@media (max-width: 700px) { .ob-try .ws-table :is(th, td):nth-child(n) { display: table-cell; padding: 7px var(--s-2); } .ob-try .ws-table :is(th, td):nth-child(2) { display: none; } }
+.ob-try-l { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
+/* a thing's trend: what it reads as, its 4-week bars, and the next 4 weeks as a range (lib/trend.js) */
+.ob-tr { margin: 0 0 var(--s-5); }
+.ob-tr-b { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-4) var(--s-5); padding: var(--s-4); }
+.ob-tr-b > :only-child, .ob-tr-n { grid-column: 1 / -1; }
+.ob-tr-s .ws-details-t { margin: 0 0 var(--s-2); }
+.ob-tr-k { justify-content: flex-end; }
+.ob-tr :is(.ob-tr-k, .ob-tr-p) i { background: var(--ws-blue); }
+.ob-tr :is(.ob-tr-k, .ob-tr-p) i.is-before { background: color-mix(in srgb, var(--ws-blue) 42%, var(--paper-3)); }
+.ob-tr :is(.ob-tr-k i.is-next, .ob-tr-p .is-next i) { background: var(--ws-blue-wash); box-shadow: inset 0 0 0 1.5px var(--ws-blue); }
+.ob-tr-p { position: relative; height: 148px; margin-top: var(--s-3); }
+.ob-tr-p ol { position: absolute; inset: 0 0 0 48px; display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ob-tr-p li { position: relative; flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; }
+.ob-tr-p li:hover { background: var(--ws-blue-wash); }
+.ob-tr-p i { display: block; width: calc(100% - 4px); max-width: 24px; border-radius: 4px 4px 0 0; }
+.ob-tr-p .is-next i { position: absolute; min-height: 3px; border-radius: 4px; }
+.ob-tr-g { position: absolute; left: 48px; right: 0; border-top: 1px solid var(--ws-rule); }
+.ob-tr-g b { position: absolute; right: calc(100% + 6px); top: 0; transform: translateY(-50%); font: 12px / 1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.ob-tr-x { display: flex; justify-content: space-between; margin: var(--s-2) 0 0 48px; font-size: var(--t-12); color: var(--ink-3); }
+.ob-tr-n summary { padding: 12px 0; font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
+.ob-tr-n[open] .ws-table { max-width: 420px; }
+@media (max-width: 700px) { .ob-tr-b { grid-template-columns: minmax(0, 1fr); } .ob-tr-k { justify-content: flex-start; } }
 .om-every { margin-bottom: var(--s-5); }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
+.ow-pick button { justify-self: start; }
 .ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
 
 /* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */
@@ -503,7 +588,7 @@
   .qt-table, .qt-table tbody { display: block; }
   .qt-table thead { display: none; }
   .qt-table tr { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-2) var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule-2); }
-  .ws-table.qt-table td { display: block; width: auto; padding: 0; border: 0; }
+  .ws-table.qt-table tbody td:nth-child(n) { display: block; width: auto; padding: 0; border: 0; }
   .qt-table td:first-child { grid-column: 1 / -1; }
   .qt-table td[data-l]::before { content: attr(data-l); display: block; margin-bottom: var(--s-1); font-size: var(--t-12); color: var(--ink-2); }
   .qt-table input, .qt-table td:first-child input { min-width: 0; font-size: var(--t-16); }

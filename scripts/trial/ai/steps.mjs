@@ -6,5 +6,6 @@
  * here, and run node scripts/trial/ai_score.mjs, which spends nothing.
  */
 import { BUILDER } from "./builder.mjs";
+import { COLUMNS } from "./columns.mjs";
 
-export const STEPS = [BUILDER];
+export const STEPS = [BUILDER, COLUMNS];

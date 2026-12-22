@@ -1,0 +1,418 @@
+/**
+ * What a person does on each surface, and what proves it worked. One entry a journey, run by scripts/verify/verify.mjs
+ * at each width in WIDTHS (or `widths`). `go` is handed { page, url, world, shot, check, phone, context }:
+ *   check(what, ok, saw)  one claim, in plain words, with what was seen when it is false
+ *   shot(name)            a picture kept as evidence
+ * Beside its own checks every journey fails on an uncaught error, an error in the console, a request to this machine
+ * that failed, a broken picture, or a page wider than the screen.
+ * Add a journey with the feature it proves. Never loosen a check to get one through: a failing check is a finding.
+ */
+import { PAGES } from "../build-pages.mjs";
+import { BEATS } from "../../lib/demo.js";
+import { fileFor, redirectFor } from "./world.mjs";
+
+export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+/** The signed-in app. The sign-in screen wears the same class, and has no room. */
+const APP = ".ow-app[data-room]";
+const FUNCTIONS = new Set(["/pay", "/mcp"]);
+export const cleanUrl = (file) => `/${file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`.replace(/(.)\/$/, "$1");
+/** Where an address on our own site leads: a page, a redirect or a function. False is a dead link. */
+export const leadsSomewhere = (href, origin) => {
+  const u = new URL(href, origin);
+  return u.origin !== origin || FUNCTIONS.has(u.pathname) || Boolean(redirectFor(u) || fileFor(u.pathname));
+};
+
+const pageJourney = (path) => ({
+  surface: "site", name: `page${path === "/" ? "-home" : path.replace(/\//g, "-")}`, says: `${path} opens, reads and links somewhere real`,
+  async go({ page, url, check, shot }) {
+    await page.goto(url + path, { waitUntil: "load" });
+    check("the tab says Hubricon.com", (await page.title()) === "Hubricon.com", await page.title());
+    const dead = [...new Set(await page.$$eval("a[href]", (as) => as.map((a) => a.href)))].filter((h) => /^https?:/.test(h) && !leadsSomewhere(h, url));
+    check("every link on the page leads somewhere", dead.length === 0, dead.join(", "));
+    const anchors = await page.$$eval('a[href^="#"]', (as) => as.map((a) => a.getAttribute("href").slice(1)).filter((id) => id && id !== "top" && !document.getElementById(id)));
+    check("every jump link lands on this page", anchors.length === 0, anchors.join(", "));
+    const words = (await page.locator("body").innerText()).trim();
+    check("the page has words on it", words.length > 200, `${words.length} characters`);
+    check("no price is on it", !/\$2,500|\$2,000\b/.test(words), words.match(/.{0,40}\$2,[05]00.{0,20}/)?.[0]);
+    await shot("top");
+    await page.evaluate(async () => { for (let y = 0; y < document.documentElement.scrollHeight; y += innerHeight / 2) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 60)); } });
+    await shot("whole", { fullPage: true });
+  },
+});
+
+const fillApplication = async (page, { revenue, industry = "manufacturing" }) => {
+  for (const [name, value] of Object.entries({ first: "Rosa", email: "rosa@example.com", business: "Trinity Metal Works" })) await page.fill(`[name=${name}]`, value);
+  for (const [name, value] of Object.entries({ industry, revenue, team: "11_50", start: "month" })) await page.selectOption(`[name=${name}]`, value);
+  await page.fill("[name=pain]", "Every Monday I go through invoices by hand to see who stopped ordering.");
+};
+const bookOne = async (page, url) => {
+  await page.goto(`${url}/book`, { waitUntil: "load" });
+  await fillApplication(page, { revenue: "1m_5m" });
+  await page.click("#bk-next");
+  await page.waitForSelector("#bk-book:not([hidden])");
+  await page.locator("#bk-days label:visible").first().click();
+  await page.click("#bk-book-go");
+  await page.waitForURL(/\/book\/confirmed/);
+  await page.waitForSelector("#bk-done:not([hidden])");
+};
+const DEMO_FOR = "/demo?for=Trinity%20Metal%20Works&first=Rosa&city=Plano";
+const demoReady = (page) => page.waitForSelector(".wk-bar");
+
+export const JOURNEYS = [
+  ...PAGES.filter((p) => !/^(book\/|start)/.test(p.file)).map((p) => pageJourney(cleanUrl(p.file))),
+  {
+    surface: "book", name: "qualified", says: "a business that fits applies, picks a time and is confirmed",
+    async go({ page, url, world, check, shot }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await fillApplication(page, { revenue: "1m_5m" });
+      await shot("filled");
+      await page.click("#bk-next");
+      await page.waitForSelector("#bk-book:not([hidden])");
+      const times = page.locator("#bk-days input[type=radio]:visible, #bk-days button:visible, #bk-days label:visible");
+      check("times are offered on the same page", (await times.count()) > 0, "none");
+      await times.first().click();
+      await shot("times");
+      await page.click("#bk-book-go");
+      await page.waitForURL(/\/book\/confirmed/);
+      await page.waitForTimeout(400);
+      check("the confirmation names the day", /Monday|Tuesday|Wednesday|Thursday|Friday/.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 200));
+      check("one confirmation email was written", world.mails.length === 1, `${world.mails.length}`);
+      await shot("confirmed");
+    },
+  },
+  {
+    surface: "book", name: "changed-elsewhere", says: "a call moved or cancelled on another device shows as it is now, and booking again needs no second form",
+    async go({ page, url, world, check, shot }) {
+      await bookOne(page, url);
+      const m = new URL(page.url()).searchParams.get("m"), shown = () => page.locator("main").innerText();
+      const send = (body) => page.request.post(`${url}/api/book`, { data: body });
+      const { times } = await (await send({ times: { token: m } })).json(), to = times.at(-1).at;
+      await send({ move: { token: m, at: to } });
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#bk-done:not([hidden])");
+      const day = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric" }).format(new Date(to));
+      check("the new day is shown", (await shown()).includes(day), await shown());
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await page.waitForSelector("#bk-notice:not([hidden])");
+      check("the booking page says they already have a call", (await page.locator("#bk-notice").innerText()).includes(day), await page.locator("#bk-notice").innerText());
+      await shot("already-booked");
+      await page.click("#bk-notice a");
+      await page.waitForSelector("#bk-done:not([hidden])");
+      await send({ cancel: { token: m } });
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("#bk-cancelled:not([hidden])");
+      check("a cancelled call is not shown as booked", !(await page.locator("#bk-done").isVisible()), "still shows the call");
+      await shot("cancelled");
+      await page.click("#bk-cancelled a.btn");
+      await page.waitForSelector("#bk-days input[type=radio]", { state: "attached" });
+      check("a new time is one press away, with no second form", !(await page.locator("#bk-apply").isVisible()), "the empty form opened");
+      check("one application was made", world.store.state.applications.length === 1, `${world.store.state.applications.length}`);
+    },
+  },
+  {
+    surface: "book", name: "many-links", says: "an old link, a new tab or a slow server never hides or loses the call they have",
+    async go({ page, url, context, check, shot }) {
+      await bookOne(page, url);
+      const m = new URL(page.url()).searchParams.get("m"), call = `${url}/book/confirmed?m=${m}`;
+      const when = await page.locator("#bk-when").innerText();
+      await page.goto(`${url}/book/confirmed?m=${"x".repeat(64)}`, { waitUntil: "load" });
+      await page.waitForSelector("#bk-none:not([hidden])");
+      await page.goto(`${url}/book/confirmed`, { waitUntil: "load" });
+      await page.waitForSelector("#bk-done:not([hidden])");
+      check("a dead link leaves the live call alone", (await page.locator("#bk-when").innerText()) === when, await page.locator("#bk-when").innerText());
+      await page.route("**/api/book", async (r) => { await new Promise((ok) => setTimeout(ok, 2500)); await r.continue(); });
+      await page.goto(call, { waitUntil: "load" });
+      await page.waitForTimeout(400);
+      check("a slow server still shows the call at once", await page.locator("#bk-done").isVisible(), "blank");
+      // the link from the email, in a tab that has kept nothing
+      const tab = await context.newPage();
+      await tab.route("**/api/book", (r) => r.fulfill({ status: 500, body: "{}" }));
+      await tab.goto(call, { waitUntil: "load" });
+      await tab.waitForSelector("#bk-none:not([hidden])");
+      check("a failing server is not called a missing booking", /didn't load/.test(await tab.locator("#bk-none").innerText()), await tab.locator("#bk-none").innerText());
+      await tab.unroute("**/api/book");
+      await tab.goto(call, { waitUntil: "load" });
+      await tab.click("#bk-cancel");
+      await tab.click("#bk-cancel-yes");
+      await tab.click("#bk-cancelled a.btn");
+      await tab.waitForSelector("#bk-days input[type=radio]", { state: "attached" });
+      check("cancelled from the email, a new time needs no second form", !(await tab.locator("#bk-apply").isVisible()), "the empty form opened");
+      await shot("kept");
+    },
+    allow: [/\b500\b/, /\b404\b/],
+  },
+  {
+    surface: "book", name: "add-file", says: "the link to add an export before the call opens on the drop box, with nothing to pay",
+    async go({ page, url, check, shot }) {
+      await bookOne(page, url);
+      await page.goto(new URL(await page.getAttribute("#bk-file-link", "href"), url).href, { waitUntil: "load" });
+      await page.waitForTimeout(300);
+      const drop = await page.locator(".sp-a").boundingBox();
+      check("the drop box is on the first screen", drop && drop.y < page.viewportSize().height, JSON.stringify(drop));
+      const noPay = async (when) => { const t = await page.locator("main").innerText(); check(`nothing asks for payment ${when}`, !/checkout|pay here|agreed on/i.test(t), t.match(/.{0,60}(?:checkout|pay here|agreed on).{0,40}/i)?.[0]); };
+      await noPay("before the call");
+      await shot("drop");
+      await page.setInputFiles("#drop-file", "scripts/fixtures/henderson/MADE-UP-henderson-invoice-lines.csv");
+      await page.waitForSelector("#found:not([hidden])");
+      await noPay("once the file is read");
+      await shot("read");
+    },
+  },
+  {
+    surface: "book", name: "long-words", says: "a long link pasted as an answer does not push the times off the screen",
+    async go({ page, url, shot, check }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await fillApplication(page, { revenue: "1m_5m" });
+      await page.fill("[name=pain]", `https://docs.example.com/spreadsheets/${"a1B2c3D4".repeat(24)}`);
+      await page.click("#bk-next");
+      await page.waitForSelector("#bk-book:not([hidden])");
+      check("times are offered", (await page.locator("#bk-days label:visible").count()) > 0, "none");
+      const over = await page.evaluate(() => { const p = document.querySelector("#bk-map"); return p.scrollWidth - p.clientWidth; });
+      check("their words stay inside the page", over <= 1, `${over}px past the edge`);
+      await shot("times");
+    },
+  },
+  {
+    surface: "book", name: "too-small", says: "a business under the minimum is told so and offered no time",
+    async go({ page, url, world, check, shot }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await fillApplication(page, { revenue: "under_250k" });
+      await page.click("#bk-next");
+      await page.waitForURL(/not-a-fit/);
+      check("nothing was sent", world.mails.length === 0, `${world.mails.length}`);
+      await shot("answer");
+    },
+  },
+  {
+    surface: "book", name: "other-trade", says: "a business of a kind we don't sell to is told so and offered no time, however large",
+    async go({ page, url, world, check, shot }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await fillApplication(page, { revenue: "over_20m", industry: "health" });
+      await page.click("#bk-next");
+      await page.waitForURL(/not-a-fit/);
+      check("it says who we take on", /manufacturers, wholesalers and makers/.test(await page.locator("main").innerText()), await page.locator("main").innerText());
+      check("nothing was sent", world.mails.length === 0, `${world.mails.length}`);
+      await shot("answer");
+    },
+  },
+  {
+    surface: "book", name: "empty", says: "an empty application says what is missing and stays put",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await page.click("#bk-next");
+      await page.waitForTimeout(300);
+      check("it says what is missing", (await page.locator("#bk-error").innerText()).trim().length > 0, "the error line is empty");
+      check("it stays on the application", await page.locator("#bk-apply").isVisible(), page.url());
+      await shot("error");
+    },
+  },
+  {
+    surface: "demo", name: "walk", says: "the arrow key shows every screen, each fits the window, and none shows the price",
+    widths: ["desktop"],
+    async go({ page, url, check, shot }) {
+      await page.goto(url + DEMO_FOR, { waitUntil: "load" });
+      await demoReady(page);
+      const seen = new Set();
+      for (let i = 0; i < BEATS.length; i++) {
+        await page.waitForTimeout(700);
+        const at = `screen ${i + 1} (${BEATS[i].shows})`;
+        const s = await page.evaluate(() => ({ text: document.querySelector("#app").innerText, tall: document.documentElement.scrollHeight - innerHeight }));
+        check(`${at} has words on it`, s.text.trim().length > 40, s.text);
+        check(`${at} is not the one before`, !seen.has(s.text), "same words as an earlier screen");
+        check(`${at} fits a laptop without scrolling`, s.tall <= 1, `${s.tall}px too tall`);
+        check(`${at} shows no price`, !/\$\s?2,[05]00/.test(s.text), s.text.match(/.{0,30}\$\s?2,[05]00/)?.[0]);
+        seen.add(s.text);
+        await shot(`${String(i + 1).padStart(2, "0")}-${BEATS[i].shows}`);
+        await page.keyboard.press("ArrowRight");
+      }
+      for (let i = 0; i < BEATS.length; i++) await page.keyboard.press("ArrowLeft");
+      await page.waitForTimeout(500);
+      check("the back arrow returns to the first screen", (await page.locator("#app").innerText()) === [...seen][0], "a different first screen");
+    },
+  },
+  {
+    surface: "demo", name: "presenter", says: "what the rep types in their window shows on the shared one, and one key moves both",
+    widths: ["desktop"],
+    async go({ page, url, context, check, shot }) {
+      await page.goto(`${url}/demo`, { waitUntil: "load" });
+      await demoReady(page);
+      const mine = await context.newPage();
+      await mine.goto(`${url}/demo#presenter`, { waitUntil: "load" });
+      const business = mine.locator('input[name="business"], input[data-who="business"]').first();
+      await business.fill("Trinity Metal Works");
+      await page.waitForTimeout(400);
+      check("the prospect's name appears on the shared window", (await page.locator("#app").innerText()).includes("Trinity Metal Works"), (await page.locator("#app").innerText()).slice(0, 120));
+      const before = await page.locator("#app").innerText();
+      await mine.locator("body").click({ position: { x: 3, y: 3 } });
+      await mine.keyboard.press("ArrowRight");
+      await page.waitForTimeout(600);
+      check("a key in the presenter moves the shared window", (await page.locator("#app").innerText()) !== before, "it did not move");
+      await mine.screenshot({ path: await shot.path("presenter") });
+      await shot("shared");
+    },
+  },
+  {
+    surface: "app", name: "rooms", says: "a signed-in owner opens every room from the bar and the menu",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      const rooms = await page.$$eval("[data-room][href]", (as) => [...new Set(as.map((a) => a.getAttribute("href")))]);
+      check("there are rooms to open", rooms.length >= 2, rooms.join(" "));
+      for (const r of rooms) {
+        await page.evaluate((h) => { location.hash = h; }, r);
+        await page.waitForTimeout(500);
+        check(`${r} opens with words on it`, (await page.locator(APP).innerText()).length > 120, await page.locator(APP).innerText());
+        await shot(r.slice(1));
+      }
+    },
+  },
+  {
+    surface: "app", name: "gap", says: "an owner says a gap in their own words, a list is ready, they keep it, and it is still there after a reload",
+    async go({ page, url, check, shot }) {
+      const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?";
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      await page.fill("[data-gap-words]", words);
+      await page.click("[data-gap-form] button[type=submit]");
+      const keep = page.locator('[data-own-keep^="g:"]');
+      await keep.waitFor();
+      check("their own words are on the page", (await page.locator(APP).innerText()).includes("Norden put fasteners up again"), "not shown");
+      await shot("ready");
+      await keep.click();
+      await page.waitForSelector('[data-own-drop="Suppliers that went up"]');
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      check("the list is still built after a reload", (await page.locator('[data-own-drop="Suppliers that went up"]').count()) === 1, "gone");
+      await shot("built");
+    },
+  },
+  {
+    surface: "app", name: "interrupted", says: "a dropped connection or a phone turned round does not lose what the owner was writing",
+    async go({ page, url, context, check, shot }) {
+      const words = "Which customers owe me the most?";
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      await page.fill("[data-gap-words]", words);
+      const { width, height } = page.viewportSize();
+      await page.setViewportSize({ width: height, height: width });
+      await page.waitForTimeout(400);
+      check("the words are still there after the screen turned", (await page.inputValue("[data-gap-words]")) === words, await page.inputValue("[data-gap-words]"));
+      await context.setOffline(true);
+      await page.click("[data-gap-form] button[type=submit]");
+      await page.waitForTimeout(400);
+      check("a dropped connection is said", /didn't go through/.test(await page.locator("[data-gap-said]").innerText()), await page.locator("[data-gap-said]").innerText());
+      check("the button works again", await page.locator("[data-gap-form] button[type=submit]").isEnabled(), "still off");
+      await shot("offline");
+      await context.setOffline(false);
+      await page.click("[data-gap-form] button[type=submit]");
+      await page.waitForFunction((w) => document.querySelector("#app").innerText.includes(w), words);
+    },
+    allow: [/ERR_INTERNET_DISCONNECTED/],
+  },
+  {
+    surface: "app", name: "offline-map", says: "a screen that can't be fetched leaves the owner where they were, and says so",
+    async go({ page, url, context, check, shot }) {
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      const box = page.locator("[data-business-search] input[name=q], .ob form[role=search] input[name=q]").first();
+      await box.waitFor();
+      await context.setOffline(true);
+      await box.fill("cutting fluid");
+      await box.press("Enter");
+      await page.waitForSelector("[data-lost]");
+      check("the words they searched for are kept", (await box.inputValue()) === "cutting fluid", await box.inputValue());
+      await shot("offline");
+      await context.setOffline(false);
+      await box.press("Enter");
+      await page.waitForSelector("[data-lost]", { state: "detached" });
+      check("the same search works once they are back", /q=cutting/.test(page.url()), page.url());
+    },
+    allow: [/ERR_INTERNET_DISCONNECTED/],
+  },
+  {
+    surface: "app", name: "stock-count", says: "a stock count dropped in is named for what it is",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await page.locator("input[type=file]").first().setInputFiles({ name: "count.csv", mimeType: "text/csv", buffer: Buffer.from("Product Code,Product,On Hand,Count Date\nHX-1,Hex cap screw,40,2026-06-01\nHX-2,Flat washer,12,2026-06-01\n") });
+      await page.waitForFunction(() => /I read/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      const said = await page.locator("[data-said]").first().innerText();
+      check("it says stock count", said === "I read 2 lines of your stock count.", said);
+      await shot("read");
+    },
+  },
+  {
+    surface: "app", name: "memory", says: "an owner keeps a document, asks in plain words and reads their own lines back with the source, and takes it out",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business?told=1`, { waitUntil: "load" });
+      const form = page.locator('form[data-memory-form="document"]');
+      await form.waitFor();
+      await form.locator('[name="name"]').fill("How we run");
+      await form.locator('[name="text"]').fill("Payment terms\nAnyone more than 15 days overdue goes on hold.\n\nReturns\nCustom parts cannot be returned.");
+      await form.locator("[type=submit]").click();
+      await page.waitForSelector('[data-memory-forget^="d"]');
+      await shot("kept");
+      await page.fill(".ob-search input", "when does a customer go on hold");
+      await page.press(".ob-search input", "Enter");
+      const told = page.locator(".ob-told:has(blockquote b)"); // the passage, under its heading: only the search shows one
+      await told.first().waitFor();
+      check("the answer is the owner's own line", (await told.first().innerText()).includes("Anyone more than 15 days overdue goes on hold."), await told.first().innerText());
+      check("it says which document and which lines", /How we run, lines 1 to 2, kept /.test(await told.first().innerText()), await told.first().innerText());
+      await shot("asked");
+      page.on("dialog", (d) => d.accept());
+      await page.evaluate(() => { location.hash = "business?told=1"; });
+      await page.locator('[data-memory-forget^="d"]').click();
+      await page.waitForSelector('[data-memory-forget^="d"]', { state: "detached" });
+      await page.evaluate(() => { location.hash = "business?q=overdue"; });
+      await page.waitForTimeout(600);
+      check("once taken out, nothing finds it", !(await page.locator(APP).innerText()).includes("15 days overdue"), "still found");
+    },
+  },
+  {
+    surface: "app", name: "quote", says: "an owner writes a quote with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
+      await page.locator(".om-every tbody a").first().click();
+      await page.getByRole("link", { name: "Write a quote" }).click();
+      await page.waitForSelector("form[data-quote]");
+      const box = (i, name) => page.locator("[data-quote-line]").nth(i).locator(`[name=${name}]`), money = (s) => Number(s.replace(/[^\d.]/g, ""));
+      const said = async (words) => page.waitForFunction((w) => document.querySelector("[data-quote-said]")?.textContent.includes(w), words);
+      // the items the form offers, the ones that sell most first
+      const items = await page.$$eval("#qt-items option", (os) => os.map((o) => o.value));
+      await box(0, "item").fill(items[0]); await box(0, "qty").fill("12");
+      await box(1, "item").fill("Cut to length"); await box(1, "qty").fill("4"); await box(1, "price").fill("18.50");
+      await box(1, "price").press("Enter");
+      await page.waitForFunction(() => document.querySelector("[data-quote-line] .qt-why"));
+      const price = await box(0, "price").inputValue();
+      check("a price is filled and can be seen", (await box(0, "price").isVisible()) && Number(price) > 0, `visible ${await box(0, "price").isVisible()}, "${price}"`);
+      check("it says where the price is from", /Filled from/.test(await page.locator(".qt-why").first().innerText()), await page.locator(".qt-why").first().innerText());
+      await shot("priced");
+      await box(0, "item").fill(items[1]);
+      check("another item does not keep the first one's price", (await box(0, "price").inputValue()) === "", await box(0, "price").inputValue());
+      await page.click("[data-quote-do=keep]");
+      await said("Look it over");
+      if (!(await box(0, "price").inputValue())) await box(0, "price").fill("20");
+      await page.click("[data-quote-do=keep]");
+      await page.waitForSelector("[data-doc]");
+      const cells = await page.$$eval("[data-doc] .dc-table tbody tr", (rs) => rs.map((r) => r.lastElementChild.textContent)), total = await page.locator("[data-doc] .dc-total b").innerText();
+      check("it prints every line", cells.length === 2, `${cells.length} lines`);
+      check("the lines add up to the total", Math.abs(cells.reduce((s, c) => s + money(c), 0) - money(total)) < 0.005, `${cells.join(" + ")} = ${total}`);
+      await shot("paper", { fullPage: true });
+    },
+  },
+  {
+    surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await page.locator("details:has([data-sign-out]) summary").first().click();
+      await page.locator("[data-sign-out]").first().click();
+      await page.waitForSelector(APP, { state: "detached" });
+      await page.goto(`${url}/app`, { waitUntil: "load" });
+      await page.waitForTimeout(500);
+      check("the business is not shown to someone signed out", (await page.locator(APP).count()) === 0, "the app opened");
+      check("the sign-in screen asks who they are", (await page.locator('input[type="email"]').count()) > 0, (await page.locator("body").innerText()).slice(0, 160));
+      await shot("signed-out");
+    },
+    allow: [/401/],
+  },
+];

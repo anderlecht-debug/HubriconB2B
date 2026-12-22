@@ -34,7 +34,7 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 | Interfaces | The shape several object types share, for polymorphism | `INTERFACES`: party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job); `asInterface` reads a thing through one | Built 2026-12-20 |
 | Functions | Code that takes objects and returns a value | The tool blocks (`lib/tool.js`: sums, counts, rankings on a set) and the shared readings (`lib/readings`) | Built as blocks, not yet named as functions |
 | Object Views | A hub for one object: links, metrics, related apps | One thing's page in the owner app (`lib/ontology_page.js` objectScreen), with where each number comes from | Built |
-| Roles | Who may see and do what | `WHO`: the owner alone today; people and roles come with company sign-in | Started |
+| Roles | Who may see and do what | `lib/access.js` and `WHO`: owner, manager, sales, office, warehouse; costs and prices held back; who saw what (`docs/build/ACCESS.md`) | Built |
 | Edits over backing data | An object's edits kept beside its source | `setup.edits` over the file's value | Built |
 
 What Poneglyph adds that Palantir's doesn't need: every thing cites the lines of the owner's own file it rests on
@@ -57,15 +57,14 @@ made from the recipe book). Argo, as designed:
 | Product release | A pull request: one change to a block, recipe, importer or rule | In use |
 | Release channels | Three: the proving ground (invented companies that answer back, `docs/build/PROVING.md`), preview (Vercel's preview link, looked at before the merge), production (`main`, merged only by Hagen) | In use, by hand |
 | Health promotion criteria | Each channel's bar, as numbers: CI green (Node, engine, agent tools, four hundred days ahead); the bench a change touches holds its bar, as `docs/build/ONTOLOGY.md` "The goal" sets them (lists true, real lines read exactly, the layout book asking no more than before) [sourced: docs/build/ONTOLOGY.md] | Benches exist; the gate is a person reading them. Next: one script that runs the benches a change touches and fails under a bar |
-| Reported state | Each business's built things, re-run on its own files: rows, the cited lines, any error | Next: a nightly re-run per business that records it |
-| Constraints | A built thing moves to a new recipe version only when, on that business's own files, it still runs, cites every row, and shows nothing the old one proved true now missing | Next |
-| Recall and rollback | A tool keeps the recipe version it was built on until the new one passes on that business; a failed one stays on the old. Production: revert the merge | Next |
+| Reported state | Each business's kept lists, worked out on its own files on every run of the agent and logged once a day and on any change: the release, the files' last day, each list's state (shows, quiet, needs a file, recalled, held), names and counts only | Built (`lib/argo.js` listHealth, logged as `argo`); shown in the Argo room of Hagen's private page |
+| Constraints | A kept list moves to a new version only through the owner (Built) or their own AI (Hermes `keep_list`); the one it replaced is kept | Built |
+| Recall and rollback | A list whose latest version this release cannot work out shows the version before its last change, said so; with none that works it is held, never dropped. "Put back the earlier version" in Built restores the newest that works. Production: revert the merge | Built |
 
-Argo is being built in its own pull request (PR 299, `scripts/argo.mjs`): every recipe tool, frozen as built, runs
-again on four invented companies and is compared with a saved record, so a change to `lib/ontology.js` or
-`lib/tool.js` that moves a tool's output fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs
---accept`). That is the first health check before promotion. The rest of the table follows once kept tools are saved
-for each business.
+Before a change merges, the release check (`scripts/argo.mjs`, `scripts/argo.test.mjs`) works out every recipe tool,
+every kept list and the map itself again on four invented companies and sets each beside its record. A change to the
+shared parts that moves any of them fails `npm test` until it is accepted on purpose (`node scripts/argo.mjs --accept`).
+The whole of Argo is in `docs/build/ARGO.md`.
 
 ## Hermes, the connector (`lib/mcp/`; Palantir's Ontology MCP)
 
@@ -81,6 +80,7 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 | `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, and the interfaces |
 | `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count]; one thing in full with its links, the file lines it rests on and its page in the app |
 | `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
+| `propose` | An action kept only once a person approves it | The same check as `act`, then the change waits in the owner's app. Their yes there checks it again and keeps it; their no keeps it out, and the same change can't come back for thirty days |
 | `describe`, `query`, `readings`, `try_list`, `keep_list`, `drop_list`, `draft`, `my_proof`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
 
 Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
@@ -89,10 +89,12 @@ Hubris's builder, change the map and the recipe book in this repository, never o
 The three blocks cost the owner's assistant about 2.6 KB more on each turn: every card together is about 15 KB [measured: lib/mcp/server.test.mjs, 2026-12-20]
 against 12.5 KB before, and the test's ceiling was raised to 15.5 KB for them. [sourced: lib/mcp/server.test.mjs]
 
-A write through Hermes (the owner's assistant logging a quote, not only checking it) needs a database function that
-appends to the owner's entered things, which is a migration and so Hagen's yes. It is not written.
+A write through Hermes (the owner's assistant logging a quote, not only checking it) is `propose`, since 2026-12-21
+(`lib/mcp/proposals.js`, `lib/owner_proposals.js`): the assistant proposes and the owner's tap keeps. It needs the table
+in `supabase/migrations/20261221000002_connector_proposals.sql` (`mcp_changes`), applied to production on Hagen's yes
+on 2026-12-21. `mcp_proposals` there is an earlier offer's table and nothing reads it now.
 
 ## Next action
 
-Argo's release check lands with PR 299. Then the nightly re-run of each business's built things, Argo's reported
-state, and a read-only block on Hermes that reports each kept tool's version and health.
+Argo: one script that runs the benches a change touches and fails under their bar. Hermes: a read-only block that
+reports each kept list's version and state.

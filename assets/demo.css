@@ -11,7 +11,8 @@
 /* --fit: how small a screen is drawn to fit a short window (assets/demo-app.js fit) */
 .dm-stage { position: relative; min-height: calc(100vh / var(--fit, 1)); zoom: var(--fit, 1); }
 .dm-small { margin: 0; font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
-.dm-stage > .fo-demo-tag { position: fixed; z-index: 6; top: auto; bottom: var(--s-3); right: var(--s-4); background: var(--paper-3); }
+.dm-quiet { margin: 0; padding: var(--s-7); font-size: var(--t-14); color: var(--ink-3); }
+.dm-tag { position: fixed; z-index: 6; bottom: var(--s-3); right: var(--s-4); margin: 0; padding: var(--s-1) var(--s-2); font: 11px / 1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-2); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
 
 /* ── the workspace ── */
 .wk { --bar: 48px;

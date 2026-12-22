@@ -2,7 +2,7 @@
 /**
  * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
  *
- *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps]
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--proposals]
  *
  * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
  * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
@@ -12,12 +12,13 @@
  *
  * The owner starts as they are after the call: its three answers carried, and the lists the product built from them
  * kept. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
- * as the stills show them (scripts/trial/still.mjs). The clock starts on the trial's day and runs on from there.
+ * as the stills show them (scripts/trial/still.mjs). With --proposals their own AI has proposed three changes, which
+ * wait for their yes (lib/owner_proposals.js). The clock starts on the trial's day and runs on from there.
  *
  * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
  * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
  * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
- * a key for the owner's own AI, the service worker.
+ * a key for the owner's own AI, the service worker. A person added under Your people signs in at /signed-out.
  * Every company, owner and sentence is invented, and the screens say so.
  *
  *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
@@ -34,8 +35,11 @@ import { GAPS } from "./gaps.mjs";
 import { handleOwner } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
+import { fakeDb } from "../../lib/checkout_fakes.mjs";
+import { ontologyOf } from "../../lib/ontology.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
+import { lookAt } from "../../lib/own_watch.js";
 
 const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), "../..");
 const DAY = 86400000, ID = "trial";
@@ -52,7 +56,18 @@ function file(rel) {
   return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
+/** Three changes an owner's AI might propose on their biggest customers' own things (every word invented). */
+function proposalsFor(inputs, today) {
+  const ont = ontologyOf(inputs), [a, b] = [...ont.things("customer")].sort((x, y) => y.spend_usd - x.spend_usd);
+  const on = (x) => ({ kind: "customer", key: x._key, title: x._title }), pays = ont.linked(a, "pays").find((p) => p.current && p.unit_price_usd > 0);
+  return [
+    { action: "set_agreed_price", target: on(a), args: { item: pays.item, unit_price_usd: Math.round(pays.unit_price_usd * 104) / 100, from: today }, why: "You told me you agreed a 4% rise with them on the phone." },
+    { action: "log_quote", target: on(b), args: { date: today, total_usd: 1840, what: "The spring order, delivered in two drops" }, why: "You asked me to write up this quote for them." },
+    { action: "edit", target: on(b), args: { property: "kind", value: "Machine shop" }, why: "You described them this way while we wrote the quote." },
+  ];
+}
+
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposals: proposing = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -70,26 +85,25 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false } = {}) {
   if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
   await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
   await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
+  // the morning pass's last look at those lists (lib/own_watch.js), as it was a week ago on the files as they then
+  // stood, so Today marks who has come onto one since, as it would for an owner with the hourly pass running
+  const weekAgo = new Date(Date.parse(`${asOf}T12:00:00Z`) - 7 * DAY).toISOString().slice(0, 10);
+  const { look } = lookAt(kept, { ...inputs, rows: inputs.rows.filter((r) => r.when <= weekAgo) }, weekAgo, { today: weekAgo });
+  await store.log({ client_id: ID, at: `${weekAgo}T14:00:00Z`, trigger: "catch_up", what: "lists_watched", detail: look });
+
+  if (proposing) proposalsFor(await store.inputs(ID), at.slice(0, 10)).forEach((change, i) => store.proposed.push({ id: `invented-${i + 1}`, client_id: ID, change, status: "waiting", created_at: at }));
 
   // one sign-in, made here and good for this run only (Hubricon's own sign-in, lib/sign_in_server.js): the door opens a
   // session for the invented owner and sets its cookie, as a passkey would; the route asks whose it is and which
   // business is theirs. The sign-in screen works too: signed out, a code "sent" to the owner's address is printed here
   const owner = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
-  const signIn = memorySignInStore({ users: [owner] });
   const mails = [];
   const signInEnv = { SIGN_IN_SECRET: randomUUID() };
   const mail = async (to, m) => { mails.push({ to, ...m }); console.error(`(nothing sent) to ${to}: ${m.text.split("\n")[0]}`); return { ok: true }; };
-  const client = { company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt };
-  const table = (name) => {
-    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: name === "clients" ? client : null, error: null }),
-      then: (done, failed) => Promise.resolve({ data: name === "client_users" ? [{ client_id: ID }] : [], error: null }).then(done, failed) };
-    return q;
-  };
-  const db = {
-    // a Supabase token is no session here: only the cookie is
-    auth: { getUser: async () => ({ data: { user: null }, error: new Error("no such session") }), admin: { getUserById: async (id) => (id === owner.id ? { data: { user: { id, email: owner.email } }, error: null } : { data: { user: null }, error: new Error("no such person") }) } },
-    from: table,
-  };
+  // the same tables the route asks in production, in memory: a person the owner adds in Settings signs in here too
+  // (lib/people.js). A Supabase token is no session here: only the cookie is
+  const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
+  const signIn = memorySignInStore({ users: db.users });
   const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
 
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
@@ -143,7 +157,7 @@ export async function listen(app, port = 4173) {
 if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
-  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps") });
+  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), proposals: args.includes("--proposals") });
   const { url } = await listen(app, Number(opt("--port", 4173)));
   console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#home, ${url}#built, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
   console.log(url);
