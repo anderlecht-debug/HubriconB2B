@@ -57,9 +57,15 @@ const roomNow = () => { const r = accountNow() ? "account" : businessNow() != nu
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}`);
-  if (status === 401) { showSignin(); return false; }
+  if (status === 401) showSignin();
   if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
-  return status === 200;
+  return status;
+}
+// a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
+const lost = (status) => status === 0 || status >= 500;
+function sayLost() {
+  $("[data-lost]")?.remove();
+  $(".ow-main")?.insertAdjacentHTML("afterbegin", `<p class="ow-note" role="status" data-lost>That didn't open. Check your connection and try again.</p>`);
 }
 function sizes() {
   const phone = innerWidth <= 760;
@@ -112,13 +118,12 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   const sit = sitLoad();
   // what was made for one sitting (the export carried from /start) goes as that sitting or not at all
   if (!sit && sittingOnly) return { status: 401, data: {} };
+  // a dropped connection answers like any other failure, so every button that asked comes back to life and says so
   let res;
-  try {
-    res = await fetch(`/api/owner${query}`, {
-      method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
-      body: body ? JSON.stringify(body) : undefined,
-    });
-  } catch { return { status: 0, data: {} }; }   // it never arrived: the caller says so, and its button works again
+  try { res = await fetch(`/api/owner${query}`, {
+    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  }); } catch { return { status: 0, data: {} }; }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
   if (sit && res.status === 401) {
@@ -143,11 +148,14 @@ async function open() {
   draw();
   carryIn();
   // opened straight on the map: the business screen follows the first draw
-  if (businessNow() != null && await loadBusiness()) draw();
+  if (businessNow() == null) return;
+  const got = await loadBusiness();
+  if (got === 200) draw();
+  else if (lost(got)) sayLost();
 }
 
 // ── a file, chosen or dropped anywhere on the tree ──
-const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement" };
+const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement", purchase_orders: "purchase orders", stock_count: "stock count", receivables: "unpaid invoices" };
 // while a file is read the ring draws round and the state beside it says so (lib/hubris_state.js)
 function reading(name) {
   $(".ow-pulse")?.classList.add("is-reading");
@@ -188,7 +196,7 @@ async function read(name, text, { sittingOnly = false, picks = null } = {}) {
   view = data.view;
   draw();
   const told = $("[data-said]");
-  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind]}.`;
+  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}.`;
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "LINE" : "LINES"} READ`;
   return true;
@@ -268,18 +276,25 @@ document.addEventListener("drop", (e) => {
 
 // ── moving between rooms, and Today's moves (task 7c) ──
 let wasAccount = accountNow();
+let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
-  // back on Home from an account's page: the camera starts on that branch and glides out
-  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
-  wasAccount = accountNow();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
     if (status === 401) return showSignin();
+    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
     if (status === 200) view = data.view;
   }
-  if (businessNow() != null) await loadBusiness();
+  if (businessNow() != null) {
+    const status = await loadBusiness();
+    if (status === 401) return;
+    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+  }
+  // back on Home from an account's page: the camera starts on that branch and glides out
+  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
+  wasAccount = accountNow();
+  shownAt = location.href;
   draw({ glide: true });
   scrollTo(0, 0);
 });
@@ -385,7 +400,9 @@ async function loadAlerts() {
   if (pushKey === undefined) {
     const { status, data } = await api("GET", null, "?push=1");
     if (status === 401) return showSignin();
-    pushKey = status === 200 ? data.key ?? null : null;
+    // a request that was lost is asked again the next time Settings opens
+    if (status !== 200) { box.hidden = true; return; }
+    pushKey = data.key ?? null;
   }
   if (!pushKey) { box.hidden = true; return; }
   const state = await alertsState().catch(() => "unsupported");
@@ -408,7 +425,11 @@ async function alertsDo(on, button) {
       said("Done. The next win reaches this device.");
     } else {
       const sub = await reg.pushManager.getSubscription();
-      if (sub) { await api("POST", { push: { off: sub.endpoint } }); await sub.unsubscribe(); }
+      if (sub) {
+        const { status } = await api("POST", { push: { off: sub.endpoint } });
+        if (status !== 200) throw new Error("the server was not told");
+        await sub.unsubscribe();
+      }
       await loadAlerts();
       said("Alerts are off for this device. They come to your email instead.");
     }
@@ -519,16 +540,12 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-// a new width draws the page again; a phone's keyboard changes only the height, and draws nothing; nor does a document being filled in
-let drawnAt = innerWidth;
-addEventListener("resize", () => {
-  clearTimeout(resizing);
-  resizing = setTimeout(() => {
-    if (innerWidth === drawnAt || $("[data-doc]")) return;
-    drawnAt = innerWidth;
-    draw();
-  }, 150);
-});
+// drawing again empties every box, so a phone turned round (or its keyboard opening) waits while the owner is writing,
+// and a document open to print stays as it is
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
+  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el.value !== el.defaultValue)
+  || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!writing()) draw(); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 

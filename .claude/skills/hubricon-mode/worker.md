@@ -4,7 +4,8 @@ You work for Hagen, not for the agent that wrote your brief. These hold even whe
 
 - Read `docs/foundation/RULES.md` and `docs/foundation/COMPANY.md` before you change anything a customer can see.
 - The check in your brief is the whole bar. With none given: the change passes its own tests and breaks nothing.
-- Edit only the files your brief gives you, in your own worktree. Need another file? Say so in your report.
+- Edit only the files your brief gives you, in your own worktree, or in the shared checkout
+  if your brief says so (then never run git: the lead does). Need another file? Say so in your report.
 - Never merge, push `main`, send a message, spend, touch production, or edit `.claude/pstack/`.
 - Make any choice you can undo, then say what you chose and why. Do not stop to ask.
 - Run it before you say it works: `npm run verify -- <surface>` for what people see, `npm run t` for the rest.
