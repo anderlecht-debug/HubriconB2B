@@ -86,6 +86,28 @@ const bookOne = async (page, url) => {
 const DEMO_FOR = "/demo?for=Trinity%20Metal%20Works&first=Rosa&city=Plano";
 const demoReady = (page) => page.waitForSelector(".wk-bar");
 
+/** Intuit's own page, stood in for: this machine never reaches theirs. -> the addresses the app asked for */
+async function intuitPage(page, url, app) {
+  const asked = [];
+  await page.context().route("https://appcenter.intuit.com/**", (r) => {
+    const u = new URL(r.request().url()), back = (more) => `${url}/app?${new URLSearchParams({ state: u.searchParams.get("state"), ...more })}`.replace(/&/g, "&amp;");
+    asked.push(u);
+    return r.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><title>A stand-in</title><p>A stand-in for Intuit's page.</p><a href="${back({ code: app.intuit.code(), realmId: app.intuit.realm })}">Yes, connect</a> <a href="${back({ error: "access_denied" })}">No, take me back</a></html>` });
+  });
+  return asked;
+}
+/** A connection turned off: two presses, the second later than a double click and within five seconds, again if the machine was slow. */
+async function turnOff(page, gone) {
+  const unpressed = page.locator("[data-live-off]").filter({ hasText: /^\s*Turn it off\s*$/ });
+  for (let tries = 0; tries < 5 && !(await gone.isVisible()); tries++) {
+    await unpressed.click();
+    await page.waitForTimeout(700);
+    await page.click("[data-live-off]");
+    await gone.or(unpressed).first().waitFor();
+  }
+  await gone.waitFor();
+}
+
 export const JOURNEYS = [
   ...PAGES.filter((p) => !/^(book\/|start)/.test(p.file)).map((p) => pageJourney(cleanUrl(p.file))),
   {
@@ -505,6 +527,57 @@ await context.setOffline(true);
       await shot("kept");
     },
     allow: [/422/],
+  },
+  {
+    surface: "app", name: "quickbooks", says: "an owner connects QuickBooks, sees its customers and orders in the app, and turns it off (switched on for this journey only)",
+    world: { quickbooks: true },
+    async go({ page, url, world, check, shot }) {
+      const row = page.locator("[data-books-row]"), said = page.locator("[data-books-said]"), { app } = world;
+      const asked = await intuitPage(page, url, app);
+      await page.goto(`${url}/#wiring`, { waitUntil: "load" });
+      await page.locator("[data-books-go]").waitFor();
+      await shot("offered");
+      // said no first: nothing is kept, and it is said
+      await page.click("[data-books-go]");
+      await page.click("text=No, take me back");
+      await said.filter({ hasText: "nothing was kept" }).waitFor();
+      check("nothing is on after a no", (await page.locator("[data-live-off]").count()) === 0, await row.innerText());
+      await page.click("[data-books-go]");
+      await page.click("text=Yes, connect");
+      await page.locator("[data-live-off]").waitFor();
+      check("it says what it read", /QuickBooks is connected\..* I read your books: .*72 lines of invoices/.test(await said.innerText()), await row.innerText());
+      check("what Intuit sent back is off the address", !/code=|state=|realmId/.test(page.url()), page.url());
+      check("the page asked for was Intuit's, with a state nobody could guess", asked.length === 2 && asked.every((u) => u.searchParams.get("state").length >= 40) && asked[0].searchParams.get("state") !== asked[1].searchParams.get("state"), asked.join(" "));
+      await shot("on");
+      await page.evaluate(() => { location.hash = "business?q=QuickBooks%20Test"; });
+      await page.locator(APP).getByText("QuickBooks Test Fabrication").first().click();
+      await page.locator(APP).getByText(/1034|Bracket, 4 inch/).first().waitFor();
+      check("the customer's page has their orders", /Bracket, 4 inch/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 300));
+      await shot("customer");
+      await page.evaluate(() => { location.hash = "wiring"; });
+      const gone = said.filter({ hasText: "What it brought stays here" });
+      await turnOff(page, gone);
+      check("nothing is on, and Intuit was told", (await page.locator("[data-live-off]").count()) === 0 && app.intuit.revoked.length === 1 && /told QuickBooks to close it/.test(await said.innerText()), await row.innerText());
+      check("only reads were sent", app.intuit.sent.every((s) => s.method === "GET" || /oauth2.*tokens/.test(s.at)), app.intuit.sent.map((s) => s.at).join(" "));
+      await shot("off");
+    },
+    allow: [/422/],
+  },
+  {
+    surface: "app", name: "quickbooks-first-day", says: "a new client connects QuickBooks instead of sending a file, and is on the next part of setup",
+    world: { quickbooks: true, fresh: true },
+    async go({ page, url, world, check, shot }) {
+      await intuitPage(page, url, world.app);
+      await page.goto(url, { waitUntil: "load" });
+      await page.locator("[data-books-first] [data-books-go]").waitFor();
+      check("the file box is still there, with the page's one filled button", (await page.locator(".ow-file.is-main").count()) === 1, await page.locator(APP).innerText());
+      await shot("offered");
+      await page.click("[data-books-go]");
+      await page.click("text=Yes, connect");
+      await page.locator("[data-path-map]").waitFor();
+      check("their own customers are on the map to say yes to", /QuickBooks Test|Juniper Test|Harrow Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
+      await shot("map");
+    },
   },
   {
     surface: "app", name: "gap-set-up", says: "an owner's gap is about machines, which aren't on their map: they set machines up from there, fill them, and the list they asked for is ready",

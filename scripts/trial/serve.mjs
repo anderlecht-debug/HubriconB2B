@@ -30,6 +30,7 @@
  * Every company, owner and sentence is invented, and the screens say so.
  *
  *   appOf({ key, day, gaps, drafts, folder, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *     quickbooks: true, an invented company's QuickBooks answered here (lib/qbo_fakes.mjs), returned as `intuit`
  *     folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on (docs/build/LIVE.md; off
  *     everywhere else). Its key's secret is "right"; any other is refused
  */
@@ -51,6 +52,7 @@ import { mapShape, ontologyOf } from "../../lib/ontology.js";
 import { GIVEN, ROLES } from "../../lib/access.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { memoryLiveStore } from "../../lib/live_store.js";
+import { QBO_ENV, fakeIntuit, make } from "../../lib/qbo_fakes.mjs";
 import { LiveError } from "../../lib/live_net.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
@@ -106,7 +108,20 @@ function proposalsFor(inputs, today) {
   ];
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
+/** The books of an invented company that keeps them in QuickBooks: a year of orders from three customers, up to today. */
+function invented(today) {
+  const { item, ref, sale, payment, bought } = make, back = (n) => new Date(Date.parse(today) - n * DAY).toISOString().slice(0, 10);
+  const things = [["Bracket, 4 inch", "QB-104", 1.85], ["Hinge pin", "QB-220", 0.62], ["Mounting plate", "QB-310", 7.4]].map(([name, Sku, price], i) => ({ it: item(i + 1, name, { Sku, QtyOnHand: 400 - i * 120, PrefVendorRef: ref(9, "Quickstep Metals") }), of: ref(i + 1, name), price }));
+  const Invoice = [], Payment = [], who = ["QuickBooks Test Fabrication", "Juniper Test Millwork", "Harrow Test Racking"];
+  for (let n = 0; n < 36; n++) {
+    const days = 5 + (35 - n) * 10, owed = n >= 32, a = things[n % 3], b = things[(n + 1) % 3];
+    Invoice.push(sale(n + 1, who[n % 3], back(days), [[a.of, 40 + (n % 5) * 10, a.price], [b.of, 20, b.price]], { DueDate: back(days - 30), ...(owed ? {} : { Balance: 0 }) }));
+    if (!owed) Payment.push(payment(100 + n, back(Math.max(1, days - 24)), n + 1));
+  }
+  return { Item: things.map((t) => t.it), Invoice, Payment, Bill: [bought(200, "Quickstep Metals", back(40), [[things[0].of, 500, 0.9]])], PurchaseOrder: [bought(210, "Quickstep Metals", back(6), [[things[1].of, 900, 0.3]], { DocNumber: "QB-PO-7", POStatus: "Open" })] };
+}
+
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -156,8 +171,9 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
   // (lib/people.js). A Supabase token is no session here: only the cookie is
   const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
   const signIn = memorySignInStore({ users: db.users });
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(folder ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
-  const live = memoryLiveStore(), reach = folder ? {
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
+  const intuit = quickbooks ? fakeIntuit({ now, books: invented(at.slice(0, 10)), company: "Ledger Test Works" }) : null;
+  const live = memoryLiveStore(), reach = intuit ? { fetch: intuit.fetch } : folder ? {
     listFolder: async (s) => {
       if (s.secretAccessKey !== "right") throw new LiveError("The drop folder's key was refused. It needs to be allowed to list the folder and read its files.");
       return Object.entries(folder).filter(([k]) => k.startsWith(s.prefix)).map(([k, t]) => ({ key: k, tag: `${t.length}`, at, bytes: t.length }));
@@ -210,7 +226,7 @@ location.replace("/app" + location.hash);
   };
   // a line of who opened what (lib/people.js logSeen), for a day before this run began
   const saw = (l) => (db.store.access_log ??= []).push({ client_id: ID, user_id: owner.id, email: owner.email, role: "owner", kind: null, key: null, hidden: [], ...l });
-  return { fetch: fetchApp, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep };
+  return { fetch: fetchApp, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */

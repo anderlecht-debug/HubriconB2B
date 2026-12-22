@@ -1,10 +1,10 @@
 # Live connections
 
-Poneglyph's fourth section: a business's drop folder or read-only database, read every hour, only what changed. Built
-2026-12-21 and switched off. Nothing here runs until Hagen says yes (`docs/build/HAGEN.md`, "Live connections"), and
+Poneglyph's fourth section: a business's QuickBooks Online, drop folder or read-only database, read every hour, only what
+changed. Built 2026-12-21, QuickBooks 2026-12-22, and switched off. Nothing here runs until Hagen says yes (`docs/build/HAGEN.md`, "Live connections"), and
 until then every page keeps saying Hubricon reads only the files a customer sends. The ideas (a read-only Postgres
-source, a storage-bucket source, incremental reads) are from Palantir's public catalogue; the code is ours. There is no
-QuickBooks connection (Hagen, 2026-12-20): its exports are read like any other file. Never the bank.
+source, a storage-bucket source, incremental reads) are from Palantir's public catalogue; the code is ours. Hagen
+took QuickBooks out on 2026-12-20 and said yes to it on 2026-12-22, for a customer who uses it. Never the bank.
 
 ## What it does
 
@@ -12,6 +12,7 @@ QuickBooks connection (Hagen, 2026-12-20): its exports are read like any other f
 |---|---|---|
 | The drop folder | `lib/live_folder.js` | A bucket in any S3-compatible storage. Its only two requests are list and get. A file is opened again only when its tag or size changed |
 | The database | `lib/live_database.js` | Postgres. A login able to write is refused; every read is inside a READ ONLY transaction; the only SQL is ours, naming tables and columns the database itself lists. TLS with a certificate that verifies, always |
+| QuickBooks Online | `lib/qbo.js`, `lib/live_books.js` | Only reads leave: one function sends every request, and it throws on anything but a query, the list of changes, the token exchange, a refresh and a revoke. Below |
 | Where it may reach | `lib/live_net.js` | An address inside a private network is refused, and the connection goes to the very address that was checked |
 | Joining | `lib/live.js` | Each file, table and upload is kept as it was read, and what the business works from is worked out from all of them again when one changes. So the answer does not depend on the order things arrived in or a pass that failed |
 | The pass | `lib/live_run.js` | Reads with the importers a sent file goes through, saves only a real difference, then runs the agent. One connection failing changes nothing it brought before and stops no other |
@@ -29,6 +30,8 @@ It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only 
   add up, the keys are read too, which finds deleted rows and rows put back under new keys. The first read of each
   day takes the whole table, which finds a change that was never stamped.
 - **A table without one**: read whole each time.
+- **QuickBooks**: Intuit's own list of what changed or was deleted since the last pass, and the ten minutes before it. All of it
+  is read again once a week, and whenever that list comes back full.
 - A table that has lost more than half its rows is believed only when the next pass sees the same, because a nightly job that
   empties and refills a table looks like that for a minute.
 
@@ -53,6 +56,34 @@ and `lib/live_database.test.mjs` hold each rule above; the second runs a real Po
 The owner's assistant is told the same (`lib/cite.js`): each figure names the file and line, or the table and row, it rests
 on. Among the rows Hubris holds a line has a number of its own, and that number is never given as the file's.
 
+## QuickBooks Online
+
+The owner presses Connect QuickBooks, says yes on Intuit's page and is back in the app. A small company is
+read there and then, a larger one within the hour (`NOW_PAPERS`).
+
+| From QuickBooks | Becomes |
+|---|---|
+| Invoices, sales receipts, credit memos, refunds | Invoice lines. What was given back, and a discount, is a line under zero. A voided or deleted one goes |
+| Payments | The day each invoice was paid. One settled another way is paid on a day we say we don't know |
+| Bills and supplier credits | Supplier bill lines |
+| Purchase orders | Ordered on their day, and arrived on the day of their bill once QuickBooks closes them. One closed by hand with no bill is left out |
+| Items | The code and name on every line, and the stock on hand of the items QuickBooks counts |
+
+- **Only reads.** Intuit's one permission for the books also allows writing, so reading only is held by us: `mayLeave` in
+  `lib/qbo.js`, and `lib/qbo.test.mjs` tries the writes. No account, deposit, transfer or balance is asked for.
+- **The way there and back.** What the owner carries is random, kept here only as a hash, good once and for ten minutes,
+  and only for the person and the business it was given to (`hubris_live_starts`). What Intuit sends back is taken off
+  the page's address as it opens.
+- **The login.** An access token lasts an hour, so each pass renews it. The refresh token's value changes about daily and only
+  the newest works, so it is sealed and saved before anything is read with it. It lapses when nothing has used it for
+  100 days, and after five years [sourced: developer.intuit.com]. Lapsed, or taken out inside QuickBooks, the owner is told to connect again, and what it brought stays.
+- **Off** deletes our copy first, then tells Intuit to forget the yes, and says so if Intuit could not be reached.
+- **Hidden and refused** until `HUBRIS_LIVE`, `LIVE_KEY`, `QBO_CLIENT_ID`, `QBO_CLIENT_SECRET` and `QBO_REDIRECT_URI` are all set.
+- The count of stock in QuickBooks stands over a count the owner sends, as any table does.
+
+Intuit's limits above are from its own documents, read 2026-12-22 [sourced: developer.intuit.com, "Authorization FAQ",
+"Set up OAuth", "Change data capture", "Data queries", "Minor versions"].
+
 ## The owner's switch
 
 Settings, "Your drop folder", the owner's alone (`docs/build/ACCESS.md`): nobody they add sees it or may ask for it.
@@ -70,7 +101,8 @@ Hidden, and its requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY`
   turns them.
 - Two people on one computer: signing in or out forgets everything typed or shown here, and drops an answer still on its way.
 
-`npm run verify -- app/drop-folder app/drop-folder-off` drives both in a browser, against a folder made in memory.
+`npm run verify -- app/drop-folder app/drop-folder-off app/quickbooks app/quickbooks-first-day` drives them in a browser, against a
+folder and a QuickBooks answered in memory (`lib/qbo_fakes.mjs`).
 
 ## Trying one
 
@@ -82,8 +114,10 @@ A database login for this is made on the customer's side with read access and no
 
 ## What it does not do yet
 
-- **Meet a real customer's system.** It has read invented companies only: a real Postgres on this machine, and a folder that
-  answers the way the storage service's public documents say.
+- **Meet a real customer's system.** It has read invented companies only: a real Postgres on this machine, and a folder and a
+  QuickBooks that answer the way the public documents of each say. Intuit's own test company has not been read either.
+- **All of QuickBooks.** Not read: expenses and checks entered without a bill, estimates, the part of a purchase order that has
+  come (one part received still counts as all on order), and QuickBooks Desktop.
 - **Reach a database inside an office.** Postgres on a public address with TLS only. The job runs on GitHub's machines,
   whose addresses change, so a firewall cannot let only us in. A folder the customer's software exports into needs
   neither, so it is the one to start with [inference].
@@ -96,11 +130,11 @@ A database login for this is made on the customer's side with read access and no
 ## Before the first customer
 
 These pages say today that we hold only the files a customer sends and have no sign-in to any account of theirs. With a
-folder on, that stops being true, so each needs Hagen's yes to new words before `HUBRIS_LIVE` is set: `privacy.html`
+connection on, that stops being true, so each needs Hagen's yes to new words before `HUBRIS_LIVE` is set: `privacy.html`
 (the short version and Security), `terms.html` (what Hubris reads, and the line on sign-ins), `your-data.html`, `offer.html` and `how-it-works.html` (what it never does).
-Words that would be true: we have no sign-in to your bank or your accounting software. We hold the files you send, and, only
-if you turn it on, the exports in a storage folder you choose, read with a key you give us and can take back.
+Words that would be true: we have no sign-in to your bank. We hold the files you send, and, only if you turn it on, what we
+read from your QuickBooks or from a storage folder you choose. We only read, and you can take it back any day.
 
 ## Next action
 
-Hagen's yes to switch it on, once a customer whose software can export to a storage folder asks for it.
+Hagen makes the Intuit app, so Intuit's own test company can be read before any customer's (`docs/build/HAGEN.md`).

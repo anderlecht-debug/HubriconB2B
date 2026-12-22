@@ -737,6 +737,13 @@ label.ws-btn.act-more { display: none; }
 .lv-box input:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .lv-box.is-wrong input { border-color: var(--ws-red); }
 .lv-box.is-wrong .ow-note { color: var(--ws-red); }
+/* QuickBooks beside the file box on the first day (lib/owner_live_page.js booksFirst) */
+.lv-first { display: grid; justify-items: start; gap: var(--s-2); margin: var(--s-4) 0; padding-bottom: var(--s-4); border-bottom: var(--line-hair) solid var(--rule); }
+.lv-first[hidden] { display: none; }
+.lv-first > * { margin: 0; }
+.lv-first .lv-list { width: 100%; }
+.lv-first .lv-one:first-child { border-top: 0; padding-top: 0; }
+.lv-first .ow-said:empty { display: none; }
 @media (max-width: 760px) {
   .lv-one > .ow-row { grid-column: 1; grid-row: auto; }
   .lv-box input { min-height: 44px; font-size: 16px; }

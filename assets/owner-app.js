@@ -51,7 +51,7 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
 let pages = null;   // a page being made, or left open on a screen (assets/pages.js)
-let live = null;   // Settings' drop folder: it forgets everything when anyone signs in or out
+let live = null;   // Settings' drop folder and QuickBooks: it forgets everything when anyone signs in or out
 const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
   live?.reset();
@@ -174,7 +174,9 @@ function draw({ glide = false } = {}) {
   ownKind?.again();
   document.title = "Hubricon.com";
   intro.drawn();
-  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); }
+  live?.back();
+  if (roomNow() === "wiring" || view.state === "setup") live?.load();
 }
 
 /** The host takes a request up to 4.5 MB. A larger one goes squeezed: three years of invoices are about a sixth of their size. */
@@ -556,8 +558,8 @@ document.addEventListener("click", (e) => {
 live = mountLive({ api, seat: () => Boolean(sitLoad()), signedOut: () => showSignin(), newView: (v) => {
   // the screen the owner has moved on to is left as it is; what came with it is kept
   view = { ...v, ...("account" in (view ?? {}) ? { account: view.account } : {}), ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
-  if (roomNow() === "wiring") draw();
-} });
+  if (roomNow() === "wiring" || view.state === "setup") draw();
+}, toSettings: () => { if (view?.state !== "setup" && roomNow() !== "wiring") location.hash = "wiring"; } });
 // ALERTS (task 7g-2): this device's web push, turned on and off from The Wiring
 let pushKey;   // the server's VAPID public key: undefined until asked, null when push is not switched on
 const pushable = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
