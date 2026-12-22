@@ -40,10 +40,10 @@ What that commits us to:
   operation.
 - **Any business, however it runs today.** Some customers run on paper, make their calls by phone and do payroll the
   traditional way. Intake takes whatever they have: photos, documents, text, spreadsheets, exports, data from their
-  systems. Built today: invoice exports and spreadsheets, a report or bank statement copied from a photo
-  (`lib/importer.js`, `lib/photo_statement.js`). Built and not switched on: supplier bills, purchase orders and packing
-  slips as PDFs, photos or saved emails (`docs/build/PAPER.md`). Not built yet: video, voice. Say "will" for those
-  three, never "does".
+  systems. Built today: invoice exports and spreadsheets (Excel, CSV, JSON, XML), a report or bank statement copied from a
+  photo (`lib/formats.js`, `lib/importer.js`, `lib/photo_statement.js`). Built and not switched on: supplier bills,
+  purchase orders and packing slips as PDFs, photos or saved emails (`docs/build/PAPER.md`). Not built yet: video, voice.
+  Say "will" for those three, never "does".
 - **Set up with a click.** Setup is as close to one button as we can make it. Hubris does the work of reading what
   the customer sends.
 - **Nothing to fight with.** It does not frustrate them, it does not get things wrong in front of them, and they never

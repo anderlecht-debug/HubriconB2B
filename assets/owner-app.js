@@ -58,9 +58,15 @@ const roomNow = () => { const r = accountNow() ? "account" : businessNow() != nu
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}`);
-  if (status === 401) { showSignin(); return false; }
+  if (status === 401) showSignin();
   if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
-  return status === 200;
+  return status;
+}
+// a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
+const lost = (status) => status === 0 || status >= 500;
+function sayLost() {
+  $("[data-lost]")?.remove();
+  $(".ow-main")?.insertAdjacentHTML("afterbegin", `<p class="ow-note" role="status" data-lost>That didn't open. Check your connection and try again.</p>`);
 }
 function sizes() {
   const phone = innerWidth <= 760;
@@ -70,8 +76,10 @@ function sizes() {
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
+let drawnAt = innerWidth;   // the width the page was last laid out for
 function draw({ glide = false } = {}) {
   if (!view) return;
+  drawnAt = innerWidth;
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
@@ -103,10 +111,12 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   const sit = sitLoad();
   // what was made for one sitting (the export carried from /start) goes as that sitting or not at all
   if (!sit && sittingOnly) return { status: 401, data: {} };
-  const res = await fetch(`/api/owner${query}`, {
+  // a dropped connection answers like any other failure, so every button that asked comes back to life and says so
+  let res;
+  try { res = await fetch(`/api/owner${query}`, {
     method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
     body: body ? JSON.stringify(body) : undefined,
-  });
+  }); } catch { return { status: 0, data: {} }; }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
   if (sit && res.status === 401) {
@@ -131,11 +141,14 @@ async function open() {
   draw();
   carryIn();
   // opened straight on the map: the business screen follows the first draw
-  if (businessNow() != null && await loadBusiness()) draw();
+  if (businessNow() == null) return;
+  const got = await loadBusiness();
+  if (got === 200) draw();
+  else if (lost(got)) sayLost();
 }
 
 // ── a file, chosen or dropped anywhere on the tree ──
-const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement" };
+const KIND = { invoices: "invoices", bills: "supplier bills", statement: "bank statement", purchase_orders: "purchase orders", stock_count: "stock count", receivables: "unpaid invoices" };
 // while a file is read the ring draws round and the state beside it says so (lib/hubris_state.js)
 function reading(name) {
   $(".ow-pulse")?.classList.add("is-reading");
@@ -146,7 +159,20 @@ async function send(file) {
   const line = $("[data-live]");
   if (line) line.textContent = `Reading ${file.name}.`;
   reading(file.name);
-  return read(file.name, await file.text());
+  // a workbook, JSON or XML becomes plain rows here, in this browser (lib/formats.js, loaded with the first file)
+  let got = null;
+  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer()); } catch { /* it could not be opened */ }
+  if (!got || got.ask) return unread(got?.ask ?? "I couldn't open that file. Try it again.");
+  return read(file.name, got.text, { notes: got.notes });
+}
+/** A file that was not read: the ring rests, the line says what it said before, and the reason is on the page. */
+function unread(say) {
+  $(".ow-pulse")?.classList.remove("is-reading");
+  const st = $("[data-state-said]"), line = $("[data-live]"), count = $("[data-count]"), said = $("[data-said]");
+  if (st) st.textContent = hubrisState(view).words;
+  if (line) line.textContent = view.line;
+  if (count) count.textContent = "";
+  if (said) said.textContent = say;
 }
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 function take(files) {
@@ -157,9 +183,8 @@ function take(files) {
   return sendPapers(papers);
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
-async function read(name, text, { sittingOnly = false, picks = null } = {}) {
+async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
-  const said = $("[data-said]");
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
@@ -171,36 +196,40 @@ async function read(name, text, { sittingOnly = false, picks = null } = {}) {
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
-    $(".ow-pulse")?.classList.remove("is-reading");
-    const st = $("[data-state-said]");
-    if (st) st.textContent = hubrisState(view).words;
-    if (line) line.textContent = view.line;
-    if (count) count.textContent = "";
-    if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
+    unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
-    if (data.pick && !sittingOnly) askColumns(name, text, data.pick);
+    if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
     return status >= 400 && status < 500;
   }
   view = data.view;
   draw();
   const told = $("[data-said]");
-  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind]}.`;
+  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
   return true;
 }
 
-const COLUMN = { who: "the customer", when: "the invoice date", what: "the product", cents: "the amount of the line" };
+const COLUMN = { who: "is the customer", when: "is the invoice date", what: "is the product", cents: "is the amount of the line", qty: "says how many were sold", unitCents: "is the price of one" };
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-function askColumns(name, text, pick) {
+/**
+ * Which column is which, one question a column, with Hubris's own reading already chosen and three of that column's
+ * values under it, so the owner checks by looking at their own words and changes what is wrong. The two it can do
+ * without (how many, and the price of one) are asked only when it found them.
+ */
+function askColumns(name, text, pick, notes = []) {
   const at = $("[data-said]");
   if (!at || !pick?.missing?.length) return;
+  const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
+  const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
+    [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
-  form.innerHTML = pick.missing.map((k) => `<label class="ob-in"><span class="ob-in-l">Which column is ${escHtml(COLUMN[k] ?? k)}?</span><select name="${escHtml(k)}" required><option value="">Choose a column</option>${pick.headings.map((h) => `<option>${escHtml(h)}</option>`).join("")}</select></label>`).join("")
-    + `<div class="ws-actions"><button type="submit" class="ws-btn ws-btn-1">Read it</button></div>`;
+  form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
+    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button>`;
   at.after(form);
-  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { picks: Object.fromEntries(new FormData(form)) }); });
+  form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that
@@ -256,18 +285,25 @@ document.addEventListener("drop", (e) => {
 
 // ── moving between rooms, and Today's moves (task 7c) ──
 let wasAccount = accountNow();
+let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
-  // back on Home from an account's page: the camera starts on that branch and glides out
-  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
-  wasAccount = accountNow();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
     if (status === 401) return showSignin();
+    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
     if (status === 200) view = data.view;
   }
-  if (businessNow() != null) await loadBusiness();
+  if (businessNow() != null) {
+    const status = await loadBusiness();
+    if (status === 401) return;
+    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+  }
+  // back on Home from an account's page: the camera starts on that branch and glides out
+  if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
+  wasAccount = accountNow();
+  shownAt = location.href;
   draw({ glide: true });
   scrollTo(0, 0);
 });
@@ -373,7 +409,9 @@ async function loadAlerts() {
   if (pushKey === undefined) {
     const { status, data } = await api("GET", null, "?push=1");
     if (status === 401) return showSignin();
-    pushKey = status === 200 ? data.key ?? null : null;
+    // a request that was lost is asked again the next time Settings opens
+    if (status !== 200) { box.hidden = true; return; }
+    pushKey = data.key ?? null;
   }
   if (!pushKey) { box.hidden = true; return; }
   const state = await alertsState().catch(() => "unsupported");
@@ -396,7 +434,11 @@ async function alertsDo(on, button) {
       said("Done. The next win reaches this device.");
     } else {
       const sub = await reg.pushManager.getSubscription();
-      if (sub) { await api("POST", { push: { off: sub.endpoint } }); await sub.unsubscribe(); }
+      if (sub) {
+        const { status } = await api("POST", { push: { off: sub.endpoint } });
+        if (status !== 200) throw new Error("the server was not told");
+        await sub.unsubscribe();
+      }
       await loadAlerts();
       said("Alerts are off for this device. They come to your email instead.");
     }
@@ -505,11 +547,27 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
+// a wrong file, taken back out of the history it joined (lib/file_history.js)
+document.addEventListener("click", async (e) => {
+  const out = e.target.closest?.("[data-file-out]");
+  if (!out) return;
+  if (!confirm(`Take ${out.dataset.name} back out? Its lines go, and what you had before it stays.`)) return;
+  out.disabled = true;
+  const { status, data } = await api("POST", { take_out: { kind: out.dataset.fileOut } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else out.disabled = false;
+  const said = $("[data-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
 let resizing;
-// only a new width lays the page out again: a phone's keyboard changes the height, and drawing then would take the words
-// out from under whoever is typing
-let drawnAt = innerWidth;
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (innerWidth === drawnAt || $("[data-doc]")) return; drawnAt = innerWidth; keepTyped(draw); }, 150); });
+// drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
+// screen that did turn waits while the owner is writing, or has a document open to print
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
+  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
+  || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
+addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (innerWidth === drawnAt) return; if (!writing()) draw(); }, 150); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -603,6 +661,21 @@ document.addEventListener("click", async (e) => {
   const said = $("[data-join-said]");
   if (said) said.textContent = data.said ?? data.say ?? "";
   b.disabled = false;
+});
+// the owner's yes or no to a change their own AI proposed (lib/owner_proposals.js): one at a time, so every button in the
+// card waits while one is kept
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-proposal]");
+  if (!b || b.disabled) return;
+  const all = document.querySelectorAll("[data-proposal]");
+  for (const x of all) x.disabled = true;
+  // a dropped connection says so and gives the buttons back
+  const { status, data } = await api("POST", { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1" } }).catch(() => ({ status: 0, data: {} }));
+  if (status === 401) return showSignin();
+  if (status === 200 && view) { view = { ...view, waiting: Math.max(0, (view.waiting ?? 1) - 1), businessMap: { html: data.html } }; draw(); }
+  const said = $("[data-business-said]");
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try again in a minute.";
+  for (const x of all) x.disabled = false;
 });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
@@ -722,7 +795,7 @@ async function sendPapers(files) {
   sendingPapers = true;
   try {
     // the Papers screen first, so what is said has a place
-    if (businessNow() !== "papers=1") { history.pushState(null, "", "#business?papers=1"); if (!await loadBusiness()) return; draw(); }
+    if (businessNow() !== "papers=1") { const from = location.href; history.pushState(null, "", "#business?papers=1"); const got = await loadBusiness(); if (got !== 200) { history.replaceState(null, "", from); if (got !== 401) sayLost(); return; } shownAt = location.href; draw(); }
     const photos = files.filter(isPhoto), sum = { read: 0, used: 0, ask: 0, left: 0, notes: [] };
     const sets = [...files.filter((f) => !isPhoto(f)).map((f) => ({ name: f.name, pages: async () => (f.size * 4 / 3 > MAX_SEND ? null : [{ name: f.name, data: await base64(f) }]) })),
       ...(photos.length ? [{ name: photos.length === 1 ? photos[0].name : `${photos.length} photos`, pages: () => photoPages(photos) }] : [])];

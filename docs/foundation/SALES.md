@@ -149,7 +149,7 @@ three is the one in `data/offer.json`.
 ### 4. The list and the work
 
 - **The caller dashboard becomes multi-caller.** Today `lib/caller.js` and the `call_attempts` table assume one
-  caller (Hagen) behind the Forest's door. Each caller gets their own login (magic link), their own queue and their
+  caller (Hagen) behind Hagen's private page (`/admin`). Each caller gets their own login (magic link), their own queue and their
   own stats. `call_attempts`, `call_leads` and `meets` gain a `caller_id`.
 - **One lead, one caller.** A lead is held by the caller who dials it for 30 days; nobody else is offered it.
   The do-not-call list is shared by everyone, at once.
@@ -159,7 +159,7 @@ three is the one in `data/offer.json`.
 
 ### 5. Managing them: what Hagen sees
 
-One screen in the Forest, a row per caller, for today, the week and all time: dials, conversations, demos booked,
+One screen on the private page, a row per caller, for today, the week and all time: dials, conversations, demos booked,
 demos held, customers signed, cash collected, commission owed and paid, and certification status. Under it, a
 leaderboard callers also see (their own row in full, others by first name and customers signed). Alerts only for what
 Hagen must act on: a do-not-call complaint, a caller's claim flagged as untrue, a chargeback.
@@ -202,11 +202,11 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 2. **The agreement draft and the job posting,** for Hagen and a lawyer to read.
 3. **Callers in the database:** a `callers` table, `caller_id` on leads, attempts and meets, one-lead-one-caller.
 4. **The caller app:** login, the course with its certifications, the multi-caller dashboard.
-5. **`/join`:** the application with the voice recording, and the tryout list in the Forest.
+5. **`/join`:** the application with the voice recording, and the tryout list on the private page.
 6. **The commission ledger,** written from the Stripe events the checkout already receives, paid once the charge clears, with
    clawback, and each caller's own view of it.
 7. **Payouts through Stripe Connect Express,** off until the live switch.
-8. **Hagen's team screen** in the Forest.
+8. **Hagen's team screen** on the private page.
 
 ## Open questions for Hagen
 

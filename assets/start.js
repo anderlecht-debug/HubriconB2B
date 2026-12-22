@@ -6,7 +6,7 @@
 //                  "Continue to checkout". No dollar figure is put on the file.
 //   C, card saved: back from Stripe: one button into setup in the owner app, the export this browser read carried there.
 //   D, not paid:   cancelled, open or expired: their reading and the button again.
-// The file is read with File.text() through /lib/start.js and kept only as read (its rows), never as dropped. Before
+// The file is read in this browser through /lib/formats.js and /lib/start.js and kept only as read (its rows), never as dropped. Before
 // payment the requests are the pay button, the payment check and the result's one note to /api/book: how many
 // accounts and lines were read, so Hagen hears of a drop at once (with the call's token, as it came, so the counts
 // land on that call's demo). None carries a file or a row. After payment the rows go to setup only through lib/carry.js, sent by
@@ -18,6 +18,8 @@ import { carryAgain, carryOf, carrySaid, carryWhen, KEPT, keptDo } from "/lib/ca
 // scripts/start-page.test.mjs holds the first screen to its budget.
 let treeCode = null;
 const loadTree = () => (treeCode ??= Promise.all([import("/lib/tree_data.js"), import("/lib/tree.js")]));
+// what opens a file of any format waits for one too
+const loadFormats = () => import("/lib/formats.js");
 // the result's layout (/assets/found.css), asked for with the tree's code once a file is dropped: the first screen
 // never carries it, and the result waits for it, so it never shows unlaid
 let foundLook = null;
@@ -31,6 +33,8 @@ const $ = (id) => document.getElementById(id);
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
 const meetToken = params.get("meet");   // a call's own file link (lib/meet_token.js); dropNotice drops anything else
+const adding = Boolean(meetToken) && params.get("add") === "file";   // the link sent before the call: only for adding the export
+$("found-ways").hidden = adding; $("found-added").hidden = !adding;
 const BANDS = ["arrive", "found", "paid", "not-paid", "stack", "objections"];
 const KEY_SESSION = "hubricon_start_session";
 const KEY_PAID = "hubricon_start_paid";
@@ -67,7 +71,7 @@ function show(name) {
     paid: ["paid"],
     "not-paid": ["not-paid", invoice ? "found" : "arrive"],
   }[name];
-  if (name !== "paid") on.push("stack", "objections");
+  if (name !== "paid" && !adding) on.push("stack", "objections");
   for (const b of BANDS) $(b).hidden = !on.includes(b);
   html.classList.remove("returning");
   place();
@@ -138,20 +142,29 @@ async function readFiles(picked) {
   let bad = null, read = false;
   for (const file of picked) {
     zone(`Reading ${file.name}…`);
-    let text;
-    try { text = await file.text(); } catch { bad = [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."]; continue; }
+    let text, notes = [];
+    try {
+      // a workbook, JSON or XML becomes plain rows here, in this browser; a PDF or a bank download is refused below by name
+      const opened = /\.(pdf|qfx|ofx|qbo)$/i.test(file.name) ? { text: "" } : await (await loadFormats()).readFile(await file.arrayBuffer());
+      if (opened.ask) { bad = [opened.ask, start.COLUMNS_LINE]; continue; }
+      ({ text, notes = [] } = opened);
+    } catch { bad = [`${file.name} could not be opened.`, "Save it again as .csv and drop it here."]; continue; }
     const got = start.readExport(file.name, text);
     // a file it cannot read is asked for by the four columns, all four named
     if (got.error) { bad = got.ask ? [got.ask, start.COLUMNS_LINE] : [got.error, got.detail]; continue; }
     if (got.kind !== "invoice_lines") { bad = [start.INVOICES_ONLY, start.COLUMNS_LINE]; continue; }
-    invoice = { name: file.name, parsed: got.parsed };
+    invoice = { name: file.name, parsed: got.parsed, notes };
     read = true;
   }
   drop.removeAttribute("aria-busy");
   if (!read) { if (bad) zone(bad, "bad"); return; }
   // the page changes in place to what Hubris found
   if (sample) zone("A CSV, one line per product sold. Read in this browser, like the sample.");
-  else zone(`Read: ${invoice.parsed.rows.length.toLocaleString("en-US")} invoice lines.`, "loaded");
+  else {
+    const said = `Read: ${invoice.parsed.rows.length.toLocaleString("en-US")} invoice lines.`;
+    // which sheets or lists were read and which were left, where the file held more than one
+    zone(invoice.notes.length ? [said, invoice.notes.join(" ")] : said, "loaded");
+  }
   await loadFoundLook();
   drawFound();
   show(view === "not-paid" ? "not-paid" : "found");
@@ -305,8 +318,9 @@ async function checkout(btn, { msg, off }) {
 }
 $("found-card").addEventListener("click", () => checkout($("found-card"), { msg: "found-msg", off: "found-off" }));
 $("meet-card-btn").addEventListener("click", () => checkout($("meet-card-btn"), { msg: "meet-msg", off: "meet-off" }));
-// a call's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file
-if (meetToken) { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); }
+// a call's own link: the pay button is on the first screen too, for an owner who said yes before dropping a file. The
+// link sent before the call (&add=file) is only for adding the export, so it opens on the drop box with nothing to pay
+if (meetToken && !adding) { $("meet-card").hidden = false; $("arrive").classList.add("is-meet"); }
 // on a call's link the rest of the first screen waits under one line, for an owner still deciding
 $("meet-more").addEventListener("click", () => {
   $("arrive").classList.toggle("is-meet", false);

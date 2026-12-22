@@ -61,7 +61,7 @@ through the connector.
 |---|---|---|
 | `Nothing goes out until you tap Send.` | A list has no Send, and nothing in the app has one | `This list sends nothing.` |
 | `It refreshes each morning from your invoice file.` | No file arrives each morning; files come when the owner sends them | `Checked again on every file you send.` |
-| `I've written it down for Hagen.` | The Forest shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the Forest lists unanswered asks with their words |
+| `I've written it down for Hagen.` | Hagen's private page shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the private page lists unanswered asks with their words |
 | `typed by nobody`, `he typed none of it` | Someone typed every invoice | `Built from the invoices you already have.` |
 | A line asking for a delivery log (hormozi-offer-architect's draft, 2026) | No delivery-log reader exists | Name only the files Hubris reads |
 | The owner's AI "writes nothing" | `propose_move` stores a proposal for Hagen | "stores only a proposal for Hagen" |
@@ -83,7 +83,7 @@ In this order:
 | Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Built and kept with a tap ("Ready on day one" below) |
 | A follow-up on a list: a note drafted when an account enters it, waiting for the owner's tap | After kept lists |
-| The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
+| The private page lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
 
 Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
 names must be one of the owner's own; a link carries conditions, never matched accounts; caps on a link's size, its
@@ -97,9 +97,9 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now eleven building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now twelve building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
-rule above made into code, and since 2026-12-20 three more on the owner's map (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
+rule above made into code, and since 2026-12-20 three more on the owner's map, with `propose` since 2026-12-21 (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
@@ -113,6 +113,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map (`
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves until the owner taps it in the app |
+| `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
 | `ask_for_a_part` | Writes, Hubricon only | The owner's words for something no block does yet, kept for Hagen (`npm run part-asks` reads them) |
 
 What was removed from the connector, with its code and tests (git keeps them): the statement and trades tools
@@ -325,13 +326,13 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 | Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and on Keep, never built twice. The request never carries it | `lib/owner_route.js` |
 | The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
 | The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |
-| What Hagen sees | The Forest, Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/forest_rooms.js` moneyView, `lib/forest_page.js` moneyRoom |
+| What Hagen sees | The private page (`/admin`), Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/admin_rooms.js` moneyView, `lib/admin_page.js` moneyRoom |
 | The cost | Model `claude-opus-5-6` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
 
 Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
 most one build's worst case. The engine makes no Anthropic call of its own.
 
-The same key, setting, limit and count cover the paper reader (component `reader`, `docs/build/PAPER.md`), so what one
+The same key, setting, limit and count cover the paper reader (component `paper`, `docs/build/PAPER.md`), so what one
 spends leaves less for the other.
 
 ## For Hagen to decide
@@ -351,5 +352,5 @@ spends leaves less for the other.
 
 ## Next action
 
-Build the kept list with the red team's fixes above, and with it the Forest's list of what owners asked that Hubris
+Build the kept list with the red team's fixes above, and with it the private page's list of what owners asked that Hubris
 could not answer.

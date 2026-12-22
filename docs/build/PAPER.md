@@ -15,7 +15,7 @@ only when it ties to the cent, when a checked paper for the same order proves it
 |---|---|---|
 | Sent | The owner chooses or drops PDFs, photos or saved emails (.eml) on Papers, opened from Your business. Photos are made smaller in the browser first. Photos chosen together are one paper's pages | `assets/owner-app.js`, `POST /api/owner { paper }` |
 | Opened | The kind is told from the file's own first bytes. An email's attachments are read, and its words too where they are the order themselves | `lib/paper_read.js` setsOf, `lib/paper_email.js` |
-| Copied | One call to the model for each file, inside the business's monthly limit (`data/ai.json`, `reader`). Its tokens are counted as component `reader` | `lib/paper_read.js` |
+| Copied | One call to the model for each file, inside the business's monthly limit (`data/ai.json`, `paper`). Its tokens are counted as component `paper` | `lib/paper_read.js` |
 | Checked | Line arithmetic (by the each, the dozen, the hundred or the thousand), subtotal, charges, total, dates, and codes that look like one of the owner's with a letter for a digit | `lib/paper.js` checkPaper |
 | Copied again | Only when the first copy does not add up. The second is not told what was wrong, because a reader told how much is missing can find exactly that much. If both read the same, the owner is told the paper itself may be wrong | `lib/paper_read.js` copySet |
 | Asked | What still does not add up waits under "Needs you", with what is wrong and a box for each figure. A fix is checked again. "Use it as it is" is the owner's word, and the log keeps what was wrong. One in use can be taken back and changed | `lib/owner_papers.js` |
@@ -55,7 +55,7 @@ Papers card does not show.
 screen, and a paper can be taken out.
 
 **How well the model reads is not known yet.** No model has read a paper: there is no key in the build environment, and a run
-spends Hagen's money. The scored test is ready (`scripts/trial/ai/reader.mjs`, on invented papers), and it must pass
+spends Hagen's money. The scored test is ready (`scripts/trial/ai/paper.mjs`, on invented papers), and it must pass
 before this is switched on. Those papers are clean set text and one email. No photo, scan or handwriting is among
 them, so photos need their own test on real paper before anyone is told they work.
 

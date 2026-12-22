@@ -116,7 +116,7 @@ export function standIn(bend = {}) {
       if (!p) throw new Error("the stand-in knows only the invented papers");
       const documents = structuredClone(p.copy);
       bend[p.id]?.(documents);
-      return { model: AI.reader.model, stop_reason: "end_turn", usage, content: [{ type: "text", text: JSON.stringify({ documents }) }] };
+      return { model: AI.paper.model, stop_reason: "end_turn", usage, content: [{ type: "text", text: JSON.stringify({ documents }) }] };
     },
   } };
 }

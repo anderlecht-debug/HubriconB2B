@@ -13,7 +13,8 @@ cases and nothing about how owners talk. [inference]
 | Step | What it does | File | Cases | Its score |
 |---|---|---|---|---|
 | `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 40 [measured] [count] | Never scored. No model has been run on it |
-| `reader` | Copies a supplier's bill, an order, a packing slip or an emailed order out as rows (`docs/build/PAPER.md`) | `lib/paper_read.js` | 14 [measured] [count] | Never scored. No model has been run on it |
+| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Never scored. No model has been run on it. With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
+| `paper` | Copies a supplier's bill, an order, a packing slip or an emailed order out as rows (`docs/build/PAPER.md`) | `lib/paper_read.js` | 14 [measured] [count] | Never scored. No model has been run on it |
 
 They are the only files in the product that call a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
 file of `lib/`, `api/`, `scripts/` and `engine/src/`].
@@ -49,7 +50,7 @@ and it is a change to the builder, not to this test.
 3. **Several asks.** Each case is asked three times, because a model does not answer the same way every time. A case
    marked one way and then another is counted as unsteady.
 4. **The bar.** At least 80% right and at most 10% wrong [inference: Claude's, Hagen's to change], and better than the
-   product does with no model. The reader's bar is higher, at least 85% right and at most 5% wrong [inference: Claude's],
+   product does with no model. The bar for `paper` is higher, at least 85% right and at most 5% wrong [inference: Claude's],
    because a figure misread and used without asking goes straight into the owner's numbers.
 
 ## What stops a step from shipping
@@ -61,8 +62,8 @@ and it is a change to the builder, not to this test.
 - a recorded score is **below** its bar.
 
 A step that was **never** scored does not fail the tests, so work goes on before a key is there. It must not be switched
-on until it is scored: for the builder and the reader, that means before `HUBRIS_BUILDER` is set to `on`, which turns on
-both (`docs/build/HAGEN.md`).
+on until it is scored: for the builder and `paper`, that means before `HUBRIS_BUILDER` is set to `on`, which turns on
+both, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
 
 ## Running a score
 

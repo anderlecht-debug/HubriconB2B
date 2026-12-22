@@ -3,7 +3,7 @@
  * The paper reader's bench (docs/build/PAPER.md): what gets through when a page is misread? It takes invented bills
  * whose every figure is known, puts one misread into each the way a reader of paper makes them, and counts how many
  * lib/paper.js stops and asks the owner about, and how many it would have used. No model is called: this tests the
- * check, and says nothing about how often a model misreads. That is the reader's scored test (scripts/trial/ai/reader.mjs).
+ * check, and says nothing about how often a model misreads. That is the reader's scored test (scripts/trial/ai/paper.mjs).
  *
  *   node scripts/trial/paper_bench.mjs        (about 10 seconds)
  *
