@@ -914,6 +914,83 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "work", says: "an owner gives three late invoices to the office person, who marks one waiting with a note from their own Today; the owner reads it, and a later file with one paid closes it without a tap",
+    async go({ page, url, world, check, shot }) {
+      const { app } = world, list = "#business?tool=Late+invoices", words = () => page.locator(APP).innerText();
+      await app.keep({ name: "Late invoices", asked: "Who owes me past the due day?", recipe: "late_invoices", inputs: {}, every: "day" });
+      // the office person has signed in once, so they are one of the people
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      await page.waitForSelector("[data-staff]");
+      check("nothing is theirs yet", !/MINE/.test(await words()), await words());
+
+      await page.goto(`${url}/${list}`, { waitUntil: "load" });
+      const bar = page.locator('form[data-work="many"]'), said = bar.locator("[data-work-said]"), ticks = page.locator("[data-work-tick]");
+      await bar.waitFor();
+      const open = async () => { const m = (await page.locator(".wo-open").innerText()).match(/^([\d,]+) still open, total \$([\d,.]+)/); return m ? m.slice(1).map((x) => Number(x.replace(/,/g, ""))) : [NaN, NaN]; };
+      const [before, dollars] = await open();
+      check("how many and how much is still open", before > 3 && dollars > 0, await page.locator(".wo-open").innerText());
+      await bar.locator("button").click();
+      check("a save with nothing ticked says so", (await said.innerText()) === "Tick the ones it is for first.", await said.innerText());
+      for (const i of [0, 1, 2]) await ticks.nth(i).check();
+      const keys = await ticks.evaluateAll((all) => all.slice(0, 3).map((t) => t.dataset.key));
+      await bar.locator('[name="who"]').selectOption({ label: "Sam Invented" });
+      await bar.locator('[name="due"]').fill("2026-06-19");
+      await shot("ticked");
+      await bar.locator("button").click();
+      await said.filter({ hasText: "3 rows: given to Sam Invented." }).waitFor();
+      await shot("given");
+
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      const mine = page.locator('form[data-work="mine"]');
+      await mine.first().waitFor();
+      check("the three are on the office person's own Today", (await mine.count()) === 3 && /3 are yours to finish/.test(await words()), await words());
+      await shot("office-today");
+      const waits = page.locator(`form[data-work="mine"][data-key=${JSON.stringify(keys[0])}]`);
+      await waits.locator('[name="note"]').fill("Promised for Friday");
+      // the same row is changed on another device first: nothing typed is lost, and a second tap keeps it
+      const other = await page.evaluate(async (f) => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ work: { list: f.list, rows: [{ kind: f.kind, key: f.key, at: f.at }], set: { due: "2026-06-22" }, today: true } }) })).status, await waits.evaluate((f) => ({ ...f.dataset })));
+      await waits.locator('button[value="waiting"]').click();
+      const card = page.locator('[data-work-card="mine"] [data-work-said]');
+      await card.filter({ hasText: "was changed since you opened this" }).waitFor();
+      check("a row changed elsewhere says so, and the note is still in its box", other === 200 && (await waits.locator('[name="note"]').inputValue()) === "Promised for Friday" && /due Jun 22/.test(await words()), await words());
+      await waits.locator('button[value="waiting"]').click();
+      await page.locator('[data-work-card="mine"] [data-work-said]').filter({ hasText: "Marked waiting." }).waitFor();
+      check("it says waiting, with the note kept", /Waiting/.test(await page.locator(".wo-mine", { has: waits }).innerText()) && (await waits.locator('[name="note"]').inputValue()) === "Promised for Friday", await words());
+      await shot("office-waiting");
+
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.locator('[data-work-card="team"]').waitFor();
+      const team = await page.locator('[data-work-card="team"]').innerText();
+      check("the owner's Today says who has them, and the note", /Sam Invented: 3 \(1 waiting\)/.test(team) && /Promised for Friday/.test(team), team);
+      await shot("owner-today");
+
+      // the next export has that invoice paid: the owner sends the file, and nothing else is done
+      const { rows } = await app.store.inputs(app.id), no = keys[0].split("|").at(-1), paid = rows.filter((r) => r.invoice === no);
+      const csv = [["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount", "Due Date", "Paid Date"],
+        ...paid.map((r) => [r.invoice, r.when, r.who, r.whoNo, r.code, `"${r.what.replace(/"/g, '""')}"`, r.qty, (r.unitCents / 100).toFixed(2), (r.cents / 100).toFixed(2), r.due, "2026-06-04"])].map((r) => r.join(",")).join("\n");
+      await page.locator("input[type=file]").first().setInputFiles({ name: "MADE-UP-paid.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+      await page.waitForFunction(() => /I read/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      const news = await page.locator('[data-work-card="team"]').innerText();
+      check("the owner's Today says it closed by itself", /Closed by itself: no longer on the list/.test(news) && /Sam Invented: 2/.test(news), news);
+      await shot("owner-closed");
+      await page.evaluate((h) => { location.hash = h; }, list);
+      await page.locator(".wo-closed").waitFor();
+      const [after, left] = await open(), cents = paid.reduce((s, r) => s + r.cents, 0);
+      check("one fewer is open, by that invoice's dollars", after === before - 1 && Math.abs(dollars - left - cents / 100) <= 1, `${before} ${dollars}, then ${after} ${left}`);
+      await page.locator(".wo-closed summary").first().click();
+      const history = await page.locator(".wo-closed").innerText();
+      check("the list keeps what happened to it", history.includes(no) && /marked it waiting and wrote .Promised for Friday/.test(history) && /You gave it to Sam Invented/.test(history), history);
+      await shot("list-closed");
+
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      await mine.first().waitFor();
+      check("the office person is told, and has two left", (await mine.count()) === 2 && /closed by itself on/.test(await words()), await words());
+      await shot("office-after");
+    },
+    // the change that came second answers 409
+    allow: [/409/],
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });

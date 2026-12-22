@@ -15,10 +15,10 @@ they open.
 | Role | Opens | Starts with | May do |
 |---|---|---|---|
 | Owner | Everything | Costs and prices | Everything, and says who else may |
-| Manager | Today, Built, the map, the files, the papers | Costs and prices | Every action on the map, filling in many at once, the lists, the gaps, joins, groups, files |
-| Sales | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs |
-| Office | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, mark jobs done |
-| Warehouse | Their own Today, their lists, the map | Neither | Mark jobs done |
+| Manager | Today, Built, the map, the files, the papers | Costs and prices | Every action on the map, filling in many at once, the lists and who has each row of them, the gaps, joins, groups, files |
+| Sales | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, work the rows of a list |
+| Office | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, mark jobs done, work the rows of a list |
+| Warehouse | Their own Today, their lists, the map | Neither | Mark jobs done, work the rows of a list |
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens what sales does, cut to what they see, since the
@@ -27,7 +27,8 @@ owner's Today and Built are worked out from both. The plan, the people, a drop f
 
 ## Their own Today, and the owner's lists
 
-`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the open jobs and quotes, for a role that may answer
+`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the rows of a list that are theirs to finish
+(`docs/build/WORK.md`), first; the open jobs and quotes, for a role that may answer
 them; the items running low; and the owner's lists due that day, with the others named and linked. Keeping a list,
 changing one and Built stay the owner's and a full manager's.
 
