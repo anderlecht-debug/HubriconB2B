@@ -70,6 +70,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
 - **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
   own map, so someone who may not see costs is not told that a price is below one.
+- **Paperwork for a whole list** (`lib/paperwork.js`): purchase orders are made by the owner or a manager. A manager who may
+  not see costs makes them with no price on the page. The rest go to anyone who may see every figure on the page: statements for who sees prices, job sheets and
+  packing lists for the warehouse. Pages made before open under the same rule, so nobody reaches one through its address.
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.
@@ -81,6 +84,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   read on the map as that person sees it, so with the dollars held back there is nothing to say.
 - **Where work waits keeps its days and loses its dollars** (`lib/flow.js`): how long something has waited is open to
   everyone, what it comes to is a price, and the list then no longer comes by who owes the most.
+- **A board or a calendar follows the actions behind it** (`lib/move.js`): a card moves only for a role that may take the
+  action the move is, checked again when it is sent. The warehouse finishes a job and sales marks a quote; neither moves the
+  other's, and the board says who can. A card leaves out what is held back, and so does what a column adds up to.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.

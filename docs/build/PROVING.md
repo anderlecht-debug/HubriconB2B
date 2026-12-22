@@ -121,6 +121,8 @@ So the words of an owner who talks that way are the AI builder's to read (`lib/a
 A word the list does not use now makes the reader unsure, and the list's own line names the word. The 3 left come from the ear, [measured: on invented sentences] [count]
 which hears a shared list (late payers, stock running low) in a sentence about the shop's own things. The list is shown with the line it is drawn at before the owner keeps it.
 
+The bench also puts a few asks for a board or a calendar to the same shops (`views`). They were written beside the reader, so they show only that nothing was lost.
+
 ### Gap by gap
 
 "True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that

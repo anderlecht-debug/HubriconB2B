@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkKind } from "../../lib/ontology.js";
-import { SETS, count, score, surely } from "./own_kinds.mjs";
+import { SETS, VIEWS, count, score, surely } from "./own_kinds.mjs";
 
 test("every invented shop's kinds are ones an owner could set up, and every answer names something entered", () => {
   for (const { businesses, sentences } of Object.values(SETS)) {
@@ -26,4 +26,8 @@ test("a list that is not what was asked is not said to be sure, however roundabo
   assert.ok(sure.wrong <= 3, JSON.stringify(sure));
   // and it is still sure of nearly all it gets right
   for (const [set, least] of [["practice", 124], ["last", 69]]) { const s = surely(score(SETS[set])); assert.ok(s.said - s.wrong >= least && s.wrong <= 1, `${set} ${JSON.stringify(s)}`); }
+});
+
+test("a board or a calendar asked for is that view, and one the kind does not have is not made up", () => {
+  assert.deepEqual(score(VIEWS).filter((r) => r.as !== "right"), []);
 });

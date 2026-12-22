@@ -12,6 +12,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { mountBoard } from "/assets/board.js";
 import { mountWork } from "/assets/owner-work.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
@@ -21,6 +22,8 @@ import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountShape } from "/assets/shape.js";
+import { mountIntro } from "/assets/owner-intro.js";
+import { mountPaperwork } from "/assets/paperwork.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -77,12 +80,17 @@ async function waiting(asked) {
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
   const asked = location.hash;
-  const { status, data } = await waiting(api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`));
+  const { status, data } = await waiting(businessScreen());
   // the owner has opened something else since: this answer is not for the screen they are on
   if (location.hash !== asked) return PASSED;
-  if (status === 401) showSignin();
-  if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
+  if (status === 200 && view) view = { ...view, businessMap: data };
   return status;
+}
+/** The screen of the map this address is of: its HTML, and which save a board on it was drawn from. */
+async function businessScreen() {
+  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
+  if (status === 401) showSignin();
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -96,6 +104,8 @@ function sizes() {
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
+// the introduction (assets/owner-intro.js): four short jobs on their own business, watched for as they are done
+const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, room: () => roomNow(), draw: () => draw() });
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
@@ -110,7 +120,8 @@ function draw({ glide = false } = {}) {
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   const half = work?.half();   // who has a row of a list, half filled in
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
+  intro.ready();
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), ...sizes() });
   if (mcpWasOpen) mcpShow();
   if (half) work.put(half);
   const box = $("[data-gap-words]");
@@ -140,9 +151,23 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
+  intro.drawn();
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
 }
 
+/** The host takes a request up to 4.5 MB. A larger one goes squeezed: three years of invoices are about a sixth of their size. */
+const SEND_MOST = 4_400_000, SQUEEZE_OVER = 1_000_000;
+const TOO_BIG = "That file is larger than I take in one go. Send it as two files, each covering part of the dates.";
+/** What to send for a body: { type, body }, or null when it is too large however it goes. */
+async function packed(body) {
+  const plain = { type: "application/json", body: JSON.stringify(body) };
+  if (plain.body.length <= SQUEEZE_OVER) return plain;
+  const whole = new Blob([plain.body]);
+  if (!globalThis.CompressionStream) return whole.size <= SEND_MOST ? plain : null;
+  let small;
+  try { small = await new Response(whole.stream().pipeThrough(new CompressionStream("gzip"))).blob(); } catch { return whole.size <= SEND_MOST ? plain : null; }
+  return small.size <= SEND_MOST ? { type: "application/gzip", body: await small.arrayBuffer() } : null;
+}
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
   // a sitting first: it is the newest thing this browser was handed, and signing in clears it. Without one, the
   // owner's own session travels as its cookie
@@ -151,9 +176,11 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   if (!sit && sittingOnly) return { status: 401, data: {} };
   // a dropped connection answers like any other failure, so every button that asked comes back to life and says so
   let res;
+  const sent = body ? await packed(body) : null;
+  if (body && !sent) return { status: 413, data: { say: TOO_BIG } };
   try { res = await fetch(`/api/owner${query}`, {
-    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(body ? { "content-type": "application/json" } : {}) },
-    body: body ? JSON.stringify(body) : undefined,
+    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(sent ? { "content-type": sent.type } : {}) },
+    body: sent?.body,
   }); } catch { return { status: 0, data: {} }; }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
@@ -196,10 +223,17 @@ function reading(name) {
   const st = $("[data-state-said]");
   if (st) st.textContent = `Reading ${name}.`;
 }
+/** The page as it stands has been drawn; a tab nobody is looking at draws nothing, so it never waits long. */
+const painted = () => new Promise((done) => { requestAnimationFrame(() => setTimeout(done)); setTimeout(done, 150); });
 async function send(file) {
   const line = $("[data-live]");
   if (line) line.textContent = `Reading ${file.name}.`;
   reading(file.name);
+  // during setup the count under the steps is where it is said
+  const count = $("[data-count]");
+  if (count) count.textContent = "READING YOUR FILE";
+  // that line is on the screen before a large file keeps the page busy
+  await painted();
   // a workbook, JSON or XML becomes plain rows here, in this browser (lib/formats.js, loaded with the first file)
   let got = null;
   try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer()); } catch { /* it could not be opened */ }
@@ -233,6 +267,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   // under the steps, the lines of the file as Hubris takes them in
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
+  await painted();
   let status = 0, data = {};
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
@@ -406,7 +441,7 @@ addEventListener("hashchange", async () => {
   draw({ glide: true });
   scrollTo({ top: to, behavior: "instant" });
   findNow();
-  if (toPanel) $("[data-work-panel]")?.scrollIntoView({ block: "center" });
+  if (toPanel) panelShown();
   toPanel = false;
 });
 addEventListener("keydown", (e) => {
@@ -677,7 +712,7 @@ document.addEventListener("submit", async (e) => {
   button.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "say", words } });
   if (status === 401) return showSignin();
-  if (status === 200) { box.value = ""; view = data.view; draw(); }
+  if (status === 200) { box.value = ""; view = data.view; draw(); intro.did("gap"); }
   else button.disabled = false;
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
@@ -713,7 +748,7 @@ document.addEventListener("click", async (e) => {
 let resizing;
 // drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
 // screen that did turn waits while the owner is writing, or has a document open to print
-const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-own-sheet-view], [data-kind-form]")
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]")
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
@@ -890,15 +925,27 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
+mountBoard({ root: $("#app"), api, showSignin, today, writing, drawnAt: () => view?.businessMap?.stamp ?? null,
+  async redraw(still) {
+    const from = location.hash;
+    if (businessNow() == null) return false;
+    const { status, data } = await businessScreen();
+    if (status !== 200 || !view || location.hash !== from || !still()) return false;
+    view = { ...view, businessMap: data };
+    draw();
+    return true;
+  } });
 // who has each row of a list, and what is yours (lib/work.js)
 work = mountWork({ root: $("#app"), api, showSignin, address: () => businessNow() ?? "",
   shown(data) { if (!view) return; view = data.view ? { ...data.view, ...(view.businessMap ? { businessMap: view.businessMap } : {}) } : { ...view, businessMap: { html: data.html } }; if (!data.view) todayMoved = true; draw(); } });
-// a row's name in "Who has it" opens that row's form, which a phone puts under the table
+// a row's name in "Who has it", or a card's where its tool shows it beside the board, opens what is under the table or the board
 let toPanel = false;
+const panelShown = () => $("[data-work-panel], .bd ~ .ws-lower .ws-details")?.scrollIntoView({ block: "center" });
 document.addEventListener("click", (e) => {
-  if (!e.target.closest?.("[data-work-open]")) return;
+  if (!e.target.closest?.('[data-work-open], .bd-t[href*="selected="]')) return;
   toPanel = true;
-  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); $("[data-work-panel]")?.scrollIntoView({ block: "center" }); }
+  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); panelShown(); }
 });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
@@ -934,7 +981,7 @@ document.addEventListener("submit", async (e) => {
   const args = Object.fromEntries(new FormData(f));
   const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
@@ -942,6 +989,8 @@ document.addEventListener("submit", async (e) => {
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept
 const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
+// paperwork for a whole list: looked over, made and opened to print
+mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
 mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,

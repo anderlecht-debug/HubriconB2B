@@ -5,7 +5,7 @@
 const $ = (s, el = document) => el.querySelector(s);
 const UNSURE = "The connection dropped, so I can't tell if that went through. Open this page again and look before you try it again.";
 const BIG = "That file is larger than I take in one go. Save the one sheet as its own file, or send it as two.";
-const MAX_BYTES = 4_000_000;   // under Vercel's 4.5 MB request limit
+const MAX_BYTES = 30_000_000;   // what /api/owner reads at once (lib/owner_route.js MAX_FILE_CHARS); post() squeezes it and says so if it is still too large
 const LOST = "That didn't go through. Check your connection and try again.";
 
 /** A chosen file as its sheets: { sheets: [{ name, text }] }, or { say }, why it can't be read. */
