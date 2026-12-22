@@ -53,8 +53,7 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
   and its lines stay on the map (`quote_line`), logged as `write_quote`.
 - A role that logs quotes and sees prices can write one (`docs/build/ACCESS.md`). Without costs, they are not told a
   price is below one.
-- Two quotes, or a quote and an action, kept at the same moment are both kept. A file, note or gap saved in that moment
-  can still undo one (`docs/build/ACCESS.md`, "State").
+- Two quotes, or a quote and an action, kept at the same moment are both kept, each quote with its own number.
 - A quote holds 40 lines at most [count] [sourced: lib/quote.js MAX_QUOTE_LINES]. All of a business's quotes together
   hold 5,000 lines [count] [sourced: lib/ontology.js maxEntered]. Past either, it is refused whole and nothing is cut.
 

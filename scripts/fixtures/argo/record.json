@@ -140,7 +140,7 @@
 "Query: payments 2": {"name":"Query: payments 2","asked":"The payments, by account","query":{"table":"payments","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_to_pay","days_after_due"],"limit":10},"every":"day"},
 "Query: payments counted": {"name":"Query: payments counted","asked":"How many payments by account","query":{"table":"payments","where":[],"group_by":["account"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: bills 1": {"name":"Query: bills 1","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","date","supplier","code","qty"],"limit":10},"every":"day"},
-"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
+"Query: bills 2, as kept before": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
 "Query: bills counted": {"name":"Query: bills counted","asked":"How many bills by item","query":{"table":"bills","where":[],"group_by":["item"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: stock 1": {"name":"Query: stock 1","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","code","supplier","on_hand","counted_on"],"limit":10},"every":"day"},
 "Query: stock 2": {"name":"Query: stock 2","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","a_week","days_left","running_low","trend"],"limit":10},"every":"day"},
@@ -201,7 +201,8 @@
 "Recipe: slow_payers": {"name":"Recipe: slow_payers","asked":"Two of my big accounts stretch me to sixty days. Who's paying late?","recipe":"slow_payers","inputs":{},"every":"day"},
 "Recipe: ordering_less": {"name":"Recipe: ordering_less","asked":"Tell me when one of my top accounts orders half what they normally do.","recipe":"ordering_less","inputs":{},"every":"day"},
 "Recipe: month_by_month": {"name":"Recipe: month_by_month","asked":"Every month I build a spreadsheet of what each customer bought","recipe":"month_by_month","inputs":{},"every":"day"},
-"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"}
+"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
+"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).","digest":"f7fda0363e5c9c65"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -253,7 +254,7 @@
 "Query: payments 2": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: days to pay: 18 days; days after due: -12 days.","digest":"4c17b42f334ad553"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: payments counted": {"blocks":{"list":{"says":"40 rows, first Joe's Diner: count: 75.","digest":"054e77d901117ab8"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 1": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: date: 2025-06-09; supplier: GULF COAST POULTRY; code: CHK40; qty: 1 units.","digest":"6c55e73fc2f5fd54"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: unit cost usd: $88; amount usd: $88; credit: no.","digest":"28d06be15772df63"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2, as kept before": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: unit cost usd: $88; amount usd: $88; credit: no.","digest":"28d06be15772df63"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills counted": {"blocks":{"list":{"says":"19 rows, first Chicken thighs, 40 lb case: count: 78.","digest":"51435f15895b7d67"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 1": {"blocks":{"list":{"says":"18 rows, first Fryer oil, 35 lb jug: code: FRY35; supplier: LONE STAR OILS; on hand: 90 units; counted on: 2026-11-02.","digest":"69482cd9a946a1e4"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 2": {"blocks":{"list":{"says":"18 rows, first Fryer oil, 35 lb jug: a week: 157 units; days left: 4 days; running low: yes; trend: steady.","digest":"75312eddad5fffd7"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
@@ -314,7 +315,8 @@
 "Recipe: slow_payers": {"blocks":{"list":{"says":"1 rows, first Northside Grill: Pays in about 57 days. $7,704 open now.","digest":"93cfbe9640809e31"},"later":{"says":"1 rows, first Northside Grill: Pays in about 57 days. $7,704 open now.","digest":"93cfbe9640809e31"},"young":{"says":"0 rows","digest":"e3914e6c237f51e1"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: ordering_less": {"blocks":{"list":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"later":{"says":"15 rows, first Elm Fork Barbecue: $0 lately, against a usual $3,549 (-100%).","digest":"b7ac8d40db997656"},"young":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: month_by_month": {"blocks":{"list":{"says":"40 rows, first Elm Fork Barbecue: Nov 2026: $7,739; Oct 2026: $8,140; In all: $146,947.","digest":"7bd211067eb68d9e"},"later":{"says":"40 rows, first Elm Fork Barbecue: Nov 2026: $7,739; Oct 2026: $8,140; In all: $146,947.","digest":"7bd211067eb68d9e"},"young":{"says":"11 rows, first Elm Fork Barbecue: Jul 2025, so far: $1,320; Jun 2025: $7,969; In all: $9,289.","digest":"45078db286e0dd03"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Rockwall Harbor Kitchen: First order Aug 23; 5 orders since the start, $5,803 in all.","digest":"56818561f7b5f6f1"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Rockwall Harbor Kitchen: First order Aug 23; 5 orders since the start, $5,803 in all.","digest":"56818561f7b5f6f1"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: unit cost usd: $88; amount usd: $88; credit: no; bill: B-7001.","digest":"88313825cebdd90d"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "metals": {
@@ -368,7 +370,7 @@
 "Query: payments 2": {"name":"Query: payments 2","asked":"The payments, by account","query":{"table":"payments","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_to_pay","days_after_due"],"limit":10},"every":"day"},
 "Query: payments counted": {"name":"Query: payments counted","asked":"How many payments by account","query":{"table":"payments","where":[],"group_by":["account"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: bills 1": {"name":"Query: bills 1","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","date","supplier","code","qty"],"limit":10},"every":"day"},
-"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
+"Query: bills 2, as kept before": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
 "Query: bills counted": {"name":"Query: bills counted","asked":"How many bills by item","query":{"table":"bills","where":[],"group_by":["item"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: stock 1": {"name":"Query: stock 1","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","code","supplier","on_hand","counted_on"],"limit":10},"every":"day"},
 "Query: stock 2": {"name":"Query: stock 2","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","a_week","days_left","running_low","trend"],"limit":10},"every":"day"},
@@ -429,7 +431,8 @@
 "Recipe: slow_payers": {"name":"Recipe: slow_payers","asked":"Two of my big accounts stretch me to sixty days. Who's paying late?","recipe":"slow_payers","inputs":{},"every":"day"},
 "Recipe: ordering_less": {"name":"Recipe: ordering_less","asked":"Tell me when one of my top accounts orders half what they normally do.","recipe":"ordering_less","inputs":{},"every":"day"},
 "Recipe: month_by_month": {"name":"Recipe: month_by_month","asked":"Every month I build a spreadsheet of what each customer bought","recipe":"month_by_month","inputs":{},"every":"day"},
-"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"}
+"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
+"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).","digest":"0cbfa5940a6ee3a4"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -481,7 +484,7 @@
 "Query: payments 2": {"blocks":{"list":{"says":"200 rows, first Ironhorse Fabrication: days to pay: 13 days; days after due: -17 days.","digest":"2cfbbbd73376616c"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: payments counted": {"blocks":{"list":{"says":"40 rows, first Ironhorse Fabrication: count: 107.","digest":"d40d43a303bfa02e"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 1": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: date: 2025-06-09; supplier: GALVESTON BAY STEEL; code: ANG20; qty: 10 units.","digest":"bb4f82fdb26c1bbd"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: unit cost usd: $46; amount usd: $460; credit: no.","digest":"9d7fee5cc7d42819"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2, as kept before": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: unit cost usd: $46; amount usd: $460; credit: no.","digest":"9d7fee5cc7d42819"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills counted": {"blocks":{"list":{"says":"19 rows, first Steel angle, 2x2x1/4, 20 ft: count: 78.","digest":"9569d9a1d0d1ca5a"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 1": {"blocks":{"list":{"says":"18 rows, first Aluminum sheet, .063, 4x8: code: ALS48; supplier: BAYOU ALUMINUM; on hand: 24 units; counted on: 2026-11-02.","digest":"3f34aa4920e8f510"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 2": {"blocks":{"list":{"says":"18 rows, first Aluminum sheet, .063, 4x8: a week: 42.8 units; days left: 4 days; running low: yes; trend: steady.","digest":"1607a21739d5d366"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
@@ -542,7 +545,8 @@
 "Recipe: slow_payers": {"blocks":{"list":{"says":"1 rows, first Gulf Freeport Constructors: Pays in about 57 days. $7,089 open now.","digest":"eb84c43f9094ef16"},"later":{"says":"1 rows, first Gulf Freeport Constructors: Pays in about 57 days. $7,089 open now.","digest":"eb84c43f9094ef16"},"young":{"says":"0 rows","digest":"e3914e6c237f51e1"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: ordering_less": {"blocks":{"list":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"later":{"says":"15 rows, first Ironhorse Fabrication: $0 lately, against a usual $5,062 (-100%).","digest":"45be77bb2946fd8a"},"young":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: month_by_month": {"blocks":{"list":{"says":"40 rows, first Ironhorse Fabrication: Nov 2026: $11,270; Oct 2026: $10,861; In all: $201,654.","digest":"6771b479dbadeeb8"},"later":{"says":"40 rows, first Ironhorse Fabrication: Nov 2026: $11,270; Oct 2026: $10,861; In all: $201,654.","digest":"6771b479dbadeeb8"},"young":{"says":"11 rows, first Ironhorse Fabrication: Jul 2025, so far: $1,864; Jun 2025: $10,686; In all: $12,550.","digest":"2efab40e57531795"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Riverside Process Plant: First order Aug 23; 5 orders since the start, $2,442 in all.","digest":"145ef21d94547d51"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Riverside Process Plant: First order Aug 23; 5 orders since the start, $2,442 in all.","digest":"145ef21d94547d51"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: unit cost usd: $46; amount usd: $460; credit: no; bill: B-7001.","digest":"4ad1f0ce7d633747"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "packaging": {
@@ -596,7 +600,7 @@
 "Query: payments 2": {"name":"Query: payments 2","asked":"The payments, by account","query":{"table":"payments","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_to_pay","days_after_due"],"limit":10},"every":"day"},
 "Query: payments counted": {"name":"Query: payments counted","asked":"How many payments by account","query":{"table":"payments","where":[],"group_by":["account"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: bills 1": {"name":"Query: bills 1","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","date","supplier","code","qty"],"limit":10},"every":"day"},
-"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
+"Query: bills 2, as kept before": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
 "Query: bills counted": {"name":"Query: bills counted","asked":"How many bills by item","query":{"table":"bills","where":[],"group_by":["item"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: stock 1": {"name":"Query: stock 1","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","code","supplier","on_hand","counted_on"],"limit":10},"every":"day"},
 "Query: stock 2": {"name":"Query: stock 2","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","a_week","days_left","running_low","trend"],"limit":10},"every":"day"},
@@ -657,7 +661,8 @@
 "Recipe: slow_payers": {"name":"Recipe: slow_payers","asked":"Two of my big accounts stretch me to sixty days. Who's paying late?","recipe":"slow_payers","inputs":{},"every":"day"},
 "Recipe: ordering_less": {"name":"Recipe: ordering_less","asked":"Tell me when one of my top accounts orders half what they normally do.","recipe":"ordering_less","inputs":{},"every":"day"},
 "Recipe: month_by_month": {"name":"Recipe: month_by_month","asked":"Every month I build a spreadsheet of what each customer bought","recipe":"month_by_month","inputs":{},"every":"day"},
-"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"}
+"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
+"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,203 in a usual 4 weeks before (-55%).","digest":"d0421ff54fd0a2c5"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -709,7 +714,7 @@
 "Query: payments 2": {"blocks":{"list":{"says":"200 rows, first Montrose Gift Shop: days to pay: 17 days; days after due: -13 days.","digest":"3235a6857e7dbab3"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: payments counted": {"blocks":{"list":{"says":"40 rows, first Montrose Gift Shop: count: 76.","digest":"0646fd855f9f8f17"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 1": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: date: 2025-06-09; supplier: BAYOU CORRUGATED; code: BOX18; qty: 8 units.","digest":"d45108e51b985e28"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: unit cost usd: $30; amount usd: $240; credit: no.","digest":"7f9864b3204e9770"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2, as kept before": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: unit cost usd: $30; amount usd: $240; credit: no.","digest":"7f9864b3204e9770"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills counted": {"blocks":{"list":{"says":"19 rows, first Boxes, 18x12x12, 25 ct: count: 78.","digest":"10c0eaa96b43d105"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 1": {"blocks":{"list":{"says":"18 rows, first Stretch film, 18 in, 4 rolls: code: STF18; supplier: GULF FILM CO; on hand: 34 units; counted on: 2026-11-02.","digest":"db1d062f9a0271eb"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 2": {"blocks":{"list":{"says":"18 rows, first Stretch film, 18 in, 4 rolls: a week: 58.9 units; days left: 4 days; running low: yes; trend: steady.","digest":"33dbc7d95c8a89ba"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
@@ -770,7 +775,8 @@
 "Recipe: slow_payers": {"blocks":{"list":{"says":"1 rows, first Clear Lake Medical Supply: Pays in about 57 days. $7,988 open now.","digest":"1ce15a860da2934c"},"later":{"says":"1 rows, first Clear Lake Medical Supply: Pays in about 57 days. $7,988 open now.","digest":"1ce15a860da2934c"},"young":{"says":"0 rows","digest":"e3914e6c237f51e1"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: ordering_less": {"blocks":{"list":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"later":{"says":"15 rows, first Port City Warehousing: $0 lately, against a usual $3,829 (-100%).","digest":"d46254bbb8def596"},"young":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: month_by_month": {"blocks":{"list":{"says":"40 rows, first Ship Right Fulfillment: Nov 2026: $8,616; Oct 2026: $8,371; In all: $159,871.","digest":"770f6c4405fb0a32"},"later":{"says":"40 rows, first Ship Right Fulfillment: Nov 2026: $8,616; Oct 2026: $8,371; In all: $159,871.","digest":"770f6c4405fb0a32"},"young":{"says":"11 rows, first Port City Warehousing: Jul 2025, so far: $1,375; Jun 2025: $8,367; In all: $9,742.","digest":"3b067b4155393ae5"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Westchase Warehousing: First order Aug 23; 5 orders since the start, $5,374 in all.","digest":"ba28ed616e5fe6b4"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Westchase Warehousing: First order Aug 23; 5 orders since the start, $5,374 in all.","digest":"ba28ed616e5fe6b4"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: unit cost usd: $30; amount usd: $240; credit: no; bill: B-7001.","digest":"d7f59c7acd9cf378"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "fabrication": {
@@ -824,7 +830,7 @@
 "Query: payments 2": {"name":"Query: payments 2","asked":"The payments, by account","query":{"table":"payments","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_to_pay","days_after_due"],"limit":10},"every":"day"},
 "Query: payments counted": {"name":"Query: payments counted","asked":"How many payments by account","query":{"table":"payments","where":[],"group_by":["account"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: bills 1": {"name":"Query: bills 1","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","date","supplier","code","qty"],"limit":10},"every":"day"},
-"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
+"Query: bills 2, as kept before": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit"],"limit":10},"every":"day"},
 "Query: bills counted": {"name":"Query: bills counted","asked":"How many bills by item","query":{"table":"bills","where":[],"group_by":["item"],"measures":[{"op":"count"}],"sort":[],"limit":10},"every":"day"},
 "Query: stock 1": {"name":"Query: stock 1","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","code","supplier","on_hand","counted_on"],"limit":10},"every":"day"},
 "Query: stock 2": {"name":"Query: stock 2","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","a_week","days_left","running_low","trend"],"limit":10},"every":"day"},
@@ -885,7 +891,8 @@
 "Recipe: slow_payers": {"name":"Recipe: slow_payers","asked":"Two of my big accounts stretch me to sixty days. Who's paying late?","recipe":"slow_payers","inputs":{},"every":"day"},
 "Recipe: ordering_less": {"name":"Recipe: ordering_less","asked":"Tell me when one of my top accounts orders half what they normally do.","recipe":"ordering_less","inputs":{},"every":"day"},
 "Recipe: month_by_month": {"name":"Recipe: month_by_month","asked":"Every month I build a spreadsheet of what each customer bought","recipe":"month_by_month","inputs":{},"every":"day"},
-"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"}
+"Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
+"Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).","digest":"4c7af5e99aac1a23"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -937,7 +944,7 @@
 "Query: payments 2": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: days to pay: 18 days; days after due: -12 days.","digest":"754e7424421e3302"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: payments counted": {"blocks":{"list":{"says":"40 rows, first Joe's Well Service: count: 76.","digest":"3859e617be354329"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 1": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: date: 2025-06-09; supplier: GULF COAST BRONZE; code: BSH10; qty: 11 units.","digest":"e1c4a6fc09941c37"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: unit cost usd: $42; amount usd: $462; credit: no.","digest":"88d277f4af36e924"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2, as kept before": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: unit cost usd: $42; amount usd: $462; credit: no.","digest":"88d277f4af36e924"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills counted": {"blocks":{"list":{"says":"19 rows, first Bronze bushings, 2 in, 10 ct: count: 78.","digest":"323c44cf16305894"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 1": {"blocks":{"list":{"says":"18 rows, first Bronze bushings, 2 in, 10 ct: code: BSH10; supplier: GULF COAST BRONZE; on hand: 49 units; counted on: 2026-11-02.","digest":"d235ee7efc25203f"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: stock 2": {"blocks":{"list":{"says":"18 rows, first Bronze bushings, 2 in, 10 ct: a week: 84.9 units; days left: 4 days; running low: yes; trend: steady.","digest":"0fbf1723d2793ae0"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
@@ -998,7 +1005,8 @@
 "Recipe: slow_payers": {"blocks":{"list":{"says":"1 rows, first Woodlands Energy Partners: Pays in about 57 days. $8,157 open now.","digest":"b1bfe8202d1675d6"},"later":{"says":"1 rows, first Woodlands Energy Partners: Pays in about 57 days. $8,157 open now.","digest":"b1bfe8202d1675d6"},"young":{"says":"0 rows","digest":"e3914e6c237f51e1"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: ordering_less": {"blocks":{"list":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"later":{"says":"15 rows, first Montgomery Oilfield Services: $0 lately, against a usual $2,112 (-100%).","digest":"277c4e86148c5440"},"young":{"says":"0 rows","digest":"7fb1fef8114cd0d8"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: month_by_month": {"blocks":{"list":{"says":"40 rows, first Plantersville Well Service: Nov 2026: $9,035; Oct 2026: $7,208; In all: $107,861.","digest":"14bea6ef18355cd6"},"later":{"says":"40 rows, first Plantersville Well Service: Nov 2026: $9,035; Oct 2026: $7,208; In all: $107,861.","digest":"14bea6ef18355cd6"},"young":{"says":"11 rows, first Montgomery Oilfield Services: Jul 2025, so far: $1,612; Jun 2025: $4,683; In all: $6,295.","digest":"9a009796e46bea66"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Todd Mission Trailers: First order Aug 23; 5 orders since the start, $10,489 in all.","digest":"de072b1c52dc1f17"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Todd Mission Trailers: First order Aug 23; 5 orders since the start, $10,489 in all.","digest":"de072b1c52dc1f17"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: unit cost usd: $42; amount usd: $462; credit: no; bill: B-7001.","digest":"2aebb8504e52087d"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 }
 },
@@ -1141,6 +1149,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1385 of 1385, adding to 61312.65","digest":"05d4b9ddee4ced35"},
 "supplier_bill.amount_usd": {"says":"1385 of 1385, adding to 1552627.58","digest":"489bb765320c5a50"},
 "supplier_bill.credit": {"says":"1385 of 1385","digest":"dd62b4f7ccf008d9"},
+"supplier_bill.bill": {"says":"1385 of 1385","digest":"165d60aa3e9c9baf"},
 "supplier_bill._cite": {"says":"1385 of 1385","digest":"431e9a4a8d6f4b7a"},
 "supplier_bill sent": {"says":"1385 links","digest":"d6cc2216015a12c6"},
 "supplier_bill bill_item": {"says":"1385 links","digest":"d6cc2216015a12c6"},
@@ -1383,6 +1392,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1356 of 1356, adding to 92495.76","digest":"8f81707133eb1003"},
 "supplier_bill.amount_usd": {"says":"1356 of 1356, adding to 1561990.6","digest":"31ab414adc5e53fb"},
 "supplier_bill.credit": {"says":"1356 of 1356","digest":"40566eaca4cf8e50"},
+"supplier_bill.bill": {"says":"1356 of 1356","digest":"e673fec9f7be552a"},
 "supplier_bill._cite": {"says":"1356 of 1356","digest":"8605616be5be0d60"},
 "supplier_bill sent": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
 "supplier_bill bill_item": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
@@ -1625,6 +1635,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1378 of 1378, adding to 61687.56","digest":"ee4555824b232d5f"},
 "supplier_bill.amount_usd": {"says":"1378 of 1378, adding to 1561764.48","digest":"3c33550c7470742e"},
 "supplier_bill.credit": {"says":"1378 of 1378","digest":"ffe6dab5734a4a37"},
+"supplier_bill.bill": {"says":"1378 of 1378","digest":"55de6811cd0b220d"},
 "supplier_bill._cite": {"says":"1378 of 1378","digest":"04644bf77445fc84"},
 "supplier_bill sent": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
 "supplier_bill bill_item": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
@@ -1867,6 +1878,7 @@
 "supplier_bill.unit_cost_usd": {"says":"1354 of 1354, adding to 64672.09","digest":"3a58a2c30e7914d4"},
 "supplier_bill.amount_usd": {"says":"1354 of 1354, adding to 1398854.43","digest":"175f277d67e62145"},
 "supplier_bill.credit": {"says":"1354 of 1354","digest":"c5ffb8ad93e106da"},
+"supplier_bill.bill": {"says":"1354 of 1354","digest":"0c17196a007d3d55"},
 "supplier_bill._cite": {"says":"1354 of 1354","digest":"390edbda69d8b029"},
 "supplier_bill sent": {"says":"1354 links","digest":"24839073f1fd0e90"},
 "supplier_bill bill_item": {"says":"1354 links","digest":"24839073f1fd0e90"},
