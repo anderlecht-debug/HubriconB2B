@@ -77,13 +77,23 @@ function sizes() {
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
+let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 function draw({ glide = false } = {}) {
   if (!view) return;
   mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
+  // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
+  const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  const box = $("[data-gap-words]");
+  if (box && typed) box.value = typed;
+  if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
+  // the next step of onboarding, and Today after it, start at their headline, wherever the last one was left
+  const stage = view.path?.stage ?? null;
+  if (drawnStage && stage !== drawnStage) scrollTo({ top: 0, behavior: "instant" });
+  drawnStage = stage;
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
@@ -179,7 +189,7 @@ function unread(say) {
   if (st) st.textContent = hubrisState(view).words;
   if (line) line.textContent = view.line;
   if (count) count.textContent = "";
-  if (said) said.textContent = say;
+  if (said) { said.textContent = say; said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
@@ -205,7 +215,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   const c = $("[data-count]");
-  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
+  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "LINE" : "LINES"} READ`;
   return true;
 }
 
@@ -250,12 +260,15 @@ async function carryIn() {
 }
 
 // ── setup's answers: the bank panel, a panel left for later, and "Open Today" ──
-async function answer(body) {
-  const said = $("[data-said]");
+async function answer(body, button = null) {
+  // what came of it is said beside the button that was pressed, and the button waits while it is on its way
+  const said = button?.closest(".op-stage")?.querySelector("[data-join-said], [data-yours-said]") ?? $("[data-said]");
+  if (button) button.disabled = true;
+  if (button && said) said.textContent = "One moment.";
   if (accountNow()) body = { ...body, account: accountNow() };
   const { status, data } = await api("POST", body);
   if (status === 401) return showSignin();
-  if (status !== 200) { if (said) said.textContent = data.say ?? "That didn't go through. Try it again."; return; }
+  if (status !== 200) { if (button) button.disabled = false; if (said) said.textContent = data.say ?? "That didn't go through. Try it again."; return; }
   view = data.view;
   draw();
 }
@@ -269,7 +282,12 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const skip = e.target.closest?.("[data-skip]");
   if (skip) return answer({ skip: skip.dataset.skip });
-  if (e.target.closest?.("[data-open]:not([disabled])")) answer({ open: true });
+  const go = e.target.closest?.("[data-open]:not([disabled])");
+  if (go) return answer({ open: true }, go);
+  // onboarding (lib/onboarding.js): the map said to be theirs, and, in a sitting, the way to the owner's own sign-in
+  const mine = e.target.closest?.("[data-path-map]:not([disabled])");
+  if (mine) return answer({ map: true }, mine);
+  if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
 document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) send(e.target.files[0]); });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
@@ -523,7 +541,8 @@ document.addEventListener("click", async (e) => {
     keep.disabled = true;
     const { status, data } = await api("POST", { own: { do: "keep", key: keep.dataset.ownKeep } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
+    // a page left open while the list was settled elsewhere comes back with where they are now
+    if (data.view) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else keep.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -567,7 +586,7 @@ document.addEventListener("submit", async (e) => {
   button.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "say", words } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; draw(); }
+  if (status === 200) { box.value = ""; view = data.view; draw(); }
   else button.disabled = false;
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
@@ -606,7 +625,13 @@ let resizing;
 const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el.value !== el.defaultValue)
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!writing()) draw(); }, 150); });
+// only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
+// away the very button a file is being chosen with, and lose the file
+let drawnAt = innerWidth;
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => { if (innerWidth !== drawnAt && !writing()) { drawnAt = innerWidth; draw(); } }, 150);
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -696,9 +721,9 @@ document.addEventListener("click", async (e) => {
   b.disabled = true;
   const { status, data } = await api("POST", { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1" } });
   if (status === 401) return showSignin();
-  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
+  if (status === 200 && view) { view = { ...(data.view ?? view), businessMap: { html: data.html } }; draw(); }
   const said = $("[data-join-said]");
-  if (said) said.textContent = data.said ?? data.say ?? "";
+  if (said) said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   b.disabled = false;
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved

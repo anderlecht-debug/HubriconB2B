@@ -8,6 +8,7 @@ import { adminPage, pushPanel, viewingStrip } from "/lib/admin_page.js";
 import { BLOCK_OFF_MIN, BLOCK_ON_MIN, OBJECTIONS } from "/lib/caller.js";
 import { meetTimes } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
+import { PART, readMakers } from "/lib/team.js";
 import { WORDS } from "/lib/sign_in.js";
 import { adminApi as api } from "/assets/admin-api.js";
 import { mountSignIn, signOut } from "/assets/sign-in.js";
@@ -34,10 +35,11 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("click", (e) => { const m = $("[data-menu][open]"); if (m && !m.contains(e.target)) m.open = false; });
 
 // ── the rooms, and a client's own screens ──
+let tui = {};   // the teams room: the team being changed, the last thing said, a list being added
 let view = null, viewing = null, one = {};   // one: the Meet or the dropped file open in the demos room
-const rooms = { money: null, demos: null, argo: null, activity: null, caller: null };
+const rooms = { money: null, demos: null, argo: null, activity: null, caller: null, teams: null };
 const ROOMS = Object.keys(rooms);
-const NAMES = { money: "Money", demos: "Demos", argo: "Argo", activity: "Every action" };
+const NAMES = { money: "Money", demos: "Demos", argo: "Argo", teams: "Teams", activity: "Every action" };
 let logQ = "";
 // #money, #demos, #caller, #argo or #activity for the page's own rooms; #meet=<Meet> or #drop=<event> for one of them,
 // from an alert or the demos; #client=<id>, with &room=<room> and &account=<name>, while Hagen moves through a client's screens
@@ -69,7 +71,7 @@ function draw() {
   }
   if (roomKey === "caller") { drawCaller(); return; }
   if (roomKey !== "clients") {
-    $("#app").innerHTML = adminPage(view, { ...sizes(), room: roomKey, money: rooms.money, demos: rooms.demos, argo: rooms.argo, log: rooms.activity, ...one });
+    $("#app").innerHTML = adminPage(view, { ...sizes(), room: roomKey, money: rooms.money, demos: rooms.demos, argo: rooms.argo, teams: rooms.teams, teamsUi: tui, log: rooms.activity, ...one });
     document.title = `${one.booked?.meet.business ?? NAMES[roomKey]} · Hubricon`;
     return;
   }
@@ -104,7 +106,7 @@ async function open({ quiet = false } = {}) {
   else if (meet) one = { booked: data.booked };
   else if (drop) one = { dropped: data.dropped };
   else if (roomKey !== "clients") {
-    const got = data.money ?? data.demos ?? data.argo ?? data.log ?? data.caller;
+    const got = data.money ?? data.demos ?? data.argo ?? data.log ?? data.caller ?? data.teams;
     if (quiet && JSON.stringify(rooms[roomKey]) === JSON.stringify(got)) return null;
     rooms[roomKey] = got;
   } else {
@@ -226,9 +228,62 @@ document.addEventListener("input", (e) => {
 
 // live: asked again every 30 seconds while the page is in view, and at once when it comes back; never the calls room
 // (a redraw mid-call would move the words being read), the log being searched, or a sign-in in progress
-const live = () => document.visibilityState === "visible" && $("#app").firstElementChild && !here().client && !here().meet && !here().drop && !["activity", "caller"].includes(here().roomKey);
+const live = () => document.visibilityState === "visible" && $("#app").firstElementChild && !here().client && !here().meet && !here().drop && !["activity", "caller"].includes(here().roomKey)
+  && !(here().roomKey === "teams" && (tui.adding || tui.edit || $("[data-team-form]")?.contains(document.activeElement) || $("#tm-names")?.value));
 setInterval(() => { if (live()) open({ quiet: true }); }, EVERY_MS);
 document.addEventListener("visibilitychange", () => { if (live()) open({ quiet: true }); });
+
+// ── the teams room: a team made or changed, the lead's link, and the state lists ──
+function teamsSay(said) { tui.said = said; if (here().roomKey === "teams") draw(); }
+async function teamsDo(body, said) {
+  const { status, data } = await api("", body);
+  if (status === 401) return only("signin");
+  // what was typed stays on the page when it is refused
+  if (status !== 200) { const el = $("[data-said]"); if (el) el.textContent = data.say ?? "That didn't save. Try it again."; return; }
+  rooms.teams = data.teams; tui = { said };
+  teamsSay(said);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("button");
+  if (!b || here().roomKey !== "teams" || !rooms.teams) return;
+  const team = rooms.teams.teams.find((t) => t.id === (b.closest("[data-team]")?.dataset.team ?? tui.edit));
+  if (b.matches("[data-copy-team-link]")) {
+    try { await navigator.clipboard.writeText(team.link); teamsSay(`${team.lead}'s link is copied. Send it to them once: it works every day.`); } catch { prompt("Copy this:", team.link); }
+  } else if (b.matches("[data-edit-team]")) { tui = { edit: team.id }; draw(); $("[data-team-card]")?.scrollIntoView({ block: "nearest" }); }
+  else if (b.matches("[data-cancel-team]")) { tui = {}; draw(); }
+  else if (b.matches("[data-new-link], [data-end-team]")) {
+    // pressed twice, so a slip closes nobody's link
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = b.matches("[data-end-team]") ? "Press again to stop it" : "Press again: the old link closes"; return; }
+    if (b.matches("[data-end-team]")) teamsDo({ teamEnd: team.id }, `${team.name} is stopped, and its links are closed.`);
+    else teamsDo({ teamLink: team.id }, `${team.lead} has a new link. The old one is closed.`);
+  }
+});
+document.addEventListener("submit", (e) => {
+  if (!e.target.matches("[data-team-form]")) return;
+  e.preventDefault();
+  const d = new FormData(e.target), id = e.target.dataset.id;
+  teamsDo({ team: { ...(id ? { id } : {}), name: d.get("name"), lead: d.get("lead"), states: d.getAll("states"), names: d.get("names")?.trim() ?? "" } },
+    id ? "Saved." : `The team is ready. Copy ${d.get("lead")}'s link and send it to them.`);
+});
+document.addEventListener("change", async (e) => {
+  if (!e.target.matches("[data-makers]")) return;
+  const files = [...e.target.files];
+  let added = 0, all = 0, wrong = "";
+  for (const f of files) {
+    const { rows, say } = readMakers(await f.text());
+    if (say) { wrong = `${f.name}: ${say}`; continue; }
+    all += rows.length;
+    for (let i = 0; i < rows.length; i += PART) {
+      tui = { ...tui, said: "", adding: `${f.name}: ${i.toLocaleString("en-US")} of ${rows.length.toLocaleString("en-US")}. Keep this page open.` };
+      if (here().roomKey === "teams") draw();
+      const { status, data } = await api("", { makers: rows.slice(i, i + PART) });
+      if (status !== 200) { tui = { said: `${data.say ?? "The list stopped part way."} ${added.toLocaleString("en-US")} were added. Add the same file again: it carries on from there.` }; return open(); }
+      added += data.added;
+    }
+  }
+  tui = { said: [wrong, all ? `${added.toLocaleString("en-US")} numbers added${all > added ? `; ${(all - added).toLocaleString("en-US")} were here already` : ""}.` : ""].filter(Boolean).join(" ") };
+  open();
+});
 
 // ── the calls room ──
 // what the browser holds for the call in progress; an outcome sends it with the call and starts afresh

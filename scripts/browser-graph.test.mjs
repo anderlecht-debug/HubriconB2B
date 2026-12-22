@@ -16,7 +16,7 @@ const ALL = pages();
 
 test("every script a served page loads, and everything it imports, is a file a browser can fetch from this site", () => {
   assert.ok(ALL.length >= 15, `the site's pages are found: ${ALL.length}`);
-  for (const must of ["index.html", "start.html", "app.html", "book.html", "admin.html"]) assert.ok(ALL.includes(must), `${must} is checked`);
+  for (const must of ["index.html", "start.html", "app.html", "book.html", "admin.html", "team.html"]) assert.ok(ALL.includes(must), `${must} is checked`);
   const scripted = ALL.filter((p) => entries(p).length);
   assert.ok(scripted.length >= 6, `pages with a script of their own: ${scripted.length}`);
   for (const page of scripted) {
@@ -50,6 +50,15 @@ test("the private page's page reaches the caller and a client's tree, and nothin
   }
   assert.match(read("lib/admin.js"), /import \{ STALE_AFTER_DAYS \} from "\.\/stale\.js";/);
   assert.deepEqual(importsOf(read("lib/stale.js")), []);
+});
+
+test("a team's page reaches the caller's script, and nothing that runs on the server", () => {
+  const { modules, problems } = graphOf("team.html");
+  assert.deepEqual(problems, []);
+  for (const m of ["assets/team-app.js", "lib/team_page.js", "lib/team.js", "lib/caller.js"]) assert.ok(modules.includes(m), `${m} is loaded`);
+  for (const m of ["lib/team_data.js", "lib/team_link.js", "lib/team_route.js", "lib/caller_data.js", "lib/admin_route.js"]) {
+    assert.ok(!modules.includes(m), `${m} stays on the server`);
+  }
 });
 
 test("the demo's page reaches the offer, the sample app and the private page's session, and nothing that runs on the server", () => {
