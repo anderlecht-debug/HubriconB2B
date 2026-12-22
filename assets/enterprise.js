@@ -134,3 +134,45 @@ if (deck) {
   prev.disabled = true;
 }
 
+// the working pieces of the product (BRAND.md v12): tabs over panes, which a click, the arrow keys or a link inside a
+// pane moves. On the map the lines and words from the open kind light, and one sale can be followed end to end.
+for (const box of document.querySelectorAll("[data-lv]")) {
+  const tabs = [...box.querySelectorAll('[role="tab"]')], panes = [...box.querySelectorAll('[role="tabpanel"]')];
+  const joins = [...box.querySelectorAll("[data-a]")], walk = box.querySelector("[data-walk]");
+  let timer = 0;
+  panes.forEach((p) => p.querySelectorAll(".lv-props > div, .lv-rows li, tbody tr").forEach((x, i) => x.style.setProperty("--i", Math.min(i, 14))));
+  const open = (i) => {
+    tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; t.classList.remove("is-near"); });
+    panes.forEach((p, j) => p.classList.toggle("is-on", j === i));
+    for (const x of joins) {
+      const a = Number(x.dataset.a), b = Number(x.dataset.b), on = a === i || b === i;
+      x.classList.toggle("is-lit", on);
+      if (on) { tabs[a === i ? b : a].classList.add("is-near"); if (x.dataset.sa !== undefined) x.textContent = a === i ? x.dataset.sa : x.dataset.sb; }
+    }
+  };
+  const stop = () => { clearTimeout(timer); timer = 0; if (walk) walk.textContent = walk.dataset.says; };
+  tabs.forEach((t, i) => t.addEventListener("click", () => { stop(); open(i); }));
+  box.addEventListener("keydown", (e) => {
+    const i = tabs.indexOf(e.target), d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (i < 0 || !d) return;
+    e.preventDefault(); stop();
+    const to = (i + d + tabs.length) % tabs.length; open(to); tabs[to].focus();
+  });
+  box.addEventListener("click", (e) => {
+    const link = e.target.closest("[data-to]"), keep = e.target.closest("[data-keep]");
+    if (link) { stop(); const i = Number(link.dataset.to); open(i); tabs[i].focus({ preventScroll: true }); }
+    if (keep) {
+      const on = keep.getAttribute("aria-pressed") !== "true", kept = box.querySelector("[data-kept]");
+      keep.setAttribute("aria-pressed", String(on)); keep.firstElementChild.textContent = on ? "On your Today" : "Keep it";
+      const names = [...box.querySelectorAll('[data-keep][aria-pressed="true"]')].map((k) => Object.assign(document.createElement("em"), { textContent: k.dataset.keep }));
+      kept.replaceChildren(...(names.length ? names : [kept.dataset.none]));
+    }
+  });
+  if (walk) {
+    const way = walk.dataset.walk.split(",").map(Number);
+    walk.dataset.says = walk.textContent;
+    const step = (k) => { open(way[k]); timer = k + 1 < way.length ? setTimeout(() => step(k + 1), 1900) : 0; if (!timer) stop(); };
+    walk.addEventListener("click", () => { if (timer) return stop(); walk.textContent = "Stop here"; step(0); });
+  }
+  if (tabs.length) open(0);
+}

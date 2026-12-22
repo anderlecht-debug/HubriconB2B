@@ -60,7 +60,7 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 | The guide's part | What it does there | What it is in Hubris |
 |---|---|---|
 | Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words and sizes; a second name, a second code or a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
-| Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: fourteen nouns of a business that makes or moves goods, each keyed at its grain and titled the way the owner says it |
+| Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: the shared nouns of a business that makes or moves goods, and each business's own beside them, each keyed at its grain and titled the way the owner says it |
 | Workshop apps | An operational screen assembled from widgets (a table, a shared filter, a summary chart, a risk chart, a details panel with action buttons) on one set of objects, no custom code | A tool: a short spec of blocks on the ontology (`lib/tool.js`, `lib/tool_page.js`), one shared set driving the table and charts so they never disagree, a details panel whose buttons are the ontology's actions |
 | The FDE playbook | Integrate, model, operationalize, govern the actions (who, guardrails, an audit trail), extend with AI; a discovery checklist for the first week | Hubris works in that order for each owner: read their files, map them, build the screen they act from, take actions only through checked ones with a log, and only then let the AI builder compose tools on the same map. The first-week questions join the demo's discovery questions |
 
@@ -68,16 +68,17 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | Part | What it is |
 |---|---|
-| `THINGS` | Fourteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Four are filled by what the owner enters in Hubris: agreed price, quote, job and material, the ones makers need and no file the product reads carries yet |
-| `LINKS` | Twenty-three links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `THINGS` | Fifteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Five are filled by what the owner enters in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet |
+| `LINKS` | Twenty-five links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
 | `ACTIONS` | Twelve actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
-| `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
+| `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
 | Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
+| The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes one with the same edit action as a customer's, each logged with who and when. Not built yet: a screen where the owner defines a kind themselves (an engineer does it, or Hermes once it has the tool), and filling one from a sheet. A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
 
-What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each [count] [sourced: lib/ontology.js MAX_ENTERED];
+What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each, and 5,000 quote lines (ten for each of 500 quotes) [count] [sourced: lib/ontology.js maxEntered];
 a table of its own needs a migration, which is Hagen's yes.
 
 The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
@@ -226,7 +227,7 @@ general trade words written by hand, with no outside service and no cost.
   packaging. The longest phrase wins, then the last word before the first comma.
 - **The rest of the list settles a word that reads two ways**: "Rose" is a wine at a beer and wine house.
 - **"None of these" is an answer.** What fits nothing, or two groups as well, is listed as such on the same card.
-- **The owner keeps a group or leaves it out**, all at once or one by one, on the page of all their items or customers.
+- **The owner, or a manager who sees costs and prices, keeps a group or leaves it out**, all at once or one by one, on the page of all their items or customers (`docs/build/ACCESS.md`).
   Each group says how many it holds and what they come to. Kept, it fills the item's `product_line` or the customer's
   `kind`, a new item joins by itself, what is kept stays put as the list grows, and either answer can be
   taken back. What is set by hand on one thing stands over it.
@@ -239,7 +240,7 @@ never the words. Half was looked at while the words were written; this is the ha
 | Items of 18 invented businesses | 251 of 331 | 24 | 56 | [measured] [count] |
 | Invented customer names, 16 in 100 of which say nothing | 84 of 100 | 10 | 6 | [measured] [count] |
 
-Of the names it does put in a group, about 1 item in 11 and 1 customer in 8 is in the wrong one [measured] [count], which is why a group waits for
+Of the names it does put in a group, about 1 item in 11 and 1 customer in 9 is in the wrong one [measured] [count], which is why a group waits for
 the owner's yes and shows what is in it. Palantir's version asks a language model for each row
 [sourced: build.palantir.com, the example Hagen named, 2026]. For the
 names the book leaves out, that is the next step here, inside the business's monthly limit and with a scored test first.
@@ -267,7 +268,7 @@ and the app only shows it, so nothing about the map lives in the browser.
   a four-week report, each filled from the map.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
-  a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
+  a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
   goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
