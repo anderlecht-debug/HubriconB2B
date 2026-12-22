@@ -261,9 +261,9 @@ Ask about the thing they just complained about. If they haven't said, go by what
 
 **They say: We do defense work.**
 
-> **Say:** Then I'll be straight with you: we don't take on defense work. Is part of what you make for commercial customers?
+> **Say:** That's no problem. We build for the business side: your quotes, your jobs, your stock. Your drawings, specs and defense files stay with you. What does your software still leave you doing by hand?
 
-*All defense: thank them and move on. Part of it: book it, and write DEFENSE on the note. No drawings, specs or defense files are ever sent to us.*
+*Book them like any other shop, and write DEFENSE on the note. No drawings, specs or defense files are ever sent to us.*
 
 ## If the call is going nowhere
 

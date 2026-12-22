@@ -23,7 +23,7 @@ as it does; it is not the current direction.
 ## The booking funnel, and what the first client needs (2026-12-15)
 
 A visitor books a demo on `/book` in three steps: an application (one question a screen, saved from the first), the
-calendar (only for a trade marked `serve` and a revenue at or above `min_annual_revenue_usd`, both in `data/booking.json`), and `/book/confirmed`.
+calendar (only for a trade marked `serve` in `data/booking.json`; `min_annual_revenue_usd` there is 0, so size turns nobody away), and `/book/confirmed`.
 `api/book.js` is the one endpoint (`lib/book.js`); the words of every email and text are `lib/book_mail.js`.
 
 - **Where it is kept.** `public.applications` (every application, finished or not), `public.meets` (the booked call,
@@ -52,7 +52,6 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 2. **Vercel's variables.** `RESEND_API_KEY`, `FOUNDER_EMAIL` and `CHECKOUT_TOKEN_SECRET` must be there (the last signs
    the reschedule and cancel links; without it the page and the emails say "reply to this email").
    `BOOKING_CRON_SECRET` only matters for the no-show mark and a faster reminders pass.
-3. **The minimum.** `min_annual_revenue_usd` is 250000, a placeholder.
 
 ## The agent: Hubris on each new file or order (since 2026-12-03)
 
@@ -80,7 +79,9 @@ price `STRIPE_CHECKOUT_PRICE_ID` names and charges the first month; Stripe charg
 (`api/stripe-webhook.js`, `lib/stripe_events.js`) files the client as active, marks it past due when a renewal fails,
 and churned when Stripe ends the subscription. A cancel sets the subscription to end with the month paid. Stripe's keys
 live in Vercel and in GitHub's Production environment. `npm run stripe:setup` makes the price, archives every other one
-and subscribes the webhook. `TEST_MODE` refuses a live key while it is on. When a client leaves, the hourly pass sends
+except those a pay link's code names, and subscribes the webhook. A pay link may end in such a code
+(`/pay/<business>/<code>`, `lib/checkout.js` `codedPrice`): it charges the active monthly price under the lookup key
+`hubricon_<code>`, and a code no price carries charges nothing. `TEST_MODE` refuses a live key while it is on. When a client leaves, the hourly pass sends
 one closing letter with their export (`selfserve.exit_letter`) and stamps the client so it goes once (`operator.py`,
 billing). Nothing is refunded.
 

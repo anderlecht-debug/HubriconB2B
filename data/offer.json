@@ -8,7 +8,7 @@
   "start": "/start",
   "commission": {
     "rep_share": 0.4,
-    "rep_paid": "once, 40% of the customer's first $2,500 month, once the charge clears",
+    "rep_paid": "once, 40% of what the customer paid for their first month, once the charge clears",
     "manager_share": 0.05,
     "manager_paid": "each month, 5% of the monthly recurring revenue collected from the customers their team signed",
     "note": "docs/foundation/SALES.md holds the plan and its rules."

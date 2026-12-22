@@ -7,7 +7,8 @@ disagrees with it, this file wins, except that `RULES.md` overrides everything.
 
 Hubricon is an enterprise software company for manufacturers, wholesalers and makers: businesses that make or move
 physical goods and sell to other businesses. It works the way Palantir works with its customers, without defence,
-government or military work. Each customer gets a forward-deployed engineer (FDE) that works inside the owner's own
+government or military work of its own; a shop that makes defence parts is called and sold to like any other, and its
+drawings, specs and defence files never come to us. Each customer gets a forward-deployed engineer (FDE) that works inside the owner's own
 business. Ours is AI instead of a hired engineer, so any business can have one. The owner tells us their gaps in
 their own words; the engineer finds more by tying into what the business already runs on, becomes the foundation of
 the company, and builds whatever software that business needs into it. Hubris is the engine it runs on. The outcome
@@ -90,7 +91,7 @@ name and an email address only. In this order:
 ## The price
 
 $2,500 a month, month to month. The risk reversal is "No contract": cancel online any time (Hagen, 2026-12-21). A rep
-earns 40% of the first $2,500, once ($1,000); a sales manager earns 5% of the monthly revenue from their team's
+earns 40% of the customer's first month, once ($1,000 on $2,500); a sales manager earns 5% of the monthly revenue from their team's
 customers. The terms in full: `OFFER.md`, figures in `data/offer.json`. The website and the demo never show it: the price
 is said at the end of the sales call, and first written on Stripe's checkout (`OFFER.md`, "Where the price is said").
 
