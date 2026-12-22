@@ -16,6 +16,7 @@ import { mountBoard } from "/assets/board.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
+import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
@@ -39,8 +40,10 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
-const signin = mountSignIn({ onSignedIn: () => { sitForget(); signinSay = ""; open(); } });
+let live = null;   // Settings' drop folder: it forgets everything when anyone signs in or out
+const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
+  live?.reset();
   $("#app").innerHTML = "";
   // in a sitting the tree is one press away: signing in is only for what a sitting can't do
   signin.show(said, { back: Boolean(sitLoad()) });
@@ -121,7 +124,7 @@ function draw({ glide = false } = {}) {
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   document.title = "Hubricon.com";
-  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); }
+  if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
 }
 
 async function api(method, body, query = "", { sittingOnly = false } = {}) {
@@ -351,6 +354,7 @@ document.addEventListener("click", (e) => {
 // sign-in screen says so
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
+  live?.reset();
   sitForget();
   view = null;
   await signOut();
@@ -373,6 +377,12 @@ document.addEventListener("click", (e) => {
   if (e.target.closest?.("[data-plan-cancel]")) { const f = $("[data-plan-exit]"); if (f) { f.hidden = false; f.querySelector("textarea")?.focus(); } return; }
   if (e.target.closest?.("[data-plan-keep]")) { const f = $("[data-plan-exit]"); if (f) f.hidden = true; }
 });
+// Settings' drop folder (assets/owner-live.js): what a first read brought shows at once
+live = mountLive({ api, seat: () => Boolean(sitLoad()), signedOut: () => showSignin(), newView: (v) => {
+  // the screen the owner has moved on to is left as it is; what came with it is kept
+  view = { ...v, ...("account" in (view ?? {}) ? { account: view.account } : {}), ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
+  if (roomNow() === "wiring") draw();
+} });
 // ALERTS (task 7g-2): this device's web push, turned on and off from The Wiring
 let pushKey;   // the server's VAPID public key: undefined until asked, null when push is not switched on
 const pushable = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
