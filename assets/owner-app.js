@@ -88,6 +88,7 @@ function sizes() {
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
+let work = null;
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
@@ -95,8 +96,10 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  const half = work?.half();   // who has a row of a list, half filled in
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  if (half) work.put(half);
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
@@ -839,7 +842,7 @@ document.addEventListener("submit", async (e) => {
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
 // who has each row of a list, and what is yours (lib/work.js)
-mountWork({ root: $("#app"), api, showSignin, address: () => businessNow() ?? "",
+work = mountWork({ root: $("#app"), api, showSignin, address: () => businessNow() ?? "",
   shown(data) { if (!view) return; view = data.view ? { ...data.view, ...(view.businessMap ? { businessMap: view.businessMap } : {}) } : { ...view, businessMap: { html: data.html } }; if (!data.view) todayMoved = true; draw(); } });
 // a row's name in "Who has it" opens that row's form, which a phone puts under the table
 let toPanel = false;

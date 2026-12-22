@@ -875,6 +875,12 @@ export const JOURNEYS = [
       await shot("office-today");
       const waits = page.locator(`form[data-work="mine"][data-key=${JSON.stringify(keys[0])}]`);
       await waits.locator('[name="note"]').fill("Promised for Friday");
+      // the same row is changed on another device first: nothing typed is lost, and a second tap keeps it
+      const other = await page.evaluate(async (f) => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ work: { list: f.list, rows: [{ kind: f.kind, key: f.key, at: f.at }], set: { due: "2026-06-22" }, today: true } }) })).status, await waits.evaluate((f) => ({ ...f.dataset })));
+      await waits.locator('button[value="waiting"]').click();
+      const card = page.locator('[data-work-card="mine"] [data-work-said]');
+      await card.filter({ hasText: "was changed since you opened this" }).waitFor();
+      check("a row changed elsewhere says so, and the note is still in its box", other === 200 && (await waits.locator('[name="note"]').inputValue()) === "Promised for Friday" && /due Jun 22/.test(await words()), await words());
       await waits.locator('button[value="waiting"]').click();
       await page.locator('[data-work-card="mine"] [data-work-said]').filter({ hasText: "Marked waiting." }).waitFor();
       check("it says waiting, with the note kept", /Waiting/.test(await page.locator(".wo-mine", { has: waits }).innerText()) && (await waits.locator('[name="note"]').inputValue()) === "Promised for Friday", await words());
@@ -909,6 +915,8 @@ export const JOURNEYS = [
       check("the office person is told, and has two left", (await mine.count()) === 2 && /closed by itself on/.test(await words()), await words());
       await shot("office-after");
     },
+    // the change that came second answers 409
+    allow: [/409/],
   },
   {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
