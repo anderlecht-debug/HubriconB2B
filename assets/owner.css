@@ -464,13 +464,15 @@
    the first screen an owner sees is the product they are signing in to. The slate bar with the company block in the
    workspace blue, the light grey ground, one white panel on a hairline with 3px corners, a small-capitals label, a
    20px heading, square buttons. Tokens only: no colour of its own. */
-.si { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 48px 1fr; }
+.si { min-height: 100vh; min-height: 100dvh; display: grid; grid-template-rows: 40px 1fr; }
 .si-bar { display: flex; align-items: stretch; height: 40px; background: var(--ws-ink); border-bottom: 1px solid var(--ws-bar-rule); color: var(--ws-bar-ink); }
 .si-block { display: flex; align-items: center; gap: 10px; padding: 0 var(--s-4); color: var(--ws-bar-ink); font: var(--strong) 13px / 1 var(--font); letter-spacing: 0.005em; }
 .si-mark { display: grid; place-items: center; width: 16px; height: 16px; }
 .si-mark svg { width: 16px; height: 16px; }
-.si-main { display: grid; align-content: center; justify-items: center; gap: var(--s-4); padding: var(--s-6) var(--s-3); }
-.si-panel { box-sizing: border-box; width: min(400px, 100%); display: grid; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule); border-radius: var(--radius); }
+.si-main { display: grid; align-content: center; justify-items: center; gap: var(--s-5); padding: var(--s-6) var(--s-3); }
+.si-word { display: flex; align-items: center; gap: 10px; margin: 0; font: var(--strong) var(--t-24) / 1 var(--font); letter-spacing: -0.02em; color: var(--ink); }
+.si-word svg { width: 26px; height: 26px; }
+.si-panel { box-sizing: border-box; width: min(400px, 100%); display: grid; gap: var(--s-3); padding: var(--s-5); background: var(--paper-3); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius); }
 .si-step { display: none; gap: var(--s-3); }
 .si[data-step="start"] [data-show="start"], .si[data-step="code"] [data-show="code"], .si[data-step="make"] [data-show="make"] { display: grid; }
 .si-label { margin: 0; font: var(--strong) 11px / 1.2 var(--font); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
@@ -806,18 +808,23 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
 .op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
-.op-step { display: grid; padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
+.op-step { display: grid; align-content: start; gap: 2px; padding: var(--s-2) var(--s-4) 10px; border-top: 3px solid var(--rule-2); font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
 .op-step + .op-step { border-left: 1px solid var(--rule); }
-.op-step b { font-weight: var(--strong); }
-.op-said { grid-column: 2; font-size: var(--t-12); color: var(--ink-3); overflow-wrap: anywhere; }
+.op-step b { display: flex; align-items: center; gap: 6px; font-weight: var(--strong); }
+.op-ok { width: 14px; height: 14px; flex: none; color: var(--ws-green); }
+.op-said { font-size: var(--t-12); color: var(--ink-3); overflow-wrap: anywhere; }
+.op-step.is-done { border-top-color: var(--ws-green); }
+.op-step.is-here { border-top-color: var(--blue); background: var(--blue-wash); }
 .op-step.is-done b, .op-step.is-here b { color: var(--ink); }
-.op-step.is-here { border-bottom-color: var(--blue); }
 .op-step.is-here .op-said { color: var(--blue-ink); }
 .op-stage { display: grid; gap: var(--s-4); min-width: 0; }
 .op-stage .op-card, .op-stage .yr-list { margin: 0; }
 .op-stage .yr-lists { margin: var(--s-2) 0 0; }
 .op-map { max-height: none; }
-.op-map .ws-table :is(th, td) { white-space: normal; vertical-align: baseline; }
+.op-kind { display: flex; align-items: center; gap: var(--s-3); font-weight: var(--strong); }
+.op-map .ws-table .ws-num { font-weight: var(--strong); }
+.op-map .ws-table tbody :is(th, td) { padding-block: 6px; }
+.op-map .ws-table :is(th, td) { white-space: normal; vertical-align: middle; }
 .op-map .ws-table :is(th:first-child, .ws-num) { white-space: nowrap; }
 .op-map .ws-table td { overflow-wrap: anywhere; }
 .op-map .ws-table td:last-child { color: var(--ink-3); }
@@ -829,12 +836,43 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .is-setup .ow-hello { font-size: var(--t-12); color: var(--ink-3); }
 .is-setup .ow-welcome { font: var(--strong) var(--t-24) / 1.25 var(--font); letter-spacing: -0.01em; }
 .is-setup .ow-lead, .is-setup .ow-ask, .is-setup .ow-sys-steps { font-size: var(--t-14); line-height: 1.5; max-width: 46rem; }
-.is-setup .ow-built b { font: var(--strong) var(--t-20) / 1.2 var(--font); }
-.is-setup .ow-built span, .is-setup .ow-found-e { font-size: var(--t-14); }
+.is-setup .ow-built b { font: var(--strong) var(--t-20) / 1 var(--font); text-align: right; }
+.is-setup .ow-built li > span:last-child, .is-setup .ow-found-e { font-size: var(--t-14); }
 .is-setup .ow-found-l b, .is-setup .yr-name b { font: var(--strong) var(--t-16) / 1.3 var(--font); letter-spacing: 0; }
 .is-setup .yr-asked { font-size: var(--t-14); }
 .ow-app .ow-file.is-main { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
 .ow-app .ow-file.is-main:hover { background: var(--blue-ink); }
+/* the file goes here: the one thing to do, in the workspace blue, and it lifts when a file is over it */
+.is-setup .ow-panel { padding: var(--s-4); }
+.is-setup .ow-chip { padding: 3px 6px; border: 0; border-radius: 2px; background: var(--ws-gold); color: var(--ws-ink); font: var(--strong) 10px / 1.2 var(--font); letter-spacing: 0.05em; }
+.is-setup .ow-drop { padding: var(--s-5) var(--s-4); background: var(--blue-wash); border: 1px dashed var(--blue); border-radius: 3px; }
+.is-setup .ow-drop-i { width: 32px; height: 32px; color: var(--blue); }
+.is-setup .ow-panel.is-over { outline: 2px solid var(--blue); outline-offset: 0; }
+.is-setup .ow-file.is-main { min-height: 40px; padding: 0 var(--s-5); }
+.is-setup .ow-drop .ow-note { font-size: 13px; line-height: 1.45; }
+/* where the export is: the systems as one row of joined buttons, the picked one filled */
+.is-setup .ow-sys-pick { gap: 0; }
+.is-setup .ow-sys-pick > .ow-help { margin-bottom: var(--s-2); font: var(--strong) var(--t-12) / 1.3 var(--font); color: var(--ink-3); }
+.is-setup .ow-sys { margin: 0 0 -1px -1px; }
+.is-setup .ow-sys-pick > .ow-help + .ow-sys { margin-left: 0; }
+.is-setup .ow-sys span { min-height: 30px; padding: 0 var(--s-3); font-size: 13px; text-decoration: none; background: var(--paper-3); border: 1px solid var(--rule-2); }
+.is-setup .ow-sys:hover span { background: var(--paper); }
+.is-setup .ow-sys input:checked + span { position: relative; background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
+.is-setup .ow-sys-steps { margin-top: var(--s-3); }
+/* beside the step: panels like every other, not a column behind a line */
+.ow-app.is-setup .ow-setup-grid { gap: var(--s-4); }
+.ow-app.is-setup .ow-setup-side { padding: 0; border: 0; }
+.is-setup .ow-panels.ow-has { background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.is-setup .ow-panels.ow-has > .ow-panel { padding: var(--s-3) var(--s-4); }
+.is-setup .ow-fold-go { color: var(--blue-ink); text-decoration: none; }
+.is-setup .ow-fold-go:hover { text-decoration: underline; }
+.is-setup .ow-help a, .is-setup .ow-note a { color: var(--blue-ink); }
+.is-setup .ow-src { margin: 0; font-size: var(--t-12); color: var(--ink-3); }
+.is-setup .ow-payoff.is-sample { gap: 0; padding: 0; border-color: var(--rule); }
+.is-setup .ow-payoff.is-sample > .ow-tag { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+.is-setup .ow-built { grid-template-columns: auto auto minmax(0, 1fr); gap: 0 var(--s-3); }
+.is-setup .ow-built li { align-items: center; padding: var(--s-3) var(--s-4); }
+.is-setup .ow-built li + li { border-top: 1px solid var(--rule); }
 .op-b { display: grid; gap: var(--s-4); padding: var(--s-4); border-top: 1px solid var(--rule); }
 .op-b .ow-note { margin: 0; }
 .op-b .ow-found { padding-top: 0; border-top: 0; }
@@ -850,11 +888,12 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .is-setup .ow-setup-side .ow-has > .ow-panel.is-todo .ow-panel-h { flex-wrap: wrap; row-gap: var(--s-1); }
 .is-setup .ow-setup-side .ow-has > .ow-panel.is-todo .ow-fold-go { flex: 1 1 100%; padding-left: calc(16px + var(--s-2)); }
 @media (max-width: 760px) {
-  .op-path { grid-template-columns: minmax(0, 1fr); }
-  .op-step { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); align-items: baseline; padding: var(--s-2) var(--s-3); border-bottom: 0; }
-  .op-said { grid-column: 3; text-align: right; }
-  .op-step + .op-step { border-left: 0; border-top: 1px solid var(--rule); }
-  .op-step.is-here { box-shadow: inset 2px 0 0 var(--blue); }
+  /* on a phone the bar is one slim line: a segment a step, and the name of the one they are on (a screen reader hears all four) */
+  .op-path { position: relative; padding-bottom: 24px; gap: 3px; border: 0; background: none; }
+  .op-step, .op-step + .op-step { grid-row: 1; height: 0; padding: 0; border-left: 0; border-top-width: 4px; background: none; }
+  .op-step > * { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .op-path .op-step.is-here b { left: 0; top: 8px; width: auto; height: auto; clip-path: none; font-size: 13px; line-height: 1.3; color: var(--blue-ink); }
+  .op-path:not(:has(.is-here)) { padding-bottom: 0; }
   .op-map .ws-table :is(th, td):nth-child(3) { display: table-cell; }
   .op-stage .ow-yes { min-height: 44px; }
 }
