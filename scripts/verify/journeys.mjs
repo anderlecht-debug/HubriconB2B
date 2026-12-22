@@ -306,6 +306,8 @@ export const JOURNEYS = [
       await page.locator("[data-live-off]").waitFor();
       check("it is still on after a reload", /acme-exports\/daily\s*On/.test(await row.innerText()), await row.innerText());
       await page.click("[data-live-off]");
+      // the first press has landed, and the second comes later than a double click would (assets/owner-live.js)
+      await page.locator("[data-live-off]").filter({ hasText: "Press again" }).waitFor();
       await page.waitForTimeout(700);
       await page.click("[data-live-off]");
       await said.filter({ hasText: "What it brought stays here" }).waitFor();
