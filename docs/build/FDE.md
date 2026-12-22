@@ -221,7 +221,7 @@ Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company get
 |---|---|---|
 | Hubricon's own sign-in (2026-12-19, replacing Google, Microsoft and the emailed link): a passkey opens the app, an emailed code lets a new device make one, sessions of 12 hours at most. See `docs/build/SIGN_IN.md` | Built; Hagen applies the migration and sets `SIGN_IN_SECRET` (HAGEN.md) | `lib/sign_in_server.js`, `assets/sign-in.js`, `app.html` |
 | The company workspace made from the email domain; Today cut by role | Next | |
-| People and roles (owner, manager, sales, office, warehouse), costs and prices held back, a log of who saw what (`docs/build/ACCESS.md`) | Built; waits for its migration | `lib/access.js`, `lib/people.js` |
+| People and roles (owner, manager, sales, office, warehouse), costs and prices held back, a log of who saw what, and staff's own Today and lists (`docs/build/ACCESS.md`) | Built | `lib/access.js`, `lib/people.js`, `lib/access_lists.js`, `lib/staff_today.js` |
 | Read-only connections, accounting first, never the bank; the site's promise and the terms change the day the first ships | After | |
 | The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Four states built in the top bar (below); measured and the pushes next | `lib/hubris_state.js`, `lib/owner_page.js` topBar |
 
@@ -286,6 +286,15 @@ they name, and a material they buy and never sell. The numbers they say are put 
 What comes out is one of the recipe book's lists, a reading, a measure or a query. On 72 sentences it was never taught [measured] [count]
 it makes the list meant for 46, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
 Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs`.
+
+**What only one business has (2026-12-22).** No lesson can teach the ear a press or a bee yard, because each business names
+its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` reads those sentences against that one
+business's map: which kind is asked for, then a state, a yes or no, a customer, a day, a number, something missing, or the
+most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
+that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
+gets no list, and no list of customers in its place. Where it leaves out part of what was said it is less sure, and the
+AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
+On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
 
 **Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
@@ -365,7 +374,7 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 |---|---|---|
 | When it runs | Only for a gap said in Yours that the ear makes no list from, or is less sure of than `SURE`. The ear goes first and costs nothing. Where the model says no part shows what was asked, the ear's guess is not offered either | `lib/owner_route.js` (gap say), `lib/ai_build.js` buildForGap |
 | What it builds | One list from the connector's own parts (`lib/mcp/server.js` TRY_SCHEMA): a recipe with its inputs, a measure, a query, a reading, or a tool composed from the owner's map. It writes no code, page or style: readOwn checks the list, ownResult works it out, and the app's own panels draw it, so a built list looks like every other. A list readOwn refuses gets one more try with readOwn's words, then the gap stays Heard | `lib/ai_build.js` buildGap, `lib/own_propose.js` proposeForGaps (`g.spec`) |
-| What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names. No account name and no amount | `lib/ai_build.js` buildPrompt |
+| What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names, and the kinds of thing the business set up for itself (names, what is kept on each, units and choices). No account name, no amount and nothing entered under those kinds | `lib/ai_build.js` buildPrompt |
 | Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and on Keep, never built twice. The request never carries it | `lib/owner_route.js` |
 | The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
 | The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |

@@ -7,6 +7,24 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v13, 2026-12-22: one look, no numbers, one ending
+
+Hagen, of the pages the systems' look had not reached: "We still have like kind of the old look", "for you" in blue
+"just looks out of place", the offer's "spacing is really bad", and "The 1, 2, 3, 4, 5, that look, I don't care where it
+is on the site. It all needs to be just destroyed."
+
+- **`/platform`, `/how-it-works` and `/offer` take the systems' look** (`.lk-*` in `assets/enterprise.css`): white, a
+  large title with its line beside it, one space between sections, grey or pale blue panels, and the product itself
+  wherever a page says what it does. `product_pages.py` writes the first; `pages-v2.mjs` writes the other two.
+- **Nothing is numbered.** No index, no numbered circle, no CSS counter: on the site, the booking, checkout, the demo
+  and the signed-in app. Order is shown by order. A count of real things (accounts, days late) is not an index.
+- **One ending on every sales page** (`closeBlocks` in `scripts/site-blocks.mjs`): two blocks, Book a demo and Start
+  building. The black band is gone, and so is the headline word picked out in blue.
+- **Hubris and Poneglyph are two things.** Hubris is what builds the owner's software. Poneglyph is the map of their
+  business it builds on. A page that names both says so in those words, and Poneglyph is "the map", never "the model".
+
+`scripts/build-pages.test.mjs` fails when a number, the old ending or a blue headline word comes back.
+
 ## v12, 2026-12-21: a working piece of the product on each system's page
 
 Hagen, of the four systems' pages: "I do want our own version. I just want it to look like theirs in the UI component,
@@ -33,14 +51,8 @@ around what is pointed at, and the last is the map of the business in place of t
 
 Hagen, of the reference site's platform pages: "the same way they display on [their] site, they need to be displayed on
 ours ... They have a lot of images, and the site doesn't even go on for that long. This is exactly what ours should
-do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a white reading page:
+do." `/platform` was first a white page of one row a system, each with a grey render. v13 replaced that page.
 
-- **A large title and one statement beside it,** then one row a system, a black hairline between rows.
-- **Each row:** a picture on the left with the system's mark and name set on it in white; on the right a heading in
-  the reader's terms, two lines in grey, and a link that is an underline with an arrow at its end.
-- **The pictures are rendered for the site** (`scripts/platform-art/`): plain grey forms, one per system (blocks
-  rising for Hubris, a cut stone tablet for Poneglyph, gates in a line for Argo, two linked rings for Hermes). No
-  photo of a product, no screenshot, no colour beyond the greys and Argo's pale blue.
 - **Each system's page has the form of the reference's page for the same kind of thing** (2026-12-21: "make the same
   graphics as them and the same length"): `/poneglyph` a pale blue hero and four sections, each a heading, cards and a
   line drawing; `/argo` clear glass, four things it does, dark tiles; `/hubris` one drawing of the whole system, the
@@ -51,20 +63,19 @@ do." `/platform` (`platform.html`, `.x-plat` in `assets/enterprise.css`) is a wh
 - **The marks are placeholders** until the logo is redrawn.
 - **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
   chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
-  each system's name set large on its own row with its line under it and its index at the right, each opening its page;
+  each system's name set large on its own row with its line under it, each opening its page;
   then **Hiring**, one line on a light strip ("Hubris writes the software. Someone still has to make the call.") and a link to /careers, in our own words, never the reference's. Everything that sat between them and the close (the problem, the three steps, the questions, the offer band) left the home page on the same day ("there's still so much fluff"): hero, the featured slides, the picture band (its words kept, labelled "The ontology"), our software, hiring, the close. No testimonials. The close is two blocks side by side: Book a demo, then Start building.
 - **Photos, with one line under each** (the same day: "just make showing pictures ... it looks like they even have
   stock images ... and then it just has a short little increment under it explaining what everything is"). Stock
   photos from Unsplash live in `assets/photos/` (`SOURCES.md` lists each), with no stock label on the page (he asked for it
   gone), and no caption that names one as a customer. The home page's **Who we serve** is six of them in a grid of three, each with its name over a black
   hairline and one grey line. `/who-we-serve` shows the same photos a row each; `/careers` opens on one ("Make the
-  call."). The grey renders stay for the four systems only.
-- **The featured row is photos** (the same day: "the gaps in your words looks terrible. Do it how Palantir does it").
+  call."). - **The featured row is photos** (the same day: "the gaps in your words looks terrible. Do it how Palantir does it").
   Five cards under the hero, each a full photo with a dark box holding its system's name and one line: Hubris,
   Poneglyph, Argo, Hermes, Careers. No app screens. The generated footage keeps its label (RULES.md).
 - **Smooth, no numbering** (the same day: "the one, two, three, four, five, and then the line, and then you know the
   bracket. It just looks terrible"). The public pages carry no index numbers (`[01]`, `/0.1`, `/01`), no brackets and
-  no hairline between rows: space separates them. The override block is the last one in `assets/enterprise.css`.
+  no hairline between rows: space separates them.
 - **No price on the site** (the same day, `OFFER.md`). Where a page used to carry the fee or the charge line it now
   says what the demo shows (`VALUE` in `scripts/pages-v2.mjs`, `data-fill="value"`). Only `terms.html` and the
   noindex `start.html` print a figure.
@@ -146,7 +157,7 @@ structure stays; its colour and motion change.
 - **Black is for weight, not for ground.** The announcement bar, the offer band on the home page, every closing band,
   the demo block and the footer are black. Nothing else is.
 - **The button is ink.** Black with white type on paper, white with black type on black. No glow, no shadow.
-- **The blue is a mark, not a colour scheme.** It stays for the bracketed indices, one key phrase and links, at
+- **The blue is a mark, not a colour scheme.** It stays for links, at
   `#1d5ee8` on paper and `#7aa5ff` on black.
 - **Real-looking film where the reader meets the world; drawn reels where they meet the product.** The hero (a
   warehouse aisle), the image band (a machine shop) and the top of each problem's page (a loading dock, a
@@ -167,7 +178,7 @@ marks are not, and it is never named on the site. v6's navy ground, the blue bar
 stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page and the problem pages use it.
 
 - **Type at a medium weight.** Headlines are Inter 500, large and tight (-0.035em to -0.045em), not 800. Labels are
-  mono capitals. A section opens on a bracketed index (`[01]`) in blue, its name, and a hairline to the edge.
+  mono capitals. A section opens on its name.
 - **Footage, not pictures in boxes.** The hero is full bleed over a moving reel, the words at the bottom left, with a
   pause button and a line that says the footage is generated. Every film of the product is the signed-in product
   itself, filmed live on the proving ground's invented company (`node scripts/broll/film-app.cjs` against
@@ -247,8 +258,7 @@ layouts, colours, people and capitals are not copied.
   hero. Each band steps from darker to lighter so the eye lands on the content. Depth comes from quiet gradients:
   near-black easing to charcoal (the header, the footer, the offer band), grey easing to lighter grey (the hero, the
   light bands).
-- **One accent, kept for what matters.** Blue (`--btn`, `#0b5fff`) is on the button, the key word of a headline
-  (`<em class="key">`), the promise (`.pledge`), the announcement bar, a step's number and the Hubricon column of a
+- **One accent, kept for what matters.** Blue (`--btn`, `#0b5fff`) is on the button, the promise (`.pledge`), the announcement bar and the Hubricon column of a
   comparison. Nothing decorative gets it. As small text on grey it is `--blue-ink` (`#0a4fd6`); on dark it is
   `--night-blue` (`#5b94ff`).
 - **The palette:** near-black (`--night #070a11`, `--ink #0a0e17`, `--charcoal #161c28`), a cool grey ramp

@@ -25,7 +25,7 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 | Palantir's concept | Its definition there | Ours | State |
 |---|---|---|---|
 | Object type | "the schema definition of a real-world entity or event" (Palantir docs, 2026) | A kind of thing in `THINGS`: customer, item, order, supplier, quote, job and the rest | Built, fifteen kinds [count] |
-| Object types a builder adds | Each customer's ontology has the object types its builders define | The business's own kinds (`setup.kinds`, `checkKind`, `ownKindsOf`, `checkEntry`): a machine, a mold, defined for one business, with typed properties and links to the shared kinds or to each other, on its map, in its tools, in search and on pages of their own | Built 2026-12-21. Filled from a sheet since 2026-12-22 (`lib/own_sheet.js`). Next: Hermes tools to define and enter them |
+| Object types a builder adds | Each customer's ontology has the object types its builders define | The business's own kinds (`setup.kinds`, `checkKind`, `ownKindsOf`, `checkEntry`): a machine, a mold, defined for one business, with typed properties and links to the shared kinds or to each other, on its map, in its tools, in search and on pages of their own | Built 2026-12-21. Since 2026-12-22 filled from a sheet (`lib/own_sheet.js`), and set up and changed by the owner on a screen of their own, with no engineer (`lib/own_kind.js`). Next: Hermes tools to define and enter them |
 | Property | One characteristic of an object type | A field, with its type, unit and meaning (`propertiesOf`) | Built |
 | Shared property | One property reused across object types | The interfaces' properties (below) name what is the same across kinds | Built through interfaces |
 | Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-five [count] |
@@ -98,8 +98,9 @@ the refusal points to `map` with `build`; the assistant then sends `recipe` with
 another the owner keeps by that name unless the name is given.
 
 A tool may be of a kind of thing only this business has (a machine, a mold): `map` with `build` lists it, and the same
-shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back. Hubris's ear and its
-AI builder do not build from those kinds yet.
+shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back. The owner's
+words alone build from them too: `try_list` and the app's gap box read a sentence about a machine or a mold against
+that business's own map (`lib/own_kind_lists.js`).
 
 The recipe book and the grammar are about 6.7 KB [measured: map with build less map, lib/mcp/objects.test.mjs, 2026-12-21],
 so they are fetched when wanted and never sit on a card, which is resent on every turn.

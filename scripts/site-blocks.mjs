@@ -108,7 +108,7 @@ ${SWITCH}
   </div>
   <div class="nav-sheet" id="nav-sheet">
     <div class="sheet-in">
-      <div class="sheet-group"><p class="sheet-k">How it starts</p>${FIXES.map(([t, h], i) => `<a class="sheet-big" href="${h}"><span class="sheet-n">/0${i + 1}</span>${esc(t)}</a>`).join("")}</div>
+      <div class="sheet-group"><p class="sheet-k">How it starts</p>${FIXES.map(([t, h]) => `<a class="sheet-big" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><p class="sheet-k">Hubricon</p>${TABS.map(([t, h]) => `<a class="sheet-mid" href="${h}">${esc(t)}</a>`).join("")}</div>
       <div class="sheet-group"><a class="btn btn-lg" href="${CALL.href}" data-cta="sheet">${CALL.label} ${ARROW}</a><a class="sheet-mid" href="${SIGN_IN}">Sign in</a></div>
     </div>
@@ -142,3 +142,21 @@ export function foot() {
 export function siteBlocks() {
   return { "head-shell": headShell(), nav: nav(), "nav-funnel": nav({ funnel: true }), foot: foot() };
 }
+
+/* ---- What several pages show (BRAND.md v13) ---------------------------------------------------------------------- */
+/** A looping reel of footage (assets/broll/). Muted, inline, and only played when it is on the screen and motion is
+ *  welcome (assets/enterprise.js); the poster stands in otherwise. */
+export const reel = (name, alt, cls = "") =>
+  `<video class="x-reel${cls ? ` ${cls}` : ""}" data-reel muted loop playsinline preload="none" poster="/assets/broll/${name}.jpg" aria-label="${esc(alt)}"><source src="/assets/broll/${name}.mp4" type="video/mp4"></video>`;
+/** What every film of the product says under it: it is the signed-in product itself, filmed on a company we invented
+ *  (scripts/broll/film-app.cjs, on the proving ground's test company), never a customer's screen. */
+export const APP_NOTE = "The signed-in product, filmed on an invented company. Not a customer of ours.";
+/** A drawing or a working piece of the product (scripts/platform-art/). */
+export const drawn = (name) => readFileSync(new URL(`platform-art/drawn/${name}`, import.meta.url), "utf8");
+/** The end of every page: two blocks side by side. The one ending the site has; no page writes its own. */
+export const CLOSE = { a: CALL.label, aLine: "With our team.", b: "Start building", bLine: "Building starts on the call: say what's missing, send the export your books already make, and Hubris gets to work." };
+export const closeBlocks = (value, where = "") => `
+<section class="x-close" id="close" aria-label="Next step">
+  <a class="x-block x-block-go" href="${CALL.href}" data-cta="close${where && `-${where}`}"><span class="x-block-t">${esc(CLOSE.a)}</span><span class="x-block-l">${esc(CLOSE.aLine)} ${esc(value)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
+  <a class="x-block" href="${CALL.href}" data-cta="${where ? `build-${where}` : "close-build"}"><span class="x-block-t">${esc(CLOSE.b)}</span><span class="x-block-l">${esc(CLOSE.bLine)}</span><span class="x-block-a" aria-hidden="true">→</span></a>
+</section>`;

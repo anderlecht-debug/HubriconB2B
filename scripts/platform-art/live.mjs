@@ -190,7 +190,7 @@ export function answersHtml(xs) {
   return frame("ask", "Hermes on an invented company: ask a question and see what it reads", `<div class="lv-ask-q" role="tablist" aria-label="Questions">${xs.map((x, i) => tab(id, i, esc(x.words), "lv-q")).join("")}</div>
 <div class="lv-panes">${xs.map((x, i) => pane(id, i, `
 <p class="lv-you">${esc(x.words)}</p>
-<div class="lv-read"><p class="lv-k">Hermes reads ${n(x.total)} ${esc(x.kind)} from your model</p>
+<div class="lv-read"><p class="lv-k">Hermes reads ${n(x.total)} ${esc(x.kind)} from your map</p>
 <div class="lv-scroll" tabindex="0" role="region" aria-label="What Hermes reads"><table><thead><tr>${x.cols.map(([c, num]) => `<th${num ? ' class="n"' : ""}>${esc(c)}</th>`).join("")}</tr></thead><tbody>${x.rows.map((r) => `<tr>${r.map((v, j) => `<td${x.cols[j][1] ? ' class="n"' : ""}>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
 <p class="lv-more">${x.total > x.rows.length ? `First ${n(x.rows.length)} shown. ` : ""}Your assistant puts it in words.</p></div>`)).join("\n")}</div>`);
 }

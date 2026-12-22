@@ -105,7 +105,7 @@ const REELS = {
     await move({ to: 0, sec: 1.0 }); await hold(0.4);
   },
   'app-tiein': async ({ hold, move, page }) => {
-    await page.addStyleTag({ content: 'body{padding-bottom:600px}' });
+    await page.addStyleTag({ content: 'body{padding-bottom:600px} li:has(> [data-plan]), [data-plan], [data-plan] ~ * {display:none!important}' }); // the files alone: the test server has no card behind it
     await move({ to: 'spot', sel: '.wr-plate', i: 0, sec: 0.01, pad: -40 }); await move({ sec: 0.01 }); await hold(0.8);
     await move({ sel: '.wr-plate', i: 0, sec: 0.6 }); await hold(1.2);
     await move({ sel: '.wr-plate', i: 1, sec: 0.5 }); await hold(1.2);
@@ -130,6 +130,11 @@ const PLAN = [['app-gaps', '#built'], ['app-build', '#built'], ['app-finds', '#b
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1.1112 });
   const page = await ctx.newPage();
+  // no other company is named on the site (RULES.md): the invented owner's sentence says "Our software" on film
+  await page.addInitScript(() => {
+    const plain = () => { const w = document.createTreeWalker(document.documentElement, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.includes('QuickBooks')) w.currentNode.data = w.currentNode.data.replaceAll('QuickBooks', 'Our software'); };
+    new MutationObserver(plain).observe(document, { childList: true, subtree: true, characterData: true });
+  });
   await page.goto(base, { waitUntil: 'networkidle' });
   for (const [name, room] of PLAN) {
     if (pick.length && !pick.includes(name)) continue;

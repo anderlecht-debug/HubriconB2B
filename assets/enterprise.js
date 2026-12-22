@@ -63,24 +63,6 @@ addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimat
 addEventListener("resize", onScroll);
 onScroll();
 
-// the index of problems: a reel of that problem follows the pointer
-const list = document.querySelector("[data-peek]");
-const peek = document.querySelector(".x-peek");
-if (list && peek && matchMedia("(hover: hover) and (min-width: 901px)").matches && !calm) {
-  const v = peek.querySelector("video");
-  let x = 0, y = 0, tx = 0, ty = 0, raf = 0;
-  const move = () => { x += (tx - x) * 0.18; y += (ty - y) * 0.18; peek.style.left = `${x}px`; peek.style.top = `${y}px`; raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.5 ? requestAnimationFrame(move) : 0; };
-  list.addEventListener("pointermove", (e) => { tx = e.clientX + 200; ty = e.clientY; if (!raf) raf = requestAnimationFrame(move); });
-  list.querySelectorAll("a[data-reel-name]").forEach((a) => a.addEventListener("pointerenter", (e) => {
-    const name = a.dataset.reelName;
-    if (!v.src.endsWith(`/${name}.mp4`)) { v.poster = `/assets/broll/${name}.jpg`; v.src = `/assets/broll/${name}.mp4`; }
-    if (!peek.classList.contains("is-on")) { x = tx = e.clientX + 200; y = ty = e.clientY; }
-    peek.classList.add("is-on");
-    if (!paused) v.play().catch(() => {});
-  }));
-  list.addEventListener("pointerleave", () => { peek.classList.remove("is-on"); v.pause(); });
-}
-
 // the slideshow under the hero: the slides sit side by side in a row that scrolls (a finger swipes it), the tabs and
 // the arrows move it, the tab of the slide in view fills while it waits, and it moves on by itself until a visitor
 // takes over. Only the slide in view plays its footage.

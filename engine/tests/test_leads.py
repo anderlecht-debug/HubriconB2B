@@ -382,7 +382,8 @@ def test_reading_a_site_keeps_what_it_publishes_the_direct_line_first():
     ("Wholesale produce for restaurants. Vice President/General Manager, Investor Relations and Corporate Development. Dallas TX",
      None, None),
     ("Wholesale produce for restaurants, Fortune 500 kitchens among them. Dallas TX", None, None),   # serving one is not being one
-    ("Wholesale produce. Dallas TX", 3, "about 3 employees, outside 5 to 100"),
+    ("Wholesale produce for restaurants. Dallas TX", 3, None),   # a small shop is called like any other
+    ("Wholesale produce. Dallas TX", 150, "about 150 employees, outside 1 to 100"),
     ("Wholesale produce. Dallas TX", 250, "about 250 employees, over 200"),
 ])
 def test_qualify(text, emp, out):
@@ -396,7 +397,7 @@ def test_qualify(text, emp, out):
 def test_every_threshold_is_in_one_table():
     assert criteria.CRITERIA["naics_prefixes"] == ("423", "424", "31", "32", "33")   # wholesalers, then makers
     assert criteria.CRITERIA["maker_exclude"] == {"311811": "a retail bakery", "339910": "a jeweler"}
-    assert (criteria.CRITERIA["employees_min"], criteria.CRITERIA["employees_max"], criteria.CRITERIA["employees_never"]) == (5, 100, 200)
+    assert (criteria.CRITERIA["employees_min"], criteria.CRITERIA["employees_max"], criteria.CRITERIA["employees_never"]) == (1, 100, 200)
     assert "sysco" in criteria.CRITERIA["giants"]
 
 
