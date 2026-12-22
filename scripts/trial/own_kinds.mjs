@@ -8,9 +8,11 @@
  * Every business, name and sentence is invented, all written by one AI model that had not seen the reader, so the
  * counts say how it does on these, not how owners talk. `practice` was looked at while the reader was built. `last` was
  * scored once unseen (docs/build/PROVING.md has that number, the only one that says how it does on new words) and has
- * been learned from since, so both now show only that nothing was lost.
+ * been learned from since, so both now show only that nothing was lost. `roundabout` is practice's shops asked in a
+ * busy owner's own way, a story and then the ask: the reader gets almost none of it, and it is here to count how often a
+ * list that is not what was asked is said to be sure (0.6 and over), because then nobody asks again.
  *
- *   node scripts/trial/own_kinds.mjs             both sets: right, another list, nothing (about 2 seconds)
+ *   node scripts/trial/own_kinds.mjs             each set: right, another list, nothing (about 2 seconds)
  *   node scripts/trial/own_kinds.mjs --misses    each miss, by its sentence
  */
 import { readFileSync } from "node:fs";
@@ -19,8 +21,10 @@ import path from "node:path";
 import { proposeForGaps } from "../../lib/own_propose.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { runTool } from "../../lib/tool.js";
+import { SURE } from "../../lib/ai_build.js";
 
 export const SETS = JSON.parse(readFileSync(new URL("./own_kinds.json", import.meta.url), "utf8"));
+SETS.roundabout.businesses = SETS.practice.businesses;
 /** The day every sentence is said, and the last day in each shop's files. */
 export const DAY = "2026-11-30";
 
@@ -44,6 +48,11 @@ export function score({ businesses, sentences }) {
     return { words, want, got, name: p?.name ?? null, sure: p?.sure ?? null, as: right ? "right" : p ? "another" : "nothing" };
   });
 }
+/** The lists said with enough sureness that nothing asks again, and how many of them are not what was asked. */
+export function surely(rows) {
+  const sure = rows.filter((r) => r.name && r.sure >= SURE);
+  return { said: sure.length, wrong: sure.filter((r) => r.as !== "right").length, wrongOfTheirs: sure.filter((r) => r.as !== "right" && r.got).length };
+}
 export function count(rows) {
   const of = (list) => ({ said: list.length, ...Object.fromEntries(["right", "another", "nothing"].map((k) => [k, list.filter((r) => r.as === k).length])) });
   return { asks: of(rows.filter((r) => r.want !== null)), none: of(rows.filter((r) => r.want === null)) };
@@ -51,8 +60,8 @@ export function count(rows) {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const [name, set] of Object.entries(SETS)) {
-    const rows = score(set), { asks, none } = count(rows);
-    console.log(`${name}: of ${asks.said} sentences what is kept can answer, ${asks.right} the right list, ${asks.another} another, ${asks.nothing} nothing; of ${none.said} it cannot, ${none.right} left alone, ${none.another} given a list`);
+    const rows = score(set), { asks, none } = count(rows), sure = surely(rows);
+    console.log(`${name}: of ${asks.said} sentences what is kept can answer, ${asks.right} the right list, ${asks.another} another, ${asks.nothing} nothing; of ${none.said} it cannot, ${none.right} left alone, ${none.another} given a list; ${sure.said} said to be sure, ${sure.wrong} of them wrong`);
     if (process.argv.includes("--misses")) for (const r of rows) if (r.as !== "right") console.log(`  ${r.words}\n    wanted ${r.want?.join(", ") ?? "nothing"}; got ${r.name ? `${r.name}: ${r.got?.join(", ") ?? "a list of another kind"}` : "nothing"}`);
   }
 }

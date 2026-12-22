@@ -293,9 +293,10 @@ its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` 
 business's map: which kind is asked for, then a state, a yes or no, a customer, a day, a number, something missing, or the
 most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
 that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
-gets no list, and no list of customers in its place. Where it leaves out part of what was said it is less sure, and the
-AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
+gets no list, and no list of customers in its place. Where any word that asks is left out of the list it is not sure: the
+list's own line names the word, and the AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
 On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
+Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are the AI builder's to read. [measured: on invented sentences] [count]
 
 **Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
