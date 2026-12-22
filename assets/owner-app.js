@@ -22,6 +22,9 @@ import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountShape } from "/assets/shape.js";
+import { mountShelf } from "/assets/shelf.js";
+import { mountPages } from "/assets/pages.js";
+import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
 
@@ -44,6 +47,7 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
+let pages = null;   // a page being made, or left open on a screen (assets/pages.js)
 let live = null;   // Settings' drop folder: it forgets everything when anyone signs in or out
 const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
@@ -133,6 +137,7 @@ function draw({ glide = false } = {}) {
   drawnStage = stage;
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
+  pages?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -698,7 +703,7 @@ document.addEventListener("click", async (e) => {
     drop.disabled = true;
     const { status, data } = await api("POST", { own: { do: "drop", name: drop.dataset.ownDrop } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; draw(); }
+    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else drop.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -1007,6 +1012,25 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
     history.replaceState(null, "", `#business?tool=${encodeURIComponent(data.name)}`); shownAt = location.href;
     view = { ...data.view, businessMap: { html: data.html } }; draw(); scrollTo(0, 0);
     const said = $("[data-yours-said]"); if (said) said.textContent = data.said;
+  } });
+// many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
+mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
+  drawn(next, words) { view = next; draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
+// a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
+pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
+  html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
+  shown(data, at) {
+    if (location.hash !== at) history.replaceState(null, "", at);
+    shownAt = location.href;
+    view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
+    const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
+  } });
+// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Built
+mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
+  kept(data) {
+    history.replaceState(null, "", data.id ? `#business?rule=${encodeURIComponent(data.id)}` : "#built"); shownAt = location.href;
+    view = { ...data.view, ...(data.html ? { businessMap: { html: data.html } } : {}) }; draw(); scrollTo(0, 0);
+    const said = $(data.id ? "[data-rule-said]" : "[data-yours-said]"); if (said) said.textContent = data.said;
   } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
