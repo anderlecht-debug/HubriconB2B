@@ -3,6 +3,9 @@
 // buttons; nothing is kept until the owner presses the button that says how many. The sheet is held here meanwhile and
 // forgotten when they leave the page or say no.
 const $ = (s, el = document) => el.querySelector(s);
+const UNSURE = "The connection dropped, so I can't tell if that went through. Open this page again and look before you try it again.";
+const BIG = "That file is larger than I take in one go. Save the one sheet as its own file, or send it as two.";
+const MAX_BYTES = 4_000_000;   // under Vercel's 4.5 MB request limit
 const LOST = "That didn't go through. Check your connection and try again.";
 
 /** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html, said): the kind's page again. */
@@ -18,11 +21,12 @@ export function mountOwnSheet({ post, signin, drawn }) {
   };
   const clear = () => { $("[data-own-sheet-view]")?.remove(); $("[data-own-sheet-line]")?.remove(); };
   const show = (html, words = "") => {
-    const open = $("[data-own-sheet-view] details")?.open;
+    const open = $("[data-own-sheet-picks]")?.closest("details").open;
     clear();
     $(".om-obj-acts")?.insertAdjacentHTML("afterend", html);
     const card = $("[data-own-sheet-view]");
-    if (open && card) card.querySelector("details").open = true;
+    const picks = $("[data-own-sheet-picks]")?.closest("details");
+    if (open && picks) picks.open = true;
     if (words) say(words);
     return card;
   };
@@ -49,17 +53,23 @@ export function mountOwnSheet({ post, signin, drawn }) {
       clear(); held = null;
       say(`Reading ${file.name}.`);
       let got = null;
-      try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer()); } catch { /* it could not be opened */ }
+      try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true }); } catch { /* it could not be opened */ }
       if (mine !== turn || location.hash !== from) return;
       if (!got || got.ask) return say(got?.ask ?? "I couldn't open that file. Try it again.");
-      held = { kind, name: file.name, text: got.text };
+      if (new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES) return say(BIG);
+      held = { kind, name: file.name, sheets: got.sheets };
       const card = await look();
       card?.focus({ preventScroll: true });
       card?.scrollIntoView({ block: "nearest" });
       return;
     }
+    if (!held) return;
+    // another sheet of the same file has columns of its own
+    if (e.target.matches?.("[data-own-sheet-tab]")) { held = { ...held, which: Number(e.target.value), picks: null }; await look(); $("[data-own-sheet-tab]")?.focus(); return; }
+    // a tick is kept with the sheet, so it stays as the owner left it when the card is drawn again
+    for (const [what, tick] of [["change", "[data-own-sheet-change]"], ["maybe", "[data-own-sheet-maybe]"]]) if (e.target.matches?.(tick)) { held = { ...held, [what]: e.target.checked }; await look(); $(tick)?.focus(); return; }
     const picks = e.target.closest?.("[data-own-sheet-picks]");
-    if (picks && held) {
+    if (picks) {
       const name = e.target.name;
       // a column names one thing: said again for another, the one that had it lets go
       for (const s of picks.elements) if (s !== e.target && s.value && s.value === e.target.value) s.value = "";
@@ -78,7 +88,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     if (keep ? !held : !out) return;
     if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is put back.")) return;
     const from = location.hash, card = $("[data-own-sheet-view]");
-    const sheet = keep ? { do: "keep", ...held, seal: card.dataset.seal, change: $("[data-own-sheet-change]")?.checked ?? true } : { do: "out", kind: out.dataset.ownSheetOut };
+    const sheet = keep ? { do: "keep", ...held, seal: card.dataset.seal } : { do: "out", kind: out.dataset.ownSheetOut, at: out.dataset.at };
     busy(true);
     if (out) out.disabled = true;
     const { status, data } = await post({ sheet });
@@ -88,6 +98,6 @@ export function mountOwnSheet({ post, signin, drawn }) {
     if (status === 409 && data.sheet) return show(data.sheet, data.say);
     busy(false);
     if (out) out.disabled = false;
-    say(data.say ?? LOST);
+    say(status === 0 ? UNSURE : data.say ?? LOST);
   });
 }

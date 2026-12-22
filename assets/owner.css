@@ -507,7 +507,11 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .fs-list { list-style: none; display: grid; gap: var(--s-1); margin: 0; padding: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
 .fs-list b { font-weight: 600; }
 .fs-tick { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); }
-.fs-cols > summary { cursor: pointer; font-size: var(--t-14); color: var(--ink-2); }
+.fs-from { display: block; font-weight: 400; color: var(--ink-3); }
+.fs-tab { max-width: 420px; }
+.fs-tab select { width: 100%; min-width: 0; }
+.fs-rest[open] > summary { margin-bottom: var(--s-2); }
+:is(.fs-cols, .fs-rest) > summary { cursor: pointer; font-size: var(--t-14); color: var(--ink-2); }
 .fs-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s-3); margin: var(--s-3) 0; }
 .fs-picks select { width: 100%; min-width: 0; }
 .fs-b .ws-actions { padding: 0; border: 0; }
