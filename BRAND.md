@@ -130,7 +130,8 @@ theirs is copied, and it is never named on a customer surface. This section is a
   Today and Built as plain words, the one you are in white with a blue line under it. The person's name and initial
   (a hairline circle) stay on the right. Hubris's standing state is said on the page under the greeting, and to a
   screen reader from the bar; what it has just done is said once beside the name. On a phone the tabs are a white
-  bar along the foot. The sign-in screen wears the same bar with the mark and "Hubricon".
+  bar along the foot. The sign-in screen wears the same bar with the mark and "Hubricon". On a phone the bar also carries a
+  search icon and stays in sight, and every button and box is at least 44px tall.
 - **Light grey ground, white panels.** A panel is white on a one-pixel hairline with 3px corners. No shadow, no grey
   fill, no rounded box. A panel's label is small capitals in the text face, never mono.
 - **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a

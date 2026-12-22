@@ -14,7 +14,7 @@ cases and nothing about how owners talk. [inference]
 |---|---|---|---|---|
 | `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 140 [measured] [count] | Never scored. No model has been run on it |
 | `own_kinds` | The same builder, for a business that keeps kinds of its own, such as looms or rental hoists | `lib/ai_build.js` | 94 [measured] [count] | Never scored. No model has been run on it |
-| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Below its bar on 2026-12-22 ("Running a score"). With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
+| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | No score stands. The first run fell below its bar, and the rules and one case have changed since ("What the columns run found"). With no model: 12 right, 0 wrong, 3 left for the owner [measured: on invented files] [count] |
 | `paper` | Copies a supplier's bill, an order, a packing slip or an emailed order out as rows (`docs/build/PAPER.md`) | `lib/paper_read.js` | 14 [measured] [count] | Never scored. No model has been run on it |
 
 They are the only files in the product that call a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
@@ -40,6 +40,21 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 `docs/build/PROVING.md`, "The ear"). Claude read them to write this marking, and changed neither the ear nor its
 rules. One line of the prompt came after that, from the proving ground's own gaps: a list may wait for its file. A run prints how each was marked and never the sentence. Do not read them to change the ear, the rules or the
 prompt: once they have shaped any of the three, they measure nothing.
+
+## What the columns run found
+
+One run, 2026-12-22, `claude-opus-5-6`, three rounds, $0.26: https://github.com/anderlecht-debug/HubriconB2B/actions/runs/51005107240. [measured]
+Of 15 cases, 13 right, 0 wrong and 2 missed, the same in every round. On the 7 the product asked it about then, 5 right (71%), [measured] [count]
+under the bar of 85% (`scripts/trial/ai/columns.mjs`). [measured] The bar has not moved. Two things have, both after seeing that result, so only a new run can say the step passes:
+
+- **`field_letters`** ("Field A" to "Field G"): the model left out the customer and the product. It is sent no value, so it
+  could not tell two columns of words apart. The values can, free: the customer holds for a whole invoice and the
+  product changes on it. `lib/columns.js` now finds the invoice's column by its shape and fills in both, and the product
+  no longer asks the model about this file. On 1,500 invented files under such headings (`node scripts/trial/blind_bench.mjs`) it filled in the product 717 times, none wrong, [measured] [count]
+  and the customer 188 times right and 6 wrong, every wrong one in a file with no customer in it. Before, it filled in neither. [measured] [count]
+- **`two_days`** ("Dt one", and "Dt two" always three days after): the model left the day for the owner, and the case
+  called that a miss. The case was wrong. The first day may be the order's and the second the invoice's, and nothing in the
+  file says which, so leaving it is the right answer and filling in either is now marked wrong.
 
 ## What a business's own kinds found before any model ran
 
@@ -112,14 +127,10 @@ reaches the limit keeps the whole rounds it finished. Three rounds of the builde
 That is worked out from the prompt's size and the prices in `data/ai.json`; no run of the builder has been made. Three rounds of `own_kinds` should cost about $3.10 [inference: the same way], so give it a limit of $4. The score comes
 back as `scores.json`, which goes in by pull request to `scripts/fixtures/ai/scores.json`.
 
-The three runs left, their limits and the commands that start them are in `docs/build/HAGEN.md`. To keep a result, copy
+The four runs left, their limits and the commands that start them are in `docs/build/HAGEN.md`. To keep a result, copy
 the JSON after `score` at the end of the run's log into `steps` in `scripts/fixtures/ai/scores.json`, under the step's
 name, and run `node scripts/trial/ai_score.mjs`: it says pass or below. A score below its bar turns the tests red, so fix
 the step first and never lower the bar to pass.
-
-The first run of `columns` (2026-12-22, $0.26) is below its bar and not kept in the file for that reason: 13 of 15 right, [measured: on invented files] [count]
-0 wrong, and 5 right of the 7 the product would ask it about, where the bar is 85%. The 2 it left unfinished are files [measured: on invented files] [count]
-whose column names say almost nothing (`field_letters`, `two_days`). `HUBRIS_COLUMNS` stays off.
 
 With a key on this machine it is
 `node scripts/trial/ai_score.mjs --run builder --max-usd 5`.
@@ -146,4 +157,4 @@ What makes a good right answer, by kind of step:
 
 ## Next action
 
-- Hagen: the first score of the builder, of `own_kinds`, of `columns` and of `paper`, on free API credits (`docs/build/HAGEN.md`).
+- Hagen: the first score of the builder, of `own_kinds` and of `paper`, and a second of `columns`, on free API credits (`docs/build/HAGEN.md`).

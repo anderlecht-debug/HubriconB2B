@@ -86,7 +86,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   `lib/own_intents.js`. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
   names the importer has never seen, one after another, and counts how often each is asked which column is which with
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
-  importer finds its columns. `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
+  importer finds its columns. `node scripts/trial/blind_bench.mjs` makes 1,500 files whose headings say nothing and counts
+  the columns filled in right and wrong (about 5 seconds): run it after a change to `lib/columns.js`.
+  `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
   (a few seconds): run it after a change to `lib/ontology_search.js`, `lib/trade_words.js` or its word book.
   `node scripts/trial/twins_bench.mjs` asks whether two names are one item (a second): run it after a change to
   `lib/same_item.js` or `lib/resolve.js`. `node scripts/trial/groups_bench.mjs` sorts names into product lines and
