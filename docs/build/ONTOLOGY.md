@@ -116,18 +116,26 @@ A **board and a calendar** are where work is moved by hand (`lib/move.js`, `lib/
 `board` has a column for each value of a word or a yes/no: the list the owner set up for a kind of their own (a machine's
 state), in their order and with the empty ones shown, or a job's or a quote's status. A `calendar` is a month or a week by
 any date, with what has no day yet beside it. A card shows at most four properties [count] [sourced: lib/tool.js MAX_ON_CARD].
-Four rules:
+Five rules:
 
 - **A move is an action, never a write of its own.** A job moved to Done is `finish_job` with that day, a quote moved to
   Won is `mark_quote`, one moved back is `reopen_job` or `reopen_quote`, and anything else is `edit`. So the same roles and guardrails
   hold as on the thing's page, the change shows there, and the log's `action_taken` line carries what it was and what it became.
 - **What a file says is not moved.** The file would say it again tomorrow. The board is drawn, and says why nothing on it
-  moves; a role that may not move it reads who can.
+  moves; a role that may not move it reads who can. What the owner may set over a file (a customer's kind, an item's product line)
+  moves like any other, and putting it back takes the owner's value off again, so the file's shows and is never copied down as theirs.
 - **Nothing needs a drag.** Every card that moves has a Move button: by keyboard or a tap it opens a list of where the
   card may go, or a day to choose. On a phone the columns are swiped and a month is the days that hold something.
 - **Two people never undo each other.** A move carries what the page showed, and one somebody else has moved since is
   refused in words and drawn again as it is. An open board asks once a minute whether anything was saved (`?stamp=1`) and draws
-  itself again only then. The last move has "Put it back".
+  itself again only then. The last move has "Put it back", which leaves a job or a quote with just the days and the order it had.
+- **A slow or lost connection loses nothing.** A card is on its new place at once and saved in the order the moves were made; one
+  that is refused, or that never got through, goes back where it was and says so. The page is never drawn again under a card being
+  held, an open box or a form half typed: it waits.
+
+A job still open past its due day says Late on its card, over its column and in the calendar's heading, which leads to the first
+one. On a list the owner keeps, each card still to do says who has it, and opens the form that gives it to someone
+(`docs/build/WORK.md`).
 
 A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
 yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board

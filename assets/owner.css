@@ -874,10 +874,10 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .wo-bar :is(input, select), .wo-one :is(input, select, textarea), .wo-do input { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); font: var(--t-14) / 1.4 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
 .wo-one textarea { padding: var(--s-2); resize: vertical; }
 .wo-bar .ws-btn { min-height: 32px; }
-.wo-cell { min-width: 170px; }
+.wo-cell { min-width: 150px; max-width: 260px; }
 .wo-cell > a { color: var(--blue-ink); }
 .wo-due { white-space: nowrap; font-size: var(--t-12); color: var(--ink-2); }
-.wo-n { margin: 2px 0 0; max-width: 280px; font-size: var(--t-12); color: var(--ink-2); white-space: normal; }
+.wo-n { margin: 2px 0 0; max-width: 240px; overflow-wrap: anywhere; font-size: var(--t-12); color: var(--ink-2); white-space: normal; }
 .wo-waiting { background: var(--ws-gold); border-color: var(--ws-gold); color: var(--ws-ink); }
 .wo-done { background: var(--ws-green); border-color: var(--ws-green); color: var(--paper-3); }
 .wo-late { background: var(--ws-red); border-color: var(--ws-red); color: var(--paper-3); }

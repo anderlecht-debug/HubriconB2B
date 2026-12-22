@@ -1,7 +1,8 @@
 /**
  * Work on a list, sent (lib/work_page.js draws the forms, lib/work.js checks and keeps what they say): the bar that
  * changes every ticked row at once, one row's own form, and Today's rows with their buttons. Only what the person
- * changed is sent, with the moment each row was last changed, so a change they have not seen is never written over.
+ * changed is sent, with the moment each row was last changed, so a change they have not seen is never written over. mountWork returns half() and put(), which carry what is
+ * half done across a screen drawn again (assets/owner-app.js draw).
  */
 export function mountWork({ root, api, showSignin, address, shown }) {
   const ticked = () => [...root.querySelectorAll("[data-work-tick]:checked")];
@@ -23,13 +24,25 @@ export function mountWork({ root, api, showSignin, address, shown }) {
 
   /** The boxes that no longer hold what the page drew in them. */
   const changed = (f) => Object.fromEntries([...f.elements].filter((el) => el.name && el.type !== "submit" && (el.tagName === "SELECT" ? !el.options[el.selectedIndex].defaultSelected && el.value !== el.dataset.was : el.value !== el.defaultValue)).map((el) => [el.name, el.value]));
-  const idOf = (f) => JSON.stringify([f.dataset.list, f.dataset.kind, f.dataset.key]);
-  /** The screen drawn again, with a note half written on another row still in its box. */
-  function redraw(data, sent) {
-    const half = [...root.querySelectorAll('form[data-work="mine"]')].filter((f) => f !== sent && "note" in changed(f)).map((f) => [idOf(f), f.elements.note.value]);
-    shown(data);
-    for (const [id, note] of half) { const f = [...root.querySelectorAll('form[data-work="mine"]')].find((x) => idOf(x) === id); if (f) f.elements.note.value = note; }
+  const forms = () => [...root.querySelectorAll("form[data-work]")];
+  const idOf = ({ dataset: d }) => JSON.stringify([d.work, d.list, d.kind, d.key]);
+  /** What is half done on the screen: boxes changed and not saved, and the ticked rows. put() sets it back after the screen is drawn again. */
+  function half() {
+    const list = root.querySelector('form[data-work="many"]')?.dataset.list;
+    return { list, ticks: ticked().map((t) => t.dataset.key), boxes: forms().map((f) => [idOf(f), changed(f)]).filter(([, set]) => Object.keys(set).length) };
   }
+  function put({ list, ticks, boxes }) {
+    const now = forms();
+    for (const [id, set] of boxes) {
+      const f = now.find((x) => idOf(x) === id);
+      if (f) for (const [name, value] of Object.entries(set)) f.elements[name].value = value;
+    }
+    if (!ticks.length || root.querySelector('form[data-work="many"]')?.dataset.list !== list) return;
+    for (const t of root.querySelectorAll("[data-work-tick]")) t.checked = ticks.includes(t.dataset.key);
+    count();
+  }
+  /** Kept, so the form that was sent and its ticks are done with. */
+  const sent = (f) => { f.reset(); if (f.dataset.work === "many") for (const t of ticked()) t.checked = false; };
 
   root.addEventListener("submit", async (e) => {
     const f = e.target.closest("form[data-work]");
@@ -48,8 +61,11 @@ export function mountWork({ root, api, showSignin, address, shown }) {
     for (const b of buttons) b.disabled = false;
     // moved to another screen while it was kept: it is kept, and that screen stays
     if (location.hash !== from) return;
-    if (data.view || data.html) redraw(data, f);
-    const words = data.said ?? data.say ?? "That didn't go through. Try again.";
+    if (status === 200) sent(f);
+    if (data.view || data.html) shown(data);
+    // refused because someone else was first: what was put in stands on the screen as it is now, where the row is still on it
+    const kept = status === 409 && forms().some((x) => idOf(x) === idOf(f) && (what === "many" ? ticked().length : true));
+    const words = data.said ?? (data.say ? `${data.say}${kept ? " What you put in is still here: save again to keep it." : ""}` : "That didn't go through. Try again.");
     // said where the tap was; on Today that row may have gone, so its card says it, and a card that has gone too leaves it to the page
     const out = !data.view && !data.html ? said
       : what === "mine" ? root.querySelector('[data-work-card="mine"] [data-work-said]') ?? root.querySelector("[data-said]")
@@ -59,4 +75,5 @@ export function mountWork({ root, api, showSignin, address, shown }) {
     out.tabIndex = -1;
     out.focus({ preventScroll: true });
   });
+  return { half, put };
 }
