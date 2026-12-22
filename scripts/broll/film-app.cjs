@@ -14,7 +14,7 @@ const fs = require('fs');
 const FPS = 30, OUT = process.env.OUT || require('path').join(__dirname, '../../assets/broll');
 fs.mkdirSync(OUT, { recursive: true });
 const ease = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-const SPOT = '#spot{position:absolute;z-index:2147483647;pointer-events:none;border-radius:6px;outline:2px solid #2c63e8;outline-offset:3px;box-shadow:0 0 0 200vmax rgba(18,20,26,.28)}';
+const SPOT = '#spot{position:absolute;z-index:2147483647;pointer-events:none;border-radius:6px;outline:2px solid #2c63e8;outline-offset:3px;box-shadow:0 0 0 200vmax rgba(18,20,26,.07)}';
 
 async function take(page, name, script) {
   const dir = require('path').join(require('os').tmpdir(), `film-${name}`); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
@@ -65,6 +65,8 @@ for k in range(1,19): Image.blend(a,b,k/18).save('${dir}/%04d.jpg' % (${n}+k-1),
 
 const NORDEN = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?";
 const CARBIDE = "Every machine shop I sell to uses carbide inserts. Which ones aren't buying them from me?";
+// the list made from the gap just said, not one the product found by itself
+const MADE = '.yr-ready[data-own-p^="g:"]';
 const REELS = {
   // the owner names a gap in their own words, and it comes back ready
   'app-gaps': async ({ hold, move, type, press }) => {
@@ -75,14 +77,14 @@ const REELS = {
     await type('[data-gap-words]', NORDEN, 30); await hold(0.5);
     await press('[data-gap-form] button[type="submit"], [data-gap-form] button', '.yr-gap.is-ready');
     await move({ to: 'spot', sel: '.yr-gap.is-ready', i: -1, sec: 0.9, pad: 80 }); await hold(1.4);
-    await move({ to: 'spot', sel: '.yr-ready', i: -1, sec: 0.9, pad: 300 }); await hold(2.0);
+    await move({ to: 'spot', sel: MADE, i: -1, sec: 0.9, pad: 300 }); await hold(2.0);
     await move({ to: 0, sec: 0.9 }); await hold(0.4);
   },
   // the list it made waits for the owner; Keep makes it built and puts it on Today
   'app-build': async ({ hold, move, press, page }) => {
-    await move({ to: 'spot', sel: '.yr-ready', i: -1, sec: 0.01, pad: 300 }); await hold(1.6);
-    await move({ sel: '.yr-ready [data-own-keep]', i: -1, sec: 0.6 }); await hold(0.7);
-    await press('.yr-ready [data-own-keep]');
+    await move({ to: 'spot', sel: MADE, i: -1, sec: 0.01, pad: 300 }); await hold(1.6);
+    await move({ sel: `${MADE} [data-own-keep]`, i: -1, sec: 0.6 }); await hold(0.7);
+    await press(`${MADE} [data-own-keep]`);
     await page.waitForTimeout(800);
     await move({ to: 0, sel: '.yr-gap.is-built', i: -1, sec: 1.0 }); await hold(1.8);
     await move({ to: 'spot', sel: '.yr-list:not(.yr-ready)', i: -1, sec: 1.0, pad: 440 }); await hold(2.0);
@@ -92,8 +94,8 @@ const REELS = {
   'app-finds': async ({ hold, move, type, press }) => {
     await move({ to: 'spot', sel: '[data-gap-form]', sec: 0.01 }); await hold(0.6);
     await type('[data-gap-words]', CARBIDE, 30); await hold(0.4);
-    await press('[data-gap-form] button', '.yr-ready');
-    await move({ to: 'spot', sel: '.yr-ready', i: -1, sec: 1.0, pad: 300 }); await hold(3.0);
+    await press('[data-gap-form] button', MADE);
+    await move({ to: 'spot', sel: MADE, i: -1, sec: 1.0, pad: 300 }); await hold(3.0);
     await move({ sec: 0.6 }); await hold(0.3);
   },
   'app-today': async ({ hold, move }) => {
@@ -110,16 +112,18 @@ const REELS = {
     await move({ sel: '.wr-plate', i: 2, sec: 0.5 }); await hold(1.2);
     await move({ sec: 0.6 }); await hold(0.6);
   },
-  // what was built for the owner, each from their own words, with the day they kept it
-  'app-record': async ({ hold, move }) => {
-    await hold(0.8);
-    await move({ sel: '.rc-built-i', i: 0, sec: 0.7 }); await hold(1.6);
-    await move({ sel: '.rc-built-i', i: 1, sec: 0.6 }); await hold(1.4);
-    await move({ sel: '.rc-built-i', i: -1, sec: 0.6 }); await hold(1.4);
-    await move({ sec: 0.6 }); await hold(0.5);
+  // the map: from the whole business to one customer, down to the lines of the owner's own file it rests on
+  'app-map': async ({ hold, move, press, setY }) => {
+    const customers = '[href="#business?thing=customer"]', one = '[href^="#business?thing=customer&key="]';
+    await hold(1.0);
+    await move({ sel: customers, i: 0, sec: 0.7 }); await hold(0.6);
+    await press(customers, one); setY(0); await move({ sec: 0.01 }); await hold(1.0);
+    await move({ sel: one, i: 0, sec: 0.7 }); await hold(0.5);
+    await press(one, '.ws-src, [data-src], table'); setY(0); await move({ sec: 0.01 }); await hold(1.6);
+    await move({ to: 560, sec: 1.4 }); await hold(2.2);
   },
 };
-const PLAN = [['app-gaps', '#yours'], ['app-build', '#yours'], ['app-finds', '#yours'], ['app-today', '#home'], ['app-tiein', '#wiring'], ['app-record', '#record']];
+const PLAN = [['app-gaps', '#built'], ['app-build', '#built'], ['app-finds', '#built'], ['app-today', '#home'], ['app-tiein', '#wiring'], ['app-map', '#business']];
 (async () => {
   const base = process.env.BASE || 'http://127.0.0.1:4173/';
   const pick = process.argv.slice(2);
