@@ -390,6 +390,49 @@ Every list on the messy report now reads as it does on clean files. What changed
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
 
+## Any export, whatever its format (`lib/formats.js`)
+
+The importers read one thing: rows of text under named columns. `lib/formats.js` stands in front of them and turns what
+a system saves into that, so no importer knows what a workbook is. It runs in the owner's browser, with no package; the
+file itself never leaves it, only the rows do.
+
+| Sent | Read as |
+|---|---|
+| Excel (.xlsx, .xlsm) | The sheet that names what the importers need. Sheets laid out alike, one a month, are one file, and a line that is on two of them (the year beside its months) is read once. A formula that failed says so and is never filled in. A hidden sheet is left alone, and any other sheet left out is named to the owner. Dates come as days, a code keeps the zeros it shows, a line keeps its row number |
+| JSON | The list called sales or invoices, else the longest, however deep; one kept in parts (a branch each, a customer each) is one list, and any list left out is named to the owner. What sits inside something else keeps its name, so a payment's date is never the invoice's. An invoice that lists its lines is a row a line, each with the invoice's facts; the invoice's own total is named so it is never taken for a line's amount |
+| XML | The same, and Excel's 2003 XML workbook. No entity a file defines and no outside file is used |
+| A web page named .xls | Its table, as many older systems "export to Excel" |
+| A .zip of one file | That file |
+| Text | As it came, in UTF-8, UTF-16 or Windows letters |
+
+Refused, each with what to send instead: the Excel format from before 2007 and any workbook with a password, a zip of
+several files, a damaged file. PDFs, photos and emails are read elsewhere (the paper thread).
+
+**Cleaned, and said.** An invoice that gives its customer and day once, on its first line, gives them to the line under
+it that repeats its number or says how many were sold; a sum at the foot of a report does neither. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with the unit beside it
+(EA, lbs). What was filled, joined or left out is told to the owner under "I read your invoices", with the counts.
+
+Not yet: `/start`'s own page asks for the four columns by name, as before; only the signed-in app asks which is which.
+
+## A newer file adds, it never erases (`lib/file_history.js`)
+
+A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
+place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
+is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
+Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
+that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
+orders and what customers owe are pictures of one moment, and still take the last one's place.
+
+A wrong file can be taken back out, from Settings or from its row in setup: the last file of each kind, named with its
+lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
+has joined, the one before it stays.
+
+On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
+
+Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
+how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
+one, as is a bill's.
+
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
 Every client makes the pipeline better for the next, as the terms now allow ("We do use your data to improve Hubris,
@@ -401,6 +444,15 @@ here what one client's source teaches is kept for all of them.
   file's own headings to pick from. The answer reads the file and teaches the layout book (one row for every client,
   `hubris_layouts`, waiting for Hagen's yes to its migration in `docs/build/HAGEN.md`). Every file after, of that
   client or any other, is read by those names with no question. Logged as `layout_learned`, with the names only.
+- **Filled in before it is asked** (`lib/columns.js`, 2026-12-21): the values answer most of it. A count times a price that
+  makes a third column on nearly every line finds the amount; what stays the same down one invoice is the customer and
+  what changes is the product; then what the values are, and last the words of the heading. Each answer is shown chosen,
+  with three of that column's values, and the owner checks it. Two that fit equally well are left empty. On fifteen
+  invented layouts it filled in every column asked for on 11, some on 4, and none wrong [measured: lib/columns.test.mjs] [count].
+  The rules were written with those layouts in view, so a real one will do worse [inference].
+- **The AI, for what the values leave** (`lib/ai_columns.js`): it is sent the headings and what kind of thing each column
+  holds, never a value, inside the business's monthly limit. What it says is checked and shown the same way. Off until
+  it has been scored (`docs/build/AI_TESTS.md`, step `columns`) and Hagen sets `HUBRIS_COLUMNS` to `on`.
 - **What is never learned**: a value. A heading is kept only when it is two to thirty letters once folded, carries no
   digit (so no number, amount, date or account number), and is not one of the file's own cells (a file whose header
   row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
@@ -442,6 +494,39 @@ kept, and Back returns to the page as it was.
 
 `lib/what_if.test.mjs` holds each figure to one worked out by hand.
 
+## Trends and what's next (`lib/trend.js`)
+
+A customer's, an item's and a supplier's page opens with how it is trending and a likely range for its next 4 weeks,
+read from the owner's own lines each time the page opens. Nothing is stored.
+
+- **What is counted.** Dollars invoiced to a customer, dollars billed by a supplier less credits, units of an item (its
+  dollars where a line has no quantity), in 4-week stretches counted back from the last day of that file. Only whole
+  stretches count, and none from before a stretch in which a busy file holds no line at all: a month missing from an
+  export is not a drop, and the page says which weeks are missing.
+- **When a trend is named.** The last 12 weeks against up to 40 before: a tenth or more, and twice what the thing's own
+  ups and downs would give by chance. Anything less reads "No clear trend", with the figures beside it.
+- **The next 4 weeks.** A range, never one number. The same forecast is made for past stretches of everything of its
+  kind, and the range is how far those landed from what then happened, for the ones that were up, down or level like
+  this one and swing about as much. The page counts how often such ranges held on stretches left out of making them.
+  Under 7 in 10, or with too few to count, it gives no range and says so.
+- **What is not in it, it says**: a busy season, a price change to come, an order the owner already knows about. A thing
+  that stopped, or comes up too seldom, gets no range, and neither does a file that ends a month or more before the
+  others.
+
+`node scripts/trial/trend_bench.mjs` judges both rules by what the two invented companies did next. On seeds 1001, 1002
+and 1003, first run after the rules were set, six readings a company four weeks apart [measured, on invented companies
+with no busy season]:
+
+| | Range given | Next 4 weeks inside it | The page's own count | Range, each way from its middle | Trends up still there 12 weeks on | Trends down still there | A plain rule, still there |
+|---|---|---|---|---|---|---|---|
+| Customer | 84% of 2,781 | 84% | 84% | 75% | 77% of 154 | 87% of 342 | 64% of 1,582 [measured: trend_bench] [count] |
+| Item | 96% of 702 | 82% | 81% | 27% | 90% of 127 | 85% of 47 | 66% of 235 [measured: trend_bench] [count] |
+| Supplier | 59% of 180 | 80% | 80% | 18% | 94% of 48 | 2 of 4 | 84% of 19 [measured: trend_bench] [count] |
+
+Still there means the next 12 weeks stood at least 5% past the old level [sourced: scripts/trial/trend_bench.mjs]. The
+plain rule is the last month a fifth above or below the three before. One customer's range is wide because a single
+order more or less moves it. A supplier often gets no range because a business has few of them to learn from.
+
 ## Next action
 
 | Step | What |
@@ -449,4 +534,4 @@ kept, and Back returns to the page as it was.
 | The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change is built on the map's pages. Next, in order: how each customer, item and supplier trends; a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
+| What-if and forecasts | Trying a change, trends and the next 4 weeks are built on the map's pages. Next, in order: a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |

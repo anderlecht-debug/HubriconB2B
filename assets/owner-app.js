@@ -156,12 +156,24 @@ async function send(file) {
   const line = $("[data-live]");
   if (line) line.textContent = `Reading ${file.name}.`;
   reading(file.name);
-  return read(file.name, await file.text());
+  // a workbook, JSON or XML becomes plain rows here, in this browser (lib/formats.js, loaded with the first file)
+  let got = null;
+  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer()); } catch { /* it could not be opened */ }
+  if (!got || got.ask) return unread(got?.ask ?? "I couldn't open that file. Try it again.");
+  return read(file.name, got.text, { notes: got.notes });
+}
+/** A file that was not read: the ring rests, the line says what it said before, and the reason is on the page. */
+function unread(say) {
+  $(".ow-pulse")?.classList.remove("is-reading");
+  const st = $("[data-state-said]"), line = $("[data-live]"), count = $("[data-count]"), said = $("[data-said]");
+  if (st) st.textContent = hubrisState(view).words;
+  if (line) line.textContent = view.line;
+  if (count) count.textContent = "";
+  if (said) said.textContent = say;
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
-async function read(name, text, { sittingOnly = false, picks = null } = {}) {
+async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
-  const said = $("[data-said]");
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
@@ -173,36 +185,40 @@ async function read(name, text, { sittingOnly = false, picks = null } = {}) {
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
-    $(".ow-pulse")?.classList.remove("is-reading");
-    const st = $("[data-state-said]");
-    if (st) st.textContent = hubrisState(view).words;
-    if (line) line.textContent = view.line;
-    if (count) count.textContent = "";
-    if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
+    unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
-    if (data.pick && !sittingOnly) askColumns(name, text, data.pick);
+    if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
     return status >= 400 && status < 500;
   }
   view = data.view;
   draw();
   const told = $("[data-said]");
-  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} lines of your ${KIND[data.read.kind] ?? "file"}.`;
+  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
   return true;
 }
 
-const COLUMN = { who: "the customer", when: "the invoice date", what: "the product", cents: "the amount of the line" };
+const COLUMN = { who: "is the customer", when: "is the invoice date", what: "is the product", cents: "is the amount of the line", qty: "says how many were sold", unitCents: "is the price of one" };
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-function askColumns(name, text, pick) {
+/**
+ * Which column is which, one question a column, with Hubris's own reading already chosen and three of that column's
+ * values under it, so the owner checks by looking at their own words and changes what is wrong. The two it can do
+ * without (how many, and the price of one) are asked only when it found them.
+ */
+function askColumns(name, text, pick, notes = []) {
   const at = $("[data-said]");
   if (!at || !pick?.missing?.length) return;
+  const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
+  const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
+    [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
-  form.innerHTML = pick.missing.map((k) => `<label class="ob-in"><span class="ob-in-l">Which column is ${escHtml(COLUMN[k] ?? k)}?</span><select name="${escHtml(k)}" required><option value="">Choose a column</option>${pick.headings.map((h) => `<option>${escHtml(h)}</option>`).join("")}</select></label>`).join("")
-    + `<div class="ws-actions"><button type="submit" class="ws-btn ws-btn-1">Read it</button></div>`;
+  form.innerHTML = pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join("")
+    + `<button type="submit" class="ws-btn ws-btn-1">Read it</button>`;
   at.after(form);
-  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { picks: Object.fromEntries(new FormData(form)) }); });
+  form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); read(name, text, { notes, picks: Object.fromEntries([...new FormData(form)].filter(([, h]) => h)) }); });
 }
 
 // ── the export read on /start, carried into setup (lib/carry.js). The owner pressed "Set up Hubris" under the line that
@@ -517,6 +533,20 @@ document.addEventListener("click", async (e) => {
   if (status === 200) { view = data.view; draw(); }
   else out.disabled = false;
   const said = $("[data-gap-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
+// a wrong file, taken back out of the history it joined (lib/file_history.js)
+document.addEventListener("click", async (e) => {
+  const out = e.target.closest?.("[data-file-out]");
+  if (!out) return;
+  if (!confirm(`Take ${out.dataset.name} back out? Its lines go, and what you had before it stays.`)) return;
+  out.disabled = true;
+  const { status, data } = await api("POST", { take_out: { kind: out.dataset.fileOut } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else out.disabled = false;
+  const said = $("[data-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
