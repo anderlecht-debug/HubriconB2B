@@ -887,6 +887,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .in-l:hover { text-decoration: underline; }
 .in-f { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--s-2); margin: 0; padding: var(--s-1) var(--s-2); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
 .in-strip { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: var(--s-3) var(--s-5); padding: var(--s-2) var(--s-5); background: var(--paper-3); border-bottom: 2px solid var(--blue); font-size: var(--t-14); }
+.in-strip:focus { outline: none; }
+.in-strip:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .in-strip.is-done { border-bottom-color: var(--ws-green); }
 .in-strip p { margin: 0; line-height: 1.45; }
 .in-strip-a { flex: none; display: flex; gap: var(--s-2); }

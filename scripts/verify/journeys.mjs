@@ -319,14 +319,26 @@ export const JOURNEYS = [
   },
   {
     surface: "app", name: "intro", says: "someone new does the four jobs of the introduction on their own business, each marked done as it happens; put away it stays away, and the menu brings it back",
-    async go({ page, url, check, shot }) {
+    async go({ page, url, context, check, shot }) {
       const strip = page.locator("[data-intro-strip]"), done = page.locator("[data-intro-strip].is-done"), next = page.locator("[data-intro-strip] [data-intro-go]");
       const onBox = (sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.locator("[data-intro] .in-do a").waitFor();
       check("nothing is done yet", /0 of 4 done/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
       await shot("today");
+      // a job started out of order leaves the first one to do
+      await page.locator("[data-intro] .in-js a").last().click();
+      await onBox('form[data-act="add_note"] textarea');
+      check("opening a customer from the card is not opening a name on a list", (await done.count()) === 0 && (await page.evaluate(() => fetch("/api/owner").then((r) => r.json()))).view.intro.done === 0, "marked done");
+      await page.evaluate(() => { location.hash = "home"; });
       await page.locator("[data-intro] .in-do a").click();
+      await strip.waitFor();
+      await page.evaluate(() => { location.hash = "built"; });
+      await page.locator("[data-gap-words]").waitFor();
+      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Built");
+      await page.goBack();
+      await strip.waitFor();
+      await page.reload({ waitUntil: "load" });
       await strip.waitFor();
       check("opening the list alone finishes nothing", (await done.count()) === 0, await strip.innerText());
       await page.locator("[data-room=business] .ws-table tbody a").nth(1).click();
@@ -349,9 +361,15 @@ export const JOURNEYS = [
       await page.keyboard.press("Enter");
       await done.waitFor();
       await shot("looked-up");
+      const theirs = await next.getAttribute("href");
+      await page.evaluate((h) => { location.hash = h; }, theirs);
+      await page.locator(".ob-act summary", { hasText: "Add note" }).click();
+      await page.fill('form[data-act="add_note"] textarea', "Ask for Dana, ");
       await next.click();
       await onBox('form[data-act="add_note"] textarea');
-      await page.keyboard.type("Ask for Dana, never before nine");
+      check("a note half written is still there when they press the next job", (await page.inputValue('form[data-act="add_note"] textarea')) === "Ask for Dana, ", "lost");
+      await page.keyboard.press("End");
+      await page.keyboard.type("never before nine");
       await shot("note");
       await page.locator('form[data-act="add_note"] button[type=submit]').click();
       await done.waitFor();
@@ -362,6 +380,11 @@ export const JOURNEYS = [
       await page.locator("[data-intro]").waitFor();
       check("all four are still done after a reload", /4 of 4 done/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
       await shot("all-done");
+await context.setOffline(true);
+      await page.locator("[data-intro-hide]").click();
+      await page.getByText("That didn't go through").waitFor();
+      check("a press that failed says so and changes nothing", (await page.locator("[data-intro]").count()) === 1, "gone");
+      await context.setOffline(false);
       const put = page.waitForResponse((r) => r.request().method() === "POST");
       await page.locator("[data-intro-hide]").click();
       await put;
@@ -374,6 +397,7 @@ export const JOURNEYS = [
       await page.locator("[data-intro]").waitFor();
       check("the menu starts it again", /0 of 4 done/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
     },
+    allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
     surface: "app", name: "drop-folder-off", says: "while live connections are off, Settings says nothing of a drop folder", widths: ["desktop"],
