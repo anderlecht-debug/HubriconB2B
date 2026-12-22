@@ -43,14 +43,18 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
   owner's own price stands, after a second look when it moves to another item.
 - Where two of the owner's items share a name, Hubris asks for the code and picks neither.
 - An item prints as this customer's own invoices call it, since its latest name can be another customer's wording. One
-  they never bought has a note to check the name. Anything typed as a code is shown as it will print before it is kept.
-- A price below the owner's last cost is said under its line. None of these notes print.
+  they never bought has a note to check the name. A line that prints with a code, or was typed as one, is shown as it
+  will print before it is kept.
+- A price below the owner's last cost is said under its line. A bill's cost is kept to the cent, so a price inside that
+  rounding is not called below it. None of these notes print.
+- A day more than a year from today is asked about, never kept.
 - Work that is no item of theirs ("cut to length") prints as they wrote it, at the price they set.
 - "Keep and print" keeps a quote only once each price has been on the owner's screen. It then opens as the page to print,
   and its lines stay on the map (`quote_line`), logged as `write_quote`.
 - A role that logs quotes and sees prices can write one (`docs/build/ACCESS.md`). Without costs, they are not told a
   price is below one.
-- Two quotes kept at the same moment are both kept, each with its own number.
+- Two quotes, or a quote and an action, kept at the same moment are both kept. A file, note or gap saved in that moment
+  can still undo one (`docs/build/ACCESS.md`, "State").
 - A quote holds 40 lines at most [count] [sourced: lib/quote.js MAX_QUOTE_LINES]. All of a business's quotes together
   hold 5,000 lines [count] [sourced: lib/ontology.js maxEntered]. Past either, it is refused whole and nothing is cut.
 
