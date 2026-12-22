@@ -20,7 +20,7 @@ export function mountShape({ post, signin, kept }) {
   const says = () => ({ name: value("name"), asked: value("asked"), every: value("every"), ...($('[name="value"]', form()) ? { value: value("value") } : {}),
     ...(form().dataset.of ? { of: form().dataset.of, where: rows("where"), any: rows("any"), show: rows("show"), calcs: rows("calcs"), charts: rows("charts"), rest: rows("rest"),
       sort: { p: value("sort_p"), dir: value("sort_dir") }, filters: [...form().querySelectorAll("[data-sh-filter]:checked")].map((x) => x.value) } : {}) });
-  const ask = (what) => { const { was, seal } = form().dataset; return { shape: { do: what, ...(was ? { was, seal } : {}), form: says() } }; };
+  const ask = (what) => { const { was, seal, from } = form().dataset; return { shape: { do: what, ...(was ? { was, seal } : from ? { from } : {}), form: says() } }; };
 
   /** The boxes put back as the server drew them, with whoever was typing left where they were. */
   function redraw(html) {

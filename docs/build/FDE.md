@@ -319,8 +319,9 @@ drawn on their own files within a moment and nothing is kept until they say so.
 - Conditions are all met; beside them, one group of which any one is enough (`any` in the spec).
 - A worked-out column may go through two links (a supplier: the order lines of the items it supplies). A thing two ways
   lead to counts once.
-- Not yet: changing a list that is only ready
-  before it is kept.
+- A new tool can start from a recipe in the book, a list that is only ready, or a copy of one they keep. Untouched, it stays
+  the recipe it was; what it started from never changes.
+- Not yet: starting from a recipe that asks for one item first (the item's own list, once ready, can be started from).
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:

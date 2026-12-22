@@ -808,6 +808,24 @@ export const JOURNEYS = [
       check("a supplier's items' sales are added up", theirs.length > 1 && theirs.every((x) => /^\$[1-9]/.test(x)), theirs.join(" "));
       await part("calcs").last().scrollIntoViewIfNeeded();
       await shot("through");
+      // from one that is there: a recipe of the book opened in its boxes, then a copy of a kept one
+      await page.goto(`${url}/#business?shape=1`, { waitUntil: "load" });
+      await page.locator('.sh-kinds a[href*="from="]').first().waitFor();
+      await page.locator(".sh-from-h").scrollIntoViewIfNeeded();
+      await shot("starts");
+      await page.locator('a[href*="from=book%3Aslow_payers"]').click();
+      await page.locator("[data-shape-form][data-from]").waitFor();
+      await page.locator('[name="name"]').first().fill("Slowest to pay");
+      await settled();
+      await shot("from");
+      await page.getByRole("button", { name: "Keep it", exact: true }).click();
+      await page.getByText("Kept: Slowest to pay.").waitFor();
+      await page.getByRole("link", { name: "Copy it" }).click();
+      await page.locator("[data-shape-form][data-from]").waitFor();
+      check("a copy has a name of its own", (await page.locator('[name="name"]').first().inputValue()) === "Slowest to pay copy", await page.locator('[name="name"]').first().inputValue());
+      await page.getByRole("button", { name: "Keep it", exact: true }).click();
+      await page.getByText("Kept: Slowest to pay copy.").waitFor();
+      check("both are kept", (await lists()).filter((o) => o.name.startsWith("Slowest to pay") && o.recipe === "slow_payers").length === 2, (await lists()).map((o) => o.name).join(", "));
     },
   },
   {

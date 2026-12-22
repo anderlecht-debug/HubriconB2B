@@ -993,3 +993,4 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 @media (max-width: 760px) { .yr-short summary, .ow-own-more summary { min-height: 44px; } .yr-find input, .yr-put input { min-height: 44px; font-size: 16px; } }
 /* the conditions of which any one is enough, under the ones that all hold (lib/shape.js) */
 .sh-or { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.sh .sh-from-h { margin-top: var(--s-6); }
