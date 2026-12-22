@@ -484,7 +484,6 @@
 .ob-open .ws-label { grid-column: 1; }
 .ob-open-t { grid-column: 1; font-size: var(--t-14); color: var(--ink-2); }
 .ob-open-go { grid-column: 2; grid-row: 1 / span 2; font-size: var(--t-24); color: var(--blue-ink); }
-.ob-search { margin: 0 0 var(--s-4); }
 .ob-offers { margin: 0 0 var(--s-4); }
 .ob-offers > .ws-tool-w { margin: var(--s-3) var(--s-4) 0; }
 .ob-list { list-style: none; margin: 0; padding: var(--s-2) var(--s-4) var(--s-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-3); }
@@ -869,4 +868,78 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .dc-slot:empty::before { content: none; }
   .dc-blank:not(.is-ruled):has(.dc-slot:empty) { display: none; }
   .is-ruled .dc-slot:empty, .dc-table .dc-slot:empty, .dc-total .dc-slot:empty { border-bottom: 1px solid var(--ink); }
+}
+
+/* ── The bar's search and Today's first card (2026-12-22; lib/owner_page.js FIND, lib/owner_first_card.js, lib/customers_table.js) ── */
+.ow-app .ow-top:has(.ow-find) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.ow-find { display: flex; align-items: center; justify-self: end; width: 100%; max-width: 320px; }
+.ow-find input { width: 100%; min-width: 0; height: 28px; padding: 0 var(--s-3); border: 1px solid var(--ws-bar-rule); border-radius: 3px; background: color-mix(in srgb, var(--ws-bar-ink) 10%, transparent); color: var(--ws-bar-ink); font: 13px / 1 var(--font); }
+.ow-find input::placeholder { color: var(--ws-bar-ink-2); opacity: 1; }
+.ow-find input:focus { outline: 2px solid var(--ws-blue); outline-offset: -1px; background: var(--paper-3); color: var(--ink); }
+.ow-find input:focus::placeholder { color: var(--ink-3); }
+.ow-find-go { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.ow-find-o { display: none; }
+/* looked at, not used: a client's screens on the private page and the demo's sample have no map behind them */
+.is-viewing :is(.ow-find, .ow-find-o, .ow-tab[data-room="business"], .fs-send) { display: none; }
+
+.fs-cols { display: grid; }
+.fs-part { min-width: 0; }
+.fs-part + .fs-part { border-top: 1px solid var(--rule); }
+.fs .ob-odd-l li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); align-items: center; }
+.fs .ob-odd-l li > p { grid-column: 1; }
+.fs .ob-odd-l li > .ws-btn { grid-column: 2; grid-row: 1 / span 3; }
+.fs-more { margin: 0; padding: 0 var(--s-4) var(--s-3); font-size: var(--t-14); }
+.fs-ok { margin: 0; padding: var(--s-4); font-size: var(--t-14); }
+.fs-from { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-3); }
+.fs-from p { margin: 0; }
+.fs-send { flex: none; color: var(--blue-ink); cursor: pointer; }
+.fs-send input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.fs-send span { text-decoration: underline; }
+.fs-send input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+.fs .nd-said { margin-top: var(--s-3); }
+.ow-app .ow-home > .ow-head { margin-bottom: 0; padding-bottom: var(--s-3); border-bottom: 0; }
+.ow-app .ow-home .ow-line { max-width: 90ch; }
+.ow-app .ow-home .ow-said:empty { display: none; }
+
+/* what waits for a yes: one line each, what would change beside its answer */
+.nd .ob-list { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0 var(--s-4); }
+.nd .ob-offer { padding: var(--s-3) 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; }
+.nd .ob-list > :last-child { border-bottom: 0; }
+.nd .ob-change { display: block; }
+.nd .ob-change :is(dt, dd) { display: inline; margin: 0; }
+.nd .ob-change dt { margin-right: var(--s-1); }
+.nd .ob-change dd { margin-right: var(--s-3); }
+.nd-ready { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); border-top: 1px solid var(--rule); }
+.nd-only .nd-ready { border-top: 0; }
+
+.cu-picks { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.cu-picks .ws-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper-3); }
+.cu-picks b { color: inherit; }
+.cu-says { display: none; margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); border-bottom: 1px solid var(--rule); }
+.cu-why { font-size: var(--t-12); color: var(--ink-3); }
+.cu-more { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); }
+.ws-customers:not([data-show="top"]) .cu-more, .ws-customers[data-show="top"] tr[data-past] { display: none; }
+.ws-customers[data-show="slipping"] tbody tr:not([data-state="slipping"]), .ws-customers[data-show="lost"] tbody tr:not([data-state="lost"]), .ws-customers[data-show="won_back"] tbody tr:not([data-state="won_back"]) { display: none; }
+.ws-customers[data-show="slipping"] [data-of="slipping"], .ws-customers[data-show="lost"] [data-of="lost"], .ws-customers[data-show="won_back"] [data-of="won_back"] { display: block; }
+
+@media (min-width: 1000px) {
+  .fs-cols { grid-template-columns: repeat(auto-fit, minmax(26rem, 1fr)); }
+  .fs-part + .fs-part { border-top: 0; border-left: 1px solid var(--rule); }
+  .nd .ob-offer { grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-4); }
+  .nd .ob-offer > * { grid-column: 1; }
+  .nd .ob-offer > .ws-actions { grid-column: 2; grid-row: 1 / span 4; align-self: center; }
+}
+@media (max-width: 760px) {
+  .ow-app .ow-top:has(.ow-find) { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-1); }
+  .ow-find-o { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ws-bar-ink); cursor: pointer; }
+  .ow-find-o svg { width: 18px; height: 18px; }
+  .ow-find { display: none; position: absolute; inset: 0; max-width: none; padding: 0 var(--s-3); gap: var(--s-2); background: var(--ws-ink); }
+  .is-finding .ow-find { display: flex; }
+  .ow-find input { height: 34px; font-size: 16px; }
+  .ow-find-go { position: static; width: auto; height: 34px; clip: auto; padding: 0 var(--s-3); border: 0; border-radius: 3px; background: var(--ws-blue); color: var(--paper-3); font: var(--strong) 14px / 1 var(--font); }
+  .fs .ob-odd-l li { grid-template-columns: minmax(0, 1fr); }
+  .fs .ob-odd-l li > .ws-btn { grid-column: 1; grid-row: auto; justify-self: start; margin-top: var(--s-2); }
+  .fs-from { align-items: flex-start; flex-direction: column; gap: var(--s-1); }
+  .ws-customers .ws-card-h { flex-wrap: wrap; }
+  .cu-why { display: block; }
 }

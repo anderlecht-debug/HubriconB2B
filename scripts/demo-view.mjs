@@ -61,7 +61,9 @@ export async function demoView(P = FOOD) {
   // The Meet's demo still walks through the old moves (a note to the account slipping, prices brought up to date, the
   // Record of what each earned), so its screens are made on the old machinery (lib/agent.js OWN_MOVES) until its beats
   // are rewritten for "Only what owners name or keep" (Hagen, 2026-12-19). The signed-in app no longer makes those moves
-  const { live, setupStart, store } = await sampleOf(P, { ownMoves: true });
+  // a sample has no map behind it, so neither the tab that opens one nor the card read off it is in it
+  const { live: { first: _first, ...app }, setupStart, store } = await sampleOf(P, { ownMoves: true });
+  const live = { ...app, rooms: app.rooms.filter((r) => r.key !== "business") };
   const inputs = await store.inputs("h");
   const own = ownAsks(inputs);
   return JSON.stringify({ ...live, demo: { setup: { ...setupStart.setup, sample: null, tree: setupStart.tree }, own,

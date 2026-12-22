@@ -1,8 +1,8 @@
 // The owner app in the browser (docs/history/SPEC.md section 10, task 7a): sign in with Hubricon's own sign-in
 // (passkeys, assets/sign-in.js, 2026-12-19; the session is a cookie this script never sees), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
-// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. Two tabs (2026-12-19) along the top
-// bar: Today and Built, with Settings and signing out behind the person's initial.
+// tree it is the setup screen (task 7b): each panel's answer is sent as it is given. The tabs along the top
+// bar: Today, Built and Your business, with Settings and signing out behind the person's initial.
 // There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
@@ -12,6 +12,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { dressToday, mountToday } from "/assets/owner-today.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
@@ -68,7 +69,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
 async function loadBusiness() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
+  if (status === 200 && view) view = { ...view, businessMap: { html: data.html, tool: /(^|&)tool=/.test(businessNow() ?? "") } };
   return status;
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
@@ -84,6 +85,7 @@ function sizes() {
 }
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
+mountToday();
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
@@ -96,6 +98,7 @@ function draw({ glide = false } = {}) {
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
@@ -749,7 +752,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-join], [data-draft], [data-proposal]");
   if (!b || answering || performance.now() - answeredAt < ANSWER_REST) return;
   answering = true; b.disabled = true;
-  const today = Boolean(b.closest("[data-needs]")), from = location.hash;
+  const first = Boolean(b.closest("[data-first]")), today = first || Boolean(b.closest("[data-needs]")), from = location.hash;
   const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
     : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", today: true } }
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
@@ -757,15 +760,15 @@ document.addEventListener("click", async (e) => {
   if (status === 401) return showSignin();
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
-    const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { html: data.html } : view.businessMap;
+    const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
     if (!away) draw();
     answeredAt = performance.now();
   }
   // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
-  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
+  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }

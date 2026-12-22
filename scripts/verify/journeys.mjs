@@ -583,6 +583,32 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "today", says: "Today opens on what looks wrong and who to call, answers one there, shows only the customers slipping, and searches from the bar",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector("[data-first]");
+      const line = await page.locator("[data-live]").innerText(), card = page.locator("[data-first]"), said = await card.innerText();
+      check("the sentence counts what is wrong and says its dollars", /\d entries in your files are worth a look, \$[\d,]+/.test(line) && !/^Reading/.test(line), line);
+      check("what looks wrong and who to call are both on it", /is there twice/.test(said) && /usually pays in/.test(said), said.slice(0, 500));
+      check("it comes before what waits for a yes and the customers", await page.evaluate(() => { const at = (q) => document.querySelector(q)?.getBoundingClientRect().top ?? Infinity; return at("[data-first]") < at("[data-needs]") && at("[data-first]") < at("[data-customers]"); }));
+      await shot("home");
+      await card.getByRole("button", { name: "Not a repeat" }).click();
+      await page.waitForFunction(() => /Kept as right/.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
+      check("one the owner says is right leaves Today", !/is there twice/.test(await card.innerText()), await card.innerText());
+      await page.locator('[data-customers-show="slipping"]').click();
+      const states = await page.locator("[data-customers] tbody tr:visible").evaluateAll((rs) => [...new Set(rs.map((r) => r.dataset.state))]);
+      check("only the customers slipping are shown, with what they bought", states.join() === "slipping" && /bought \$[\d,]+ from you/.test(await page.locator(".cu-says:visible").innerText()), states.join());
+      await shot("slipping");
+      const opener = page.locator("[data-search-open]");
+      if (await opener.isVisible()) await opener.click(); else await page.keyboard.press("/");
+      await page.keyboard.type("cutting fluid");
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(".os-sum");
+      check("the search opens on Your business, from the one box there is", /q=cutting/.test(page.url()) && await page.locator("input[type=search]").count() === 1, page.url());
+      await shot("search");
+    },
+  },
+  {
     surface: "app", name: "waits", says: "a customer who stopped paying and a purchase order that never came are on the map, and their page lists what waits",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business`, { waitUntil: "load" });
@@ -644,8 +670,8 @@ export const JOURNEYS = [
       await form.locator("[type=submit]").click();
       await page.waitForSelector('[data-memory-forget^="d"]');
       await shot("kept");
-      await page.fill(".ob-search input", "when does a customer go on hold");
-      await page.press(".ob-search input", "Enter");
+      await page.fill("[data-search-box] input", "when does a customer go on hold");
+      await page.press("[data-search-box] input", "Enter");
       const told = page.locator(".ob-told:has(blockquote b)"); // the passage, under its heading: only the search shows one
       await told.first().waitFor();
       check("the answer is the owner's own line", (await told.first().innerText()).includes("Anyone more than 15 days overdue goes on hold."), await told.first().innerText());

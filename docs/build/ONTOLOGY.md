@@ -255,11 +255,11 @@ names the book leaves out, that is the next step here, inside the business's mon
 
 ## In the owner app (`lib/owner_business.js`)
 
-The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
-top bar keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
+The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Built. A
+built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 
-- **The map** (`#business`): the drawing and cards above, with a search box across everything on it. With no file yet
+- **The map** (`#business`): the drawing and cards above, with the top bar's search box across everything on it. With no file yet
   it says the map fills from the first file, and shows nothing invented.
 - **One kind** (`#business?thing=customer`): the object explorer's list first, every customer (or item, supplier,
   order) in a table, biggest first by the first dollar column, at most fifty rows, each opening its own page;
@@ -290,8 +290,8 @@ and the app only shows it, so nothing about the map lives in the browser.
   goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
-  with what it would set, what stands there now, the AI's reason, "Keep it" and "No"; Today carries one line that opens
-  them (`lib/owner_proposals.js`). The tap names the proposal by its id only. A yes is checked again on the files as
+  with what it would set, what stands there now, the AI's reason, "Keep it" and "No"; Today shows them too
+  (`lib/owner_proposals.js`). The tap names the proposal by its id only. A yes is checked again on the files as
   they stand and kept as the owner's own form is, logged as `action_taken` with `proposed_by: assistant`; one the files
   have overtaken says why and can only be cleared. A no is logged as `proposal_refused`.
 
