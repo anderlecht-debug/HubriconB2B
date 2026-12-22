@@ -160,6 +160,10 @@ Built that way (`lib/team_data.js`, `supabase/migrations/20261222000003_call_tea
 - **One number, one person.** The database hands numbers out, so no two people on any team hold the same one. A call
   nobody answered comes back to the same person the next weekday, up to four tries; new numbers make up the rest of the 300,
   dealt round the team so nobody gets all the best ones. A list that left in a file is not handed out again for 30 days.
+- **Small shops are called from the first day.** Size does not decide the order: every list is a mix of sizes, shops
+  under five people and shops whose size nobody published among them (Hagen, 2026-12-22: "so that you didn't discount
+  smaller shops"). A name to ask for and a sure manufacturer come up sooner; only firms over 250 people come up less
+  often (`lib/team.js` `orderOf`). The "Wave" column in the state lists put small shops last, so it is not read.
 - **The do-not-call list is shared by everyone, at once.**
 - **A call and a booked demo carry the caller's name** (`call_attempts.rep_id`, `meets.rep_id`). Carrying it on through
   checkout to the customer is not built yet. That is what pays them.
