@@ -61,7 +61,7 @@ look them all over on one screen, and print them together, each on its own sheet
 - It stops counting when their own file carries it (the same number, or the same item and supplier within 7 days [sourced: lib/made_orders.js TYPED_WITHIN]), when
   the supplier's bills after that day cover it, or when it is 30 days old [sourced: lib/made_orders.js LAPSE_DAYS], or
   twice that supplier's usual wait if that is longer. A made order nobody ever sent cannot hide a shortage for good.
-- It counts by item, whoever it was ordered from. A bill's day is not the day the goods came, so an order made here
+- It counts by item, whoever it was ordered from. Their own orders from another supplier count only while recent. A bill's day is not the day the goods came, so an order made here
   teaches Hubris no lead time.
 - Each opens to print alone, so one supplier is never handed another's prices. "Open all made together" opens the set.
 - "It was never sent" takes one back, and the items are short again.
@@ -76,7 +76,7 @@ with nothing open gets no page, and the screen says how many were left off. The 
 not taken off.
 
 **On every page** one box, "Your address and phone", prints under the business's name and is kept for the next time
-(`setup.paperwork.from`). It tops a single packing list, quote or statement too. The foot of each sheet says what it
+(`setup.paperwork.from`). Only someone who may change what is on file (an `edit`) has the box. It tops a single packing list, quote or statement too. The foot of each sheet says what it
 belongs to, since a long order prints on several.
 
 Every set is logged (`paperwork_made`, `paperwork_taken_back`) with the role that made it. The last 60 sets can be opened again to print, and the last 300 purchase orders are kept [count] [sourced: lib/paperwork.js MAX_RUNS_KEPT, MAX_ORDERS_KEPT]. One set holds 100 pages at

@@ -61,7 +61,7 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     if (!f) return;
     e.preventDefault();
     if (busy) return;
-    const doc = f.dataset.paperwork, note = f.elements.note.value, from = f.elements.from.value, val = (el, name) => el.querySelector(`[name=${name}]`)?.value ?? "";
+    const doc = f.dataset.paperwork, note = f.elements.note.value, from = f.elements.from?.value, val = (el, name) => el.querySelector(`[name=${name}]`)?.value ?? "";
     const ask = doc === "purchase_order" ? { do: "make", doc, from, ship: f.elements.ship.value, note, orders: [...f.querySelectorAll("[data-pw-order]")].map((c) => ({ supplier: c.dataset.pwOrder, po: val(c, "po"),
       lines: ticked(c).map((r) => ({ key: r.dataset.pwRow, qty: val(r, "qty"), each: val(r, "each"), on_order: r.dataset.onOrder })) })).filter((o) => o.lines.length) }
       : { do: "make", doc, kind: f.dataset.kind, from, note, keys: ticked(f).map((r) => r.dataset.pwRow) };
