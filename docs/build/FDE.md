@@ -314,8 +314,8 @@ steps, shown along the top, and each is finished by something that happened (`li
 | Built from it | Looks at the list, with today's names, and keeps it or says it another way | They keep one |
 
 - The step is worked out from their files on every view, so a closed browser opens on the same one.
-- The map is confirmed for the customers it showed. A sales file with other customers in it, sent before setup is over, is
-  mapped and asked about again.
+- The map is confirmed for the customers it showed. When a newer sales file adds one before setup is over, or a file taken
+  back out takes one away, the map is asked about again.
 - A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
   the box, so nobody is stuck. A list that needs another file names the file.
 - "Open Today now" is there from the first file on. Nobody has to finish.
@@ -324,8 +324,8 @@ steps, shown along the top, and each is finished by something that happened (`li
 - It adds no list, recipe or template of its own: the map is the ontology, and the lists come from their words and files.
 
 To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
-`/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper, PDFs and Excel
-joins at the first step, in `readAnyFile`, and needs no change to the path.
+`/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
+the first step, in `readAnyFile`, and needs no change to the path.
 
 ## The ontology (2026-12-19)
 
