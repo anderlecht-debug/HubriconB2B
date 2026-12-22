@@ -216,7 +216,7 @@
   .ow-app .ow-home { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--s-4); align-items: start; }
   .ow-app .ow-home > * { grid-column: 1 / -1; }
   .ow-app .ow-home > .ow-ready { grid-column: auto; align-self: stretch; }
-  .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd) { grid-column: 1 / -1; }
+  .ow-app .ow-home > .ow-ready:nth-last-of-type(1):nth-of-type(odd), .ow-app .ow-home > [data-report-ready] { grid-column: 1 / -1; }
 }
 
 /* a built tool (lib/tool_page.js): figures and charts across the top, the table with the chosen thing's panel beside it,
