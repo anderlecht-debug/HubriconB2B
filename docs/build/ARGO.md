@@ -64,7 +64,7 @@ People and access, who in a business sees and does what, is Argo's too: `docs/bu
 ## The release check today
 
 Saved on each of four invented companies in four trades (Henderson's food distribution, metals, packaging, a machine
-shop): the recipe book's 20 tools and 111 kept lists each, 444 in all [count] [sourced: scripts/fixtures/argo/record.json]:
+shop): the recipe book's 20 tools and 112 kept lists each, 448 in all [count] [sourced: scripts/fixtures/argo/record.json]:
 every list Built offers that company, what Hubris found, every shared reading,
 every measure (on the company's own item where it watches one), and queries that between them read every field of every
 table and ask every condition, sum, sort and line a list can. Measures and readings are worked out twice more, on the

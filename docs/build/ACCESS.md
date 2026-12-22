@@ -44,6 +44,8 @@ proposes are the owner's alone.
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.
 - **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
+- **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
+  read on the map as that person sees it, so with the dollars held back there is nothing to say.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.
@@ -61,9 +63,9 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 
 | Piece | State |
 |---|---|
-| Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. On once it reaches `main` |
+| Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. On `main` since 2026-12-22 (#323) |
 | `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
-| Two people changing something in the same moment: both are told it is kept and one is lost, because a change rewrites the whole setup. Older than this, likelier with a team | Next, before a team uses it |
+| Two people changing something in the same moment | Built: a save goes through only on the copy it was worked out from, and is worked out again when another got there first (`carefulStore` in `lib/agent_store.js`). The owner's own AI saving a list (`mcp_own_save`) still replaces the lists whole |
 | Today and Built cut by role, so sales sees its own lists | Next |
 | Built lists, opened (`lib/owner_tool.js`): only for a person who sees both costs and prices, and logged. Every other role is told it is hidden, by the list's address too | Built |
 | Built lists for the other roles: one that reads a hidden figure, even in a filter, must not open | With their own Today and Built |
@@ -72,4 +74,4 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 
 ## Next action
 
-Stop two changes made in the same moment from losing one, before a team uses this.
+Today and Built cut by role, so sales sees its own lists.
