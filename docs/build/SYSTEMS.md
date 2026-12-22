@@ -77,11 +77,12 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 
 | Block | Palantir's equivalent | What it does |
 |---|---|---|
-| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, and the interfaces. With `build`: also the recipe book (each recipe, what it shows, its inputs and defaults) and how a tool is composed (`lib/mcp/build.js`) |
-| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count] a page, `page` for the next; a date in `where` is a day, "today" or so many days ago; a key or name that matches nothing answers up to three near ones; one thing in full with its links, the file lines it rests on and its page in the app |
+| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, the business's own kinds beside every map's, the inputs each action takes, and the interfaces. With `build`: also the recipe book (each recipe, what it shows, its inputs and defaults) and how a tool is composed (`lib/mcp/build.js`) |
+| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count] a page, `page` for the next; a date in `where` is a day, "today", so many days ago or so many days ahead; a key or name that matches nothing answers up to three near ones; one thing in full with its links, the file lines it rests on and its page in the app |
 | `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
 | `propose` | An action kept only once a person approves it | The same check as `act`, then the change waits in the owner's app. Their yes there checks it again and keeps it; their no keeps it out, and the same change can't come back for thirty days |
 | `try_list`, `keep_list` | Functions, and the applications built on them | A gap in the owner's own words becomes a list: see below |
+| `recall` | Search over documents an agent may read | What the owner has told Hubris, found as the app's search box finds it and quoted with where it was said (`lib/mcp/recall.js`, `docs/build/MEMORY.md`) |
 | `describe`, `query`, `readings`, `drop_list`, `draft`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
 
 Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
@@ -96,9 +97,13 @@ the refusal points to `map` with `build`; the assistant then sends `recipe` with
 `lib/tool.js` checks. The ready measures, queries and readings still work as before. A list Hubris named never replaces
 another the owner keeps by that name unless the name is given.
 
+A tool may be of a kind of thing only this business has (a machine, a mold): `map` with `build` lists it, and the same
+shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back. Hubris's ear and its
+AI builder do not build from those kinds yet.
+
 The recipe book and the grammar are about 6.7 KB [measured: map with build less map, lib/mcp/objects.test.mjs, 2026-12-21],
 so they are fetched when wanted and never sit on a card, which is resent on every turn.
-Every card together is 15.4 KB [measured: lib/mcp/server.test.mjs, 2026-12-22], 0.6 KB of it for the above and 0.9 KB for `propose`.
+Every card together is 15.5 KB [measured: lib/mcp/server.test.mjs, 2026-12-22], 0.5 KB of it for `recall` and 0.9 KB for `propose`.
 The test's ceiling is 15.5 KB [sourced: lib/mcp/server.test.mjs].
 
 A write through Hermes (the owner's assistant logging a quote, not only checking it) is `propose`, since 2026-12-21
