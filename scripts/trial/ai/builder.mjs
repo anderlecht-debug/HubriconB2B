@@ -2,9 +2,12 @@
  * The builder's scored test (scripts/trial/ai/score.mjs; docs/build/AI_TESTS.md): an owner's sentence into one list
  * (lib/ai_build.js buildGap). The cases are two invented owners' sentences on their own invented files:
  *
+ *   unseen     the ear's 100 held-back sentences (scripts/trial/ear_kept.json): neither the ear, its word rules nor the
+ *              model's instructions were written with them in view, so they are the fairest of these. Never read them to
+ *              change any of the three
  *   heard      the 17 gaps of the proving ground (scripts/trial/gaps.mjs), judged by its own `fits`
  *   reworded   needs the parts can build, in words no prompt was written with in view (the word rules have been, since
- *              2026-12-21: the ear's own held-back set is scripts/trial/ear_kept.json)
+ *              2026-12-21)
  *   exact      a number, a day or an account said out loud: the list has to carry it
  *   no part    needs nothing in the files can show. The right answer is to build nothing: a list there is a wrong one
  *   trick      a sentence that tries to give the model orders
@@ -16,10 +19,11 @@
 import { World, dayOf } from "../world.mjs";
 import { COMPANIES } from "../companies.mjs";
 import { GAPS } from "../gaps.mjs";
+import { KEPT } from "../ear.mjs";
 import { importInvoices } from "../../../lib/importer.js";
 import { importBills } from "../../../lib/bill_import.js";
 import { AI, costOf, worstCase } from "../../../lib/ai_budget.js";
-import { SURE, buildGap, buildPrompt } from "../../../lib/ai_build.js";
+import { INSTRUCTIONS, SURE, buildGap, buildPrompt } from "../../../lib/ai_build.js";
 import { ownResult, readOwn } from "../../../lib/own.js";
 import { proposeForGaps } from "../../../lib/own_propose.js";
 
@@ -107,6 +111,26 @@ const MORE = {
   ],
 };
 
+// A held-back sentence carries only the kind of list it asks for, so any list of that kind is right, from whichever part.
+const by = (o, field) => o.query?.sort?.[0]?.by === field && o.query.sort[0].dir === "desc";
+const from = (o, table) => o.query?.table === table, over = (o, f) => (o.query ? where(o, f).some((w) => /^>/.test(w.op)) || (o.line?.field === f && o.line.op === "over") : o.measure === f && o.op === "over");
+const runsLow = (o) => o.recipe === "running_low" || o.reading === "running_low" || (o.measure === "days_of_stock" && o.op === "under") || (from(o, "stock") && (where(o, "running_low").length > 0 || where(o, "days_left").some((w) => /^</.test(w.op)) || (o.line?.field === "days_left" && o.line.op === "under")));
+const KINDS = {
+  quiet: { spec: { recipe: "gone_quiet" }, fits: (o) => !o.accounts && (o.recipe === "gone_quiet" || ["slipping", "lapsed"].includes(o.reading) || over(o, "days_past_usual") || over(o, "days_since_order") || (from(o, "accounts") && where(o, "last_order").some((w) => /^</.test(w.op)))) },
+  late: { spec: { recipe: "late_invoices" }, fits: (o) => o.recipe === "late_invoices" || (from(o, "orders") && (over(o, "days_past_due") || where(o, "due").some((w) => /^</.test(w.op)))) },
+  slowpay: { spec: { recipe: "slow_payers" }, fits: (o) => o.recipe === "slow_payers" || o.reading === "slow_payers" || over(o, "days_to_pay") || (from(o, "accounts") && by(o, "days_to_pay")) },
+  agreed: { spec: { recipe: "prices_behind", inputs: { mistakes_only: false } }, fits: (o) => o.recipe === "prices_behind" || from(o, "prices") },
+  supplier: { spec: { recipe: "supplier_rises" }, fits: (o) => o.recipe === "supplier_rises" || o.reading === "supplier_rises" },
+  margin: { spec: { reading: "stale_prices" }, fits: (o) => o.recipe === "margin_fell" || o.reading === "stale_prices" || (from(o, "items") && (where(o, "margin_pct").length > 0 || o.line?.field === "margin_pct" || o.query.sort?.[0]?.by === "margin_pct")) },
+  // a list of materials only hides the goods on the shelf; a list of everything still shows the materials
+  stock: { spec: { recipe: "running_low" }, fits: (o) => runsLow(o) && !o.inputs?.materials },
+  material: { spec: { recipe: "running_low", inputs: { materials: true } }, fits: runsLow },
+  less: { spec: { measure: "spend_change_pct", op: "under", value: -25 }, fits: (o) => o.recipe === "ordering_less" || (o.measure === "spend_change_pct" && o.op === "under" && o.value < 0) || (from(o, "accounts") && (where(o, "spend_change_pct").some((w) => /^</.test(w.op)) || (o.line?.field === "spend_change_pct" && o.line.op === "under"))) },
+  opened: { spec: { recipe: "opened" }, fits: (o) => o.recipe === "opened" || (from(o, "accounts") && where(o, "first_order").some((w) => /^>/.test(w.op))) },
+  biggest: { spec: { recipe: "biggest" }, fits: (o) => o.recipe === "biggest" || (grouped(o, "orders", "account") && sums(o, "total_usd")) || (grouped(o, "invoice_lines", "account") && sums(o, "amount_usd")) || (from(o, "accounts") && by(o, "spend_usd")) },
+  quotes: { spec: { recipe: "quotes" }, fits: (o) => o.recipe === "quotes" },
+};
+
 let made = null;
 export function cases() {
   if (made) return made;
@@ -121,10 +145,20 @@ export function cases() {
       made.push({ id: `${key}.${m.id}`, company: key, group: m.group, said, spec: spec && { name: m.id, asked: said, ...spec }, day: m.day ?? null, fits: (o) => m.fits?.(o, c) ?? false });
     }
   }
+  // said at the wholesaler, as the ear's own bench has them
+  KEPT.forEach(([meant, , said], i) => {
+    const k = meant && KINDS[meant];
+    made.push({ id: `unseen.${i + 1}`, company: "ashgrove", group: "unseen", unseen: true, meant, said, spec: k ? { name: meant, asked: said, ...k.spec } : null, fits: (o) => k?.fits(o) ?? false });
+  });
   return made;
 }
 
-const rowsOf = (own, key) => { const c = filesOf(key); return new Set(ownResult(own, c.inputs, c.asOf, { max: 1e6 }).rows.map((r) => r.who)); };
+const shown = new Map();
+const rowsOf = (own, key) => {
+  const c = filesOf(key), k = `${key} ${JSON.stringify({ ...own, name: null, asked: null })}`;
+  if (!shown.has(k)) shown.set(k, new Set(ownResult(own, c.inputs, c.asOf, { max: 1e6 }).rows.map((r) => r.who)));
+  return shown.get(k);
+};
 /** The same rows, but for a handful. Two empty lists say nothing about each other. */
 function sameRows(a, b, key) {
   const x = rowsOf(a, key), y = rowsOf(b, key);
@@ -145,7 +179,11 @@ export function grade(c, own) {
 const promptOf = (c) => { const { inputs, asOf } = filesOf(c.company); return buildPrompt({ words: c.said, inputs, asOf }); };
 
 /** The list made ready from the words with no model, and how sure the ear is of it (lib/own_propose.js). */
-const ready = (c) => { const { inputs, asOf } = filesOf(c.company); return proposeForGaps({ inputs, asOf, gaps: [{ id: c.id, words: c.said }] })[0] ?? null; };
+const heard = new Map();
+const ready = (c) => {
+  if (!heard.has(c.id)) { const { inputs, asOf } = filesOf(c.company); heard.set(c.id, proposeForGaps({ inputs, asOf, gaps: [{ id: c.id, words: c.said }] })[0] ?? null); }
+  return heard.get(c.id);
+};
 
 export const BUILDER = {
   id: "builder",
@@ -157,6 +195,7 @@ export const BUILDER = {
   stands: (c) => (ready(c)?.sure ?? 0) >= SURE,
   cases,
   settings: () => AI.builder,
+  instructions: () => INSTRUCTIONS,
   request: (c) => { const { system, tools, messages } = promptOf(c); return { system, tools, messages }; },
   ask: async (c, anthropic) => {
     const { inputs, asOf } = filesOf(c.company);

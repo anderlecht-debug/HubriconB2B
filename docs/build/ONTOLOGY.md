@@ -113,7 +113,7 @@ has since left the list, is named beside Save and can be dropped by itself, so i
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
-- a day counted back from the files' last day, in any condition: "90 days ago", "today"; [measured] [count]
+- a day counted from the files' last day, in any condition: "90 days ago", "today", "in 14 days"; [measured] [count]
 - a total over linked things that pass a condition: `sum`, `count`, `avg`, `max`, `min`, `first` over a path, with
   `where` (a customer's orders of the last 90 days; the lines of one item); [measured] [count]
 - a condition that names the starting thing's own value, `{ outer: property }` (the prices others paid on the last day
