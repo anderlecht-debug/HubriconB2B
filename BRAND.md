@@ -103,7 +103,7 @@ theirs is copied, and it is never named on a customer surface. This section is a
   its branch through time.
 - **Buttons are small and square:** 32px, blue for the one action, white on a hairline for the rest.
 
-Next on it: setup, and a customer's page. (The Record, and its seal for every call, went on 2026-12-21.)
+Setup joined it on 2026-12-21 (the four steps of `lib/onboarding.js`). Next on it: a customer's page. (The Record, and its seal for every call, went on 2026-12-21.)
 
 ## v9, 2026-12-18: the demo is their workspace
 

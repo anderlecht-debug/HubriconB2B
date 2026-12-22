@@ -8,6 +8,9 @@ import { handleOwner } from "../lib/owner_route.js";
 import { deliverToHagenQuietly, supabaseFounderStore } from "../lib/founder_push.js";
 import { stripeEnv, stripeKey } from "../lib/test_mode.js";
 
+// a long paper read twice takes most of two minutes (lib/paper_read.js; its own deadline is in data/ai.json)
+export const config = { maxDuration: 120 };
+
 /**
  * The owner app's door (lib/owner_route.js): Home for the signed-in owner's business, file uploads,
  * and The Wiring's plan (a new card, a pause, a cancel), through Stripe's test key while TEST_MODE is on.

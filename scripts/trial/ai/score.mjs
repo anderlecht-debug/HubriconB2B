@@ -8,9 +8,14 @@
  *   file          the product file that calls the model
  *   bar           { right, wrong }: the least share of cases right, and the most share wrong, it may ship with
  *   first         true when the product's own rules answer first and the model is asked only where they make nothing
- *   cases()       [{ id, group, said, ... }], every one invented
+ *   stands(c)     with first: whether the rules' answer stands without asking (the builder's ear must be sure); left out,
+ *                 every answer the rules give stands
+ *   cases()       [{ id, group, said, ... }], every one invented. unseen: true keeps a sentence out of what a run
+ *                 prints, so nobody changes the step to suit it
  *   request(c)    everything the model is sent for a case, so a changed prompt, part or case is a changed step
  *   settings()    the model and its caps, for the same reason
+ *   instructions()  left out, any change to what is sent makes the score stale. Given, only a change to these, the
+ *                 settings or the cases does: a new property in a long list of parts only ages the score
  *   ask(c, anthropic)  the product's own function on the case -> { answer, usage, error }
  *   today(c)      what the product answers with no model: the line to beat. null when it answers nothing
  *   best(c)       a right answer written by hand, which proves the marking can say right
@@ -19,11 +24,18 @@
  *   worst(c)      the most one ask of the case can cost, in dollars
  *   cost(usage)   what an ask did cost
  *
- *   fingerprint(step)                        a digest of all the model is sent: a score stands only while it is the same
+ *   fingerprint(step)                        a digest of what makes a score stale: it stands only while this is the same
+ *   sent(step)                               a digest of everything the model is sent
  *   baseline(step)                           { right, wrong, missed, marks } for today's product, with no model
  *   ceiling(step)                            the same, were the model right every time it is asked
  *   scoreStep(step, { anthropic, runs, maxUsd })   the model's marks: { score } or { say } when it may not be recorded
- *   gate(step, score)                        { state: "pass" | "never" | "stale" | "below", say }
+ *   standing(step, score)                    { asked, model, was, product, unsteady }: the model and the product without
+ *                                            it, on the cases the product asks the model about today; then the whole
+ *                                            product on every case
+ *   gate(step, score)                        { state: "pass" | "aged" | "never" | "stale" | "below", say }
+ *
+ * The model is put to every case, but it is judged on the ones the product would ask it about. Which those are is read
+ * from the product each time and not kept with the score, so better rules never cost a new run.
  *   callsAModel(source)                      whether a file's source calls a model
  */
 import { createHash } from "node:crypto";
@@ -38,52 +50,70 @@ function tally(marks) {
   return { right: share(n("right"), marks.length), wrong: share(n("wrong"), marks.length), missed: share(n("missed"), marks.length) };
 }
 
-export const fingerprint = (step) => createHash("sha256")
-  .update(JSON.stringify([step.settings(), step.cases().map((c) => [c.id, step.request(c)])])).digest("hex").slice(0, 16);
+const digest = (x) => createHash("sha256").update(JSON.stringify(x)).digest("hex").slice(0, 16);
+export const sent = (step) => digest([step.settings(), step.cases().map((c) => [c.id, step.request(c)])]);
+export const fingerprint = (step) => (step.instructions ? digest([step.settings(), step.instructions(), step.cases().map((c) => [c.id, c.said])]) : sent(step));
 
 export function baseline(step) {
   const marks = Object.fromEntries(step.cases().map((c) => [c.id, step.grade(c, step.today(c))]));
   return { ...tally(Object.values(marks)), marks };
 }
 
-/** Where the rules answer first, the model never sees what they got wrong: the most the product could reach. */
+/** What the product shows without asking the model: the rules' answer where it stands, else null. */
+const settled = (step, c) => (step.first && (step.stands?.(c) ?? true) ? step.today(c) : null);
+
+/** Where the rules' answer stands, the model never sees what they got wrong: the most the product could reach. */
 export function ceiling(step) {
-  const marks = Object.fromEntries(step.cases().map((c) => { const t = step.today(c); return [c.id, step.first && t ? step.grade(c, t) : "right"]; }));
+  const marks = Object.fromEntries(step.cases().map((c) => { const t = settled(step, c); return [c.id, t ? step.grade(c, t) : "right"]; }));
   return { ...tally(Object.values(marks)), marks };
 }
 
+/**
+ * Asks round by round, every case once in each. A run that reaches its limit keeps the rounds it finished, so money
+ * spent is never lost to the last few asks; one that finishes no round records nothing.
+ */
 export async function scoreStep(step, { anthropic, runs = 3, maxUsd, onCase = () => {} }) {
   if (!(maxUsd > 0)) return { say: "No limit was given, so nothing was asked.", usd: 0 };
-  const cases = step.cases(), marks = {}, product = [], all = [];
-  let usd = 0, errors = 0;
-  for (const c of cases) {
-    const t = step.first ? step.today(c) : null;
-    marks[c.id] = [];
-    for (let i = 0; i < runs; i++) {
+  const cases = step.cases(), rounds = [];
+  let usd = 0, errors = 0, stopped = null;
+  while (rounds.length < runs && !stopped) {
+    const round = {};
+    for (const c of cases) {
       // the limit is a ceiling: an ask starts only when its worst case still fits
-      if (usd + step.worst(c) > maxUsd) return { say: `Stopped at $${usd.toFixed(2)}: one more ask might pass the $${maxUsd} limit. Nothing recorded.`, usd };
+      if (usd + step.worst(c) > maxUsd) { stopped = `Stopped at $${usd.toFixed(2)}: one more ask might pass the $${maxUsd} limit.`; break; }
       const r = await step.ask(c, anthropic);
       usd += step.cost(r.usage);
       if (r.error) errors++;
-      const mark = r.error ? "missed" : step.grade(c, r.answer);
-      marks[c.id].push(mark); all.push(mark); product.push(t ? step.grade(c, t) : mark);
-      onCase(c, mark, r);
+      round[c.id] = r.error ? "missed" : step.grade(c, r.answer);
+      onCase(c, round[c.id], r);
       if (errors > Math.max(2, cases.length * runs * MAX_ERRORS)) return { say: `${errors} asks failed (the last: ${r.error}). Nothing recorded.`, usd };
     }
+    if (!stopped) rounds.push(round);
   }
-  if (errors > cases.length * runs * MAX_ERRORS) return { say: `${errors} of ${all.length} asks failed. Nothing recorded.`, usd };
-  // a case that is not marked the same every time is one the owner could get either way
-  const unsteady = Object.values(marks).filter((m) => new Set(m).size > 1).length;
-  return { score: { fingerprint: fingerprint(step), model: step.settings().model, cases: cases.length, runs, errors, ...tally(all), unsteady, product: tally(product), usd: Math.round(usd * 100) / 100, marks } };
+  if (!rounds.length) return { say: `${stopped} Nothing recorded.`, usd };
+  const asks = cases.length * rounds.length;
+  if (errors > asks * MAX_ERRORS) return { say: `${errors} asks failed in ${asks}. Nothing recorded.`, usd };
+  const marks = Object.fromEntries(cases.map((c) => [c.id, rounds.map((r) => r[c.id])]));
+  return { usd, ...(stopped ? { stopped: `${stopped} ${rounds.length} of ${runs} rounds were finished and are kept.` } : {}),
+    score: { fingerprint: fingerprint(step), sent: sent(step), model: step.settings().model, cases: cases.length, runs: rounds.length, errors, ...tally(Object.values(marks).flat()), usd: Math.round(usd * 100) / 100, marks } };
+}
+
+export function standing(step, score) {
+  const cases = step.cases(), asked = cases.filter((c) => !settled(step, c)), was = baseline(step).marks, of = (list) => list.flatMap((c) => score.marks[c.id]);
+  return { asked: asked.length, model: tally(of(asked)), was: tally(asked.map((c) => was[c.id])),
+    product: tally(cases.flatMap((c) => (settled(step, c) ? score.marks[c.id].map(() => was[c.id]) : score.marks[c.id]))),
+    // a case that is not marked the same every time is one the owner could get either way
+    unsteady: asked.filter((c) => new Set(score.marks[c.id]).size > 1).length };
 }
 
 const pct = (x) => `${Math.round(x * 100)}%`;
 export function gate(step, score) {
   if (!score) return { state: "never", say: "no model has been scored on it" };
-  if (score.fingerprint !== fingerprint(step)) return { state: "stale", say: `what the model is sent has changed since it was scored. Score it again: node scripts/trial/ai_score.mjs --run ${step.id}` };
-  const was = baseline(step), said = `right ${pct(score.right)}, wrong ${pct(score.wrong)}`;
-  if (score.right < step.bar.right || score.wrong > step.bar.wrong) return { state: "below", say: `${said}; the bar is right ${pct(step.bar.right)} or more and wrong ${pct(step.bar.wrong)} or less` };
-  if (score.right <= was.right) return { state: "below", say: `${said}; with no model the product is right ${pct(was.right)}, so the model adds nothing` };
+  if (score.fingerprint !== fingerprint(step)) return { state: "stale", say: `the model, its instructions or its cases have changed since it was scored. Score it again: node scripts/trial/ai_score.mjs --run ${step.id}` };
+  const { model, was, asked } = standing(step, score), said = `right ${pct(model.right)}, wrong ${pct(model.wrong)} on the ${asked} cases it is asked about`;
+  if (model.right < step.bar.right || model.wrong > step.bar.wrong) return { state: "below", say: `${said}; the bar is right ${pct(step.bar.right)} or more and wrong ${pct(step.bar.wrong)} or less` };
+  if (model.right <= was.right) return { state: "below", say: `${said}; with no model the product is right on ${pct(was.right)} of them, so the model adds nothing` };
+  if (score.sent !== sent(step)) return { state: "aged", say: `${said}; the parts the model may use have changed since. Score it again before it is switched on` };
   return { state: "pass", say: said };
 }
 

@@ -112,6 +112,7 @@
     <h3 id="invoices">Clients: your invoice export and supplier bills</h3>
     <p>You send your files in your app, or through the private link we email you. The file is read by Hubricon's own code when it arrives, and what we store is the lines read from it, not the file itself.</p>
     <p>From an invoice export we keep, for each line, the customer it was sold to, the product, the amount and the date. Where the file has them, we also keep the customer's and the product's own numbers, the invoice number, the quantity, the unit price, and the due and paid dates. From supplier bills we keep each line's supplier, date and amount, and where the bill has them, the product, quantity and unit cost.</p>
+    <p>From a paper, a PDF or an email you send in your app, we keep what was copied out of it: who it is from and to, its number, dates, order number, lines, charges and total. We do not keep the file itself.</p>
     <p>Hubris, our software, uses those lines to learn how often each account orders and at what prices, to build the lists and tools you ask for, and to work each list out again on the files that follow it. The customers in your invoices are businesses, but a line can still name a person. It is stored as it appears, used for your account and to improve Hubris, and never shown to another client. Your files are confidential under <a href="/terms#confidentiality">the terms</a>.</p>
 
     <h3 id="bank-statement">Clients: your bank statement</h3>
@@ -140,7 +141,7 @@
     <p>When your AI app saves a list for you, we also keep its words: the list's name, what it should find, and what you asked for in your own words. We keep them so the list works and so we can see what to build next, until you take the list out or ask us to delete them, which we do within thirty days.</p>
     <p>When your AI app keeps a draft for you (a note to an account, a price change for an account, or an order to a supplier), we keep the draft's words, who it is for and what you asked for. Nothing in a draft is sent unless you tap it in your app. When your AI app proposes a change to your business in Hubricon (a quote you gave, a price you agreed, a job that is done), we keep the change, its reason and your yes or no. It is made only when you say yes in your app. When you ask your AI app for something the connector has no part for yet, it can keep your words, and what it tried, for our team to read, so we can see what to build next. We keep drafts, proposed changes and those words until you ask us to delete them, which we do within thirty days.</p>
     <p>When you tell us a gap in your app and our own word rules cannot build a list from it, the AI we use may build one: it receives your sentence, the last day your files cover, which kinds of file you have sent and the names of the items on your invoices, and never your accounts' names or any amount. It sends back the parts of one list, which we check before you see it. We keep the parts with your gap, and a count of what the AI used, so we can keep your monthly use inside its limit.</p>
-    <p>Apart from those words, we don't keep what your AI app asked or what we answered. The answers are worked out from the files you already sent us and go to your AI app, and so to its maker, under the terms you have with them.</p>
+    <p>Apart from those words, we don't keep what your AI app asked or what we answered. The answers are worked out from the files you already sent us and what you have told Hubris, your notes and documents in the app included, and go to your AI app, and so to its maker, under the terms you have with them.</p>
 
     <h3 id="billing">Clients: billing</h3>
     <p>Our payment processor charges your card on its own checkout page and saves it for the charges after, as <a href="/terms#card-plan">the terms</a> say. Payment details are handled by the processor under its own privacy policy. We never see or store the card details you give it.</p>
@@ -156,8 +157,9 @@
     <p>We do not sell or rent data, show one client's data to another, or run advertising on the strength of it.</p>
 
     <h2 id="ai">AI processing</h2>
-    <p>Hubris reads your invoice export with Hubricon's own code. We also use an outside AI service, named in the table below, for two jobs.</p>
+    <p>Hubris reads your invoice export with Hubricon's own code. We also use an outside AI service, named in the table below, for three jobs.</p>
     <p><b>Helping read a bank statement.</b> It reads the dates, descriptions and amounts in a statement you send, after your browser has rewritten the file and masked every run of six or more digits to its last four, and it helps read a statement sent as a photo. Descriptions reach it as they are stored, so a payee's name in one reaches it too. A person on our team checks the result before it is used.</p>
+    <p><b>Copying out a paper you send.</b> When you send a bill, a purchase order, a packing slip or an invoice as a PDF, a photo or a saved email, it receives that file as you sent it, with every name, price and address on it, and copies out what is printed. Our own code then checks the copy against the paper's total. If it does not add up, you are asked. Please leave out papers that carry a bank, card, tax or social security number.</p>
     <p><b>Building a list from a gap you tell us</b>, when our own rules cannot read your words. It receives your words, the names of the items on your invoices, which files you have sent and their last day: no customer's name and no amount. Our code checks the list it proposes against your files before you see it.</p>
     <p>The service's commercial terms prohibit it from training on data submitted this way. The AI app you connect yourself is separate: it is yours, under your own terms with its maker, as <a href="#llm">above</a>.</p>
 
@@ -172,7 +174,7 @@
         <tr><td>Resend</td><td>Delivery of the emails we send you, such as your sign-up email, your sign-in codes and your alerts</td></tr>
         <tr><td>Your browser's push service</td><td>Carrying the notifications you turn on in your app, encrypted so that it cannot read them</td></tr>
         <tr><td>Stripe</td><td>Card checkout, saving your card and charging it</td></tr>
-        <tr><td>Anthropic</td><td>The AI processing described above: helping read a bank statement, and building a list from a gap you tell us</td></tr>
+        <tr><td>Anthropic</td><td>The AI processing described above: helping read a bank statement, copying out a paper you send, and building a list from a gap you tell us</td></tr>
         <tr><td>GitHub</td><td>Runs our scheduled jobs. Your data passes through those jobs in memory and is not stored there</td></tr>
       </tbody>
     </table>

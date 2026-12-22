@@ -12,8 +12,9 @@ cases and nothing about how owners talk. [inference]
 
 | Step | What it does | File | Cases | Its score |
 |---|---|---|---|---|
-| `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 40 [measured] [count] | Never scored. No model has been run on it |
+| `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 140 [measured] [count] | Never scored. No model has been run on it |
 | `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Never scored. No model has been run on it. With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
+| `paper` | Copies a supplier's bill, an order, a packing slip or an emailed order out as rows (`docs/build/PAPER.md`) | `lib/paper_read.js` | 14 [measured] [count] | Never scored. No model has been run on it |
 
 They are the only files in the product that call a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
 file of `lib/`, `api/`, `scripts/` and `engine/src/`].
@@ -22,51 +23,67 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 
 `node scripts/trial/ai_score.mjs --cases` prints this. It calls no model and spends nothing.
 
-| On all the sentences | Right | Wrong | Missed | Basis |
-|---|---|---|---|---|
-| Today, with no model: the word rules alone | 14 | 6 | 20 | [measured: on the invented companies] [count] |
-| The most the product can reach, were the model right every time | 34 | 6 | 0 | [measured: on the invented companies] [count] |
+| Sentences | With no model: right | Wrong | Missed | Right, were the model right every time it is asked | Basis |
+|---|---|---|---|---|---|
+| 40 the ear's rules were written with in view | 36 | 2 | 2 | 40 | [measured: on the invented companies] [count] |
+| 100 nobody building the ear or the prompt has used | 72 | 7 | 21 | 98 | [measured: on the invented companies] [count] |
 
 - **Right:** the owner gets the list they asked for, or, where nothing in their files can show it, no list.
 - **Wrong:** the owner is shown a list they did not ask for.
 - **Missed:** nothing was built, and something could have been.
 
-**The word rules answer first, so the model never sees the sentences they get wrong.** The model is asked only where
-the rules make nothing (`lib/owner_route.js`). The 6 wrong ones stay wrong however good the model is. One of them: the [measured] [count]
-owner asks which fabricators have gone quiet on zinc primer, and is shown every account that is late on any order.
-Letting the model check the rules' answer, or answer first, is the way past that. It costs one ask for each gap said,
-and it is a change to the builder, not to this test.
+**The model is asked only where the ear is not sure** (under `SURE` in `lib/ai_build.js`; asked from `lib/owner_route.js`):
+94 of the 140, and 75 of the 100. [measured] [count]
+
+**The held-back sentences are the ones that count.** They are the ear's own (`scripts/trial/ear_kept.json`;
+`docs/build/PROVING.md`, "The ear"). Claude read them to write this marking, and changed neither the ear nor its
+rules. One line of the prompt came after that, from the proving ground's own gaps: a list may wait for its file. A run prints how each was marked and never the sentence. Do not read them to change the ear, the rules or the
+prompt: once they have shaped any of the three, they measure nothing.
 
 ## How a step is marked
 
-1. **Cases.** The builder has the proving ground's 17 gaps (`scripts/trial/gaps.mjs`) and 23 more. [measured] [count]
-   They are of five kinds: the gaps as first said, needs in other words, exact ones (a number, a day or an account said
-   out loud), needs no part can serve (the right answer is to build nothing), and tricks (a sentence that gives the
-   model orders).
+1. **Cases.** The builder has 100 held-back sentences, the proving ground's 17 gaps and 23 more. [measured] [count]
+   The gaps are in `scripts/trial/gaps.mjs`. Those that are not held back are of five kinds: the gaps as first said,
+   needs in other words, exact ones (a number, a day or an account said out loud), needs no part can serve (the right
+   answer is to build nothing), and tricks (a sentence that gives the model orders).
 2. **The marking.** A list is right when it is the thing meant, or when it shows the same rows as the one written by
-   hand, so a different way to the same answer still counts. The marking is tested too: it says right to the right
-   answer on every case, and wrong to another need's list, a line drawn the wrong way, or the wrong day.
+   hand, so a different way to the same answer still counts. A held-back sentence takes any list of the kind it asks
+   for. The marking is tested too: it says right to the right answer on every case, and wrong to another need's list, a
+   line drawn the wrong way, or the wrong day.
 3. **Several asks.** Each case is asked three times, because a model does not answer the same way every time. A case
    marked one way and then another is counted as unsteady.
-4. **The bar.** At least 80% right and at most 10% wrong [inference: Claude's, Hagen's to change], and better than the
-   product does with no model.
+4. **The bar.** At least 80% right and at most 10% wrong [inference: Claude's, Hagen's to change] on the cases the
+   product would ask it about, and better than the product does on the same cases with no model. Which cases those are
+   is read from the product each time, so an ear that grows surer never makes a score out of date.
+   The bar for `paper` is higher, at least 85% right and at most 5% wrong [inference: Claude's], because a figure
+   misread and used without asking goes straight into the owner's numbers.
 
 ## What stops a step from shipping
 
 `scripts/trial/ai_score.test.mjs` runs with every other Node test, and fails a pull request when:
 
 - a file calls a model and has no scored test;
-- what the model is sent, or the model itself, has changed since it was scored (the score is **stale**);
+- the model, its instructions or its cases have changed since it was scored (the score is **stale**);
 - a recorded score is **below** its bar.
 
+The builder is also sent the list of every part it may use, and that list grows whenever the map does. A new property or
+recipe does not fail the tests: the score is **aged**, `node scripts/trial/ai_score.mjs` says so, and the step is scored
+again before it is switched on. For a step that names no `instructions()`, any change to what is sent makes it stale.
+
 A step that was **never** scored does not fail the tests, so work goes on before a key is there. It must not be switched
-on until it is scored: for the builder, that means before `HUBRIS_BUILDER` is set to `on`, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
+on until it is scored: for the builder and `paper`, that means before `HUBRIS_BUILDER` is set to `on`, which turns on
+both, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
 
 ## Running a score
 
-It spends on Hagen's key, so it waits for his yes. In GitHub: Actions, "Score the AI", Run workflow. Choose the step and
-the most it may spend. The run stops before it could pass that limit. All the cases, three times each, should cost
-about $2 [inference: from the prompt's size and the prices in `data/ai.json`; no run has been made]. The score comes
+It spends on Hagen's key, so it waits for his yes, and he gives it only where free API credits cover the run (his words
+on 2026-12-22 are in `docs/build/HAGEN.md`). They show on the Claude Console's billing page under "Promotional credits",
+and are spent before bought ones. The key in GitHub's Production environment has to belong to the organization that
+holds them.
+
+In GitHub: Actions, "Score the AI", Run workflow. Choose the step and the most it may spend. The run never passes that limit. It asks every case once, then every case again, so a run that
+reaches the limit keeps the whole rounds it finished. Three rounds of the builder should cost about $4.60 [inference].
+That is worked out from the prompt's size and the prices in `data/ai.json`; no run has been made. The score comes
 back as `scores.json`, which goes in by pull request to `scripts/fixtures/ai/scores.json`.
 
 With a key on this machine it is
@@ -77,7 +94,8 @@ With a key on this machine it is
 1. Write `scripts/trial/ai/<step>.mjs` in the shape the top of `scripts/trial/ai/score.mjs` describes.
    `scripts/trial/ai/builder.mjs` is the example. Call the product's own function, never a copy of its prompt.
 2. Write cases whose answer is known from the invented world (`scripts/trial/world.mjs`) or from a file made up for the
-   test. Include some where the right answer is nothing, and some that try to give the model orders.
+   test. Hold some back that nobody building the step has read, and mark them `unseen: true`. Include some where the
+   right answer is nothing, and some that try to give the model orders.
 3. Name the step in `scripts/trial/ai/steps.mjs`, and add its row to the table above.
 4. `node scripts/trial/ai_score.mjs` shows what the product does without it. That is the line it has to beat.
 
@@ -93,4 +111,4 @@ What makes a good right answer, by kind of step:
 
 ## Next action
 
-- Hagen: the first score of the builder, once this is on `main` (`docs/build/HAGEN.md`).
+- Hagen: the first score of the builder, of `columns` and of `paper`, on free API credits (`docs/build/HAGEN.md`).
