@@ -433,7 +433,7 @@
 .st-keys .st-num { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .st-keys td:last-child { text-align: right; padding-right: 0; }
 /* Your people (lib/owner_page.js peoplePanel): one line a person, then the form that adds one, then who saw what */
-.st-row[data-people] { display: block; }
+.st-row[data-people] { display: block; min-width: 0; }
 .st-row[data-people][hidden] { display: none; }
 .pp-l { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
 .pp-row { padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule); }
