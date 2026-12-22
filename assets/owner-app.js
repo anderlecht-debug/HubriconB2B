@@ -12,6 +12,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { mountWork } from "/assets/owner-work.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
@@ -313,6 +314,21 @@ document.addEventListener("drop", (e) => {
 
 // ── moving between rooms, and Today's moves (task 7c) ──
 let wasAccount = accountNow();
+// Today as it stands: asked again when work changed on a list's own screen, and when somebody comes back to a page left
+// open, since what they were given meanwhile is on it
+let todayMoved = false, todayAt = Date.now();
+const TODAY_REST = 60000;
+async function freshToday() {
+  const { status, data } = await api("GET", null);
+  if (status !== 200 || !data.view) return false;
+  todayMoved = false; todayAt = Date.now();
+  view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
+  return true;
+}
+document.addEventListener("visibilitychange", async () => {
+  if (document.hidden || !view || view.state === "setup" || roomNow() !== "home" || writing() || Date.now() - todayAt < TODAY_REST) return;
+  if (await freshToday() && roomNow() === "home" && !writing()) draw();
+});
 let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
@@ -328,12 +344,15 @@ addEventListener("hashchange", async () => {
     if (status === 401) return;
     if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
   }
+  if (todayMoved && roomNow() === "home") await freshToday();
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
   shownAt = location.href;
   draw({ glide: true });
   scrollTo(0, 0);
+  if (toPanel) $("[data-work-panel]")?.scrollIntoView({ block: "center" });
+  toPanel = false;
 });
 addEventListener("keydown", (e) => {
   // Escape closes the company menu first, then leaves an account's page
@@ -809,6 +828,16 @@ document.addEventListener("submit", async (e) => {
 });
 // many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
 mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
+// who has each row of a list, and what is yours (lib/work.js)
+mountWork({ root: $("#app"), api, showSignin, address: () => businessNow() ?? "",
+  shown(data) { if (!view) return; view = data.view ? { ...data.view, ...(view.businessMap ? { businessMap: view.businessMap } : {}) } : { ...view, businessMap: { html: data.html } }; if (!data.view) todayMoved = true; draw(); } });
+// a row's name in "Who has it" opens that row's form, which a phone puts under the table
+let toPanel = false;
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-work-open]")) return;
+  toPanel = true;
+  if (e.target.closest("a").getAttribute("href") === location.hash) { toPanel = false; e.preventDefault(); $("[data-work-panel]")?.scrollIntoView({ block: "center" }); }
+});
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-doc-print]")) return;
