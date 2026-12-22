@@ -2203,7 +2203,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .bw-tb td { padding: 10px var(--s-2); border-bottom: 1px solid var(--rule); vertical-align: middle; white-space: nowrap; }
 .bw-tb td:first-child { padding-left: var(--s-4); }
 .bw-tb td:last-child { padding-right: var(--s-4); }
-.bw-tb td:nth-child(3) { width: 100%; max-width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bw-tb td:nth-child(3) { width: 100%; max-width: 0; min-width: 0; white-space: normal; overflow-wrap: break-word; }
 .bw-tb .bw-src { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
 .bw-tb .ic-tile { margin-right: var(--s-2); vertical-align: middle; }
 .bw-tb .is-n { text-align: right; font-weight: var(--strong); font-variant-numeric: tabular-nums; }
