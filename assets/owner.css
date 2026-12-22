@@ -643,6 +643,23 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 @media (max-width: 1000px) { .sh-cols { grid-template-columns: minmax(0, 1fr); } .sh-see { display: inline-block; margin-left: auto; } .sh-preview { scroll-margin-top: var(--s-4); } }
 @media (max-width: 760px) { .sh-save { bottom: 56px; } }
 @media (max-width: 600px) { .sh .ob-in :is(input, select), .sh .ws-btn { min-height: 44px; font-size: 16px; } .sh-mv { width: 44px; } }
+/* a rule the owner sets (lib/rule_page.js): what it would do, week by week, and what it has done */
+.ru-said { margin: 0 0 var(--s-4); font-size: var(--t-16); font-weight: var(--strong); }
+.ru-one { padding: 0 var(--s-4); }
+.ru-one p { margin: 0; }
+.ru-big { margin: 0; font-size: var(--t-20, 20px); font-weight: var(--strong); }
+.ru-runs, .ru-weeks { list-style: none; margin: 0; padding: 0; }
+.ru-l > li:first-child, .ru-built .wo-l > li:first-child { border-top: 0; }
+.ru-weeks { display: flex; align-items: flex-end; gap: var(--s-1); }
+.ru-weeks li { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; font-size: var(--t-12); }
+.ru-bar { width: 100%; background: var(--blue); }
+.ru-d { color: var(--ink-3); text-align: center; }
+.ru-fill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-2) var(--s-3); }
+.ru-run + .ru-run { margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.ru-run-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 32px; }
+.ru a.ws-btn, .ru-built a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.ru-built .wo-l { padding: 0 var(--s-4); }
+@media (max-width: 600px) { .ru .yr-gap-x { min-height: 44px; min-width: 44px; } .ru-built a.ws-btn { min-height: 44px; } }
 .ob-try { margin: 0 0 var(--s-5); }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }
