@@ -70,6 +70,11 @@ export function bigFiles({ lines = 120_000 } = {}) {
 }
 
 const ID = "big";
+/** A body as the owner's browser sends it (assets/owner-app.js packed): a large one squeezed. */
+export function asSent(body) {
+  const text = JSON.stringify(body);
+  return text.length > 1_000_000 ? { type: "application/gzip", body: gzipSync(text) } : { type: "application/json", body: text };
+}
 export async function bigApp({ lines = 120_000 } = {}) {
   const files = bigFiles({ lines }), now = () => new Date(`${TODAY}T16:00:00Z`);
   const user = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
@@ -78,7 +83,8 @@ export async function bigApp({ lines = 120_000 } = {}) {
   const cookie = (await startSession(signIn, { userId: user.id, now: now() })).cookie.split(";")[0];
   const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
   const ask = async (method, query = "", body = null) => {
-    const r = await handleOwner(new Request(`https://hubricon.com/api/owner${query}`, { method, headers: { cookie, origin: "https://hubricon.com", "sec-fetch-site": "same-origin", ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) }),
+    const sent = body && asSent(body);
+    const r = await handleOwner(new Request(`https://hubricon.com/api/owner${query}`, { method, headers: { cookie, origin: "https://hubricon.com", "sec-fetch-site": "same-origin", ...(sent ? { "content-type": sent.type } : {}) }, ...(sent ? { body: sent.body } : {}) }),
       { env, db, makeStore: () => store, signIn: () => signIn, now });
     return { status: r.status, data: await r.json() };
   };
