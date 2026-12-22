@@ -82,7 +82,7 @@ In this order:
 | Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
 | Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Built and kept with a tap ("Ready on day one" below) |
-| A follow-up on a list: a note drafted when an account enters it, waiting for the owner's tap | After kept lists |
+| Each name on a kept list opens its own page on the map (`lib/own_pages.js`) | Built 2026-12-21, on Hagen's choice ("The name opens its own page"), in place of a note drafted when an account enters a list: Hubris writes no message by itself |
 | The private page lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
 
 Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
