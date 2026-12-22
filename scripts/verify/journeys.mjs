@@ -847,6 +847,26 @@ await context.setOffline(true);
     },
   },
   {
+    surface: "app", name: "who-buys", says: "an owner clicks from the map to a customer, sees what they stopped buying, opens that item, and sees who buys it and what each pays",
+    async go({ page, url, check, shot }) {
+      const app = page.locator(APP), card = page.locator(".mc");
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await page.locator('.om-graph a[href="#business?thing=customer"]').first().focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => location.hash === "#business?thing=customer");
+      await page.getByRole("link", { name: "See all" }).click();
+      await page.getByRole("link", { name: "Calloway Precision" }).first().click();
+      await card.waitFor();
+      check("what they stopped buying is said first", /items? they used to buy (has|have) stopped/.test(await card.innerText()) && await card.getByText("Stopped", { exact: true }).count() > 0, (await card.innerText()).slice(0, 300));
+      await shot("customer");
+      const item = card.locator("tbody th a").first(), name = (await item.innerText()).trim();
+      await item.click();
+      await page.getByText(/who buys it, and what each pays/i).waitFor();
+      check("the item opens on who buys it", (await app.innerText()).includes(name) && (await card.innerText()).includes("Calloway Precision"), (await card.innerText()).slice(0, 300));
+      await shot("item");
+    },
+  },
+  {
     surface: "app", name: "own-kind", says: "an owner sets up a kind of their own from a sheet, fills it, changes it by hand, takes it off the map and puts it back",
     allow: [/^422 \/api\/owner$/, /^409 \/api\/owner$/, /status of (422|409) .*\/api\/owner$/],   // the form sent unfinished, and "it is filled in: take it off?", both on purpose
     async go({ page, url, world, check, shot }) {
