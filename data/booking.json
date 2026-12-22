@@ -1,7 +1,7 @@
 {
   "about": "The booking funnel's settings (/book, /book/confirmed, /book/not-a-fit). Read on the server by api/book.js (lib/book_mail.js bookingConfig) and held to the pages by lib/book.test.mjs, so an option on the page is always an option the server knows.",
-  "min_annual_revenue_usd": 250000,
-  "min_annual_revenue_note": "PLACEHOLDER, to be set by the owner. An applicant qualifies when the lower bound (min_usd) of the revenue range they pick is at or above this figure, so set it to one of the min_usd values below. Nobody under it is ever sent a time.",
+  "min_annual_revenue_usd": 0,
+  "min_annual_revenue_note": "No minimum: a shop of any size is offered a call (the owner of Hubricon, 2026-12-21). An applicant qualifies when the lower bound (min_usd) of the revenue range they pick is at or above this figure, so to set a minimum again, use one of the min_usd values below and say so on book/not-a-fit.html.",
   "site": "https://www.hubricon.com",
   "contact_email": "hagen.simmons@hubricon.com",
   "days_shown": 3,

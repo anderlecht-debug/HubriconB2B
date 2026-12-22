@@ -135,7 +135,7 @@ Do not stretch it. Ask what else they do by hand, and what those hours cost them
 
 > **Say:** On what you've told me, I'm not sure this pays for itself for you yet. What would it have to do for it to be worth it?
 
-Sometimes they name something bigger. Sometimes it isn't a fit, and an owner who was told the truth takes the next call.
+Sometimes they name something bigger. A small shop is not a reason to stop: we want small shops, so judge it on what they told you, never on their size. Sometimes it isn't a fit, and an owner who was told the truth takes the next call.
 
 ## Part 4. When they push back on the price
 
