@@ -173,6 +173,9 @@ test("a run whose limit is reached later keeps the rounds it finished, and never
 test("a paid run never starts without a named step, a limit said out loud and a key", () => {
   const key = { ANTHROPIC_API_KEY: "made-up" };
   assert.match(runOf(["--run", "nothing", "--max-usd", "5"], key).say, /builder/);
+  // typed by hand on GitHub on 2026-12-22, "Columns" stopped a run
+  assert.equal(runOf(["--run", " Columns", "--max-usd", "1"], key).step?.id, "columns");
+  assert.equal(readFileSync(path.join(root, ".github/workflows/ai-score.yml"), "utf8").match(/options: \[(.*)\]/)[1], STEPS.map((s) => s.id).join(", "), "GitHub offers every step to pick from");
   assert.match(runOf(["--run", "builder"], key).say, /--max-usd/);
   assert.match(runOf(["--run", "builder", "--max-usd", "5"], {}).say, /nothing was spent/);
   assert.deepEqual([runOf(["--run", "builder", "--max-usd", "5"], key).maxUsd, runOf(["--run", "builder", "--max-usd", "5"], key).runs], [5, 3]);
