@@ -34,6 +34,8 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
   judgement, not a measurement.
 - **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days [inference], or until what it touches changes. It
   is kept in `setup.handled` and logged as `gap_handled` with what was at stake. "Show it again" brings it back.
+- **What to order is not a gap.** This week's orders stand right after the gaps (`docs/build/DOCUMENTS.md`). An order that never
+  came is said once, here, with what to do; the orders say only which items still rest on it.
 - **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu
   (`docs/foundation/COMPANY.md`, "Not the offer").
 
