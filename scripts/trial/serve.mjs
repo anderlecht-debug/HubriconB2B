@@ -208,7 +208,9 @@ location.replace("/app" + location.hash);
     if (r.say) throw new Error(r.say);
     await store.putInput(ID, "own", { name: "Your own", rows: [...(had.own ?? []), r.own], at });
   };
-  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn, store, id: ID, keep };
+  // a line of who opened what (lib/people.js logSeen), for a day before this run began
+  const saw = (l) => (db.store.access_log ??= []).push({ client_id: ID, user_id: owner.id, email: owner.email, role: "owner", kind: null, key: null, hidden: [], ...l });
+  return { fetch: fetchApp, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, id: ID, keep };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */

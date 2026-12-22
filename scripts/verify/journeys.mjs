@@ -12,6 +12,9 @@ import { PAGES } from "../build-pages.mjs";
 import { BEATS } from "../../lib/demo.js";
 import { rehearseLink } from "../../lib/rehearse.js";
 import { checkKind } from "../../lib/ontology.js";
+import { runAgent } from "../../lib/agent.js";
+import { seatOf } from "../../lib/access.js";
+import { rowsOnLists, settle, workAnswer } from "../../lib/work.js";
 import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { fileFor, redirectFor } from "./world.mjs";
 import { PAPERS, paperFile } from "../trial/papers.mjs";
@@ -926,6 +929,91 @@ export const JOURNEYS = [
       await mine.first().waitFor();
       check("the office person is told, and has two left", (await mine.count()) === 2 && /closed by itself on/.test(await words()), await words());
       await shot("office-after");
+    },
+  },
+  {
+    surface: "app", name: "month", world: { day: 29, today: "2026-07-01" }, says: "on the first of July the owner opens what June came to from Today: its paid invoices are the ones the files settled, a figure opens its rows, it prints on one or two pages, and a list nobody opened is taken out",
+    async go({ page, url, world, check, shot, phone }) {
+      const { app } = world, words = () => page.locator(APP).innerText();
+      const list = { every: "day", asked: "Who owes me past the due day?" };
+      await app.keep({ ...list, name: "Late invoices", recipe: "late_invoices", inputs: {} });
+      await app.keep({ name: "Big and open", asked: "What is open over 2,000?", every: "day", tool: { of: "order", name: "Big and open", where: [{ property: "open", op: "=", value: true }, { property: "total_usd", op: ">", value: 2000 }], filters: [], blocks: [{ id: "rows", block: "table", show: ["account", "total_usd", "due"], sort: [{ by: "total_usd", dir: "desc" }], limit: 20 }] } });
+      await page.goto(`${url}/as/office`, { waitUntil: "load" });
+      await page.waitForSelector("[data-staff]");
+
+      // June, as it would have gone: the sales file as it stood on each of these days, with the pass that follows a file
+      const { store, id } = app, end = await store.inputs(id), sam = { id: "staff-office", name: "Sam Invented", role: "office", sees_costs: false, sees_prices: true };
+      await store.putInput(id, "own", { name: "Your own", rows: end.own.map((o) => ({ ...o, made_at: "2026-05-20T15:00:00.000Z" })), at: "2026-05-20T15:00:00.000Z" });
+      const work = async (at, who, nos, set) => {
+        const inputs = await store.inputs(id), seat = who === sam ? seatOf(sam) : seatOf({ role: "owner" });
+        const r = workAnswer(inputs, { list: "Late invoices", rows: nos.map((key) => ({ kind: "order", key, at: settle(inputs).work.find((e) => e.key === key)?.at ?? "" })), set }, { at, today: at.slice(0, 10), me: who === sam ? sam : { id: "owner", name: "Owner" }, seat, people: [sam] });
+        if (r.say) throw new Error(r.say);
+        await store.putInput(id, "setup", { rows: r.setup, at });
+        await store.log({ client_id: id, at, trigger: "owner", what: r.log.what, detail: { ...r.log.detail, ...(who === sam ? { by: "office@invented.example", role: "office" } : {}) } });
+      };
+      const asOf = (day) => end.rows.filter((r) => r.when <= day).map((r) => (r.paid && r.paid > day ? { ...r, paid: undefined } : r));
+      const days = ["2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29"], late = new Set();
+      for (const day of days) {
+        const at = `${day}T15:00:00.000Z`, rows = asOf(day), reach = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+        await store.putInput(id, "invoices", { name: "sales.csv", rows, at });
+        await store.log({ client_id: id, at, trigger: "owner", what: "file_in", detail: { kind: "invoices", name: `MADE-UP-sales-${day}.csv`, lines: rows.length } });
+        await runAgent({ store, clientId: id, trigger: "file", now: new Date(at) });
+        // counted here from the lines themselves: every invoice late, or open and over 2,000, on one of these days
+        const bills = new Map();
+        for (const r of rows) { const k = `${r.who}|${r.invoice}`, b = bills.get(k) ?? bills.set(k, { cents: 0, due: r.due, paid: r.paid }).get(k); b.cents += r.cents; }
+        for (const [k, b] of bills) if (!b.paid && ((b.due && b.due < reach && b.cents) || b.cents > 200000)) late.add(k);
+        if (day === days[1]) {
+          const on = rowsOnLists(await store.inputs(id)).find((l) => l.name === "Late invoices").on.rows.map((r) => r.key);
+          await work(`${day}T16:00:00.000Z`, null, on.slice(0, 5), { who: sam.id });
+          await work(`${day}T17:00:00.000Z`, sam, on.slice(0, 2), { state: "done" });
+        }
+      }
+      await store.log({ client_id: id, at: "2026-05-19T15:00:00.000Z", trigger: "owner", what: "alerts_on", detail: {} });
+      app.saw({ at: "2026-05-19T15:00:00.000Z", what: "today" });
+      app.saw({ at: "2026-06-09T15:00:00.000Z", what: "list", key: "Late invoices" });
+      const last = new Map();
+      for (const r of asOf(days.at(-1))) { const k = `${r.who}|${r.invoice}`, b = last.get(k) ?? last.set(k, { cents: 0 }).get(k); b.cents += r.cents; b.paid = r.paid; }
+      const paid = [...late].filter((k) => last.get(k)?.paid && last.get(k).cents > 0), dollars = Math.round(paid.reduce((s, k) => s + last.get(k).cents, 0) / 100);
+
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      const card = page.locator(".mo-card");
+      await card.waitFor();
+      check("Today says what June came to", new RegExp(`WHAT JUNE CAME TO[\\s\\S]*${paid.length} invoices`, "i").test(await card.innerText()), await card.innerText());
+      await card.scrollIntoViewIfNeeded();
+      await shot("today");
+      await card.click();
+      const paper = page.locator(".mo .dc-paper"), fig = page.locator(".mo-fig", { hasText: "have since been paid" });
+      await paper.waitFor();
+      check("the paid invoices and their dollars are the ones counted from the files", paid.length > 3 && (await fig.locator("summary").innerText()).endsWith(`: ${paid.length}, $${dollars.toLocaleString("en-US")}`), `${paid.length} $${dollars}; ${await fig.locator("summary").innerText()}`);
+      await shot("june", { fullPage: true });
+      await fig.locator("summary").click();
+      check("the figure opens its rows", (await fig.locator("li").count()) === Math.min(paid.length, 101), String(await fig.locator("li").count()));
+      check("by person is there, with no score", /Sam Invented/.test(await words()) && !/rank|score|best|saved/i.test(await words()), await words());
+      await shot("june-rows", { fullPage: true });
+      await fig.locator("summary").click();
+      const came = page.locator(".mo-table .mo-fig").nth(4);
+      await came.locator("summary").click();
+      await came.scrollIntoViewIfNeeded();
+      await shot("figure-open");
+      await page.emulateMedia({ media: "print" });
+      check("on paper the rows and the buttons stay off", !(await fig.locator("li").first().isVisible()) && !(await page.locator("[data-doc-print]").isVisible()) && !(await page.locator("[data-own-drop]").first().isVisible()), "still drawn");
+      const pdf = await page.pdf({ format: "Letter", preferCSSPageSize: true }), pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
+      check("it prints on one or two pages", pages >= 1 && pages <= 2, `${pages} pages`);
+      if (!phone) { await page.setViewportSize({ width: 816, height: 1056 }); await shot("paper", { fullPage: true }); await page.setViewportSize({ width: 1440, height: 900 }); }
+      await page.emulateMedia({ media: null });
+
+      page.once("dialog", (d) => d.accept());
+      const drop = page.locator('[data-own-drop="Big and open"]');
+      await drop.click();
+      await page.locator("[data-yours-said]").filter({ hasText: "Taken out: Big and open." }).waitFor();
+      check("the page says it is out", /Taken out since\./.test(await words()) && !(await drop.count()), await words());
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const from = page.locator('a[href="#business?month=last"]');
+      await from.waitFor();
+      check("Built leads to it any time", await from.isVisible(), "no link");
+      await from.click();
+      await paper.waitFor();
+      check("it opens on the month just over", /What June 2026 came to/.test(await words()), await words());
     },
   },
   {

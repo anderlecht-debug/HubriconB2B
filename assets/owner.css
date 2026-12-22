@@ -954,6 +954,44 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .wo-bar .ws-btn, .wo-one .ws-btn, .wo-b .ws-btn { min-height: 44px; }
   .wo-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
 }
+/* what a month came to (lib/month_page.js), in a document's frame: each figure opens its rows on screen, and prints alone */
+.mo-part { margin-bottom: var(--s-5); }
+.mo-fig { margin: 0 0 var(--s-1); font-variant-numeric: tabular-nums; }
+.mo-fig > summary { cursor: pointer; }
+.mo-fig > summary:hover { color: var(--blue-ink); }
+.mo-fig b { font-weight: var(--strong); }
+.mo-rows { list-style: none; margin: var(--s-1) 0 var(--s-3); padding: 0 0 0 var(--s-4); }
+.mo-rows li { padding: 3px 0; }
+.mo-rows a, .mo-table a, .mo-un a:not(.ws-btn) { color: var(--blue-ink); }
+.mo-when, .dc-paper .mo-how { font-size: var(--t-12); font-weight: var(--regular); color: var(--ink-2); }
+.dc-paper .mo-how { margin-top: var(--s-2); }
+.mo-table { margin-top: var(--s-3); }
+.mo-table tbody th { padding: 6px var(--s-3) 6px 0; border-bottom: 1px solid var(--rule); font-size: var(--t-14); font-weight: var(--regular); }
+.mo-table tbody td, .mo-table td .mo-fig { margin: 0; vertical-align: top; }
+.mo-table tr { position: relative; }
+.mo-table tbody th { vertical-align: top; }
+.mo-table .mo-rows { position: absolute; z-index: 1; top: calc(100% - 4px); right: 0; width: min(420px, 100%); max-height: 320px; overflow-y: auto; margin: 0; padding: var(--s-2) var(--s-4); text-align: left; font-size: var(--t-14); white-space: normal; background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
+.mo-table [open] > summary .mo-n { font-weight: var(--strong); }
+.mo-n { color: var(--blue-ink); text-decoration: underline; text-underline-offset: 2px; }
+.mo-table summary { list-style: none; }
+.mo-table summary::-webkit-details-marker { display: none; }
+.mo-l, .mo-un { list-style: none; margin: 0; padding: 0; }
+.mo-l li { padding: 2px 0; }
+.mo-day { display: inline-block; min-width: 52px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.mo-un li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.mo .ws-actions { margin: 0; padding: 0; border: 0; }
+@media (max-width: 760px) { .mo .ws-btn { min-height: 44px; } .mo-fig > summary { padding: 12px 0; } .mo-table td .mo-fig > summary { min-width: 44px; } .mo-rows li { padding: 12px 0; } }
+@media screen and (max-width: 640px) {
+  .mo .dc-wide { overflow: visible; }
+  .mo-table, .mo-table :is(thead, tbody) { display: block; min-width: 0; }
+  .mo-table tr { display: flex; flex-wrap: wrap; align-items: baseline; border-bottom: 1px solid var(--rule); }
+  .mo-table tr > :is(th, td) { flex: 1 1 0; min-width: 0; padding: 6px 0 6px var(--s-2); border: 0; }
+  .mo-table tr > :last-child:nth-child(6) { flex-grow: 1.7; }
+  .mo-table tr > :first-child { flex-basis: 100%; padding: 10px 0 0; }
+  .mo-table thead tr > :first-child { padding: 0; }
+  .mo-table td > .mo-when { display: block; }
+  .mo-day { min-width: 0; margin-right: var(--s-1); }
+}
 /* on paper: the page alone. The margins are the frame's, repeated on every sheet, so the browser adds no header of its own */
 @page dc-paper { margin: 0; }
 @media print {
@@ -962,6 +1000,12 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ow-app:has(.dc-paper) > :not(.ow-main), .dc > .om-back, .dc-side { display: none; }
   .ow-app .ow-main:has(.dc-paper) { max-width: none; margin: 0; padding: 0; }
   .dc-desk { display: block; }
+  .ob:has(.mo) > .ow-said, .mo-rows, .mo-un .ws-actions { display: none; }
+  .mo-fig > summary { list-style: none; }
+  .mo-fig > summary::-webkit-details-marker { display: none; }
+  .mo .mo-n, .mo .mo-fig > summary, .mo .dc-paper a { color: inherit; text-decoration: none; }
+  .mo .dc-paper, .mo-table tbody th { font-size: 12px; }
+  .mo-part { margin-bottom: var(--s-4); }
   .dc-paper { page: dc-paper; border: 0; }
   .dc-slot { border: 0; padding: 0; }
   .dc-slot:empty::before { content: none; }

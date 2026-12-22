@@ -607,7 +607,7 @@ document.addEventListener("click", async (e) => {
     drop.disabled = true;
     const { status, data } = await api("POST", { own: { do: "drop", name: drop.dataset.ownDrop } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; draw(); }
+    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else drop.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
