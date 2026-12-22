@@ -257,7 +257,7 @@ async function send(file) {
   reading(file.name);
   // during setup the count under the steps is where it is said
   const count = $("[data-count]");
-  if (count) count.textContent = "READING YOUR FILE";
+  if (count) count.textContent = "Reading your file";
   // that line is on the screen before a large file keeps the page busy
   await painted();
   // a workbook, JSON or XML becomes plain rows here, in this browser (lib/formats.js, loaded with the first file)
@@ -312,7 +312,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   reading(name);
   // under the steps, the lines of the file as Hubris takes them in
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
-  if (count) count.textContent = `READING ${lines.toLocaleString("en-US")} LINES`;
+  if (count) count.textContent = `Reading ${lines.toLocaleString("en-US")} lines`;
   await painted();
   let status = 0, data = {};
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
