@@ -773,6 +773,18 @@ export const JOURNEYS = [
       await page.waitForFunction((k) => document.querySelectorAll('[data-sh-rows="show"] > li').length === k, rows - 1);
       await page.locator('[name="every"]').selectOption("0");
       await settled();
+      // or: one that ordered lately is on it too, whatever they owe
+      for (const [p, op, v] of [["still_owed", ">", "5000"], ["last_order", ">=", "7"]]) {
+        await page.locator('[data-sh-more="any"]').click();
+        await pick(part("any").last(), "p", p);
+        await pick(part("any").last(), "op", op);
+        await part("any").last().locator('[name="v"]').fill(v);
+        await part("any").last().locator('[name="v"]').blur();
+        await settled();
+      }
+      check("any one of two is said and drawn", (await said.innerText()) === "" && (await see.locator(".ws-table tbody tr").count()) > 0 && /any one of these/.test(await page.locator(".sh-or").innerText()), await said.innerText());
+      await page.locator(".sh-or").scrollIntoViewIfNeeded();
+      await shot("or");
       await page.getByRole("button", { name: "Keep these changes" }).click();
       await page.getByText("Kept: Who owes us, as you changed it.").waitFor();
       const kept = (await lists()).find((o) => o.name === "Who owes us");

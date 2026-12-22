@@ -316,7 +316,8 @@ drawn on their own files within a moment and nothing is kept until they say so.
   opened, and is saved with a compare and swap. A recipe changed only in its name, question or days stays that recipe.
 - A list that is one measure or reading has only its name, question, days and line to change.
 - The owner and a manager who sees costs and prices may build; nobody else, and nobody before signing in.
-- Not yet: a condition with "or", a path of two links in a worked-out column, and changing a list that is only ready
+- Conditions are all met; beside them, one group of which any one is enough (`any` in the spec).
+- Not yet: a path of two links in a worked-out column, and changing a list that is only ready
   before it is kept.
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
