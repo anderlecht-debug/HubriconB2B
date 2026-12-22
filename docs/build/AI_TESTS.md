@@ -72,7 +72,12 @@ on until it is scored: for the builder, that means before `HUBRIS_BUILDER` is se
 
 ## Running a score
 
-It spends on Hagen's key, so it waits for his yes. In GitHub: Actions, "Score the AI", Run workflow. Choose the step and
+It spends on Hagen's key, so it waits for his yes, and he gives it only where free API credits cover the run (his words
+on 2026-12-22 are in `docs/build/HAGEN.md`). They show on the Claude Console's
+billing page under "Promotional credits", and are spent before bought ones. The key in GitHub's Production environment
+has to belong to the organization that holds them.
+
+In GitHub: Actions, "Score the AI", Run workflow. Choose the step and
 the most it may spend. The run never passes that limit. It asks every case once, then every case again, so a run that
 reaches the limit keeps the whole rounds it finished. Three rounds of the builder should cost about $4.60 [inference].
 That is worked out from the prompt's size and the prices in `data/ai.json`; no run has been made. The score comes
