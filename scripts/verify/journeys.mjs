@@ -806,8 +806,12 @@ await context.setOffline(true);
       const row = await said(".om-every tbody tr");
       check("a customer's row says its orders, its last order and its spend", row.length === 4 && /\d{4}/.test(row[2]) && /\$[\d,]+\.\d\d/.test(row[3]), row.join(" | "));
       if (phone) {
-        const small = await page.locator(".om-every tbody tr").evaluateAll((rs) => rs.filter((r) => { r.scrollIntoView({ block: "center" }); const b = r.getBoundingClientRect(); return b.height < 44 || !r.contains(document.elementFromPoint(b.left + 4, b.top + 4) ?? r); }).length);
-        check("every row is tall enough to tap", small === 0, `${small} are not`);
+        const small = await page.locator(".om-every tbody tr").evaluateAll((rs) => rs.map((r) => {
+          r.scrollIntoView({ block: "center", behavior: "instant" });
+          const b = r.getBoundingClientRect(), over = document.elementFromPoint(b.left + 4, b.top + 4);
+          return b.height < 44 || !r.contains(over ?? r) ? `${r.innerText.split("\n")[0]}: ${Math.round(b.height)}px at ${Math.round(b.top)}, under ${over?.className}` : null;
+        }).filter(Boolean));
+        check("every row is tall enough to tap", small.length === 0, small.join(", "));
       }
       await shot("customers");
       // tapped on its figures, not on its name: on a phone the whole row opens it
