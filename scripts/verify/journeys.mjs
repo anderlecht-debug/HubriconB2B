@@ -10,6 +10,7 @@
  */
 import { PAGES } from "../build-pages.mjs";
 import { BEATS } from "../../lib/demo.js";
+import { rehearseLink } from "../../lib/rehearse.js";
 import { checkKind } from "../../lib/ontology.js";
 import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { fileFor, redirectFor } from "./world.mjs";
@@ -253,6 +254,31 @@ export const JOURNEYS = [
       check("a key in the presenter moves the shared window", (await page.locator("#app").innerText()) !== before, "it did not move");
       await mine.screenshot({ path: await shot.path("presenter") });
       await shot("shared");
+    },
+  },
+  {
+    surface: "demo", name: "rehearse", says: "a rehearsal is marked, fills itself, acts out the save and sends nothing",
+    widths: ["desktop"],
+    async go({ page, url, context, check, shot }) {
+      const sent = [];
+      context.on("request", (r) => { if (r.method() !== "GET" || new URL(r.url()).pathname.startsWith("/api/")) sent.push(`${r.method()} ${r.url()}`); });
+      const address = url + rehearseLink({ business: "Whitlow Sheet Metal", first: "Dale", city: "Waco", trade: "metals", file: true });
+      await page.goto(address, { waitUntil: "load" });
+      await demoReady(page);
+      check("the shared window says it is practice", (await page.locator(".dm-tag.is-practice").innerText()) === "PRACTICE", "no mark");
+      const mine = await context.newPage();
+      await mine.goto(`${address}#presenter`, { waitUntil: "load" });
+      await mine.click("[data-fill-answers]");
+      check("an owner's answers fill themselves in", (await mine.locator("textarea, input").evaluateAll((els) => els.filter((e) => e.value.length > 10).length)) >= 3, "too few filled");
+      await mine.click("[data-save-answers]");
+      await mine.waitForTimeout(400);
+      check("saving is acted out", /practice|real demo/i.test(await mine.locator("body").innerText()), (await mine.locator("body").innerText()).slice(-300));
+      check("nothing was sent anywhere", sent.length === 0, sent.join(", "));
+      await mine.screenshot({ path: await shot.path("presenter") });
+      await page.goto(`${url}/demo`, { waitUntil: "load" });
+      await demoReady(page);
+      check("a real demo opened after it has none of it", !/Whitlow|PRACTICE/.test(await page.locator("body").innerText()), "the rehearsal carried over");
+      await shot("after");
     },
   },
   {

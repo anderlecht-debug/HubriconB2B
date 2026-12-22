@@ -10,6 +10,8 @@
 // in there), which also brings the figures of a file they dropped and saves the answers to it;
 // or the address's (/demo?for=Trinity%20Produce%20Co.&first=Rosa&city=Plano); or what he types in the presenter.
 // With none, the sample's own name. The figures are the sample's unless their own file sent some.
+// With practice=1 it is a rehearsal (lib/rehearse.js), opened from the private page or sent to a closer: the same demo and
+// presenter, marked Practice in both windows, its saving acted out, and with file=1 as if they had sent their invoices.
 // Whose sample: their trade's (lib/trades.js), from the booked Meet's lead or the address's &trade=industrial;
 // Henderson Supply's when there is none.
 import { personalise } from "/lib/meet.js";
@@ -17,13 +19,16 @@ import { TRADES, demoFile } from "/lib/trades.js";
 import { BEATS, answersOf, figuresFor, move, payLink, prospectOf, sayFor, talkFor, withApplied } from "/lib/demo.js";
 import { demoStage, leftSay, presenterStrip } from "/lib/demo_page.js";
 import { ownerPage } from "/lib/owner_page.js";
+import { EXAMPLE_ANSWERS, practiceFile } from "/lib/rehearse.js";
 import { breathe, calmNow } from "/lib/motion.js";
 import { adminApi } from "/assets/admin-api.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 const params = new URLSearchParams(location.search);
 const MEET = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(params.get("meet") ?? "") ? params.get("meet") : null;
-const KEY = `hubricon_demo_${MEET ?? "practice"}`;
+const PRACTICE = !MEET && params.get("practice") === "1";
+const TALK = MEET ?? (PRACTICE ? "rehearsal" : "practice");   // a rehearsal never carries into a demo given without a booking
+const KEY = `hubricon_demo_${TALK}`;
 const calm = calmNow();
 const role = () => (location.hash === "#presenter" ? "presenter" : "stage");
 const fromAddress = prospectOf({ business: params.get("for") ?? "", first: params.get("first") ?? "", city: params.get("city") ?? "" });
@@ -66,14 +71,14 @@ function stepBy(by) {
 // ── who it is for, and the figures ──
 const who = () => (meet ? prospectOf(meet) : { ...fromAddress, ...talk.who });
 const view = () => personalise(sample, who());
-const figures = () => figuresFor(meet ?? {});
+const figures = () => figuresFor(meet ?? (PRACTICE && params.get("file") === "1" ? { figures: practiceFile() } : {}));
 function sizes() {
   const phone = innerWidth <= 760;
   const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 96)));
   return { phone, width, height: Math.round(Math.min(innerHeight - 160, width * 0.69)) };
 }
 const ctx = (v) => ({ view: v, answers: talk.answers, figures: figures(v), who: who(), saved: talk.saved, left: leftSay(talk.pos, talk.startedAt),
-  canSave: Boolean(meet), askWho: !meet, payBase: location.origin, ...sizes() });
+  canSave: Boolean(meet) || PRACTICE, practice: PRACTICE, askWho: !meet, payBase: location.origin, ...sizes() });
 
 // ── drawing ──
 function draw({ quiet = false } = {}) {
@@ -101,6 +106,7 @@ function draw({ quiet = false } = {}) {
     if (arrived && !quiet && !calm) $(".dm-stage")?.classList.add("v-play");
     shownPos = talk.pos;
   }
+  if (PRACTICE && !$(".dm-tag.is-practice")) $("#app").insertAdjacentHTML("beforeend", `<p class="dm-tag is-practice">PRACTICE</p>`);
   breathe($("#app [data-tree]"), { calm });
   breathe($("#app .ow-pulse"), { calm });
   for (const el of $("#app").querySelectorAll(".ow-main :is(button, input, select, textarea)")) el.disabled = true;
@@ -159,7 +165,7 @@ document.addEventListener("click", async (e) => {
     // the pay link for the Meet chat (api/pay.js): copied as it reads now, with who the demo is for
     if (e.target.closest?.("[data-copy-pay]")) {
       const link = payLink(who(), location.origin), said = $("[data-pay-copied]");
-      try { await navigator.clipboard.writeText(link); if (said) said.textContent = "Copied. Paste it in the Meet chat."; }
+      try { await navigator.clipboard.writeText(link); if (said) said.textContent = PRACTICE ? "Copied. On a real demo you paste it in the Meet chat. This one has a made-up name, so don't send it." : "Copied. Paste it in the Meet chat."; }
       catch { if (said) said.textContent = "Couldn't copy here. Select the link above and copy it."; }
       return;
     }
@@ -169,9 +175,16 @@ document.addEventListener("click", async (e) => {
       share();
       return;
     }
-    if (!e.target.closest?.("[data-save-answers]") || !meet) return;
+    if (PRACTICE && e.target.closest?.("[data-fill-answers]")) { talk.answers = { ...EXAMPLE_ANSWERS }; talk.saved = ""; share(); return; }
+    if (!e.target.closest?.("[data-save-answers]") || !(meet || PRACTICE)) return;
     const answers = answersOf(talk.answers);
     if (!answers.length) { $("[data-saved]").textContent = "Type an answer first."; return; }
+    if (PRACTICE) {
+      talk.saved = `Practice: ${answers.length === 1 ? "one answer" : `${answers.length} answers`}, not saved. On a booked demo they go under Demos on the private page.`;
+      share({ redraw: false });
+      $("[data-saved]").textContent = talk.saved;
+      return;
+    }
     $("[data-saved]").textContent = "Saving.";
     const { status, data } = await adminApi("", { demoDone: { meet: MEET, answers } });
     talk.saved = status === 200 ? `Saved ${data.saved} answers. They are on your page, under Demos.` : (data.say ?? "That didn't save. Try it again.");
@@ -204,7 +217,7 @@ addEventListener("keydown", (e) => {
   }
 });
 function openPresenter() {
-  const w = window.open(`${location.pathname}${location.search}#presenter`, `hubricon-presenter-${MEET ?? "practice"}`, "popup,width=380,height=1000,left=0,top=0");
+  const w = window.open(`${location.pathname}${location.search}#presenter`, `hubricon-presenter-${TALK}`, "popup,width=380,height=1000,left=0,top=0");
   w?.focus();
 }
 addEventListener("hashchange", () => draw());

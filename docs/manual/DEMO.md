@@ -31,6 +31,11 @@ they dropped on their link, if they dropped one, and a **Save the answers** butt
 in a browser that is signed in at hubricon.com/admin. In any other browser the demo still opens, with nothing
 counted on it.
 
+**Rehearse it.** On hubricon.com/admin, under Demos, **Rehearse the demo** opens the same demo and presenter for a business
+you make up, marked PRACTICE on the presenter, with a made-up file on the map if you tick it. **Fill in what an owner might say**
+types the answers for you, and saving and the pay link are acted out: nothing is saved, sent or charged. It is kept
+apart from a real demo on the same computer, so a rehearsal never overwrites one.
+
 **Four keys do everything:**
 
 | Key | What it does |

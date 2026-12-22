@@ -1,19 +1,25 @@
-// Hagen's private page in the browser (/admin): he signs in with Hubricon's own sign-in (a passkey, assets/sign-in.js;
+// Hagen's private page in the browser (/admin): signed in with Hubricon's own sign-in (a passkey, assets/sign-in.js;
 // the session is a cookie this script never sees), and /api/admin is asked again every 30 seconds while the page is in
-// view, so it updates without a refresh. A client opens their own screens, read-only, with "Viewing as" across the
-// top. At the foot of the alerts, this device's push alerts go on and off. #caller is the calls room: the keys below
-// run a call without the mouse, and an outcome loads the next lead at once while it saves. #meet=<Meet> opens one
-// booked demo: the invite, the text to send and the demo, which lives at /demo?meet=<Meet> (assets/demo-app.js).
+// view, so it updates without a refresh. It opens on Today; each other room has its own hash (#teams, #calls, #demos,
+// #clients, #money, #argo). A client opens their own screens, read-only, with "Viewing as" across the top. At the foot of
+// Today's alerts, this device's push alerts go on and off. #caller is the calling screen: the keys below run a call
+// without the mouse, and an outcome loads the next lead at once while it saves; #practice is the same screen on made-up
+// owners (lib/practice.js), and saves nothing. #meet=<Meet> opens one booked demo: the invite, the text to send and the
+// demo, which lives at /demo?meet=<Meet> (assets/demo-app.js). Argo's room looks at what is live as it opens.
 import { adminPage, pushPanel, viewingStrip } from "/lib/admin_page.js";
 import { BLOCK_OFF_MIN, BLOCK_ON_MIN, OBJECTIONS } from "/lib/caller.js";
 import { meetTimes } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
-import { PART, readMakers } from "/lib/team.js";
+import { afterPractice, practiceState, throwOne } from "/lib/practice.js";
+import { rehearseLink } from "/lib/rehearse.js";
+import { PART, morningNote, readMakers } from "/lib/team.js";
 import { WORDS } from "/lib/sign_in.js";
 import { adminApi as api } from "/assets/admin-api.js";
 import { mountSignIn, signOut } from "/assets/sign-in.js";
 
 const EVERY_MS = 30000;
+// the pages anyone can open, asked for as Argo looks at what is live
+const LIVE_PAGES = [["/", "The website"], ["/book", "Booking"], ["/demo", "The demo"], ["/app", "The owner's app"], ["/team", "The callers' page"]];
 const $ = (s, el = document) => el.querySelector(s);
 
 // ── signing in, and a sign-in that isn't Hagen's ──
@@ -25,7 +31,7 @@ function only(id, said = "") {
 }
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
-  view = null; viewing = null;
+  viewing = null; tui = {}; liveNow = null;
   for (const k of ROOMS) rooms[k] = null;
   await signOut();
   history.replaceState(null, "", location.pathname);
@@ -35,22 +41,26 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("click", (e) => { const m = $("[data-menu][open]"); if (m && !m.contains(e.target)) m.open = false; });
 
 // ── the rooms, and a client's own screens ──
-let tui = {};   // the teams room: the team being changed, the last thing said, a list being added
-let view = null, viewing = null, one = {};   // one: the Meet or the dropped file open in the demos room
-const rooms = { money: null, demos: null, argo: null, activity: null, caller: null, teams: null };
+let tui = {};   // the team room: the team being changed or added to, the last thing said, a list being added
+let dui = {};   // the demos room: who the rehearsal is for, and the last thing said
+let liveNow = null;   // Argo's look at what is live now
+let viewing = null, one = {};   // one: the Meet or the dropped file open in the demos room
+const rooms = { today: null, teams: null, calls: null, demos: null, clients: null, money: null, argo: null, activity: null, caller: null, practice: null };
 const ROOMS = Object.keys(rooms);
-const NAMES = { money: "Money", demos: "Demos", argo: "Argo", teams: "Teams", activity: "Every action" };
+const NAMES = { today: "Today", teams: "Team", calls: "Calls", demos: "Demos", clients: "Clients", money: "Money", argo: "Argo", activity: "Every action" };
 let logQ = "";
-// #money, #demos, #caller, #argo or #activity for the page's own rooms; #meet=<Meet> or #drop=<event> for one of them,
-// from an alert or the demos; #client=<id>, with &room=<room> and &account=<name>, while Hagen moves through a client's screens
+// a room's name; #meet=<Meet> or #drop=<event> for one of the demos, from an alert or the room; #client=<id>, with
+// &room=<room> and &account=<name>, while Hagen moves through a client's screens; nothing at all is Today
 const here = () => {
   const raw = location.hash.slice(1);
   if (ROOMS.includes(raw)) return { roomKey: raw, client: null };
   const h = new URLSearchParams(raw);
   if (h.get("meet")) return { roomKey: "demos", client: null, meet: h.get("meet") };
   if (h.get("drop")) return { roomKey: "demos", client: null, drop: h.get("drop") };
-  return { roomKey: "clients", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") };
+  return h.get("client") ? { roomKey: "clients", client: h.get("client"), room: h.get("room") || "home", account: h.get("account") } : { roomKey: "today", client: null };
 };
+/** The calling screen, for real or on made-up owners: the same keys and buttons run both. */
+const calling = () => ["caller", "practice"].includes(here().roomKey);
 function sizes() {
   const phone = innerWidth <= 760;
   const width = Math.round(Math.min(1280, innerWidth - (phone ? 24 : 40)));
@@ -69,31 +79,28 @@ function draw() {
     document.title = `Viewing as ${viewing.business} · Hubricon`;
     return;
   }
-  if (roomKey === "caller") { drawCaller(); return; }
-  if (roomKey !== "clients") {
-    $("#app").innerHTML = adminPage(view, { ...sizes(), room: roomKey, money: rooms.money, demos: rooms.demos, argo: rooms.argo, teams: rooms.teams, teamsUi: tui, log: rooms.activity, ...one });
-    document.title = `${one.booked?.meet.business ?? NAMES[roomKey]} · Hubricon`;
-    return;
-  }
-  if (!view) return;
-  $("#app").innerHTML = adminPage(view, { ...sizes(), push: pushState });
-  if (pushState === undefined) loadPush();
-  if (query) { const f = $("[data-client-search]"); if (f) f.value = query; filter(); }
-  document.title = "Clients · Hubricon";
+  if (calling()) { drawCaller(); return; }
+  $("#app").innerHTML = adminPage(rooms.clients, { ...sizes(), room: roomKey, today: rooms.today, push: pushState, calls: rooms.calls, money: rooms.money, demos: rooms.demos, demosUi: dui, argo: rooms.argo, check: liveNow, teams: rooms.teams, teamsUi: tui, log: rooms.activity, ...one });
+  if (roomKey === "today" && rooms.today && pushState === undefined) loadPush();
+  if (roomKey === "clients" && query) { const f = $("[data-client-search]"); if (f) f.value = query; filter(); }
+  document.title = `${one.booked?.meet.business ?? NAMES[roomKey]} · Hubricon`;
 }
 
 async function open({ quiet = false } = {}) {
   const { client, account, roomKey, meet, drop } = here();
   const q = client ? `?client=${encodeURIComponent(client)}${account ? `&account=${encodeURIComponent(account)}` : ""}`
     : meet ? `?meet=${encodeURIComponent(meet)}` : drop ? `?drop=${encodeURIComponent(drop)}`
-    : roomKey === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : roomKey !== "clients" ? `?room=${roomKey}` : "";
-  if (!quiet) one = {};
-  if (!client && roomKey !== "clients" && !quiet) draw();   // the room's frame at once, its figures as they come
+    : roomKey === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : roomKey === "clients" ? ""
+    : roomKey === "practice" ? "?push=1" : `?room=${roomKey}`;   // practice reads nothing: only whether this is still Hagen's session
+  if (!quiet) { one = {}; dui.said = ""; }
+  if (roomKey === "practice" && !quiet) { rooms.practice = practiceState(); cui = fresh(); cui.said = ""; }
+  if (!client && !quiet && inside) draw();   // the room's frame at once, its figures as they come
   const asked = location.hash;
   const { status, data } = await api(q);
   if (asked !== location.hash) return null;   // he moved on while it was read
-  if (status === 401) return only("signin");
+  if (status === 401) { inside = false; return only("signin"); }
   if (status === 403) return only("closed");
+  inside = true;
   if (status === 404 && (meet || drop)) { location.hash = "demos"; return null; }
   if (status !== 200) {
     if (quiet) return null;
@@ -105,17 +112,17 @@ async function open({ quiet = false } = {}) {
   if (client) viewing = { ...data.viewing, view: data.view };
   else if (meet) one = { booked: data.booked };
   else if (drop) one = { dropped: data.dropped };
-  else if (roomKey !== "clients") {
-    const got = data.money ?? data.demos ?? data.argo ?? data.log ?? data.caller ?? data.teams;
-    if (quiet && JSON.stringify(rooms[roomKey]) === JSON.stringify(got)) return null;
-    rooms[roomKey] = got;
-  } else {
+  else if (roomKey !== "practice") {
+    const got = data[{ clients: "view", activity: "log" }[roomKey] ?? roomKey];
+    viewing = null;
     // a refresh that changed nothing leaves the page as it is
-    if (quiet && view && JSON.stringify(view) === JSON.stringify(data.view) && $(".hq")) return null;
-    view = data.view; viewing = null;
+    if (quiet && JSON.stringify(rooms[roomKey]) === JSON.stringify(got) && $(".hq")) return null;
+    rooms[roomKey] = got;
   }
   draw();
+  if (roomKey === "argo" && !quiet) look();
 }
+let inside = false;   // the last answer was for a founder's session: the frame may be drawn before the next one comes
 
 // a name or an alert opens the client; inside their screens, their own links stay inside them
 document.addEventListener("click", (e) => {
@@ -135,11 +142,10 @@ document.addEventListener("click", (e) => {
 function home() {
   history.pushState(null, "", location.pathname);
   viewing = null; one = {};
-  draw();
-  open({ quiet: Boolean(view) });
+  open();
 }
 // the back button leaves a client's screens or a room without a hash to change to
-addEventListener("popstate", () => { if (!location.hash) { viewing = null; one = {}; draw(); open({ quiet: Boolean(view) }); } });
+addEventListener("popstate", () => { if (!location.hash) { viewing = null; one = {}; open(); } });
 addEventListener("hashchange", () => { if (location.hash) open(); });
 
 // the activity log's search asks the server, which searches the last 30 days of every client's
@@ -150,8 +156,10 @@ document.addEventListener("submit", (e) => {
   rooms.activity = null;
   open();
 });
-addEventListener("keydown", (e) => { if (e.key === "Escape" && here().client) home(); });
-addEventListener("resize", () => { if ($("#app").firstElementChild) draw(); });
+addEventListener("keydown", (e) => { if (e.key === "Escape" && here().client) location.hash = "clients"; });
+// a new width only: a phone's keyboard opening is a resize too, and a redraw would wipe what is being typed
+let wide = innerWidth;
+addEventListener("resize", () => { if (innerWidth === wide) return; wide = innerWidth; if ($("#app").firstElementChild && !typing(document.activeElement)) draw(); });
 
 // ── this device's alerts: asked of the browser once, kept across redraws ──
 let pushKey, pushState;   // the server's VAPID key (null: push is off there), and what this browser said
@@ -228,42 +236,58 @@ document.addEventListener("input", (e) => {
 
 // live: asked again every 30 seconds while the page is in view, and at once when it comes back; never the calls room
 // (a redraw mid-call would move the words being read), the log being searched, or a sign-in in progress
-const live = () => document.visibilityState === "visible" && $("#app").firstElementChild && !here().client && !here().meet && !here().drop && !["activity", "caller"].includes(here().roomKey)
-  && !(here().roomKey === "teams" && (tui.adding || tui.edit || $("[data-team-form]")?.contains(document.activeElement) || $("#tm-names")?.value));
+const live = () => document.visibilityState === "visible" && $("#app").firstElementChild && !here().client && !here().meet && !here().drop && !["activity", "caller", "practice"].includes(here().roomKey)
+  // a refresh would close what is open or clear what is being typed
+  && !(here().roomKey === "demos" && $("[data-rehearse-form]")?.contains(document.activeElement)) && !$("#app details[open]")
+  && !(here().roomKey === "teams" && (tui.adding || tui.edit || tui.add || $("[data-new-team]")?.contains(document.activeElement) || $("#tm-names")?.value || $("#tm-lead")?.value));
 setInterval(() => { if (live()) open({ quiet: true }); }, EVERY_MS);
 document.addEventListener("visibilitychange", () => { if (live()) open({ quiet: true }); });
 
-// ── the teams room: a team made or changed, the lead's link, and the state lists ──
+// ── the team room: a team made, added to or changed, everyone's links, and the state lists ──
 function teamsSay(said) { tui.said = said; if (here().roomKey === "teams") draw(); }
 async function teamsDo(body, said) {
   const { status, data } = await api("", body);
   if (status === 401) return only("signin");
   // what was typed stays on the page when it is refused
-  if (status !== 200) { const el = $("[data-said]"); if (el) el.textContent = data.say ?? "That didn't save. Try it again."; return; }
+  if (status !== 200) { const el = $("[data-said]"); if (el) { el.textContent = data.say ?? "That didn't save. Try it again."; el.scrollIntoView({ block: "nearest" }); } return; }
   rooms.teams = data.teams; tui = { said };
   teamsSay(said);
 }
+async function copied(text, said) {
+  try { await navigator.clipboard.writeText(text); teamsSay(said); } catch { prompt("Copy this:", text); }
+}
+const typedNames = (text) => String(text ?? "").split(/[\n,;]+/).filter((n) => n.trim()).length;
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("button");
   if (!b || here().roomKey !== "teams" || !rooms.teams) return;
-  const team = rooms.teams.teams.find((t) => t.id === (b.closest("[data-team]")?.dataset.team ?? tui.edit));
-  if (b.matches("[data-copy-team-link]")) {
-    try { await navigator.clipboard.writeText(team.link); teamsSay(`${team.lead}'s link is copied. Send it to them once: it works every day.`); } catch { prompt("Copy this:", team.link); }
-  } else if (b.matches("[data-edit-team]")) { tui = { edit: team.id }; draw(); $("[data-team-card]")?.scrollIntoView({ block: "nearest" }); }
+  const team = rooms.teams.teams.find((t) => t.id === b.closest("[data-team]")?.dataset.team), rep = team?.people.find((p) => p.id === b.closest("[data-rep]")?.dataset.rep);
+  if (!team) return;
+  if (b.matches("[data-copy-team-link]")) copied(team.link, `${team.lead}'s link is copied. Send it to them once: it works every day.`);
+  else if (b.matches("[data-copy-rep-link]")) copied(rep.link, `${rep.name}'s link is copied. It's theirs alone, and it works every day.`);
+  else if (b.matches("[data-copy-team-note]")) copied(morningNote({ day: rooms.teams.day, reps: team.people }), `A message with everyone's link is copied. Paste it in ${team.name}'s chat.`);
+  else if (b.matches("[data-edit-team]")) { tui = { edit: team.id }; draw(); $("[data-team-card] input")?.focus(); }
+  else if (b.matches("[data-add-people]")) { tui = { add: team.id }; draw(); $("[data-people-form] textarea")?.focus(); }
   else if (b.matches("[data-cancel-team]")) { tui = {}; draw(); }
-  else if (b.matches("[data-new-link], [data-end-team]")) {
+  else if (b.matches("[data-new-link], [data-end-team], [data-rep-off]")) {
     // pressed twice, so a slip closes nobody's link
-    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = b.matches("[data-end-team]") ? "Press again to stop it" : "Press again: the old link closes"; return; }
-    if (b.matches("[data-end-team]")) teamsDo({ teamEnd: team.id }, `${team.name} is stopped, and its links are closed.`);
+    if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = b.matches("[data-end-team]") ? "Press again to stop it" : b.matches("[data-rep-off]") ? "Press again" : "Press again: the old link closes"; return; }
+    if (b.matches("[data-rep-off]")) teamsDo({ repOff: { team: team.id, rep: rep.id } }, `${rep.name} is off the team. Their link is closed and their numbers go to someone else.`);
+    else if (b.matches("[data-end-team]")) teamsDo({ teamEnd: team.id }, `${team.name} is stopped, and its links are closed.`);
     else teamsDo({ teamLink: team.id }, `${team.lead} has a new link. The old one is closed.`);
   }
 });
 document.addEventListener("submit", (e) => {
+  if (e.target.matches("[data-people-form]")) {
+    e.preventDefault();
+    const names = new FormData(e.target).get("names"), n = typedNames(names);
+    teamsDo({ teamAdd: { team: e.target.closest("[data-team]").dataset.team, names } }, `${n === 1 ? "One person is" : `${n} people are`} on the team. Copy everyone's links and send them.`);
+    return;
+  }
   if (!e.target.matches("[data-team-form]")) return;
   e.preventDefault();
-  const d = new FormData(e.target), id = e.target.dataset.id;
-  teamsDo({ team: { ...(id ? { id } : {}), name: d.get("name"), lead: d.get("lead"), states: d.getAll("states"), names: d.get("names")?.trim() ?? "" } },
-    id ? "Saved." : `The team is ready. Copy ${d.get("lead")}'s link and send it to them.`);
+  const d = new FormData(e.target), id = e.target.dataset.id, names = d.get("names")?.trim() ?? "", lead = d.get("lead").trim();
+  teamsDo({ team: { ...(id ? { id } : {}), name: d.get("name"), lead, states: d.getAll("states"), names } },
+    id ? "Saved." : names ? "The team is ready. Copy everyone's links and send them." : `The team is ready. Copy ${lead}'s link and send it: they type their people's names.`);
 });
 document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-makers]")) return;
@@ -320,23 +344,32 @@ function tick() {
 setInterval(tick, 1000);
 
 function drawCaller(focus) {
-  if (here().roomKey !== "caller") return;   // a save that ends after he has moved to another room
+  if (!calling()) return;   // a save that ends after he has moved to another room
   const note = $("[data-note]")?.value ?? "";
-  $("#app").innerHTML = adminPage(view, { ...sizes(), room: "caller", caller: rooms.caller, callerUi: { ...cui, timer: timer() } });
+  const { roomKey } = here(), state = rooms[roomKey];
+  $("#app").innerHTML = adminPage(null, { ...sizes(), room: roomKey, [roomKey]: state, callerUi: { ...cui, timer: timer() } });
   const n = $("[data-note]");
   if (n) n.value = note;
   if (focus) { const el = $(focus); if (el) { el.focus(); if (["text", "search"].includes(el.type)) el.setSelectionRange(el.value.length, el.value.length); } }
-  document.title = rooms.caller?.lead ? `${rooms.caller.lead.first ?? rooms.caller.lead.business} · Calls` : "Calls · Hubricon";
+  document.title = state?.lead ? `${state.lead.first ?? state.lead.business} · ${state.practice ? "Practice" : "Calls"}` : "Calls · Hubricon";
 }
 
+const OUTCOME_SAID = { no_answer: "no answer", voicemail: "voicemail left", wrong_number: "wrong number", not_interested: "not interested", callback: "callback set", meet_booked: "Meet booked", dnc: "on the do-not-call list" };
 async function record(outcome, extra = {}) {
-  const st = rooms.caller, lead = st?.lead;
+  const st = rooms[here().roomKey], lead = st?.lead;
   if (!lead) return;
+  if (st.practice) {
+    rooms.practice = afterPractice(st, { outcome, step: cui.step, objections: cui.hit });
+    cui = { ...fresh(), said: `${lead.first}: ${OUTCOME_SAID[outcome]}. Practice, so nothing was saved. Here's the next one.` };
+    const n = $("[data-note]"); if (n) n.value = "";
+    drawCaller();
+    return;
+  }
   const t = timer();
   const call = { lead: lead.id, outcome, step: cui.step, objections: cui.hit, newObjection: cui.newObjection, note: $("[data-note]")?.value ?? "",
     block: t.block, okToText: cui.okToText, ...extra };
   // the next lead at once, its note empty; the save runs behind it
-  const said = `${lead.first ?? lead.business}: ${{ no_answer: "no answer", voicemail: "voicemail left", wrong_number: "wrong number", not_interested: "not interested", callback: "callback set", meet_booked: "Meet booked", dnc: "on the do-not-call list" }[outcome]}.`;
+  const said = `${lead.first ?? lead.business}: ${OUTCOME_SAID[outcome]}.`;
   rooms.caller = { ...st, lead: st.upcoming, upcoming: null, closed: st.upcoming ? null : "Reading the next lead." };
   cui = { ...fresh(), said };
   const n = $("[data-note]"); if (n) n.value = "";
@@ -367,10 +400,22 @@ async function record(outcome, extra = {}) {
 // the text and the demo on screen until Enter; this one waits for the save, since what it shows comes back with it
 function openMeet() {
   cui.panel = "meet";
-  cui.times = meetTimes(new Date(), rooms.caller.lead.tz || "America/Chicago");
+  cui.times = meetTimes(new Date(), rooms[here().roomKey].lead.tz || "America/Chicago");
   drawCaller("[data-meet-email]");
 }
+/** What they push back with, before the answer: said out loud first, then shown. */
+function throwAt() {
+  const key = throwOne(rooms.practice, cui.hit);
+  cui.view = "thrown"; cui.objection = key;
+  drawCaller();
+}
 async function book(at) {
+  if (rooms[here().roomKey]?.practice) {
+    const st = rooms.practice;
+    rooms.practice = afterPractice(st, { outcome: "meet_booked", step: cui.step, objections: cui.hit });
+    cui = { ...fresh(), booked: { lead: st.lead, at }, said: "" };
+    return drawCaller();
+  }
   const lead = rooms.caller?.lead;
   if (!lead) return;
   const email = $("[data-meet-email]")?.value?.trim() ?? "";
@@ -396,13 +441,14 @@ const tomorrowNine = () => {
 };
 
 addEventListener("keydown", (e) => {
-  if (here().roomKey !== "caller" || !rooms.caller || e.metaKey || e.ctrlKey || e.altKey) return;
+  const state = calling() ? rooms[here().roomKey] : null;
+  if (!state || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cui.view === "settings") { if (e.key === "Escape") { cui.view = "script"; drawCaller(); } return; }
   if (cui.booked) {
     if (e.key === "Enter" && !typing(e.target)) { e.preventDefault(); cui = fresh(); drawCaller(); }
     return;
   }
-  if (!rooms.caller.lead) return;
+  if (!state.lead) return;
   const k = e.key;
   if (typing(e.target)) {
     if (k === "Escape") { e.target.blur(); if (cui.panel) { cui.panel = null; drawCaller(); } }
@@ -427,8 +473,11 @@ addEventListener("keydown", (e) => {
     else if (k === "Escape") { take(); cui.panel = null; drawCaller(); }
     return;
   }
-  const steps = rooms.caller.lead.script.steps.length;
-  if (k === "Enter") { take(); if (timer().mode !== "on") startBlock(); $("[data-call]")?.click(); }
+  const steps = state.lead.script.steps.length;
+  if (state.practice && k === "?") { take(); throwAt(); }
+  else if (cui.view === "thrown" && k === "Enter") { take(); openObjection(cui.objection); }
+  else if (state.practice && k === "Enter") take();
+  else if (k === "Enter") { take(); if (timer().mode !== "on") startBlock(); $("[data-call]")?.click(); }
   else if (k === " " || k === "ArrowRight" || k === "ArrowDown") { take(); cui.view = "script"; cui.step = Math.min(steps - 1, cui.step + 1); drawCaller(); }
   else if (k === "ArrowLeft" || k === "ArrowUp") { take(); cui.view = "script"; cui.step = Math.max(0, cui.step - 1); drawCaller(); }
   else if (k === "Escape") { take(); cui.view = "script"; cui.panel = null; drawCaller(); }
@@ -457,7 +506,8 @@ document.addEventListener("click", (e) => {
   navigator.clipboard?.writeText(text).then(() => { el.textContent = "Copied"; }, () => { el.textContent = "Select the text and copy it"; });
 });
 document.addEventListener("click", (e) => {
-  if (here().roomKey !== "caller") return;
+  if (!calling()) return;
+  if (e.target.closest?.("[data-throw]")) { throwAt(); return; }
   const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text], [data-booked-next]");
   if (!el) return;
   if (el.matches("[data-booked-next]")) { cui = fresh(); drawCaller(); return; }
@@ -477,7 +527,7 @@ document.addEventListener("click", (e) => {
 });
 
 document.addEventListener("submit", async (e) => {
-  if (here().roomKey !== "caller") return;
+  if (!calling()) return;
   const f = e.target;
   if (f.matches("[data-referral-form]")) {
     e.preventDefault();
@@ -523,6 +573,41 @@ document.addEventListener("keydown", (e) => {
   e.target.blur();
   if (first) openObjection(first.dataset.objection);
 });
+
+// ── the demos room: a rehearsal, for whoever is typed in ──
+const rehearsal = () => { const f = $("[data-rehearse-form]"), d = new FormData(f); return { business: d.get("business").trim(), first: d.get("first").trim(), city: d.get("city").trim(), trade: d.get("trade"), file: d.get("file") === "on" }; };
+document.addEventListener("input", (e) => {
+  if (!e.target.closest?.("[data-rehearse-form]")) return;
+  dui.rehearsal = rehearsal();
+  const link = rehearseLink(dui.rehearsal);
+  $("[data-rehearse-demo]").href = link; $("[data-rehearse-presenter]").href = `${link}#presenter`;
+});
+document.addEventListener("submit", (e) => { if (e.target.matches("[data-rehearse-form]")) { e.preventDefault(); $("[data-rehearse-demo]").click(); } });
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest?.("[data-copy-rehearsal]")) return;
+  const link = `${location.origin}${rehearseLink(rehearsal())}`;
+  try { await navigator.clipboard.writeText(link); $("[data-rehearse-said]").textContent = "Copied. Anyone with it can rehearse this demo, with no sign-in."; } catch { prompt("Copy this:", link); }
+});
+
+// ── Argo: what is live now, checked on the server, and the public pages opened from here as a visitor would ──
+async function look() {
+  if (liveNow?.running) return;
+  liveNow = { ...(liveNow ?? {}), running: true, say: null };
+  const show = () => { if (here().roomKey === "argo") draw(); };
+  show();
+  const { status, data } = await api("?check=1");
+  if (status === 401) { liveNow = null; return only("signin"); }
+  if (status !== 200) { liveNow = { say: data.say ?? "The check didn't run. Try it again." }; return show(); }
+  liveNow = { ...data.check, running: true };
+  show();
+  const pages = await Promise.all(LIVE_PAGES.map(async ([path, name]) => {
+    try { const r = await fetch(path, { cache: "no-store", credentials: "omit" }); return { key: path, name, ok: r.ok, said: r.ok ? "Opens." : `Answers ${r.status} instead of opening.` }; }
+    catch { return { key: path, name, ok: false, said: "Didn't open." }; }
+  }));
+  liveNow = { ...data.check, checks: [...data.check.checks, ...pages] };
+  show();
+}
+document.addEventListener("click", (e) => { if (e.target.closest?.("[data-check-now]")) look(); });
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* it installs without it, only not as an app */ });
 open();

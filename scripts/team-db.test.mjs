@@ -108,6 +108,22 @@ test("Hagen's own calls room is never offered a number a rep holds, and the day'
   assert.deepEqual((await pg.db.rpc("calls_on", { p_day: DAY })).data.map((r) => [Number(r.dials), Number(r.meets)]), [[5, 1]]);
 });
 
+test("Hagen's Team room: a lead's name is enough, a person added midday gets theirs at once, and the week adds up", { skip }, async () => {
+  await addMakers(store, readMakers(inventedList("OH", 900, { start: 50000 })).rows);
+  const links = linksOf(SECRET), team = await saveTeam(store, { lead: "Lou Reyes" }), see = async (now) => (await teamsView(store, links, { now })).teams.find((t) => t.id === team.id);
+  assert.deepEqual([(await see(NOW)).name, (await see(NOW)).every, (await see(NOW)).people], ["Lou's team", true, []]);
+  await store.addReps(team.id, ["Kim"]);
+  assert.deepEqual((await see(NOW)).people.map((p) => [p.name, p.numbers]), [["Kim", 300]]);
+  await store.addReps(team.id, ["Lee"]);
+  const both = await see(NOW);
+  assert.deepEqual([both.people.map((p) => p.numbers), both.numbers, both.left], [[300, 300], 600, 300], "and Kim keeps the ones already given");
+  const kim = both.people[0], [first, second] = await store.numbers(kim.id, DAY);
+  await markCall(store, caller, { id: kim.id }, { lead: first.id, outcome: "not_interested" }, { now: NOW });
+  await markCall(store, caller, { id: kim.id }, { lead: second.id, outcome: "no_answer" }, { now: TOMORROW });
+  const later = (await see(TOMORROW)).people[0];
+  assert.deepEqual([later.called, later.week], [1, { called: 2, talked: 1, booked: 0 }]);
+});
+
 test("nobody but the server reads or runs any of it", { skip }, async () => {
   const mine = ["add_makers", "give_numbers", "team_day", "numbers_left", "calls_on", "let_go"];
   const who = await pg.sql("select p.proname as fn, has_function_privilege('service_role', p.oid, 'execute') as server, has_function_privilege('anon', p.oid, 'execute') or has_function_privilege('authenticated', p.oid, 'execute') as open from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any($1)", [mine]);
