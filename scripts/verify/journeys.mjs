@@ -340,7 +340,7 @@ export const JOURNEYS = [
       const name = await page.locator(".yr-ask [data-gap-mean] b").first().innerText();
       await page.locator(".yr-ask [data-gap-mean]").first().click();
       await page.waitForFunction(() => /^Got it\./.test(document.querySelector("[data-gap-said]")?.textContent ?? ""));
-      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "which jobs lost money" }).innerText()).includes(name), name);
+      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "which jobs lost money" }).textContent()).includes(name), name);
       await page.fill("[data-gap-words]", "my guys never get the packing right");
       await send();
       await page.locator(".yr-ask [data-gap-again]").click();
