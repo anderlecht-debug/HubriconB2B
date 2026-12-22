@@ -10,6 +10,7 @@ import { costOf, usageRows } from "../../lib/ai_budget.js";
 import { readOwn } from "../../lib/own.js";
 import { STEPS } from "./ai/steps.mjs";
 import { BUILDER } from "./ai/builder.mjs";
+import { OWN_KINDS } from "./ai/own_kinds.mjs";
 import { baseline, callsAModel, ceiling, gate, scoreStep, sent, standing } from "./ai/score.mjs";
 import { readScores, runOf } from "./ai_score.mjs";
 
@@ -74,6 +75,21 @@ test("the line to beat, as docs/build/AI_TESTS.md says it: what the product gets
   const was = baseline(BUILDER).marks, top = ceiling(BUILDER).marks, of = (unseen) => BUILDER.cases().filter((c) => Boolean(c.unseen) === unseen).map((c) => c.id);
   assert.deepEqual([count(was, of(false)), count(top, of(false))], [[36, 2, 2], [40, 0, 0]]);
   assert.deepEqual([count(was, of(true)), count(top, of(true))], [[72, 7, 21], [98, 2, 0]]);
+});
+
+test("the marking of a business's own kinds says wrong to another list of the same shop, one row too many or too few, and any list where nothing kept answers", () => {
+  const cases = OWN_KINDS.cases(), taken = [];
+  for (const c of cases) for (const d of cases) if (c !== d && d.spec && c.company === d.company && OWN_KINDS.grade(c, OWN_KINDS.best(d)) === "right") taken.push(`${c.id} takes ${d.id}`);
+  assert.deepEqual(taken, []);
+  for (const c of cases.filter((x) => x.spec && !x.most)) {
+    const own = OWN_KINDS.best(c);
+    assert.equal(OWN_KINDS.grade(c, { ...own, tool: { ...own.tool, where: [] } }), "wrong", `${c.id}: everything of the kind`);
+  }
+  assert.equal(OWN_KINDS.grade(cases.find((c) => c.want), { measure: "days_since_order", op: "over", value: 30 }), "wrong", "a list of the shared parts");
+  // what docs/build/AI_TESTS.md says of them: right, wrong and missed with no model, then were the model always right
+  const count = ({ marks }, asks) => ["right", "wrong", "missed"].map((m) => cases.filter((c) => Boolean(c.want) === asks && marks[c.id] === m).length);
+  assert.deepEqual([count(baseline(OWN_KINDS), true), count(baseline(OWN_KINDS), false)], [[11, 9, 20], [9, 0, 0]]);
+  assert.deepEqual([count(ceiling(OWN_KINDS), true), count(ceiling(OWN_KINDS), false)], [[39, 1, 0], [9, 0, 0]]);
 });
 
 // ── a run, with a fake model behind the product's own buildGap ──
