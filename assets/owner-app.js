@@ -31,6 +31,7 @@ import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
 import { isWatched, stagesIn, watching } from "/assets/together.js";
+import { mountAiHere } from "/assets/ai-here.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -173,6 +174,7 @@ function draw({ glide = false } = {}) {
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   pages?.drawn();
+  aiHere?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -233,7 +235,7 @@ async function api(method, body, query = "", { sittingOnly = false, watch = null
     // the sitting has ended: forget it, and ask again as whoever is signed in on this device
     sitForget();
     signinSay = data.say ?? "";
-    if (!sittingOnly) return api(method, body, query);
+    if (!sittingOnly) return api(method, body, query, { watch });
   }
   // what a sitting can't do (a key, alerts, the plan, a download) waits for the owner's own sign-in
   if (sit && res.status === 403 && data.signin) showSignin(data.say ?? SIGN_IN_FIRST);
@@ -335,8 +337,8 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `Reading ${lines.toLocaleString("en-US")} lines`;
   await painted();
-  let status = 0, data = {};
   const seen = watching(name);
+  let status = 0, data = {};
   try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly, watch: seen.on })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
@@ -459,6 +461,8 @@ async function freshToday() {
   view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
   return true;
 }
+// their own AI, at work while they watch (assets/ai-here.js): what it puts in front of them is on Today as it lands
+const aiHere = mountAiHere({ api, view: () => view, arrived: async () => { if (roomNow() === "home" && !writing() && await freshToday() && roomNow() === "home" && !writing()) draw(); } });
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden || !view || view.state === "setup" || roomNow() !== "home" || writing() || Date.now() - todayAt < TODAY_REST) return;
   if (await freshToday() && roomNow() === "home" && !writing()) draw();
@@ -801,10 +805,10 @@ document.addEventListener("click", async (e) => {
     else { askKeep.disabled = false; said.textContent = data.say ?? "That didn't go through. Try it again."; }
     return;
   }
-  // Argo: a list changed since it was kept goes back to the version before its last change
+  // Argo: a list changed since it was kept goes back to the version before its last change. One press, with nothing asked:
+  // the one it replaces is kept, and the same press puts that one back
   const back = e.target.closest?.("[data-own-back]");
   if (back) {
-    if (!confirm(`Put ${back.dataset.ownBack} back as it was before its last change?`)) return;
     back.disabled = true;
     const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
     if (status === 401) return showSignin();
@@ -874,6 +878,7 @@ function arrive() {
   if (b?.say) fillGap(b.say);
   const said = b?.said && $("[data-yours-said]");
   if (said) said.textContent = b.said;
+  if (b?.on) $("[data-wiring]")?.classList.add("is-on-now");
 }
 /** What was built from their words opens by itself (docs/build/BUILD.md), from Built; setup shows its own next step. */
 function landOn(address) {
@@ -1051,6 +1056,9 @@ document.addEventListener("click", async (e) => {
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
   answering = false; b.disabled = false;
   if (status === 401) return showSignin();
+  aiHere?.soon();
+  // a list their own AI built, answered on its own screen: it opens as it now stands, or Built does
+  if (status === 200 && data.open && buildNow()?.startsWith("ai:")) { if (data.view) view = data.view; bring = { said: data.said, on: true }; location.hash = data.open; answeredAt = performance.now(); return; }
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
     const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled, moreGaps: data.view.moreGaps } : data.view ?? view;
@@ -1061,7 +1069,7 @@ document.addEventListener("click", async (e) => {
     answeredAt = performance.now();
   }
   // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
-  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
+  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]") || $("[data-yours-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
