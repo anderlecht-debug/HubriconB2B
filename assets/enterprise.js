@@ -29,7 +29,7 @@ if (pause) {
 // sections rise once as they arrive
 if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }, { rootMargin: "0px 0px -12% 0px" });
-  document.querySelectorAll(".x-band").forEach((s) => io.observe(s));
+  document.querySelectorAll(".x-band, .x-hire").forEach((s) => io.observe(s));
 }
 
 // the statement: each word lights as the reading line passes it

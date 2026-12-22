@@ -98,11 +98,13 @@ export const SERVED = [
   ["warehouse", "Warehousing", "What's on the shelf, what's on order, and what ships today."],
   ["makers", "Makers", "Small producers selling to shops, restaurants and other businesses."],
 ];
-/** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). */
+/** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). The band is
+ *  the first second of a call: an owner has picked up and said hello, and the next line is the visitor's. */
 export const HIRING = {
+  scene: "An owner just picked up.",
+  word: "Hello?",
   head: "Hubris writes the software. Someone still has to make the call.",
-  line: "Good on the phone? Try one.",
-  link: "Pick up",
+  link: "Your turn",
   href: "/careers#try",
 };
 
@@ -236,11 +238,11 @@ function served() {
 function hiring() {
   return `
 <section class="x-hire" id="hiring" aria-labelledby="hiring-h">
-  <img class="x-hire-img" src="/assets/photos/phone.jpg" alt="" width="2000" height="1000" loading="lazy" decoding="async">
-  <div class="wrap x-hire-row">
+  <p class="x-hire-s">${esc(HIRING.scene)}</p>
+  <p class="x-hire-w" role="img" aria-label="${esc(HIRING.word)}">${[...HIRING.word].map((c) => `<span aria-hidden="true">${esc(c)}</span>`).join("")}</p>
+  <div class="x-hire-row">
     <h2 id="hiring-h" class="x-hire-h">${esc(HIRING.head)}</h2>
-    <p class="x-hire-l">${esc(HIRING.line)}</p>
-    <a class="x-link" href="${HIRING.href}">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
+    <a class="x-hire-go" href="${HIRING.href}">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 </section>`;
 }
