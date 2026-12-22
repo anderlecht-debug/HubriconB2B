@@ -45,7 +45,7 @@ These come from earlier directions. They do not lead any page, email, demo or sc
 | "ordering page", "order page", "takes your orders" | A feature, and most of them already take orders on their own website |
 | "See my numbers", "Start my Record" | The old self-serve flow; the one button is "Book a demo →" |
 | "Profit Record", "Managed Profit", "Proving Month", "Proven or Void" | The Amazon and Shopify era. The app says "Record" |
-| "the tree", "the Tapestry", "the Forest" | Screens of the owner and founder apps, not problems |
+| "the tree", "the Tapestry" | Screens of the owner app, not problems |
 | Amazon, Shopify, sellers, brands, SKUs, stockouts, fee recovery | The old buyer |
 | A/C shops, tune-ups, service calls | The buyer of 29 November 2026 |
 | "your Record is sealed", "sealed", "graded", "a move" on a selling page | Coined words that read as AI (the founder, 18 December 2026). Say "logged", "measured", "an action", "results" |

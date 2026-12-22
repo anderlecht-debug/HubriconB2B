@@ -1,7 +1,7 @@
 # Operations: how the machine runs
 
 What runs today, where, and what to set by hand. Some of what runs was built for earlier offers (the agent's
-win-back and price moves, the Forest); it is described here because it runs, not because it is the offer
+win-back and price moves); it is described here because it runs, not because it is the offer
 (`docs/foundation/COMPANY.md`, "Not the offer"). The full history of the machine (the Amazon and Shopify lead
 harvest, the cold email engine, the courses, the call page, the September billing design, the store models and the
 weekly sweep, which left on 2026-12-19, and the QuickBooks connection, the engine's Amazon and Shopify models,
@@ -23,7 +23,7 @@ as it does; it is not the current direction.
 ## The booking funnel, and what the first client needs (2026-12-15)
 
 A visitor books a demo on `/book` in three steps: an application (one question a screen, saved from the first), the
-calendar (only for a business at or above `min_annual_revenue_usd` in `data/booking.json`), and `/book/confirmed`.
+calendar (only for a trade marked `serve` and a revenue at or above `min_annual_revenue_usd`, both in `data/booking.json`), and `/book/confirmed`.
 `api/book.js` is the one endpoint (`lib/book.js`); the words of every email and text are `lib/book_mail.js`.
 
 - **Where it is kept.** `public.applications` (every application, finished or not), `public.meets` (the booked call,
@@ -47,7 +47,7 @@ calendar (only for a business at or above `min_annual_revenue_usd` in `data/book
 
 Still to set, by hand, before a visitor's booking is complete without anyone stepping in:
 
-1. **The call link.** `operator_state.caller.meetLink` is empty in production (Forest, Settings). Until it is set, the
+1. **The call link.** `operator_state.caller.meetLink` is empty in production (hubricon.com/admin, Calls, Settings). Until it is set, the
    confirmation says the link to join will be emailed before the call, and someone has to send it.
 2. **Vercel's variables.** `RESEND_API_KEY`, `FOUNDER_EMAIL` and `CHECKOUT_TOKEN_SECRET` must be there (the last signs
    the reschedule and cancel links; without it the page and the emails say "reply to this email").
@@ -58,7 +58,7 @@ Still to set, by hand, before a visitor's booking is complete without anyone ste
 
 `lib/agent.js` runs one client at a time: it reads the client's files and finds (attack and defense) for
 the lists ready to keep. It sends nothing to anyone, and seals, grades and counts nothing. Every step goes to `hubris_log`; push notices, the
-tree's states and anything broken go to `hubris_outbox` for the owner app and the Forest.
+tree's states and anything broken go to `hubris_outbox` for the owner app and Hagen's private page (`/admin`).
 
 Hubris makes no move of its own (Hagen, 2026-12-19: "Only what owners name or keep"; the code for its moves, the house
 rules and the stop window was taken out on 2026-12-20). The calls it once sealed for what a kept list showed, the

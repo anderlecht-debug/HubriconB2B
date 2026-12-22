@@ -4,7 +4,7 @@
 // the moment they arrive (api/hubris.js); this pass only catches what that missed.
 //   node --env-file=.env scripts/hubris-catchup.mjs
 // Exits 1 when any client's run failed, after every client has had its run; each failure is in that
-// client's log and the Forest's outbox.
+// client's log and the private page's outbox.
 import { createClient } from "@supabase/supabase-js";
 import { runAll, runSaid } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";

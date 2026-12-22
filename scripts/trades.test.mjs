@@ -10,7 +10,7 @@ import { TRADES, demoFile, tradeOf } from "../lib/trades.js";
 import { personalise } from "../lib/meet.js";
 import { memoryCaller } from "../lib/caller_data.js";
 import { bookedPanel } from "../lib/caller_page.js";
-import { handleForest } from "../lib/forest_route.js";
+import { handleAdmin } from "../lib/admin_route.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const sampleOf = (trade) => read(TRADES[trade].file.slice(1));
@@ -127,8 +127,8 @@ test("a Meet booked on the Caller opens the demo in the lead's own trade", async
     meets: [{ id: "00000000-0000-4000-a000-000000000099", business: "Site Booked Supply", first_name: "Ana", city: "Austin", starts_at: "2026-12-05T16:00:00.000Z", source: "site" }],
     settings: { meetLink: "https://meet.google.com/abc-defg-hij" } });
   const deps = { env: { SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "y" }, access: async () => "ok", caller: store, now: () => NOW };
-  const post = (body) => handleForest(new Request("https://www.hubricon.com/api/forest", { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify(body) }), deps);
-  const get = async (q) => (await handleForest(new Request(`https://www.hubricon.com/api/forest${q}`, { headers: { authorization: "Bearer t" } }), deps)).json();
+  const post = (body) => handleAdmin(new Request("https://www.hubricon.com/api/admin", { method: "POST", headers: { host: "www.hubricon.com", origin: "https://www.hubricon.com" }, body: JSON.stringify(body) }), deps);
+  const get = async (q) => (await handleAdmin(new Request(`https://www.hubricon.com/api/admin${q}`, { headers: { host: "www.hubricon.com", origin: "https://www.hubricon.com" } }), deps)).json();
   const book = async (id) => (await (await post({ call: { lead: id, outcome: "meet_booked", step: 8, meet: { at: "2026-12-04T20:00:00.000Z" } } })).json()).booked;
 
   // an industrial supplier: the industrial sample, on the panel, from Hagen's alert and in the demo
