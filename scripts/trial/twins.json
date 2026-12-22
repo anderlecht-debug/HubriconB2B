@@ -1,0 +1,426 @@
+{
+  "ashgrove": {
+    "same": [
+      ["HCS-3816", "HX CAP SCR 3/8-16X1-1/2 GR8 100/BX", "supplier"],
+      ["HCS-1213", "1/2 x 2 grade 8 hex bolts coarse, box 50", "retyped"],
+      ["NUT-1213", "HEX NUT 1/2-13 GR8 100/BX", "supplier"],
+      ["WSH-12", "WASHER FLT 1/2 HARD 100", "old system"],
+      ["ANC-1245", "wege anchor half inch by 4 1/2 bx of 25", "retyped"],
+      ["TRD-3816", "ALLTHREAD 3/8 NC 72IN BDL/10", "old system"],
+      ["COW-45", "CUTOFF WHL 4.5X.045 50/BX", "supplier"],
+      ["FLD-4560", "Flapper discs 4.5\" 60grit 10 pack", "retyped"],
+      ["GRW-7", "GRDG WHL 7X1/4 10/BX", "supplier"],
+      ["SBD-2", "2\" scotch-brite style prep pads, 50/box", "retyped"],
+      ["DRL-29", "DRILL SET COBALT 29PC", "old system"],
+      ["EM-12", "EM CARB 1/2 4FL 5/PK", "supplier"],
+      ["INS-CNMG", "CNMG432 TURNING INSRT 10PK", "old system"],
+      ["TAP-SET", "40pc tap & dye set", "retyped"],
+      ["CTF-5", "Semi syn coolant for the mills, 5 gallon pail", "retyped"],
+      ["HYH-12", "HOSE HYD 1/2 2W 50FT", "supplier"],
+      ["QDC-38", "AIR CPLR QUICK DISC 3/8 10PK", "old system"],
+      ["WWR-035", "MIG WIRE 70S6 .035 44#", "supplier"],
+      ["ROD-7018", "1/8 low hydrogen rod 50# box", "retyped"],
+      ["RSP-N95", "MASK N95 RESPIRATOR 20/BX", "old system"]
+    ],
+    "different": [
+      ["HCS-3816", "Hex cap screws, 3/8-16 x 1-1/2, grade 5, box of 100"],
+      ["HCS-3816", "Hex cap screws, 3/8-24 x 1-1/2, grade 8, box of 100"],
+      ["HCS-1213", "HX CAP SCR 1/2-13X2-1/2 GR8 50/BX"],
+      ["NUT-1213", "Nylon insert lock nuts, 1/2-13, grade 8, box of 100"],
+      ["WSH-12", "Split lock washers, 1/2, hardened, box of 100"],
+      ["ANC-1245", "Wedge anchors, 1/2 x 5-1/2, box of 25"],
+      ["COW-45", "Cut-off wheels, 6 x .045, box of 50"],
+      ["FLD-4560", "FLAP DISC 4-1/2 80G 10/BX"],
+      ["EM-12", "Carbide end mills, 1/2, 2 flute, pack of 5"],
+      ["INS-CNMG", "Carbide inserts, CNMG 431, box of 10"],
+      ["HYF-12", "Hose fittings, 1/2 in NPT, pack of 25"],
+      ["WWR-035", "Welding wire, ER70S-6, .045, 44 lb spool"],
+      ["TIP-035", "CONTACT TIP .030 25/PK"],
+      ["GLS-CLR", "Safety glasses, smoke grey, box of 12"]
+    ]
+  },
+  "auto": {
+    "same": [
+      ["BPD10", "PAD BRK CERAMIC 10ST", "supplier"],
+      ["ROT04", "ROTORS BRAKE 4PC", "old system"],
+      ["BCL12", "CLNR BRK AERO 12/CS", "supplier"],
+      ["WPB10", "20\" windshield wipers box of 10", "retyped"],
+      ["BAT02", "BATT GRP24 2/CS", "supplier"],
+      ["SYN65", "0W20 FULL SYN MTR OIL 6/5QT", "supplier"]
+    ],
+    "different": [
+      ["BPD10", "Brake pads, semi-metallic, 10 sets"],
+      ["WPB10", "Wiper blades, 22 in, 10 ct"],
+      ["BAT02", "Batteries, group 27, 2 ct"],
+      ["SPK24", "Spark plugs, copper, 24 ct"]
+    ]
+  },
+  "building": {
+    "same": [
+      ["STD10", "STUD 2X4X8 10PC", "old system"],
+      ["PLY02", "PLYWD CDX 1/2 4X8 2SHT", "supplier"],
+      ["DRY05", "half inch sheetrock 4x8, 5 sheets", "retyped"],
+      ["MUD02", "DRYWALL MUD PAIL 2CT", "old system"],
+      ["NLS50", "NAIL FRMG 16D 50#", "supplier"],
+      ["FLT12", "16x25x1 furnace filters case of 12", "retyped"]
+    ],
+    "different": [
+      ["STD10", "2x6 studs, 8 ft, 10 ct"],
+      ["DRY05", "Drywall, 5/8 in, 4x8, 5 sheets"],
+      ["NLS50", "Framing nails, 8d, 50 lb"],
+      ["VLV10", "Ball valves, 1/2 in, 10 ct"],
+      ["FLT12", "AC filters, 20x25x1, 12 ct"]
+    ]
+  },
+  "castings": {
+    "same": [
+      ["PHS04", "PUMP HSG 4CT", "old system"],
+      ["IMP06", "IMPLR BRZ 6PC", "supplier"],
+      ["VBD06", "2\" valve body castings, 6", "retyped"],
+      ["HWL10", "HAND WHL CI 10CT", "old system"],
+      ["MHF02", "man hole lids, 2 pcs", "retyped"]
+    ],
+    "different": [
+      ["IMP06", "Impellers, stainless, 6 ct"],
+      ["VBD06", "Valve bodies, 3 in, 6 ct"],
+      ["HWL10", "Handwheels, aluminum, 10 ct"],
+      ["MTB06", "Meter boxes, plastic, 6 ct"]
+    ]
+  },
+  "chemicals": {
+    "same": [
+      ["CWS05", "5 gallon carwash soap", "retyped"],
+      ["RIN05", "RINSE AID SPOTFREE 5GL", "supplier"],
+      ["SCL05", "DESCALER 5G", "old system"],
+      ["CRI05", "CORR INHIB 5GL PL", "supplier"],
+      ["MCL05", "coolant for CNC machines 5 gal pail", "retyped"]
+    ],
+    "different": [
+      ["CWS05", "Car wash wax, 5 gal"],
+      ["TDR05", "TIRE CLEANER 5GL"],
+      ["BWT05", "Boiler water treatment, 55 gal"],
+      ["TST50", "Test strips, 100 ct"]
+    ]
+  },
+  "commercial": {
+    "same": [
+      ["FSP50", "PAN STM FOIL 50/CS", "supplier"],
+      ["SHP12", "full size sheetpans doz", "retyped"],
+      ["HTP06", "HOTEL PAN 4IN 6CT", "old system"],
+      ["PGH50", "HOOK PEG 6IN 50/BX", "supplier"],
+      ["RCP50", "register tape rolls 50/case", "retyped"]
+    ],
+    "different": [
+      ["SHP12", "Sheet pans, half size, 12 ct"],
+      ["HTP06", "Hotel pans, 6 in, 6 ct"],
+      ["TNG12", "Tongs, 9 in, 12 ct"],
+      ["WSH04", "Wire shelves, 36 in, 4 ct"]
+    ]
+  },
+  "controls": {
+    "same": [
+      ["WHR50", "WIRE HARN 50CT", "old system"],
+      ["TRM50", "TERM BLK 50/BX", "supplier"],
+      ["PCB10", "PCBs, lot of 10", "retyped"],
+      ["PWS06", "PWR SUP 24V 6/CS", "supplier"],
+      ["HMI01", "7 inch HMI touchscreen", "retyped"],
+      ["JBX10", "J-BOX WIRED 10CT", "old system"]
+    ],
+    "different": [
+      ["PWS06", "Power supplies, 12 V, 6 ct"],
+      ["CTP01", "Control panel, NEMA 12"],
+      ["HMI01", "HMI touch panel, 10 in"],
+      ["PLC01", "PLC panel, 40 I/O"]
+    ]
+  },
+  "corvale": {
+    "same": [
+      ["EPX-5G", "EPOXY PRIMER GRY 5GL", "old system"],
+      ["EPX-55", "Gray epoxy primer 55 gallon drum", "retyped"],
+      ["PUT-5G", "Yellow urethane top coat (safety) 5 gal", "retyped"],
+      ["PUT-BLK", "PU TOPCOAT BLK 5G PAIL", "old system"],
+      ["ZRP-5G", "Zinc rich primer five gal", "retyped"],
+      ["ALK-5G", "ENAMEL MACH GRAY OIL BASE ALKYD 5G", "old system"],
+      ["HTA-1G", "hi temp silver paint aluminum 4 x 1 gal", "retyped"],
+      ["THN-5G", "Reducer / thinner 5gal pail", "retyped"],
+      ["RES-EPX", "EPOXY RESIN LIQ BULK GAL", "supplier"],
+      ["SOL-XYL", "XYLOL BULK /GAL", "supplier"],
+      ["SOL-MEK", "METHYL ETHYL KETONE GAL", "supplier"],
+      ["PIG-TIO", "TIO2 WHITE PIGMENT LB", "supplier"],
+      ["PIG-ALU", "ALUM PASTE LB", "old system"],
+      ["PAIL-5", "PAIL STL 5GL W/LID", "supplier"]
+    ],
+    "different": [
+      ["EPX-5G", "Epoxy primer, red oxide, 5 gal pail"],
+      ["EPX-5G", "Epoxy primer, grey, 1 gal can"],
+      ["PUT-5G", "Polyurethane topcoat, safety orange, 5 gal pail"],
+      ["PUT-BLK", "PU TOPCOAT WHT 5G PAIL"],
+      ["ALK-55", "Alkyd enamel, machinery green, 55 gal drum"],
+      ["RES-PU", "Polyester resin, per gal"],
+      ["SOL-MEK", "MIBK, per gal"],
+      ["PIG-YEL", "Red oxide pigment, per lb"],
+      ["PAIL-5", "Plastic pail, 5 gal, with lid"],
+      ["DRUM-55", "Steel drum, 30 gal"]
+    ]
+  },
+  "electrical": {
+    "same": [
+      ["THN12", "THHN 12AWG CU 500FT", "supplier"],
+      ["ROM14", "Romex 14-2 250' roll", "retyped"],
+      ["EMT34", "EMT 3/4 X 10 10PC", "old system"],
+      ["BRK20", "CB 1P 20A 10/BX", "supplier"],
+      ["GFI10", "RCPT GFI 20A 10/CS", "supplier"],
+      ["ZIP10", "8 inch zip ties bag 1000", "retyped"]
+    ],
+    "different": [
+      ["THN12", "THHN wire, 14 AWG, 500 ft"],
+      ["ROM14", "NM-B cable, 14/3, 250 ft"],
+      ["EMT34", "EMT conduit, 1/2 in, 10 ct"],
+      ["BRK20", "Breakers, 20 A, 2-pole, 10"],
+      ["CVR25", "Cover plates, 2-gang, 25"]
+    ]
+  },
+  "electronics": {
+    "same": [
+      ["C6B10", "CBL CAT6 BULK 1000FT", "supplier"],
+      ["PCH50", "7ft cat 6 patch cords, 50 pk", "retyped"],
+      ["HDM20", "HDMI CBL 6FT 20PK", "old system"],
+      ["KST24", "JACK KEYSTN C6 24/PK", "supplier"],
+      ["HLT10", "Velcro cable straps 100 pack", "retyped"],
+      ["BAT24", "BATT AA 24PK", "old system"]
+    ],
+    "different": [
+      ["C6B10", "Cat5e cable, 1,000 ft"],
+      ["PCH50", "Patch cables, Cat6, 3 ft, 50"],
+      ["PPN24", "Patch panel, 48 port"],
+      ["BAT24", "AAA batteries, 24 ct"]
+    ]
+  },
+  "fabrication": {
+    "same": [
+      ["BSH10", "BUSH BRZ 2IN 10/PK", "supplier"],
+      ["SHF04", "4140 pump shaft (set of 4)", "retyped"],
+      ["CLV25", "PIN CLEVIS 1\" 25", "old system"],
+      ["THR25", "all-thread cut to length, 25 pcs", "retyped"],
+      ["FLG06", "FLG WELD 4IN 6PC", "supplier"],
+      ["WPL04", "AR400 WEARPLT 4CT", "old system"]
+    ],
+    "different": [
+      ["BSH10", "Bronze bushings, 1-1/2 in, 10 ct"],
+      ["CLV25", "Clevis pins, 3/4 in, 25 ct"],
+      ["FLG06", "Weld flanges, 6 in, 6 ct"],
+      ["WPL04", "Wear plates, AR500, 4 ct"]
+    ]
+  },
+  "food": {
+    "same": [
+      ["CHK40", "CHIX THIGH 40# CS", "supplier"],
+      ["FRY35", "35lb jug of frying oil", "retyped"],
+      ["FLR50", "FLOUR 50#", "old system"],
+      ["TOR12", "12 inch flour tortilas 120/case", "retyped"],
+      ["TOM10", "TOMATO DICED 6/#10", "supplier"],
+      ["CHE05", "chedder cheese blocks 5lb case of 4", "retyped"],
+      ["EGG15", "SHELL EGGS 15DZ CS", "supplier"]
+    ],
+    "different": [
+      ["CHK40", "Chicken drumsticks, 40 lb case"],
+      ["FLR50", "Flour, 25 lb bag"],
+      ["TOR12", "Corn tortillas, 12 in, 120 ct"],
+      ["BEN10", "Pinto beans, #10 can, 6 ct"],
+      ["ONI50", "Red onions, 50 lb"]
+    ]
+  },
+  "furnishings": {
+    "same": [
+      ["MBL12", "BLIND MINI 23X64 12/CS", "supplier"],
+      ["SHT12", "queen sheet sets 12 pk", "retyped"],
+      ["TWL48", "TOWEL BATH 48CT", "old system"],
+      ["MAT10", "3x5 door mats, ten", "retyped"],
+      ["RUG04", "RUG AREA 5X8 4/BL", "supplier"]
+    ],
+    "different": [
+      ["MBL12", "Mini blinds, 35 x 64, 12 ct"],
+      ["SHT12", "Bed sheets, king, 12 sets"],
+      ["TWL48", "Hand towels, 48 ct"],
+      ["PIL12", "Pillows, king, 12 ct"]
+    ]
+  },
+  "industrial": {
+    "same": [
+      ["BRG10", "BRG BALL 6205 2RS 10/PK", "supplier"],
+      ["VBT05", "B48 belts, pack of 5", "retyped"],
+      ["GRS10", "GREASE CARTRIDGE 14OZ 10PK", "old system"],
+      ["ROD50", "7018 stick electrodes 50#", "retyped"],
+      ["BLT50", "BOLT HX 1/2X2 GR8 50/BX", "supplier"],
+      ["EAR20", "earplugs foam 200 pr", "retyped"]
+    ],
+    "different": [
+      ["BRG10", "Bearings, 6206-2RS, 10 ct"],
+      ["VBT05", "V-belts, A48, 5 ct"],
+      ["FTG25", "Hose fittings, 3/8 in, 25 ct"],
+      ["WLD33", "Welding wire, 11 lb spool"],
+      ["FLP10", "FLAP DISCS 40 GRIT 10CT"]
+    ]
+  },
+  "janitorial": {
+    "same": [
+      ["TTP96", "BATH TISSUE 2PLY 96RL/CS", "supplier"],
+      ["PTW12", "800' roll towel, case 12", "retyped"],
+      ["MLF40", "TWL MFOLD 4000/CS", "supplier"],
+      ["LNR10", "55 gallon garbage bags 100/box", "retyped"],
+      ["DSF04", "DISINF GAL 4/CS", "old system"],
+      ["MOP12", "MOP HD WET 24OZ 12/CS", "supplier"]
+    ],
+    "different": [
+      ["TTP96", "Toilet tissue, 1-ply, 96 rolls"],
+      ["MLF40", "C-fold towels, 4,000 ct"],
+      ["LNR10", "Trash liners, 33 gal, 100 ct"],
+      ["NCF05", "Neutral floor cleaner, 1 gal"],
+      ["MOP12", "Wet mop heads, 32 oz, 12 ct"]
+    ]
+  },
+  "jewelry": {
+    "same": [
+      ["SCH12", "CHAIN SS925 18IN DZ", "supplier"],
+      ["SST24", ".925 silver post earrings, 24 pr", "retyped"],
+      ["LCL50", "CLASP LOBSTER 50", "old system"],
+      ["JRN10", "JUMPRING 1M/PK", "supplier"],
+      ["PCH10", "velvet bags 100", "retyped"]
+    ],
+    "different": [
+      ["SCH12", "Silver chains, 20 in, 12 ct"],
+      ["SRG12", "Sterling rings, 24 ct"],
+      ["LCL50", "Spring ring clasps, 50 ct"],
+      ["GFC06", "Gold-plated chains, 6 ct"]
+    ]
+  },
+  "machinery": {
+    "same": [
+      ["SLK10", "SEAL KIT PX40 10/CS", "supplier"],
+      ["IMP02", "8\" impellors, pair", "retyped"],
+      ["SPR12", "SPKT 40T 12CT", "old system"],
+      ["CHN10", "CHAIN RLR 80 10FT", "supplier"],
+      ["BRG08", "pillowblocks w/ bearing, 8 pcs", "retyped"],
+      ["FLE12", "ELEM FLTR 10MIC 12/CS", "supplier"]
+    ],
+    "different": [
+      ["IMP02", "Impellers, 10 in, 2 ct"],
+      ["SPR12", "Sprockets, 36 tooth, 12 ct"],
+      ["CHN10", "Roller chain, #60, 10 ft"],
+      ["FLE12", "Filter elements, 25 micron, 12"]
+    ]
+  },
+  "medical": {
+    "same": [
+      ["GLM10", "GLOVE EXAM MED 1000/CS", "supplier"],
+      ["MSK50", "earloop masks 500 per case", "retyped"],
+      ["SYR03", "SYR 3CC 100/BX", "supplier"],
+      ["NDL25", "NEEDLE 25GX1 100", "old system"],
+      ["GZE44", "4x4 guaze sponges 2000", "retyped"],
+      ["BND12", "ADH STRIP 1X3 1200/CS", "supplier"]
+    ],
+    "different": [
+      ["GLM10", "Exam gloves, S, 1,000 ct"],
+      ["SYR03", "Syringes, 5 mL, 100 ct"],
+      ["NDL25", "Needles, 25 G x 5/8 in, 100 ct"],
+      ["ELB04", "Elastic bandages, 6 in, 10 ct"],
+      ["TBL21", "Exam table paper, 18 in, 12"]
+    ]
+  },
+  "metals": {
+    "same": [
+      ["ANG20", "HR ANGLE 2X2X1/4 20FT", "supplier"],
+      ["FLT20", "2\" x 1/4\" flat bar 20 foot", "retyped"],
+      ["CHN20", "CHAN C4X5.4# 20'", "old system"],
+      ["SQT24", "HSS 2X2X.120 24FT", "supplier"],
+      ["PIP21", "2 inch schedule 40 pipe 21ft", "retyped"],
+      ["SSS48", "SS SHT 16GA 48X96", "supplier"]
+    ],
+    "different": [
+      ["ANG20", "Steel angle, 2x2x3/16, 20 ft"],
+      ["RND20", "Round bar, 1-1/4 in, 20 ft"],
+      ["PIP21", "Pipe, 2 in sch 80, 21 ft"],
+      ["SHT48", "Sheet, 16ga, 4x8 ft"],
+      ["SSF20", "Stainless flat, 1/4x2, 20 ft"]
+    ]
+  },
+  "packaging": {
+    "same": [
+      ["BOX12", "CTN CORR 12X12X12 25/BDL", "supplier"],
+      ["STF18", "18\" strech wrap 4 rolls/case", "retyped"],
+      ["PBG10", "BAG POLY 10X13 1M/CS", "supplier"],
+      ["TAP36", "TAPE CARTON SEAL 2IN 36RL", "old system"],
+      ["LBL05", "4 x 6 ship labels (500)", "retyped"],
+      ["CRT25", "paper shopping bags w/ handles 250/case", "retyped"]
+    ],
+    "different": [
+      ["BOX12", "Boxes, 12x12x6, 25 ct"],
+      ["STF18", "Stretch film, 20 in, 4 rolls"],
+      ["CUP10", "Cups, 12 oz, 1,000 ct"],
+      ["LID10", "LIDS 20OZ CUP 1000/CS"],
+      ["PAL10", "Pallets, 42x42, 10 ct"]
+    ]
+  },
+  "petroleum": {
+    "same": [
+      ["DO154", "HD ENG OIL 15W40 4/1GL", "supplier"],
+      ["MO530", "5w30 motor oil case 12 quarts", "retyped"],
+      ["HYD46", "HYD OIL AW46 5GL", "old system"],
+      ["GRS35", "GREASE EP#2 35# PL", "supplier"],
+      ["DEF25", "DIESEL EXH FLUID 2/2.5GL", "supplier"],
+      ["ABS40", "floor dry 40# bag", "retyped"]
+    ],
+    "different": [
+      ["HYD46", "Hydraulic oil, AW 32, 5 gal"],
+      ["MO530", "Motor oil, 10W-30, 12x1 qt"],
+      ["GEA05", "Gear oil, 75W-90, 5 gal"],
+      ["GRS10", "Grease, EP1, 10 tubes"]
+    ]
+  },
+  "plastics": {
+    "same": [
+      ["ACR10", "1/4\" plexiglass 4 x 8 sheet", "retyped"],
+      ["PCB10", "POLYCARB SHT .250 48X96", "supplier"],
+      ["UHM10", "UHMW 1/2 4X8", "old system"],
+      ["NYR04", "ROD NYL 2X48", "supplier"],
+      ["CPL10", "corrugated plastic sheets 4x8 (10)", "retyped"]
+    ],
+    "different": [
+      ["ACR10", "Acrylic sheet, 3/8 in, 4x8"],
+      ["HDP10", "HDPE sheet, 3/4 in, 4x8"],
+      ["NYR04", "Acetal rod, 2 in, 4 ft"],
+      ["VNL01", "Sign vinyl, 48 in x 50 yd"]
+    ]
+  },
+  "printing": {
+    "same": [
+      ["BCD05", "BUS CARDS 500", "old system"],
+      ["ENV05", "ENV #10 500/BX", "supplier"],
+      ["NCR02", "2 part carbonless forms 500 sets", "retyped"],
+      ["FLY10", "flyers letter size 1000", "retyped"],
+      ["BAN36", "BANNER VNL 3X6", "old system"],
+      ["YSG10", "SIGN YARD 18X24 10/CS", "supplier"]
+    ],
+    "different": [
+      ["BCD05", "Business cards, 1,000 ct"],
+      ["ENV05", "Envelopes, #9, 500 ct"],
+      ["NCR02", "NCR forms, 3-part, 500 sets"],
+      ["BAN36", "Vinyl banner, 4x8 ft"]
+    ]
+  },
+  "sporting": {
+    "same": [
+      ["BSB12", "BASEBALL GAME DZ", "supplier"],
+      ["HKS50", "asst fish hooks 50pk", "retyped"],
+      ["RRC04", "fishing pole w/ reel sets (4)", "retyped"],
+      ["CLR02", "COOLER 45QT 2/CS", "supplier"],
+      ["GLF12", "GOLFBALL 12DZ", "old system"]
+    ],
+    "different": [
+      ["BSB12", "Baseballs, practice, 12 ct"],
+      ["CLR02", "Coolers, 65 qt, 2 ct"],
+      ["FTB06", "Footballs, youth size, 6 ct"],
+      ["GLV12", "Batting gloves, 12 ct"]
+    ]
+  }
+}

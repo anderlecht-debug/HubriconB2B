@@ -13,8 +13,9 @@ cases and nothing about how owners talk. [inference]
 | Step | What it does | File | Cases | Its score |
 |---|---|---|---|---|
 | `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 40 [measured] [count] | Never scored. No model has been run on it |
+| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Never scored. No model has been run on it. With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
 
-It is the only file in the product that calls a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
+They are the only files in the product that call a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
 file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 
 ## What the builder's cases found before any model ran
@@ -23,18 +24,19 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 
 | On all the sentences | Right | Wrong | Missed | Basis |
 |---|---|---|---|---|
-| Today, with no model: the word rules alone | 14 | 6 | 20 | [measured: on the invented companies] [count] |
-| The most the product can reach, were the model right every time | 34 | 6 | 0 | [measured: on the invented companies] [count] |
+| Today, with no model: the ear and the word rules | 36 | 2 | 2 | [measured: on the invented companies] [count] |
+| The most the product can reach, were the model right every time | 40 | 0 | 0 | [measured: on the invented companies] [count] |
 
 - **Right:** the owner gets the list they asked for, or, where nothing in their files can show it, no list.
 - **Wrong:** the owner is shown a list they did not ask for.
 - **Missed:** nothing was built, and something could have been.
 
-**The word rules answer first, so the model never sees the sentences they get wrong.** The model is asked only where
-the rules make nothing (`lib/owner_route.js`). The 6 wrong ones stay wrong however good the model is. One of them: the [measured] [count]
-owner asks which fabricators have gone quiet on zinc primer, and is shown every account that is late on any order.
-Letting the model check the rules' answer, or answer first, is the way past that. It costs one ask for each gap said,
-and it is a change to the builder, not to this test.
+**The model is asked only where the ear is not sure** (under `SURE` in `lib/ai_build.js`; asked from `lib/owner_route.js`).
+Every one of today's 2 wrong and 2 missed is a sentence the ear is unsure of or hears nothing in, so the model sees it. [measured] [count]
+Until 2026-12-21 the rules' answer stood whatever it was, with 14 right and 6 wrong that no model could reach. [measured] [count]
+
+The rules were changed with these 40 sentences in view, so 36 says little about the next owner. The ear's own test, on [measured] [count]
+sentences it was never shown, is in `docs/build/PROVING.md`, "The ear".
 
 ## How a step is marked
 
@@ -59,7 +61,7 @@ and it is a change to the builder, not to this test.
 - a recorded score is **below** its bar.
 
 A step that was **never** scored does not fail the tests, so work goes on before a key is there. It must not be switched
-on until it is scored: for the builder, that means before `HUBRIS_BUILDER` is set to `on` (`docs/build/HAGEN.md`).
+on until it is scored: for the builder, that means before `HUBRIS_BUILDER` is set to `on`, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
 
 ## Running a score
 

@@ -59,8 +59,8 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | The guide's part | What it does there | What it is in Hubris |
 |---|---|---|
-| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words, a name with a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
-| Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: fourteen nouns of a business that makes or moves goods, each keyed at its grain and titled the way the owner says it |
+| Data pipelines | Clean each source on its own, join to a master list of customers, union into one governed dataset | The importers (`lib/importer.js`, `lib/bill_import.js`, `lib/stock.js`, and the gap thread's `lib/entered_import.js`) clean each file; `lib/resolve.js` joins what is one thing (a bill line to its item by its words and sizes; a second name, a second code or a slip offered to the owner); `lib/model.js` makes one set of tables; the owner's joins (`setup.aliases`) are applied before it. Measured below, "The pipeline, measured" |
+| Ontology | Find the noun, not the table; a key at the right grain; a title a person would say out loud; actions added once real use shows them | `THINGS`, `LINKS` and `ACTIONS` in `lib/ontology.js`: the shared nouns of a business that makes or moves goods, and each business's own beside them, each keyed at its grain and titled the way the owner says it |
 | Workshop apps | An operational screen assembled from widgets (a table, a shared filter, a summary chart, a risk chart, a details panel with action buttons) on one set of objects, no custom code | A tool: a short spec of blocks on the ontology (`lib/tool.js`, `lib/tool_page.js`), one shared set driving the table and charts so they never disagree, a details panel whose buttons are the ontology's actions |
 | The FDE playbook | Integrate, model, operationalize, govern the actions (who, guardrails, an audit trail), extend with AI; a discovery checklist for the first week | Hubris works in that order for each owner: read their files, map them, build the screen they act from, take actions only through checked ones with a log, and only then let the AI builder compose tools on the same map. The first-week questions join the demo's discovery questions |
 
@@ -68,16 +68,17 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | Part | What it is |
 |---|---|
-| `THINGS` | Fourteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Four are filled by what the owner enters in Hubris: agreed price, quote, job and material, the ones makers need and no file the product reads carries yet |
-| `LINKS` | Twenty-three links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `THINGS` | Fifteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Five are filled by what the owner enters in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet |
+| `LINKS` | Twenty-five links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
 | `ACTIONS` | Twelve actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
-| `ontologyOf(inputs, asOf)` | One business's map: `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
+| `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
 | Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
+| The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes one with the same edit action as a customer's, each logged with who and when. Not built yet: a screen where the owner defines a kind themselves (an engineer does it, or Hermes once it has the tool), and filling one from a sheet. A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
 
-What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each [count] [sourced: lib/ontology.js MAX_ENTERED];
+What the owner enters is read from `setup.entered`, one list a kind, beside the house rules and the gaps, at most 500 of each, and 5,000 quote lines (ten for each of 500 quotes) [count] [sourced: lib/ontology.js maxEntered];
 a table of its own needs a migration, which is Hagen's yes.
 
 The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
@@ -143,7 +144,7 @@ plain words.
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
   the owner's own file. A column that reads the same on every line is left out.
 
-## Search by meaning (`lib/trade_words.js`, `data/trade_words.json`)
+## Search by meaning (`lib/trade_words.js`, `lib/trade_book.js`)
 
 An owner types "bolts"; the invoice says "Hex cap screws". After the things whose letters match, the box
 shows the ones meant by another word, each saying why (fits “bolts”). Three things join the two, with no outside
@@ -176,6 +177,45 @@ Measured by `node scripts/trial/search_bench.mjs` (a few seconds): run it after 
 says only that they are in. About four searches in ten by a new owner will use a word the book does not have [inference]. Next: when the box
 finds nothing, Hubris reads the words once with the AI, inside the business's monthly limit, and the word is kept.
 
+## One item under two names (`lib/same_item.js`, `lib/resolve.js`)
+
+The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under the supplier's own part number. Until the two are one item, its cost and its price never meet. Two names are read as words
+and numbers, and set beside each other:
+
+- **A number each has and the other lacks makes them two items**: another size, grade or count, however alike the words.
+- **Words** meet as the same word, a short form ("SCR", "HYD"), another trade word (the search box's book) or a slip.
+  A word each has and the other lacks ("king" beside "queen") counts against them.
+- **Another unit, pack or size to wear** makes them two as well: a quart is not a gallon, an each is not a box.
+- **Joined by itself** only when the two say exactly the same, each word, number, unit and sign in the same order, with
+  only the spelling different ("GR" for "grade"). Everything else that is close is offered under "Are these the
+  same?", saying what only one of them says, and only when one item is clearly nearest.
+
+What is offered: a supplier's line or part number (joined for that supplier alone, since two can use one number), an
+item typed with no code, and an old code beside the one that took over from it. The files must allow it: never two items
+on one invoice, never two codes sold over the same days, and never a supplier's cost far from the price (a box beside an
+each). A yes now joins codes as well as names, on every sale and every bill, and the next offer is read with every yes so
+far. A no holds whichever way round the two come back, and stops them being joined later.
+
+The offers are worked out only when the map is opened, the names with the most money on them first.
+
+| Speed and limits | Figure | Basis |
+|---|---|---|
+| Names weighed at most, for at most how many offers waiting | 3,000 for 100 | [sourced: lib/resolve.js WEIGHED, WAITING] [count] |
+| The joins, on 5,000 items and 20,000 bill lines, on every list | 0.1 seconds | [measured: one cloud container] [count] |
+| Opening the map on the same | 1 second | [measured: one cloud container] [count] |
+
+Measured by `node scripts/trial/twins_bench.mjs` (about a second) on names an agent wrote having seen the item lists and
+never the code. Half the businesses were looked at while this was built; the last column is the half that was not:
+
+| A supplier's line with no code | Before, all | Now, all | Now, the unseen half | Basis |
+|---|---|---|---|---|
+| The same item, joined or offered | 10 of 160 | 120 of 160 | 51 of 76 | [measured] [count] |
+| A different product, joined with nobody asked | 12 of 120 | 0 of 120 | 0 of 58 | [measured] [count] |
+| A different product, offered | 101 of 120 | 9 of 120 | 7 of 58 | [measured] [count] |
+
+The second row was a fault: a bill for one grade of screw was joined to the item of another grade, so that item's cost
+was wrong and nothing said so. The names it still misses are mostly trade slang and converted sizes (inches for feet).
+
 ## In the owner app (`lib/owner_business.js`)
 
 The map is the owner's own, in their app, under Built: a card "Your business, mapped" opens it (`#business`), and the
@@ -198,9 +238,9 @@ and the app only shows it, so nothing about the map lives in the browser.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
-  customer or supplier typed two ways, a supplier's line and one of the owner's items) wait on the map with a yes and
-  a no. A yes writes the join to `setup.aliases`, so the two are one thing on every screen and every list after; a no
-  goes to `setup.apart` (the last five hundred kept) and is not asked again. Both are logged (`join_kept`,
+  customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
+  a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
+  goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
   with what it would set, what stands there now, the AI's reason, "Keep it" and "No"; Today carries one line that opens
@@ -222,11 +262,13 @@ of the set's kind, refused otherwise). It is offered as a button and never done 
 Fourteen recipes [count]. Thirteen were each measured against an owner's gap in the bench below [count]; the fourteenth, sales
 month by month for each customer or item, is checked cell by cell against the invoice lines it reads
 (`lib/tool_pivot.test.mjs`). The thirteen: gone quiet, gone quiet on one item,
-late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
+past due invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
 materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
 fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
 problem it serves, sentences an owner says, and a few inputs (an item, a kind of customer, a number of days).
-Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
+A recipe with a period is fitted to how far the invoices go back: nothing is compared with days the file does not
+hold, and nobody on its first pages is called new. A tool that follows too many links (`MAX_FOLLOWED`) is stopped, so
+one list never holds up the owner's page. Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
 tool spec checked by `checkTool`.
 
 ## Measured (`scripts/trial/ontology_bench.mjs`)
@@ -312,7 +354,7 @@ in the supplier's own words. Day 180, seeds 101, 202 and 303, both companies. [m
 | Money read beside money made | 3.3% to 3.6% over | 0.0% | [measured] |
 | Customers that came out as one thing each, QuickBooks | 79% (598 things for 494) | 100% (494 for 494) | [measured] [count] |
 | Suppliers that came out as one | 33% to 50% | 100% | [measured] |
-| Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 99.9%; the rest are rebate lines, each offered to the owner | [measured] |
+| Bill lines with no code that reach their item | 66% to 68% of all bill lines reach | 100% of the lines for an item; a supplier's rebate is for none | [measured] |
 | Sales lines with their invoice's due and paid dates right, QuickBooks and Xero | 0% and 5% to 6% | 100%, with the receivables export beside the sales report | [measured] |
 
 The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (true in the world): [measured] [count]
@@ -337,9 +379,8 @@ Every list on the messy report now reads as it does on clean files. What changed
    product name where its Memo/Description column holds the rest.
 2. `lib/bill_import.js`: bills, one supplier however typed. `lib/photo_import.js`: the photo copy. Both moved out of
    the importer so /start's first screen stays inside its budget of bytes.
-3. `lib/resolve.js`: a bill line with no code joined to the one item whose words plainly match (that supplier's own
-   items first, 75% of words the same and 15 points clear of the next); a closer call, and a name one letter from a [sourced: lib/resolve.js]
-   commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
+3. `lib/resolve.js`: a bill line with no code joined to its item when its words and sizes are the same ("One item under
+   two names", below); a closer call, and a name one letter from a commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
    before it builds the tables; `ont.joined` says what was joined and why, `ont.proposals` what waits for a yes.
 4. `lib/receivables_import.js`: QuickBooks' sales report carries no due date and no paid date, and Xero's no paid
    date. The receivables export beside it (an invoice with the payments under it, or an invoice list with its due and
@@ -352,6 +393,49 @@ Every list on the messy report now reads as it does on clean files. What changed
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
 
+## Any export, whatever its format (`lib/formats.js`)
+
+The importers read one thing: rows of text under named columns. `lib/formats.js` stands in front of them and turns what
+a system saves into that, so no importer knows what a workbook is. It runs in the owner's browser, with no package; the
+file itself never leaves it, only the rows do.
+
+| Sent | Read as |
+|---|---|
+| Excel (.xlsx, .xlsm) | The sheet that names what the importers need. Sheets laid out alike, one a month, are one file, and a line that is on two of them (the year beside its months) is read once. A formula that failed says so and is never filled in. A hidden sheet is left alone, and any other sheet left out is named to the owner. Dates come as days, a code keeps the zeros it shows, a line keeps its row number |
+| JSON | The list called sales or invoices, else the longest, however deep; one kept in parts (a branch each, a customer each) is one list, and any list left out is named to the owner. What sits inside something else keeps its name, so a payment's date is never the invoice's. An invoice that lists its lines is a row a line, each with the invoice's facts; the invoice's own total is named so it is never taken for a line's amount |
+| XML | The same, and Excel's 2003 XML workbook. No entity a file defines and no outside file is used |
+| A web page named .xls | Its table, as many older systems "export to Excel" |
+| A .zip of one file | That file |
+| Text | As it came, in UTF-8, UTF-16 or Windows letters |
+
+Refused, each with what to send instead: the Excel format from before 2007 and any workbook with a password, a zip of
+several files, a damaged file. PDFs, photos and emails are read elsewhere (the paper thread).
+
+**Cleaned, and said.** An invoice that gives its customer and day once, on its first line, gives them to the line under
+it that repeats its number or says how many were sold; a sum at the foot of a report does neither. A system's word for nothing (N/A, NULL, a dash) is never a customer or a product. A count is read with the unit beside it
+(EA, lbs). What was filled, joined or left out is told to the owner under "I read your invoices", with the counts.
+
+Not yet: `/start`'s own page asks for the four columns by name, as before; only the signed-in app asks which is which.
+
+## A newer file adds, it never erases (`lib/file_history.js`)
+
+A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
+place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
+is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
+Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
+that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
+orders and what customers owe are pictures of one moment, and still take the last one's place.
+
+A wrong file can be taken back out, from Settings or from its row in setup: the last file of each kind, named with its
+lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
+has joined, the one before it stays.
+
+On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
+
+Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays (the owner is told
+how many lines for those days the newer file lacks); a line corrected in a file with no invoice numbers is kept beside the old
+one, as is a bill's.
+
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
 Every client makes the pipeline better for the next, as the terms now allow ("We do use your data to improve Hubris,
@@ -363,6 +447,15 @@ here what one client's source teaches is kept for all of them.
   file's own headings to pick from. The answer reads the file and teaches the layout book (one row for every client,
   `hubris_layouts`, waiting for Hagen's yes to its migration in `docs/build/HAGEN.md`). Every file after, of that
   client or any other, is read by those names with no question. Logged as `layout_learned`, with the names only.
+- **Filled in before it is asked** (`lib/columns.js`, 2026-12-21): the values answer most of it. A count times a price that
+  makes a third column on nearly every line finds the amount; what stays the same down one invoice is the customer and
+  what changes is the product; then what the values are, and last the words of the heading. Each answer is shown chosen,
+  with three of that column's values, and the owner checks it. Two that fit equally well are left empty. On fifteen
+  invented layouts it filled in every column asked for on 11, some on 4, and none wrong [measured: lib/columns.test.mjs] [count].
+  The rules were written with those layouts in view, so a real one will do worse [inference].
+- **The AI, for what the values leave** (`lib/ai_columns.js`): it is sent the headings and what kind of thing each column
+  holds, never a value, inside the business's monthly limit. What it says is checked and shown the same way. Off until
+  it has been scored (`docs/build/AI_TESTS.md`, step `columns`) and Hagen sets `HUBRIS_COLUMNS` to `on`.
 - **What is never learned**: a value. A heading is kept only when it is two to thirty letters once folded, carries no
   digit (so no number, amount, date or account number), and is not one of the file's own cells (a file whose header
   row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
@@ -404,11 +497,44 @@ kept, and Back returns to the page as it was.
 
 `lib/what_if.test.mjs` holds each figure to one worked out by hand.
 
+## Trends and what's next (`lib/trend.js`)
+
+A customer's, an item's and a supplier's page opens with how it is trending and a likely range for its next 4 weeks,
+read from the owner's own lines each time the page opens. Nothing is stored.
+
+- **What is counted.** Dollars invoiced to a customer, dollars billed by a supplier less credits, units of an item (its
+  dollars where a line has no quantity), in 4-week stretches counted back from the last day of that file. Only whole
+  stretches count, and none from before a stretch in which a busy file holds no line at all: a month missing from an
+  export is not a drop, and the page says which weeks are missing.
+- **When a trend is named.** The last 12 weeks against up to 40 before: a tenth or more, and twice what the thing's own
+  ups and downs would give by chance. Anything less reads "No clear trend", with the figures beside it.
+- **The next 4 weeks.** A range, never one number. The same forecast is made for past stretches of everything of its
+  kind, and the range is how far those landed from what then happened, for the ones that were up, down or level like
+  this one and swing about as much. The page counts how often such ranges held on stretches left out of making them.
+  Under 7 in 10, or with too few to count, it gives no range and says so.
+- **What is not in it, it says**: a busy season, a price change to come, an order the owner already knows about. A thing
+  that stopped, or comes up too seldom, gets no range, and neither does a file that ends a month or more before the
+  others.
+
+`node scripts/trial/trend_bench.mjs` judges both rules by what the two invented companies did next. On seeds 1001, 1002
+and 1003, first run after the rules were set, six readings a company four weeks apart [measured, on invented companies
+with no busy season]:
+
+| | Range given | Next 4 weeks inside it | The page's own count | Range, each way from its middle | Trends up still there 12 weeks on | Trends down still there | A plain rule, still there |
+|---|---|---|---|---|---|---|---|
+| Customer | 84% of 2,781 | 84% | 84% | 75% | 77% of 154 | 87% of 342 | 64% of 1,582 [measured: trend_bench] [count] |
+| Item | 96% of 702 | 82% | 81% | 27% | 90% of 127 | 85% of 47 | 66% of 235 [measured: trend_bench] [count] |
+| Supplier | 59% of 180 | 80% | 80% | 18% | 94% of 48 | 2 of 4 | 84% of 19 [measured: trend_bench] [count] |
+
+Still there means the next 12 weeks stood at least 5% past the old level [sourced: scripts/trial/trend_bench.mjs]. The
+plain rule is the last month a fifth above or below the three before. One customer's range is wide because a single
+order more or less moves it. A supplier often gets no range because a business has few of them to learn from.
+
 ## Next action
 
 | Step | What |
 |---|---|
-| The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
+| The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change is built on the map's pages. Next, in order: how each customer, item and supplier trends; a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
+| What-if and forecasts | Trying a change, trends and the next 4 weeks are built on the map's pages. Next, in order: a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |

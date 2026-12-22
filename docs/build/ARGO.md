@@ -40,7 +40,7 @@ Two kinds of thing reach a business, and Argo watches both:
 - **The shared parts**, one code base for every business, built from GitHub by Vercel. A release is a commit; the
   release a business runs is the commit its last run was on (`releaseOf` in `lib/agent.js`: Vercel's commit, GitHub's
   when the hourly job runs it, "local" elsewhere).
-- **What a business keeps.** Today that is its kept lists (`lib/own.js`: a measure, a query, a shared reading), saved
+- **What a business keeps.** Today that is its kept lists (`lib/own.js`: a recipe, a composed tool, a measure, a query, a shared reading), saved
   per business in `hubris_inputs` kind `own` and changed by the owner in Built or by their own AI through Hermes
   (`keep_list`). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
 
@@ -54,21 +54,23 @@ The order is Claude's [inference], Hagen's to change.
 | Two | **Versions.** A list replaced under its name (Hermes's `keep_list`) keeps the one it replaced, with the day, up to three [count] [sourced: lib/argo.js MAX_VERSIONS]; the same list kept again is no new version, and the oldest go first when a business's lists near the most the database takes. Built's "Put back the earlier version" restores the newest one that works on this release, and is offered only when there is one; the version it replaces is kept behind the others and logged, so a second tap can bring it back | Built: `keepVersion`, `putBack`, the owner route's `put_back`. No migration: versions ride inside the kept list |
 | Three | **Recall.** Today and Built work a list out through `keptResult` (`lib/own.js`): its latest version, else the newest earlier one that works (said so), else held. The Monday push leaves out one that is held or waiting on a file, Hermes tells the owner's AI which list it is, and no save through Hermes drops one | Built |
 | Four | **Reported state.** The agent logs `argo` once a day for each business, and on the next run after anything in it changed: the release, the files' last day, and each kept list's state (shows, quiet, needs a file, recalled, held) with why, names and counts only, never a row of the owner's data | Built: `listHealth`, `lib/agent.js` |
-| Five | **The Argo room** in the Forest: the releases running and how many businesses on each, then every business with its release, whether a file is due (`lib/stale.js`, as every other room counts it), whether it has gone silent (no word for two days [sourced: lib/forest_rooms.js SILENT_AFTER_DAYS]) or its last run failed, and each list's state, held first | Built: `argoView` (`lib/forest_rooms.js`), `argoRoom` (`lib/forest_page.js`), `?room=argo` |
+| Five | **The Argo room** on Hagen's private page (`/admin`): the releases running and how many businesses on each, then every business with its release, whether a file is due (`lib/stale.js`, as every other room counts it), whether it has gone silent (no word for two days [sourced: lib/admin_rooms.js SILENT_AFTER_DAYS]) or its last run failed, and each list's state, held first | Built: `argoView` (`lib/admin_rooms.js`), `argoRoom` (`lib/admin_page.js`), `?room=argo` |
 
 **Not now** (they come at dozens of businesses): staged rollouts of the shared parts to groups of customers, a
 separate install per customer, the orchestration engine, maintenance windows.
 
+People and access, who in a business sees and does what, is Argo's too: `docs/build/ACCESS.md`.
+
 ## The release check today
 
 Saved on each of four invented companies in four trades (Henderson's food distribution, metals, packaging, a machine
-shop): the recipe book's 20 tools and 93 kept lists each, 372 in all [count] [sourced: scripts/fixtures/argo/record.json]:
+shop): the recipe book's 20 tools and 111 kept lists each, 444 in all [count] [sourced: scripts/fixtures/argo/record.json]:
 every list Built offers that company, what Hubris found, every shared reading,
 every measure (on the company's own item where it watches one), and queries that between them read every field of every
 table and ask every condition, sum, sort and line a list can. Measures and readings are worked out twice more, on the
 same files most of a year on and on the company's first weeks, where the rules about accounts long gone and buyers too
 new to judge decide. The map itself is recorded too: every property and link of every kind of thing, the lines of file
-they rest on, and what an owner enters in Hubris. Each result is kept as a line a person reads and a digest of everything it showed.
+they rest on, what an owner enters in Hubris, and a kind of the business's own. Each result is kept as a line a person reads and a digest of everything it showed.
 
 - `npm test` runs it with every other Node test (`scripts/argo.test.mjs`, about 10 seconds [measured]).
 - `node scripts/argo.mjs` prints what would change for a customer, one line per tool or list.

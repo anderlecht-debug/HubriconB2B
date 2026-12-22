@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 // Every served page that has a script of its own, opened in a real browser on this machine, with what its scripts
-// complain of. The stills (scripts/owner-still.mjs, scripts/forest-still.mjs) draw a page's HTML without loading its
+// complain of. The stills (scripts/owner-still.mjs, scripts/admin-still.mjs) draw a page's HTML without loading its
 // script, so a script no browser can load leaves them unchanged and the page blank: on 2026-12-04 hubricon.com/app
-// and hubricon.com/forest both opened to nothing, because each reached a server module that imports node:crypto.
+// and the older founder page both opened to nothing, because each reached a server module that imports node:crypto.
 // scripts/browser-graph.test.mjs holds the cause in CI; this is the look itself.
 //
 //   node scripts/pages-open.mjs               every page with a module script
-//   node scripts/pages-open.mjs app forest    those pages only
+//   node scripts/pages-open.mjs app admin     those pages only
 //
 // The repo is served on a local port for the length of the run; the routes under /api are not there, so a page says
-// what it says to a visitor it knows nothing about (the app and the Forest show their sign-in). It exits 1 when a
+// what it says to a visitor it knows nothing about (the app and the private page show their sign-in). It exits 1 when a
 // page's script did not load or threw as it started.
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";

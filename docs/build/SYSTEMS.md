@@ -24,16 +24,17 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 
 | Palantir's concept | Its definition there | Ours | State |
 |---|---|---|---|
-| Object type | "the schema definition of a real-world entity or event" (Palantir docs, 2026) | A kind of thing in `THINGS`: customer, item, order, supplier, quote, job and the rest | Built, fourteen kinds [count] |
+| Object type | "the schema definition of a real-world entity or event" (Palantir docs, 2026) | A kind of thing in `THINGS`: customer, item, order, supplier, quote, job and the rest | Built, fifteen kinds [count] |
+| Object types a builder adds | Each customer's ontology has the object types its builders define | The business's own kinds (`setup.kinds`, `checkKind`, `ownKindsOf`, `checkEntry`): a machine, a mold, defined for one business, with typed properties and links to the shared kinds or to each other, on its map, in its tools, in search and on pages of their own | Built 2026-12-21. Next: Hermes tools to define and enter them, and filling one from a sheet |
 | Property | One characteristic of an object type | A field, with its type, unit and meaning (`propertiesOf`) | Built |
 | Shared property | One property reused across object types | The interfaces' properties (below) name what is the same across kinds | Built through interfaces |
-| Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-three [count] |
+| Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-five [count] |
 | Action type | A set of changes a user applies at once, with side effects on submission | `ACTIONS`, checked by `checkAction` (who, guardrail, types, every name one of the owner's own) and kept by `applyAction` with a log line | Built, twelve [count] |
 | Object set | A group of objects | `walk(start, path)`, and Hermes's `objects` (filter, walk, sort) | Built |
 | Interfaces | The shape several object types share, for polymorphism | `INTERFACES`: party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job); `asInterface` reads a thing through one | Built 2026-12-20 |
 | Functions | Code that takes objects and returns a value | The tool blocks (`lib/tool.js`: sums, counts, rankings on a set) and the shared readings (`lib/readings`) | Built as blocks, not yet named as functions |
 | Object Views | A hub for one object: links, metrics, related apps | One thing's page in the owner app (`lib/ontology_page.js` objectScreen), with where each number comes from | Built |
-| Roles | Who may see and do what | `WHO`: the owner alone today; people and roles come with company sign-in | Started |
+| Roles | Who may see and do what | `lib/access.js` and `WHO`: owner, manager, sales, office, warehouse; costs and prices held back; who saw what (`docs/build/ACCESS.md`) | Built |
 | Edits over backing data | An object's edits kept beside its source | `setup.edits` over the file's value | Built |
 
 What Poneglyph adds that Palantir's doesn't need: every thing cites the lines of the owner's own file it rests on
@@ -56,7 +57,7 @@ made from the recipe book). Argo, as designed:
 | Product release | A pull request: one change to a block, recipe, importer or rule | In use |
 | Release channels | Three: the proving ground (invented companies that answer back, `docs/build/PROVING.md`), preview (Vercel's preview link, looked at before the merge), production (`main`, merged only by Hagen) | In use, by hand |
 | Health promotion criteria | Each channel's bar, as numbers: CI green (Node, engine, agent tools, four hundred days ahead); the bench a change touches holds its bar, as `docs/build/ONTOLOGY.md` "The goal" sets them (lists true, real lines read exactly, the layout book asking no more than before) [sourced: docs/build/ONTOLOGY.md] | Benches exist; the gate is a person reading them. Next: one script that runs the benches a change touches and fails under a bar |
-| Reported state | Each business's kept lists, worked out on its own files on every run of the agent and logged once a day and on any change: the release, the files' last day, each list's state (shows, quiet, needs a file, recalled, held), names and counts only | Built (`lib/argo.js` listHealth, logged as `argo`); shown in the Forest's Argo room |
+| Reported state | Each business's kept lists, worked out on its own files on every run of the agent and logged once a day and on any change: the release, the files' last day, each list's state (shows, quiet, needs a file, recalled, held), names and counts only | Built (`lib/argo.js` listHealth, logged as `argo`); shown in the Argo room of Hagen's private page |
 | Constraints | A kept list moves to a new version only through the owner (Built) or their own AI (Hermes `keep_list`); the one it replaced is kept | Built |
 | Recall and rollback | A list whose latest version this release cannot work out shows the version before its last change, said so; with none that works it is held, never dropped. "Put back the earlier version" in Built restores the newest that works. Production: revert the merge | Built |
 
@@ -76,17 +77,29 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 
 | Block | Palantir's equivalent | What it does |
 |---|---|---|
-| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, and the interfaces |
-| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count]; one thing in full with its links, the file lines it rests on and its page in the app |
+| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, and the interfaces. With `build`: also the recipe book (each recipe, what it shows, its inputs and defaults) and how a tool is composed (`lib/mcp/build.js`) |
+| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count] a page, `page` for the next; a date in `where` is a day, "today" or so many days ago; a key or name that matches nothing answers up to three near ones; one thing in full with its links, the file lines it rests on and its page in the app |
 | `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
 | `propose` | An action kept only once a person approves it | The same check as `act`, then the change waits in the owner's app. Their yes there checks it again and keeps it; their no keeps it out, and the same change can't come back for thirty days |
-| `describe`, `query`, `readings`, `try_list`, `keep_list`, `drop_list`, `draft`, `my_proof`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
+| `try_list`, `keep_list` | Functions, and the applications built on them | A gap in the owner's own words becomes a list: see below |
+| `describe`, `query`, `readings`, `drop_list`, `draft`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
 
 Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
 Hubris's builder, change the map and the recipe book in this repository, never one business's copy.
 
-The three blocks cost the owner's assistant about 2.6 KB more on each turn: every card together is about 15 KB [measured: lib/mcp/server.test.mjs, 2026-12-20]
-against 12.5 KB before, and the test's ceiling was raised to 15.5 KB for them. [sourced: lib/mcp/server.test.mjs]
+**From the owner's words to a list in one call** (2026-12-21). The assistant sends `try_list` only `asked`, the owner's
+sentence, and Hubris picks the list with the same ear the app uses (`lib/own_propose.js` `proposeForGaps`), names it and
+says what it shows today. The answer carries `pieces`, exactly what to send `keep_list`, so the list tried is the list
+kept even if the ear learns something in between. Where the ear is under 60% sure [sourced: lib/ai_build.js `SURE`] the
+answer says so and asks for the owner's yes, and `keep_list` on the words alone refuses. Where the words pick nothing
+the refusal points to `map` with `build`; the assistant then sends `recipe` with `inputs`, or `tool`, a spec
+`lib/tool.js` checks. The ready measures, queries and readings still work as before. A list Hubris named never replaces
+another the owner keeps by that name unless the name is given.
+
+The recipe book and the grammar are about 6.7 KB [measured: map with build less map, lib/mcp/objects.test.mjs, 2026-12-21],
+so they are fetched when wanted and never sit on a card, which is resent on every turn.
+Every card together is 15.4 KB [measured: lib/mcp/server.test.mjs, 2026-12-22], 0.6 KB of it for the above and 0.9 KB for `propose`.
+The test's ceiling is 15.5 KB [sourced: lib/mcp/server.test.mjs].
 
 A write through Hermes (the owner's assistant logging a quote, not only checking it) is `propose`, since 2026-12-21
 (`lib/mcp/proposals.js`, `lib/owner_proposals.js`): the assistant proposes and the owner's tap keeps. It needs the table

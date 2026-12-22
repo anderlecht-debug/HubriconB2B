@@ -8,16 +8,18 @@
    of thing, its red and green included, as the founder asked ("use all the same colors"). No shadow, no marker, nothing drawn by
    hand. Money stays in the blue. Each arrival plays once, under the .v-play the script sets as a screen arrives. */
 .dm-body { margin: 0; background: var(--paper); color: var(--ink); }
-.dm-stage { position: relative; min-height: 100vh; }
+/* --fit: how small a screen is drawn to fit a short window (assets/demo-app.js fit) */
+.dm-stage { position: relative; min-height: calc(100vh / var(--fit, 1)); zoom: var(--fit, 1); }
 .dm-small { margin: 0; font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
-.dm-stage > .fo-demo-tag { position: fixed; z-index: 6; top: auto; bottom: var(--s-3); right: var(--s-4); background: var(--paper-3); }
+.dm-quiet { margin: 0; padding: var(--s-7); font-size: var(--t-14); color: var(--ink-3); }
+.dm-tag { position: fixed; z-index: 6; bottom: var(--s-3); right: var(--s-4); margin: 0; padding: var(--s-1) var(--s-2); font: 11px / 1.4 var(--font-mono); letter-spacing: 0.08em; color: var(--ink-2); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
 
 /* ── the workspace ── */
 .wk { --bar: 48px;
   --paper: var(--ws-page); --paper-2: var(--ws-panel); --ink: var(--ws-ink); --ink-2: var(--ws-ink-2); --ink-3: var(--ws-ink-3); --ink-4: var(--ws-ink-4);
   --rule: var(--ws-rule); --rule-2: var(--ws-rule-2); --blue: var(--ws-blue); --blue-ink: var(--ws-blue-ink); --btn: var(--ws-blue);
   --blue-wash: var(--ws-blue-wash); --mark: var(--ws-blue-mark);
-  display: flex; flex-direction: column; min-height: 100vh; font: var(--regular) 15px / 1.45 var(--font); letter-spacing: -0.003em; color: var(--ink-2); background: var(--paper); }
+  display: flex; flex-direction: column; min-height: calc(100vh / var(--fit, 1)); font: var(--regular) 15px / 1.45 var(--font); letter-spacing: -0.003em; color: var(--ink-2); background: var(--paper); }
 .wk :where(p, ul, ol, dl, dd, h1, h2, blockquote, table) { margin: 0; padding: 0; }
 .wk :where(ul, ol) { list-style: none; }
 .wk :where(b) { color: inherit; }
@@ -100,7 +102,7 @@
 .wk-sub { margin-top: 20px; }
 
 /* 3 to 5. a page of one thing: where it is, its name and state, then its panels */
-.wk-page { display: grid; align-content: start; gap: 18px; width: min(1240px, 100% - 2 * var(--s-6)); margin: 0 auto; padding: 20px 0 40px; }
+.wk-page { display: grid; align-content: start; gap: 18px; width: min(1240px / var(--fit, 1), 100% - 2 * var(--s-6)); margin: 0 auto; padding: 20px 0 40px; }
 .wk-crumbs { display: flex; flex-wrap: wrap; gap: var(--s-2); font-size: 13px; color: var(--ink-3); }
 .wk-crumbs b { font-weight: 500; color: var(--ink); }
 .wk-crumbs i { font-style: normal; color: var(--ink-4); }
@@ -184,7 +186,7 @@
 .wk-empty p b { color: var(--ink); }
 
 /* a list down the left, the page beside it: their words and the list each becomes; and the documentation's pages */
-.wk-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100vh - var(--bar)); }
+.wk-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: calc(100vh / var(--fit, 1) - var(--bar)); }
 .wk-side { padding: 18px 0; background: var(--paper-3); border-right: 1px solid var(--rule); }
 .wk-side .wk-lbl { padding: 0 var(--s-4); }
 .wk-side-i { display: flex; align-items: flex-start; gap: 10px; padding: 10px var(--s-4); }
@@ -225,7 +227,7 @@
 @media (max-width: 1100px) {
   .wk-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wk-cols > :last-child { grid-column: 1 / -1; }
-  .wk-two, .wk-two.is-wide, .wk-two.is-price { grid-template-columns: minmax(0, 1fr); }
+  .wk-two, .wk-two.is-wide, .wk-two.is-map, .wk-two.is-price { grid-template-columns: minmax(0, 1fr); }
   .wk-split { grid-template-columns: 240px minmax(0, 1fr); }
   .wk-doc { padding: var(--s-5) var(--s-6) var(--s-7); }
 }
@@ -323,16 +325,19 @@
 .dm-heard p { margin: var(--s-2) 0 0; font: 400 var(--t-14) / 1.45 var(--font); color: var(--ink-2); }
 
 /* 4. Your business, mapped: the kinds of thing and how they connect, filled from their file or waiting for it */
-.wk-map-card { padding: var(--s-4); }
+.wk-two.is-map { grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); align-items: stretch; }
+.is-map > .wk-panel { display: grid; grid-template-rows: auto 1fr; }
+.wk-map-card { display: grid; align-items: center; padding: var(--s-4); }
 .wk-map { display: block; width: 100%; height: auto; }
 .wk-map text { stroke: none; }
-.wk-map-n rect.wk-map-b { fill: var(--paper-3); stroke: none; }
+.wk-map .wk-map-w { font: 500 12px var(--font); fill: var(--ink-2); text-anchor: middle; stroke: var(--paper-3); stroke-width: 8; stroke-linejoin: round; paint-order: stroke; }
 .wk-map-l { stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; }
 .wk-map-l.is-live { stroke: var(--blue); stroke-dasharray: none; }
-.wk-map-n rect:not(.wk-map-b) { fill: var(--paper-3); stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
-.wk-map-n.is-live rect:not(.wk-map-b) { fill: var(--blue-wash); stroke: var(--blue); stroke-dasharray: none; }
-.wk-map-t { font: 600 14px var(--font); fill: var(--ink); text-anchor: middle; }
-.wk-map-c { font: 500 13px var(--font); fill: var(--blue-ink); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.wk-map-n > rect { fill: var(--paper-3); stroke: var(--rule-2); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.wk-map-n.is-live > rect { stroke: var(--ink-3); stroke-dasharray: none; }
+.wk-map-t { font: 600 14px var(--font); fill: var(--ink); }
+.wk-map-c { font: 400 12px var(--font); fill: var(--ink-3); }
+.is-live .wk-map-c { font: 600 14px var(--font); fill: var(--blue-ink); font-variant-numeric: tabular-nums; }
 .wk-num { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
 
 /* the counts along the top of the map, as the workspace heads a page: four kinds, from their own file only */

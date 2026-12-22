@@ -27,9 +27,9 @@ import { PROFILES } from "./fixtures/trades.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
-import { THINGS, linksOf, ontologyOf } from "../lib/ontology.js";
+import { checkKind, ontologyOf } from "../lib/ontology.js";
 import { RECIPES, recipe } from "../lib/tool_recipes.js";
-import { LIST_READINGS, MEASURES, readOwn } from "../lib/own.js";
+import { LIST_READINGS, MEASURES, readOwn, sameList } from "../lib/own.js";
 import { AGGS, OPS, TABLES, cutAt } from "../lib/model.js";
 import { FOUND, proposeLists } from "../lib/own_propose.js";
 import { listPrint, mapPrint, printOf, releaseCheck } from "../lib/argo.js";
@@ -56,15 +56,24 @@ export function companyOf(trade) {
 /** What a week in progress leaves in the files: the last purchase order not received yet, a bill line with no code. */
 const unfinished = ({ pos, bills }) => ({ pos: pos.map((p, i) => (i === pos.length - 1 ? { ...p, received: null } : p)), bills: bills.map((b, i) => (i === bills.length - 1 ? { ...b, code: null } : b)) });
 
-/** What an owner enters in Hubris, invented on the company's own names: one of each kind, a joined spelling, an edit. */
+/** A kind of thing one business has and others do not (setup.kinds), so the check covers those too. */
+const MOLD = { name: "Mold", means: "Each mold: whose it is and what it makes.",
+  properties: { mold: { type: "text", means: "its tag" }, owner: { type: "text", means: "the customer who owns it" }, makes: { type: "text", means: "the item it makes" }, cavities: { type: "number", unit: "units", means: "parts a shot" } },
+  links: [{ by: "owner", to: "customer", says: "is owned by", back: "owns" }, { by: "makes", to: "item", says: "makes", back: "is made by" }] };
+
+/** What an owner enters in Hubris, invented on the company's own names: one of each kind, a joined
+ * spelling, an edit, and a kind of its own with one thing of it. Each names an order of its own customer. */
 function enteredFor({ rows, bills }, asOf) {
-  const whos = [...new Set(rows.map((r) => r.who))].sort(), whats = [...new Set(rows.map((r) => r.what))].sort(), order = rows.find((r) => r.who === whos[0])?.invoice ?? null;
+  const whos = [...new Set(rows.map((r) => r.who))].sort(), whats = [...new Set(rows.map((r) => r.what))].sort(), orderOf = (who) => rows.find((r) => r.who === who)?.invoice ?? null;
+  const mold = checkKind(MOLD);
   return { entered: {
     agreed_price: [{ id: "a1", account: whos[0], item: whats[0], unit_price_usd: 12.5, from: rows[0].when }],
-    quote: [{ quote: "Q1", account: whos[1], date: asOf, item: whats[1], what: "A quote", total_usd: 900, status: "won", decided: asOf, order }],
-    job: [{ job: "J1", account: whos[2], item: whats[2], what: "A job", qty: 4, price_usd: 400, due: asOf, status: "open", order }],
+    quote: [{ quote: "Q1", account: whos[1], date: asOf, item: whats[1], what: "A quote", total_usd: 900, status: "won", decided: asOf, order: orderOf(whos[1]) }],
+    quote_line: [{ id: "Q1-1", quote: "Q1", account: whos[1], item: whats[1], qty: 3, unit_price_usd: 300, amount_usd: 900 }],
+    job: [{ job: "J1", account: whos[2], item: whats[2], what: "A job", qty: 4, price_usd: 400, due: asOf, status: "open", order: orderOf(whos[2]) }],
     material: [{ id: "m1", made: whats[0], item: whats[1], qty_per: 2, unit_cost_usd: 3 }],
-  }, aliases: { customer: { [whos[3]]: whos[4] } }, edits: [{ kind: "customer", key: whos[5], property: "terms_days", value: 45, day: asOf }, { kind: "supplier", key: bills[0].supplier, property: "lead_days", value: 9, day: asOf }] };
+    [mold.kind.id]: [{ mold: "M-14", owner: whos[0], makes: whats[0], cavities: 4 }],
+  }, kinds: { [mold.kind.id]: mold.kind.spec }, aliases: { customer: { [whos[3]]: whos[4] } }, edits: [{ kind: "customer", key: whos[5], property: "terms_days", value: 45, day: asOf }, { kind: "supplier", key: bills[0].supplier, property: "lead_days", value: 9, day: asOf }] };
 }
 
 /** What an owner says on the call that Built makes lists from: a buyer who stopped, stock, and slow payers. */
@@ -82,6 +91,8 @@ export function listsFor({ inputs, asOf, item }) {
   const out = Object.fromEntries(offered.map((o) => [o.name, o]).reverse());   // as Built keeps them, checked already
   const raws = [...FOUND.map((x) => x.raw),
     ...Object.entries(LIST_READINGS).map(([k, r]) => ({ name: `Reading: ${k}`, asked: r.said, reading: k, every: "day" })),
+    // every recipe as a kept list, an item recipe on the company's own item
+    ...Object.entries(RECIPES).map(([k, r]) => ({ name: `Recipe: ${k}`, asked: r.says[0], recipe: k, inputs: ITEM.has(k) ? { item, ...(k === "item_lapsed" ? { days: 30 } : {}) } : {}, every: "day" })),
     // every measure, on the company's own item where it watches one (readOwn refuses the other form)
     ...Object.keys(MEASURES).flatMap((k) => [{ item }, {}].map((x) => ({ name: `Measure: ${k}`, asked: `Every ${k.replace(/_/g, " ")} past its line`, measure: k, op: "over", value: 0, every: "day", ...x })))];
   // every table of the owner's data as kept queries. A row says its key and four more columns, so the fields go four at
@@ -146,7 +157,7 @@ export function unsaved(saved, items) {
 
 /** A kept list's print; a measure or a reading in the other views too (a query asks for its own days). */
 const printed = (o, c) => listPrint(o, c.inputs, c.asOf, o.query ? {} : c.views);
-const mapOf = (c) => mapPrint(c.map, Object.keys(THINGS), linksOf, c.aliases);
+const mapOf = (c) => mapPrint(c.map, Object.keys(c.map.kinds), c.map.linksOf, c.aliases);
 
 /** Every saved thing that would change for a customer, one line each: company · thing · breaks or moved · why. */
 export function checkAll(rec, companies) {
@@ -170,7 +181,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     for (const [t, c] of Object.entries(companies)) shown[t] = Object.fromEntries(Object.entries(toolsFor(tools, c.item)).map(([id, spec]) => [id, printOf(spec, c.ont)]));
     const lists = {};
     for (const [t, c] of Object.entries(companies)) {
-      const saved = { ...listsFor(c), ...(rec.lists?.[t]?.saved ?? {}) };
+      const now = listsFor(c), had = Object.entries(rec.lists?.[t]?.saved ?? {});
+      // a name Built now makes another way: the list kept before stays in the check under a name of its own, because an
+      // owner who kept it has it still
+      const saved = { ...Object.fromEntries(had.map(([n, o]) => [now[n] && !sameList(now[n], o) ? `${n}, as kept before` : n, o])) };
+      for (const [n, o] of Object.entries(now)) saved[n] ??= o;
       lists[t] = { saved, shown: Object.fromEntries(Object.entries(saved).map(([n, o]) => [n, printed(o, c)])) };
     }
     const map = Object.fromEntries(Object.entries(companies).map(([t, c]) => [t, mapOf(c)]));
