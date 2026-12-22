@@ -69,12 +69,12 @@ first month whatever that month was.)
 
 - **Paid only from cash in.** No commission is paid before the customer's first month has arrived, so the team never costs
   Hagen money he does not have. Hagen, 2026-12-17: "commission will only be when the charge clears."
-- **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the 40% splits: **a quarter to
-  the caller who books the demo that happens, three quarters to the closer who runs it and signs the customer** ($250 and
-  $750 on $2,500). A caller who does both earns all of it. Closers are certified on the deck at `/demo`, `docs/manual/DEMO.md` and `docs/manual/CLOSER.md`.
-  [inference: recommendation]
+- **Setter and closer.** If Hagen does not run demos (his words: "not good at pitches"), the 40% splits: **10% of the first month to
+  the setter who books the demo that happens, 30% to the closer who runs it and signs the customer** ($250 and $750 on
+  $2,500; Hagen's pick, 2026-12-21). Someone who does both earns all of it. Closers are certified on the deck at `/demo`, `docs/manual/DEMO.md` and `docs/manual/CLOSER.md`.
 - **Managers.** Recurring commission is for managers only: **5% of the monthly revenue from the customers their team
-  brought, every month those customers pay** ($125 a month for each $2,500 customer). Set on 2026-12-21. Hagen picks each
+  brought, every month those customers pay** ($125 a month for each $2,500 customer). Set on 2026-12-21.
+  It stops when the manager leaves: they keep what was earned up to their last day (Hagen's pick, 2026-12-21). Hagen picks each
   manager himself, using Elon Musk's hiring approach as he describes it.
 
 ## How the team grows
@@ -221,10 +221,8 @@ Each step its own pull request into `build/hubris-distributors`. Nothing is post
 ## Open questions for Hagen
 
 Settled on 2026-12-17, and moved to the new price on 2026-12-21: callers earn 40% of the first month only ($1,000 on $2,500), paid once the charge clears; managers earn 5% of their team's customers' monthly revenue; callers are
-independent contractors (Hagen's choice, modelled on his own commission-only job).
+independent contractors (Hagen's choice, modelled on his own commission-only job). Settled on 2026-12-21: the setter earns
+10% of the first month and the closer 30%, and a manager's 5% stops when they leave.
 
-1. **Who runs the demo?** Recommended: callers who pass the demo certification run their own and earn all of it; otherwise a quarter to
-   the setter and three quarters to the closer.
-2. **The lawyer's read.** A lawyer checks the contractor agreement once, before the first caller signs, and says
+1. **The lawyer's read.** A lawyer checks the contractor agreement once, before the first caller signs, and says
    whether Hubricon must register as a telephone solicitor in Texas.
-3. **What a manager earns,** when Hagen names the first one.
