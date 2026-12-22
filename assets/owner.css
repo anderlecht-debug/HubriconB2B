@@ -1218,7 +1218,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 }
 
 /* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
-.op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
 .op-step { display: grid; align-content: start; gap: 2px; padding: var(--s-2) var(--s-4) 10px; border-top: 3px solid var(--rule-2); font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
 .op-step + .op-step { border-left: 1px solid var(--rule); }
 .op-step b { display: flex; align-items: center; gap: 6px; font-weight: var(--strong); }
@@ -1295,6 +1295,22 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-said.is-unread { color: var(--ink); border-left: 2px solid var(--ink); padding-left: var(--s-3); }
 .ow-told { display: block; }
 .ow-told + .ow-told { margin-top: var(--s-2); }
+/* what their books don't say (lib/unseen.js): one row each, the fact in ink, what to do now, and Build on the right */
+.op-uns { list-style: none; margin: 0; padding: 0; }
+.op-un { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 12rem); gap: var(--s-3) var(--s-5); align-items: start; padding: var(--s-4); border-top: 1px solid var(--rule); }
+.op-un:first-child { border-top: 0; }
+.op-un-t { display: grid; gap: var(--s-1); max-width: 44rem; }
+.op-un h3 { margin: 0; font: var(--strong) var(--t-16) / 1.35 var(--font); letter-spacing: 0; }
+.op-un p { margin: 0; }
+.op-un .op-un-f, .op-un .op-un-a { font-size: var(--t-14); line-height: 1.5; color: var(--ink); }
+.op-un-b { display: grid; gap: var(--s-1); justify-items: start; }
+.op-un-b .ow-note { font-size: var(--t-12); }
+.op-readf { padding: 0; }
+.op-readf > summary { display: flex; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ink-2); cursor: pointer; list-style: none; }
+.op-readf > summary::-webkit-details-marker { display: none; }
+.op-readf > summary b { margin-right: var(--s-2); color: var(--ink); }
+.op-readf-go { flex: none; color: var(--blue-ink); }
+.op-readf[open] > summary { border-bottom: 1px solid var(--rule); }
 .op-heard { list-style: none; margin: 0; padding: 0; }
 .ow-setup [data-said] { scroll-margin-block: var(--s-5); }   /* a refusal brought into view on a phone, clear of the edge */
 .op-stage { overflow-wrap: anywhere; }   /* a link pasted as a gap breaks inside its card */
@@ -1313,10 +1329,11 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .op-path .op-step.is-here b { left: 0; top: 8px; width: auto; height: auto; clip-path: none; font-size: var(--t-14); line-height: 1.3; color: var(--blue-ink); }
   .op-path:not(:has(.is-here)) { padding-bottom: 0; }
   .op-map .ws-table :is(th, td):nth-child(3) { display: table-cell; }
-  .op-stage .ow-yes { min-height: 44px; }
+  .op-un { grid-template-columns: minmax(0, 1fr); }
+  .op-stage :is(.ow-yes, .op-un-b .ow-save) { min-height: 44px; }
 }
 /* the lines read, said under the files: a line of text here, never the bar's count of what waits */
-.is-setup .ow-count { position: static; display: block; min-width: 0; height: auto; padding: 0; margin: 0; border: 0; background: none; font: var(--t-12) / 1.4 var(--font); color: var(--ink-3); }
+.is-setup .ow-count { position: static; display: block; min-width: 0; height: auto; padding: 0; margin: 0; border: 0; background: none; font: var(--t-12) / 1.4 var(--font); color: var(--ink-3);  letter-spacing: 0; text-transform: none; }
 .is-setup .ow-count:empty { display: none; }
 /* one optional thing left at the end of setup: a line of its own, not a numbered step */
 .is-setup .ow-next > li { grid-template-columns: minmax(0, 1fr); }

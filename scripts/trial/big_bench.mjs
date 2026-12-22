@@ -110,7 +110,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const b = (q) => `?business=${encodeURIComponent(q)}`;
   await time("send three years of invoices", () => app.ask("POST", "", { file: { name: "invoices.csv", text: app.files.invoices } }));
   await time("send three years of bills", () => app.ask("POST", "", { file: { name: "bills.csv", text: app.files.bills } }));
-  await time("this is my business", () => app.ask("POST", "", { map: true }));
   await time("open Today", () => app.ask("POST", "", { open: true }));
   await time("Home", () => app.ask("GET"));
   await time("the map", () => app.ask("GET", b("")));

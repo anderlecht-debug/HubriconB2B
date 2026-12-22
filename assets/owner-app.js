@@ -408,9 +408,7 @@ document.addEventListener("click", (e) => {
   if (skip) return answer({ skip: skip.dataset.skip });
   const go = e.target.closest?.("[data-open]:not([disabled])");
   if (go) return answer({ open: true }, go);
-  // onboarding (lib/onboarding.js): the map said to be theirs, and, in a sitting, the way to the owner's own sign-in
-  const mine = e.target.closest?.("[data-path-map]:not([disabled])");
-  if (mine) return answer({ map: true }, mine);
+  // onboarding (lib/onboarding.js): in a sitting, the way to the owner's own sign-in
   if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
 document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) take([...e.target.files]); });

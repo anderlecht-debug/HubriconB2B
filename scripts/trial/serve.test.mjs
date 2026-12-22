@@ -73,7 +73,7 @@ test("--new: an owner who has sent nothing starts on the first step, with the co
   const ask = async (body) => (await get("/api/owner", { method: body ? "POST" : "GET", headers: { cookie: c, host: "127.0.0.1", origin: "http://127.0.0.1", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json();
   assert.equal((await ask()).view.path.stage, "file");
   const text = await (await get("/files/invoices.csv")).text();
-  assert.equal((await ask({ file: { name: "invoices.csv", text } })).view.path.stage, "map");
+  assert.equal((await ask({ file: { name: "invoices.csv", text } })).view.path.stage, "gap");
   assert.equal((await get("/files/setup.csv")).status, 404);
   assert.equal((await app.fetch(new Request("http://127.0.0.1/files/invoices.csv"))).status, 404, "only with --new");
 });

@@ -575,8 +575,9 @@ await context.setOffline(true);
       await shot("offered");
       await page.click("[data-books-go]");
       await page.click("text=Yes, connect");
-      await page.locator("[data-path-map]").waitFor();
-      check("their own customers are on the map to say yes to", /QuickBooks Test|Juniper Test|Harrow Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
+      await page.locator("[data-read]").waitFor();
+      await page.click("[data-read] > summary");
+      check("their own customers are in what was read", /QuickBooks Test|Juniper Test|Harrow Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
       await shot("map");
     },
   },
@@ -630,8 +631,9 @@ await context.setOffline(true);
       await page.locator("[data-db-tables]").waitFor();
       await shot("found");
       await page.click("[data-db-tables] [type=submit]");
-      await page.locator("[data-path-map]").waitFor();
-      check("their own customers are on the map to say yes to", /Database Test|Marlow Test|Pike Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
+      await page.locator("[data-read]").waitFor();
+      await page.click("[data-read] > summary");
+      check("their own customers are in what was read", /Database Test|Marlow Test|Pike Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
       await shot("map");
     },
   },
@@ -941,10 +943,10 @@ await context.setOffline(true);
       await page.selectOption('.ow-pick select[name="dates"]', "day");
       await page.click(".ow-pick button");
       await page.waitForFunction(() => /MADE-UP-2025[^]*MADE-UP-2026/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      await page.click("[data-read] > summary");
       const read = await page.locator(".op-read").innerText();
       check("both files are in, added up a year at a time", /\$1,980 sold, Jan 2, 2025 to Nov \d, 2026/.test(read) && /2025: \$990 · 2026: \$990/.test(read), read);
       await shot("map");
-      await page.click("[data-path-map]");
       await page.waitForSelector("[data-gap-form]");
       await page.fill("[data-gap-words]", "I have no idea, just make it easier");
       await page.click("[data-gap-form] button[type=submit]");
@@ -954,7 +956,7 @@ await context.setOffline(true);
       await shot("choices");
       await page.locator(".op-found [data-own-keep]").first().click();
       await page.waitForSelector('[data-stage="done"]');
-      check("the first list is theirs", /is yours\./.test(await page.locator(".ow-welcome").innerText()), await page.locator(".ow-welcome").innerText());
+      check("the first list is theirs", /^Built: /.test(await page.locator(".ow-welcome").innerText()), await page.locator(".ow-welcome").innerText());
       await shot("kept");
     },
     allow: [/422/],

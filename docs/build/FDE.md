@@ -357,20 +357,26 @@ the owner names or keeps (`docs/history/DECISIONS.md`, 2026-12-21).
 ## The first hour: one path from sign-in to the first thing built (2026-12-21)
 
 Hagen: "make it easy for client onboarding and the foundation of their business" (project message, 2026-12-21). Setup was one
-file and a door: the owner reached Today without having seen their map, said a gap or kept a list. It is now four
-steps, shown along the top, and each is finished by something that happened (`lib/onboarding.js` `pathOf`, drawn by
+file and a door: the owner reached Today without having seen what was read, said a gap or kept a list. It became four steps, and
+on 2026-12-22 three, when Hagen saw his own test company's sales added up on the second one: "all this is stuff that they
+already would have in their QuickBooks anyway. So we're just regurgitating information that's not helping them." They
+are shown along the top, and each is finished by something that happened (`lib/onboarding.js` `pathOf`, drawn by
 `lib/onboarding_page.js`):
 
 | Step | What the owner does | Finished when |
 |---|---|---|
-| Your file | Sends their sales file | Its lines are in |
-| Your business, mapped | Checks what Hubris read: each kind of thing, how many, one by name, what it connects to. Answers up to three close-call joins | They press "Yes, this is my business" (`POST { map: true }`, kept as `setup.steps.map_at`) |
-| Your first gap | Says one in their own words. A gap said on the sales call already counts | A list is ready from their words |
-| Built from it | Looks at the list, with today's names, and keeps it or says it another way | They keep one |
+| Your books | Connects what the business runs on, or sends their sales file | Its lines are in |
+| What's missing | Reads what their books don't tell them (`lib/unseen.js`), each with who it is on, why no report shows it, what to do now and Build. Under it, says what they still do outside their books, in their own words. A gap said on the sales call already counts | One is built, or a list is ready from their words |
+| Built for you | Looks at the list, with today's names, and keeps it or says it another way. The next ones are offered under it | They keep one |
 
+- **What may be on that screen.** Only what no list of papers can show: something that did not happen (an item missing
+  from an order that came, an order that never came), two papers nothing puts side by side (a supplier's bill and a
+  customer's price), or a paper against months of its own past. What is overdue, what was sold and who buys the most are
+  in every accounting program, so they are never on it. Where nothing qualifies, the question leads and nothing is made up.
+- **Build builds what was shown.** Each is one of the lists of `lib/own.js`, worked out again on the server from the owner's own
+  files, so the names on the kept list are the names on the screen.
+- What was read is one line at the foot, and opens to the figures and the map for whoever wants to check it. No yes is asked for.
 - The step is worked out from their files on every view, so a closed browser opens on the same one.
-- The map is confirmed for the customers it showed. When a newer sales file adds one before setup is over, or a file taken
-  back out takes one away, the map is asked about again.
 - A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
   the box, so nobody is stuck. A list that needs another file names the file.
 - A file that is not a sales file is named for what it is, with the one report to run instead (`lib/file_kind.js`): a
@@ -378,15 +384,17 @@ steps, shown along the top, and each is finished by something that happened (`li
   kept as supplier bills, and lines typed as estimates or payments are left out of sales and said.
 - What could be read wrongly in silence is checked (`lib/importer.js`): the lines against the report's own total, an
   invoice's total repeated on each line, a customer's sub-customers, and dates that read either way, which the owner is
-  asked about once. The map opens with what they sold, a year at a time, for them to set against what they know.
+  asked about once. What was read opens to what they sold, a year at a time, for them to set against what they know.
 - Several files chosen together are read one after another. Words that ask for nothing ("no idea") are met with the lists
   made from their files, and the box is never the only way on.
 - "Open Today now" is there from the first file on. Nobody has to finish.
-- In a setup sitting (`lib/sitting.js`) the owner sends files and confirms the map. Saying a gap, a join and Keep wait
+- In a setup sitting (`lib/sitting.js`) the owner sends files and looks. Saying a gap, a join, Build and Keep wait
   for their own sign-in, one button away, and they come back to the same step.
 - A manager the owner added (`docs/build/ACCESS.md`) sends files, answers joins, says gaps and keeps lists on the same path.
-  The yes to the map and opening Today stay the owner's: the server refuses them, and the page says whose they are.
-- It adds no list, recipe or template of its own: the map is the ontology, and the lists come from their words and files.
+  Opening Today stays the owner's: the server refuses it, and the page says whose it is.
+- The map is the ontology, and the lists come from their words and files. The four looks in `lib/unseen.js` are the same for every
+  owner and are a way in, never the offer: what is on them is only ever this owner's own, and the box under them, for what only this
+  business does, is what the company sells (`docs/foundation/COMPANY.md`, no ready-made templates).
 
 To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
 `/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at

@@ -204,7 +204,8 @@
 "Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
 "Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","open","left_usd","days_past_due"],"limit":10},"every":"day"},
-"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"}
+"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"},
+"Reading: dropped": {"name":"Reading: dropped","asked":"accounts that still order and have stopped buying an item they bought again and again","reading":"dropped","every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).","digest":"c24c16d13c9729d0"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -320,7 +321,8 @@
 "Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Rockwall Harbor Kitchen: First order Aug 23; 5 orders since the start, $5,803 in all.","digest":"4071816c73107980"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: unit cost usd: $88; amount usd: $88; credit: no; bill: B-7001.","digest":"88313825cebdd90d"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: open: no; left usd: $0; days past due: 0 days.","digest":"653ae1b481ef8b5d"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Fryer oil, 35 lb jug: on order: 0 units; order qty: 410 units.","digest":"b7913f8bed86ed7c"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Fryer oil, 35 lb jug: on order: 0 units; order qty: 410 units.","digest":"b7913f8bed86ed7c"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Reading: dropped": {"blocks":{"list":{"says":"0 rows","digest":"ecde650dcd35e39f"},"later":{"says":"0 rows","digest":"ecde650dcd35e39f"},"young":{"says":"0 rows","digest":"ecde650dcd35e39f"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
 }
 },
 "metals": {
@@ -438,7 +440,8 @@
 "Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
 "Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","open","left_usd","days_past_due"],"limit":10},"every":"day"},
-"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"}
+"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"},
+"Reading: dropped": {"name":"Reading: dropped","asked":"accounts that still order and have stopped buying an item they bought again and again","reading":"dropped","every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).","digest":"b7387829fc12981b"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -554,7 +557,8 @@
 "Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Riverside Process Plant: First order Aug 23; 5 orders since the start, $2,442 in all.","digest":"0da7e41b66c28543"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: unit cost usd: $46; amount usd: $460; credit: no; bill: B-7001.","digest":"4ad1f0ce7d633747"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Ironworks: open: no; left usd: $0; days past due: 0 days.","digest":"bce5885f35a7dbce"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Aluminum sheet, .063, 4x8: on order: 0 units; order qty: 110 units.","digest":"ea50d666feffdf01"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Aluminum sheet, .063, 4x8: on order: 0 units; order qty: 110 units.","digest":"ea50d666feffdf01"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Reading: dropped": {"blocks":{"list":{"says":"0 rows","digest":"ecde650dcd35e39f"},"later":{"says":"0 rows","digest":"ecde650dcd35e39f"},"young":{"says":"0 rows","digest":"ecde650dcd35e39f"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
 }
 },
 "packaging": {
@@ -672,7 +676,8 @@
 "Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
 "Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","open","left_usd","days_past_due"],"limit":10},"every":"day"},
-"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"}
+"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"},
+"Reading: dropped": {"name":"Reading: dropped","asked":"accounts that still order and have stopped buying an item they bought again and again","reading":"dropped","every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,203 in a usual 4 weeks before (-55%).","digest":"5da8464300af0d6a"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -788,7 +793,8 @@
 "Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Westchase Warehousing: First order Aug 23; 5 orders since the start, $5,374 in all.","digest":"6ee52c9ba73fa9bc"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: unit cost usd: $30; amount usd: $240; credit: no; bill: B-7001.","digest":"d7f59c7acd9cf378"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Fulfillment: open: no; left usd: $0; days past due: 0 days.","digest":"4594203583bc957b"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Stretch film, 18 in, 4 rolls: on order: 0 units; order qty: 144 units.","digest":"c482feaaa6e0e74b"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Stretch film, 18 in, 4 rolls: on order: 0 units; order qty: 144 units.","digest":"c482feaaa6e0e74b"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Reading: dropped": {"blocks":{"list":{"says":"0 rows","digest":"ecde650dcd35e39f"},"later":{"says":"0 rows","digest":"ecde650dcd35e39f"},"young":{"says":"0 rows","digest":"ecde650dcd35e39f"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
 }
 },
 "fabrication": {
@@ -906,7 +912,8 @@
 "Recipe: opened": {"name":"Recipe: opened","asked":"Which accounts did we open this year, and have they reordered?","recipe":"opened","inputs":{},"every":"day"},
 "Query: bills 2": {"name":"Query: bills 2","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","unit_cost_usd","amount_usd","credit","bill"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","open","left_usd","days_past_due"],"limit":10},"every":"day"},
-"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"}
+"Query: stock 3": {"name":"Query: stock 3","asked":"The stock, by item","query":{"table":"stock","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","on_order","order_qty"],"limit":10},"every":"day"},
+"Reading: dropped": {"name":"Reading: dropped","asked":"accounts that still order and have stopped buying an item they bought again and again","reading":"dropped","every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).","digest":"58d0998325824eca"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -1022,7 +1029,8 @@
 "Recipe: opened": {"blocks":{"list":{"says":"19 rows, first Todd Mission Trailers: First order Aug 23; 5 orders since the start, $10,489 in all.","digest":"97c69dc7845848b8"},"later":{"says":"0 rows","digest":"4df43e45adbb9597"},"young":{"says":"needs invoices that go back more than 120 days","digest":"12d709516987cfa2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: bills 2": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: unit cost usd: $42; amount usd: $462; credit: no; bill: B-7001.","digest":"2aebb8504e52087d"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: open: no; left usd: $0; days past due: 0 days.","digest":"74f4aae03017030e"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Bronze bushings, 2 in, 10 ct: on order: 0 units; order qty: 216 units.","digest":"510928e7e5cfdc29"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: stock 3": {"blocks":{"list":{"says":"18 rows, first Bronze bushings, 2 in, 10 ct: on order: 0 units; order qty: 216 units.","digest":"510928e7e5cfdc29"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Reading: dropped": {"blocks":{"list":{"says":"0 rows","digest":"ecde650dcd35e39f"},"later":{"says":"0 rows","digest":"ecde650dcd35e39f"},"young":{"says":"0 rows","digest":"ecde650dcd35e39f"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
 }
 }
 },
