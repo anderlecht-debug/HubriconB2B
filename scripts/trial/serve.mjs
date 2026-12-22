@@ -2,7 +2,7 @@
 /**
  * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
  *
- *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--proposals] [--slips]
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--proposals] [--slips] [--new]
  *
  * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
  * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
@@ -16,13 +16,16 @@
  * wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
  * decimal, a zero and a bill entered twice (lib/odd.js shows them). The clock starts on the trial's day and runs on from there.
  *
+ * With --new nothing has been sent yet: the owner signs in to the first step of onboarding (lib/onboarding.js), and the
+ * company's own exports are at /files/invoices.csv, /files/bills.csv and /files/statement.csv to send.
+ *
  * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
  * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
  * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
  * a key for the owner's own AI, the service worker. A person added under Your people signs in at /signed-out.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  */
 import http from "node:http";
 import { readFileSync, statSync } from "node:fs";
@@ -33,6 +36,7 @@ import { COMPANIES } from "./companies.mjs";
 import { runTrial } from "./trial.mjs";
 import { SIGNUP } from "./world.mjs";
 import { GAPS } from "./gaps.mjs";
+import { memoryStore } from "../../lib/agent_store.js";
 import { handleOwner } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
@@ -80,33 +84,36 @@ function proposalsFor(inputs, today) {
   ];
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposals: proposing = false, slips = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposals: proposing = false, slips = false, fresh = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
-  const { store, startedAt, setup } = trial.live;
+  const { startedAt, setup } = trial.live;
+  const store = fresh ? memoryStore({ clients: { [ID]: {} } }) : trial.live.store;
   // the trial's day, an hour after its last run, and on from there at the wall clock's pace
   const base = Date.parse(`${SIGNUP}T15:00:00Z`) + day * DAY + 3600000, began = Date.now(), at = new Date(base).toISOString();
   const now = () => new Date(base + (Date.now() - began));
 
-  if (slips) await slipInto(store, at);
+  if (slips && !fresh) await slipInto(store, at);
 
   // the owner after the call: the three answers carried, and each list the product built from them kept
-  const inputs = await store.inputs(ID), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
-  const discovery = { bend: company.heard.bend, gaps: company.heard.gaps, wish: company.heard.wish };
-  const proposals = proposeLists({ inputs, asOf, discovery, kept: [] });
-  let kept = [], said = [];
-  for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
-  if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
-  await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
-  await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
-  // the morning pass's last look at those lists (lib/own_watch.js), as it was a week ago on the files as they then
-  // stood, so Today marks who has come onto one since, as it would for an owner with the hourly pass running
-  const weekAgo = new Date(Date.parse(`${asOf}T12:00:00Z`) - 7 * DAY).toISOString().slice(0, 10);
-  const { look } = lookAt(kept, { ...inputs, rows: inputs.rows.filter((r) => r.when <= weekAgo) }, weekAgo, { today: weekAgo });
-  await store.log({ client_id: ID, at: `${weekAgo}T14:00:00Z`, trigger: "catch_up", what: "lists_watched", detail: look });
+  if (!fresh) {
+    const inputs = await store.inputs(ID), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+    const discovery = { bend: company.heard.bend, gaps: company.heard.gaps, wish: company.heard.wish };
+    const proposals = proposeLists({ inputs, asOf, discovery, kept: [] });
+    let kept = [], said = [];
+    for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
+    if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
+    await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
+    await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
+    // the morning pass's last look at those lists (lib/own_watch.js), as it was a week ago on the files as they then
+    // stood, so Today marks who has come onto one since, as it would for an owner with the hourly pass running
+    const weekAgo = new Date(Date.parse(`${asOf}T12:00:00Z`) - 7 * DAY).toISOString().slice(0, 10);
+    const { look } = lookAt(kept, { ...inputs, rows: inputs.rows.filter((r) => r.when <= weekAgo) }, weekAgo, { today: weekAgo });
+    await store.log({ client_id: ID, at: `${weekAgo}T14:00:00Z`, trigger: "catch_up", what: "lists_watched", detail: look });
+  }
 
-  if (proposing) proposalsFor(await store.inputs(ID), at.slice(0, 10)).forEach((change, i) => store.proposed.push({ id: `invented-${i + 1}`, client_id: ID, change, status: "waiting", created_at: at }));
+  if (proposing && !fresh) proposalsFor(await store.inputs(ID), at.slice(0, 10)).forEach((change, i) => store.proposed.push({ id: `invented-${i + 1}`, client_id: ID, change, status: "waiting", created_at: at }));
 
   // one sign-in, made here and good for this run only (Hubricon's own sign-in, lib/sign_in_server.js): the door opens a
   // session for the invented owner and sets its cookie, as a passkey would; the route asks whose it is and which
@@ -138,6 +145,8 @@ location.replace("/app" + location.hash);
       return new Response(door, { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": cookie } });
     }
     if (p === "/signed-out") return new Response(door.replace('location.replace("/app" + location.hash);', 'location.replace("/app");'), { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": "__Host-hubricon_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" } });
+    const sent = fresh && p.match(/^\/files\/(invoices|bills|statement)\.csv$/)?.[1];
+    if (sent) return new Response(trial.live.world.files(day)[sent], { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } });
     if (ROOT_FILES[p]) return file(ROOT_FILES[p]);
     // only what lies inside /assets and /lib: a path that climbs out of them is not here
     const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
@@ -172,7 +181,7 @@ export async function listen(app, port = 4173) {
 if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
-  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), proposals: args.includes("--proposals"), slips: args.includes("--slips") });
+  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), proposals: args.includes("--proposals"), slips: args.includes("--slips"), fresh: args.includes("--new") });
   const { url } = await listen(app, Number(opt("--port", 4173)));
   console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#home, ${url}#built, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
   console.log(url);
