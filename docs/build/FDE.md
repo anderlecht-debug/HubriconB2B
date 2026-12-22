@@ -304,6 +304,7 @@ done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is
 sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
 it closes by itself when a new file settles it (`docs/build/WORK.md`). A rule the owner sets does it for them each time something new matches
 (`docs/build/RULE_BOOK.md`).
+What each month came to is a page of its own (`docs/build/MONTH.md`).
 
 **Built by the owner (2026-12-22; `docs/build/SHAPE.md`).** Hagen: "for us to be able to have them build their dream outcome solutions, and
 that will make the grand slam." An owner builds a tool, or changes any they keep, on a screen of their own with no AI and
