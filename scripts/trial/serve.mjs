@@ -64,7 +64,10 @@ function file(rel) {
   return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
 }
 
-/** Three mistakes typed into the last weeks of the invented files: a price's decimal, a quantity's zero, a bill twice. */
+/**
+ * Three mistakes typed into the last weeks of the invented files: a price's decimal, a quantity's zero, a bill twice. And
+ * two stalls: a customer who has paid nothing for 11 weeks, and a purchase order that never came among ones that did.
+ */
 async function slipInto(store, at) {
   const { rows, bills } = await store.inputs(ID), copy = rows.map((l) => ({ ...l })), pairs = new Map(), regular = [];
   for (const l of copy) { const k = `${l.who}|${l.code}`; pairs.set(k, (pairs.get(k) ?? 0) + 1); if (pairs.get(k) > 6) regular.push(l); }
@@ -72,8 +75,16 @@ async function slipInto(store, at) {
   price.unitCents = Math.round(price.unitCents / 10); price.cents = price.unitCents * price.qty;
   qty.qty *= 10; qty.cents = qty.unitCents * qty.qty;
   const last = bills.findLast((b) => !b.credit), again = bills.filter((b) => b.when === last.when && b.supplier === last.supplier).map((b, i) => ({ ...b, line: bills.length + 100 + i }));
+  const end = Date.parse(rows.reduce((m, r) => (r.when > m ? r.when : m), "")), back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), since = new Date(end - 77 * DAY).toISOString().slice(0, 10);
+  const counts = new Map();
+  for (const l of copy) if (l.paid >= since && l.who !== price.who && l.who !== qty.who) counts.set(l.who, (counts.get(l.who) ?? 0) + 1);
+  const stops = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+  for (const l of copy) if (l.who === stops && l.paid >= since) delete l.paid;
+  const lost = bills.findLast((b) => !b.credit && b.when < back(last.when, 28)), nos = [...new Set(bills.filter((b) => !b.credit).map((b) => b.bill))];
+  const pos = bills.filter((b) => !b.credit).map((b, i) => ({ line: i + 2, po: `PO-${1000 + nos.indexOf(b.bill)}`, supplier: b.supplier, what: b.what, code: b.code, qty: b.qty, ordered: back(b.when, 7 + (nos.indexOf(b.bill) % 5)), received: b.bill === lost.bill ? null : b.when }));
   await store.putInput(ID, "invoices", { name: "sales.csv", rows: copy, at });
   await store.putInput(ID, "bills", { name: "bills.csv", rows: [...bills, ...again], at });
+  await store.putInput(ID, "purchase_orders", { name: "purchase-orders.csv", rows: pos, at });
 }
 
 /** Three changes an owner's AI might propose on their biggest customers' own things (every word invented). */

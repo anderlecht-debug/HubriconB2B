@@ -607,6 +607,48 @@ cent, a 30% supplier rise, standing orders that come early). On seeds 1001, 1002
 
 `supplier_bill` gains the bill's number (`lib/model.js`), which the importer already read.
 
+## Where work waits (`lib/flow.js`)
+
+The map says, for each step the owner's own things pass through, how many wait in it, what they come to, how long it
+usually takes, and whose have waited past anything usual for them. A customer's or supplier's page lists each of theirs.
+The steps: invoices to be paid, purchase orders to arrive, quotes to be answered, won quotes with no order yet, jobs to
+finish, finished jobs to invoice. A step with nothing in it is not shown.
+
+- **Usual** counts what is still waiting as well as what is done (the Kaplan-Meier estimate). Measured on finished ones
+  alone, a step looks quicker than it is.
+- **Past the usual** is set by that customer's or supplier's own last year where 5 or more of theirs are done, else by
+  everyone's, and by the due date where that is later: a quarter longer than 9 in 10 of theirs took, and a week at least.
+  One with neither a usual of their own nor a due date is named only at twice everyone's.
+- **What was never marked is not late.** It reads the same as what never happened, so the card says these apart: weeks in
+  which many were never marked, a customer with nothing marked at all, anything open over a year, and, where it happens
+  often, ones that later ones have overtaken. Days are counted to the last day anything was marked, so an old export is
+  not a stall. A paid date still to come is not a payment.
+- **The longest wait is said either way**, with whose it is, and so is one customer who holds a third of the money. A large
+  new customer who never pays has no usual to be past, and is named all the same.
+- **A step that slowed** is said when most customers take longer than their own usual before. More work from a slow payer
+  is not that.
+- **What each person sees** follows their role: the days stay, and the dollars go where prices are hidden.
+- **What it misses.** An order not yet invoiced: no file here says so. One lost among many others never marked is
+  counted, and linked only if it is among the three largest or latest. A customer who drifts from paying on time to
+  paying twice as late, where their payments always swung: most of those are not said within 16 weeks. A busy season
+  that comes once a year can read as a slower step. Without due dates, a new customer on longer terms than anyone else
+  can be named before they are late.
+
+`node scripts/trial/flow_bench.mjs` reads the invented companies' invoices and purchase orders once a week for 26 weeks,
+then plants one stall at a time. "Uneven" swings payments two to three times as much, enters them twice a month, and never
+marks one paper in fifty (naming one of those is not counted as wrong). Seeds 6001, 6002 and 6003, not looked at while the rules
+were set: how many were said within 16 weeks, and the days until half of those were, from the day the thing was owed [measured, on invented companies]:
+
+| Planted stall | Regular | Uneven |
+|---|---|---|
+| A customer stops paying | 18 of 18, 21 days | 17 of 18, 36 days [measured: flow_bench] [count] |
+| A customer pays twice as late | 12 of 18, 22 days | 6 of 18, 37 days [measured: flow_bench] [count] |
+| A purchase order never comes | 18 of 18, 13 days | 18 of 18, 19 days [measured: flow_bench] [count] |
+| A supplier takes twice as long | 15 of 18, 22 days | 12 of 18, 46 days [measured: flow_bench] [count] |
+| Every customer pays a third later | 6 of 6, 51 days | 6 of 6, 61 days [measured: flow_bench] [count] |
+| Invoices named with no stall there, every 4 weeks | 0.5 | 1.0 [measured: flow_bench] [count] |
+| Purchase orders named with no stall there, every 4 weeks | 0.0 | 0.1 [measured: flow_bench] [count] |
+
 ## Next action
 
 | Step | What |
@@ -614,4 +656,4 @@ cent, a 30% supplier rise, standing orders that come early). On seeds 1001, 1002
 | The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change, trends, the next 4 weeks and lines worth a look are built on the map's pages. Next: where work stalls. Then the owner's "this one is right" on a line worth a look, and a block, so a built tool can try a change too |
+| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. Next: the owner's "this one is right" on a line worth a look or a thing that waits. Then a block, so a built tool can try a change too. An invoice whose balance is 0 with no paid date still reads as open on the map: `applyReceivables` drops it |

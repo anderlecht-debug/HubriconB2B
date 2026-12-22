@@ -398,6 +398,26 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "waits", says: "a customer who stopped paying and a purchase order that never came are on the map, and their page lists what waits",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await page.waitForSelector(".ob-flow");
+      const card = page.locator(".ob-flow"), said = await card.innerText();
+      check("invoices and purchase orders each say how many are past the usual", /Invoices to be paid[\s\S]*\d+ past the usual/.test(said) && /Purchase orders to arrive[\s\S]*\d+ past the usual/.test(said), said.slice(0, 600));
+      await card.scrollIntoViewIfNeeded();
+      await shot("map");
+      const first = card.locator(".ob-odd-l a").first(), name = await first.innerText();
+      await first.click();
+      await page.waitForFunction((n) => document.querySelector(".om-thing-h")?.textContent.includes(n) && document.querySelector(".ob-flow"), name);
+      const own = await page.locator(".ob-flow").innerText();
+      check("their page names each invoice, how long ago it was sent, and their own usual", /Invoice \S+[\s\S]*Sent [\s\S]*days ago/.test(own) && own.includes(`${name} usually pays`), own.slice(0, 600));
+      await shot("customer");
+      await page.locator(".ob-flow .ob-odd-l a").first().click();
+      await page.waitForFunction(() => /thing=order/.test(location.hash));
+      check("each opens the invoice itself", /thing=order/.test(page.url()), page.url());
+    },
+  },
+  {
     surface: "app", name: "offline-map", says: "a screen that can't be fetched leaves the owner where they were, and says so",
     async go({ page, url, context, check, shot }) {
       await page.goto(`${url}/#business`, { waitUntil: "load" });

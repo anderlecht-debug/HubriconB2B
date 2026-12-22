@@ -567,6 +567,18 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-odd-t { font-weight: 600; }
 .ob-odd-t span { font-weight: 400; color: var(--ink-3); }
 .ob-odd > .ob-why { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--ws-rule); }
+/* where work waits: a row a step, and under it the customers or suppliers whose work has waited past its usual */
+.ob-flow { margin: 0 0 var(--s-5); }
+.ob-fl { padding: var(--s-3) 0; border-bottom: 1px solid var(--ws-rule); }
+.ob-fl:last-child { border-bottom: 0; }
+.ob-fl header { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto; gap: var(--s-1) var(--s-4); align-items: baseline; padding: 0 var(--s-4); font-size: var(--t-14); }
+.ob-fl header > * { margin: 0; }
+.ob-fl h3 { font: 600 var(--t-14) / 1.5 var(--font); color: var(--ink); }
+.ob-fl-h { color: var(--ink-3); text-align: right; }
+.ob-fl-h.is-held { font-weight: 600; color: var(--ink); }
+.ob-fl-m { margin: var(--s-1) 0 0; padding: 0 var(--s-4); font-size: var(--t-14); color: var(--ink-3); }
+.ob-fl .ob-odd-l { margin-top: var(--s-2); }
+@media (max-width: 700px) { .ob-fl header { grid-template-columns: minmax(0, 1fr); } .ob-fl-h { text-align: left; } }
 .om-every { margin-bottom: var(--s-5); }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
