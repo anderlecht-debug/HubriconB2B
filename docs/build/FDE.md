@@ -323,6 +323,7 @@ drawn on their own files within a moment and nothing is kept until they say so.
   lead to counts once.
 - A new tool can start from a recipe in the book, a list that is only ready, or a copy of one they keep. Untouched, it stays
   the recipe it was; what it started from never changes.
+- Several of them go on one screen, a page, given to a person or left open on the shop wall (`docs/build/PAGES.md`).
 - Not yet: starting from a recipe that asks for one item first (the item's own list, once ready, can be started from).
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
