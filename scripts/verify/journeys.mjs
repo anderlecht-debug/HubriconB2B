@@ -20,6 +20,14 @@ import { inventedList } from "../trial/teams.mjs";
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
 const APP = ".ow-app[data-room]";
+/** On a phone the bar's search box opens from its button; on a desktop it is always there. True when it had to be opened. */
+async function openSearch(page) {
+  await page.waitForSelector(".ow-find", { state: "attached" });
+  const opener = page.locator("[data-search-open]");
+  if (!(await opener.isVisible())) return false;
+  await opener.click();
+  return true;
+}
 const FUNCTIONS = new Set(["/pay", "/mcp"]);
 export const cleanUrl = (file) => `/${file.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "")}`.replace(/(.)\/$/, "$1");
 /** Where an address on our own site leads: a page, a redirect or a function. False is a dead link. */
@@ -599,8 +607,7 @@ export const JOURNEYS = [
       const states = await page.locator("[data-customers] tbody tr:visible").evaluateAll((rs) => [...new Set(rs.map((r) => r.dataset.state))]);
       check("only the customers slipping are shown, with what they bought", states.join() === "slipping" && /bought \$[\d,]+ from you/.test(await page.locator(".cu-says:visible").innerText()), states.join());
       await shot("slipping");
-      const opener = page.locator("[data-search-open]");
-      if (await opener.isVisible()) await opener.click(); else await page.keyboard.press("/");
+      if (!(await openSearch(page))) await page.keyboard.press("/");
       await page.keyboard.type("cutting fluid");
       await page.keyboard.press("Enter");
       await page.waitForSelector(".os-sum");
@@ -633,6 +640,7 @@ export const JOURNEYS = [
     async go({ page, url, context, check, shot }) {
       await page.goto(`${url}/#business`, { waitUntil: "load" });
       const box = page.locator("[data-business-search] input[name=q], .ob form[role=search] input[name=q]").first();
+      await openSearch(page);
       await box.waitFor();
       await context.setOffline(true);
       await box.fill("cutting fluid");
@@ -670,6 +678,7 @@ export const JOURNEYS = [
       await form.locator("[type=submit]").click();
       await page.waitForSelector('[data-memory-forget^="d"]');
       await shot("kept");
+      await openSearch(page);
       await page.fill("[data-search-box] input", "when does a customer go on hold");
       await page.press("[data-search-box] input", "Enter");
       const told = page.locator(".ob-told:has(blockquote b)"); // the passage, under its heading: only the search shows one

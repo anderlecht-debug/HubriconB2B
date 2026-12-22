@@ -889,8 +889,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .fs .ob-odd-l li > p { grid-column: 1; }
 .fs .ob-odd-l li > .ws-btn { grid-column: 2; grid-row: 1 / span 3; }
 .fs-more { margin: 0; padding: 0 var(--s-4) var(--s-3); font-size: var(--t-14); }
-.fs-ok { margin: 0; padding: var(--s-4); font-size: var(--t-14); }
-.fs-from { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-3); }
+.fs-from b { font-size: var(--t-14); font-weight: var(--regular); color: var(--ink); }
+.fs-cols { border-bottom: 1px solid var(--rule); }
+.fs-from { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-4); font-size: var(--t-12); color: var(--ink-3); }
 .fs-from p { margin: 0; }
 .fs-send { flex: none; color: var(--blue-ink); cursor: pointer; }
 .fs-send input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -933,8 +934,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ow-app .ow-top:has(.ow-find) { grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s-1); }
   .ow-find-o { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--ws-bar-ink); cursor: pointer; }
   .ow-find-o svg { width: 18px; height: 18px; }
-  .ow-find { display: none; position: absolute; inset: 0; max-width: none; padding: 0 var(--s-3); gap: var(--s-2); background: var(--ws-ink); }
+  .ow-find { display: none; position: absolute; inset: 0; z-index: 2; max-width: none; padding: 0 var(--s-3); gap: var(--s-2); background: var(--ws-ink); }
   .is-finding .ow-find { display: flex; }
+  .is-finding :is(.ow-menu, .ow-find-o) { visibility: hidden; }
   .ow-find input { height: 34px; font-size: 16px; }
   .ow-find-go { position: static; width: auto; height: 34px; clip: auto; padding: 0 var(--s-3); border: 0; border-radius: 3px; background: var(--ws-blue); color: var(--paper-3); font: var(--strong) 14px / 1 var(--font); }
   .fs .ob-odd-l li { grid-template-columns: minmax(0, 1fr); }
