@@ -99,7 +99,9 @@ const recipeRows = (own, { inputs, asOf }) => ownResult(own, inputs, asOf, { max
 const rowsOf = (own, { inputs, asOf }) => runQuery({ ...own.query, limit: MAX_ROWS }, inputs, asOf);
 const lateInvoices = (own, c) => {
   const r = own.recipe ? recipeRows(own, c) : rowsOf(own, c);
-  const want = new Set(c.world.invoices.filter((v) => v.day <= c.until && v.paidDay > c.until && v.due < c.asOfDay).map((v) => v.no));
+  // the files know of payments made after the last invoice, so late is counted to the later of the two (lib/model.js)
+  const known = c.world.invoices.reduce((m, v) => (v.day <= c.until && v.paidDay <= c.until && v.paidDay > m ? v.paidDay : m), c.asOfDay);
+  const want = new Set(c.world.invoices.filter((v) => v.day <= c.until && v.paidDay > c.until && v.due < known).map((v) => v.no));
   return sameSet(r.rows.map((x) => (own.recipe ? x.who.split(" · ").at(-1) : String(x.order))), want, r.total);
 };
 const biggest = (own, c) => {

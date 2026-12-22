@@ -980,6 +980,26 @@ await context.setOffline(true);
     },
   },
   {
+    surface: "app", name: "who-buys", says: "an owner clicks from the map to a customer, sees what they stopped buying, opens that item, and sees who buys it and what each pays",
+    async go({ page, url, check, shot }) {
+      const app = page.locator(APP), card = page.locator(".mc");
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await page.locator('.om-graph a[href="#business?thing=customer"]').first().focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => location.hash === "#business?thing=customer");
+      await page.getByRole("link", { name: "See all" }).click();
+      await page.getByRole("link", { name: "Calloway Precision" }).first().click();
+      await card.waitFor();
+      check("what they stopped buying is said first", /items? they used to buy (has|have) stopped/.test(await card.innerText()) && await card.getByText("Stopped", { exact: true }).count() > 0, (await card.innerText()).slice(0, 300));
+      await shot("customer");
+      const item = card.locator("tbody th a").first(), name = (await item.innerText()).trim();
+      await item.click();
+      await page.getByText(/who buys it, and what each pays/i).waitFor();
+      check("the item opens on who buys it", (await app.innerText()).includes(name) && (await card.innerText()).includes("Calloway Precision"), (await card.innerText()).slice(0, 300));
+      await shot("item");
+    },
+  },
+  {
     surface: "app", name: "own-kind", says: "an owner sets up a kind of their own from a sheet, fills it, changes it by hand, takes it off the map and puts it back",
     allow: [/^422 \/api\/owner$/, /^409 \/api\/owner$/, /status of (422|409) .*\/api\/owner$/],   // the form sent unfinished, and "it is filled in: take it off?", both on purpose
     async go({ page, url, world, check, shot }) {
@@ -990,6 +1010,13 @@ await context.setOffline(true);
       await page.getByRole("link", { name: "Add a kind of your own" }).click();
       await page.locator("[data-kind-form]").waitFor();
       await shot("blank");
+      await page.locator('[data-kind-row] [name="name"]').nth(1).fill("Last serviced");
+      await page.locator('[name="kind_name"]').fill("Oven");
+      await page.waitForFunction(() => document.querySelectorAll('[data-kind-row] [name="type"]')[1].value === "date");
+      await page.getByRole("link", { name: "Cancel" }).click();
+      await page.getByRole("link", { name: "Add a kind of your own" }).click();
+      await page.locator("[data-kind-form]").waitFor();
+      check("cancelled, the form is blank again", await page.locator('[name="kind_name"]').inputValue() === "", await page.locator('[name="kind_name"]').inputValue());
       await page.locator(".om-back a").focus();
       await page.keyboard.press("Tab");
       check("the spreadsheet button is reached by keyboard", await page.evaluate(() => document.activeElement?.matches("[data-kind-sheet]")), await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120)));
@@ -1014,6 +1041,12 @@ await context.setOffline(true);
       await page.getByText("tooling.xlsx: 12 lines read.").waitFor();
       await box(2, "unit").fill("shots");
       await box(4, "name").fill("Bay");
+      // back, and forward again: the form and its sheet are as they were left
+      await page.goBack();
+      await page.locator("[data-kind-form]").waitFor({ state: "detached" });
+      await page.goForward();
+      await page.getByText("This is as you left it.").waitFor();
+      check("back and forward keep what was typed", await box(4, "name").inputValue() === "Bay" && await box(2, "unit").inputValue() === "shots" && await page.locator('[name="kind_means"]').inputValue() === "Each mold in the tool room.", "lost");
       await page.getByRole("button", { name: "Put it on your map" }).click();
       const card = page.locator("[data-own-sheet-view]");
       await card.waitFor();
@@ -1398,15 +1431,15 @@ await context.setOffline(true);
       await row.first().waitFor();
       // left far down the list, opened, and back
       await row.nth(30).scrollIntoViewIfNeeded();
-      const name = await row.nth(30).innerText(), at = () => row.nth(30).evaluate((e) => Math.round(e.getBoundingClientRect().top)), down = () => row.nth(30).evaluate((e) => Math.round(scrollY + (e.closest(".ws-scroll")?.scrollTop ?? 0)));
-      const left = await at(), far = await down();
+      const name = await row.nth(30).innerText(), rowAt = () => row.nth(30).evaluate((e) => Math.round(e.getBoundingClientRect().top)), down = () => row.nth(30).evaluate((e) => Math.round(scrollY + (e.closest(".ws-scroll")?.scrollTop ?? 0)));
+      const left = await rowAt(), far = await down();
       await row.nth(30).click();
       await page.waitForFunction((n) => document.querySelector(".om-thing-h h1")?.textContent === n, name);
       check("a page opened from a list starts at its top", (await page.evaluate(() => scrollY)) === 0, await page.evaluate(() => scrollY));
       await page.goBack();
       await page.waitForSelector(".om-every");
       await page.waitForTimeout(100);
-      const now = await at();
+      const now = await rowAt();
       check("going back lands where the list was left", far > 0 && Math.abs(now - left) < 60, `the row was at ${left}, ${far} down, and is back at ${now}`);
       // a slow signal: the first screen asked for answers last
       let slow = true;

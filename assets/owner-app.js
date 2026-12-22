@@ -150,6 +150,7 @@ function draw({ glide = false } = {}) {
   // one beat of movement into the room the owner chose; nothing is hidden before it plays. Coming back to the
   // tree from an account, the camera's glide out is that beat.
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
+  ownKind?.again();
   document.title = "Hubricon.com";
   intro.drawn();
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); live?.load(); }
@@ -393,7 +394,7 @@ const longBoxes = () => [...document.querySelectorAll(".ow-main .ws-scroll")];
 let goingBack = false, cameFrom = null;   // cameFrom: the screen the one on show was opened from, while it is the very next one back
 let moves = 0, drawnMove = 0;   // a tap whose screen never came leaves its own step in the browser's history
 /** A screen that could not be fetched: the owner stays, and nothing is known of what is one step back. */
-function stayed() { history.replaceState(null, "", shownAt); cameFrom = null; finding = false; sayLost(); }
+function stayed() { history.replaceState(null, "", shownAt); cameFrom = null; finding = false; ownKind?.again(); sayLost(); }
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 /** Two addresses of one screen, however each spells its spaces and in whatever order. */
 const sameScreen = (a, b) => { const said = (u) => { const [room, q = ""] = new URL(u).hash.split("?"), p = new URLSearchParams(q); p.sort(); return `${room}?${p}`; }; return said(a) === said(b); };
@@ -463,6 +464,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
   live?.reset();
+  ownKind?.forget();
   sitForget();
   view = null;
   await signOut();
@@ -984,6 +986,7 @@ document.addEventListener("submit", async (e) => {
   const args = Object.fromEntries(new FormData(f));
   const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
   if (status === 401) return showSignin();
+  if (status === 200 && data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
@@ -996,7 +999,7 @@ const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } 
 mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
-mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
+const ownKind = mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
   drawn(html, at = null) { if (at != null) { history.replaceState(null, "", at); shownAt = location.href; } redrawn(html); } });
 // a tool built or changed by hand, drawn on their own numbers on every change (lib/shape.js)
 mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
