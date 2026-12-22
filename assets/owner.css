@@ -491,6 +491,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
+.ow-pick button { justify-self: start; }
 .ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
 
 /* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */
