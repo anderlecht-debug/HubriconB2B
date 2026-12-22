@@ -9,10 +9,11 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ## v20, 2026-12-22: four systems, told apart
 
-Hagen, by voice: "Really distinguish Poneglyph, Argo, and everything else from one another." On `/platform` they stood in one
-pale strip that looked the same four times, and in the app Hubris was given the credit for all of it.
+Hagen, by voice: "Really distinguish Poneglyph, Argo, and everything else from one another." In the signed-in app Hubris was
+given the credit for all of it. This is the app and our own page only. The marks were tried on `/platform` the same day, and of
+that he said: "I don't want that on the live site." The public pages stay as they are.
 
-- **One mark, one colour and one job each,** kept in `SYSTEMS` (`lib/icons.js`) and read from there by every page: Hubris,
+- **One mark, one colour and one job each,** kept in `SYSTEMS` (`lib/icons.js`) and read from there: Hubris,
   blue, builds your software. Poneglyph, teal, maps your business. Argo, green, checks every change. Hermes, violet,
   connects your own AI. Never call one by another's job: the map is Poneglyph's, not something "Hubris knows".
 - **A name never stands without its job** (`systemLine`). It heads the part of the app that is its work: Built, Your

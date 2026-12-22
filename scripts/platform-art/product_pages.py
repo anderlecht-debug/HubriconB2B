@@ -2,7 +2,7 @@
 same length ... Do not reinvent the wheel"): /poneglyph, /argo and /hermes whole, and the two drawings /hubris uses (its
 words are in scripts/pages-home.mjs). Our own words, our own drawings (drawings.py) and glass (glass.py). Run from the
 repo root: python3 scripts/platform-art/product_pages.py, then node scripts/build-pages.mjs."""
-import json, re, subprocess, sys
+import re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 import drawings as D
@@ -205,18 +205,15 @@ write('hermes', "Hermes connects the AI assistant you already use to your busine
 ''')
 
 # ------------------------------------------------------------------------------------------------------ The platform
-# each system's mark, name and job come from lib/icons.js, so the site and the signed-in app never tell them apart two ways
-SYSTEMS = json.loads(subprocess.run(['node', '--input-type=module', '-e', 'import { SYSTEMS, glyph } from "./lib/icons.js"; console.log(JSON.stringify(Object.entries(SYSTEMS).map(([slug, x]) => [slug, x.name, x.does, `<i class="lk-mark is-${x.look[1]}">${glyph(x.look[0])}</i>`])))'], capture_output=True, text=True, check=True).stdout)
-MARK = {s: m for s, _n, _d, m in SYSTEMS}
-
-
 def system(slug, name, says, para, art, wide=False):
     return f'''<section class="lk-sys{' is-wide' if wide else ''} pa-in" id="{slug}" aria-labelledby="{slug}-h">
-  <div><h2 id="{slug}-h">{MARK[slug]}{name}</h2><p class="lk-says">{says}</p><p>{para}</p><a class="pu-link" href="/{slug}">Open {name} {ARROW}</a></div>
+  <div><h2 id="{slug}-h">{name}</h2><p class="lk-says">{says}</p><p>{para}</p><a class="pu-link" href="/{slug}">Open {name} {ARROW}</a></div>
   {art}
 </section>
 '''
 
+
+JOBS = [("hubris", "Hubris", "builds your software"), ("poneglyph", "Poneglyph", "is the map it builds on"), ("argo", "Argo", "checks every change"), ("hermes", "Hermes", "connects your own AI")]
 
 write('platform', "Hubricon&#39;s platform: Hubris builds what your software leaves out, Poneglyph is the map of your business it builds on, Argo checks every change before it reaches you, and Hermes connects your own AI.", f'''<main class="x-light">
 <div class="sys lk">
@@ -224,7 +221,7 @@ write('platform', "Hubricon&#39;s platform: Hubris builds what your software lea
   <h1 id="pf-h">Platform</h1>
   <div><p>Four systems, shared by every business we serve. What they build for you is yours.</p></div>
 </section>
-<nav class="lk-jobs pa-in" aria-label="The four systems"><ul>{''.join(f'<li><a href="#{s}">{m}<b>{n}</b><span>{d}</span></a></li>' for s, n, d, m in SYSTEMS)}</ul></nav>
+<nav class="lk-jobs pa-in" aria-label="The four systems"><ul>{''.join(f'<li><a href="#{s}"><b>{n}</b><span>{d}</span></a></li>' for s, n, d in JOBS)}</ul></nav>
 {system("hubris", "Hubris", "The engine that builds what your business is missing", "Say what is missing in your own words. Hubris builds it on your own files, and you keep what works.", LIVE("built"), True)}
 {system("poneglyph", "Poneglyph", "The map of your business that Hubris builds on", "Your customers, items, orders, prices, payments, suppliers and bills, read from your own files and joined. Open any of them and follow it down to the line it came from.", '<div class="lk-art is-tint">' + D.layers() + '</div>')}
 {system("argo", "Argo", "Every change checked before it reaches you", "Before a change to the shared parts goes out, a saved set of lists runs again on invented businesses. A change that would move what they show is held. Each morning Argo checks the lists you keep on your own files.", '<div class="lk-art"><img src="/assets/platform/argo-ribbon.jpg" alt="" width="1760" height="660" loading="lazy" decoding="async"></div>')}

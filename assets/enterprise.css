@@ -1082,9 +1082,6 @@ html:not(.js) .lv :is([role="tablist"]:not(.lv-stage) .lv-q, .lv-keep, .lv-walk,
 
 .sys .lk-jobs ul { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; overflow: hidden; border-radius: 8px; background: #cdd9f7; }
 .lk-jobs a { display: block; height: 100%; padding: 22px 24px 26px; background: var(--s-tint); color: var(--s-ink); text-decoration: none; line-height: 1.3; transition: background 0.2s; }
-.lk-mark { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 16px; border-radius: 4px; color: #fff; }
-.lk-mark .ic { width: 22px; height: 22px; }
-.lk-mark.is-blue { background: var(--ws-blue); } .lk-mark.is-teal { background: var(--ws-teal); } .lk-mark.is-green { background: var(--ws-green); } .lk-mark.is-violet { background: var(--ws-violet); }
 .lk-jobs a:hover { background: #dbe5fd; }
 .lk-jobs b { display: block; font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
 .lk-jobs span { font-size: 17px; color: var(--s-grey); }

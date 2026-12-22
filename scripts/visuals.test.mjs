@@ -7,6 +7,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
+import { SYSTEMS, systemLine } from "../lib/icons.js";
 import * as V from "./visuals.mjs";
 import { build, PAGES } from "./build-pages.mjs";
 
@@ -247,4 +248,12 @@ test("the signed-in app types no line height of its own: each goes with its size
   const css = readFileSync(new URL("../assets/owner.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   const typed = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, body]) => !/wall/.test(sel) && /(?:line-height: |var\(--t-\d+\) \/ )1\.\d/.test(body)).map(([, sel]) => sel.trim());
   assert.deepEqual(typed, []);
+});
+
+test("in the app the four systems have one mark, one colour and one job each, and the public site has none of the marks", () => {
+  const all = Object.values(SYSTEMS);
+  for (const of of [(x) => x.look[0], (x) => x.look[1], (x) => x.does]) assert.equal(new Set(all.map(of)).size, 4);
+  for (const [key, x] of Object.entries(SYSTEMS)) assert.ok(systemLine(key).includes(`<b>${x.name}</b> ${x.does}`), "a name never stands without its job");
+  // Hagen, 2026-12-22, of the marks on /platform: "I don't want that on the live site."
+  assert.doesNotMatch(readFileSync(new URL("../platform.html", import.meta.url), "utf8"), /lk-mark|sy-line/);
 });

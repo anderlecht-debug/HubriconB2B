@@ -6,7 +6,6 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { PAGES, build, figures, mainWords } from "./build-pages.mjs";
 import { HOME, HOW_STEPS, STACK, VERSUS, homeProof, months } from "./pages-v2.mjs";
-import { SYSTEMS, systemLine } from "../lib/icons.js";
 import { MONTHLY_FEE_USD } from "../lib/checkout.js";
 
 const root = new URL("../", import.meta.url);
@@ -89,14 +88,5 @@ test("no page numbers its parts, and no page carries the old ending", () => {
   }
   for (const f of ["index", "platform", "hubris", "poneglyph", "argo", "hermes", "how-it-works", "offer", "who-we-serve", "your-data", "careers"]) {
     assert.match(main(`${f}.html`), /<section class="x-close"[^>]*>(?:(?!<section)[\s\S])*<\/section>(?:\s*(?:<!--[^>]*-->|<\/div>))*\s*$/, `${f}.html ends on the two blocks`);
-  }
-});
-
-test("the four systems are told apart the same way everywhere: one mark, one colour and one job each", () => {
-  const all = Object.values(SYSTEMS), page = main("platform.html");
-  for (const of of [(x) => x.look[0], (x) => x.look[1], (x) => x.does]) assert.equal(new Set(all.map(of)).size, 4);
-  for (const [slug, x] of Object.entries(SYSTEMS)) {
-    assert.match(page, new RegExp(`href="#${slug}"><i class="lk-mark is-${x.look[1]}">.*?<b>${x.name}</b><span>${x.does}</span>`), `${x.name} on /platform`);
-    assert.ok(systemLine(slug).includes(`<b>${x.name}</b> ${x.does}`), "in the app the name never stands without its job");
   }
 });
