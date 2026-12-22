@@ -6,7 +6,7 @@
  *
  * It sets up the card plan: its product and its one price (lib/checkout.js CARD_PRODUCT, data/offer.json
  * monthly_fee_usd a month), the webhook, and the checks the card plan needs. Any other active price on the product,
- * such as the earlier offer's, is archived, so no tool or dashboard can offer it again (Hagen, 2026-12-21).
+ * such as the earlier offer's, is archived (a price a pay link's code names is kept), so no tool or dashboard can offer it again (Hagen, 2026-12-21).
  *
  * Idempotent: reuses the product, price and webhook endpoint when they exist,
  * and brings an existing endpoint's events up to what the handler reads.
@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import Stripe from "stripe";
 import { WEBHOOK_EVENTS } from "../lib/stripe_events.js";
-import { CARD_PRODUCT, CARD_PRODUCT_WAS, PRICE_LOOKUP_KEY, portalProblems } from "../lib/checkout.js";
+import { CARD_PRODUCT, CARD_PRODUCT_WAS, PRICE_LOOKUP_KEY, isCodeKey, portalProblems } from "../lib/checkout.js";
 
 const ENV_FILE = new URL("../.env", import.meta.url);
 
@@ -87,9 +87,9 @@ if (cardPrice.lookup_key !== PRICE_LOOKUP_KEY) {
   console.log(`Card price ${cardPrice.id} now carries the lookup key ${PRICE_LOOKUP_KEY}`);
 }
 check(true, `card price ${cardPrice.id}: $${(CARD_PRODUCT.unit_amount / 100).toLocaleString("en-US")}.00 a month, product "${cardProduct.name}"`);
-// one price only: every other active price on the product is archived (a price cannot be deleted in Stripe)
+// every other active price on the product is archived (a price cannot be deleted in Stripe), except the ones a pay link's code names
 for (const old of (await stripe.prices.list({ product: cardProduct.id, active: true, limit: 100 })).data) {
-  if (old.id === cardPrice.id) continue;
+  if (old.id === cardPrice.id || isCodeKey(old.lookup_key)) continue;
   await stripe.prices.update(old.id, { active: false });
   console.log(`Archived the earlier price ${old.id} ($${((old.unit_amount ?? 0) / 100).toLocaleString("en-US")})`);
 }
