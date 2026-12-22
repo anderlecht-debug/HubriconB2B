@@ -95,7 +95,8 @@ with the guardrail's words when the guardrail refuses), schedule, board and cale
 form (one of the ontology's actions) and connection (where the set comes from). `checkTool` refuses anything the map
 does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
 and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
-the top, the table with the details panel beside it, the filters down the right, in the workspace colours.
+the top, the table with the details panel beside it, the filters down the right, in the workspace colours. Who has each
+row of a kept list is drawn on the same screen (`docs/build/WORK.md`).
 
 A **pivot** is the monthly spreadsheet an owner builds by hand: the set in a grid, down by one or two properties, across
 by one more (a date by week, month, quarter or year) or by up to four measures [count] [sourced: lib/tool.js]. Three
