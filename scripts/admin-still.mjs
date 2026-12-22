@@ -30,6 +30,11 @@ export function inventedTeams() {
   const teams = all.map((t) => ({ ...t, numbers: t.people.length * 300, called: t.people.reduce((n, p) => n + p.called, 0), talked: t.people.reduce((n, p) => n + p.talked, 0), booked: t.people.reduce((n, p) => n + p.booked, 0) }));
   return { day: "2026-12-04", perDay: 300, teams, left: [["TX", "Texas", 3100], ["OH", "Ohio", 5200], ["MI", "Michigan", 3100]].map(([state, name, numbers]) => ({ state, name, numbers })) };
 }
+/** Two invented closers and the demos they were given, one left for nobody: the shape closersView gives. */
+export function inventedClosers(meets) {
+  const all = [{ id: "c0", name: "Kim Vale" }, { id: "c1", name: "Lee Moss" }];
+  return { closers: all.map((c) => ({ ...c, link: `https://www.hubricon.com/team#${c.id}` })), all, given: Object.fromEntries(meets.map((m, i) => [m.id, i === 1 ? null : all[i % 2].id])) };
+}
 export function inventedCalls() {
   const leads = [["l0", "Bluff Machine Works", "Waco", "TX"], ["l1", "Cedar Metal Forming", "Canton", "OH"], ["l2", "Pike Plating", "Flint", "MI"], ["l3", "Vela Castings", "Tyler", "TX"], ["l4", "Osage Gear", "Dayton", "OH"]].map(([id, business, city, state]) => ({ id, business, city, state }));
   const outcomes = ["meet_booked", "no_answer", "voicemail", "not_interested", "callback", "no_answer", "voicemail", "wrong_number"], reps = inventedTeams().teams.flatMap((t) => t.people);
@@ -179,7 +184,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const rows = inventedRows();
   const caller = await inventedCaller();
   const view = { ...adminView(rows, { now: NOW }), work: workView(rows, { now: NOW }) };
-  const money = moneyView(rows, { now: NOW }), demos = demosView(rows, { now: NOW }), argo = argoView(rows, { now: NOW }), log = activityLog(rows);
+  const money = moneyView(rows, { now: NOW }), demos = demosView({ ...rows, closers: inventedClosers(rows.meets) }, { now: NOW }), argo = argoView(rows, { now: NOW }), log = activityLog(rows);
   const teams = inventedTeams(), calls = callsView(inventedCalls(), teams, { now: NOW });
   const today = todayView({ view, demos, calls, teams }, { now: NOW }), empty = todayView({ view: adminView({}, { now: NOW }), demos: demosView({}, { now: NOW }), calls: callsView(), teams: { teams: [], left: [] } }, { now: NOW });
   const check = { ...await liveCheck({ env: { VERCEL_GIT_COMMIT_SHA: "70427e1c", VERCEL_GIT_COMMIT_MESSAGE: "The private page says what to do next", SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x", CHECKOUT_TOKEN_SECRET: "x", RESEND_API_KEY: "x", STRIPE_TEST_SECRET_KEY: "sk_test_x", STRIPE_CHECKOUT_PRICE_ID: "x" }, reach: { database: async () => {} }, now: NOW, clock: () => 0 }) };

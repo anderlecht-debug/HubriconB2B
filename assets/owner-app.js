@@ -1014,5 +1014,7 @@ document.addEventListener("submit", (e) => {
   if (!f) return;
   e.preventDefault();
   const said = Object.fromEntries([...new FormData(f)].map(([k, v]) => [k, String(v).trim()]));
-  location.hash = `business?${new URLSearchParams({ thing: f.dataset.kind, key: f.dataset.key, ...said })}`;
+  // a list's own address, its filters with it, or the page of the one thing
+  const to = f.dataset.to ? Object.fromEntries(new URLSearchParams(f.dataset.to.replace(/^#?business\??/, ""))) : { thing: f.dataset.kind, key: f.dataset.key };
+  location.hash = `business?${new URLSearchParams({ ...to, ...said })}`;
 });

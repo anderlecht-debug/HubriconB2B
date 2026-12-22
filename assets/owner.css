@@ -592,10 +592,11 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ok-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-top: 0; }
 }
 .ob-try { margin: 0 0 var(--s-5); }
+.ob-try-all { padding: 0 0 var(--s-3); border: 0; }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }
 /* on a phone the units give way, so the price or cost now and tried both stay */
-@media (max-width: 700px) { .ob-try .ws-table :is(th, td):nth-child(n) { display: table-cell; padding: 7px var(--s-2); } .ob-try .ws-table :is(th, td):nth-child(2) { display: none; } }
+@media (max-width: 700px) { .ob-try .ws-table :is(th, td):nth-child(n) { display: table-cell; padding: 7px var(--s-1); } .ob-try .ws-table :is(th, td):nth-child(2) { display: none; } .ob-try .ws-table tbody th { overflow-wrap: anywhere; } }
 .ob-try-l { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
 /* a thing's trend: what it reads as, its 4-week bars, and the next 4 weeks as a range (lib/trend.js) */
 .ob-tr { margin: 0 0 var(--s-5); }

@@ -94,7 +94,7 @@ weekday ("every Friday" shows on Fridays), and a customer named is the only one 
 
 ### Their own kinds
 
-`node scripts/trial/own_kinds.mjs` puts 320 sentences about the things only one shop has (presses, permits, bee yards) [measured] [count]
+`node scripts/trial/own_kinds.mjs` puts 410 sentences about the things only one shop has (presses, permits, bee yards) [measured] [count]
 to the same path, on 23 invented shops, and sets the rows each list shows beside the rows a sensible [measured] [count]
 person would want.
 An agent that had not seen the reader (`lib/own_kind_lists.js`) wrote the shops, the sentences and the answers.
@@ -107,8 +107,19 @@ An agent that had not seen the reader (`lib/own_kind_lists.js`) wrote the shops,
 | Nothing kept answers it: rightly no list | 34 of 40 | [measured: on invented sentences] [count] |
 
 Before, the same path made the right list for none of them, since the ear knew only the shared kinds. The reader has since [inference]
-learned from these too, and now gets 78 of the 80 and 39 of the 40, which shows only what was fixed. A new owner's words [measured: on invented sentences] [count]
-should be expected to do as the first reading did. [inference] The list is shown with the line it is drawn at before the owner keeps it.
+learned from these too, and now gets 78 of the 80 and 39 of the 40, which shows only what was fixed. [measured: on invented sentences] [count]
+
+Those sentences ask fairly directly. The third set, `roundabout`, is 90 more, by an agent that had not seen the reader: [measured] [count]
+a story and then the ask, as in "Which house is standing bare?". The reader gets 1 of the 70 that something kept answers, and nothing for most. [measured: on invented sentences] [count]
+So the words of an owner who talks that way are the AI builder's to read (`lib/ai_build.js`), and the reader's part is to know when it has not understood.
+
+| `roundabout`: lists said to be sure enough that nothing asks again (2026-12-22) | Before | Now | Basis |
+|---|---|---|---|
+| Said to be sure | 10 | 4 | [measured: on invented sentences] [count] |
+| Of those, not what was asked | 9 | 3 | [measured: on invented sentences] [count] |
+
+A word the list does not use now makes the reader unsure, and the list's own line names the word. The 3 left come from the ear, [measured: on invented sentences] [count]
+which hears a shared list (late payers, stock running low) in a sentence about the shop's own things. The list is shown with the line it is drawn at before the owner keeps it.
 
 ### Gap by gap
 
