@@ -10,6 +10,10 @@
       "destination": "/api/mcp"
     },
     {
+      "source": "/join/:meet",
+      "destination": "/api/book?join=:meet"
+    },
+    {
       "source": "/pay",
       "destination": "/api/pay"
     },
