@@ -108,7 +108,8 @@ A **table can be filled in** (`fill`): a box in each row for what no file says, 
 and product line, a supplier's lead days (`lib/ontology.js` SHEETS). It is the sheet of "Many edits at once" below on the
 tool's own set, saved the same way: all together or not at all, by the roles that may edit, with "Put them back". So a tool
 can ask for what it is missing: the customers with no kind, biggest first, and each one leaves the list once it is filled in.
-The boxes stand right after the name, and a tool has one such table.
+The boxes stand right after the name, and a tool has one such table. What was typed on another screen, or on a row that
+has since left the list, is named beside Save and can be dropped by itself, so it never holds the rest back.
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
