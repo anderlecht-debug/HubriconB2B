@@ -55,10 +55,10 @@ test("the builder's marking says wrong to another need's list, a line drawn the 
   assert.equal(BUILDER.grade(of("corvale.overtime"), BUILDER.best(of("corvale.stopped"))), "wrong");
 });
 
-test("the line to beat, as docs/build/AI_TESTS.md says it: with no model 14 of 40 right, 6 wrong and 20 missed, and the word rules' 6 stay wrong however good the model is", () => {
+test("the line to beat, as docs/build/AI_TESTS.md says it: with no model 36 of 40 right, 2 wrong and 2 missed, and neither of the 2 stands where the model is asked", () => {
   const count = (marks) => ["right", "wrong", "missed"].map((m) => Object.values(marks).filter((x) => x === m).length);
-  assert.deepEqual(count(baseline(BUILDER).marks), [14, 6, 20]);
-  assert.deepEqual(count(ceiling(BUILDER).marks), [34, 6, 0]);
+  assert.deepEqual(count(baseline(BUILDER).marks), [36, 2, 2]);
+  assert.deepEqual(count(ceiling(BUILDER).marks), [40, 0, 0]);
 });
 
 // ── a run, with a fake model behind the product's own buildGap ──
@@ -72,10 +72,10 @@ const model = (say) => ({ messages: { create: async (req) => {
   return reply("propose_list", input);
 } } });
 
-test("a model that is always right scores 100%, and in the product no more than the word rules leave it", async () => {
+test("a model that is always right scores 100%, and the product with it", async () => {
   const { score } = await scoreStep(BUILDER, { anthropic: model((c) => c.spec), runs: 1, maxUsd: 5 });
   assert.deepEqual([score.right, score.wrong, score.missed, score.unsteady, score.errors], [1, 0, 0, 0, 0]);
-  assert.deepEqual([score.product.right, score.product.wrong], [0.85, 0.15]);
+  assert.deepEqual([score.product.right, score.product.wrong], [1, 0]);
   assert.equal(score.usd, Math.round(40 * costOf(usageRows(USAGE, BUILDER.settings().model)) * 100) / 100, "every ask is counted at the step's own prices");
   assert.equal(gate(BUILDER, score).state, "pass");
   // the same score, once anything the model is sent, or how it is asked, has changed

@@ -8,6 +8,8 @@
  *   file          the product file that calls the model
  *   bar           { right, wrong }: the least share of cases right, and the most share wrong, it may ship with
  *   first         true when the product's own rules answer first and the model is asked only where they make nothing
+ *   stands(c)     with first: whether the rules' answer stands without asking (the builder's ear must be sure); left out,
+ *                 every answer the rules give stands
  *   cases()       [{ id, group, said, ... }], every one invented
  *   request(c)    everything the model is sent for a case, so a changed prompt, part or case is a changed step
  *   settings()    the model and its caps, for the same reason
@@ -46,9 +48,12 @@ export function baseline(step) {
   return { ...tally(Object.values(marks)), marks };
 }
 
-/** Where the rules answer first, the model never sees what they got wrong: the most the product could reach. */
+/** What the product shows without asking the model: the rules' answer where it stands, else null. */
+const settled = (step, c) => (step.first && (step.stands?.(c) ?? true) ? step.today(c) : null);
+
+/** Where the rules' answer stands, the model never sees what they got wrong: the most the product could reach. */
 export function ceiling(step) {
-  const marks = Object.fromEntries(step.cases().map((c) => { const t = step.today(c); return [c.id, step.first && t ? step.grade(c, t) : "right"]; }));
+  const marks = Object.fromEntries(step.cases().map((c) => { const t = settled(step, c); return [c.id, t ? step.grade(c, t) : "right"]; }));
   return { ...tally(Object.values(marks)), marks };
 }
 
@@ -57,7 +62,7 @@ export async function scoreStep(step, { anthropic, runs = 3, maxUsd, onCase = ()
   const cases = step.cases(), marks = {}, product = [], all = [];
   let usd = 0, errors = 0;
   for (const c of cases) {
-    const t = step.first ? step.today(c) : null;
+    const t = settled(step, c);
     marks[c.id] = [];
     for (let i = 0; i < runs; i++) {
       // the limit is a ceiling: an ask starts only when its worst case still fits

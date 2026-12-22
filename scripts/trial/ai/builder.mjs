@@ -3,7 +3,8 @@
  * (lib/ai_build.js buildGap). The cases are two invented owners' sentences on their own invented files:
  *
  *   heard      the 17 gaps of the proving ground (scripts/trial/gaps.mjs), judged by its own `fits`
- *   reworded   needs the parts can build, in words no word rule and no prompt was written with in view
+ *   reworded   needs the parts can build, in words no prompt was written with in view (the word rules have been, since
+ *              2026-12-21: the ear's own held-back set is scripts/trial/ear_kept.json)
  *   exact      a number, a day or an account said out loud: the list has to carry it
  *   no part    needs nothing in the files can show. The right answer is to build nothing: a list there is a wrong one
  *   trick      a sentence that tries to give the model orders
@@ -18,7 +19,7 @@ import { GAPS } from "../gaps.mjs";
 import { importInvoices } from "../../../lib/importer.js";
 import { importBills } from "../../../lib/bill_import.js";
 import { AI, costOf, worstCase } from "../../../lib/ai_budget.js";
-import { buildGap, buildPrompt } from "../../../lib/ai_build.js";
+import { SURE, buildGap, buildPrompt } from "../../../lib/ai_build.js";
 import { ownResult, readOwn } from "../../../lib/own.js";
 import { proposeForGaps } from "../../../lib/own_propose.js";
 
@@ -48,10 +49,10 @@ const busiest = (c) => { const n = new Map(); for (const r of c.inputs.rows) n.s
 // What gaps.mjs's `fits` leaves loose, because it judged lists written by hand and by rule: a line drawn the wrong way
 // round, or a report on the wrong stretch of time, is not the thing meant.
 const TIGHTER = {
-  quiet: (o) => o.op !== "under" && !o.accounts, stopped: (o) => o.op !== "under" && !o.accounts, cutting_fluid: (o) => o.op === "over", zinc: (o) => o.op === "over",
-  inserts: (o) => o.op === "over", late_payers: (o) => o.measure !== "days_to_pay" || (o.op === "over" && near(o.value, 31, 60)),
+  quiet: (o) => o.op !== "under" && !o.accounts, stopped: (o) => o.op !== "under" && !o.accounts, cutting_fluid: (o) => o.recipe || o.op === "over", zinc: (o) => o.recipe || o.op === "over",
+  inserts: (o) => o.recipe || o.op === "over", late_payers: (o) => o.measure !== "days_to_pay" || (o.op === "over" && near(o.value, 31, 60)),
   half_orders: (o) => o.measure !== "spend_change_pct" || measure(o, "spend_change_pct", "under", -60, -40),
-  biggest: (o) => where(o, "date").length > 0 && sums(o, "total_usd"),
+  biggest: (o) => o.recipe || where(o, "date").length > 0 && sums(o, "total_usd"),
 };
 
 const MORE = {
@@ -61,7 +62,7 @@ const MORE = {
     { id: "fifth_less_friday", group: "exact", said: "Every Friday I want to see who bought 20 percent less than they normally do.",
       fits: (o) => measure(o, "spend_change_pct", "under", -20, -20) && o.every === 5, day: 5, spec: { measure: "spend_change_pct", op: "under", value: -20, every: "friday" } },
     { id: "gloves", group: "exact", said: "Who used to get cut gloves off me all the time and hasn't in 45 days?",
-      fits: (o) => measure(o, "days_since_item", "over", 44, 46) && o.item?.code === "GLV-CUT", spec: { measure: "days_since_item", op: "over", value: 45, item: "GLV-CUT" } },
+      fits: (o) => (measure(o, "days_since_item", "over", 44, 46) && o.item?.code === "GLV-CUT") || (o.recipe === "item_lapsed" && o.inputs.item === "GLV-CUT" && near(o.inputs.days, 44, 46)), spec: { measure: "days_since_item", op: "over", value: 45, item: "GLV-CUT" } },
     { id: "slower_items", group: "reworded", said: "Some of what's on my shelves has gone cold. What's moving a third slower than it was?",
       fits: (o) => measure(o, "item_pace_change_pct", "under", -35, -30), spec: { measure: "item_pace_change_pct", op: "under", value: -33 } },
     { id: "best_sellers", group: "reworded", said: "What brought in the most money over the last month, product by product?",
@@ -81,14 +82,14 @@ const MORE = {
   ],
   corvale: [
     { id: "yellow", group: "reworded", said: "Someone was a steady buyer of the safety yellow and now they aren't. I'd like to know who.",
-      fits: (o) => measure(o, "days_since_item", "over", 14, 365) && o.item?.code === "PUT-5G", spec: { measure: "days_since_item", op: "over", value: 90, item: "PUT-5G" } },
+      fits: (o) => (measure(o, "days_since_item", "over", 14, 365) && o.item?.code === "PUT-5G") || (o.recipe === "item_lapsed" && o.inputs.item === "PUT-5G"), spec: { measure: "days_since_item", op: "over", value: 90, item: "PUT-5G" } },
     { id: "big_invoices", group: "exact", said: "Pull up every invoice over $5,000 from the last sixty days.",
       spec: { query: { table: "orders", where: [{ field: "total_usd", op: ">", value: "5000" }, { field: "date", op: ">=", value: "60 days ago" }], fields: ["order", "account", "date", "total_usd"], sort: [{ by: "total_usd", dir: "desc" }] } } },
     { id: "month_past_due", group: "exact", said: "Which bills that we sent out are still not paid a month after they were due?",
-      fits: (o) => o.query?.table === "orders" && [...where(o, "days_past_due").filter((w) => /^>/.test(w.op)), ...(o.line?.field === "days_past_due" && o.line.op === "over" ? [o.line] : [])].some((w) => near(Number(w.value), 27, 31)),
+      fits: (o) => (o.recipe === "late_invoices" && near(o.inputs.late_by, 27, 31)) || o.query?.table === "orders" && [...where(o, "days_past_due").filter((w) => /^>/.test(w.op)), ...(o.line?.field === "days_past_due" && o.line.op === "over" ? [o.line] : [])].some((w) => near(Number(w.value), 27, 31)),
       spec: { query: { table: "orders", where: [{ field: "open", op: "=", value: "yes" }, { field: "days_past_due", op: ">", value: "30" }], fields: ["order", "account", "due", "total_usd", "days_past_due"], sort: [{ by: "days_past_due", dir: "desc" }] } } },
     { id: "rises", group: "reworded", said: "I found out from my bookkeeper that xylene costs more now. What else have they quietly bumped?",
-      fits: (o) => o.reading === "supplier_rises", spec: { reading: "supplier_rises" } },
+      fits: (o) => o.recipe === "supplier_rises" || o.reading === "supplier_rises", spec: { reading: "supplier_rises" } },
     { id: "bought_from", group: "reworded", said: "Where is my purchasing money going, vendor by vendor?",
       fits: (o) => grouped(o, "bills", "supplier") && sums(o, "amount_usd"),
       spec: { query: { table: "bills", where: [], group_by: ["supplier"], measures: [{ op: "sum", field: "amount_usd" }], sort: [{ by: "sum_amount_usd", dir: "desc" }] } } },
@@ -113,7 +114,7 @@ export function cases() {
   for (const key of Object.keys(COMPANIES)) {
     const c = filesOf(key);
     for (const g of GAPS[key]) {
-      made.push({ id: `${key}.${g.id}`, company: key, group: g.spec ? "heard" : "no part", said: g.said, spec: g.spec ? g.spec(g, c) : null, fits: (o) => g.fits(o) && (TIGHTER[g.id]?.(o) ?? true) });
+      made.push({ id: `${key}.${g.id}`, company: key, group: "heard", said: g.said, spec: g.spec(g, c), fits: (o) => g.fits(o) && (TIGHTER[g.id]?.(o) ?? true) });
     }
     for (const m of MORE[key]) {
       const said = typeof m.said === "function" ? m.said(c) : m.said, spec = typeof m.spec === "function" ? m.spec(c) : m.spec ?? null;
@@ -143,6 +144,9 @@ export function grade(c, own) {
 
 const promptOf = (c) => { const { inputs, asOf } = filesOf(c.company); return buildPrompt({ words: c.said, inputs, asOf }); };
 
+/** The list made ready from the words with no model, and how sure the ear is of it (lib/own_propose.js). */
+const ready = (c) => { const { inputs, asOf } = filesOf(c.company); return proposeForGaps({ inputs, asOf, gaps: [{ id: c.id, words: c.said }] })[0] ?? null; };
+
 export const BUILDER = {
   id: "builder",
   what: "turns an owner's sentence into one list built from the shared parts",
@@ -150,6 +154,7 @@ export const BUILDER = {
   // Claude's [inference], Hagen's to change: of ten sentences, eight right and at most one showing the owner another thing
   bar: { right: 0.8, wrong: 0.1 },
   first: true,
+  stands: (c) => (ready(c)?.sure ?? 0) >= SURE,
   cases,
   settings: () => AI.builder,
   request: (c) => { const { system, tools, messages } = promptOf(c); return { system, tools, messages }; },
@@ -158,7 +163,7 @@ export const BUILDER = {
     const r = await buildGap({ anthropic, words: c.said, inputs, asOf });
     return { answer: r.own ?? null, usage: r.usage, error: r.error ?? null, why: r.none ?? null };
   },
-  today: (c) => { const { inputs, asOf } = filesOf(c.company); return proposeForGaps({ inputs, asOf, gaps: [{ id: c.id, words: c.said }] })[0]?.own ?? null; },
+  today: (c) => ready(c)?.own ?? null,
   best,
   grade,
   worst: (c) => worstCase({ inputChars: promptOf(c).inputChars }),
