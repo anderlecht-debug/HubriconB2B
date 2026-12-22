@@ -604,11 +604,32 @@ document.addEventListener("submit", async (e) => {
   const words = box.value.trim();
   if (!words) { box.focus(); return; }
   button.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: "say", words } });
+  const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
   if (status === 200) { box.value = ""; view = data.view; draw(); }
   else button.disabled = false;
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
+  const said = $("[data-gap-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+// an example about their own business goes in the box, and so do the words of a gap to say another way: the owner sends it
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-gap-try], [data-gap-again]"), box = b && $("[data-gap-words]");
+  if (!box) return;
+  box.value = b.dataset.gapTry ?? b.dataset.words;
+  if (b.dataset.gapAgain) box.form.dataset.instead = b.dataset.gapAgain; else delete box.form.dataset.instead;
+  box.focus();
+  box.scrollIntoView({ block: "center" });
+});
+// which list a gap meant, picked from the ones its words could have (lib/owner_gaps.js nearOf)
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-gap-mean]");
+  if (!b) return;
+  b.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: "mean", id: b.dataset.gapOf, key: b.dataset.gapMean } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); }
+  else b.disabled = false;
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
