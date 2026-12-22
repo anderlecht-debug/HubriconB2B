@@ -310,6 +310,25 @@ export const JOURNEYS = [
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
+    surface: "app", name: "odd", says: "mistakes typed into the files are on the map, each opens its own line, and the item's page shows its own",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business`, { waitUntil: "load" });
+      await page.waitForSelector(".ob-odd");
+      const said = await page.locator(".ob-odd").innerText();
+      check("a slipped decimal, a zero too many and a bill there twice are each said", /slipped decimal/.test(said) && /zero too many/.test(said) && /is there twice/.test(said), said.slice(0, 400));
+      await shot("map");
+      const row = page.locator(".ob-odd li", { hasText: "slipped decimal" });
+      await row.locator("a").click();
+      await page.waitForSelector(".om-thing-h");
+      check("it opens the line itself, which says the same", /thing=order_line/.test(page.url()) && /slipped decimal/.test(await page.locator(".ob-odd").innerText()), page.url());
+      await page.locator('.om-panels a[href*="thing=item"]').first().click();
+      await page.waitForFunction(() => /thing=item/.test(location.hash) && document.querySelector(".ob-odd") && document.querySelector(".ob-tr"));
+      const own = await page.locator(".ob-odd").innerText();
+      check("the item's own page carries it, and only its own", /slipped decimal/.test(own) && !/is there twice/.test(own), own.slice(0, 300));
+      await shot("item");
+    },
+  },
+  {
     surface: "app", name: "offline-map", says: "a screen that can't be fetched leaves the owner where they were, and says so",
     async go({ page, url, context, check, shot }) {
       await page.goto(`${url}/#business`, { waitUntil: "load" });

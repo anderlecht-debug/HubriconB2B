@@ -508,6 +508,15 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-tr-n summary { padding: 12px 0; font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
 .ob-tr-n[open] .ws-table { max-width: 420px; }
 @media (max-width: 700px) { .ob-tr-b { grid-template-columns: minmax(0, 1fr); } .ob-tr-k { justify-content: flex-start; } }
+/* lines far from what came before them, for the owner to look at (lib/odd.js) */
+.ob-odd { margin: 0 0 var(--s-5); }
+.ob-odd-l { margin: 0; padding: 0 var(--s-4); list-style: none; }
+.ob-odd-l li { padding: var(--s-3) 0; border-bottom: 1px solid var(--ws-rule); font-size: var(--t-14); }
+.ob-odd-l li:last-child { border-bottom: 0; }
+.ob-odd-l p { margin: 0; }
+.ob-odd-t { font-weight: 600; }
+.ob-odd-t span { font-weight: 400; color: var(--ink-3); }
+.ob-odd > .ob-why { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--ws-rule); }
 .om-every { margin-bottom: var(--s-5); }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
