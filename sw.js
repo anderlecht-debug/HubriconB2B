@@ -1,6 +1,6 @@
 // The owner app's service worker (docs/history/SPEC.md section 10): it lets the app install to a phone or
 // laptop home screen, and shows the owner's alerts (section 8, task 7g-2): their first morning and Monday's
-// lists; and Hagen's alerts from the Forest (task 8c). It
+// lists; and Hagen's alerts from the private page (task 8c). It
 // keeps nothing offline: every page and every figure comes fresh from the server, so the tree is never an
 // old copy.
 self.addEventListener("install", () => self.skipWaiting());
@@ -17,7 +17,7 @@ self.addEventListener("push", (e) => {
   }));
 });
 
-// a tap opens where the alert points (an owner's The Calls, or Hagen's Forest), in that app's window
+// a tap opens where the alert points (an owner's The Calls, or Hagen's private page), in that app's window
 // when one is already open
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

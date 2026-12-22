@@ -1,5 +1,5 @@
 // The golden path (docs/history/SPEC.md section 1): the whole chain, from a lead the list engine found to the
-// Forest showing it all, run as one story in test mode on fakes. Nothing reaches a network, a database, Stripe
+// private page showing it all, run as one story in test mode on fakes. Nothing reaches a network, a database, Stripe
 // or an inbox, and every business, person and figure is invented.
 //
 // The chain crosses into Python once, at a file both sides hold to:
@@ -17,7 +17,7 @@ import { createECDH } from "node:crypto";
 import { isTestMode } from "../lib/test_mode.js";
 import { PREFIX, FIXED_DAY, build } from "./fixtures/henderson/make.mjs";
 import { memoryCaller } from "../lib/caller_data.js";
-import { handleForest } from "../lib/forest_route.js";
+import { handleAdmin } from "../lib/admin_route.js";
 import { personalise, EXPORT_LINK } from "../lib/meet.js";
 import { DISCOVERY } from "../lib/demo.js";
 import { ownerPage } from "../lib/owner_page.js";
@@ -33,7 +33,7 @@ import { memoryStore } from "../lib/agent_store.js";
 import { handleOwner } from "../lib/owner_route.js";
 import { runAgent } from "../lib/agent.js";
 import { handleStripeEvent } from "../lib/stripe_events.js";
-import { forestView } from "../lib/forest.js";
+import { adminView } from "../lib/admin.js";
 import { deliverToHagen, memoryFounderStore } from "../lib/founder_push.js";
 import { newVapidKeys } from "../lib/push.js";
 
@@ -46,7 +46,7 @@ const at = (iso) => new Date(iso);
 // Monday 30 November 2026, in Dallas: the night's list, the call at 9, the Meet at 2, the card and setup on it
 const CALL = at("2026-11-30T15:00:00Z"), MEET = "2026-11-30T20:00:00.000Z", DROP = at("2026-11-30T20:05:00Z");
 const CARD = at("2026-11-30T20:15:00Z"), SETUP = at("2026-11-30T20:20:00Z");
-const LATER = at("2027-01-21T12:00:00Z");                                  // weeks on, when the Forest is read
+const LATER = at("2027-01-21T12:00:00Z");                                  // weeks on, when the private page is read
 const MEET_LINK = "https://meet.google.com/abc-defg-hij";
 const KEYS = newVapidKeys();
 const ENV = { ...CARD_ENV, TEST_MODE: "1", SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: "service",
@@ -65,13 +65,13 @@ const wire = async (url, init) => {
   world.pushes.push({ url, at: init?.headers?.TTL ?? null });
   return { ok: true, status: 201 };
 };
-const forest = (body, q = "") => handleForest(new Request(`https://www.hubricon.com/api/forest${q}`, body
-  ? { method: "POST", headers: { authorization: "Bearer t" }, body: JSON.stringify(body) } : { headers: { authorization: "Bearer t" } }),
+const admin = (body, q = "") => handleAdmin(new Request(`https://www.hubricon.com/api/admin${q}`, body
+  ? { method: "POST", headers: { host: "www.hubricon.com", origin: "https://www.hubricon.com" }, body: JSON.stringify(body) } : { headers: { host: "www.hubricon.com", origin: "https://www.hubricon.com" } }),
   { env: ENV, access: async () => "ok", caller: world.caller, now: () => world.now });
 const owner = (method, body, query = "") => handleOwner(new Request(`https://www.hubricon.com/api/owner${query}`, { method,
   headers: { authorization: "Bearer tok-owner", ...(body ? { "content-type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined }),
   { env: ENV, db: world.db, makeStore: () => world.store, now: () => world.now });
-// Hagen's phone, with the Forest's alerts turned on: its own key pair and auth secret
+// Hagen's phone, with the private page's alerts turned on: its own key pair and auth secret
 const phone = createECDH("prime256v1");
 phone.generateKeys();
 const PHONE = { endpoint: "https://web.push.apple.com/hagen-phone", p256dh: phone.getPublicKey().toString("base64url"), auth: Buffer.from("0123456789abcdef").toString("base64url") };
@@ -101,7 +101,7 @@ step(1, "the list engine adds a qualified lead, and it shows in the caller dashb
   assert.equal(LEAD.qualified, true);
   assert.ok(LEAD.competitor && LEAD.competitor_fact && LEAD.why, "with a competitor and its fact");
   world.now = CALL;
-  const { caller } = await (await forest(null, "?room=caller")).json();
+  const { caller } = await (await admin(null, "?room=caller")).json();
   assert.equal(caller.lead.business, LEAD.business);
   assert.equal(caller.lead.city, LEAD.city);
   assert.equal(caller.lead.competitor, LEAD.competitor);
@@ -112,7 +112,7 @@ step(1, "the list engine adds a qualified lead, and it shows in the caller dashb
 
 step(2, "Meet booked creates the invite, prepares the file link, and fills the demo with the lead's company and city", async () => {
   world.now = CALL;
-  const res = await forest({ call: { lead: "00000000-0000-4000-8000-0000000000a1", outcome: "meet_booked", step: 8, okToText: true,
+  const res = await admin({ call: { lead: "00000000-0000-4000-8000-0000000000a1", outcome: "meet_booked", step: 8, okToText: true,
     meet: { at: MEET, email: `${LEAD.owner_first.toLowerCase()}@${LEAD.domain}` } } });
   assert.equal(res.status, 200);
   ({ booked } = await res.json());
@@ -122,15 +122,15 @@ step(2, "Meet booked creates the invite, prepares the file link, and fills the d
   assert.ok(booked.message.text.includes(EXPORT_LINK.replace("https://", "")), "and the link the export is dropped on");
   assert.ok(booked.message.text.includes(booked.message.fileLink) && new URL(booked.message.fileLink).searchParams.get("meet"), "the Meet's own, so a file dropped on it fills this demo");
   assert.ok(!booked.message.fileLink.includes(booked.meet.id), "its id sealed, never shown");
-  const { demo } = await (await forest(null, `?demo=${booked.meet.id}`)).json();
+  const { demo } = await (await admin(null, `?demo=${booked.meet.id}`)).json();
   assert.equal(demo.business, LEAD.business);
   assert.equal(demo.city, LEAD.city);
   const view = personalise(JSON.parse(readFileSync(new URL("../assets/demo-henderson.json", import.meta.url), "utf8")), demo);
   assert.ok(ownerPage(view, { room: "home", width: 1120, height: 770 }).includes(LEAD.business));
   assert.deepEqual(view.sample, { city: LEAD.city, business: LEAD.business });
-  // the Meet happens: the discovery answers are kept, and the Forest counts it demoed
+  // the Meet happens: the discovery answers are kept, and the private page counts it demoed
   world.now = at(MEET);
-  assert.equal((await forest({ demoDone: { meet: booked.meet.id, answers: [{ question: DISCOVERY[0].q, answer: "About 40" }] } })).status, 200);
+  assert.equal((await admin({ demoDone: { meet: booked.meet.id, answers: [{ question: DISCOVERY[0].q, answer: "About 40" }] } })).status, 200);
   assert.deepEqual(await hagenHears(), ["A Meet was booked"]);
 });
 
@@ -147,7 +147,7 @@ step(3, "a sample invoice export dropped on the Meet's file link is read within 
   const res = await handleBook(new Request("https://www.hubricon.com/api/book", { method: "POST", body: JSON.stringify(dropNotice(m, { meet: token })) }),
     { store: world.caller, now: () => world.now, ip: "192.0.2.30", meetOf: (t, now) => readMeetToken(meetSecret(ENV), t, { now }) });
   assert.equal(res.status, 200);
-  const { demo } = await (await forest(null, `?demo=${booked.meet.id}`)).json();
+  const { demo } = await (await admin(null, `?demo=${booked.meet.id}`)).json();
   assert.deepEqual(demo.figures, m.kept, "the counts, never a row");
   assert.deepEqual(await hagenHears(), ["A file was dropped"]);
 });
@@ -225,13 +225,13 @@ step(6, "Stripe charges the second month on the same card, and the webhook mirro
   assert.equal(client.status, "active");
 });
 
-step(7, "the Forest shows all of it, and Hagen receives the push notifications", async () => {
+step(7, "the private page shows all of it, and Hagen receives the push notifications", async () => {
   world.now = LATER;
   const events = [...(world.db.store.funnel_events ?? []), ...world.caller.state.events.map((e, i) => ({ id: `c${i}`, ...e }))];
-  const v = forestView({ clients: world.db.store.clients.map((c) => ({ ...c, created_at: CARD.toISOString() })),
+  const v = adminView({ clients: world.db.store.clients.map((c) => ({ ...c, created_at: CARD.toISOString() })),
     invoices: world.db.store.invoices, events, log: world.store.logs }, { now: LATER });
-  const tree = v.trees.find((x) => x.id === clientId);
-  assert.equal(tree.stage, "paying", "paid at signing, and paying");
+  const client = v.clients.find((x) => x.id === clientId);
+  assert.equal(client.stage, "paying", "paid at signing, and paying");
   assert.equal(v.pipeline.find((p) => p.key === "paying").count, 1);
   // every alert reached Hagen's phone in its moment, each once
   const heard = [...founder.claimed.values()].map((c) => c.title);

@@ -61,7 +61,7 @@ through the connector.
 |---|---|---|
 | `Nothing goes out until you tap Send.` | A list has no Send, and nothing in the app has one | `This list sends nothing.` |
 | `It refreshes each morning from your invoice file.` | No file arrives each morning; files come when the owner sends them | `Checked again on every file you send.` |
-| `I've written it down for Hagen.` | The Forest shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the Forest lists unanswered asks with their words |
+| `I've written it down for Hagen.` | Hagen's private page shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the private page lists unanswered asks with their words |
 | `typed by nobody`, `he typed none of it` | Someone typed every invoice | `Built from the invoices you already have.` |
 | A line asking for a delivery log (hormozi-offer-architect's draft, 2026) | No delivery-log reader exists | Name only the files Hubris reads |
 | The owner's AI "writes nothing" | `propose_move` stores a proposal for Hagen | "stores only a proposal for Hagen" |
@@ -83,7 +83,7 @@ In this order:
 | Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
 | Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Built and kept with a tap ("Ready on day one" below) |
 | A follow-up on a list: a note drafted when an account enters it, waiting for the owner's tap | After kept lists |
-| The Forest lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
+| The private page lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
 
 Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
 names must be one of the owner's own; a link carries conditions, never matched accounts; caps on a link's size, its
@@ -157,7 +157,7 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 | The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Built; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | What Hubris watches | Once each morning, every kept list due that day is set beside what it held at its last look. Who came onto it goes out as one push that names them; nobody new, no push, and none beside Monday's. Today marks each new name for a week, puts it first, and says who is no longer on the list; a file that lands later in the day marks its new names at once. On a Monday, Monday's own push names them. An item is known by its code and a business by its key, so a changed spelling is not somebody new. A query list that reaches the 200 rows a query hands back is not watched. The first look only learns the list. The memory is one `lists_watched` line in the client's log, written only when something moved, so there is no migration. One name is one entry: a second late invoice from an account already on the list is not told as new. `lib/ontology_alerts.js` does the same for a built tool's check, and joins this pass once tools are kept per business (ARGO.md, step two) | `lib/own_watch.js`, `lib/owner_mornings.js` newOnLists |
-| The inbox | Everything that waits for the owner's yes is one card, first on Today: a change to the map their own AI proposed, with Keep it and No; a draft it kept, whole, with Copy it, I sent it and Drop it; a list built from their own words and not kept yet; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
+| The inbox | Everything that waits for the owner's yes is one card, first on Today: a change to the map their own AI proposed, with Keep it and No; a draft it kept, whole, with Copy it, I sent it and Drop it; a list built from their own words and not kept yet; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. A manager's card holds the names and the lists only: what the owner's AI drafted or proposed is the owner's alone (`docs/build/ACCESS.md`). Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Built leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
 
 What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.
@@ -219,7 +219,8 @@ Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company get
 | Piece | State | Where |
 |---|---|---|
 | Hubricon's own sign-in (2026-12-19, replacing Google, Microsoft and the emailed link): a passkey opens the app, an emailed code lets a new device make one, sessions of 12 hours at most. See `docs/build/SIGN_IN.md` | Built; Hagen applies the migration and sets `SIGN_IN_SECRET` (HAGEN.md) | `lib/sign_in_server.js`, `assets/sign-in.js`, `app.html` |
-| The company workspace made from the email domain; people and roles (owner, manager, sales, office, warehouse); Today cut by role; the Record naming who said yes | Next; one migration | |
+| The company workspace made from the email domain; Today cut by role | Next | |
+| People and roles (owner, manager, sales, office, warehouse), costs and prices held back, a log of who saw what (`docs/build/ACCESS.md`) | Built; waits for its migration | `lib/access.js`, `lib/people.js` |
 | Read-only connections, accounting first, never the bank; the site's promise and the terms change the day the first ships | After | |
 | The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Four states built in the top bar (below); measured and the pushes next | `lib/hubris_state.js`, `lib/owner_page.js` topBar |
 
@@ -327,7 +328,7 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 | Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and on Keep, never built twice. The request never carries it | `lib/owner_route.js` |
 | The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
 | The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |
-| What Hagen sees | The Forest, Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/forest_rooms.js` moneyView, `lib/forest_page.js` moneyRoom |
+| What Hagen sees | The private page (`/admin`), Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/admin_rooms.js` moneyView, `lib/admin_page.js` moneyRoom |
 | The cost | Model `claude-opus-5-6` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
 
 Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
@@ -350,5 +351,5 @@ most one build's worst case. The engine makes no Anthropic call of its own.
 
 ## Next action
 
-Build the kept list with the red team's fixes above, and with it the Forest's list of what owners asked that Hubris
+Build the kept list with the red team's fixes above, and with it the private page's list of what owners asked that Hubris
 could not answer.
