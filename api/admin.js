@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import Stripe from "stripe";
 import { supabaseStore } from "../lib/agent_store.js";
-import { adminRows, argoRows, founderSession, logRows, meetRows, moneyRows } from "../lib/admin_data.js";
+import { adminRows, argoRows, callRows, founderSession, logRows, meetRows, moneyRows } from "../lib/admin_data.js";
 import { supabaseFounderStore } from "../lib/founder_push.js";
 import { supabaseCaller } from "../lib/caller_data.js";
 import { handleAdmin } from "../lib/admin_route.js";
@@ -19,10 +19,12 @@ const deps = (incoming) => {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return { env: process.env };
   const db = createClient(url, key, { auth: { persistSession: false } });
-  const sk = stripeKey(process.env), secret = linkSecret(process.env);
+  const sk = stripeKey(process.env), stripe = sk ? new Stripe(sk) : null, secret = linkSecret(process.env);
   return { env: process.env, access: (request, now) => founderSession(db, supabaseSignInStore(db), request, now),
-    rows: (now) => adminRows(db, { now, stripe: sk ? new Stripe(sk) : null }), money: (now) => moneyRows(db, { now }), meets: (now) => meetRows(db, { now }),
-    log: (now) => logRows(db, { now }), argo: (now) => argoRows(db, { now }), makeStore: () => supabaseStore(db),
+    rows: (now) => adminRows(db, { now, stripe }), money: (now) => moneyRows(db, { now }), meets: (now) => meetRows(db, { now }),
+    log: (now) => logRows(db, { now }), argo: (now) => argoRows(db, { now }), calls: (now) => callRows(db, { now }),
+    reach: { database: async () => { const r = await db.from("clients").select("id").limit(1); if (r.error) throw new Error(r.error.message); }, stripe: stripe ? () => stripe.balance.retrieve() : null },
+    makeStore: () => supabaseStore(db),
     devices: supabaseFounderStore(db), caller: supabaseCaller(db),
     teams: supabaseTeams(db), links: secret ? linksOf(secret, new URL(incoming.url).origin) : null };
 };

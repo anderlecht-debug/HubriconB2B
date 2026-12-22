@@ -6,7 +6,7 @@
  *   npm run verify -- doctor              is this machine ready: Chrome, the site, the app
  *   npm run verify -- list                every journey and what it proves
  *   npm run verify                        every journey, at desktop and phone width
- *   npm run verify -- demo                one surface: site, book, demo or app
+ *   npm run verify -- demo                one surface: site, book, demo, app or admin
  *   npm run verify -- app/gap site/page-argo --width phone     named journeys, one width
  *   npm run verify -- --json              the verdict as JSON on stdout
  *
@@ -20,6 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { JOURNEYS, WIDTHS } from "./journeys.mjs";
 import { appWorld, root, siteWorld } from "./world.mjs";
+import { teamsWorld } from "../trial/teams.mjs";
 
 const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
 
@@ -51,7 +52,7 @@ async function runOne(browser, journey, widthName, out) {
   const began = Date.now();
   let world, context;
   try {
-    world = journey.surface === "app" ? await appWorld(journey.world) : await siteWorld();
+    world = journey.surface === "app" ? await appWorld(journey.world) : journey.surface === "admin" ? await teamsWorld(journey.world) : await siteWorld();
     context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, timezoneId: "America/Chicago", serviceWorkers: "block" });
     context.setDefaultTimeout(20000);   // long enough for a machine that is also running the tests
     const trouble = new Set(), allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));
@@ -112,7 +113,7 @@ async function doctor() {
 async function main(args) {
   const names = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--width" && args[i - 1] !== "--out");
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
-  if (args.includes("--help")) { console.log("npm run verify -- [doctor | list | site | book | demo | app | <surface>/<journey> ...] [--width desktop|phone] [--out <folder>] [--json]"); return 0; }
+  if (args.includes("--help")) { console.log("npm run verify -- [doctor | list | site | book | demo | app | admin | <surface>/<journey> ...] [--width desktop|phone] [--out <folder>] [--json]"); return 0; }
   if (names[0] === "doctor") return doctor();
   if (names[0] === "list") { for (const j of JOURNEYS) console.log(`${`${j.surface}/${j.name}`.padEnd(26)} ${j.says}`); return 0; }
   const width = opt("--width");

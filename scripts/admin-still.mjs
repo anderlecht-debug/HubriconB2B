@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// Hagen's private page for his look: an invented book of nine clients on a fixed day, drawn by lib/admin_page.js
-// exactly as the browser draws it, on a desktop and a phone, with one client opened ("Viewing as"), Money, Demos, Argo
-// and the activity log, and the calls room mid-call and with an objection open. Every name, number and figure here is
-// invented. Pages go to the system's temp folder; the screenshots to docs/review/.
+// Hagen's private page for his look: every room, with an invented team and an invented book of nine clients on a fixed
+// day, drawn by lib/admin_page.js exactly as the browser draws it, on a desktop and a phone, with one client opened
+// ("Viewing as"), Today before anything has happened, and the calling screen mid-call and with an objection open. Every
+// name, number and figure here is invented. Pages go to the system's temp folder; the screenshots to docs/review/.
 //   node scripts/admin-still.mjs            pages and screenshots (needs Edge or Chrome installed)
 //   node scripts/admin-still.mjs --pages    the pages only, and prints where they are
 import { mkdirSync, writeFileSync, existsSync } from "node:fs";
@@ -17,6 +17,27 @@ import { ownerPage } from "../lib/owner_page.js";
 import { hendersonViews } from "./owner-still.mjs";
 import { callerState, memoryCaller, saveCall } from "../lib/caller_data.js";
 import { meetTimes } from "../lib/meet.js";
+import { callsView } from "../lib/calls_room.js";
+import { liveCheck } from "../lib/argo_live.js";
+import { practiceState } from "../lib/practice.js";
+import { todayView } from "../lib/today_room.js";
+
+/** Two invented teams on the fixed day, and the calls they made: the shapes teamsView and callRows give. */
+export function inventedTeams() {
+  const team = (k, name, lead, who) => ({ id: `t${k}`, name, lead, states: k ? ["TX", "OK"] : [], every: !k, left: k ? 3100 : 11400, link: `https://www.hubricon.com/team#t${k}`,
+    people: who.map(([n, called, talked, booked, wc, wt, wb], i) => ({ id: `r${k}${i}`, name: n, numbers: 300, called, talked, booked, week: { called: wc, talked: wt, booked: wb }, link: `https://www.hubricon.com/team#r${k}${i}` })) });
+  const all = [team(0, "Dana's team", "Dana Cole", [["Ana Ruiz", 64, 11, 1, 402, 71, 5], ["Marcus Hill", 58, 9, 0, 377, 58, 3], ["Priya Raman", 0, 0, 0, 210, 40, 4]]), team(1, "Sam's team", "Sam Becker", [["Tom Price", 71, 8, 1, 455, 49, 2], ["Linh Tran", 33, 6, 0, 298, 37, 1]])];
+  const teams = all.map((t) => ({ ...t, numbers: t.people.length * 300, called: t.people.reduce((n, p) => n + p.called, 0), talked: t.people.reduce((n, p) => n + p.talked, 0), booked: t.people.reduce((n, p) => n + p.booked, 0) }));
+  return { day: "2026-12-04", perDay: 300, teams, left: [["TX", "Texas", 3100], ["OH", "Ohio", 5200], ["MI", "Michigan", 3100]].map(([state, name, numbers]) => ({ state, name, numbers })) };
+}
+export function inventedCalls() {
+  const leads = [["l0", "Bluff Machine Works", "Waco", "TX"], ["l1", "Cedar Metal Forming", "Canton", "OH"], ["l2", "Pike Plating", "Flint", "MI"], ["l3", "Vela Castings", "Tyler", "TX"], ["l4", "Osage Gear", "Dayton", "OH"]].map(([id, business, city, state]) => ({ id, business, city, state }));
+  const outcomes = ["meet_booked", "no_answer", "voicemail", "not_interested", "callback", "no_answer", "voicemail", "wrong_number"], reps = inventedTeams().teams.flatMap((t) => t.people);
+  const recent = outcomes.map((outcome, i) => ({ lead_id: leads[i % 5].id, rep_id: reps[i % 5].id, at: new Date(NOW.getTime() - (i * 7 + 3) * 60000).toISOString(), outcome, note: outcome === "callback" ? "At a customer's until 2." : null }));
+  const days = [[28, 402, 55, 21, 2], [29, 0, 0, 0, 0], [30, 380, 52, 18, 3], [1, 344, 48, 20, 3], [2, 390, 57, 24, 3], [3, 61, 9, 4, 0], [4, 226, 34, 13, 2]].map(([d, dials, pickups, conversations, meets]) => ({ day: `2026-${d > 20 ? 11 : 12}-${String(d).padStart(2, "0")}`, dials, pickups, conversations, meets }));
+  return { days, recent, leads, reps, callbacks: [{ business: "Osage Gear", city: "Dayton", state: "OH", rep_id: reps[4].id, callback_at: "2026-12-04T20:00:00Z" }],
+    events: [["e", 9], ["a", 6], ["c", 4]].flatMap(([key, n]) => Array.from({ length: n }, () => ({ kind: "call_logged", occurred_at: "2026-12-03T16:00:00Z", payload: { objections: [key] } }))) };
+}
 
 /** An invented call list: five Dallas distributors and the calls already made today. */
 export async function inventedCaller() {
@@ -118,6 +139,12 @@ export function inventedRows() {
 const SHOTS = [
   { name: "desktop", width: 1440, height: 1060 },
   { name: "phone", width: 390, height: 2300, phone: true },
+  { name: "desktop-today-empty", width: 1440, height: 900, empty: true },
+  { name: "desktop-team", width: 1440, height: 1150, room: "teams" },
+  { name: "phone-team", width: 390, height: 2000, phone: true, room: "teams" },
+  { name: "desktop-calls", width: 1440, height: 1500, room: "calls" },
+  { name: "desktop-practice", width: 1440, height: 900, room: "practice", ui: { step: 2, view: "thrown", objection: "e", hit: ["e"] } },
+  { name: "desktop-clients", width: 1440, height: 1200, room: "clients" },
   { name: "desktop-viewing", width: 1440, height: 1000, viewing: true },
   { name: "desktop-money", width: 1440, height: 1150, room: "money" },
   { name: "desktop-demos", width: 1440, height: 900, room: "demos" },
@@ -137,7 +164,7 @@ function page(html, s) {
   const css = pathToFileURL(path.join(root, "assets", "hubricon.css")).href;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Private page · ${s.name}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,600;14..32,800&family=Geist+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><link rel="stylesheet" href="${css.replace("hubricon.css", "admin.css")}"><style>body{margin:0;width:${s.width}px}</style></head><body>
+<link rel="stylesheet" href="${css}"><link rel="stylesheet" href="${css.replace("hubricon.css", "owner.css")}"><link rel="stylesheet" href="${css.replace("hubricon.css", "admin.css")}"><link rel="stylesheet" href="${css.replace("hubricon.css", "team.css")}"><style>body{margin:0;width:${s.width}px}</style></head><body>
 ${html}
 </body></html>`;
 }
@@ -151,8 +178,11 @@ function browser() {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const rows = inventedRows();
   const caller = await inventedCaller();
-  const view = { ...adminView({ ...rows, list: { leads: 1340, attempts: caller.attempts } }, { now: NOW }), work: workView(rows, { now: NOW }) };
+  const view = { ...adminView(rows, { now: NOW }), work: workView(rows, { now: NOW }) };
   const money = moneyView(rows, { now: NOW }), demos = demosView(rows, { now: NOW }), argo = argoView(rows, { now: NOW }), log = activityLog(rows);
+  const teams = inventedTeams(), calls = callsView(inventedCalls(), teams, { now: NOW });
+  const today = todayView({ view, demos, calls, teams }, { now: NOW }), empty = todayView({ view: adminView({}, { now: NOW }), demos: demosView({}, { now: NOW }), calls: callsView(), teams: { teams: [], left: [] } }, { now: NOW });
+  const check = { ...await liveCheck({ env: { VERCEL_GIT_COMMIT_SHA: "70427e1c", VERCEL_GIT_COMMIT_MESSAGE: "The private page says what to do next", SUPABASE_URL: "x", SUPABASE_SERVICE_ROLE_KEY: "x", CHECKOUT_TOKEN_SECRET: "x", RESEND_API_KEY: "x", STRIPE_TEST_SECRET_KEY: "sk_test_x", STRIPE_CHECKOUT_PRICE_ID: "x" }, reach: { database: async () => {} }, now: NOW, clock: () => 0 }) };
   const henderson = (await hendersonViews()).live;
   const dir = path.join(tmpdir(), "hubricon-admin");
   mkdirSync(dir, { recursive: true });
@@ -166,7 +196,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const ui = { ...s.ui, ...(s.meetTimes ? { times: meetTimes(NOW, "America/Chicago") } : {}), ...(s.booked ? { booked: caller.booked } : {}) };
     const html = s.viewing
       ? `<div class="is-viewing">${viewingStrip(henderson.business)}${ownerPage(henderson, { room: "home", width: w, height: Math.round(w * 0.69) })}</div>`
-      : adminPage(view, { width: w, phone: s.phone, room: s.room ?? "clients", money, demos, argo, log, push: "off", caller, callerUi: ui, booked: s.open ? caller.booked : null });
+      : adminPage(view, { width: w, phone: s.phone, room: s.room ?? "today", today: s.empty ? empty : today, teams, calls, check, practice: practiceState(), money, demos, argo, log, push: "off", caller, callerUi: ui, booked: s.open ? caller.booked : null });
     const file = path.join(dir, `${s.name}.html`);
     writeFileSync(file, page(html, s));
     if (only) { console.log(file); continue; }
