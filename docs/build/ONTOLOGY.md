@@ -70,11 +70,11 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 |---|---|
 | `THINGS` | Fifteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Five are filled by what the owner enters in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet |
 | `LINKS` | Twenty-five links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
-| `ACTIONS` | Twelve actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost, log a job, finish a job, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
+| `ACTIONS` | Fourteen actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
-| `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)` and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
+| `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)`, `dayOf(kind)` (the day its dates are counted from) and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
-| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins |
+| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins. What was logged in Hubris has no file under it, so the one thing of it that moves after (`LOGGED`: the day a job is due) is changed where it is kept, as a thing of the business's own is |
 | The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes one with the same edit action as a customer's, each logged with who and when. Or the owner fills it from the sheet they already keep, on the same page (`lib/own_sheet.js`): Excel, CSV, JSON or XML; the sheet of a workbook that names the most of the kind, the others named; a column taken only where its heading says the same words, any other left for the owner to say; what would be added, changed, left empty and left out read in full before anything is kept, a line with only a name or that reads like a total waiting for a tick of its own; and the last sheet of a kind taken back out whole, except what was changed by hand since. A yes keeps only what the owner saw. Only a person who sees everything can (`docs/build/ACCESS.md`). A business keeps at most 5,000 things of its own kinds in all [count] [sourced: lib/ontology.js MAX_OWN_THINGS]. The owner sets a kind up themselves on the map (`lib/own_kind.js`, "Add a kind of your own"): from a blank form, or from a sheet they keep, whose headings become the form with what goes in each worked out from its values by the reader that will fill it (a day, a number and what it is counted in, yes or no, a short list, or a customer, supplier, item or kind already on the map). They check it, and the same sheet is then looked at to fill it. They change one the same way: a new name takes what was entered along with it, one taken off keeps its values out of sight and asks first (added again under the same name, they are back), the property that names each one and a type already filled in stay, and a change that would stop a list the owner keeps, or have it show something else, is refused with that list's name. A kind taken off the map waits in `setup.kinds_off` with all it held and can be put back; a new kind of the same name never writes over it. What the reader is not sure of (a day that reads either way, a word among days, lines that share a name) it says on the form. A property's order is kept in the spec (`order`), since the database keeps names in an order of its own. A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
 
@@ -91,7 +91,7 @@ one set drives the whole screen, as the guide's "object set variable" does, so t
 disagree. The blocks: calculation (a new property, which can walk links: a job's materials cost from what its item is
 made of, each at the bill's cost or as entered), figures, pie, bar (by a number, a date by week or month, or a word,
 stacked by a second property), pivot (below), table, details (one thing's properties and buttons for its actions, a button greyed out
-with the guardrail's words when the guardrail refuses), schedule, check (on Today when the set's count passes a line),
+with the guardrail's words when the guardrail refuses), schedule, board and calendar (below), check (on Today when the set's count passes a line),
 form (one of the ontology's actions) and connection (where the set comes from). `checkTool` refuses anything the map
 does not have, in words a builder can act on; `runTool` works it out on one business with the filter rail's choices
 and the chosen thing; `toolScreen` draws it as the guide's Workshop screens are laid out, figures and charts across
@@ -112,9 +112,45 @@ can ask for what it is missing: the customers with no kind, biggest first, and e
 The boxes stand right after the name, and a tool has one such table. What was typed on another screen, or on a row that
 has since left the list, is named beside Save and can be dropped by itself, so it never holds the rest back.
 
+A **board and a calendar** are where work is moved by hand (`lib/move.js`, `lib/board_page.js`, `assets/board.js`). A
+`board` has a column for each value of a word or a yes/no: the list the owner set up for a kind of their own (a machine's
+state), in their order and with the empty ones shown, or a job's or a quote's status. A `calendar` is a month or a week by
+any date, with what has no day yet beside it. A card shows at most four properties [count] [sourced: lib/tool.js MAX_ON_CARD].
+Five rules:
+
+- **A move is an action, never a write of its own.** A job moved to Done is `finish_job` with that day, a quote moved to
+  Won is `mark_quote`, one moved back is `reopen_job` or `reopen_quote`, and anything else is `edit`. So the same roles and guardrails
+  hold as on the thing's page, the change shows there, and the log's `action_taken` line carries what it was and what it became.
+- **What a file says is not moved.** The file would say it again tomorrow. The board is drawn, and says why nothing on it
+  moves; a role that may not move it reads who can. What the owner may set over a file (a customer's kind, an item's product line)
+  moves like any other, and putting it back takes the owner's value off again, so the file's shows and is never copied down as theirs.
+- **Nothing needs a drag.** Every card that moves has a Move button: by keyboard or a tap it opens a list of where the
+  card may go, or a day to choose. On a phone the columns are swiped and a month is the days that hold something.
+- **Two people never undo each other.** A move carries what the page showed, and one somebody else has moved since is
+  refused in words and drawn again as it is. An open board asks once a minute whether anything was saved (`?stamp=1`) and draws
+  itself again only then. The last move has "Put it back", which leaves a job or a quote with just the days and the order it had.
+- **A slow or lost connection loses nothing.** A card is on its new place at once and saved in the order the moves were made; one
+  that is refused, or that never got through, goes back where it was and says so. The page is never drawn again under a card being
+  held, an open box or a form half typed: it waits.
+
+A job still open past its due day says Late on its card, over its column and in the calendar's heading, which leads to the first
+one. On a list the owner keeps, each card still to do says who has it, and opens the form that gives it to someone
+(`docs/build/WORK.md`).
+
+A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
+yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board
+with what each column comes to. Keep makes one a list in Built, and Today then shows what is on it, less a job that is done
+or a quote that is decided.
+
+An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a
+calendar, is answered with the very view that kind's page offers (`viewAsked`), and once it is kept the page says so. It is offered only
+where every word is the kind, the property or a way of saying show me: only the late permits on a calendar asks for more than the
+view shows, and a kind with two days needs one of them named, so what is not plain goes to the rest of the ear as before.
+
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
-- a day counted from the files' last day, in any condition: "90 days ago", "today", "in 14 days", [measured] [count]
+- a day counted from the files' last day, or from today for what the business enters by hand (`dayOf(kind)`), in any
+  condition: "90 days ago", "today", "in 14 days", [measured] [count]
   or a day of the calendar that moves on with it, "start of this month", "end of next week";
 - a total over linked things that pass a condition: `sum`, `count`, `avg`, `max`, `min`, `first` over a path, with
   `where` (a customer's orders of the last 90 days; the lines of one item); [measured] [count]
@@ -267,12 +303,15 @@ and the app only shows it, so nothing about the map lives in the browser.
   then the kind's properties, actions and links.
 - **One thing** (`#business?thing=customer&key=...`): its page as above, with its actions as small forms. The
   actions offered are the ones Hubris keeps itself: an edit of what a file cannot say, an agreed price, a quote, a job,
-  a material, a quote won or lost, a job done. A form is checked against the map (`checkAction`: a day is a day, an
+  a material, a quote won or lost, a job done, either put back to open, and the day a job is due. A form is checked against the map (`checkAction`: a day is a day, an
   item named is one of the owner's, a guardrail refuses with its reason), worked out (`applyAction`), kept in the
   setup (`setup.entered`, `setup.edits`) and logged as `action_taken` with who and the day. The page comes back with
   the new quote or job among what is linked. A note is kept too, and shows at the top of the page
   (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
   button does nothing.
+- **A board or a calendar** (`#business?thing=machine&view=board&by=state`, `view=calendar&by=next_service`, with `at` and
+  `span` for another month or week): the kind's things moved by hand, "A board and a calendar" above. The buttons that open them are on the
+  kind's page once it holds something. A move is `POST { move }`.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
 - **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every
