@@ -77,6 +77,20 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     say(f, data?.say ?? (status ? "That didn't go through. Try again in a minute." : doc === "purchase_order" ? LOST : LOST_PAGES), box ?? null);
   });
 
+  // only the lines to check, or all of them: what is out of sight is still ticked and still ordered
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-pw-show]"), f = b && form(b);
+    if (!f) return;
+    f.toggleAttribute("data-only-odd", b.dataset.pwShow === "odd");
+    for (const x of f.querySelectorAll("[data-pw-show]")) x.setAttribute("aria-pressed", String(x === b));
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("[data-pw-copy]");
+    if (!b) return;
+    const said = document.querySelector("[data-pw-copied]");
+    try { await navigator.clipboard.writeText(b.dataset.pwCopy); said.textContent = "Copied. Paste it into an email to them."; } catch { said.textContent = "Select the order on the page and copy it."; }
+  });
+
   document.addEventListener("click", async (e) => {
     const b = e.target.closest?.("[data-pw-back]");
     if (!b || b.disabled) return;
