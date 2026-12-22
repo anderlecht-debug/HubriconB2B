@@ -27,7 +27,7 @@ export const readScores = () => JSON.parse(readFileSync(RECORD, "utf8"));
 /** What a run was asked for, or { say } when it may not start. */
 export function runOf(args, env) {
   const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : undefined; };
-  const step = STEPS.find((s) => s.id === opt("--run")), runs = Number(opt("--runs") ?? 3), maxUsd = Number(opt("--max-usd"));
+  const step = STEPS.find((s) => s.id === opt("--run")?.trim().toLowerCase()), runs = Number(opt("--runs") ?? 3), maxUsd = Number(opt("--max-usd"));
   if (!step) return { say: `--run takes one of: ${STEPS.map((s) => s.id).join(", ")}.` };
   if (!(maxUsd > 0)) return { say: "Say the most it may spend, in dollars: --max-usd 5." };
   if (!Number.isInteger(runs) || runs < 1) return { say: "--runs is a whole number from 1." };

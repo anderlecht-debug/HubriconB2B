@@ -644,7 +644,7 @@
   .x-sw-l { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .x-sw li, .x-sw img { transition: none; } }
-/* Hiring (v15): the first second of a call, set in type. An owner says hello and the word climbs and thickens the way a
+/* Hiring (v16): the first second of a call, set in type. An owner says hello and the word climbs and thickens the way a
    voice does on a question. It is said once as the band arrives, and again when the band is pointed at. */
 .x-hire { position: relative; overflow: hidden; padding: clamp(24px, 2.4vw, 44px) var(--p-edge); background: #0a0a0a; color: #fff; }
 .x-hire-s { margin: 0; font-size: clamp(18px, 1.7vw, 26px); letter-spacing: -0.015em; color: rgb(255 255 255 / 0.72); }
