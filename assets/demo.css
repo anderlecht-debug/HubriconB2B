@@ -371,3 +371,6 @@
 .wk-get .wk-h { font-size: 32px; }
 .wk-get .wk-oh-s { font-size: var(--t-18); }
 .wk-get .wk-row-t { font-size: var(--t-16); }
+/* a rehearsal says so in both windows (lib/rehearse.js) */
+.dm-tag.is-practice, .dm-practice { color: var(--ws-ink); background: var(--ws-gold); border-color: var(--ws-gold); }
+.dm-practice { margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--t-14); border-radius: 3px; }
