@@ -81,6 +81,7 @@ name and an email address only. In this order:
 
 - **Now:** Google and Microsoft beside the emailed link (`lib/sign_in.js`). Built 2026-12-18; Hagen switches each on.
 - **Next:** people and roles: owner, manager, sales, office, warehouse, each seeing and approving their own part.
+  Built (`docs/build/ACCESS.md`); Today cut by role comes after it.
 - **After:** read-only connections to the systems a customer runs, each turned on by the owner and
   cut any day. Never the bank, and never a write. Until the first ships, every page keeps saying Hubricon reads only
   the files a customer sends.
