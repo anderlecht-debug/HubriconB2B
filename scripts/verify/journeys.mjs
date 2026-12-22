@@ -367,6 +367,35 @@ export const JOURNEYS = [
     allow: [/422/],
   },
   {
+    surface: "app", name: "gap-set-up", says: "an owner's gap is about machines, which aren't on their map: they set machines up from there, fill them, and the list they asked for is ready",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = (await store.inputs(id)).setup;
+      await store.putInput(id, "setup", { rows: { ...had, kinds: {}, kinds_off: {} }, at: new Date().toISOString() });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      await page.fill("[data-gap-words]", "Which machines are down right now? I walk the floor to find out.");
+      await page.click("[data-gap-form] button[type=submit]");
+      const go = page.getByRole("link", { name: "Set up machines first" });
+      await go.waitFor();
+      await shot("asked");
+      await go.click();
+      await page.locator("[data-kind-form]").waitFor();
+      check("its name is filled in", await page.locator('[name="kind_name"]').inputValue() === "Machine", await page.locator('[name="kind_name"]').inputValue());
+      await page.locator("[data-kind-sheet]").setInputFiles({ name: "floor.csv", mimeType: "text/csv", buffer: Buffer.from(`Machine,State\n${Array.from({ length: 10 }, (_, i) => `Press ${i + 1},${i % 3 ? "Running" : "Down"}`).join("\n")}\n`) });
+      await page.getByText("floor.csv: 10 lines read.").waitFor();
+      await page.locator('[name="kind_means"]').fill("Each machine on the floor.");
+      await page.getByRole("button", { name: "Put it on your map" }).click();
+      await page.locator("[data-own-sheet-keep]").click();
+      await page.getByText("10 machines added").waitFor();
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.reload({ waitUntil: "load" });
+      await page.locator('[data-own-keep^="g:"]').first().waitFor();
+      check("nothing is left to set up", await go.count() === 0, "still offered");
+      check("the list they asked for is ready", /Press 1\b/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 300));
+      await shot("ready");
+    },
+  },
+  {
     surface: "app", name: "papers", says: "an owner sends a bill that adds up, one that doesn't and an order, puts the wrong one right, changes one, and sees them side by side",
     // the invented papers are from November and December 2026; no model reads them here, a stand-in answers with what is printed
     world: { papers: true, today: "2026-12-21" },
@@ -497,6 +526,30 @@ export const JOURNEYS = [
       await page.waitForFunction((w) => document.querySelector("#app").innerText.includes(w), words);
     },
     allow: [/ERR_INTERNET_DISCONNECTED/],
+  },
+  {
+    surface: "app", name: "try-on-list", says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
+    async go({ page, url, world, check, shot }) {
+      await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
+        { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
+      const address = `${url}/#business?tool=What+we+sell+most`;
+      await page.goto(address, { waitUntil: "load" });
+      await page.waitForSelector(".ws-tool");
+      const open = page.locator(".ws-tool summary", { hasText: "Try a change on" }), all = Number((await open.innerText()).match(/\d+/)?.[0] ?? 1);
+      await open.click();
+      await shot("form");
+      await page.fill('form[data-to] input[name="price"]', "4");
+      await page.click("form[data-to] button");
+      await page.waitForSelector(".ob-try");
+      const said = await page.locator(".ob-try").innerText();
+      check("it says what 4% more on all of them comes to", new RegExp(`${all} items: prices up 4%`, "i").test(said) && /You keep \$[\d,]+ more/.test(said), said.slice(0, 400));
+      await shot("tried");
+      const one = page.locator(".ws-rail a").first();
+      await one.click();
+      await page.waitForFunction(() => !document.querySelector(".ob-try") && document.querySelector('.ws-rail a[aria-current="true"]'));
+      const fewer = await page.locator(".ws-tool summary", { hasText: "Try a change on" }).innerText();
+      check("a filter chosen, the change is offered on those alone", Number(fewer.match(/\d+/)?.[0] ?? 1) < all, `${fewer}, of ${all}`);
+    },
   },
   {
     surface: "app", name: "odd", says: "mistakes typed into the files are on the map, each opens its own line, and the item's page shows its own",
