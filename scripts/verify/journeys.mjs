@@ -611,7 +611,7 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "try-on-list", says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
-    async go({ page, url, world, check, shot }) {
+    async go({ page, url, world, check, shot, phone }) {
       await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
         { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
       const address = `${url}/#business?tool=What+we+sell+most`;
@@ -627,6 +627,7 @@ await context.setOffline(true);
       check("it says what 4% more on all of them comes to", new RegExp(`${all} items: prices up 4%`, "i").test(said) && /You keep \$[\d,]+ more/.test(said), said.slice(0, 400));
       await shot("tried");
       const one = page.locator(".ws-rail a").first();
+      if (phone) await page.locator(".ws-rail-f").click();
       await one.click();
       await page.waitForFunction(() => !document.querySelector(".ob-try") && document.querySelector('.ws-rail a[aria-current="true"]'));
       const fewer = await page.locator(".ws-tool summary", { hasText: "Try a change on" }).innerText();
