@@ -140,7 +140,7 @@ one. On a list the owner keeps, each card still to do says who has it, and opens
 
 A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
 yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board
-with what each column comes to. Keep makes one a list in Built, and Today then shows what is on it, less a job that is done
+with what each column comes to. "Turn it on" makes one a list in Built, and Today then shows what is on it, less a job that is done
 or a quote that is decided.
 
 An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a

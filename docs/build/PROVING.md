@@ -29,7 +29,7 @@ here is a customer's result. Every company, owner and sentence is invented.
   behind, who really pays slowly. What a list shows is set beside it.
 - **It can be looked at live** (`serve.mjs`). `node scripts/trial/serve.mjs ashgrove` prints one address on this
   machine. Opening it signs the browser in as the invented owner, on the real page and the real route, from the
-  trial's own store: tabs switch, a gap typed in Your gaps is kept and its list made ready, Keep builds it. Nothing
+  trial's own store: tabs switch, a gap typed in Built opens what was built from it, and "Turn it on" puts it on Today. Nothing
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
 - **The first client, on the real database's shape** (`first_client.test.mjs`, `pg_db.mjs`). The other rounds keep
@@ -119,7 +119,7 @@ So the words of an owner who talks that way are the AI builder's to read (`lib/a
 | Of those, not what was asked | 9 | 3 | [measured: on invented sentences] [count] |
 
 A word the list does not use now makes the reader unsure, and the list's own line names the word. The 3 left come from the ear, [measured: on invented sentences] [count]
-which hears a shared list (late payers, stock running low) in a sentence about the shop's own things. The list is shown with the line it is drawn at before the owner keeps it.
+which hears a shared list (late payers, stock running low) in a sentence about the shop's own things. The list is shown with the line it is drawn at before the owner turns it on.
 
 The bench also puts a few asks for a board or a calendar to the same shops (`views`). They were written beside the reader, so they show only that nothing was lost.
 
@@ -170,7 +170,7 @@ Corvale Coatings, the maker:
 | Buildable by hand only | 0 | 0 | [measured] [count] |
 
 Each gap is counted once. In the first month the product builds on the call; in the five after it makes a list ready in
-the app, and the owner's own Keep puts it on Today. On the first run the product built 2 of the 17, all on the call. [measured] [count]
+the app, and the owner turning it on puts it on Today. On the first run the product built 2 of the 17, all on the call. [measured] [count]
 
 ### What it found
 
@@ -196,9 +196,8 @@ the app, and the owner's own Keep puts it on Today. On the first run the product
 
 **Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Built tab). The owner types what their software leaves
 them doing by hand and presses Tell Hubris. The gap is kept in their words beside the three answers of the call, and
-each one shows one of three states. Heard: kept as said, nothing built. Ready: a list was made from the words and
-waits for the owner to look at it. Built: the owner kept that list and it is on Today. The page counts how many of
-the owner's gaps are built. Nothing in it uses an AI or sends, and saying a gap seals nothing.
+each is a row of Built's one table. Not built yet: kept as said. Ready to turn on: a list was made from the words and its
+own screen opened. Running: the owner turned that list on and it is on Today (`docs/build/BUILD.md`). Nothing in it uses an AI or sends, and saying a gap seals nothing.
 
 **Hagen's list of what was said.** Every gap goes in the log with the list made from it, or none, and
 `npm run part-asks` prints them newest first with each business's name. That is the count the one rule of
