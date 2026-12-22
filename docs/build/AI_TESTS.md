@@ -13,8 +13,9 @@ cases and nothing about how owners talk. [inference]
 | Step | What it does | File | Cases | Its score |
 |---|---|---|---|---|
 | `builder` | Turns an owner's sentence into one list built from the shared parts | `lib/ai_build.js` | 40 [measured] [count] | Never scored. No model has been run on it |
+| `columns` | Says which column is which in an export whose names no rule could place, for the owner to check | `lib/ai_columns.js` | 15 [measured] [count] | Never scored. No model has been run on it. With no model: 11 right, 0 wrong, 4 left for the owner [measured: on invented files] [count] |
 
-It is the only file in the product that calls a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
+They are the only files in the product that call a model today [measured: `scripts/trial/ai_score.test.mjs` reads every
 file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 
 ## What the builder's cases found before any model ran
@@ -60,7 +61,7 @@ sentences it was never shown, is in `docs/build/PROVING.md`, "The ear".
 - a recorded score is **below** its bar.
 
 A step that was **never** scored does not fail the tests, so work goes on before a key is there. It must not be switched
-on until it is scored: for the builder, that means before `HUBRIS_BUILDER` is set to `on` (`docs/build/HAGEN.md`).
+on until it is scored: for the builder, that means before `HUBRIS_BUILDER` is set to `on`, and for `columns`, `HUBRIS_COLUMNS` (`docs/build/HAGEN.md`).
 
 ## Running a score
 

@@ -40,9 +40,9 @@ const pageJourney = (path) => ({
   },
 });
 
-const fillApplication = async (page, { revenue }) => {
+const fillApplication = async (page, { revenue, industry = "manufacturing" }) => {
   for (const [name, value] of Object.entries({ first: "Rosa", email: "rosa@example.com", business: "Trinity Metal Works" })) await page.fill(`[name=${name}]`, value);
-  for (const [name, value] of Object.entries({ industry: "manufacturing", revenue, team: "11_50", start: "month" })) await page.selectOption(`[name=${name}]`, value);
+  for (const [name, value] of Object.entries({ industry, revenue, team: "11_50", start: "month" })) await page.selectOption(`[name=${name}]`, value);
   await page.fill("[name=pain]", "Every Monday I go through invoices by hand to see who stopped ordering.");
 };
 const bookOne = async (page, url) => {
@@ -179,6 +179,18 @@ export const JOURNEYS = [
       await fillApplication(page, { revenue: "under_250k" });
       await page.click("#bk-next");
       await page.waitForURL(/not-a-fit/);
+      check("nothing was sent", world.mails.length === 0, `${world.mails.length}`);
+      await shot("answer");
+    },
+  },
+  {
+    surface: "book", name: "other-trade", says: "a business of a kind we don't sell to is told so and offered no time, however large",
+    async go({ page, url, world, check, shot }) {
+      await page.goto(`${url}/book`, { waitUntil: "load" });
+      await fillApplication(page, { revenue: "over_20m", industry: "health" });
+      await page.click("#bk-next");
+      await page.waitForURL(/not-a-fit/);
+      check("it says who we take on", /manufacturers, wholesalers and makers/.test(await page.locator("main").innerText()), await page.locator("main").innerText());
       check("nothing was sent", world.mails.length === 0, `${world.mails.length}`);
       await shot("answer");
     },

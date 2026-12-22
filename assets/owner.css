@@ -495,10 +495,32 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* on a phone the units give way, so the price or cost now and tried both stay */
 @media (max-width: 700px) { .ob-try .ws-table :is(th, td):nth-child(n) { display: table-cell; padding: 7px var(--s-2); } .ob-try .ws-table :is(th, td):nth-child(2) { display: none; } }
 .ob-try-l { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
+/* a thing's trend: what it reads as, its 4-week bars, and the next 4 weeks as a range (lib/trend.js) */
+.ob-tr { margin: 0 0 var(--s-5); }
+.ob-tr-b { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-4) var(--s-5); padding: var(--s-4); }
+.ob-tr-b > :only-child, .ob-tr-n { grid-column: 1 / -1; }
+.ob-tr-s .ws-details-t { margin: 0 0 var(--s-2); }
+.ob-tr-k { justify-content: flex-end; }
+.ob-tr :is(.ob-tr-k, .ob-tr-p) i { background: var(--ws-blue); }
+.ob-tr :is(.ob-tr-k, .ob-tr-p) i.is-before { background: color-mix(in srgb, var(--ws-blue) 42%, var(--paper-3)); }
+.ob-tr :is(.ob-tr-k i.is-next, .ob-tr-p .is-next i) { background: var(--ws-blue-wash); box-shadow: inset 0 0 0 1.5px var(--ws-blue); }
+.ob-tr-p { position: relative; height: 148px; margin-top: var(--s-3); }
+.ob-tr-p ol { position: absolute; inset: 0 0 0 48px; display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.ob-tr-p li { position: relative; flex: 1 1 0; display: flex; align-items: flex-end; justify-content: center; }
+.ob-tr-p li:hover { background: var(--ws-blue-wash); }
+.ob-tr-p i { display: block; width: calc(100% - 4px); max-width: 24px; border-radius: 4px 4px 0 0; }
+.ob-tr-p .is-next i { position: absolute; min-height: 3px; border-radius: 4px; }
+.ob-tr-g { position: absolute; left: 48px; right: 0; border-top: 1px solid var(--ws-rule); }
+.ob-tr-g b { position: absolute; right: calc(100% + 6px); top: 0; transform: translateY(-50%); font: 12px / 1 var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.ob-tr-x { display: flex; justify-content: space-between; margin: var(--s-2) 0 0 48px; font-size: var(--t-12); color: var(--ink-3); }
+.ob-tr-n summary { padding: 12px 0; font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
+.ob-tr-n[open] .ws-table { max-width: 420px; }
+@media (max-width: 700px) { .ob-tr-b { grid-template-columns: minmax(0, 1fr); } .ob-tr-k { justify-content: flex-start; } }
 .om-every { margin-bottom: var(--s-5); }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
+.ow-pick button { justify-self: start; }
 .ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
 
 /* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */

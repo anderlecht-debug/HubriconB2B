@@ -15,16 +15,17 @@
     "enabled": false,
     "note": "Texts go out only when this is true AND SMS_PROVIDER_URL, SMS_PROVIDER_KEY and SMS_FROM are set (.env.example), and only to an applicant who ticked the reminders box while texts were on. Until then the funnel runs on email alone."
   },
+  "industries_note": "serve: whether a business of this kind is offered a call (the owner of Hubricon, 2026-12-21). A maker or wholesaler that fits none of the names picks 'Something else', so that one is served.",
   "industries": [
-    { "id": "wholesale", "label": "Wholesale or distribution" },
-    { "id": "manufacturing", "label": "Manufacturing" },
-    { "id": "food", "label": "Food and beverage" },
-    { "id": "construction", "label": "Construction and trades" },
-    { "id": "retail", "label": "Retail or online store" },
-    { "id": "services", "label": "Professional services" },
-    { "id": "health", "label": "Healthcare" },
-    { "id": "logistics", "label": "Transport and logistics" },
-    { "id": "other", "label": "Something else" }
+    { "id": "wholesale", "label": "Wholesale or distribution", "serve": true },
+    { "id": "manufacturing", "label": "Manufacturing", "serve": true },
+    { "id": "food", "label": "Food and beverage", "serve": true },
+    { "id": "construction", "label": "Construction and trades", "serve": false },
+    { "id": "retail", "label": "Retail or online store", "serve": false },
+    { "id": "services", "label": "Professional services", "serve": false },
+    { "id": "health", "label": "Healthcare", "serve": false },
+    { "id": "logistics", "label": "Transport and logistics", "serve": false },
+    { "id": "other", "label": "Something else", "serve": true }
   ],
   "revenue_ranges": [
     { "id": "under_250k", "label": "Under $250,000", "min_usd": 0 },
