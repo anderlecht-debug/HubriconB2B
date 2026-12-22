@@ -1239,7 +1239,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .is-setup .ow-sys span { min-height: 30px; padding: 0 var(--s-3); font-size: 13px; text-decoration: none; background: var(--paper-3); border: 1px solid var(--rule-2); }
 .is-setup .ow-sys:hover span { background: var(--paper); }
 .is-setup .ow-sys input:checked + span { position: relative; background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
-.is-setup .ow-sys-steps { margin-top: var(--s-3); }
+/* where to press in the program they already use: a line each in the order they come, no numbers (BRAND.md v17) */
+.is-setup .ow-sys-steps { margin-top: var(--s-3); padding: 0 0 0 var(--s-3); list-style: none; border-left: 2px solid var(--rule-2); }
 /* beside the step: panels like every other, not a column behind a line */
 .ow-app.is-setup .ow-setup-grid { gap: var(--s-4); }
 .ow-app.is-setup .ow-setup-side { padding: 0; border: 0; }

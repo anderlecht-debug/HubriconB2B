@@ -25,6 +25,10 @@ is about `/app` and Hagen's own page; it adds to v15 and takes out its four figu
 - **A field has one name** (`lib/owner_words.js`): "Usually orders every", never "Usual gap days". A percent is said to
   a tenth.
 - **A kind's page is its rows.** What Hubris keeps on each one waits for a press, unless there are no rows yet.
+- **Hagen's own page follows the same rules.** Today opens on what needs them; the day's totals are the last row of the
+  table they total. No step is numbered: one is ticked, one is next. A link is blue and underlined when pointed at.
+- **On the calling screen only the words to say are large,** because they are read aloud. The name, the number and the
+  labels are working type.
 
 ## v16, 2026-12-22: the hiring band is a word, not a picture
 
