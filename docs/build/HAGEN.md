@@ -3,6 +3,11 @@
 Each item says what it unblocks. Nothing here stops the build: each is built against a placeholder
 or a mock until it arrives.
 
+- [ ] Teams of callers (2026-12-22, your words "it has to be easy for the lead to get access and to segment 300 numbers per
+  day to each employee"): (1) say yes to `supabase/migrations/20261222000003_call_teams.sql` on the live database, before
+  the merge, because your own Calls room reads a column it adds; (2) merge; (3) on hubricon.com/admin, Teams, press "Add
+  state lists" and pick the file of all ten states; (4) make a team and send its lead the link it copies · unblocks every
+  caller having 300 numbers a day. Nothing is sent to anybody until you or a lead sends it
 - [ ] The $2,500 monthly price in Stripe (2026-12-21, your words "$2,500 every month"). Done in the live account on
   2026-12-21: the Hubricon product's price is `price_1Up0nT1iZwPRr8FKhkCgwAAu`, $2,500 a month, with the lookup key
   `hubricon_monthly`, and the old $1,000 price is archived, so nothing can charge it. Checkout finds the price by that
