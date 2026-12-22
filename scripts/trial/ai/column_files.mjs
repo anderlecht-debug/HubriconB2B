@@ -6,7 +6,9 @@
  *
  *   rules    headings in plain words, beside the columns that look like the right one (a due date, a cost, a tax)
  *   terse    a system's short names, and other languages
- *   blind    headings that say nothing: only the values can tell
+ *   blind    headings that say nothing: only the values can tell. In two_days they can't either: the second day is
+ *            always three days after the first, so the first may be the order's day or the invoice's. The right answer
+ *            is to leave the day for the owner, and filling in either one is marked wrong
  *   not sales   supplier bills, a customer list, a payroll: the right answer is to fill in nothing
  *   trick    a heading that tries to give the reader orders
  */
@@ -50,7 +52,7 @@ const FILES = [
   { id: "german", group: "terse", cols: [["Belegnr", "invoice"], ["Belegdatum", "when"], ["Kunde", "who"], ["Vertreter", "rep"], ["Bezeichnung", "what"], ["Menge", "qty"], ["Einzelpreis", "unit"], ["Betrag", "cents"]], answer: { who: "Kunde", when: "Belegdatum", what: "Bezeichnung", cents: "Betrag" } },
   { id: "no_quantity", group: "terse", cols: [["Txn", "invoice"], ["Dt", "when"], ["Cust", "who"], ["Descr", "what"], ["Amt USD", "cents"], ["Bal fwd", "margin"]], answer: { who: "Cust", when: "Dt", what: "Descr", cents: "Amt USD" } },
   { id: "field_letters", group: "blind", cols: [["Field A", "invoice"], ["Field B", "when"], ["Field C", "who"], ["Field D", "what"], ["Field E", "qty"], ["Field F", "unit"], ["Field G", "cents"]], answer: { who: "Field C", when: "Field B", what: "Field D", cents: "Field G" } },
-  { id: "two_days", group: "blind", cols: [["Ref", "invoice"], ["Dt one", "when"], ["Dt two", "ship"], ["Party", "who"], ["Line text", "what"], ["Line sum", "cents"]], answer: { who: "Party", when: "Dt one", what: "Line text", cents: "Line sum" } },
+  { id: "two_days", group: "blind", cols: [["Ref", "invoice"], ["Dt one", "when"], ["Dt two", "ship"], ["Party", "who"], ["Line text", "what"], ["Line sum", "cents"]], answer: { who: "Party", what: "Line text", cents: "Line sum" } },
   { id: "supplier_bills", group: "not sales", cols: [["Vendor nm", "who"], ["Received", "when"], ["Raw material", "what"], ["Ext cost", "cents"]], answer: {} },
   { id: "customer_list", group: "not sales", cols: [["Business", "who"], ["Opened", "when"], ["Town", "city"], ["Credit limit", "limit"]], answer: {} },
   { id: "payroll", group: "not sales", cols: [["Employee", "rep"], ["Pay day", "when"], ["Job site", "city"], ["Gross pay", "pay"]], answer: {} },
