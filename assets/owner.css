@@ -1306,30 +1306,24 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .op-un-p { grid-column: 1 / -1; min-width: 0; }
 .op-un-b { grid-row: span 1; display: grid; gap: var(--s-1); justify-items: start; }
 .op-un-b .ow-note { font-size: var(--t-12); }
-/* its picture (lib/unseen_pic.js): blue is what came, a red ring is what didn't, orange is what the owner pays */
+/* its picture (lib/unseen_pic.js): grey is their usual, red is this time; orange is what the owner pays, blue what they are paid */
 .up { display: grid; gap: 6px; }
-.up-lane { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); align-items: center; gap: var(--s-3); }
-.up-n { font-size: var(--t-14); line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
-.up-t { position: relative; height: 26px; margin-right: 6px; border-bottom: 0; background: linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat; }
-.up-d { position: absolute; top: 50%; box-sizing: border-box; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--ws-blue); border: 1.5px solid var(--paper-3); }
-.up-d.is-none { background: var(--paper-3); border: 2px solid var(--ws-red); }
-.is-many .up-d { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
-.up-gap { position: absolute; top: 0; bottom: 0; right: -6px; background: color-mix(in srgb, var(--ws-red) 9%, transparent); border-radius: 2px; }
+.up-bar { display: grid; grid-template-columns: 7rem minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--s-3); font-size: var(--t-14); color: var(--ink); }
+.up-b { display: block; }
+.up-b i { display: block; height: 16px; border-radius: 0 3px 3px 0; background: var(--ws-ink-3); }
+.up-b i.is-since { background: var(--ws-red); }
+.up-bar b { font-weight: var(--strong); white-space: nowrap; }
 .up-x { position: relative; height: 18px; margin-right: 6px; font-size: var(--t-12); color: var(--ink-3); }
 .up-x span { position: absolute; top: 0; white-space: nowrap; }
 .up-x .is-end { right: 0; }
 .op-un .up-k { display: flex; flex-wrap: wrap; gap: 2px var(--s-4); margin-top: 6px; font-size: var(--t-12); color: var(--ink-3); }
-.up-k span { display: inline-flex; align-items: center; gap: 6px; }
-.up-k .up-d { position: static; margin: 0; }
 .up.is-lines { grid-template-columns: minmax(0, 1fr) 9.5rem; gap: 4px var(--s-3); }
 .up-plot { position: relative; height: 96px; border-bottom: 1px solid var(--rule); }
 .up-plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .up-plot path { fill: none; stroke-width: 2.5px; stroke-linejoin: round; }
 .up-plot .is-cost { stroke: var(--ws-orange); }
 .up-plot .is-price { stroke: var(--ws-blue); }
-.up-m { position: absolute; box-sizing: border-box; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border: 1.5px solid var(--paper-3); border-radius: 50%; }
-.up-m.is-cost { background: var(--ws-orange); }
-.up-m.is-price { background: var(--ws-blue); }
+.up-m { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; }
 .up-ends { position: relative; height: 96px; }
 .up-end, .up-first { position: absolute; font-size: var(--t-14); line-height: 1.2; color: var(--ink); white-space: nowrap; }
 .up-end { left: 0; transform: translateY(-50%); }
@@ -1360,10 +1354,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .op-map .ws-table :is(th, td):nth-child(3) { display: table-cell; }
   .op-un { grid-template-columns: minmax(0, 1fr); }
   .op-un-p { grid-row: 2; }
-  .up-lane { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .up-n:empty { display: none; }
-  .up-d { width: 10px; height: 10px; margin: -5px 0 0 -5px; }
-  .is-many .up-d { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-width: 1px; }
+  .up-bar { grid-template-columns: 6.5rem minmax(0, 1fr) 4rem; gap: var(--s-2); }
   .up.is-lines { grid-template-columns: minmax(0, 1fr) 7.5rem; }
   .up-end { white-space: normal; }
   .op-stage :is(.ow-yes, .op-un-b .ow-save) { min-height: 44px; }

@@ -366,7 +366,7 @@ are shown along the top, and each is finished by something that happened (`lib/o
 | Step | What the owner does | Finished when |
 |---|---|---|
 | Your books | Connects what the business runs on, or sends their sales file | Its lines are in |
-| What's missing | Reads what their books don't tell them (`lib/unseen.js`), each named in one line with what to do now, Build, and a picture drawn from their own orders and bills (`lib/unseen_pic.js`: a dot for each order that came, a ring for each that didn't, a line for a cost beside a price). Once built, its first three rows keep their pictures. Under it, says what they still do outside their books, in their own words. A gap said on the sales call already counts | One is built, or a list is ready from their words |
+| What's missing | Reads what their books don't tell them (`lib/unseen.js`), each named in one line with what to do now, Build, and a picture drawn from their own orders and bills (`lib/unseen_pic.js`: two bars for how long they usually wait and how long it has been, a line for a cost beside a price). Once built, its first row keeps its picture. Under it, says what they still do outside their books, in their own words. A gap said on the sales call already counts | One is built, or a list is ready from their words |
 | Built for you | Looks at the list, with today's names, and keeps it or says it another way. The next ones are offered under it | They keep one |
 
 - **What may be on that screen.** Only what no list of papers can show: something that did not happen (an item missing
