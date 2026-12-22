@@ -287,6 +287,15 @@ What comes out is one of the recipe book's lists, a reading, a measure or a quer
 it makes the list meant for 46, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
 Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs`.
 
+**What only one business has (2026-12-22).** No lesson can teach the ear a press or a bee yard, because each business names
+its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` reads those sentences against that one
+business's map: which kind is asked for, then a state, a yes or no, a customer, a day, a number, something missing, or the
+most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
+that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
+gets no list, and no list of customers in its place. Where it leaves out part of what was said it is less sure, and the
+AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
+On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
+
 **Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
 done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has Keep on it, so the owner
@@ -365,7 +374,7 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 |---|---|---|
 | When it runs | Only for a gap said in Yours that the ear makes no list from, or is less sure of than `SURE`. The ear goes first and costs nothing. Where the model says no part shows what was asked, the ear's guess is not offered either | `lib/owner_route.js` (gap say), `lib/ai_build.js` buildForGap |
 | What it builds | One list from the connector's own parts (`lib/mcp/server.js` TRY_SCHEMA): a recipe with its inputs, a measure, a query, a reading, or a tool composed from the owner's map. It writes no code, page or style: readOwn checks the list, ownResult works it out, and the app's own panels draw it, so a built list looks like every other. A list readOwn refuses gets one more try with readOwn's words, then the gap stays Heard | `lib/ai_build.js` buildGap, `lib/own_propose.js` proposeForGaps (`g.spec`) |
-| What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names. No account name and no amount | `lib/ai_build.js` buildPrompt |
+| What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names, and the kinds of thing the business set up for itself (names, what is kept on each, units and choices). No account name, no amount and nothing entered under those kinds | `lib/ai_build.js` buildPrompt |
 | Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and on Keep, never built twice. The request never carries it | `lib/owner_route.js` |
 | The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
 | The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |
