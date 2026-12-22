@@ -7,6 +7,7 @@
  */
 import { BUILDER } from "./builder.mjs";
 import { COLUMNS } from "./columns.mjs";
+import { OWN_KINDS } from "./own_kinds.mjs";
 import { PAPER } from "./paper.mjs";
 
-export const STEPS = [BUILDER, COLUMNS, PAPER];
+export const STEPS = [BUILDER, OWN_KINDS, COLUMNS, PAPER];
