@@ -44,12 +44,15 @@ export function fileFor(pathname) {
   return null;
 }
 
+// the handler counts tries by address across the whole process, so each world is a visitor of its own
+let visitors = 0;
 /** The public site and the demo. -> { url, booked, mails, close } */
 export async function siteWorld() {
   const store = memoryCaller({ settings: { meetLink: "https://meet.google.com/abc-defg-hij" } });
   const mails = [], SECRET = "verify-only", config = bookingConfig();
   const mail = bookMail({ config, env: { FOUNDER_EMAIL: "founder@example.com" }, sendEmail: async (m) => { mails.push(m); return { ok: true }; }, sendSms: async (m) => { mails.push(m); return { ok: true }; } });
-  const book = (request) => handleBook(request, { store, config, mail, ip: "203.0.113.1", hagen: async () => {}, cronSecret: null,
+  const ip = `203.0.113.${++visitors}`;
+  const book = (request) => handleBook(request, { store, config, mail, ip, hagen: async () => {}, cronSecret: null,
     meetOf: (t, now) => readMeetToken(SECRET, t, { now }), tokenOf: (m) => meetToken(SECRET, { id: m.id, startsAt: m.starts_at }) });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
