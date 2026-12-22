@@ -10,6 +10,8 @@ on:
     inputs:
       step:
         description: "The AI step to score (scripts/trial/ai/steps.mjs)"
+        type: choice
+        options: [builder, own_kinds, columns, paper]
         default: builder
         required: true
       max_usd:
