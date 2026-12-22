@@ -124,8 +124,13 @@ holds them.
 
 In GitHub: Actions, "Score the AI", Run workflow. Choose the step and the most it may spend. The run never passes that limit. It asks every case once, then every case again, so a run that
 reaches the limit keeps the whole rounds it finished. Three rounds of the builder should cost about $4.60 [inference].
-That is worked out from the prompt's size and the prices in `data/ai.json`; no run has been made. Three rounds of `own_kinds` should cost about $3.10 [inference: the same way], so give it a limit of $4. The score comes
+That is worked out from the prompt's size and the prices in `data/ai.json`; no run of the builder has been made. Three rounds of `own_kinds` should cost about $3.10 [inference: the same way], so give it a limit of $4. The score comes
 back as `scores.json`, which goes in by pull request to `scripts/fixtures/ai/scores.json`.
+
+The four runs left, their limits and the commands that start them are in `docs/build/HAGEN.md`. To keep a result, copy
+the JSON after `score` at the end of the run's log into `steps` in `scripts/fixtures/ai/scores.json`, under the step's
+name, and run `node scripts/trial/ai_score.mjs`: it says pass or below. A score below its bar turns the tests red, so fix
+the step first and never lower the bar to pass.
 
 With a key on this machine it is
 `node scripts/trial/ai_score.mjs --run builder --max-usd 5`.
