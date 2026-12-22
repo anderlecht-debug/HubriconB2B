@@ -633,7 +633,7 @@ export const JOURNEYS = [
       if (!(await box(0, "price").inputValue())) await box(0, "price").fill("20");
       await page.click("[data-quote-do=keep]");
       await page.waitForSelector("[data-doc]");
-      const cells = await page.$$eval("[data-doc] .dc-table tbody tr", (rs) => rs.map((r) => r.lastElementChild.textContent)), total = await page.locator("[data-doc] .dc-total b").innerText();
+      const cells = await page.$$eval("[data-doc] .dc-table tbody tr:not([class])", (rs) => rs.map((r) => r.lastElementChild.textContent)), total = await page.locator("[data-doc] .dc-total b").innerText();
       check("it prints every line", cells.length === 2, `${cells.length} lines`);
       check("the lines add up to the total", Math.abs(cells.reduce((s, c) => s + money(c), 0) - money(total)) < 0.005, `${cells.join(" + ")} = ${total}`);
       await shot("paper", { fullPage: true });
@@ -660,20 +660,27 @@ export const JOURNEYS = [
       const first = page.locator("[data-pw-row]").first(), qty = first.locator("[name=qty]");
       await qty.fill("");
       check("an emptied quantity takes the item off", !(await first.locator("[data-pw-tick]").isChecked()));
+      await qty.fill("5");
+      await qty.press("Enter");
+      check("Enter goes to the next row and makes nothing", await page.locator("[data-pw-row]").nth(1).locator("[name=qty]").evaluate((el) => el === document.activeElement) && await page.locator("form[data-paperwork]").count() === 1);
+      const dollars = (t) => Number(t.replace(/[^\d.]/g, "")), sums = await page.locator("[data-pw-sum]").allInnerTexts(), allOf = await page.locator("[data-pw-total]").innerText();
+      check("what it comes to is said before the press", dollars(allOf) > 0 && Math.abs(sums.reduce((t, s) => t + dollars(s.split("$")[1]), 0) - dollars(allOf)) < 0.01, allOf);
       await qty.fill("lots");
       await button.click();
       await page.waitForFunction(() => document.querySelector("[data-pw-said]").textContent.includes("Type a number"));
       check("a quantity that isn't one is refused beside the button, with everything else still typed", (await page.locator("[data-pw-row] [name=qty]").last().inputValue()) === String(list.at(-1)), await said.innerText());
       await qty.fill("25");
+      await page.fill("[name=from]", "12 Foundry Lane\n555 0100");
       await page.fill("[name=ship]", "Ashgrove dock 2\n400 Mill Road");
       check("the button says how many", (await button.innerText()) === `Make ${n} purchase orders`, await button.innerText());
       await button.click();
       await page.waitForSelector(".dc-stack");
-      const pages = await page.$$eval(".dc-paper", (ps) => ps.map((p) => ({ words: p.innerText, qty: [...p.querySelectorAll(".dc-table tbody tr")].map((r) => Number(r.cells[2].textContent.replace(/,/g, ""))) })));
+      const pages = await page.$$eval(".dc-paper", (ps) => ps.map((p) => ({ words: p.innerText, qty: [...p.querySelectorAll(".dc-table tbody tr:not([class])")].map((r) => Number(r.cells[2].textContent.replace(/,/g, ""))) })));
       const sum = (xs) => xs.reduce((t, x) => t + x, 0);
       check("a page for each supplier", pages.length === n, `${pages.length} pages`);
       check("their lines add up to the list", sum(pages.flatMap((p) => p.qty)) === sum(list) - list[0] + 25, `${sum(pages.flatMap((p) => p.qty))} on paper, ${sum(list) - list[0] + 25} on the list`);
       check("each names its own supplier and no other", pages.every((p) => four.filter(([s]) => p.words.includes(s)).length === 1));
+      check("each says where the business is", pages.every((p) => p.words.includes("12 Foundry Lane")));
       check("each says where to deliver", pages.every((p) => p.words.includes("400 Mill Road")));
       await shot("orders", { fullPage: true });
       await page.emulateMedia({ media: "print" });
@@ -684,6 +691,7 @@ export const JOURNEYS = [
       await page.waitForSelector(".mk-before");
       check("what was ordered is not offered again", (await page.locator("[data-pw-row]").count()) === 0 || !(await page.locator("[data-pw-row] th").allInnerTexts()).some((t) => pages[0].words.includes(t.split("\n")[0])), `${await page.locator("[data-pw-row]").count()} rows`);
       await shot("made", { fullPage: true });
+      check("each opens alone, and the ones made together also open together", (await page.getByRole("link", { name: "Open to print" }).count()) === n && (await page.getByRole("link", { name: `Open all ${n} made together` }).count()) === 1);
       const was = await page.locator("[data-pw-row]").count();
       await page.locator("[data-pw-back]").first().click();
       await page.waitForFunction(() => /taken back/.test(document.querySelector("[data-business-said]")?.textContent ?? ""));
@@ -698,7 +706,7 @@ export const JOURNEYS = [
       await shot("customers");
       await button.click();
       await page.waitForSelector(".dc-stack");
-      const owed = await page.$$eval(".dc-paper", (ps) => ps.map((p) => { const cents = (t) => Math.round(Number(t.replace(/[^\d.-]/g, "")) * 100); return [[...p.querySelectorAll(".dc-table tbody tr")].reduce((t, r) => t + cents(r.lastElementChild.textContent), 0), cents(p.querySelector(".dc-total b").textContent)]; }));
+      const owed = await page.$$eval(".dc-paper", (ps) => ps.map((p) => { const cents = (t) => Math.round(Number(t.replace(/[^\d.-]/g, "")) * 100); return [[...p.querySelectorAll(".dc-table tbody tr:not([class])")].reduce((t, r) => t + cents(r.lastElementChild.textContent), 0), cents(p.querySelector(".dc-total b").textContent)]; }));
       check("two statements, each adding up to its total", owed.length === 2 && owed.every(([a, b]) => a === b && b > 0), JSON.stringify(owed));
       await shot("statements", { fullPage: true });
     },

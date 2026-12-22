@@ -7,12 +7,24 @@ const LOST_PAGES = "The connection dropped. Try again.";
 export function mountPaperwork({ post, signin, drawn, today }) {
   const form = (el) => el.closest?.("form[data-paperwork]");
   const rows = (el) => [...el.querySelectorAll("[data-pw-row]")], ticked = (el) => rows(el).filter((r) => r.querySelector("[data-pw-tick]").checked);
+  const num = (v) => Number(String(v).replace(/[$,\s]/g, "") || NaN), usd = (v) => v.toLocaleString("en-US", { style: "currency", currency: "USD" });
   let busy = false;
 
   /** What the button would make, in its own words. */
   function count(f) {
     const orders = f.dataset.paperwork === "purchase_order", many = orders ? [...f.querySelectorAll("[data-pw-order]")].filter((c) => ticked(c).length).length : ticked(f).length;
     const one = f.dataset.one ?? "purchase order", b = f.querySelector("[data-pw-make]");
+    // what it comes to, before the press: a supplier's under its card, all of them beside the button
+    let all = 0;
+    if (orders && f.querySelector("[name=each]")) {
+      for (const c of f.querySelectorAll("[data-pw-order]")) {
+        const on = ticked(c), worth = on.map((r) => num(r.querySelector("[name=qty]").value) * num(r.querySelector("[name=each]").value)), bare = worth.filter((x) => !(x > 0)).length;
+        const sum = worth.reduce((t, x) => t + (x > 0 ? Math.round(x * 100) / 100 : 0), 0);
+        all += sum;
+        c.querySelector("[data-pw-sum]").textContent = on.length ? `${on.length} ${on.length === 1 ? "item" : "items"}, ${usd(sum)}${bare ? `, ${bare} with no price or number` : ""}` : "None ticked";
+      }
+    }
+    f.querySelector("[data-pw-total]").textContent = all > 0 ? `${usd(all)} in all` : "";
     b.disabled = busy || !many;
     b.textContent = busy ? "Making them" : many ? `Make ${many.toLocaleString("en-US")} ${one}${many === 1 ? "" : "s"}` : `Tick one to make a ${one}`;
     for (const t of f.querySelectorAll("table")) { const all = t.querySelector("[data-pw-all]"), on = ticked(t).length; all.checked = on > 0 && on === rows(t).length; all.indeterminate = on > 0 && !all.checked; }
@@ -36,21 +48,29 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     count(f);
   });
 
+  // Enter in a box goes to the same box of the next row, as in a spreadsheet: it never makes the orders
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.target.matches?.("form[data-paperwork] input")) return;
+    e.preventDefault();
+    const all = [...form(e.target).querySelectorAll(e.target.name ? `input[name=${e.target.name}]` : "[data-pw-tick]")], next = all[all.indexOf(e.target) + 1];
+    if (next) { next.focus(); next.select?.(); }
+  });
+
   document.addEventListener("submit", async (e) => {
     const f = form(e.target);
     if (!f) return;
     e.preventDefault();
     if (busy) return;
-    const doc = f.dataset.paperwork, note = f.elements.note.value, val = (el, name) => el.querySelector(`[name=${name}]`)?.value ?? "";
-    const ask = doc === "purchase_order" ? { do: "make", doc, ship: f.elements.ship.value, note, orders: [...f.querySelectorAll("[data-pw-order]")].map((c) => ({ supplier: c.dataset.pwOrder, po: val(c, "po"),
+    const doc = f.dataset.paperwork, note = f.elements.note.value, from = f.elements.from.value, val = (el, name) => el.querySelector(`[name=${name}]`)?.value ?? "";
+    const ask = doc === "purchase_order" ? { do: "make", doc, from, ship: f.elements.ship.value, note, orders: [...f.querySelectorAll("[data-pw-order]")].map((c) => ({ supplier: c.dataset.pwOrder, po: val(c, "po"),
       lines: ticked(c).map((r) => ({ key: r.dataset.pwRow, qty: val(r, "qty"), each: val(r, "each"), on_order: r.dataset.onOrder })) })).filter((o) => o.lines.length) }
-      : { do: "make", doc, kind: f.dataset.kind, note, keys: ticked(f).map((r) => r.dataset.pwRow) };
-    const from = location.hash;
+      : { do: "make", doc, kind: f.dataset.kind, from, note, keys: ticked(f).map((r) => r.dataset.pwRow) };
+    const here = location.hash;
     busy = true; count(f); say(f, "");
     const { status, data } = await post({ paperwork: { ...ask, today: today() } });
     busy = false;
     if (status === 401) return signin();
-    if (status === 200 && data.go) { if (location.hash === from) location.hash = data.go.slice(1); return; }
+    if (status === 200 && data.go) { if (location.hash === here) location.hash = data.go.slice(1); return; }
     if (!f.isConnected) return;
     count(f);
     const box = data?.at?.key != null ? rows(f).find((r) => r.dataset.pwRow === data.at.key)?.querySelector("[name=qty]") : data?.at?.supplier != null ? [...f.querySelectorAll("[data-pw-order]")].find((c) => c.dataset.pwOrder === data.at.supplier)?.querySelector("[name=po]") : null;

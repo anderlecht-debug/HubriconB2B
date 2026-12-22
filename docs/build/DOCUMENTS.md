@@ -49,23 +49,35 @@ look them all over on one screen, and print them together, each on its own sheet
 **Purchase orders.**
 
 - Each quantity is `order_qty` (`lib/stock.js`), in whole cases and at least the supplier's smallest order. The owner can
-  change it, take a row off, and change the price, the order number, where to ship and the note.
+  change it, take a row off, and change the price, the order number, where to ship and the note. What each order comes to,
+  and all of them, is said before the button. Enter moves to the next row and never makes the orders.
 - A price comes from that supplier's own bills and no one else's. With none, the box is empty and the line prints with no price. A manager who
   may not see costs has no price column, and the page prints none.
 - The item prints as that supplier's bills call it.
+- Items nobody has counted have no quantity worked out, and the screen says so and leaves the number to the owner.
 - An item with no supplier on file is left off, and the screen says which.
 - A made order counts as on its way from the moment it is made, so the same shortage is not offered twice. It is kept in
   `setup.paperwork` and laid beside the purchase order file each time the business is read (`lib/made_orders.js`).
-- It stops counting when their own file carries it (the same number, or the same item and supplier within 7 days), when
+- It stops counting when their own file carries it (the same number, or the same item and supplier within 7 days [sourced: lib/made_orders.js TYPED_WITHIN]), when
   the supplier's bills after that day cover it, or when it is 30 days old [sourced: lib/made_orders.js LAPSE_DAYS], or
   twice that supplier's usual wait if that is longer. A made order nobody ever sent cannot hide a shortage for good.
+- It counts by item, whoever it was ordered from. A bill's day is not the day the goods came, so an order made here
+  teaches Hubris no lead time.
+- Each opens to print alone, so one supplier is never handed another's prices. "Open all made together" opens the set.
 - "It was never sent" takes one back, and the items are short again.
 - If what is on order moved while the screen was open, nothing is made and the owner is asked to look again. Two people
   pressing at once make one set.
 
-**Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off. One
+**Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
+is a credit still open. How many days late each is, and what is past due in all, are counted to the files' last day, as on
+the screen. Where two customers' invoices share a number, what is left goes to the one of the same amount, and to neither
+when that does not tell them apart. A credit the files say nothing of is named on the screen and not taken off. One
 with nothing open gets no page, and the screen says how many were left off. The page says a payment the files don't show is
 not taken off.
+
+**On every page** one box, "Your address and phone", prints under the business's name and is kept for the next time
+(`setup.paperwork.from`). It tops a single packing list, quote or statement too. The foot of each sheet says what it
+belongs to, since a long order prints on several.
 
 Every set is logged (`paperwork_made`, `paperwork_taken_back`) with the role that made it. The last 60 sets can be opened again to print, and the last 300 purchase orders are kept [count] [sourced: lib/paperwork.js MAX_RUNS_KEPT, MAX_ORDERS_KEPT]. One set holds 100 pages at
 most, and one order 200 lines [count] [sourced: lib/paperwork.js MAX_PAGES, MAX_ORDER_LINES].
@@ -114,7 +126,7 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
 
 - **Changing a quote once it is kept.** Today the owner writes it again.
 - **A document from the owner's own words.** The builder (`lib/ai_build.js`) makes tools today, not documents.
-- **The business's address and logo.** Neither is on file, so the top of the page carries the name alone.
+- **The business's logo.** It is not on file, so the top of the page carries the name and the address the owner typed.
 - **An order's own changes once made.** Today the owner takes it back and makes it again.
 - **A letter or a form of the owner's own**, filled in their own layout.
 
