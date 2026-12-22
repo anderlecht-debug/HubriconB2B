@@ -16,6 +16,8 @@ import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { fileFor, redirectFor } from "./world.mjs";
 import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
+import { manyTools } from "../trial/kept_bench.mjs";
+import { MAX_OWN } from "../../lib/own.js";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -778,7 +780,16 @@ export const JOURNEYS = [
       await page.locator('.sh-kinds a[href*="on=customer"]').click();
       await page.locator("[data-shape-form]").waitFor();
       check("it is on their own numbers from the first screen", (await see.locator(".ws-table tbody tr").count()) > 3 && /\$/.test(await see.innerText()), await see.innerText());
+      check("a chart is there already", /charts/i.test(await see.innerText()) && (await part("charts").count()) === 1, await see.innerText());
       await shot("start", { fullPage: true });
+      const tap = page.locator(".sh-ex a").nth(1), says = await tap.innerText();
+      check("three to five examples of their own", (await page.locator(".sh-ex a").count()) >= 4 && (await page.locator(".sh-ex a").count()) <= 6, says);
+      await tap.click();
+      await page.locator('.sh-ex a[aria-current]', { hasText: says.replace(/\s*[\d,]+$/, "") }).waitFor();
+      check("one tap shows as many as it said", says.endsWith((await see.locator(".ws-count").first().innerText()).trim()), `${says} / ${await see.locator(".ws-count").first().innerText()}`);
+      await shot("example");
+      await page.locator(".sh-ex a").first().click();
+      await page.locator('.sh-ex a[aria-current]', { hasText: "All" }).waitFor();
       // what the owner never had: how much each customer still owes, and how much of their buying that is
       await page.locator('[data-sh-more="calcs"]').click();
       await part("calcs").last().locator('[name="name"]').fill("Still owed");
@@ -824,6 +835,18 @@ export const JOURNEYS = [
       await page.waitForFunction((k) => document.querySelectorAll('[data-sh-rows="show"] > li').length === k, rows - 1);
       await page.locator('[name="every"]').selectOption("0");
       await settled();
+      // or: one that ordered lately is on it too, whatever they owe
+      for (const [p, op, v] of [["still_owed", ">", "5000"], ["last_order", ">=", "7"]]) {
+        await page.locator('[data-sh-more="any"]').click();
+        await pick(part("any").last(), "p", p);
+        await pick(part("any").last(), "op", op);
+        await part("any").last().locator('[name="v"]').fill(v);
+        await part("any").last().locator('[name="v"]').blur();
+        await settled();
+      }
+      check("any one of two is said and drawn", (await said.innerText()) === "" && (await see.locator(".ws-table tbody tr").count()) > 0 && /any one of these/.test(await page.locator(".sh-or").innerText()), await said.innerText());
+      await page.locator(".sh-or").scrollIntoViewIfNeeded();
+      await shot("or");
       await page.getByRole("button", { name: "Keep these changes" }).click();
       await page.getByText("Kept: Who owes us, as you changed it.").waitFor();
       const kept = (await lists()).find((o) => o.name === "Who owes us");
@@ -833,6 +856,66 @@ export const JOURNEYS = [
       await page.locator('[data-own-back="Who owes us"]').click();
       await page.getByText("Put back: Who owes us").waitFor();
       check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
+      // through two links: what each supplier's items sold for
+      await page.goto(`${url}/#business?shape=1&on=supplier`, { waitUntil: "load" });
+      await page.locator("[data-shape-form]").waitFor();
+      await page.locator('[data-sh-more="calcs"]').click();
+      await part("calcs").last().locator('[name="name"]').fill("Sold of theirs");
+      await pick(part("calcs").last(), "how", "linked");
+      await pick(part("calcs").last(), "agg", "sum");
+      await pick(part("calcs").last(), "over", "bought_from.line_item|amount_usd");
+      await page.locator('[data-sh-more="show"]').click();
+      await pick(part("show").last(), "p", "sold_of_theirs");
+      const theirs = await see.locator(".ws-table tbody tr td:last-child").allInnerTexts();
+      check("a supplier's items' sales are added up", theirs.length > 1 && theirs.every((x) => /^\$[1-9]/.test(x)), theirs.join(" "));
+      await part("calcs").last().scrollIntoViewIfNeeded();
+      await shot("through");
+      // from one that is there: a recipe of the book opened in its boxes, then a copy of a kept one
+      await page.goto(`${url}/#business?shape=1`, { waitUntil: "load" });
+      await page.locator('.sh-kinds a[href*="from="]').first().waitFor();
+      await page.locator(".sh-from-h").scrollIntoViewIfNeeded();
+      await shot("starts");
+      await page.locator('a[href*="from=book%3Aslow_payers"]').click();
+      await page.locator("[data-shape-form][data-from]").waitFor();
+      await page.locator('[name="name"]').first().fill("Slowest to pay");
+      await settled();
+      await shot("from");
+      await page.getByRole("button", { name: "Keep it", exact: true }).click();
+      await page.getByText("Kept: Slowest to pay.").waitFor();
+      await page.getByRole("link", { name: "Copy it" }).click();
+      await page.locator("[data-shape-form][data-from]").waitFor();
+      check("a copy has a name of its own", (await page.locator('[name="name"]').first().inputValue()) === "Slowest to pay copy", await page.locator('[name="name"]').first().inputValue());
+      await page.getByRole("button", { name: "Keep it", exact: true }).click();
+      await page.getByText("Kept: Slowest to pay copy.").waitFor();
+      check("both are kept", (await lists()).filter((o) => o.name.startsWith("Slowest to pay") && o.recipe === "slow_payers").length === 2, (await lists()).map((o) => o.name).join(", "));
+    },
+  },
+  {
+    surface: "app", name: "shelf", says: "an owner who keeps 60 tools finds one by a word, puts it in a group of their own, and Today stays short",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, inputs = await store.inputs(id), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+      const own = manyTools(inputs, asOf, MAX_OWN).map((o, i) => ({ ...o, ...(i === 13 ? { name: "Who bought lately" } : {}), ...(i < 5 ? { group: "Money coming in" } : {}) }));
+      await store.putInput(id, "own", { name: "Your own", rows: own, at: new Date().toISOString() });
+      const lines = page.locator("[data-shelf-says]:visible"), find = page.locator("[data-shelf-find]");
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await find.waitFor();
+      check("all 60 are there, a line each", (await lines.count()) === MAX_OWN, `${await lines.count()}`);
+      await shot("built");
+      await find.fill("bought LATELY");
+      check("a word finds one", (await lines.count()) === 1 && /1 found/.test(await page.locator("[data-shelf-none]").innerText()), `${await lines.count()}`);
+      await lines.first().locator("summary").click();
+      await lines.first().locator('[name="group"]').fill("money coming in");
+      await shot("found");
+      await lines.first().getByRole("button", { name: "Put it there" }).click();
+      await page.getByText("Who bought lately is in Money coming in.").waitFor();
+      check("it is in the group already there", (await store.inputs(id)).own[13].group === "Money coming in" && (await lines.count()) === 1, "not grouped");
+      await find.fill("zebra");
+      check("a word none of them says is said", /None of your tools say that/.test(await page.locator("[data-shelf-none]").innerText()), "nothing said");
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator("[data-own]").waitFor();
+      check("Today shows eight in full and a way to the rest", (await page.locator("[data-own] [data-own-i]").count()) === 8 && /52 more lists today/.test(await page.locator(".ow-own-more summary").innerText()), "not eight");
+      await page.locator(".ow-own-more summary").scrollIntoViewIfNeeded();
+      await shot("today");
     },
   },
   {

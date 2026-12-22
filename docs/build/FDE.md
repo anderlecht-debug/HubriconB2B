@@ -111,7 +111,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `recall` | Reads | What the owner has told Hubris (`lib/memory.js`, `docs/build/MEMORY.md`): the passages that answer a question, quoted with where each was said, or that nothing told answers it |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
-| `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
+| `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists through the connector (the app keeps up to 60), 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Takes a list off Today |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today for the owner to copy and send themselves, or drop |
 | `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
@@ -304,7 +304,7 @@ done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is
 sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
 it closes by itself when a new file settles it (`docs/build/WORK.md`).
 
-**Built by the owner (2026-12-22).** Hagen: "for us to be able to have them build their dream outcome solutions, and
+**Built by the owner (2026-12-22; `docs/build/SHAPE.md`).** Hagen: "for us to be able to have them build their dream outcome solutions, and
 that will make the grand slam." An owner builds a tool, or changes any they keep, on a screen of their own with no AI and
 no engineer (`lib/shape.js`, `assets/shape.js`; "Build a tool" on Built, on the map and on every kind's page; "Change it"
 on every list). They choose what it is about, their own kinds included, which ones are in it, its columns and their
@@ -318,8 +318,12 @@ drawn on their own files within a moment and nothing is kept until they say so.
   opened, and is saved with a compare and swap. A recipe changed only in its name, question or days stays that recipe.
 - A list that is one measure or reading has only its name, question, days and line to change.
 - The owner and a manager who sees costs and prices may build; nobody else, and nobody before signing in.
-- Not yet: a condition with "or", a path of two links in a worked-out column, and changing a list that is only ready
-  before it is kept.
+- Conditions are all met; beside them, one group of which any one is enough (`any` in the spec).
+- A worked-out column may go through two links (a supplier: the order lines of the items it supplies). A thing two ways
+  lead to counts once.
+- A new tool can start from a recipe in the book, a list that is only ready, or a copy of one they keep. Untouched, it stays
+  the recipe it was; what it started from never changes.
+- Not yet: starting from a recipe that asks for one item first (the item's own list, once ready, can be started from).
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
