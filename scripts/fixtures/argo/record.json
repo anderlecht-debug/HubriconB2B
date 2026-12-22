@@ -229,7 +229,8 @@
 "Recipe: cost_up_price_not": {"name":"Recipe: cost_up_price_not","asked":"Our costs went up and nobody changed the prices","recipe":"cost_up_price_not","inputs":{},"every":"day"},
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
-"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"}
+"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).","digest":"c24c16d13c9729d0"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -350,7 +351,8 @@
 "Recipe: cost_up_price_not": {"blocks":{"list":{"says":"0 rows","digest":"ba7b61d50b913744"},"later":{"says":"0 rows","digest":"ba7b61d50b913744"},"young":{"says":"0 rows","digest":"ba7b61d50b913744"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
+"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: cost rounded: none.","digest":"2ca6a60cc80495da"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "metals": {
@@ -473,7 +475,8 @@
 "Recipe: cost_up_price_not": {"name":"Recipe: cost_up_price_not","asked":"Our costs went up and nobody changed the prices","recipe":"cost_up_price_not","inputs":{},"every":"day"},
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
-"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"}
+"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).","digest":"b7387829fc12981b"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -594,7 +597,8 @@
 "Recipe: cost_up_price_not": {"blocks":{"list":{"says":"0 rows","digest":"ba7b61d50b913744"},"later":{"says":"0 rows","digest":"ba7b61d50b913744"},"young":{"says":"0 rows","digest":"ba7b61d50b913744"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
+"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: cost rounded: none.","digest":"63e3984e28b76243"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "packaging": {
@@ -717,7 +721,8 @@
 "Recipe: cost_up_price_not": {"name":"Recipe: cost_up_price_not","asked":"Our costs went up and nobody changed the prices","recipe":"cost_up_price_not","inputs":{},"every":"day"},
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
-"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"}
+"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,203 in a usual 4 weeks before (-55%).","digest":"5da8464300af0d6a"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -838,7 +843,8 @@
 "Recipe: cost_up_price_not": {"blocks":{"list":{"says":"0 rows","digest":"ba7b61d50b913744"},"later":{"says":"0 rows","digest":"ba7b61d50b913744"},"young":{"says":"0 rows","digest":"ba7b61d50b913744"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
+"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: cost rounded: none.","digest":"b6218926441d14e6"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "fabrication": {
@@ -961,7 +967,8 @@
 "Recipe: cost_up_price_not": {"name":"Recipe: cost_up_price_not","asked":"Our costs went up and nobody changed the prices","recipe":"cost_up_price_not","inputs":{},"every":"day"},
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
-"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"}
+"Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).","digest":"58d0998325824eca"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -1082,7 +1089,8 @@
 "Recipe: cost_up_price_not": {"blocks":{"list":{"says":"0 rows","digest":"ba7b61d50b913744"},"later":{"says":"0 rows","digest":"ba7b61d50b913744"},"young":{"says":"0 rows","digest":"ba7b61d50b913744"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}}
+"Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: cost rounded: none.","digest":"77f3cef59262fdf4"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 }
 },
@@ -1227,6 +1235,7 @@
 "supplier_bill.amount_usd": {"says":"1385 of 1385, adding to 1552627.58","digest":"489bb765320c5a50"},
 "supplier_bill.credit": {"says":"1385 of 1385","digest":"dd62b4f7ccf008d9"},
 "supplier_bill.bill": {"says":"1385 of 1385","digest":"165d60aa3e9c9baf"},
+"supplier_bill.cost_rounded": {"says":"0 of 1385","digest":"b61e4e841e4a1ea8"},
 "supplier_bill._cite": {"says":"1385 of 1385","digest":"431e9a4a8d6f4b7a"},
 "supplier_bill sent": {"says":"1385 links","digest":"d6cc2216015a12c6"},
 "supplier_bill bill_item": {"says":"1385 links","digest":"d6cc2216015a12c6"},
@@ -1473,6 +1482,7 @@
 "supplier_bill.amount_usd": {"says":"1356 of 1356, adding to 1561990.6","digest":"31ab414adc5e53fb"},
 "supplier_bill.credit": {"says":"1356 of 1356","digest":"40566eaca4cf8e50"},
 "supplier_bill.bill": {"says":"1356 of 1356","digest":"e673fec9f7be552a"},
+"supplier_bill.cost_rounded": {"says":"0 of 1356","digest":"644b4c572a9061ef"},
 "supplier_bill._cite": {"says":"1356 of 1356","digest":"8605616be5be0d60"},
 "supplier_bill sent": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
 "supplier_bill bill_item": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
@@ -1719,6 +1729,7 @@
 "supplier_bill.amount_usd": {"says":"1378 of 1378, adding to 1561764.48","digest":"3c33550c7470742e"},
 "supplier_bill.credit": {"says":"1378 of 1378","digest":"ffe6dab5734a4a37"},
 "supplier_bill.bill": {"says":"1378 of 1378","digest":"55de6811cd0b220d"},
+"supplier_bill.cost_rounded": {"says":"0 of 1378","digest":"378b839cbe1a67e0"},
 "supplier_bill._cite": {"says":"1378 of 1378","digest":"04644bf77445fc84"},
 "supplier_bill sent": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
 "supplier_bill bill_item": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
@@ -1965,6 +1976,7 @@
 "supplier_bill.amount_usd": {"says":"1354 of 1354, adding to 1398854.43","digest":"175f277d67e62145"},
 "supplier_bill.credit": {"says":"1354 of 1354","digest":"c5ffb8ad93e106da"},
 "supplier_bill.bill": {"says":"1354 of 1354","digest":"0c17196a007d3d55"},
+"supplier_bill.cost_rounded": {"says":"0 of 1354","digest":"ea185fc85bfe8d57"},
 "supplier_bill._cite": {"says":"1354 of 1354","digest":"390edbda69d8b029"},
 "supplier_bill sent": {"says":"1354 links","digest":"24839073f1fd0e90"},
 "supplier_bill bill_item": {"says":"1354 links","digest":"24839073f1fd0e90"},
