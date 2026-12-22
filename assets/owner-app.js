@@ -21,6 +21,7 @@ import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountIntro } from "/assets/owner-intro.js";
+import { mountShape } from "/assets/shape.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -892,6 +893,13 @@ const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () =
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
 mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
   drawn(html, at = null) { if (at != null) { history.replaceState(null, "", at); shownAt = location.href; } redrawn(html); } });
+// a tool built or changed by hand, drawn on their own numbers on every change (lib/shape.js)
+mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
+  kept(data) {
+    history.replaceState(null, "", `#business?tool=${encodeURIComponent(data.name)}`); shownAt = location.href;
+    view = { ...data.view, businessMap: { html: data.html } }; draw(); scrollTo(0, 0);
+    const said = $("[data-yours-said]"); if (said) said.textContent = data.said;
+  } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;
