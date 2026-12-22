@@ -696,6 +696,67 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "phone-rings", says: "a customer calls: their name opens one page that says what they owe, when they last ordered, what they buy and what was promised, from Today or an old link, and each fact opens its source",
+    world: { slips: true },
+    async go({ page, url, check, shot, phone }) {
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator(".ws-customers tbody a").first().click();
+      const top = page.locator('[data-thing-top="customer"]');
+      await top.waitFor();
+      const name = await page.locator(".om-thing-h h1").innerText(), said = await top.innerText();
+      check("what they owe, when they last ordered and what they buy are at the top", /Owes you/.test(said) && /Last ordered/.test(said) && /usually order every \d+ day|too few|which happens with them/.test(said) && /what they usually buy/i.test(said), said.slice(0, 500));
+      check("nothing there is empty", !/No value|undefined|NaN/.test(said));
+      if (!phone) check("the answer is on the first screen", (await page.locator(".tt-facts").boundingBox()).y < 400, JSON.stringify(await page.locator(".tt-facts").boundingBox()));
+      await shot("customer");
+      await page.goto("about:blank");
+      await page.goto(`${url}/#account=${encodeURIComponent(name)}`, { waitUntil: "load" });
+      await top.waitFor();
+      check("an old link to the customer opens the same page", /thing=customer/.test(page.url()) && (await page.locator(".om-thing-h h1").innerText()) === name, page.url());
+      await top.locator('[data-top="buys"] tbody a').first().click();
+      await page.locator('[data-thing-top="item"]').waitFor();
+      const item = await page.locator('[data-thing-top="item"]').innerText();
+      check("an item says who buys it, its price and cost, and who supplies it", /Price now/.test(item) && /Your cost/.test(item) && /who buys it/i.test(item) && /who supplies it/i.test(item), item.slice(0, 400));
+      await shot("item");
+      await page.locator('[data-top="suppliers"] tbody a').first().click();
+      await page.locator('[data-thing-top="supplier"]').waitFor();
+      check("a supplier says what is bought and what went up", /what you buy from them/i.test(await page.locator('[data-thing-top="supplier"]').innerText()));
+      await shot("supplier");
+    },
+  },
+  {
+    surface: "app", name: "said-loosely", says: "an owner fills an action's form the way they write: what can be read is kept and said back, what can't is said and stays typed, a half-written note survives, and a mistake is taken back out",
+    allow: [/^400 \/api\/owner$/, /status of 400 .*\/api\/owner$/],   // the form sent with an item and a price nobody can read, on purpose
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
+      await page.locator(".om-every tbody a").first().click();
+      await page.locator('[data-thing-top="customer"]').waitFor();
+      const form = (act) => page.locator(`form[data-act="${act}"]`), open = (act) => page.locator("details.ob-act", { has: form(act) }).locator("summary").click();
+      const said = (re) => page.waitForFunction((s) => new RegExp(s).test([...document.querySelectorAll("[data-act-said], .ob-kept")].map((x) => x.textContent).join(" ")), re.source);
+      await open("add_note");
+      await form("add_note").locator("textarea").fill("Half a note, and the phone");
+      const item = (await page.locator('[data-top="buys"] tbody th a').first().innerText());
+      await open("set_agreed_price");
+      const price = form("set_agreed_price");
+      await price.locator("[name=item]").fill(item); await price.locator("[name=unit_price_usd]").fill("151,90"); await price.locator("[name=from]").fill("next friday");
+      await price.locator("[type=submit]").click();
+      await said(/could be two numbers/);
+      check("a price that could be two is asked about, and everything typed is still there", (await price.locator("[name=item]").inputValue()) === item && (await price.locator("[name=from]").inputValue()) === "next friday");
+      await shot("asked");
+      await price.locator("[name=unit_price_usd]").fill("$151.9 each");
+      await price.locator("[type=submit]").click();
+      await said(/Kept: .* at \$151\.90 .* from Fri, /);
+      check("the note half written is still there", (await form("add_note").locator("textarea").inputValue()) === "Half a note, and the phone", await form("add_note").locator("textarea").inputValue());
+      check("the price agreed is beside the one they pay", /agreed \$151\.90/.test(await page.locator('[data-top="buys"]').innerText()), (await page.locator('[data-top="buys"]').innerText()).slice(0, 300));
+      await shot("kept");
+      await page.locator('[data-top="buys"] a', { hasText: "agreed $151.90" }).click();
+      await page.waitForFunction(() => /thing=agreed_price/.test(location.hash) && document.querySelector('form[data-act="take_out"]'));
+      await open("take_out");
+      await form("take_out").locator("[type=submit]").click();
+      await said(/Taken out: /);
+      check("one entered by mistake comes back out, on the customer's page", /thing=customer/.test(page.url()) && !/agreed \$151\.90/.test(await page.locator(".om-main").innerText()));
+    },
+  },
+  {
     surface: "app", name: "quote", says: "an owner writes a quote with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
