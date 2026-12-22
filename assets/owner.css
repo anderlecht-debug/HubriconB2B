@@ -955,7 +955,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 @media (max-width: 760px) {
   .qt-table, .qt-table tbody { display: block; }
   .qt-table thead { display: none; }
-  .qt-table tr { display: grid; grid-template-columns: minmax(0, 1fr) 124px minmax(80px, 1fr); gap: var(--s-2) var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule-2); }
+  .qt-table tr { display: grid; grid-template-columns: minmax(76px, 1fr) minmax(76px, 124px) minmax(0, 1fr); gap: var(--s-2) var(--s-3); padding: var(--s-3) 0; border-bottom: 1px solid var(--rule-2); }
   .ws-table.qt-table tbody td:nth-child(n) { display: block; width: auto; padding: 0; border: 0; }
   .qt-table td:first-child { grid-column: 1 / -1; }
   .qt-table td[data-l]::before { content: attr(data-l); display: block; margin-bottom: var(--s-1); font-size: var(--t-12); color: var(--ink-2); }
@@ -1027,5 +1027,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ow-app .ow-menu-i, .ow-app .ow-menu-out { padding-block: 12px; min-height: 48px; }
   .ow-app .ws-filter a { min-height: 44px; align-items: center; }
   .ow-app .ws-customers a { display: block; padding-block: 5px; }
+  .ow-app .ob-list { grid-template-columns: minmax(0, 1fr); }
+  .ow-app [data-quote-line] input { padding-inline: 6px; }
   .ow-app a[data-back] { display: inline-flex; align-items: center; min-height: 44px; }
 }

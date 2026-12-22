@@ -1017,6 +1017,14 @@ export const JOURNEYS = [
         await page.waitForTimeout(100);
         const back = await page.evaluate(() => scrollY);
         check("Back to the list lands on the row it was left at", at > 0 && Math.abs(back - at) < 60, `left at ${at}, back at ${back}`);
+        // two rows tapped on a slow signal: the first one's screen never comes, and the way back is still the list
+        await page.route("**/api/owner?business=*", async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue().catch(() => {}); });
+        await page.evaluate(() => { const rows = document.querySelectorAll(".ws-tool-table tbody th a"); rows[4].click(); setTimeout(() => rows[6].click(), 150); });
+        await page.waitForSelector(".ws-details.is-chosen");
+        await page.locator(".ws-back").click();
+        await page.waitForSelector(".ws-details.is-chosen", { state: "detached" });
+        check("after two quick taps, Back to the list is still the list", /tool=/.test(page.url()) && !/selected=/.test(page.url()), page.url());
+        await page.unroute("**/api/owner?business=*");
       }
       // a document handed to the phone's own share sheet
       await page.evaluate(() => { location.hash = "business?thing=order"; });

@@ -333,7 +333,10 @@ let shownAt = location.href;   // the address of the screen drawn now
 // where each screen was left, so going back to a long list lands on the row it was left at (the newest 40 screens). A
 // screen already seen carries a mark in the browser's history, which is how going back is told from opening it anew
 const leftAt = new Map();
-let goingBack = false, cameFrom = null;   // cameFrom: the screen the one on show was opened from
+let goingBack = false, cameFrom = null;   // cameFrom: the screen the one on show was opened from, while it is the very next one back
+let moves = 0, drawnMove = 0;   // a tap whose screen never came leaves its own step in the browser's history
+/** A screen that could not be fetched: the owner stays, and nothing is known of what is one step back. */
+function stayed() { history.replaceState(null, "", shownAt); cameFrom = null; finding = false; sayLost(); }
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 /** Two addresses of one screen, however each spells its spaces and in whatever order. */
 const sameScreen = (a, b) => { const said = (u) => { const [room, q = ""] = new URL(u).hash.split("?"), p = new URLSearchParams(q); p.sort(); return `${room}?${p}`; }; return said(a) === said(b); };
@@ -352,10 +355,10 @@ document.addEventListener("click", (e) => {
   if (e.target.closest?.("[data-bar-search]")) { finding = true; if (location.hash === "#business") { e.preventDefault(); findNow(); } }
 });
 let finding = false;
-function findNow() { if (!finding) return; finding = false; scrollTo({ top: 0, behavior: "instant" }); $("[data-business-search] input")?.focus({ preventScroll: true }); }
+function findNow() { if (!finding) return; finding = false; if (businessNow() == null) return; scrollTo({ top: 0, behavior: "instant" }); $("[data-business-search] input")?.focus({ preventScroll: true }); }
 addEventListener("hashchange", async () => {
   if (!view) return;
-  const back = goingBack;
+  const back = goingBack, move = ++moves;
   goingBack = false;
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
@@ -363,18 +366,19 @@ addEventListener("hashchange", async () => {
     const { status, data } = await waiting(api("GET", null, `?account=${encodeURIComponent(accountNow())}`));
     if (location.hash !== asked) return;
     if (status === 401) return showSignin();
-    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+    if (lost(status)) return stayed();
     if (status === 200) view = data.view;
   }
   if (businessNow() != null) {
     const status = await loadBusiness();
     if (status === 401 || status === PASSED) return;
-    if (lost(status)) { history.replaceState(null, "", shownAt); return sayLost(); }
+    if (lost(status)) return stayed();
   }
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
-  cameFrom = back ? null : shownAt;
+  cameFrom = back || move !== drawnMove + 1 ? null : shownAt;
+  drawnMove = move;
   shownAt = location.href;
   markSeen();
   const to = back ? leftAt.get(shownAt) ?? 0 : 0;
