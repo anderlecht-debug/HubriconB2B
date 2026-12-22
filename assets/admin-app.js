@@ -67,9 +67,9 @@ function sizes() {
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
 
-/** What is typed in the Team room's forms and the closers', put back after a redraw: a link copied, a list going in or a refresh landing
+/** What is typed in the Team room's forms, the closers' and the box for a video room, put back after a redraw: a link copied, a list going in or a refresh landing
  *  never costs anyone what they were typing. */
-const teamForms = () => [...document.querySelectorAll("#app :is([data-team-form], [data-people-form], [data-closers-form])")].map((f) => [f, f.matches("[data-closers-form]") ? "closers" : f.matches("[data-team-form]") ? `team ${f.dataset.id ?? "new"}` : `people ${f.closest("[data-team]").dataset.team}`]);
+const teamForms = () => [...document.querySelectorAll("#app :is([data-team-form], [data-people-form], [data-closers-form], [data-room-ask-form])")].map((f) => [f, f.matches("[data-room-ask-form]") ? "room" : f.matches("[data-closers-form]") ? "closers" : f.matches("[data-team-form]") ? `team ${f.dataset.id ?? "new"}` : `people ${f.closest("[data-team]").dataset.team}`]);
 function heldForms() {
   const held = new Map(teamForms().map(([f, key]) => [key, { open: [...f.querySelectorAll("details")].map((d) => d.open),
     fields: new Map([...f.elements].filter((el) => el.name).map((el) => [`${el.name} ${el.type === "checkbox" ? el.value : ""}`, { value: el.value, checked: el.checked, at: el === document.activeElement ? el.selectionStart ?? 0 : null }])) }]));
@@ -115,7 +115,7 @@ async function open({ quiet = false } = {}) {
     : meet ? `?meet=${encodeURIComponent(meet)}` : drop ? `?drop=${encodeURIComponent(drop)}`
     : roomKey === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : roomKey === "clients" ? ""
     : roomKey === "practice" ? "?push=1" : `?room=${roomKey}`;   // practice reads nothing: only whether this is still Hagen's session
-  if (!quiet) { one = {}; dui.said = ""; if (tui.keep) tui.keep = false; else tui.said = ""; }
+  if (!quiet) { one = {}; dui.said = ""; dui.roomSaid = ""; if (tui.keep) tui.keep = false; else tui.said = ""; }
   // practice starts over each time, and nothing of it (a consent ticked, a demo booked, a note) reaches a real call
   if (calling() && !quiet && (roomKey === "practice" || cuiOf !== roomKey)) {
     cui = { ...fresh(), said: "" }; cuiOf = roomKey;
@@ -652,6 +652,30 @@ document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-copy-rehearsal]")) return;
   const link = `${location.origin}${rehearseLink(rehearsal())}`;
   try { await navigator.clipboard.writeText(link); $("[data-rehearse-said]").textContent = "Copied. Anyone with it can rehearse this demo, with no sign-in."; } catch { prompt("Copy this:", link); }
+});
+
+// ── a demo with no video room: the link pasted on Today, under Demos or on the demo itself ──
+document.addEventListener("submit", async (e) => {
+  if (!e.target.matches("[data-room-ask-form]")) return;
+  e.preventDefault();
+  const form = e.target, asked = location.hash;
+  if (form.dataset.sent) return;   // pressed twice: once is enough
+  form.dataset.sent = "1"; changes++;
+  const { status, data } = await api("", { demoRoom: new FormData(form).get("link") });
+  changes++;
+  if (status === 401) return only("signin");
+  if (status !== 200) {
+    // the page may have been drawn again while it was sent: said on the one he is looking at, with what he typed still there
+    delete form.dataset.sent;
+    const el = $("p[data-room-ask-said]");
+    if (el) el.textContent = data.say ?? "That didn't save. Try it again.";
+    $("#cp-ask")?.focus();
+    return;
+  }
+  rooms.demos = data.demos;
+  if (asked !== location.hash) return;
+  dui.roomSaid = "Saved. Every owner with a demo coming up can join it now.";
+  if (here().roomKey === "demos" && !here().meet) draw(); else await open({ quiet: true });
 });
 
 // ── the demos room: who runs each demo, and the closers' links ──

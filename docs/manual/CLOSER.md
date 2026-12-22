@@ -13,7 +13,7 @@ The price only sounds big next to nothing. By the time you say it, the owner has
 ## Five minutes before
 
 - Open your own page, from the private link Hagen sent you. Every demo that's yours is on it, with the time in their zone and in yours.
-- The first time, paste your own Google Meet link on that page. In Google Meet: **New meeting**, then **Create a meeting for later**. The owner's link leads to it by itself, and you let them in when they arrive.
+- The first time, paste your own Google Meet link on that page. In Google Meet: **New meeting**, then **Create a meeting for later**. The owner's link leads to it by itself. Press **Join the call** on your page, signed in to the Google account that made the link, and let them in when they arrive.
 - Read the setter's note there: the owner's words, their number, how often, who else decides.
 - Press **Open the demo**. Their name is on it already, and so is their file if they sent one. For a demo that isn't on your page, use `hubricon.com/demo?for=Their Business&first=Name`.
 - Click the demo window and press **P** for your presenter, in the same browser. Put it on your other screen. Press **Start over** if you rehearsed.

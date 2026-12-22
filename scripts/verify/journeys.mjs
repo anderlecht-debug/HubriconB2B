@@ -3,7 +3,8 @@
  * at each width in WIDTHS (or `widths`). `go` is handed { page, url, world, shot, check, phone, context }:
  *   check(what, ok, saw)  one claim, in plain words, with what was seen when it is false
  *   shot(name)            a picture kept as evidence
- * An app journey can ask for its own company and day with `world` (appWorld in world.mjs).
+ * An app journey can ask for its own company and day with `world` (appWorld in world.mjs). A booking journey that needs
+ * Hagen's side too says `shared`: the funnel and the private page on one database (scripts/trial/teams.mjs).
  * Beside its own checks every journey fails on an uncaught error, an error in the console, a request to this machine
  * that failed, a broken picture, or a page wider than the screen.
  * Add a journey with the feature it proves. Never loosen a check to get one through: a failing check is a finding.
@@ -106,6 +107,117 @@ export const JOURNEYS = [
       check("the confirmation names the day", /Monday|Tuesday|Wednesday|Thursday|Friday/.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 200));
       check("one confirmation email was written", world.mails.length === 1, `${world.mails.length}`);
       await shot("confirmed");
+    },
+  },
+  {
+    surface: "book", name: "no-room-yet", shared: true, says: "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
+    world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
+    async go({ page, world: w, check, shot, context }) {
+      const ROOM = "https://meet.google.com/new-room-now", words = (p = page) => p.locator("main").innerText();
+      await page.clock.install({ time: new Date("2026-12-22T16:00:00Z") });
+      await bookOne(page, w.url);
+      const join = page.locator("#bk-join-a"), said = await join.innerText();
+      check("days ahead the way in says when it is for", /^Join on \w{3}, Dec \d+ at \d+:\d\d [AP]M$/.test(said), said);
+      check("the email says the same", w.mails[0].text.includes(`${said} CST: https://www.hubricon.com/join/`), w.mails[0].text.slice(0, 300));
+      await shot("confirmed");
+      // the link is the live site's; here the same address is on this machine
+      const at = w.url + new URL(await join.getAttribute("href")).pathname, [meet] = await w.sql("select id, starts_at from meets");
+      const press = async () => { const r = await page.request.get(at, { maxRedirects: 0 }); return [r.status(), r.headers().location ?? null]; };
+      check("the button is that demo's own address", at.endsWith(`/join/${meet.id}`), at);
+
+      const owner = await context.newPage(), left = [];
+      owner.on("request", (r) => { if (r.url().startsWith("https://meet.google.com/")) left.push(r.url()); });
+      await owner.goto(at, { waitUntil: "load" });
+      await owner.waitForFunction(() => document.querySelector("[data-said]")?.textContent);
+      const early = await words(owner), when = await page.locator("#bk-when").evaluate((el) => el.firstChild.textContent);
+      check("pressed early, it is the right place and says when", /You're in the right place/.test(early) && early.includes(when), early);
+      check("nothing of ours is on it", !/google|settings|admin|\$/i.test(early), early);
+      const see = async (name, p) => {
+        const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        check(`${name} is no wider than the screen`, over <= 1, `${over}px too wide`);
+        await p.screenshot({ path: await shot.path(name) });
+      };
+      await see("early", owner);
+      const start = new Date(meet.starts_at).getTime();
+      w.setNow(start - 5 * 60e3);
+      await owner.reload({ waitUntil: "load" });
+      check("minutes before, it says to stay and how to reach us", /Your call starts soon/.test(await words(owner)) && /hagen\.simmons@hubricon\.com/.test(await words(owner)), await words(owner));
+      await see("soon", owner);
+      w.setNow(start + 4 * 60e3);
+      await owner.clock.runFor(9000);
+      await owner.waitForFunction(() => /Sorry to keep you waiting/.test(document.body.innerText));
+      check("once its time has come the page says so by itself", true);
+      await see("late", owner);
+      check("no owner was sent anywhere yet", left.length === 0, left.join(" "));
+
+      // Hagen's side: the day before, on the page he opens first
+      w.setNow("2026-12-22T16:05:00Z");
+      await context.addCookies([{ name: "hagen", value: "1", url: w.url }]);
+      await page.goto(`${w.url}/admin`, { waitUntil: "load" });
+      await page.waitForSelector("[data-room-ask]");
+      const ask = await page.locator("[data-room-ask]").innerText(), box = await page.locator("#cp-ask").boundingBox();
+      check("Today names the demo and says how to get a link", /Trinity Metal Works/.test(ask) && /New meeting/.test(ask) && /Create a meeting for later/.test(ask), ask);
+      check("the box is on the first screen", box.y + box.height <= page.viewportSize().height, JSON.stringify(box));
+      await shot("asked-today");
+      await page.goto(`${w.url}/admin#meet=${meet.id}`, { waitUntil: "load" });
+      await page.waitForSelector("[data-booked]");
+      check("the demo itself asks too, once", (await page.locator("[data-room-ask]").count()) === 1 && !/No shared Meet link/.test(await words()), await words());
+      await shot("asked-one");
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.waitForSelector("[data-coming] tbody tr");
+      await shot("asked-demos");
+      await page.fill("#cp-ask", "https://zoom.us/j/123456");
+      await page.click("[data-room-ask-form] [type=submit]");
+      await page.waitForFunction(() => /isn't a Google Meet link/.test(document.querySelector("p[data-room-ask-said]")?.textContent ?? ""));
+      check("what he pasted is still there to mend", (await page.inputValue("#cp-ask")) === "https://zoom.us/j/123456", await page.inputValue("#cp-ask"));
+      check("and nothing was kept", (await press())[0] === 200, JSON.stringify(await press()));
+      await shot("refused");
+      await page.fill("#cp-ask", " meet.google.com/new-room-now?authuser=0 ");
+      await page.click("[data-room-ask-form] [type=submit]");
+      await page.waitForSelector("[data-coming] [data-join-call]");
+      check("the box is gone and it says what happened", !(await page.locator("[data-room-ask]").count()) && /Saved\./.test(await page.locator("[data-room-ask-said]").innerText()), await words());
+      check("one button goes into the room, with what lets the owner in", (await page.locator("[data-coming] [data-join-call]").getAttribute("href")) === ROOM && /signed in to the Google account that made the link/.test(await page.locator("[data-coming]").innerText()), await page.locator("[data-coming]").innerText());
+      const row = await page.locator("[data-coming] [data-join-call]").boundingBox();
+      check("that button is on the screen without sliding the table", row.x >= 0 && row.x + row.width <= page.viewportSize().width, JSON.stringify(row));
+      await shot("room-set");
+
+      check("the same press goes to the room", JSON.stringify(await press()) === JSON.stringify([302, ROOM]), JSON.stringify(await press()));
+      w.setNow(start + 5 * 60e3);
+      await owner.clock.runFor(9000);
+      for (let i = 0; i < 50 && !left.length; i++) await new Promise((ok) => setTimeout(ok, 100));
+      check("the owner still waiting was taken there by the page itself", left[0] === ROOM, left.join(" "));
+      await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
+      await page.waitForSelector("[data-try]");
+      check("Today asks for nothing now", !(await page.locator("[data-room-ask]").count()), "still asks");
+      await shot("today-after");
+    },
+  },
+  {
+    surface: "book", name: "join-page", shared: true, says: "the address to join a moved, cancelled, passed, unknown or failing call says which it is and what to do",
+    world: { now: () => new Date("2026-12-22T16:00:00Z") },
+    allow: [/\b404\b/, /\b503\b/],
+    async go({ page, world: w, check, shot }) {
+      const ID = "00000000-0000-4000-a000-000000000001", main = () => page.locator("main").innerText();
+      await w.sql("insert into meets (id, business, first_name, tz, starts_at, moved_at) values ($1, 'Bluff Gear', 'Rosa', 'America/New_York', '2026-12-23T20:00:00Z', '2026-12-22T15:00:00Z')", [ID]);
+      const open = async (name, heading, more, id = ID) => {
+        await page.goto(`${w.url}/join/${id}`, { waitUntil: "load" });
+        const text = await main();
+        check(`${name}: ${heading}`, text.includes(heading) && more.test(text), text);
+        check(`${name}: how to reach us`, /hagen\.simmons@hubricon\.com/.test(text), text);
+        await shot(name, { fullPage: true });
+      };
+      await open("moved", "Your call was moved.", /Wednesday, December 23 at 2:00 PM[\s\S]*Central Time/);
+      await w.sql("update meets set cancelled_at = '2026-12-22T15:30:00Z'");
+      await open("cancelled", "This call was cancelled.", /Book a new time/);
+      await w.sql("update meets set cancelled_at = null, starts_at = '2026-12-21T20:00:00Z'");
+      await open("passed", "This call's time has passed.", /Book a new time/);
+      await open("unknown", "We couldn't find your call.", /Book a call/, "00000000-0000-4000-a000-0000000000ff");
+      await w.sql("alter table meets rename to meets_away");
+      await open("failing", "Your call didn't load.", /Nothing about your call has changed[\s\S]*Try again/i);
+      await w.sql("alter table meets_away rename to meets");
+      await page.click("[data-again]");
+      await page.waitForFunction(() => /time has passed/.test(document.body.innerText));
+      check("Try again opens it once it answers", true);
     },
   },
   {

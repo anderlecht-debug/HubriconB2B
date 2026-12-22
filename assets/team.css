@@ -100,3 +100,15 @@
   .ow-app .ws-table.cp-table .tm-does { flex: 1 0 100%; text-align: left; }
   .ow-app .ws-table.cp-table .tm-does:empty { display: none; }
 }
+/* a demo with no video room: what is wrong, whose, and the box that mends it (lib/closers_page.js roomAsk) */
+[data-room-ask] { border-left: 3px solid var(--ws-gold); }
+.cp-ask { margin: 0; font-size: var(--t-14); line-height: 1.5; color: var(--ink); }
+[data-room-ask-form] { width: 100%; }
+[data-room-ask-form] .hq-search { flex: 1 1 16rem; max-width: 28rem; min-height: 40px; }
+[data-room-ask-form] .ow-action { min-height: 40px; }
+[data-room-ask-said]:empty { display: none; }
+/* Today's demos coming up: the way into the room after the time, on a line of its own where there is no space for it */
+.hq-demos li { flex-wrap: wrap; align-items: center; }
+.hq-list.hq-demos li > span:first-child { flex: 1 1 auto; }
+.hq-demos .ow-save { flex: none; white-space: nowrap; }
+@media (max-width: 1000px) { .ow-app a.ow-save[data-join-call] { min-height: 44px; } }
