@@ -649,6 +649,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ru-one p { margin: 0; }
 .ru-big { margin: 0; font-size: var(--t-20, 20px); font-weight: var(--strong); }
 .ru-runs, .ru-weeks { list-style: none; margin: 0; padding: 0; }
+.ru-l > li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.ru-l > li > :not(:first-child) { flex: none; }
+.ru .ws-actions { padding: 0; border: 0; }
 .ru-l > li:first-child, .ru-built .wo-l > li:first-child { border-top: 0; }
 .ru-weeks { display: flex; align-items: flex-end; gap: var(--s-1); }
 .ru-weeks li { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; font-size: var(--t-12); }
@@ -659,7 +662,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ru-run-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 32px; }
 .ru a.ws-btn, .ru-built a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ru-built .wo-l { padding: 0 var(--s-4); }
-@media (max-width: 600px) { .ru .yr-gap-x { min-height: 44px; min-width: 44px; } .ru-built a.ws-btn { min-height: 44px; } }
+.ru-built .ws-tool-w { margin: 0; padding: var(--s-3) var(--s-4); }
+@media (max-width: 600px) { .ru-weeks li:nth-child(even) .ru-d { visibility: hidden; } .ru .yr-gap-x { min-height: 44px; min-width: 44px; } .ru-built a.ws-btn { min-height: 44px; } }
 .ob-try { margin: 0 0 var(--s-5); }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }

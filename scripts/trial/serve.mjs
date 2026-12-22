@@ -208,7 +208,7 @@ location.replace("/app" + location.hash);
     if (r.say) throw new Error(r.say);
     await store.putInput(ID, "own", { name: "Your own", rows: [...(had.own ?? []), r.own], at });
   };
-  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn, store, id: ID, keep };
+  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */
