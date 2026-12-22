@@ -91,6 +91,8 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   invented companies then did (about 15 seconds): run it after a change to `lib/trend.js`.
   `node scripts/trial/odd_bench.mjs` plants known mistakes in their files and counts what `lib/odd.js` catches and what it
   raises for nothing (about 30 seconds): run it after a change to `lib/odd.js`.
+  `node scripts/trial/flow_bench.mjs` plants stalls in their payments and purchase orders and counts how soon `lib/flow.js`
+  says each and what it says for nothing (about 40 seconds): run it after a change to `lib/flow.js`.
   `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
   `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and

@@ -22,8 +22,8 @@ they open.
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens the map alone, since Today and Built are worked
-out from both. The plan, the people, the key for the owner's own AI and the changes that AI
-proposes are the owner's alone.
+out from both. The plan, the people, the key for the owner's own AI, the drafts that AI keeps
+and the changes it proposes are the owner's alone; a manager's "Waiting for your yes" card holds the rest.
 
 ## How a figure is held back
 
@@ -40,6 +40,8 @@ proposes are the owner's alone.
   manager who sees both, opens them. The same holds for a paper (`docs/build/PAPER.md`): a bill or an order is costs or
   prices from its first line to its last. A document (`lib/document.js`) prints only for someone who may see every figure on
   it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
+- **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
+  own map, so someone who may not see costs is not told that a price is below one.
 - **A business's own kinds** (`setup.kinds`, `lib/ontology.js`) are read by their words: a property whose name, unit or
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
   number its unit ("hours") and it is open. A kind named or titled by a figure is held back whole.
@@ -47,6 +49,8 @@ proposes are the owner's alone.
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
   read on the map as that person sees it, so with the dollars held back there is nothing to say.
+- **Where work waits keeps its days and loses its dollars** (`lib/flow.js`): how long something has waited is open to
+  everyone, what it comes to is a price, and the list then no longer comes by who owes the most.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.
@@ -66,7 +70,7 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 |---|---|
 | Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. On `main` since 2026-12-22 (#323) |
 | `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
-| Two people changing something in the same moment | Built: a save goes through only on the copy it was worked out from, and is worked out again when another got there first (`carefulStore` in `lib/agent_store.js`). The owner's own AI saving a list (`mcp_own_save`) still replaces the lists whole |
+| Two people changing something in the same moment | Built: a save goes through only on the copy it was worked out from, and is worked out again when another got there first (`carefulStore` in `lib/agent_store.js`). The owner's own AI keeping or dropping a list does the same (`mcp_own_swap`, `lib/mcp/lists.js` `untilSaved`); its function, `supabase/migrations/20261222000004_mcp_own_swap.sql`, was applied to production on 2026-12-22 with Hagen's yes |
 | Today and Built cut by role, so sales sees its own lists | Next |
 | Built lists, opened (`lib/owner_tool.js`): only for a person who sees both costs and prices, and logged. Every other role is told it is hidden, by the list's address too | Built |
 | Built lists for the other roles: one that reads a hidden figure, even in a filter, must not open | With their own Today and Built |

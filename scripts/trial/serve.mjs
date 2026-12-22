@@ -2,7 +2,7 @@
 /**
  * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
  *
- *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--proposals] [--slips] [--papers] [--new]
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--drafts] [--proposals] [--slips] [--papers] [--new]
  *
  * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
  * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
@@ -12,8 +12,9 @@
  *
  * The owner starts as they are after the call: its three answers carried, and the lists the product built from them
  * kept. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
- * as the stills show them (scripts/trial/still.mjs). With --proposals their own AI has proposed three changes, which
- * wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
+ * as the stills show them (scripts/trial/still.mjs). With --drafts their own AI has kept a price change and an order for
+ * them, made from the company's own invoices and bills (lib/owner_needs.js). With --proposals their own AI has proposed
+ * three changes, which wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
  * decimal, a zero and a bill entered twice (lib/odd.js shows them). The clock starts on the trial's day and runs on from there.
  *
  * With --new nothing has been sent yet: the owner signs in to the first step of onboarding (lib/onboarding.js), and the
@@ -27,7 +28,7 @@
  * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, gaps, drafts, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
  */
 import http from "node:http";
 import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
@@ -45,6 +46,7 @@ import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { fakeDb } from "../../lib/checkout_fakes.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
 import { sayGap } from "../../lib/owner_gaps.js";
+import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 import { PAPERS, paperFile, standIn } from "./papers.mjs";
@@ -64,7 +66,10 @@ function file(rel) {
   return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
 }
 
-/** Three mistakes typed into the last weeks of the invented files: a price's decimal, a quantity's zero, a bill twice. */
+/**
+ * Three mistakes typed into the last weeks of the invented files: a price's decimal, a quantity's zero, a bill twice. And
+ * two stalls: a customer who has paid nothing for 11 weeks, and a purchase order that never came among ones that did.
+ */
 async function slipInto(store, at) {
   const { rows, bills } = await store.inputs(ID), copy = rows.map((l) => ({ ...l })), pairs = new Map(), regular = [];
   for (const l of copy) { const k = `${l.who}|${l.code}`; pairs.set(k, (pairs.get(k) ?? 0) + 1); if (pairs.get(k) > 6) regular.push(l); }
@@ -72,8 +77,16 @@ async function slipInto(store, at) {
   price.unitCents = Math.round(price.unitCents / 10); price.cents = price.unitCents * price.qty;
   qty.qty *= 10; qty.cents = qty.unitCents * qty.qty;
   const last = bills.findLast((b) => !b.credit), again = bills.filter((b) => b.when === last.when && b.supplier === last.supplier).map((b, i) => ({ ...b, line: bills.length + 100 + i }));
+  const end = Date.parse(rows.reduce((m, r) => (r.when > m ? r.when : m), "")), back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), since = new Date(end - 77 * DAY).toISOString().slice(0, 10);
+  const counts = new Map();
+  for (const l of copy) if (l.paid >= since && l.who !== price.who && l.who !== qty.who) counts.set(l.who, (counts.get(l.who) ?? 0) + 1);
+  const stops = [...counts].sort((a, b) => b[1] - a[1])[0][0];
+  for (const l of copy) if (l.who === stops && l.paid >= since) delete l.paid;
+  const lost = bills.findLast((b) => !b.credit && b.when < back(last.when, 28)), nos = [...new Set(bills.filter((b) => !b.credit).map((b) => b.bill))];
+  const pos = bills.filter((b) => !b.credit).map((b, i) => ({ line: i + 2, po: `PO-${1000 + nos.indexOf(b.bill)}`, supplier: b.supplier, what: b.what, code: b.code, qty: b.qty, ordered: back(b.when, 7 + (nos.indexOf(b.bill) % 5)), received: b.bill === lost.bill ? null : b.when }));
   await store.putInput(ID, "invoices", { name: "sales.csv", rows: copy, at });
   await store.putInput(ID, "bills", { name: "bills.csv", rows: [...bills, ...again], at });
+  await store.putInput(ID, "purchase_orders", { name: "purchase-orders.csv", rows: pos, at });
 }
 
 /** Three changes an owner's AI might propose on their biggest customers' own things (every word invented). */
@@ -87,7 +100,7 @@ function proposalsFor(inputs, today) {
   ];
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -117,6 +130,13 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposal
     await store.log({ client_id: ID, at: `${weekAgo}T14:00:00Z`, trigger: "catch_up", what: "lists_watched", detail: look });
   }
 
+  if (drafts && !fresh) {
+    const inputs = await store.inputs(ID);
+    const sold = inputs.rows.findLast((r) => r.code && r.unitCents > 0), bought = (inputs.bills ?? []).findLast((r) => r.code && r.supplier);
+    const item = (r) => ({ code: r.code, item: r.what });
+    if (sold) store.draftsKept.push({ id: randomUUID(), client_id: ID, status: "waiting", created_at: at, kind: "price", draft: { kind: "price", to: sold.who, asked: `Put ${sold.what} up 4% for ${sold.who}`, words: "Our cost on this went up. The new price starts with your next order.", items: [{ ...item(sold), unit_price_usd: Math.round(sold.unitCents * 1.04) / 100, was_usd: sold.unitCents / 100 }] } });
+    if (bought) store.draftsKept.push({ id: randomUUID(), client_id: ID, status: "waiting", created_at: at, kind: "order", draft: { kind: "order", to: bought.supplier, asked: `Order more ${bought.what}`, words: null, items: [{ ...item(bought), qty: 24 }] } });
+  }
   if (proposing && !fresh) proposalsFor(await store.inputs(ID), at.slice(0, 10)).forEach((change, i) => store.proposed.push({ id: `invented-${i + 1}`, client_id: ID, change, status: "waiting", created_at: at }));
 
   // one sign-in, made here and good for this run only (Hubricon's own sign-in, lib/sign_in_server.js): the door opens a
@@ -158,7 +178,13 @@ location.replace("/app" + location.hash);
     const full = path.resolve(root, `.${p}`);
     return full.startsWith(path.join(root, folder) + path.sep) ? file(path.relative(root, full)) : notHere();
   }
-  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn };
+  // a list composed for this owner, kept as Hubris's builder keeps one (lib/own.js readOwn checks it)
+  const keep = async (raw) => {
+    const had = await store.inputs(ID), r = readOwn(raw, had);
+    if (r.say) throw new Error(r.say);
+    await store.putInput(ID, "own", { name: "Your own", rows: [...(had.own ?? []), r.own], at });
+  };
+  return { fetch: fetchApp, business: setup.business, owner: setup.owner, day, mails, signIn, store, id: ID, keep };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */
@@ -185,7 +211,7 @@ export async function listen(app, port = 4173) {
 if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
-  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), proposals: args.includes("--proposals"), slips: args.includes("--slips"), papers: args.includes("--papers"), fresh: args.includes("--new") });
+  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), drafts: args.includes("--drafts"), proposals: args.includes("--proposals"), slips: args.includes("--slips"), papers: args.includes("--papers"), fresh: args.includes("--new") });
   if (args.includes("--papers")) {
     const dir = path.join(root, ".cache/trial/papers");
     mkdirSync(dir, { recursive: true });
