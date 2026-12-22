@@ -431,7 +431,8 @@ Every list on the messy report now reads as it does on clean files. What changed
 4. `lib/receivables_import.js`: QuickBooks' sales report carries no due date and no paid date, and Xero's no paid
    date. The receivables export beside it (an invoice with the payments under it, or an invoice list with its due and
    paid-in-full dates) is read by its columns' names; an invoice is paid on the day its payments reach its amount,
-   open while a balance is. `assemble` (`lib/agent_store.js`) puts the dates onto every sales line of the invoice by
+   open while a balance is, and settled with its day unknown where nothing is left to pay and no day is given. A list of
+   balances alone is enough to say what is owed. `assemble` (`lib/agent_store.js`) puts these onto every sales line of the invoice by
    number (an "INV-" in front makes no difference). The bench writes these exports in the layouts named; their exact columns in each [inference]
    product are read by name, not checked against a real export yet. Saving it needs one migration
    (`supabase/migrations/20261219000001_receivables_input.sql`, in `docs/build/HAGEN.md`).
@@ -663,4 +664,4 @@ were set: how many were said within 16 weeks, and the days until half of those w
 | The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
-| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. Next: the owner's "this one is right" on a line worth a look or a thing that waits. Then a block, so a built tool can try a change too. An invoice whose balance is 0 with no paid date still reads as open on the map: `applyReceivables` drops it |
+| What-if and forecasts | Trying a change, trends, the next 4 weeks, lines worth a look and where work waits are built on the map's pages. Next: the owner's "this one is right" on a line worth a look or a thing that waits. Then a block, so a built tool can try a change too. |
