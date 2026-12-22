@@ -209,7 +209,7 @@
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
   .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
   /* a built tool keeps every column it was asked for and scrolls sideways instead */
-  .ws-table:not(.ws-tool *) th:nth-child(3), .ws-table:not(.ws-tool *) td:nth-child(3), .ws-table:not(.ws-tool *) th:nth-child(4), .ws-table:not(.ws-tool *) td:nth-child(4), .ws-table:not(.ws-tool *) th:nth-child(6), .ws-table:not(.ws-tool *) td:nth-child(6) { display: none; }
+  .ws-table:not(.ws-tool *, .bs *) th:nth-child(3), .ws-table:not(.ws-tool *, .bs *) td:nth-child(3), .ws-table:not(.ws-tool *, .bs *) th:nth-child(4), .ws-table:not(.ws-tool *, .bs *) td:nth-child(4), .ws-table:not(.ws-tool *, .bs *) th:nth-child(6), .ws-table:not(.ws-tool *, .bs *) td:nth-child(6) { display: none; }
   .ws-table th, .ws-table td { padding: 7px var(--s-3); white-space: normal; }
 }
 @media (min-width: 1100px) {
@@ -464,9 +464,15 @@
 .ob-offers { margin: 0 0 var(--s-4); }
 .ob-offers > .ws-tool-w { margin: var(--s-3) var(--s-4) 0; }
 .ob-list { list-style: none; margin: 0; padding: var(--s-2) var(--s-4) var(--s-4); display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: var(--s-3); }
-.ob-offer { display: grid; gap: var(--s-1); padding: var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.ob-offer { display: grid; align-content: start; gap: var(--s-1); padding: var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
 .ob-pair { margin: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
 .ob-why { margin: 0; font-size: var(--t-12); color: var(--ink-3); }
+.ob-every { padding: 0 var(--s-4); margin: var(--s-3) 0 0; border: 0; }
+.ob-offer .ws-actions { padding: var(--s-1) 0 0; border: 0; align-items: center; }
+.ob-rest { margin-top: var(--s-1); font-size: inherit; }
+.ob-rest summary { cursor: pointer; }
+.ob-none { margin: 0 var(--s-4) var(--s-3); }
+.ob-wait { margin: 0; padding: var(--s-3) var(--s-4); list-style: none; display: grid; gap: var(--s-1); font-size: var(--t-14); }
 .ob-offers .ow-note { margin: 0 var(--s-4) var(--s-3); }
 .ob-offer { align-content: start; }
 .ob-offer .ws-actions { padding: var(--s-2) 0 0; border: 0; align-items: center; }
@@ -539,6 +545,28 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
 .ow-pick button { justify-self: start; }
 .ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+
+/* many edits at once (lib/bulk_edit.js): a table with boxes in it, and the save bar that stays in sight */
+.bs { padding-bottom: var(--s-5); }
+.bs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); font-size: var(--t-14); }
+.bs-bar input, .bs-bar select { font: inherit; min-height: 30px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
+.bs-bar a[aria-current] { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
+.bs-scroll { max-height: none; }
+.bs-table td, .bs-table th { padding-block: 4px; }
+.bs-table .bs-tick { width: 1%; padding-right: 0; }
+.bs-tick input { width: 16px; height: 16px; vertical-align: middle; }
+.bs-in { width: 100%; min-width: 130px; min-height: 30px; padding: 0 var(--s-2); font: inherit; color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
+.bs-in.is-changed { border-color: var(--blue); background: var(--blue-wash); }
+.bs-in[aria-invalid="true"] { border-color: var(--ws-red); }
+.bs-wrong { margin: 2px 0; max-width: 260px; font-size: var(--t-12); white-space: normal; color: var(--ws-red); }
+.bs-pages { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; font-size: var(--t-14); }
+.bs-save { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); }
+.bs-save .ow-note { margin: 0; }
+.bs-save .ws-btn-1:disabled { background: var(--paper-2); border-color: var(--rule-2); color: var(--ink-3); }
+@media (max-width: 760px) {
+  .bs-beside { display: none; }
+  .bs-save { bottom: 56px; }
+}
 
 /* a document filled from the map (lib/document_page.js): the page that prints, and beside it what to know before it goes */
 .ob-docs { display: flex; gap: var(--s-3); align-items: center; margin: 0 0 var(--s-4); padding: 0; border: 0; }
