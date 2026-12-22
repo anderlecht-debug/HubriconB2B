@@ -1,10 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
-import { handleBook } from "../lib/book.js";
+import { handleBook, handleJoin } from "../lib/book.js";
 import { bookMail, bookingConfig } from "../lib/book_mail.js";
 import { supabaseCaller } from "../lib/caller_data.js";
+import { roomOf, supabaseClosers } from "../lib/closers.js";
 import { deliverToHagenQuietly, supabaseFounderStore } from "../lib/founder_push.js";
 import { meetSecret, meetToken, readMeetToken } from "../lib/meet_token.js";
 import { clientIp } from "../lib/ratelimit.js";
+
+/** /join/<demo>: the address an owner is sent, to the room of whoever runs it (lib/closers.js roomOf); else to /book. */
+export async function GET(request) {
+  const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return handleJoin(request, { room: url && key ? (id) => roomOf(supabaseClosers(createClient(url, key, { auth: { persistSession: false } })), id) : null });
+}
 
 /**
  * The booking funnel's one endpoint (lib/book.js): the application saved screen by screen, the open times for a
