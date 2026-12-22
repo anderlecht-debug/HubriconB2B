@@ -24,16 +24,17 @@ Palantir's core concepts, each with where ours stands [sourced: palantir.com/doc
 
 | Palantir's concept | Its definition there | Ours | State |
 |---|---|---|---|
-| Object type | "the schema definition of a real-world entity or event" (Palantir docs, 2026) | A kind of thing in `THINGS`: customer, item, order, supplier, quote, job and the rest | Built, fourteen kinds [count] |
+| Object type | "the schema definition of a real-world entity or event" (Palantir docs, 2026) | A kind of thing in `THINGS`: customer, item, order, supplier, quote, job and the rest | Built, fifteen kinds [count] |
+| Object types a builder adds | Each customer's ontology has the object types its builders define | The business's own kinds (`setup.kinds`, `checkKind`, `ownKindsOf`, `checkEntry`): a machine, a mold, defined for one business, with typed properties and links to the shared kinds or to each other, on its map, in its tools, in search and on pages of their own | Built 2026-12-21. Next: Hermes tools to define and enter them, and filling one from a sheet |
 | Property | One characteristic of an object type | A field, with its type, unit and meaning (`propertiesOf`) | Built |
 | Shared property | One property reused across object types | The interfaces' properties (below) name what is the same across kinds | Built through interfaces |
-| Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-three [count] |
+| Link type | A relationship between two object types | `LINKS`, each read both ways ("places" and "placed by") | Built, twenty-five [count] |
 | Action type | A set of changes a user applies at once, with side effects on submission | `ACTIONS`, checked by `checkAction` (who, guardrail, types, every name one of the owner's own) and kept by `applyAction` with a log line | Built, twelve [count] |
 | Object set | A group of objects | `walk(start, path)`, and Hermes's `objects` (filter, walk, sort) | Built |
 | Interfaces | The shape several object types share, for polymorphism | `INTERFACES`: party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job); `asInterface` reads a thing through one | Built 2026-12-20 |
 | Functions | Code that takes objects and returns a value | The tool blocks (`lib/tool.js`: sums, counts, rankings on a set) and the shared readings (`lib/readings`) | Built as blocks, not yet named as functions |
 | Object Views | A hub for one object: links, metrics, related apps | One thing's page in the owner app (`lib/ontology_page.js` objectScreen), with where each number comes from | Built |
-| Roles | Who may see and do what | `WHO`: the owner alone today; people and roles come with company sign-in | Started |
+| Roles | Who may see and do what | `lib/access.js` and `WHO`: owner, manager, sales, office, warehouse; costs and prices held back; who saw what (`docs/build/ACCESS.md`) | Built |
 | Edits over backing data | An object's edits kept beside its source | `setup.edits` over the file's value | Built |
 
 What Poneglyph adds that Palantir's doesn't need: every thing cites the lines of the owner's own file it rests on
