@@ -55,8 +55,8 @@ on. Among the rows Hubris holds a line has a number of its own, and that number 
 
 ## The owner's switch
 
-Settings, "Your drop folder". Hidden, and its requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set
-where the app runs.
+Settings, "Your drop folder", the owner's alone (`docs/build/ACCESS.md`): nobody they add sees it or may ask for it.
+Hidden, and its requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set where the app runs.
 
 - **On**: four boxes (address, folder, key ID, key secret). The folder is opened before anything is kept; one that can't be
   opened is kept nowhere and says why. A small folder is read there and then, a large one on the hourly pass (`NOW_FILES`, `NOW_BYTES`). The
