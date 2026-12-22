@@ -197,10 +197,25 @@ function unread(say) {
   if (count) count.textContent = "";
   if (said) { said.textContent = say; said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
 }
+/** Several files at once, one after another, and what came of each under its own name. One that asks which column is which is asked last. */
+async function sendAll(files) {
+  if (files.length < 2) return files[0] && send(files[0]);
+  const said = [];
+  let asks = null;
+  for (const f of files) {
+    await send(f);
+    if (!$("[data-said]")) return;   // signed out while it was read
+    if ($(".ow-pick")) asks ??= f; else said.push(`${f.name}: ${$("[data-said]").textContent}`);
+  }
+  if (asks) await send(asks);
+  const at = $("[data-said]");
+  if (at) at.textContent = [...said, ...(asks ? [`${asks.name}: ${at.textContent}`] : [])].join("\n");
+}
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
-function take(files) {
+async function take(files) {
   const papers = files.filter(isPaper);
-  if (!papers.length) return send(files[0]);
+  await sendAll(files.filter((f) => !isPaper(f)));
+  if (!papers.length) return;
   // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
   if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "Papers and photos come once your business is open. Send the export from your software here."; return; }
   return sendPapers(papers);
@@ -635,6 +650,18 @@ document.addEventListener("click", async (e) => {
   if (status === 401) return showSignin();
   if (status === 200) { view = data.view; draw(); }
   else out.disabled = false;
+  const said = $("[data-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
+
+// "Since your last file": the invoices the newest file left out, said to be voided
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-file-gone]");
+  if (!b) return;
+  b.disabled = true;
+  const { status, data } = await api("POST", { take_out: { kind: "invoices", gone: true } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; draw(); } else b.disabled = false;
   const said = $("[data-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
