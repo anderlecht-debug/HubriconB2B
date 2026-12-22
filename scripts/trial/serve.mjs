@@ -22,7 +22,8 @@
  * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
  * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
  * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
- * a key for the owner's own AI, the service worker. A person added under Your people signs in at /signed-out.
+ * a key for the owner's own AI, the service worker. A person added under Your people signs in at /signed-out;
+ * /as/sales, /as/office, /as/warehouse and /as/manager each sign the browser in as someone in that role.
  * With --papers the Papers screen reads the invented papers of scripts/trial/papers.mjs (written to .cache/trial/papers/
  * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
  * Every company, owner and sentence is invented, and the screens say so.
@@ -44,6 +45,7 @@ import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { fakeDb } from "../../lib/checkout_fakes.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
+import { GIVEN, ROLES } from "../../lib/access.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
@@ -144,6 +146,16 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposal
   const signIn = memorySignInStore({ users: db.users });
   const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
 
+  /** Someone the owner added, with a role's own defaults (lib/access.js): made the first time their door is opened. */
+  function staffOf(role) {
+    const id = `staff-${role}`, email = `${role}@invented.example`;
+    if (!db.users.some((u) => u.id === id)) {
+      db.users.push({ id, email });
+      db.store.business_people = [...(db.store.business_people ?? []), { id, client_id: ID, user_id: id, email, name: "Sam Invented", role, sees_costs: ROLES[role].costs, sees_prices: ROLES[role].prices, added_at: now().toISOString(), removed_at: null }];
+    }
+    return id;
+  }
+
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");
 location.replace("/app" + location.hash);
@@ -156,8 +168,9 @@ location.replace("/app" + location.hash);
     if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
-    if (p === "/") {
-      const { cookie } = await startSession(signIn, { userId: owner.id, now: now() });
+    const role = p.match(/^\/as\/([a-z]+)$/)?.[1];
+    if (p === "/" || GIVEN.includes(role)) {
+      const { cookie } = await startSession(signIn, { userId: role ? staffOf(role) : owner.id, now: now() });
       return new Response(door, { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": cookie } });
     }
     if (p === "/signed-out") return new Response(door.replace('location.replace("/app" + location.hash);', 'location.replace("/app");'), { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": "__Host-hubricon_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" } });

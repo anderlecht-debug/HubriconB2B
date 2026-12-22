@@ -594,6 +594,41 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "staff", says: "someone the owner added lands on their own Today, opens the lists their role may see, and meets no figure hidden from it",
+    async go({ page, url, check, shot }) {
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      // the owner logs a job and a quote for their biggest customer, and keeps one more list
+      const kept = await page.evaluate(async () => {
+        const post = (body) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.status);
+        const who = document.querySelector("[data-customers] a, .ws-table a").textContent.trim();
+        return [await post({ act: { name: "log_job", kind: "customer", key: who, args: { what: "Brackets", due: "2026-06-01", price_usd: 5317.91 } } }),
+          await post({ act: { name: "log_quote", kind: "customer", key: who, args: { what: "Spring order", date: "2026-06-10", total_usd: 9241.57 } } })];
+      });
+      check("the owner's job and quote are kept", kept.every((s) => s === 200), kept.join(" "));
+      for (const [role, sees, jobs] of [["sales", true, false], ["office", true, true], ["warehouse", false, true]]) {
+        await page.goto(`${url}/as/${role}`, { waitUntil: "load" });
+        await page.waitForSelector("[data-staff]");
+        const words = await page.locator(APP).innerText(), money = /\$\s?\d/;
+        check(`${role}: their day is on it`, jobs ? /job is open/.test(words) && /Late/.test(words) : /quote waits/.test(words) && !/job is open/.test(words), words);
+        check(`${role}: ${sees ? "their lists are on it" : "not a dollar on it"}`, sees ? /YOUR LISTS/i.test(words) : !money.test(words), words);
+        check(`${role}: no word of Built`, !/\bBuilt\b/.test(words), words);
+        await shot(role);
+        const lists = await page.$$eval('[data-staff] a[href*="tool="]', (as) => as.map((a) => a.getAttribute("href")));
+        check(`${role}: a list to open`, lists.length > 0, words);
+        for (const [i, href] of lists.entries()) {
+          await page.evaluate((h) => { location.hash = h; }, href);
+          await page.waitForSelector("[data-room-body=business] .ws-tool-t");
+          const seen = await page.locator(APP).innerText();
+          check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|margin/i.test(seen) : !money.test(seen), seen);
+          if (!i) await shot(`${role}-list`);
+          await page.click("text=Back to Today");
+          await page.waitForSelector("[data-staff]");
+        }
+      }
+    },
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });

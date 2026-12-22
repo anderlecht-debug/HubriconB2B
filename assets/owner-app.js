@@ -86,7 +86,6 @@ let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.j
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
-  mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
@@ -148,14 +147,11 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   return { status: res.status, data };
 }
 
-/** Someone whose role opens the map alone lands on it, whatever room the address named. */
-function mapFirst() { if (view?.seat?.map && roomNow() !== "wiring" && businessNow() == null) history.replaceState(null, "", "#business"); }
-
 async function open() {
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
-  // a link to a customer's page, opened by someone whose role opens the map alone: their own first screen instead
+  // a link to a customer's page, opened by someone whose role does not open it: their own first screen instead
   if (status === 403 && account && !sitLoad()) { history.replaceState(null, "", location.pathname); return open(); }
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
@@ -319,7 +315,6 @@ let wasAccount = accountNow();
 let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
-  mapFirst();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
