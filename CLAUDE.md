@@ -17,7 +17,8 @@ Read before changing anything, in this order (about 25 KB):
 4. `docs/foundation/OFFER.md`: the terms. Figures live in `data/offer.json`.
 5. `BRAND.md` before touching a page, email or asset. `OPERATIONS.md` before touching a job, the database or billing.
    `engine/MATH_SCORECARD.md` before any model change. `docs/build/FDE.md` before touching the FDE or the owner app,
-   `docs/build/ONTOLOGY.md` before touching what Hubris builds on, `docs/build/ARGO.md` before changing how a built tool
+   `docs/build/ONTOLOGY.md` before touching what Hubris builds on, `docs/build/PAPER.md` before changing how a PDF, a photo
+   or an email is read, `docs/build/ARGO.md` before changing how a built tool
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
    connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection.
 
@@ -74,7 +75,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   to `lib/ontology.js`, `lib/tool.js` or `lib/tool_recipes.js`. `node scripts/trial/pipeline_bench.mjs` writes the
   world's sales and bills the way real exports and people write them and sets what the importers and the ontology read
   beside the truth (about 4 minutes): run it after a change to an importer, `lib/resolve.js` or how the ontology reads
-  its inputs. `node scripts/trial/ear.mjs` puts sentences Hubris's ear was never taught to
+  its inputs. `node scripts/trial/paper_bench.mjs` puts one misread into each of 400 invented bills and counts what
+  the check stops (about 10 seconds): run it after a change to `lib/paper.js`.
+  `node scripts/trial/ear.mjs` puts sentences Hubris's ear was never taught to
   it and counts the right lists (about 5 seconds): run it after a change to `data/ear.json`, `lib/ear.js` or
   `lib/own_intents.js`. `node scripts/trial/layout_bench.mjs` sends twelve invented clients' exports, from systems whose column
   names the importer has never seen, one after another, and counts how often each is asked which column is which with

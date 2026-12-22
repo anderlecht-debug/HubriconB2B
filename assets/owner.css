@@ -555,6 +555,60 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-pick button { justify-self: start; }
 .ow-pick select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
 
+/* Papers (lib/owner_papers.js): bills, orders and slips sent as pages, and what does not add up put to the owner */
+.pp > .ws-card, .pp-asks > li { margin: 0 0 var(--s-4); }
+.pp .ow-said:empty { display: none; }
+.pp .ow-said { margin: 0 0 var(--s-4); }
+.pp-send-b { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); padding: var(--s-4); }
+.pp-send.is-over { border-color: var(--blue); background: var(--blue-wash); }
+.pp-asks { list-style: none; margin: 0; padding: 0; }
+.pp-asks form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
+.pp-asks .ws-actions { padding: 0; border: 0; }
+.pp-asks .ow-note:empty { display: none; }
+.pp-t { margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); }
+.pp-who { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.pp-why { margin: 0; padding: 0 0 0 1.1em; font-size: var(--t-14); display: grid; gap: var(--s-1); }
+.pp-why:empty { display: none; }
+.pp-ask .pp-why { color: var(--ws-red); }
+.pp-head { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--s-3); max-width: 760px; }
+.pp-head input, .pp-head select { width: 100%; min-width: 0; }
+.pp-lines { overflow-x: auto; }
+.pp-ask .pp-lines { border: 1px solid var(--rule); border-radius: 3px; }
+.pp .ws-table tbody th { white-space: normal; min-width: 12em; }
+.pp .ws-table th:nth-child(n), .pp .ws-table td:nth-child(n) { display: table-cell; }
+.pp-ask .ws-table td { padding: 4px var(--s-2); }
+.pp-ask .ws-table input:not([type=checkbox]) { width: 100%; min-width: 6.5em; min-height: 30px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; font-variant-numeric: tabular-nums; }
+.pp-ask .ws-num input { text-align: right; }
+.pp-ask tr.is-wrong > * { background: color-mix(in srgb, var(--ws-gold) 24%, transparent); }
+.pp-out label { display: inline-flex; align-items: center; gap: var(--s-1); font-size: var(--t-12); color: var(--ink-3); }
+.pp-used > .ow-note { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); }
+.pp-do .ws-btn { margin: 2px var(--s-1) 2px 0; }
+.pp-names ul { list-style: none; margin: 0; padding: 0; }
+.pp-names li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); }
+.pp-names li:first-child { border-top: 0; }
+.pp-fold > summary { cursor: pointer; font-size: var(--t-14); color: var(--blue-ink); padding: var(--s-1) 0; }
+.pp-beside > ul { list-style: none; margin: 0; padding: 0; }
+.pp-beside > ul > li { display: grid; gap: var(--s-1); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+.pp-beside > ul > li:last-child { border-bottom: 0; }
+@media (max-width: 760px) {
+  .pp .ws-table, .pp .ws-table tbody { display: block; }
+  .pp .ws-table thead { display: none; }
+  .pp .ws-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+  .pp .ws-table th:nth-child(n), .pp .ws-table td:nth-child(n) { display: block; padding: 0; border: 0; min-width: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .pp .ws-table tbody th { grid-column: 1 / -1; font-weight: var(--strong); }
+  .pp .ws-table td[data-l]::before { content: attr(data-l); display: block; font-size: var(--t-12); color: var(--ink-3); }
+  .pp .ws-table td:empty { display: none; }
+  .pp-ask .ws-num input { text-align: left; }
+  .pp-ask .ws-table input:not([type=checkbox]), .pp-head input, .pp-head select { min-height: 44px; font-size: 16px; }
+  .pp-out { grid-column: 1 / -1; }
+  .pp-ask tr.is-wrong { background: color-mix(in srgb, var(--ws-gold) 24%, transparent); }
+  .pp-ask tr.is-wrong > * { background: none; }
+  .pp-head { grid-template-columns: 1fr 1fr; }
+  .pp-ask .ws-actions { flex-wrap: wrap; }
+  .pp .ws-btn { min-height: 44px; }
+  .pp-out label { min-height: 44px; }
+}
+
 /* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
 .op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
 .op-step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }

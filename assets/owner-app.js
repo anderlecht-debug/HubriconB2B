@@ -15,6 +15,7 @@ import { mountSheet } from "/assets/owner-sheet.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
+import { sentSaid } from "/lib/paper_said.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -77,9 +78,11 @@ function sizes() {
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
+let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 function draw({ glide = false } = {}) {
   if (!view) return;
+  drawnAt = innerWidth;
   mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
@@ -191,6 +194,14 @@ function unread(say) {
   if (count) count.textContent = "";
   if (said) { said.textContent = say; said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
 }
+/** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
+function take(files) {
+  const papers = files.filter(isPaper);
+  if (!papers.length) return send(files[0]);
+  // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
+  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "Papers and photos come once your business is open. Send the export from your software here."; return; }
+  return sendPapers(papers);
+}
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
@@ -289,7 +300,7 @@ document.addEventListener("click", (e) => {
   if (mine) return answer({ map: true }, mine);
   if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
-document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) send(e.target.files[0]); });
+document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) take([...e.target.files]); });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
 document.addEventListener("dragleave", (e) => e.target.closest?.("[data-drop]")?.classList.remove("is-over"));
 document.addEventListener("drop", (e) => {
@@ -297,7 +308,7 @@ document.addEventListener("drop", (e) => {
   if (!z) return;
   e.preventDefault();
   z.classList.remove("is-over");
-  if (e.dataTransfer.files[0]) send(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files[0]) take([...e.dataTransfer.files]);
 });
 
 // ── moving between rooms, and Today's moves (task 7c) ──
@@ -620,14 +631,13 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-// drawing again empties every box, so a phone turned round (or its keyboard opening) waits while the owner is writing,
-// and a document open to print stays as it is
+// drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
+// screen that did turn waits while the owner is writing, or has a document open to print
 const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
-  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el.value !== el.defaultValue)
+  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
 // away the very button a file is being chosen with, and lose the file
-let drawnAt = innerWidth;
 addEventListener("resize", () => {
   clearTimeout(resizing);
   resizing = setTimeout(() => { if (innerWidth !== drawnAt && !writing()) { drawnAt = innerWidth; draw(); } }, 150);
@@ -816,6 +826,111 @@ document.addEventListener("submit", (e) => {
   const q = String(new FormData(f).get("q") ?? "").trim();
   location.hash = q ? `business?q=${encodeURIComponent(q)}` : "business";
 });
+
+// ── Papers (docs/build/PAPER.md): PDFs, photos and saved emails sent to be read, and the owner's answer to one that does
+// not add up. Photos chosen together go as one request, the pages of one paper; each PDF or email goes on its own ──
+const isPaper = (f) => /\.(pdf|eml|jpe?g|png|webp|gif|heic|heif)$/i.test(f.name) || /^(image\/|application\/pdf|message\/rfc822)/.test(f.type);
+const isPhoto = (f) => !/\.(pdf|eml)$/i.test(f.name) && !/pdf|rfc822/.test(f.type);
+const MAX_SEND = 4_200_000;   // characters in one request, under the host's limit
+const base64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^[^,]*,/, "")); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+/** A phone's photo is many times larger than reading it needs: its long side is brought to `side` and it is saved again. */
+async function smaller(file, side, quality) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return base64(await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/jpeg", quality)));
+}
+async function photoPages(files) {
+  for (const [side, quality] of [[2200, 0.85], [1800, 0.75], [1500, 0.65]]) {
+    const pages = [];
+    for (const f of files) pages.push({ name: f.name, data: await smaller(f, side, quality) });
+    if (pages.reduce((s, p) => s + p.data.length, 0) <= MAX_SEND) return pages;
+  }
+  return null;
+}
+const papersSay = (t) => { const out = $("[data-papers-said]"); if (out) out.textContent = t; };
+/** The screen drawn again, with what the owner has typed into a paper and not sent yet still in its box. */
+function keepTyped(redraw) {
+  const typed = [...document.querySelectorAll("form[data-paper]")].flatMap((f) => [...f.elements].filter(changed).map((el) => ({ form: f.dataset.paper, name: el.name, value: el.value, was: el.defaultValue })));
+  const on = document.activeElement?.closest?.("form[data-paper]"), at = on ? { form: on.dataset.paper, name: document.activeElement.name } : null;
+  redraw();
+  const find = (t) => [...(document.querySelector(`form[data-paper="${CSS.escape(t.form)}"]`)?.elements ?? [])].find((el) => el.name && el.name === t.name);
+  for (const t of typed) { const el = find(t); if (!el) continue; if (el.type === "checkbox") el.checked = true; else if (el.tagName === "SELECT" || el.defaultValue === t.was) el.value = t.value; }
+  if (at) find(at)?.focus({ preventScroll: true });
+}
+/** A box that no longer holds what the page drew in it. */
+const changed = (el) => Boolean(el.name) && (el.type === "checkbox" ? el.checked : el.tagName === "SELECT" ? Boolean(el.value) : el.value !== el.defaultValue);
+const showMap = (html) => { if (view) { view = { ...view, businessMap: { html } }; keepTyped(draw); } };
+let sendingPapers = false;
+async function sendPapers(files) {
+  if (sendingPapers) return;
+  sendingPapers = true;
+  try {
+    // the Papers screen first, so what is said has a place
+    if (businessNow() !== "papers=1") { const from = location.href; history.pushState(null, "", "#business?papers=1"); const got = await loadBusiness(); if (got !== 200) { history.replaceState(null, "", from); if (got !== 401) sayLost(); return; } shownAt = location.href; draw(); }
+    const photos = files.filter(isPhoto), sum = { read: 0, used: 0, ask: 0, left: 0, notes: [] };
+    const sets = [...files.filter((f) => !isPhoto(f)).map((f) => ({ name: f.name, pages: async () => (f.size * 4 / 3 > MAX_SEND ? null : [{ name: f.name, data: await base64(f) }]) })),
+      ...(photos.length ? [{ name: photos.length === 1 ? photos[0].name : `${photos.length} photos`, pages: () => photoPages(photos) }] : [])];
+    for (const [i, set] of sets.entries()) {
+      papersSay(`${sentSaid(sum)} Reading ${set.name}${sets.length > 1 ? `, ${i + 1} of ${sets.length}` : ""}. A long one takes up to two minutes.`.trim());
+      $(".ow-pulse")?.classList.add("is-reading");
+      let pages = null, bad = null;
+      try { pages = await set.pages(); } catch { bad = `I can't open ${set.name} here. Save it as a JPG or a PDF and send that.`; }
+      if (!pages) { sum.notes.push(bad ?? `${set.name} is larger than I take in one go, which is 3 MB. Send fewer pages at a time.`); continue; }
+      let status = 0, data = {};
+      try { ({ status, data } = await api("POST", { paper: { do: "send", pages } })); } catch { /* the request never arrived */ }
+      if (status === 401) return showSignin();
+      if (status === 200) { showMap(data.html); for (const k of ["read", "used", "ask", "left"]) sum[k] += data.sent[k]; sum.notes.push(...data.sent.notes); }
+      else sum.notes.push(`${sets.length > 1 ? `${set.name}: ` : ""}${data.say ?? "That didn't go through. Try it again."}`);
+    }
+    $(".ow-pulse")?.classList.remove("is-reading");
+    papersSay(sentSaid(sum));
+  } finally { sendingPapers = false; }
+}
+document.addEventListener("change", (e) => { if (e.target.matches?.("[data-papers]") && e.target.files.length) { const files = [...e.target.files]; e.target.value = ""; sendPapers(files); } });
+/** The boxes the owner changed, and only those: { date, total, way, lines: [{ at, qty, ... }], charges, add }. */
+function paperFix(form) {
+  const fix = {}, lists = { line: new Map(), charge: new Map(), add: new Map() };
+  for (const el of form.elements) {
+    if (!changed(el)) continue;
+    const [list, at, key] = el.name.split(".");
+    if (!key) { fix[el.name] = el.value; continue; }
+    const row = lists[list].get(at) ?? lists[list].set(at, { at: Number(at) }).get(at);
+    row[key] = el.type === "checkbox" ? true : el.value;
+  }
+  return { ...fix, lines: [...lists.line.values()], charges: [...lists.charge.values()], add: [...lists.add.values()] };
+}
+async function paperDo(asked, where, button) {
+  button.disabled = true;
+  const { status, data } = await api("POST", { paper: asked });
+  if (status === 401) return showSignin();
+  // what was typed for this paper has been answered: only the others' boxes are kept
+  if (status === 200) { button.closest("form")?.removeAttribute("data-paper"); showMap(data.html); $("[data-papers-said]")?.scrollIntoView({ block: "center" }); return; }
+  button.disabled = false;
+  if (where) where.textContent = data.say ?? "That didn't go through. Try it again.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-paper]");
+  if (!f) return;
+  e.preventDefault();
+  const b = e.submitter ?? f.querySelector("[type=submit]");
+  paperDo({ do: b.value === "keep" ? "keep" : "fix", n: Number(f.dataset.paper), fix: paperFix(f) }, f.querySelector("[data-paper-said]"), b);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-paper-do]");
+  if (b && !b.disabled) paperDo({ do: b.dataset.paperDo, ...(b.dataset.n ? { n: Number(b.dataset.n) } : {}), ...(b.dataset.name ? { name: b.dataset.name } : {}) }, $("[data-papers-said]"), b);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-paper-drop]");
+  if (!b || b.disabled) return;
+  if (!confirm("Take this paper out? Its lines leave your business.")) return;
+  paperDo({ do: "drop", n: Number(b.dataset.paperDrop) }, b.closest("form")?.querySelector("[data-paper-said]") ?? $("[data-papers-said]"), b);
+});
+
 // a change tried on one thing (lib/what_if.js): the percents go in the address, so Back returns to the page as it was
 document.addEventListener("submit", (e) => {
   const f = e.target.closest?.("form[data-try]");
