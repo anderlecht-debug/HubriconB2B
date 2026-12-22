@@ -621,25 +621,71 @@
   .x-sys .sys-wide { aspect-ratio: 1400 / 760; }
 }
 
-/* The home page's software (2026-12-21): each system a large name on its own row, its line under it, its index at the
-   right, hairlines between, the way the reference's home page lists its software; each row opens the system's page. */
-.x-sw { margin: var(--s-6) 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--x-hair); }
-.x-sw li { border-top: 1px solid var(--x-hair); }
-.x-sw a { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-5); padding: var(--s-5) 0 var(--s-6); color: var(--x-ink); text-decoration: none; }
-.x-sw-t { grid-column: 1; font-weight: 400; font-size: clamp(3rem, 1.6rem + 5.2vw, 6.5rem); line-height: 1; letter-spacing: -0.045em; transition: transform 0.45s var(--ease-out), color 0.2s; }
-.x-sw-l { grid-column: 1; margin-top: var(--s-3); font-size: var(--t-16); color: var(--x-ink2); }
-.x-sw a:hover .x-sw-t, .x-sw a:focus-visible .x-sw-t { transform: translateX(10px); color: var(--x-blue); }
+/* Our software (v14): the four systems side by side, each its own picture. The one pointed at opens wide; Hubris is
+   open until then. On a phone they stack. */
+#software { padding-bottom: 0; }
+#software .x-h2 { max-width: none; }
 .x-sw-note { margin-top: var(--s-5); max-width: 60ch; }
-/* Hiring, right under it: the picture on the left, a white card on the right with the heading, one paragraph, a link. */
-.x-hire { background: var(--x-ground); border-top: 1px solid var(--x-hair); border-bottom: 1px solid var(--x-hair); }
-.x-hire-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-5); padding: clamp(32px, 4vw, 56px) 0; }
-.x-hire-h { margin: 0; max-width: 34ch; font-weight: 400; font-size: clamp(22px, 2.2vw, 32px); line-height: 1.2; letter-spacing: -0.02em; color: var(--x-ink); }
+.x-sw { display: flex; gap: 4px; height: clamp(460px, 46vw, 680px); margin: clamp(32px, 4vw, 56px) 0 0; padding: 0; list-style: none; background: #fff; }
+.x-sw li { flex: 1 1 0; min-width: 0; transition: flex-grow 0.6s var(--ease-out); }
+.x-sw li:first-child, .x-sw li:hover, .x-sw li:focus-within { flex-grow: 2.1; }
+.x-sw:is(:hover, :focus-within) li:first-child:not(:hover, :focus-within) { flex-grow: 1; }
+.x-sw a { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: clamp(18px, 2vw, 32px); overflow: hidden; background: #14161a; color: #fff; text-decoration: none; }
+.x-sw a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(12 14 18 / 0.05) 20%, rgb(12 14 18 / 0.86) 82%); }
+.x-sw a:focus-visible { outline: 3px solid #7aa5ff; outline-offset: -3px; }
+.x-sw img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform 0.9s var(--ease-out); }
+.x-sw a:hover img, .x-sw a:focus-visible img { transform: scale(1.05); }
+.x-sw-t { font-weight: 400; font-size: clamp(2.25rem, 1rem + 2.6vw, 4rem); line-height: 1; letter-spacing: -0.045em; }
+.x-sw-l { width: min(30ch, 100%); min-height: 4.5em; margin-top: var(--s-3); font-size: var(--t-16); line-height: 1.5; color: rgb(255 255 255 / 0.86); }
+@media (max-width: 860px) {
+  .x-sw { flex-direction: column; height: auto; }
+  .x-sw li, .x-sw li:first-child { flex: none; }
+  .x-sw a { height: 250px; }
+  .x-sw-l { min-height: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .x-sw li, .x-sw img { transition: none; } }
+/* Hiring (v14): a phone waiting to be picked up, and the line beside it. */
+.x-hire { position: relative; overflow: hidden; background: #1b2838; }
+.x-hire-img { position: absolute; inset: 0; width: 110%; max-width: none; height: 100%; object-fit: cover; object-position: 70% 60%; }
+.x-hire-row { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; min-height: clamp(420px, 42vw, 620px); padding: clamp(48px, 6vw, 88px) 0; }
+.x-hire-h { margin: 0; max-width: 15ch; font-weight: 400; font-size: clamp(32px, 4vw, 60px); line-height: 1.06; letter-spacing: -0.035em; color: #fff; text-wrap: balance; }
+.x-hire-l { margin: var(--s-6) 0 var(--s-3); font-size: clamp(18px, 1.5vw, 22px); color: rgb(255 255 255 / 0.82); }
+.x-hire .x-link { color: #fff; border-color: rgb(255 255 255 / 0.6); }
+@media (max-width: 760px) {
+  .x-hire-row { justify-content: flex-start; min-height: 640px; }
+  .x-hire-img { inset: auto 0 0; width: 100%; height: 58%; object-position: 72% 50%; -webkit-mask-image: linear-gradient(transparent, #000 34%); mask-image: linear-gradient(transparent, #000 34%); }
+}
 
-/* /careers: section heads over the numbered rows, and the apply link in a role's row */
+/* /careers (v14): one call to try, two seats, one line on the terms. The answers are plain radio buttons, so it works with no script. */
 .x-sys .cr-k { margin: 0 0 var(--s-6); font-weight: 500; font-size: clamp(28px, 3vw, 44px); letter-spacing: -0.03em; color: var(--x-ink); }
-.x-sys .cr-alt { background: var(--x-ground2); }
-.x-sys .cr-apply { display: flex; width: fit-content; gap: var(--s-2); margin-top: var(--s-3); color: var(--x-ink); text-decoration: none; border-bottom: 1px solid var(--x-ink); }
-.x-sys .cr-apply:hover { color: var(--x-blue); border-color: var(--x-blue); }
+.cr-try { margin-top: clamp(56px, 7vw, 112px); padding: clamp(56px, 7vw, 112px) 0; background: #1b2838; color: #fff; scroll-margin-top: var(--nav-h); }
+.cr-try-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 6vw, 96px); align-items: center; }
+.cr-by, .cr-answers legend { margin: 0; padding: 0; font-size: var(--t-16); color: rgb(255 255 255 / 0.72); }
+.cr-try .cr-say { margin: var(--s-4) 0 0; font-weight: 400; font-size: clamp(40px, 5.4vw, 84px); line-height: 1.02; letter-spacing: -0.04em; color: #fff; text-wrap: balance; }
+.cr-answers { min-width: 0; margin: 0; padding: 0; border: 0; }
+.cr-answers legend { margin-bottom: var(--s-4); }
+.cr-a { display: block; margin-top: 12px; padding: 20px 22px; background: rgb(255 255 255 / 0.08); cursor: pointer; transition: background 0.2s, color 0.2s; }
+.cr-a:hover { background: rgb(255 255 255 / 0.15); }
+.cr-a input { position: absolute; opacity: 0; pointer-events: none; }
+.cr-a-t { display: block; font-size: clamp(18px, 1.6vw, 23px); line-height: 1.3; letter-spacing: -0.015em; }
+.cr-a-r { display: none; margin-top: 10px; font-size: var(--t-16); line-height: 1.5; color: #404040; }
+.cr-a-r b { font-weight: 600; color: #0a0a0a; }
+.cr-a:has(input:checked) { background: #fff; color: #0a0a0a; }
+.cr-a:has(input:checked) .cr-a-r { display: block; }
+.cr-a:has(input:focus-visible) { outline: 2px solid #7aa5ff; outline-offset: 3px; }
+.cr-roles { padding: clamp(56px, 7vw, 112px) 0; background: var(--x-ground); }
+.cr-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 2.6vw, 40px) clamp(16px, 2vw, 32px); margin: 0; padding: 0; list-style: none; }
+.cr-seats a { display: block; color: var(--x-ink); text-decoration: none; }
+.cr-seats img { display: block; width: 100%; height: auto; aspect-ratio: 14 / 9; object-fit: cover; }
+.cr-seat-t { display: block; margin-top: var(--s-5); font-size: clamp(34px, 4vw, 60px); line-height: 1; letter-spacing: -0.04em; }
+.cr-seat-l { display: block; margin-top: var(--s-3); font-size: clamp(17px, 1.4vw, 20px); line-height: 1.45; color: var(--x-ink2); }
+.cr-seat-go { display: inline-flex; gap: var(--s-2); margin-top: var(--s-4); padding: 12px 16px; background: #0a0a0a; color: #fff; font-size: var(--t-16); transition: background 0.2s; }
+.cr-seats a:hover .cr-seat-go { background: var(--x-blue); }
+.cr-deal { padding: clamp(20px, 3vw, 48px) 0 clamp(48px, 6vw, 96px); background: var(--x-ground); }
+.cr-deal .cr-deal-h { margin: 0; font-weight: 400; font-size: clamp(38px, 5.1vw, 80px); line-height: 1.04; letter-spacing: -0.045em; color: var(--x-ink); }
+.cr-deal-h span { white-space: nowrap; }
+.cr-deal .cr-deal-l { margin: var(--s-5) 0 0; max-width: 60ch; font-size: var(--t-16); line-height: 1.6; color: var(--x-ink2); }
+@media (max-width: 760px) { .cr-try-in, .cr-seats { grid-template-columns: minmax(0, 1fr); } }
 /* a light picture carries its name in ink (/who-we-serve, /careers) */
 .x-plat .pf-img.is-ink .pf-word { color: var(--x-ink); text-shadow: 0 0 24px rgb(255 255 255 / 0.7); }
 
@@ -656,14 +702,11 @@
 /* Smooth, 2026-12-21 (the founder: "the one, two, three, four, five, and then the line, and then you know the bracket. It just
    looks terrible. It should literally just look smooth"). No index numbers, brackets or row rules on the public pages:
    space separates the rows. */
-.x-sw, .x-sw li { border: 0; }
-.x-sw a { padding: var(--s-4) 0; }
 .x-note, .x-sw-note { padding-left: 0; border-left: 0; }
 .x-sys .sys-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 0; padding: clamp(20px, 2.6vw, 36px) 0; }
 .x-plat .pf-row { border-top: 0; }
 .x-tile-t { border-top: 0; padding-top: 0; }
-.x-hire { border-top: 0; border-bottom: 0; background: var(--x-ground2); }
-.x-plat .pf-go, .x-sys .sys-tile-t, .x-sys .cr-apply { border-bottom: 0; }
+.x-plat .pf-go, .x-sys .sys-tile-t { border-bottom: 0; }
 
 /* ---- The systems' pages (2026-12-21): Poneglyph (.pp), Argo (.pa), Hubris (.pu) and Hermes (.ph), each in the form of
    the reference's page for the same kind of thing. White paper, a 30px page edge, regular weight type set large, pale
