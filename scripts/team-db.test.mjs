@@ -6,6 +6,8 @@ import { noPostgres, openTestDatabase } from "./trial/pg_db.mjs";
 import { SECRET, inventedList } from "./trial/teams.mjs";
 import { readMakers } from "../lib/team.js";
 import { addMakers, linksOf, markCall, repView, saveTeam, stopCalling, supabaseTeams, teamsView } from "../lib/team_data.js";
+import { callRows } from "../lib/admin_data.js";
+import { callsView } from "../lib/calls_room.js";
 import { callerState, supabaseCaller } from "../lib/caller_data.js";
 
 const skip = noPostgres();
@@ -109,19 +111,31 @@ test("Hagen's own calls room is never offered a number a rep holds, and the day'
 });
 
 test("Hagen's Team room: a lead's name is enough, a person added midday gets theirs at once, and the week adds up", { skip }, async () => {
-  await addMakers(store, readMakers(inventedList("OH", 900, { start: 50000 })).rows);
+  await addMakers(store, readMakers(inventedList("OH", 600, { start: 50000 })).rows);
   const links = linksOf(SECRET), team = await saveTeam(store, { lead: "Lou Reyes" }), see = async (now) => (await teamsView(store, links, { now })).teams.find((t) => t.id === team.id);
   assert.deepEqual([(await see(NOW)).name, (await see(NOW)).every, (await see(NOW)).people], ["Lou's team", true, []]);
   await store.addReps(team.id, ["Kim"]);
   assert.deepEqual((await see(NOW)).people.map((p) => [p.name, p.numbers]), [["Kim", 300]]);
   await store.addReps(team.id, ["Lee"]);
   const both = await see(NOW);
-  assert.deepEqual([both.people.map((p) => p.numbers), both.numbers, both.left], [[300, 300], 600, 300], "and Kim keeps the ones already given");
+  assert.deepEqual([both.people.map((p) => p.numbers), both.numbers, both.left], [[300, 300], 600, 0], "and Kim keeps the ones already given");
   const kim = both.people[0], [first, second] = await store.numbers(kim.id, DAY);
   await markCall(store, caller, { id: kim.id }, { lead: first.id, outcome: "not_interested" }, { now: NOW });
   await markCall(store, caller, { id: kim.id }, { lead: second.id, outcome: "no_answer" }, { now: TOMORROW });
   const later = (await see(TOMORROW)).people[0];
   assert.deepEqual([later.called, later.week], [1, { called: 2, talked: 1, booked: 0 }]);
+  // the lists all given out: what nobody reached is theirs again the next day, before anyone opens a link
+  const after = new Date("2026-12-24T15:20:00Z"), over = await teamsView(store, links, { now: after });
+  assert.equal(over.left.reduce((n, s) => n + s.numbers, 0), 0);
+  assert.ok(over.teams.find((t) => t.id === team.id).numbers > 0);
+  // Kim leaves: Kim's calls and who set the call back are still known, and the top figures still match the rows
+  const [third] = await store.numbers(kim.id, "2026-12-24");
+  await markCall(store, caller, { id: kim.id }, { lead: third.id, outcome: "callback", callbackAt: "2026-12-28T16:00:00Z" }, { now: after });
+  await store.letGo([kim.id]);
+  const rows = await callRows(pg.db, { now: after }), v = callsView(rows, await teamsView(store, links, { now: after }), { now: after });
+  assert.equal(v.callbacks.find((c) => c.business === third.business).who, "Nobody yet: Kim left");
+  assert.ok(v.others.some((o) => o.name === "People who left" && o.week.called >= 3));
+  assert.equal([...v.people, ...v.others].reduce((n, r) => n + r.week.called, 0), v.week.dials);
 });
 
 test("nobody but the server reads or runs any of it", { skip }, async () => {

@@ -15,6 +15,7 @@ import { checkKind } from "../../lib/ontology.js";
 import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { fileFor, redirectFor } from "./world.mjs";
 import { PAPERS, paperFile } from "../trial/papers.mjs";
+import { inventedList } from "../trial/teams.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -634,5 +635,50 @@ export const JOURNEYS = [
       await shot("signed-out");
     },
     allow: [/401/],
+  },
+  {
+    surface: "admin", name: "team-and-practice", says: "a team is made from names, what is typed is never lost, and a practice call never reaches a real one",
+    // a Tuesday morning, so there is somebody to call
+    world: { now: () => new Date("2026-12-22T16:00:00Z") },
+    async go({ page, world: w, check, shot, phone }) {
+      await page.goto(`${w.url}/admin`, { waitUntil: "load" });
+      await page.waitForSelector("[data-path]");
+      check("an empty page says the one next thing", (await page.locator("[data-health]").innerText()) === "Next: add your first team.", await page.locator("[data-health]").innerText());
+      await shot("today");
+      await page.click("[data-path] .ow-action");
+      await page.fill("#tm-lead", "Dana Cole");
+      await page.fill("#tm-names", "Ana Ruiz\nBo Li");
+      await page.click("[data-new-team] [type=submit]");
+      await page.waitForSelector("[data-rep]");
+      check("both people are on the team", (await page.locator("[data-rep]").count()) === 2, `${await page.locator("[data-rep]").count()}`);
+      await page.fill("#tm-lead", "Sam Becker");
+      await page.setInputFiles("[data-makers]", { name: "TX.csv", mimeType: "text/csv", buffer: Buffer.from(inventedList("TX", 700)) });
+      await page.waitForFunction(() => /700 numbers added/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      check("a name half typed is still there after a list went in", (await page.inputValue("#tm-lead")) === "Sam Becker", await page.inputValue("#tm-lead"));
+      await page.waitForFunction(() => /600 numbers/.test(document.querySelector("[data-team]")?.textContent ?? ""));
+      await shot("team");
+      const sent = [];
+      page.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData()); });
+      await page.goto(`${w.url}/admin#practice`);
+      await page.click('[data-step-by="1"]');
+      await page.check("[data-ok-to-text]");
+      await page.click("[data-throw]");
+      const box = await page.locator("[data-thrown]").boundingBox();
+      check("what the owner says is on the screen", box.y >= 0 && box.y < (phone ? 844 : 900), `${box.y}`);
+      await shot("practice");
+      await page.click("[data-thrown] [data-objection]");
+      await page.click('[data-outcome="meet_booked"]');
+      await page.locator('[data-meet-form] [name="at"]').first().click();
+      await page.waitForSelector("text=Next practice call");
+      check("nothing of a practice call is sent", sent.length === 0, sent.join(" "));
+      await page.click("text=End practice");
+      await page.click('a[href="#caller"]');
+      await page.waitForSelector("[data-call]");
+      check("the first real call starts at the first step, with no consent ticked", (await page.locator('[data-step="0"]').count()) === 1 && !(await page.isChecked("[data-ok-to-text]")), "practice carried over");
+      await page.click('[data-outcome="no_answer"]');
+      await page.waitForFunction(() => /DIALS\s*1/.test(document.querySelector(".cl-strip")?.textContent ?? ""));
+      const [row] = await w.sql("select l.ok_to_text, a.objections from call_attempts a join call_leads l on l.id = a.lead_id");
+      check("and saves no consent and no objection", row.ok_to_text === false && row.objections.length === 0, JSON.stringify(row));
+    },
   },
 ];

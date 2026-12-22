@@ -177,6 +177,9 @@
 .cl-say { margin: 0; font: var(--display-weight) 28px / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
 .cl-now .cl-act { font: italic var(--t-18) / 1.4 var(--font-display); }
 .cl-say.cl-small { font: var(--display-weight) var(--t-18) / 1.4 var(--font-display); color: var(--ink-2); }
+.cl-move { display: flex; align-items: center; gap: var(--s-4); }
+.cl-move .cl-link { min-height: 32px; margin: 0; font-weight: var(--strong); }
+.cl-move .cl-link:disabled { color: var(--ink-3); text-decoration: none; cursor: default; }
 .cl-dots { display: flex; gap: var(--s-2); }
 .cl-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink-3); }
 .cl-dots i.is-done { background: var(--ink-3); }

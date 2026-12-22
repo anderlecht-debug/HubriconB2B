@@ -67,7 +67,29 @@ function sizes() {
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
 
+/** What is typed in the Team room's forms, put back after a redraw: a link copied, a list going in or a refresh landing
+ *  never costs anyone what they were typing. */
+const teamForms = () => [...document.querySelectorAll("#app :is([data-team-form], [data-people-form])")].map((f) => [f, f.matches("[data-team-form]") ? `team ${f.dataset.id ?? "new"}` : `people ${f.closest("[data-team]").dataset.team}`]);
+function heldForms() {
+  const held = new Map(teamForms().map(([f, key]) => [key, { open: [...f.querySelectorAll("details")].map((d) => d.open),
+    fields: new Map([...f.elements].filter((el) => el.name).map((el) => [`${el.name} ${el.type === "checkbox" ? el.value : ""}`, { value: el.value, checked: el.checked, at: el === document.activeElement ? el.selectionStart ?? 0 : null }])) }]));
+  return () => {
+    for (const [f, key] of teamForms()) {
+      const was = held.get(key);
+      if (!was) continue;
+      f.querySelectorAll("details").forEach((d, i) => { d.open = was.open[i] ?? d.open; });
+      for (const el of f.elements) {
+        const w = el.name && was.fields.get(`${el.name} ${el.type === "checkbox" ? el.value : ""}`);
+        if (!w) continue;
+        if (el.type === "checkbox") el.checked = w.checked; else el.value = w.value;
+        if (w.at !== null) { el.focus({ preventScroll: true }); if (el.type !== "checkbox") el.setSelectionRange(w.at, w.at); }
+      }
+    }
+  };
+}
+
 function draw() {
+  const putBack = heldForms();
   only(null);
   const { client, room, roomKey } = here();
   if (client) {
@@ -81,6 +103,7 @@ function draw() {
   }
   if (calling()) { drawCaller(); return; }
   $("#app").innerHTML = adminPage(rooms.clients, { ...sizes(), room: roomKey, today: rooms.today, push: pushState, calls: rooms.calls, money: rooms.money, demos: rooms.demos, demosUi: dui, argo: rooms.argo, check: liveNow, teams: rooms.teams, teamsUi: tui, log: rooms.activity, ...one });
+  putBack();
   if (roomKey === "today" && rooms.today && pushState === undefined) loadPush();
   if (roomKey === "clients" && query) { const f = $("[data-client-search]"); if (f) f.value = query; filter(); }
   document.title = `${one.booked?.meet.business ?? NAMES[roomKey]} · Hubricon`;
@@ -92,8 +115,13 @@ async function open({ quiet = false } = {}) {
     : meet ? `?meet=${encodeURIComponent(meet)}` : drop ? `?drop=${encodeURIComponent(drop)}`
     : roomKey === "activity" ? `?room=activity&q=${encodeURIComponent(logQ)}` : roomKey === "clients" ? ""
     : roomKey === "practice" ? "?push=1" : `?room=${roomKey}`;   // practice reads nothing: only whether this is still Hagen's session
-  if (!quiet) { one = {}; dui.said = ""; }
-  if (roomKey === "practice" && !quiet) { rooms.practice = practiceState(); cui = fresh(); cui.said = ""; }
+  if (!quiet) { one = {}; dui.said = ""; if (tui.keep) tui.keep = false; else tui.said = ""; }
+  // practice starts over each time, and nothing of it (a consent ticked, a demo booked, a note) reaches a real call
+  if (calling() && !quiet && (roomKey === "practice" || cuiOf !== roomKey)) {
+    cui = { ...fresh(), said: "" }; cuiOf = roomKey;
+    $("[data-note]")?.remove();
+    if (roomKey === "practice") rooms.practice = practiceState();
+  }
   if (!client && !quiet && inside) draw();   // the room's frame at once, its figures as they come
   const asked = location.hash;
   const { status, data } = await api(q);
@@ -245,18 +273,27 @@ document.addEventListener("visibilitychange", () => { if (live()) open({ quiet: 
 
 // ── the team room: a team made, added to or changed, everyone's links, and the state lists ──
 function teamsSay(said) { tui.said = said; if (here().roomKey === "teams") draw(); }
-async function teamsDo(body, said) {
-  const { status, data } = await api("", body);
+let saving = false;   // one change at a time, so a second press on "Make the team" never makes two
+/** form: the one that was sent, emptied and closed once it is saved. said: a line, or one made from the team before and after. */
+async function teamsDo(body, said, form = null) {
+  if (saving) return;
+  saving = true;
+  const { status, data } = await api("", body).finally(() => { saving = false; });
   if (status === 401) return only("signin");
   // what was typed stays on the page when it is refused
   if (status !== 200) { const el = $("[data-said]"); if (el) { el.textContent = data.say ?? "That didn't save. Try it again."; el.scrollIntoView({ block: "nearest" }); } return; }
-  rooms.teams = data.teams; tui = { said };
-  teamsSay(said);
+  const before = rooms.teams;
+  rooms.teams = data.teams;
+  // a form still open on the page has the sent words in it: emptied, so the redraw doesn't put them back
+  const sent = form && teamForms().find(([f, key]) => key === form)?.[0];
+  if (sent) { sent.reset(); for (const d of sent.querySelectorAll("details")) d.open = false; }
+  if (form?.startsWith("people")) tui.add = null;
+  else if (form !== "team new" && !body.repOff) tui.edit = null;
+  teamsSay(typeof said === "function" ? said(before, data.teams) : said);
 }
 async function copied(text, said) {
   try { await navigator.clipboard.writeText(text); teamsSay(said); } catch { prompt("Copy this:", text); }
 }
-const typedNames = (text) => String(text ?? "").split(/[\n,;]+/).filter((n) => n.trim()).length;
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("button");
   if (!b || here().roomKey !== "teams" || !rooms.teams) return;
@@ -265,9 +302,9 @@ document.addEventListener("click", async (e) => {
   if (b.matches("[data-copy-team-link]")) copied(team.link, `${team.lead}'s link is copied. Send it to them once: it works every day.`);
   else if (b.matches("[data-copy-rep-link]")) copied(rep.link, `${rep.name}'s link is copied. It's theirs alone, and it works every day.`);
   else if (b.matches("[data-copy-team-note]")) copied(morningNote({ day: rooms.teams.day, reps: team.people }), `A message with everyone's link is copied. Paste it in ${team.name}'s chat.`);
-  else if (b.matches("[data-edit-team]")) { tui = { edit: team.id }; draw(); $("[data-team-card] input")?.focus(); }
-  else if (b.matches("[data-add-people]")) { tui = { add: team.id }; draw(); $("[data-people-form] textarea")?.focus(); }
-  else if (b.matches("[data-cancel-team]")) { tui = {}; draw(); }
+  else if (b.matches("[data-edit-team]")) { tui = { ...tui, edit: team.id, add: null, said: "" }; draw(); $("[data-team-card] input")?.focus(); }
+  else if (b.matches("[data-add-people]")) { tui = { ...tui, add: team.id, edit: null, said: "" }; draw(); $("[data-people-form] textarea")?.focus(); }
+  else if (b.matches("[data-cancel-team]")) { tui = { ...tui, add: null, edit: null, said: "" }; draw(); }
   else if (b.matches("[data-new-link], [data-end-team], [data-rep-off]")) {
     // pressed twice, so a slip closes nobody's link
     if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = b.matches("[data-end-team]") ? "Press again to stop it" : b.matches("[data-rep-off]") ? "Press again" : "Press again: the old link closes"; return; }
@@ -279,15 +316,16 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("submit", (e) => {
   if (e.target.matches("[data-people-form]")) {
     e.preventDefault();
-    const names = new FormData(e.target).get("names"), n = typedNames(names);
-    teamsDo({ teamAdd: { team: e.target.closest("[data-team]").dataset.team, names } }, `${n === 1 ? "One person is" : `${n} people are`} on the team. Copy everyone's links and send them.`);
+    const id = e.target.closest("[data-team]").dataset.team, on = (v) => v?.teams.find((t) => t.id === id)?.people.length ?? 0;
+    // counted from the team itself: a name typed twice or already on it is not a person added
+    teamsDo({ teamAdd: { team: id, names: new FormData(e.target).get("names") } }, (was, is) => { const n = on(is) - on(was); return `${n === 1 ? "One person" : `${n} people`} added. Copy everyone's links and send them.`; }, `people ${id}`);
     return;
   }
   if (!e.target.matches("[data-team-form]")) return;
   e.preventDefault();
   const d = new FormData(e.target), id = e.target.dataset.id, names = d.get("names")?.trim() ?? "", lead = d.get("lead").trim();
   teamsDo({ team: { ...(id ? { id } : {}), name: d.get("name"), lead, states: d.getAll("states"), names } },
-    id ? "Saved." : names ? "The team is ready. Copy everyone's links and send them." : `The team is ready. Copy ${lead}'s link and send it: they type their people's names.`);
+    id ? "Saved." : names ? "The team is ready. Copy everyone's links and send them." : `The team is ready. Copy ${lead}'s link and send it: they type their people's names.`, `team ${id || "new"}`);
 });
 document.addEventListener("change", async (e) => {
   if (!e.target.matches("[data-makers]")) return;
@@ -301,18 +339,23 @@ document.addEventListener("change", async (e) => {
       tui = { ...tui, said: "", adding: `${f.name}: ${i.toLocaleString("en-US")} of ${rows.length.toLocaleString("en-US")}. Keep this page open.` };
       if (here().roomKey === "teams") draw();
       const { status, data } = await api("", { makers: rows.slice(i, i + PART) });
-      if (status !== 200) { tui = { said: `${data.say ?? "The list stopped part way."} ${added.toLocaleString("en-US")} were added. Add the same file again: it carries on from there.` }; return open(); }
+      if (status !== 200) { return listDone(`${data.say ?? "The list stopped part way."} ${added.toLocaleString("en-US")} were added. Add the same file again: it carries on from there.`); }
       added += data.added;
     }
   }
-  tui = { said: [wrong, all ? `${added.toLocaleString("en-US")} numbers added${all > added ? `; ${(all - added).toLocaleString("en-US")} were here already` : ""}.` : ""].filter(Boolean).join(" ") };
-  open();
+  listDone([wrong, all ? `${added.toLocaleString("en-US")} numbers added${all > added ? `; ${(all - added).toLocaleString("en-US")} were here already` : ""}.` : ""].filter(Boolean).join(" "));
 });
+/** Said where he is looking: on Team now, or the next time he opens it. Whatever other room he is in is left alone. */
+function listDone(said) {
+  const there = here().roomKey === "teams";
+  tui = { ...tui, adding: null, said, keep: !there };
+  if (there) { draw(); open({ quiet: true }); }
+}
 
 // ── the calls room ──
 // what the browser holds for the call in progress; an outcome sends it with the call and starts afresh
 const fresh = () => ({ step: 0, view: "script", objection: null, hit: [], okToText: false, panel: null, search: "", newObjection: null, said: cui?.said ?? "" });
-let cui = null;
+let cui = null, cuiOf = null;   // cuiOf: which calling screen it belongs to, "caller" or "practice"
 cui = fresh();
 let unsaved = [];   // calls that didn't reach the server, sent again with the next
 
@@ -377,14 +420,16 @@ async function record(outcome, extra = {}) {
   const queue = [...unsaved, call];
   unsaved = [];
   let last = null, out = false;
+  // what the save says is for the real list alone: he may be practicing by the time it comes back
+  const say = (line) => { if (cuiOf === "caller") cui.said = line; };
   for (const c of queue) {
     const { status, data } = await api("", { call: c });
     if (status === 401) out = true;
     if (status === 200) last = data.caller;
-    else if (status === 404 || status === 422) cui.said = data.say ?? "That call wasn't saved.";
+    else if (status === 404 || status === 422) say(data.say ?? "That call wasn't saved.");
     else unsaved.push(c);
   }
-  if (unsaved.length) cui.said = `${unsaved.length === 1 ? "One call hasn't" : `${unsaved.length} calls haven't`} saved yet. It goes with the next.`;
+  if (unsaved.length) say(`${unsaved.length === 1 ? "One call hasn't" : `${unsaved.length} calls haven't`} saved yet. It goes with the next.`);
   // the sitting ran out mid-block: the calls not saved are kept here, and go with the next one after signing in
   if (out) { drawCaller(); return only("signin", "You're signed out. Sign in, and the last call saves with your next."); }
   if (last) {
@@ -408,6 +453,14 @@ function throwAt() {
   const key = throwOne(rooms.practice, cui.hit);
   cui.view = "thrown"; cui.objection = key;
   drawCaller();
+  inView();
+}
+/** On a phone the words sit above the objections: what was just opened is brought into view. */
+const inView = () => $(".cl-script")?.scrollIntoView({ block: "nearest", behavior: "instant" });
+function stepBy(by) {
+  cui.view = "script";
+  cui.step = Math.max(0, Math.min(rooms[here().roomKey].lead.script.steps.length - 1, cui.step + by));
+  drawCaller();
 }
 async function book(at) {
   if (rooms[here().roomKey]?.practice) {
@@ -424,8 +477,9 @@ async function book(at) {
   cui.said = "Booking…";
   drawCaller();
   const { status, data } = await api("", { call });
+  if (status === 200 && data.booked) rooms.caller = data.caller;
+  if (cuiOf !== "caller") return;
   if (status === 200 && data.booked) {
-    rooms.caller = data.caller;
     cui = { ...fresh(), booked: data.booked, said: "" };
   } else if (status === 401) return only("signin", "You're signed out, and that Meet didn't save. Sign in and book it again.");
   else cui.said = data.say ?? "That Meet didn't save. Try it again.";
@@ -473,13 +527,12 @@ addEventListener("keydown", (e) => {
     else if (k === "Escape") { take(); cui.panel = null; drawCaller(); }
     return;
   }
-  const steps = state.lead.script.steps.length;
   if (state.practice && k === "?") { take(); throwAt(); }
   else if (cui.view === "thrown" && k === "Enter") { take(); openObjection(cui.objection); }
   else if (state.practice && k === "Enter") take();
   else if (k === "Enter") { take(); if (timer().mode !== "on") startBlock(); $("[data-call]")?.click(); }
-  else if (k === " " || k === "ArrowRight" || k === "ArrowDown") { take(); cui.view = "script"; cui.step = Math.min(steps - 1, cui.step + 1); drawCaller(); }
-  else if (k === "ArrowLeft" || k === "ArrowUp") { take(); cui.view = "script"; cui.step = Math.max(0, cui.step - 1); drawCaller(); }
+  else if (k === " " || k === "ArrowRight" || k === "ArrowDown") { take(); stepBy(1); }
+  else if (k === "ArrowLeft" || k === "ArrowUp") { take(); stepBy(-1); }
   else if (k === "Escape") { take(); cui.view = "script"; cui.panel = null; drawCaller(); }
   else if (k === "/") { take(); drawCaller("[data-obj-search]"); }
   else if (k === "+") { take(); cui.panel = "newObjection"; drawCaller("[data-new-objection]"); }
@@ -496,6 +549,7 @@ function openObjection(key) {
   cui.view = "objection"; cui.objection = key;
   if (!cui.hit.includes(key)) cui.hit = [...cui.hit, key];
   drawCaller();
+  inView();
 }
 
 // the text to send, on a demo just booked in the calls room or one opened from the demos
@@ -508,6 +562,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (!calling()) return;
   if (e.target.closest?.("[data-throw]")) { throwAt(); return; }
+  const move = e.target.closest?.("[data-step-by]");
+  if (move) { stepBy(Number(move.dataset.stepBy)); return; }
   const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text], [data-booked-next]");
   if (!el) return;
   if (el.matches("[data-booked-next]")) { cui = fresh(); drawCaller(); return; }
@@ -548,7 +604,7 @@ document.addEventListener("submit", async (e) => {
     const said = $("[data-new-objection]").value.trim();
     cui.newObjection = said || null;
     cui.panel = null;
-    cui.said = said ? "Logged with this call. Choose its outcome when it ends." : "";
+    cui.said = !said ? "" : rooms[here().roomKey]?.practice ? "On a real call this is logged in their words. Practice, so it isn't kept." : "Logged with this call. Choose its outcome when it ends.";
     drawCaller();
   } else if (f.matches("[data-settings-form]")) {
     e.preventDefault();

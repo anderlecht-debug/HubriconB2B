@@ -72,6 +72,7 @@ function query(run, table) {
     not(c, op, v) { if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) here"); where.push(`${id(c)} is not null`); return q; },
     order(c, { ascending = true } = {}) { order += `${order ? "," : " order by"} ${id(c)} ${ascending ? "asc" : "desc"}`; return q; },
     limit(n) { limit = ` limit ${Number(n)}`; return q; },
+    range(from, to) { limit = ` limit ${Number(to) - Number(from) + 1} offset ${Number(from)}`; return q; },
     single() { one = "single"; return q; },
     maybeSingle() { one = "maybe"; return q; },
     async then(done, fail) {

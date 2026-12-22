@@ -240,6 +240,8 @@ async function start() {
   // with the talk, so a presenter opened without it agrees
   const opened = talkFor(talk, fromAddress, Date.now());
   if (opened !== talk) { talk = opened; share({ redraw: false }); }
+  // a rehearsal for nobody in particular is nobody's, not the last one's
+  if (PRACTICE && !Object.keys(fromAddress).length && talk.from) { talk = fresh(); share({ redraw: false }); }
   // an address that names a prospect or a trade sets the trade, so one demo's never carries into the next
   if (TRADE || Object.keys(fromAddress).length) { talk.trade = TRADE; share({ redraw: false }); }
   // a booked Meet's lead names its trade; else the address's or the talk's; the trade's sample, else Henderson's
