@@ -11,9 +11,12 @@ import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
+import { mountSheet } from "/assets/owner-sheet.js";
 import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
+import { sentSaid } from "/lib/paper_said.js";
+import { mountOwnSheet } from "/assets/own-sheet.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -55,9 +58,11 @@ const WAS = { yours: "built", record: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
 const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
+/** The owner's own day, which can be a day behind or ahead of the server's. */
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
 async function loadBusiness() {
-  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}`);
+  const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
   if (status === 200 && view) view = { ...view, businessMap: { html: data.html } };
   return status;
@@ -76,13 +81,25 @@ function sizes() {
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 let camera = null, leftAccount = null;
+let drawnAt = innerWidth;   // the width the page was last laid out for
+let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 function draw({ glide = false } = {}) {
   if (!view) return;
+  drawnAt = innerWidth;
   mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), ...sizes() });
+  // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
+  const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  const box = $("[data-gap-words]");
+  if (box && typed) box.value = typed;
+  if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
+  // the next step of onboarding, and Today after it, start at their headline, wherever the last one was left
+  const stage = view.path?.stage ?? null;
+  if (drawnStage && stage !== drawnStage) scrollTo({ top: 0, behavior: "instant" });
+  drawnStage = stage;
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
@@ -178,7 +195,15 @@ function unread(say) {
   if (st) st.textContent = hubrisState(view).words;
   if (line) line.textContent = view.line;
   if (count) count.textContent = "";
-  if (said) said.textContent = say;
+  if (said) { said.textContent = say; said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
+}
+/** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
+function take(files) {
+  const papers = files.filter(isPaper);
+  if (!papers.length) return send(files[0]);
+  // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
+  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "Papers and photos come once your business is open. Send the export from your software here."; return; }
+  return sendPapers(papers);
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
@@ -204,7 +229,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   const c = $("[data-count]");
-  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} LINES READ`;
+  if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "LINE" : "LINES"} READ`;
   return true;
 }
 
@@ -249,12 +274,15 @@ async function carryIn() {
 }
 
 // ── setup's answers: the bank panel, a panel left for later, and "Open Today" ──
-async function answer(body) {
-  const said = $("[data-said]");
+async function answer(body, button = null) {
+  // what came of it is said beside the button that was pressed, and the button waits while it is on its way
+  const said = button?.closest(".op-stage")?.querySelector("[data-join-said], [data-yours-said]") ?? $("[data-said]");
+  if (button) button.disabled = true;
+  if (button && said) said.textContent = "One moment.";
   if (accountNow()) body = { ...body, account: accountNow() };
   const { status, data } = await api("POST", body);
   if (status === 401) return showSignin();
-  if (status !== 200) { if (said) said.textContent = data.say ?? "That didn't go through. Try it again."; return; }
+  if (status !== 200) { if (button) button.disabled = false; if (said) said.textContent = data.say ?? "That didn't go through. Try it again."; return; }
   view = data.view;
   draw();
 }
@@ -268,9 +296,14 @@ document.addEventListener("submit", (e) => {
 document.addEventListener("click", (e) => {
   const skip = e.target.closest?.("[data-skip]");
   if (skip) return answer({ skip: skip.dataset.skip });
-  if (e.target.closest?.("[data-open]:not([disabled])")) answer({ open: true });
+  const go = e.target.closest?.("[data-open]:not([disabled])");
+  if (go) return answer({ open: true }, go);
+  // onboarding (lib/onboarding.js): the map said to be theirs, and, in a sitting, the way to the owner's own sign-in
+  const mine = e.target.closest?.("[data-path-map]:not([disabled])");
+  if (mine) return answer({ map: true }, mine);
+  if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
-document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) send(e.target.files[0]); });
+document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) take([...e.target.files]); });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
 document.addEventListener("dragleave", (e) => e.target.closest?.("[data-drop]")?.classList.remove("is-over"));
 document.addEventListener("drop", (e) => {
@@ -278,7 +311,7 @@ document.addEventListener("drop", (e) => {
   if (!z) return;
   e.preventDefault();
   z.classList.remove("is-over");
-  if (e.dataTransfer.files[0]) send(e.dataTransfer.files[0]);
+  if (e.dataTransfer.files[0]) take([...e.dataTransfer.files]);
 });
 
 // ── moving between rooms, and Today's moves (task 7c) ──
@@ -522,7 +555,8 @@ document.addEventListener("click", async (e) => {
     keep.disabled = true;
     const { status, data } = await api("POST", { own: { do: "keep", key: keep.dataset.ownKeep } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
+    // a page left open while the list was settled elsewhere comes back with where they are now
+    if (data.view) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else keep.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -566,7 +600,7 @@ document.addEventListener("submit", async (e) => {
   button.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "say", words } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; draw(); }
+  if (status === 200) { box.value = ""; view = data.view; draw(); }
   else button.disabled = false;
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
@@ -600,12 +634,17 @@ document.addEventListener("click", async (e) => {
 });
 
 let resizing;
-// drawing again empties every box, so a phone turned round (or its keyboard opening) waits while the owner is writing,
-// and a document open to print stays as it is
+// drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
+// screen that did turn waits while the owner is writing, or has a document open to print
 const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
-  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el.value !== el.defaultValue)
+  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
-addEventListener("resize", () => { clearTimeout(resizing); resizing = setTimeout(() => { if (!writing()) draw(); }, 150); });
+// only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
+// away the very button a file is being chosen with, and lose the file
+addEventListener("resize", () => {
+  clearTimeout(resizing);
+  resizing = setTimeout(() => { if (innerWidth !== drawnAt && !writing()) { drawnAt = innerWidth; draw(); } }, 150);
+});
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
@@ -704,7 +743,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-join], [data-draft], [data-proposal]");
   if (!b || answering || performance.now() - answeredAt < ANSWER_REST) return;
   answering = true; b.disabled = true;
-  const today = Boolean(b.closest("[data-needs]"));
+  const today = Boolean(b.closest("[data-needs]")), from = location.hash;
   const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
     : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", today: true } }
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
@@ -713,8 +752,8 @@ document.addEventListener("click", async (e) => {
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
     const next = data.view && view.account ? { ...view, needs: data.view.needs } : data.view ?? view;
-    // so does a page of the map: the reply carries only the map's front page
-    const away = Boolean(businessNow()), map = data.html && !away ? { html: data.html } : view.businessMap;
+    // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
+    const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
     if (!away) draw();
     answeredAt = performance.now();
@@ -725,6 +764,55 @@ document.addEventListener("click", async (e) => {
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
 });
+// a quote being written (lib/quote.js): one more line, its prices filled, or kept and opened as the page to print
+document.addEventListener("click", (e) => {
+  if (!e.target.closest?.("[data-quote-add]")) return;
+  const rows = document.querySelectorAll("[data-quote-line]"), row = rows[rows.length - 1].cloneNode(true);
+  for (const i of row.querySelectorAll("input")) i.value = "";
+  row.querySelector(".qt-why")?.remove();
+  row.lastElementChild.textContent = "";
+  row.querySelector("[name=price]").placeholder = "Filled for you";
+  rows[rows.length - 1].after(row);
+  row.querySelector("input").focus();
+});
+// a line changed: its amount and the total are no longer so, and a price shown for another item or day is taken back
+document.addEventListener("input", (e) => {
+  const f = e.target.closest?.("form[data-quote]");
+  if (!f) return;
+  const rows = e.target.name === "date" ? f.querySelectorAll("[data-quote-line]") : [e.target.closest("[data-quote-line]")];
+  for (const row of rows) {
+    if (!row) continue;
+    row.lastElementChild.textContent = "";
+    const price = row.querySelector("[name=price]"), was = row.querySelector("[name=was]").value;
+    if (e.target.name === "item" || e.target.name === "date") row.querySelector(".qt-why")?.remove();
+    if (was.startsWith("f|") && price.value === price.defaultValue && (e.target.name === "item" || e.target.name === "date")) { price.value = ""; price.placeholder = "Filled for you"; }
+  }
+  f.querySelector(".qt-total").textContent = "";
+  f.querySelector("[data-quote-said]").textContent = "";
+});
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest?.("form[data-quote]");
+  if (!f) return;
+  e.preventDefault();
+  const buttons = [...f.querySelectorAll("button")], said = f.querySelector("[data-quote-said]");
+  if (buttons[0].disabled) return;
+  for (const b of buttons) b.disabled = true;
+  const lines = [...f.querySelectorAll("[data-quote-line]")].map((r) => Object.fromEntries([...r.querySelectorAll("input")].map((i) => [i.name, i.value])));
+  // the form comes back without its empty lines, so they go first
+  for (const r of f.querySelectorAll("[data-quote-line]")) if (!r.contains(document.activeElement) && [...r.querySelectorAll("input:not([type=hidden])")].every((i) => !i.value.trim())) r.remove();
+  const at = [...f.querySelectorAll("input")].indexOf(document.activeElement);   // the box being typed in keeps its place
+  // Enter in a box fills the prices: only a press of Keep keeps
+  const keep = e.submitter?.dataset.quoteDo === "keep";
+  const { status, data } = await api("POST", { quote: { do: keep ? "keep" : "price", customer: f.dataset.customer, date: f.elements.date.value, lines } });
+  if (status === 401) return showSignin();
+  if (status === 200 && data.go) { location.hash = data.go.slice(1); return; }
+  if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); $("form[data-quote]")?.querySelectorAll("input")[at]?.focus(); return; }
+  // a press of Keep whose answer never came may have been kept
+  said.textContent = data.say ?? (!lost(status) ? "That didn't go through. Try again in a minute." : keep ? "The connection dropped, so this may be kept already. Look at this customer's quotes before you keep it again." : "The connection dropped. Try again.");
+  for (const b of buttons) b.disabled = false;
+});
+// many edits at once (lib/bulk_edit.js): the sheet keeps what is typed until it is saved
+mountSheet({ root: $("#app"), api, showSignin, redraw: async () => { if (businessNow() != null && await loadBusiness()) draw(); } });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
   if (!e.target.closest?.("[data-doc-print]")) return;
@@ -755,6 +843,8 @@ document.addEventListener("submit", async (e) => {
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
   if (btn) btn.disabled = false;
 });
+// a kind of the business's own filled from a spreadsheet, looked at before it is kept
+mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;
@@ -798,6 +888,111 @@ document.addEventListener("submit", (e) => {
   const q = String(new FormData(f).get("q") ?? "").trim();
   location.hash = q ? `business?q=${encodeURIComponent(q)}` : "business";
 });
+
+// ── Papers (docs/build/PAPER.md): PDFs, photos and saved emails sent to be read, and the owner's answer to one that does
+// not add up. Photos chosen together go as one request, the pages of one paper; each PDF or email goes on its own ──
+const isPaper = (f) => /\.(pdf|eml|jpe?g|png|webp|gif|heic|heif)$/i.test(f.name) || /^(image\/|application\/pdf|message\/rfc822)/.test(f.type);
+const isPhoto = (f) => !/\.(pdf|eml)$/i.test(f.name) && !/pdf|rfc822/.test(f.type);
+const MAX_SEND = 4_200_000;   // characters in one request, under the host's limit
+const base64 = (blob) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).replace(/^[^,]*,/, "")); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+/** A phone's photo is many times larger than reading it needs: its long side is brought to `side` and it is saved again. */
+async function smaller(file, side, quality) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+  const c = Object.assign(document.createElement("canvas"), { width: Math.round(bmp.width * k), height: Math.round(bmp.height * k) });
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
+  return base64(await new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error("no picture"))), "image/jpeg", quality)));
+}
+async function photoPages(files) {
+  for (const [side, quality] of [[2200, 0.85], [1800, 0.75], [1500, 0.65]]) {
+    const pages = [];
+    for (const f of files) pages.push({ name: f.name, data: await smaller(f, side, quality) });
+    if (pages.reduce((s, p) => s + p.data.length, 0) <= MAX_SEND) return pages;
+  }
+  return null;
+}
+const papersSay = (t) => { const out = $("[data-papers-said]"); if (out) out.textContent = t; };
+/** The screen drawn again, with what the owner has typed into a paper and not sent yet still in its box. */
+function keepTyped(redraw) {
+  const typed = [...document.querySelectorAll("form[data-paper]")].flatMap((f) => [...f.elements].filter(changed).map((el) => ({ form: f.dataset.paper, name: el.name, value: el.value, was: el.defaultValue })));
+  const on = document.activeElement?.closest?.("form[data-paper]"), at = on ? { form: on.dataset.paper, name: document.activeElement.name } : null;
+  redraw();
+  const find = (t) => [...(document.querySelector(`form[data-paper="${CSS.escape(t.form)}"]`)?.elements ?? [])].find((el) => el.name && el.name === t.name);
+  for (const t of typed) { const el = find(t); if (!el) continue; if (el.type === "checkbox") el.checked = true; else if (el.tagName === "SELECT" || el.defaultValue === t.was) el.value = t.value; }
+  if (at) find(at)?.focus({ preventScroll: true });
+}
+/** A box that no longer holds what the page drew in it. */
+const changed = (el) => Boolean(el.name) && (el.type === "checkbox" ? el.checked : el.tagName === "SELECT" ? Boolean(el.value) : el.value !== el.defaultValue);
+const showMap = (html) => { if (view) { view = { ...view, businessMap: { html } }; keepTyped(draw); } };
+let sendingPapers = false;
+async function sendPapers(files) {
+  if (sendingPapers) return;
+  sendingPapers = true;
+  try {
+    // the Papers screen first, so what is said has a place
+    if (businessNow() !== "papers=1") { const from = location.href; history.pushState(null, "", "#business?papers=1"); const got = await loadBusiness(); if (got !== 200) { history.replaceState(null, "", from); if (got !== 401) sayLost(); return; } shownAt = location.href; draw(); }
+    const photos = files.filter(isPhoto), sum = { read: 0, used: 0, ask: 0, left: 0, notes: [] };
+    const sets = [...files.filter((f) => !isPhoto(f)).map((f) => ({ name: f.name, pages: async () => (f.size * 4 / 3 > MAX_SEND ? null : [{ name: f.name, data: await base64(f) }]) })),
+      ...(photos.length ? [{ name: photos.length === 1 ? photos[0].name : `${photos.length} photos`, pages: () => photoPages(photos) }] : [])];
+    for (const [i, set] of sets.entries()) {
+      papersSay(`${sentSaid(sum)} Reading ${set.name}${sets.length > 1 ? `, ${i + 1} of ${sets.length}` : ""}. A long one takes up to two minutes.`.trim());
+      $(".ow-pulse")?.classList.add("is-reading");
+      let pages = null, bad = null;
+      try { pages = await set.pages(); } catch { bad = `I can't open ${set.name} here. Save it as a JPG or a PDF and send that.`; }
+      if (!pages) { sum.notes.push(bad ?? `${set.name} is larger than I take in one go, which is 3 MB. Send fewer pages at a time.`); continue; }
+      let status = 0, data = {};
+      try { ({ status, data } = await api("POST", { paper: { do: "send", pages } })); } catch { /* the request never arrived */ }
+      if (status === 401) return showSignin();
+      if (status === 200) { showMap(data.html); for (const k of ["read", "used", "ask", "left"]) sum[k] += data.sent[k]; sum.notes.push(...data.sent.notes); }
+      else sum.notes.push(`${sets.length > 1 ? `${set.name}: ` : ""}${data.say ?? "That didn't go through. Try it again."}`);
+    }
+    $(".ow-pulse")?.classList.remove("is-reading");
+    papersSay(sentSaid(sum));
+  } finally { sendingPapers = false; }
+}
+document.addEventListener("change", (e) => { if (e.target.matches?.("[data-papers]") && e.target.files.length) { const files = [...e.target.files]; e.target.value = ""; sendPapers(files); } });
+/** The boxes the owner changed, and only those: { date, total, way, lines: [{ at, qty, ... }], charges, add }. */
+function paperFix(form) {
+  const fix = {}, lists = { line: new Map(), charge: new Map(), add: new Map() };
+  for (const el of form.elements) {
+    if (!changed(el)) continue;
+    const [list, at, key] = el.name.split(".");
+    if (!key) { fix[el.name] = el.value; continue; }
+    const row = lists[list].get(at) ?? lists[list].set(at, { at: Number(at) }).get(at);
+    row[key] = el.type === "checkbox" ? true : el.value;
+  }
+  return { ...fix, lines: [...lists.line.values()], charges: [...lists.charge.values()], add: [...lists.add.values()] };
+}
+async function paperDo(asked, where, button) {
+  button.disabled = true;
+  const { status, data } = await api("POST", { paper: asked });
+  if (status === 401) return showSignin();
+  // what was typed for this paper has been answered: only the others' boxes are kept
+  if (status === 200) { button.closest("form")?.removeAttribute("data-paper"); showMap(data.html); $("[data-papers-said]")?.scrollIntoView({ block: "center" }); return; }
+  button.disabled = false;
+  if (where) where.textContent = data.say ?? "That didn't go through. Try it again.";
+}
+document.addEventListener("submit", (e) => {
+  const f = e.target.closest?.("form[data-paper]");
+  if (!f) return;
+  e.preventDefault();
+  const b = e.submitter ?? f.querySelector("[type=submit]");
+  paperDo({ do: b.value === "keep" ? "keep" : "fix", n: Number(f.dataset.paper), fix: paperFix(f) }, f.querySelector("[data-paper-said]"), b);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-paper-do]");
+  if (b && !b.disabled) paperDo({ do: b.dataset.paperDo, ...(b.dataset.n ? { n: Number(b.dataset.n) } : {}), ...(b.dataset.name ? { name: b.dataset.name } : {}) }, $("[data-papers-said]"), b);
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest?.("[data-paper-drop]");
+  if (!b || b.disabled) return;
+  if (!confirm("Take this paper out? Its lines leave your business.")) return;
+  paperDo({ do: "drop", n: Number(b.dataset.paperDrop) }, b.closest("form")?.querySelector("[data-paper-said]") ?? $("[data-papers-said]"), b);
+});
+
 // a change tried on one thing (lib/what_if.js): the percents go in the address, so Back returns to the page as it was
 document.addEventListener("submit", (e) => {
   const f = e.target.closest?.("form[data-try]");

@@ -97,9 +97,9 @@ Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemi
 Hubricon through the MCP connector, molding the business with it. "We give them the resources to mold their business in
 whatever way they want." Ordering is no longer sold: "If they want to build that, they can." Nothing the connector does
 may send to a buyer or a supplier, charge money, seal a call or change the owner's books; those need the owner's own tap
-in the signed-in app. The connector is now twelve building blocks on one data model built from the owner's own files
+in the signed-in app. The connector is now thirteen building blocks on one data model built from the owner's own files
 (`lib/model.js`: accounts, items, prices, orders, invoice_lines, payments, bills, stock, purchase_orders), the one
-rule above made into code, and since 2026-12-20 three more on the owner's map, with `propose` since 2026-12-21 (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
+rule above made into code, and since 2026-12-20 three more on the owner's map, with `propose` since 2026-12-21 and `recall` since 2026-12-22 (`lib/ontology.js`; `docs/build/SYSTEMS.md`, Hermes). Connector version 2.0.0 (`lib/mcp/server.js`).
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
@@ -108,6 +108,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `map` | Reads | The owner's map: each kind of thing with its count, properties, links and actions, and the interfaces (party, line, deal) |
 | `objects` | Reads | Things of a kind or interface: by key (one in full, with its links, the file lines it rests on and its page in the app), by name, filtered, walked along links, sorted; at most 50 |
 | `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
+| `recall` | Reads | What the owner has told Hubris (`lib/memory.js`, `docs/build/MEMORY.md`): the passages that answer a question, quoted with where each was said, or that nothing told answers it |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
 | `keep_list` | Writes, Hubricon only | Keeps a list on the owner's Today; caps: 12 lists, 10 rows shown, a kept query at most 6 conditions and 2 KB |
@@ -311,6 +312,36 @@ is in `docs/build/PROVING.md`.
 them, the month's line on Today and the Record went with the plan's proof step: one monthly fee, and Hubris builds what
 the owner names or keeps (`docs/history/DECISIONS.md`, 2026-12-21).
 
+## The first hour: one path from sign-in to the first thing built (2026-12-21)
+
+Hagen: "make it easy for client onboarding and the foundation of their business" (project message, 2026-12-21). Setup was one
+file and a door: the owner reached Today without having seen their map, said a gap or kept a list. It is now four
+steps, shown along the top, and each is finished by something that happened (`lib/onboarding.js` `pathOf`, drawn by
+`lib/onboarding_page.js`):
+
+| Step | What the owner does | Finished when |
+|---|---|---|
+| Your file | Sends their sales file | Its lines are in |
+| Your business, mapped | Checks what Hubris read: each kind of thing, how many, one by name, what it connects to. Answers up to three close-call joins | They press "Yes, this is my business" (`POST { map: true }`, kept as `setup.steps.map_at`) |
+| Your first gap | Says one in their own words. A gap said on the sales call already counts | A list is ready from their words |
+| Built from it | Looks at the list, with today's names, and keeps it or says it another way | They keep one |
+
+- The step is worked out from their files on every view, so a closed browser opens on the same one.
+- The map is confirmed for the customers it showed. When a newer sales file adds one before setup is over, or a file taken
+  back out takes one away, the map is asked about again.
+- A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
+  the box, so nobody is stuck. A list that needs another file names the file.
+- "Open Today now" is there from the first file on. Nobody has to finish.
+- In a setup sitting (`lib/sitting.js`) the owner sends files and confirms the map. Saying a gap, a join and Keep wait
+  for their own sign-in, one button away, and they come back to the same step.
+- A manager the owner added (`docs/build/ACCESS.md`) sends files, answers joins, says gaps and keeps lists on the same path.
+  The yes to the map and opening Today stay the owner's: the server refuses them, and the page says whose they are.
+- It adds no list, recipe or template of its own: the map is the ontology, and the lists come from their words and files.
+
+To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
+`/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
+the first step, in `readAnyFile`, and needs no change to the path.
+
 ## The ontology (2026-12-19)
 
 Hagen, 2026-12-19: a Palantir-style ontology under everything Hubris builds, "a very important layer". The data model
@@ -343,6 +374,9 @@ of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both 
 
 Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
 most one build's worst case. The engine makes no Anthropic call of its own.
+
+The same key, setting, limit and count cover the paper reader (component `paper`, `docs/build/PAPER.md`), so what one
+spends leaves less for the other.
 
 ## For Hagen to decide
 
