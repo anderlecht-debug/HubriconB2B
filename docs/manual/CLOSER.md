@@ -12,9 +12,11 @@ The price only sounds big next to nothing. By the time you say it, the owner has
 
 ## Five minutes before
 
-- Read the setter's note: the owner's words, their number, how often, who else decides.
-- Open the demo with their name on it: `hubricon.com/demo?for=Their Business&first=Name`. If it was booked in the caller dashboard, open it from there and their file comes with it.
-- Click the demo window and press **P** for your presenter. Put it on your other screen. Press **Start over** if you rehearsed.
+- Open your own page, from the private link Hagen sent you. Every demo that's yours is on it, with the time in their zone and in yours.
+- The first time, paste your own Google Meet link on that page. In Google Meet: **New meeting**, then **Create a meeting for later**. The owner's link leads to it by itself, and you let them in when they arrive.
+- Read the setter's note there: the owner's words, their number, how often, who else decides.
+- Press **Open the demo**. Their name is on it already, and so is their file if they sent one. For a demo that isn't on your page, use `hubricon.com/demo?for=Their Business&first=Name`.
+- Click the demo window and press **P** for your presenter, in the same browser. Put it on your other screen. Press **Start over** if you rehearsed.
 - Press **F** for full screen. Close other tabs, turn notifications off.
 - Have paper beside you with four lines on it: **their words, the cost, how often, a month.**
 - On the call, share **a window**, the demo, never your whole screen. Ask if they can see their name on it.
@@ -218,7 +220,7 @@ If the card page says card payment is not switched on yet, nothing was charged. 
 
 ## After every demo
 
-Press **Save the answers** if it was booked in the dashboard, then **Start over**. Send your team lead these, in the owner's own words:
+Press **Save the answers** if it was on your page, then **Start over**. Send your team lead these, in the owner's own words:
 
 ```
 Business:

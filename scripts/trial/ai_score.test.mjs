@@ -87,9 +87,10 @@ test("the marking of a business's own kinds says wrong to another list of the sa
   }
   assert.equal(OWN_KINDS.grade(cases.find((c) => c.want), { measure: "days_since_order", op: "over", value: 30 }), "wrong", "a list of the shared parts");
   // what docs/build/AI_TESTS.md says of them: right, wrong and missed with no model, then were the model always right
-  const count = ({ marks }, asks) => ["right", "wrong", "missed"].map((m) => cases.filter((c) => Boolean(c.want) === asks && marks[c.id] === m).length);
-  assert.deepEqual([count(baseline(OWN_KINDS), true), count(baseline(OWN_KINDS), false)], [[11, 9, 20], [9, 0, 0]]);
-  assert.deepEqual([count(ceiling(OWN_KINDS), true), count(ceiling(OWN_KINDS), false)], [[39, 1, 0], [9, 0, 0]]);
+  const was = baseline(OWN_KINDS).marks, top = ceiling(OWN_KINDS).marks;
+  const count = (marks, from, asks) => ["right", "wrong", "missed"].map((m) => cases.filter((c) => c.id.startsWith(from) && Boolean(c.want) === asks && marks[c.id] === m).length);
+  assert.deepEqual([count(was, "kinds.", true), count(top, "kinds.", true), count(was, "kinds.", false)], [[11, 9, 20], [39, 1, 0], [9, 0, 0]]);
+  assert.deepEqual([count(was, "round.", true), count(top, "round.", true), count(was, "round.", false)], [[1, 8, 31], [38, 2, 0], [5, 0, 0]]);
 });
 
 // ── a run, with a fake model behind the product's own buildGap ──

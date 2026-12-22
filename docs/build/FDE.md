@@ -294,14 +294,35 @@ business's map: which kind is asked for, then a state, a yes or no, a customer, 
 most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
 that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
 gets no list, and no list of customers in its place. Where any word that asks is left out of the list it is not sure: the
-list's own line names the word, and the AI builder is asked once it is on. Days are counted from the files' last day, and the list says so.
+list's own line names the word, and the AI builder is asked once it is on. Days are counted from today where the
+business is (`lib/local_time.js` `withDay`), because a permit runs out on the calendar and not on the last invoice day.
+A condition on a thing one link away is read there: trucks asked for by their driver's license are the trucks, by
+the day kept on each one's driver, and where nothing kept on the driver answers, no list is made from the truck's own days.
 On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
 Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are the AI builder's to read. [measured: on invented sentences] [count]
 
 **Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
 done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has Keep on it, so the owner
-sees what they are keeping.
+sees what they are keeping. On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
+it closes by itself when a new file settles it (`docs/build/WORK.md`).
+
+**Built by the owner (2026-12-22).** Hagen: "for us to be able to have them build their dream outcome solutions, and
+that will make the grand slam." An owner builds a tool, or changes any they keep, on a screen of their own with no AI and
+no engineer (`lib/shape.js`, `assets/shape.js`; "Build a tool" on Built, on the map and on every kind's page; "Change it"
+on every list). They choose what it is about, their own kinds included, which ones are in it, its columns and their
+order, columns worked out for them (from two numbers, from days, a place in line, or from what a thing is linked to),
+charts, totals, a grid, filters, and the day it shows on Today, or only when they open it (`every: 0`). Each change is
+drawn on their own files within a moment and nothing is kept until they say so.
+
+- What is kept is a spec `checkTool` accepts, the same as Hubris builds. Every recipe opens in the boxes and comes back
+  unchanged (`lib/shape.test.mjs`). A part the boxes have no words for is shown as a sentence and kept as it was.
+- A change keeps the version before it ("Put back the earlier version"), is refused when the list was changed since it was
+  opened, and is saved with a compare and swap. A recipe changed only in its name, question or days stays that recipe.
+- A list that is one measure or reading has only its name, question, days and line to change.
+- The owner and a manager who sees costs and prices may build; nobody else, and nobody before signing in.
+- Not yet: a condition with "or", a path of two links in a worked-out column, and changing a list that is only ready
+  before it is kept.
 
 **Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
 (`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
@@ -352,6 +373,11 @@ steps, shown along the top, and each is finished by something that happened (`li
 To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
 `/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
 the first step, in `readAnyFile`, and needs no change to the path.
+
+## The introduction: getting used to it (2026-12-22)
+
+Once Today is open, four short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
+and what was looked at first: `docs/build/INTRO.md`.
 
 ## The ontology (2026-12-19)
 
