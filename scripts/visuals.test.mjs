@@ -242,3 +242,9 @@ test("a landed mark is blue, a missed mark is ink, and the card-saved tick is in
   assert.ok(families.length > 20 && families.every((f) => /^(var\(--font(-display|-mono)?\)|inherit)$/.test(f)), `a face outside the tokens: ${families.filter((f) => !/^(var\(--font(-display|-mono)?\)|inherit)$/.test(f))}`);
 });
 
+test("the signed-in app types no line height of its own: each goes with its size (BRAND.md v19)", () => {
+  // one screen once set its 15px text at eight line heights, and Hagen saw it as "the spacing is just off"
+  const css = readFileSync(new URL("../assets/owner.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const typed = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel, body]) => !/wall/.test(sel) && /(?:line-height: |var\(--t-\d+\) \/ )1\.\d/.test(body)).map(([, sel]) => sel.trim());
+  assert.deepEqual(typed, []);
+});

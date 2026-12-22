@@ -7,14 +7,29 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v19, 2026-12-22: one size on one line
+
+Hagen, of the signed-in product, by voice: "the typography is still not good. I don't know if it's the font. The spacing ...
+what does Palantir do? Because the way ours currently looks is the spacing is just off." It was the spacing: one screen set
+its 15px text at eight line heights, from 15 to 24px. The measures below are read off Palantir's public design rules (Blueprint); no
+part of theirs is copied.
+
+- **14px on an 18px line** is what nearly everything is set in: names, details, numbers, buttons. A name is told from its
+  detail by weight and ink, not by size. 13px is the smallest, 16px a card's name, 18px and 22px a page's heading.
+- **A line height is never typed into a rule.** `--l-12` to `--l-24` go with their size, and `--l-run` (20px) is a paragraph's.
+  They are set once, on `.ow-app` (`assets/owner.css`), and `scripts/visuals.test.mjs` fails one typed anywhere else.
+- **Gaps are steps of 4px.** A name sits 2px from its detail; one thing sits 16px from the next. That difference is what
+  groups them.
+- **A figure is a name, a number and a short bar,** 10px high and at most 192px long, with the numbers in one column. Never a
+  bar the width of the page, and never a mark for every order.
+
 ## v18, 2026-12-22: easier to read
 
 Hagen, of the signed-in product: "I don't like the typography. I'd want it to be easier to read ... everywhere else in the
 app too." This is about every page that reads `owner.css`: `/app`, `/admin`, the team's page and the demo.
 
-- **Four working sizes and no others:** 13px the smallest, 15px what is read, 17px a name, 22px or 28px a page's own
-  heading. They are set once, on `.ow-app`. Only the wall screen, read across a room, sets its own.
-- **A label is words.** 15px in ink, in sentence case. No small grey capitals, in the styles or typed into a page.
+- Its four sizes (13, 15, 17 and 22 or 28px) were replaced by v19 the same day.
+- **A label is words.** 14px in ink, in sentence case. No small grey capitals, in the styles or typed into a page.
 - **The quiet grey is the workspace's second ink** (`--ws-ink-2`), so an explanation reads as easily as what it explains.
 - **A name in a list is Inter 500,** which the app's pages now load; before, it was asked for and shown as 400.
 
