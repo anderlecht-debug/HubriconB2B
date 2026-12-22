@@ -101,8 +101,9 @@ export const SERVED = [
 /** Hiring, in our own words (2026-12-21): the callers who sell, on commission (docs/foundation/SALES.md). */
 export const HIRING = {
   head: "Hubris writes the software. Someone still has to make the call.",
-  link: "See the roles",
-  href: "/careers",
+  line: "Good on the phone? Try one.",
+  link: "Pick up",
+  href: "/careers#try",
 };
 
 function hero(offer) {
@@ -181,11 +182,11 @@ function featured() {
 }
 function imageBand() {
   return `
-<section class="x-imgband x-dark" aria-label="One model of your business">
+<section class="x-imgband x-dark" aria-label="One map of your business">
   ${reel("machining", "Footage: a machine shop finishing a part", "x-imgband-reel")}
   <div class="wrap x-imgband-t">
-    <p class="x-mono">The ontology</p>
-    <p class="x-imgband-h">One model of your business. Every account, item, price, order, invoice, payment and supplier bill, connected.</p>
+    <p class="x-mono">Poneglyph</p>
+    <p class="x-imgband-h">One map of your business. Every account, item, price, order, invoice, payment and supplier bill, connected.</p>
     <p class="x-film-note x-imgband-note">${esc(FILM_NOTE)}</p>
   </div>
 </section>`;
@@ -213,13 +214,12 @@ function software() {
   return `
 <section class="x-band" id="software" aria-labelledby="software-h">
   <div class="wrap">
-    ${label("03", "Our software")}
-    <h2 id="software-h" class="sr-only">Our software</h2>
-    <ol class="x-sw">${SOFTWARE.map(([name, href, line]) => `
-      <li><a href="${href}"><span class="x-sw-t">${esc(name)}</span><span class="x-sw-l">${esc(line)}</span></a></li>`).join("")}
-    </ol>
+    <h2 id="software-h" class="x-h2">Our software</h2>
     <p class="x-note x-sw-note">${esc(FDE)}</p>
   </div>
+  <ul class="x-sw">${SOFTWARE.map(([name, href, line]) => `
+    <li><a href="${href}"><span class="x-sw-t">${esc(name)}</span><span class="x-sw-l">${esc(line)}</span><img src="/assets/platform${href}.jpg" alt="" width="1400" height="760" loading="lazy" decoding="async"></a></li>`).join("")}
+  </ul>
 </section>`;
 }
 function served() {
@@ -236,8 +236,10 @@ function served() {
 function hiring() {
   return `
 <section class="x-hire" id="hiring" aria-labelledby="hiring-h">
+  <img class="x-hire-img" src="/assets/photos/phone.jpg" alt="" width="2000" height="1000" loading="lazy" decoding="async">
   <div class="wrap x-hire-row">
     <h2 id="hiring-h" class="x-hire-h">${esc(HIRING.head)}</h2>
+    <p class="x-hire-l">${esc(HIRING.line)}</p>
     <a class="x-link" href="${HIRING.href}">${esc(HIRING.link)} <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 </section>`;

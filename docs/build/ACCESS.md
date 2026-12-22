@@ -22,8 +22,8 @@ they open.
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens what sales does, cut to what they see, since the
-owner's Today and Built are worked out from both. The plan, the people, the key for the owner's own AI, the drafts that AI
-keeps and the changes it proposes are the owner's alone; a manager's "Waiting for your yes" card holds the rest.
+owner's Today and Built are worked out from both. The plan, the people, a drop folder
+(`docs/build/LIVE.md`), the key for the owner's own AI, the drafts that AI keeps and the changes it proposes are the owner's alone; a manager's "Waiting for your yes" card holds the rest.
 
 ## Their own Today, and the owner's lists
 

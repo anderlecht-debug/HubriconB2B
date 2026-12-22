@@ -69,14 +69,20 @@ function query(run, table) {
     eq: test("="), neq: test("<>"), gt: test(">"), gte: test(">="), lt: test("<"), lte: test("<="),
     in(c, list) { where.push(list.length ? `${id(c)} in (${list.map(put).join(", ")})` : "false"); return q; },
     is(c, v) { if (v !== null) throw new TypeError("is() takes null here"); where.push(`${id(c)} is null`); return q; },
+    not(c, op, v) { if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) here"); where.push(`${id(c)} is not null`); return q; },
     order(c, { ascending = true } = {}) { order += `${order ? "," : " order by"} ${id(c)} ${ascending ? "asc" : "desc"}`; return q; },
     limit(n) { limit = ` limit ${Number(n)}`; return q; },
+    range(from, to) { limit = ` limit ${Number(to) - Number(from) + 1} offset ${Number(from)}`; return q; },
     single() { one = "single"; return q; },
     maybeSingle() { one = "maybe"; return q; },
     async then(done, fail) {
-      try {
-        done(answer(await run(statement(), values)));
-      } catch (e) { e instanceof TypeError ? fail(e) : done(failed(e)); }
+      // as a promise does: what done or fail gives back is what the caller gets
+      let got;
+      try { got = answer(await run(statement(), values)); } catch (e) {
+        if (e instanceof TypeError) { if (fail) return fail(e); throw e; }
+        got = failed(e);
+      }
+      return done ? done(got) : got;
     },
   };
   const answer = ({ rows, n }) => {

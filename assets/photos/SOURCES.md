@@ -17,3 +17,6 @@ Stock photos from Unsplash, under the Unsplash License (free for commercial use,
 | checked.jpg | 1581093450021-4a7360e9a6b5 |
 | ask.jpg | 1581091226825-a6a2a5aee158 |
 | hiring.jpg | 1542744173-8e7e53415bb0 |
+| caller.jpg | 1525182008055-f88b95ff7980 |
+| closer.jpg | 1551836022-d5d88e9218df |
+| phone.jpg | 1534536281715-e28d76689b4d |

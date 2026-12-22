@@ -29,7 +29,8 @@ invited signs in with no change. The tables are in `supabase/migrations/20261219
 `20261221000009_passkey_id_check.sql`.
 
 Gone from the owner app: Google, Microsoft and the Supabase emailed link. `/api/owner` still takes a Supabase token as a
-Bearer, so nothing breaks the day this ships; it can go once Supabase's email sign-in is switched off (HAGEN.md).
+Bearer, so nothing breaks the day this ships; it can go once Supabase's email sign-in is switched off (HAGEN.md, step 4, which nothing waits on since the private page was
+first opened with a passkey on 2026-12-22).
 Hagen's private page (`admin.html`, `/admin`) signs in the same way since 2026-12-21, and then opens only for a person in `public.founders`.
 
 ## Walked
