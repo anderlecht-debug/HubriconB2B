@@ -26,6 +26,8 @@ Read before changing anything, in this order (about 25 KB):
    lists, `docs/build/RULE_BOOK.md` before touching the rules an owner sets, `docs/build/INTRO.md` before touching how
    someone new learns the app. `docs/build/NEXT.md` says what to build next.
 
+Taking over in VS Code, or with no memory of earlier work: `docs/build/VSCODE.md`.
+
 Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
 notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
 removed from the docs on 2026-12-19. `docs/history/` keeps only the decision log and how to restore a removed file from
