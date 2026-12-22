@@ -6,6 +6,7 @@ import { supabaseFounderStore } from "../lib/founder_push.js";
 import { supabaseCaller } from "../lib/caller_data.js";
 import { handleAdmin } from "../lib/admin_route.js";
 import { supabaseSignInStore } from "../lib/sign_in_server.js";
+import { supabaseClosers } from "../lib/closers.js";
 import { linksOf, supabaseTeams } from "../lib/team_data.js";
 import { linkSecret } from "../lib/team_link.js";
 import { stripeKey } from "../lib/test_mode.js";
@@ -26,7 +27,7 @@ const deps = (incoming) => {
     reach: { database: async () => { const r = await db.from("clients").select("id").limit(1); if (r.error) throw new Error(r.error.message); }, stripe: stripe ? () => stripe.balance.retrieve() : null },
     makeStore: () => supabaseStore(db),
     devices: supabaseFounderStore(db), caller: supabaseCaller(db),
-    teams: supabaseTeams(db), links: secret ? linksOf(secret, new URL(incoming.url).origin) : null };
+    closers: supabaseClosers(db), teams: supabaseTeams(db), links: secret ? linksOf(secret, new URL(incoming.url).origin) : null };
 };
 export const GET = (request) => handleAdmin(request, deps(request));
 export const POST = (request) => handleAdmin(request, deps(request));

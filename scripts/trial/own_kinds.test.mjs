@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { checkKind } from "../../lib/ontology.js";
-import { SETS, count, score } from "./own_kinds.mjs";
+import { SETS, count, score, surely } from "./own_kinds.mjs";
 
 test("every invented shop's kinds are ones an owner could set up, and every answer names something entered", () => {
   for (const { businesses, sentences } of Object.values(SETS)) {
@@ -17,4 +17,13 @@ test("the lists it was right about stay right, and what nothing kept answers is 
   assert.deepEqual([practice.asks.said, practice.none.said, last.asks.said, last.none.said], [135, 65, 80, 40]);
   assert.ok(practice.asks.right >= 135 && practice.none.right >= 63, JSON.stringify(practice));
   assert.ok(last.asks.right >= 78 && last.none.right >= 39, JSON.stringify(last));
+});
+
+test("a list that is not what was asked is not said to be sure, however roundabout the asking", () => {
+  const rows = score(SETS.roundabout), sure = surely(rows);
+  assert.deepEqual([rows.length, count(rows).none.said], [90, 20]);
+  assert.equal(sure.wrongOfTheirs, 0, JSON.stringify(rows.filter((r) => r.got && r.as !== "right" && r.sure >= 0.6)));
+  assert.ok(sure.wrong <= 3, JSON.stringify(sure));
+  // and it is still sure of nearly all it gets right
+  for (const [set, least] of [["practice", 124], ["last", 69]]) { const s = surely(score(SETS[set])); assert.ok(s.said - s.wrong >= least && s.wrong <= 1, `${set} ${JSON.stringify(s)}`); }
 });
