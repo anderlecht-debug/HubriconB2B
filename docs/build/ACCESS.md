@@ -40,8 +40,10 @@ A list opens for a person only if nothing hidden from them decides who is on it 
   see, never by the order the files came in.
 - **Each measure and reading is marked** in `LIST_NEEDS` with what its sentence says. One nobody marked needs both, and a
   test fails until it is marked. Whoever adds one to `lib/own.js` marks it there.
-- **The owner's words on a list are never shown** to them. A list named by a figure ("Over $5,000 a month") is for those
-  who see both, and a number typed into a formula is held back unless its unit says it is not money.
+- **What is not worked out on their map is worked out on blinded files** (`blind`): every hidden price or cost made a
+  dollar a unit first, so a tie, an order or a sentence nobody thought of has nothing to give away.
+- **The owner's words on a list are never shown** to them. A list named by a figure ("Over 5,000 a month", not "Quiet 45
+  days") is for those who see both, and a number typed into a formula is held back unless its unit says it is not money.
 - **A list that is hidden and one that is not there read the same**, so nobody learns which lists the owner keeps.
 
 The proof is a twin (`lib/access_lists.test.mjs`): the same invented business with every hidden figure changed. Each
