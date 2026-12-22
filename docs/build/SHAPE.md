@@ -47,4 +47,4 @@ examples are read off what is on it: its rarest state, its high numbers, the day
 
 ## Next action
 
-Ask Hagen whether the owner's own assistant should save more than 12 lists [count]: that is a migration to `mcp_own_swap`.
+Ask Hagen whether the owner's own assistant should save more than 12 lists [count] [sourced: lib/argo.js AI_LISTS]: that is a migration to `mcp_own_swap`.
