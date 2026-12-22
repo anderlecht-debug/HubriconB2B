@@ -512,6 +512,25 @@
 .ob .ow-line + .ow-said { margin: var(--s-2) 0 var(--s-4); }
 /* a button drawn from a label or a summary centres its words as a button does */
 label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: center; }
+/* a kind of the business's own filled from a sheet (lib/own_sheet.js): what would be kept, read before it is */
+.fs { margin: 0 0 var(--s-4); }
+.fs:focus { outline: none; }
+.fs-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
+.fs-say { margin: 0; font-size: var(--t-16); max-width: 72ch; }
+.fs-l { margin: var(--s-2) 0 0; }
+.fs-list { list-style: none; display: grid; gap: var(--s-1); margin: 0; padding: 0; font-size: var(--t-14); overflow-wrap: anywhere; }
+.fs-list b { font-weight: 600; }
+.fs-tick { display: inline-flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); }
+.fs-from { display: block; font-weight: 400; color: var(--ink-3); }
+.fs-tab { max-width: 420px; }
+.fs-tab select { width: 100%; min-width: 0; }
+.fs-rest[open] > summary { margin-bottom: var(--s-2); }
+:is(.fs-cols, .fs-rest) > summary { cursor: pointer; font-size: var(--t-14); color: var(--ink-2); }
+.fs-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: var(--s-3); margin: var(--s-3) 0; }
+.fs-picks select { width: 100%; min-width: 0; }
+.fs-b .ws-actions { padding: 0; border: 0; }
+.fs-b .ow-note, .fs-last { margin: 0; }
+.fs-last { margin: calc(-1 * var(--s-2)) 0 var(--s-4); }
 .ob-try { margin: 0 0 var(--s-5); }
 .ob-try-b { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .ob-try-b .ws-figures { margin: 0; }

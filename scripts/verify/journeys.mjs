@@ -10,6 +10,8 @@
  */
 import { PAGES } from "../build-pages.mjs";
 import { BEATS } from "../../lib/demo.js";
+import { checkKind } from "../../lib/ontology.js";
+import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { fileFor, redirectFor } from "./world.mjs";
 import { PAPERS, paperFile } from "../trial/papers.mjs";
 
@@ -483,6 +485,48 @@ export const JOURNEYS = [
       check("it prints every line", cells.length === 2, `${cells.length} lines`);
       check("the lines add up to the total", Math.abs(cells.reduce((s, c) => s + money(c), 0) - money(total)) < 0.005, `${cells.join(" + ")} = ${total}`);
       await shot("paper", { fullPage: true });
+    },
+  },
+  {
+    surface: "app", name: "own-sheet", says: "an owner fills a kind of their own from their Excel sheet: sees what would be kept, says which column is which, keeps it, and takes it back out",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, { setup } = await store.inputs(id);
+      const kind = checkKind({ name: "Machine", means: "Each machine on the shop floor.", properties: { machine: { type: "text", means: "its name on the floor" }, serviced: { type: "date", means: "the last day it was serviced" }, hours: { type: "number", unit: "hours", means: "hours run since" }, state: { type: "text", means: "running or down", choices: ["running", "down"] } } }).kind;
+      await store.putInput(id, "setup", { rows: { ...setup, kinds: { machine: kind.spec }, entered: { ...(setup.entered ?? {}), machine: [{ machine: "Press 1", hours: 310, day: "2026-01-02" }] } }, at: new Date().toISOString() });
+      await page.goto(`${url}/#business?thing=machine`, { waitUntil: "load" });
+      await page.waitForSelector("[data-own-sheet]", { state: "attached" });
+      const rows = Array.from({ length: 14 }, (_, i) => [`Lathe ${i + 1}`, { day: "2026-01-31" }, 100 + i, i % 2 ? "Running" : "Down", "bay 2"]);
+      const book = xlsxOf({ Repairs: [["Date", "Vendor", "Amount", "Description"], [{ day: "2026-01-31" }, "Bob", 30, "Belt"], [{ day: "2026-01-31" }, "Bob", 40, "Oil"]], Floor: [["Machine name", "Last done", "Hours", "State", "Where"], ["Press 1", { day: "2026-01-31" }, 400, "Parked", "bay 1"], ...rows, ["Total", "", 1500, "", ""]] });
+      await page.locator("[data-own-sheet]").setInputFiles({ name: "floor.xlsx", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", buffer: Buffer.from(book) });
+      const card = page.locator("[data-own-sheet-view]");
+      await card.waitFor();
+      const first = await card.innerText();
+      check("it says what would be kept, and that nothing is yet", /14 machines to add, 1 machine already here with something different, 1 line left out\. Nothing is kept until you say so\./.test(first), first.slice(0, 300));
+      check("a value it can't read is said with its line", /Line 2, state: "Parked" is not one of running, down\./.test(first), first);
+      await shot("looked");
+      check("the file's other sheet is named", /This file has 2 sheets, and only this one is read/.test(first) && (await card.locator("[data-own-sheet-tab] option:checked").innerText()) === "Floor", first.slice(0, 200));
+      check("a column it did not use is named, with the boxes open to say which it is", /Not used: Last done, Where\./.test(first) && await card.locator(".fs-cols").evaluate((d) => d.open), first);
+      await card.locator('select[name="serviced"]').selectOption({ label: "Last done" });
+      await page.waitForFunction(() => /serviced from nothing to Jan 31, 2026/.test(document.querySelector("[data-own-sheet-view]")?.innerText ?? ""));
+      check("the columns stay open while they are being answered", await card.locator(".fs-cols").evaluate((d) => d.open), "closed");
+      await card.locator("[data-own-sheet-change]").uncheck();
+      await page.waitForFunction(() => document.querySelector("[data-own-sheet-keep]")?.textContent === "Add 14 machines");
+      check("a tick taken off stays off, and the button says so", !(await card.locator("[data-own-sheet-change]").isChecked()), "ticked again");
+      await card.locator("[data-own-sheet-change]").check();
+      await page.waitForFunction(() => document.querySelector("[data-own-sheet-keep]")?.textContent === "Add 14 machines and change 1");
+      check("nothing was kept by looking", (await store.inputs(id)).setup.entered.machine.length === 1, "kept");
+      await shot("columns");
+      await card.locator("[data-own-sheet-keep]").click();
+      await card.waitFor({ state: "detached" });
+      const said = await page.locator("[data-own-sheet-line]").innerText();
+      check("it says what it kept", said === "Kept from floor.xlsx, Floor: 14 machines added, 1 machine changed.", said);
+      check("the page lists them", (await page.locator(APP).innerText()).includes("Lathe 14"), "not listed");
+      await shot("kept");
+      page.on("dialog", (d) => d.accept());
+      await page.locator("[data-own-sheet-out]").click();
+      await page.waitForFunction(() => /taken out/.test(document.querySelector("[data-own-sheet-line]")?.textContent ?? ""));
+      const left = (await store.inputs(id)).setup.entered.machine;
+      check("taken back out, it is as it was", left.length === 1 && left[0].hours === 310 && left[0].serviced === undefined, JSON.stringify(left));
     },
   },
   {

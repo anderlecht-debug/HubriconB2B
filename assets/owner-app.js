@@ -16,6 +16,7 @@ import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
 import { sentSaid } from "/lib/paper_said.js";
+import { mountOwnSheet } from "/assets/own-sheet.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -832,6 +833,8 @@ document.addEventListener("submit", async (e) => {
   else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
   if (btn) btn.disabled = false;
 });
+// a kind of the business's own filled from a spreadsheet, looked at before it is kept
+mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;
