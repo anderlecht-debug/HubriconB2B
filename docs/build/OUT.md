@@ -21,6 +21,7 @@ lib/owner*.js, 2026-12-21].
   wrote them; they are marked so an edit keeps them words.
 - **A grid's total is left out of its rows**, where adding up the column would count it twice. Paper shows it once, at
   the end.
+- **A board or a calendar comes out as rows**: each card's name, the column or the day it stands on, and what it shows.
 - **The last sheet, "About this file"**, says whose it is, what it shows, the filters that were on, how many rows, any
   figure at the top of the list, the files' last day, and that an older version of the list is shown when one is.
 - **A big business gets it in parts.** An answer from our server holds 4.5 MB [sourced: Vercel, Functions limits], so a
