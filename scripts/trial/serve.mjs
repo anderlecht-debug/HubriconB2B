@@ -19,7 +19,7 @@
  * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
  * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
  * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
- * a key for the owner's own AI, the service worker.
+ * a key for the owner's own AI, the service worker. A person added under Your people signs in at /signed-out.
  * Every company, owner and sentence is invented, and the screens say so.
  *
  *   appOf({ key, day, gaps })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
@@ -36,6 +36,7 @@ import { GAPS } from "./gaps.mjs";
 import { handleOwner } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
+import { fakeDb } from "../../lib/checkout_fakes.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
@@ -111,21 +112,13 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, proposal
   // session for the invented owner and sets its cookie, as a passkey would; the route asks whose it is and which
   // business is theirs. The sign-in screen works too: signed out, a code "sent" to the owner's address is printed here
   const owner = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
-  const signIn = memorySignInStore({ users: [owner] });
   const mails = [];
   const signInEnv = { SIGN_IN_SECRET: randomUUID() };
   const mail = async (to, m) => { mails.push({ to, ...m }); console.error(`(nothing sent) to ${to}: ${m.text.split("\n")[0]}`); return { ok: true }; };
-  const client = { company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt };
-  const table = (name) => {
-    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: name === "clients" ? client : null, error: null }),
-      then: (done, failed) => Promise.resolve({ data: name === "client_users" ? [{ client_id: ID }] : [], error: null }).then(done, failed) };
-    return q;
-  };
-  const db = {
-    // a Supabase token is no session here: only the cookie is
-    auth: { getUser: async () => ({ data: { user: null }, error: new Error("no such session") }), admin: { getUserById: async (id) => (id === owner.id ? { data: { user: { id, email: owner.email } }, error: null } : { data: { user: null }, error: new Error("no such person") }) } },
-    from: table,
-  };
+  // the same tables the route asks in production, in memory: a person the owner adds in Settings signs in here too
+  // (lib/people.js). A Supabase token is no session here: only the cookie is
+  const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
+  const signIn = memorySignInStore({ users: db.users });
   const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
 
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
