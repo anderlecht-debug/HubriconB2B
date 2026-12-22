@@ -25,18 +25,19 @@ file of `lib/`, `api/`, `scripts/` and `engine/src/`].
 
 | On all the sentences | Right | Wrong | Missed | Basis |
 |---|---|---|---|---|
-| Today, with no model: the word rules alone | 14 | 6 | 20 | [measured: on the invented companies] [count] |
-| The most the product can reach, were the model right every time | 34 | 6 | 0 | [measured: on the invented companies] [count] |
+| Today, with no model: the ear and the word rules | 36 | 2 | 2 | [measured: on the invented companies] [count] |
+| The most the product can reach, were the model right every time | 40 | 0 | 0 | [measured: on the invented companies] [count] |
 
 - **Right:** the owner gets the list they asked for, or, where nothing in their files can show it, no list.
 - **Wrong:** the owner is shown a list they did not ask for.
 - **Missed:** nothing was built, and something could have been.
 
-**The word rules answer first, so the model never sees the sentences they get wrong.** The model is asked only where
-the rules make nothing (`lib/owner_route.js`). The 6 wrong ones stay wrong however good the model is. One of them: the [measured] [count]
-owner asks which fabricators have gone quiet on zinc primer, and is shown every account that is late on any order.
-Letting the model check the rules' answer, or answer first, is the way past that. It costs one ask for each gap said,
-and it is a change to the builder, not to this test.
+**The model is asked only where the ear is not sure** (under `SURE` in `lib/ai_build.js`; asked from `lib/owner_route.js`).
+Every one of today's 2 wrong and 2 missed is a sentence the ear is unsure of or hears nothing in, so the model sees it. [measured] [count]
+Until 2026-12-21 the rules' answer stood whatever it was, with 14 right and 6 wrong that no model could reach. [measured] [count]
+
+The rules were changed with these 40 sentences in view, so 36 says little about the next owner. The ear's own test, on [measured] [count]
+sentences it was never shown, is in `docs/build/PROVING.md`, "The ear".
 
 ## How a step is marked
 

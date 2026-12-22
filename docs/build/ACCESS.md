@@ -66,7 +66,8 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 | `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
 | Two people changing something in the same moment: both are told it is kept and one is lost, because a change rewrites the whole setup. Older than this, likelier with a team | Next, before a team uses it |
 | Today and Built cut by role, so sales sees its own lists | Next |
-| Built tools (`lib/tool.js`) for a role: one that reads a hidden figure, even in a filter, must not open | When the Built tab keeps tools |
+| Built lists, opened (`lib/owner_tool.js`): only for a person who sees both costs and prices, and logged. Every other role is told it is hidden, by the list's address too | Built |
+| Built lists for the other roles: one that reads a hidden figure, even in a filter, must not open | With their own Today and Built |
 
 `lib/access.test.mjs` opens every screen of an invented business as each role and looks for any figure it may not see.
 

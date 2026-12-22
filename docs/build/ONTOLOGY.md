@@ -262,11 +262,13 @@ of the set's kind, refused otherwise). It is offered as a button and never done 
 Fourteen recipes [count]. Thirteen were each measured against an owner's gap in the bench below [count]; the fourteenth, sales
 month by month for each customer or item, is checked cell by cell against the invoice lines it reads
 (`lib/tool_pivot.test.mjs`). The thirteen: gone quiet, gone quiet on one item,
-late invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
+past due invoices, prices behind (all, or only the ones not agreed), suppliers that went up, running low (all, or only
 materials), never bought one item, biggest customers with the period before, quotes and what they became, margin
 fallen since materials rose, slow payers, top customers ordering less, and customers opened lately. Each has the
 problem it serves, sentences an owner says, and a few inputs (an item, a kind of customer, a number of days).
-Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
+A recipe with a period is fitted to how far the invoices go back: nothing is compared with days the file does not
+hold, and nobody on its first pages is called new. A tool that follows too many links (`MAX_FOLLOWED`) is stopped, so
+one list never holds up the owner's page. Hubris's builder starts from the one that fits what the owner said and fills its inputs; what comes out is still a
 tool spec checked by `checkTool`.
 
 ## Measured (`scripts/trial/ontology_bench.mjs`)
@@ -534,7 +536,7 @@ order more or less moves it. A supplier often gets no range because a business h
 
 | Step | What |
 |---|---|
-| The owner's words | Hubris's AI builder (the gap thread) picks a recipe from the book and fills its inputs from what the owner said, then the bench measures how many of the 17 sentences it gets right; the target is all 17, which the recipes build by hand [measured] [count] |
+| The owner's words | Done for the ear (2026-12-21): all 17 sentences reach the list meant, most of them a recipe with its inputs filled from the words (`lib/own_propose.js`; `docs/build/PROVING.md`) [measured] [count]. Next: the AI builder, which has the same book, is scored on the sentences the ear is unsure of |
 | What the owner sees | Drafts and watches from a thing's page, once the parts that keep them take them from `applyAction`'s hand-off |
 | Filled from files | The importer side for agreed prices (a price list), quotes, jobs and materials (the gap thread) |
 | What-if and forecasts | Trying a change, trends and the next 4 weeks are built on the map's pages. Next, in order: a reading that is odd for that thing; where work stalls. Then a block, so a built tool can try a change too |
