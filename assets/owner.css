@@ -354,14 +354,15 @@ label.ws-btn.act-more { display: none; }
 @media (max-width: 900px) {
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { position: relative; }
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) :is(.ws-actions, .ob-docs) { display: contents; }
-  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) .ow-note { order: 1; flex: 1 1 100%; }
   :is(.ws-tool-acts, .om-obj-acts) > label.ws-btn.act-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; color: var(--blue-ink); }
-  .ws-tool-acts > .act-more { top: var(--s-2); right: var(--s-3); }
+  .ws-tool-acts > label.ws-btn.act-more { top: var(--s-2); right: var(--s-3); }
+  /* the app marks a row that all fits (assets/owner-app.js foldActs): nothing to open, so no More */
+  .is-one > label.ws-btn.act-more { display: none; }
   .act-more:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
-  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 44px; overflow: hidden; }
+  :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 44px; overflow: hidden; }
   :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { padding-right: 76px; }
-  :is(.ws-tool-acts, .om-obj-acts):is(:has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: var(--s-3); }
-  .om-obj-acts:is(:has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: 0; }
+  :is(.ws-tool-acts, .om-obj-acts):is(.is-one, :has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: var(--s-3); }
+  .om-obj-acts:is(.is-one, :has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: 0; }
   :is(:has(> input:checked), :has(~ * .ob-act[open], ~ .ob-act[open])).act-more { display: none !important; }
 }
 .ws-btn { min-height: 30px; padding: 0 var(--s-3); border-radius: 3px; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); font: var(--regular) var(--t-14) / 1 var(--font); cursor: pointer; }

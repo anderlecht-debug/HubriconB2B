@@ -464,6 +464,17 @@ document.addEventListener("click", (e) => {
   const back = e.target.closest?.("a.ws-back, a[data-back]");
   if (back && cameFrom && sameScreen(back.href, cameFrom) && !e.metaKey && !e.ctrlKey) { e.preventDefault(); history.back(); }
 });
+/** More stands only where a second row is folded (lib/acts_row.js): each row is measured whole, and one that all fits is marked. */
+function foldActs() {
+  for (const box of document.querySelectorAll(":is(.ws-tool-acts, .om-obj-acts):has(> .act-more)")) {
+    box.classList.add("is-one");
+    const tops = [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).map((x) => x.getBoundingClientRect().top);
+    if (Math.max(...tops) - Math.min(...tops) > 20) box.classList.remove("is-one");
+  }
+}
+new MutationObserver(foldActs).observe($("#app"), { childList: true, subtree: true });
+addEventListener("resize", foldActs);
+
 addEventListener("hashchange", async () => {
   if (!view) return;
   settle();

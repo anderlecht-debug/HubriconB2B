@@ -1765,7 +1765,7 @@ await context.setOffline(true);
           await page.evaluate((h) => { location.hash = h; }, href);
           await page.waitForSelector("[data-room-body=business] .ws-tool-t");
           const seen = await page.locator(APP).innerText();
-          check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|margin/i.test(seen) : !money.test(seen), seen);
+          check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|last cost|left after cost|margin/i.test(seen) : !money.test(seen), seen);
           if (!i) await shot(`${role}-list`);
           await page.click("text=Back to Today");
           await page.waitForSelector("[data-staff]");
