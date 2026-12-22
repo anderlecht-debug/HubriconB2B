@@ -3,7 +3,7 @@
 // importers and ontology. One seed on day 180 here; ONTOLOGY.md quotes three seeds and both companies.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATS, confirmAll, readBench } from "./pipeline_bench.mjs";
+import { FORMATS, readBench } from "./pipeline_bench.mjs";
 import { COMPANIES } from "./companies.mjs";
 
 const company = Object.values(COMPANIES)[0];
@@ -25,13 +25,11 @@ test("invoices exported twice are read once", () => {
   }
 });
 
-test("each business is one thing however it was typed, and a bill line reaches its item by itself or once the owner says yes", () => {
+test("each business is one thing however it was typed, and every bill line for an item reaches it by itself", () => {
   for (const r of runs) {
     assert.equal(r.customers.split, 0, r.format);
     assert.equal(r.suppliers.split, 0, r.format);
-    // the few left are the supplier's rebate lines, each offered to the owner as the rebate
-    assert.ok(r.bill_items.reach_their_item >= r.bill_items.lines * 0.995, `${r.format}: ${r.bill_items.reach_their_item} of ${r.bill_items.lines}`);
+    assert.equal(r.bill_items.reach_their_item, r.bill_items.lines - r.bill_items.rebates, r.format);
+    assert.ok(r.bill_items.rebates < 10, `${r.format}: ${r.bill_items.rebates} rebate lines`);
   }
-  const yes = readBench({ company, seed: 101, format: "qbo", resolve: confirmAll });
-  assert.equal(yes.bill_items.reach_their_item, yes.bill_items.lines);
 });

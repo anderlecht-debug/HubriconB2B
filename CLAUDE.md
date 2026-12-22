@@ -79,6 +79,8 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   and without what earlier clients taught (about 5 seconds): run it after a change to `lib/layouts.js` or how the
   importer finds its columns. `node scripts/trial/search_bench.mjs` puts searches as people say them to the search box
   (a few seconds): run it after a change to `lib/ontology_search.js`, `lib/trade_words.js` or its word book.
+  `node scripts/trial/twins_bench.mjs` asks whether two names are one item (a second): run it after a change to
+  `lib/same_item.js` or `lib/resolve.js`.
   `node scripts/trial/serve.mjs` runs the signed-in product live on a test company.
 - Any file that asks a model for something needs a scored test, or `npm test` fails (`docs/build/AI_TESTS.md`).
   `node scripts/trial/ai_score.mjs` shows where each AI step stands and spends nothing; `--run` spends on Hagen's key and

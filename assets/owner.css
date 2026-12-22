@@ -1,13 +1,11 @@
-/* The owner app's own layout (app.html, and the demo and the Forest where they draw it: lib/owner_page.js), read after
+/* The owner app's own layout (app.html, and the demo and the private page where they draw it: lib/owner_page.js, lib/admin_page.js), read after
    the design system (/assets/hubricon.css) and on its tokens only: no colour of its own. Its frame since 2026-12-18
    (docs/build/FDE.md, "What the signed-in screen shows"). The rooms' parts are still in hubricon.css. */
-/* The owner app's frame since 2026-12-18 (docs/build/FDE.md, "What the signed-in screen shows"; the rail above stays
-   for the Forest). No rail: one top bar 64px tall holds Hubris's mark in its ring with the company's name and its
+/* The owner app's frame since 2026-12-18 (docs/build/FDE.md, "What the signed-in screen shows"): one top bar 64px tall holds Hubris's mark in its ring with the company's name and its
    state in words, the three tabs in the middle, and the person's name and initial on the right, which open the
    company menu. On a phone the tabs go along the bottom, in reach of a thumb, and the bar keeps the mark and the
    initial. The ring is ink; the one blue marks the tab you are in and the count of what waits for a yes, and the
    state is always said in words, so nothing is told by colour alone. */
-.ow-app .ow-top, .ow-app .ow-main { margin-left: 0; }
 .ow-app .ow-top {
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-4);
   height: 64px; padding: 0 var(--s-6);
@@ -63,6 +61,9 @@
 }
 .ow-menu-out:hover { color: var(--ink); }
 .is-viewing .ow-menu-out { display: none; }
+/* a client's own screens drawn for looking only: on Hagen's private page, and as the demo's sample */
+.is-viewing .ow-main :is(button, input, select, textarea, label.ow-action, form) { pointer-events: none; opacity: 0.55; }
+.is-demo .ow-main :is(button, input, select, textarea, label.ow-action, form) { opacity: 1; }
 @media (max-width: 760px) {
   .ow-app .ow-top { grid-template-columns: minmax(0, 1fr) auto; height: 56px; padding: 0 var(--s-3); }
   .ow-app .ow-pulse.ow-ring { width: 34px; height: 34px; }
