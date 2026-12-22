@@ -891,7 +891,7 @@ await context.setOffline(true);
         const short = await rows.evaluateAll((trs) => Math.min(...trs.map((t) => t.getBoundingClientRect().height)));
         check("a row is tall enough for a thumb", short >= 44, `${short}px`);
         check("the list comes first while nothing is chosen", !(await panel.isVisible()), "details of a row nobody chose");
-        check("the filters are folded, on one line above the list", !(await filter.isVisible()) && (await fold.innerText()).trim() === "Filter: Account" && (await top(fold)) < (await top(rows.first())), await fold.innerText());
+        check("the filters are folded, on one line above the list", !(await filter.isVisible()) && (await fold.innerText()).trim() === "Filter: Customer" && (await top(fold)) < (await top(rows.first())), await fold.innerText());
       } else check("the filters stay open beside the list", (await filter.isVisible()) && !(await fold.isVisible()), "folded");
       await shot("list");
       // a row is tapped away from its name on a phone; at the desk its name is the link
@@ -912,7 +912,7 @@ await context.setOffline(true);
       const word = (await filter.evaluate((a) => a.firstChild.textContent)).trim();
       await filter.click();
       await page.waitForFunction(() => /f\.account=/.test(location.hash) && /^Showing/.test(document.querySelector(".ws-rail-f")?.innerText ?? ""));
-      check("the filter line says what is on, folded again", (await fold.innerText()).trim() === `Showing: Account is ${word}` && !(await filter.isVisible()), await fold.innerText());
+      check("the filter line says what is on, folded again", (await fold.innerText()).trim() === `Showing: Customer is ${word}` && !(await filter.isVisible()), await fold.innerText());
       await shot("filtered");
     },
   },
@@ -1077,6 +1077,22 @@ await context.setOffline(true);
       check("an order's row says its date, its total and whether it is open", order.length === 4 && /\$[\d,]+\.\d\d/.test(order[2]) && /(Yes|No)$/.test(order[3]), order.join(" | "));
       if (phone) check("no table hides a figure in a box that scrolls sideways", (await boxes()).length === 0, (await boxes()).join(", "));
       await shot("customer", { fullPage: true });
+      if (phone) {
+        // the first buttons show; More opens every other one, and none is left off the side or cut
+        const cut = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > b.bottom + 1 || r.right > innerWidth + 1; }).map((x) => x.innerText); });
+        // at a phone's width and a tablet's, a button is whole or folded away, never a strip of one
+        const strips = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.bottom + 1; }).map((x) => x.innerText); });
+        const size = page.viewportSize(), half = [];
+        for (const width of [size.width, 820]) { await page.setViewportSize({ ...size, width }); await page.waitForTimeout(200); half.push(...(await strips()).map((x) => `${x} at ${width}`)); }
+        await page.setViewportSize(size); await page.waitForTimeout(200);
+        check("no button is cut in half where the rest are folded", half.length === 0, half.join(", "));
+        const before = await cut(), facts = await top(".tt-f, .ws-card");
+        await page.locator(".om-obj-acts .act-more").click();
+        const after = await cut();
+        check("More opens every button there is", before.length > 0 && after.length === 0 && !(await page.locator(".act-more").isVisible()), `${before.length} folded before, ${after.length} after: ${after.join(", ")}`);
+        check("and before it, the customer's own figures are on the first screen", facts < 600, `${Math.round(facts)}px down`);
+        await shot("customer-more");
+      }
       const empty = ".om-obj .ws-props .ws-none", lines = ".om-lineage tbody tr";
       if (phone) {
         check("the orders come before the file lines", (await top('.om-panels a[href*="thing=order"]')) < (await top(".om-lineage")), "they come after");
@@ -1755,7 +1771,7 @@ await context.setOffline(true);
           await page.evaluate((h) => { location.hash = h; }, href);
           await page.waitForSelector("[data-room-body=business] .ws-tool-t");
           const seen = await page.locator(APP).innerText();
-          check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|margin/i.test(seen) : !money.test(seen), seen);
+          check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|last cost|left after cost|margin/i.test(seen) : !money.test(seen), seen);
           if (!i) await shot(`${role}-list`);
           await page.click("text=Back to Today");
           await page.waitForSelector("[data-staff]");
@@ -1789,11 +1805,11 @@ await context.setOffline(true);
       const heard = await page.waitForFunction(() => document.body.classList.contains("is-waiting") && document.querySelector("[data-waiting]").textContent).then((h) => h.jsonValue());
       check("a tap on a slow signal shows it was heard", heard === "Opening.", heard);
       await page.evaluate(() => { location.hash = "business?thing=item"; });
-      await page.waitForFunction(() => document.querySelector(".om-thing-h h1")?.textContent === "Item");
+      await page.waitForFunction(() => document.querySelector(".om-thing-h h1")?.textContent === "Items");
       await page.waitForFunction(() => !document.body.classList.contains("is-waiting"));
       await page.waitForTimeout(200);
       const title = await page.locator(".om-thing-h h1").innerText();
-      check("a late answer does not replace the screen opened since", title === "Item", title);
+      check("a late answer does not replace the screen opened since", title === "Items", title);
       slow = false;
       // a list's chosen row, and "Back to the list"
       await page.evaluate(() => { location.hash = "business?tool=Past%20due"; });

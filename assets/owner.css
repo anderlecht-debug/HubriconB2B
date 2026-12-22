@@ -176,9 +176,9 @@
 
 .ws-card { padding: 0; }
 .ws-card-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
-.ws-scroll { max-height: 30rem; overflow: auto; }
+.ws-scroll { max-height: max(30rem, calc(100vh - 17rem)); overflow: auto; }
 .ws-table { width: 100%; border-collapse: collapse; font-size: var(--t-14); font-variant-numeric: tabular-nums; }
-.ws-table th, .ws-table td { padding: 7px var(--s-4); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
+.ws-table th, .ws-table td { padding: 5px var(--s-4); text-align: left; white-space: nowrap; border-bottom: 1px solid var(--rule); }
 .ws-table thead th { position: sticky; top: 0; z-index: 1; background: var(--paper); font: var(--strong) var(--t-12) / 1.2 var(--font); color: var(--ink-3); }
 .ws-table tbody th { font-weight: var(--regular); }
 .ws-table tbody tr:last-child > * { border-bottom: 0; }
@@ -186,6 +186,9 @@
 .ws-table a { color: var(--ink); text-decoration: none; }
 .ws-table a:hover { color: var(--blue-ink); text-decoration: underline; }
 .ws-table .ws-num { text-align: right; }
+/* a row that is a sentence is read whole, never cut at the panel's edge; its heading is a sentence too, so it is set as one */
+.ws-table td.ws-long { white-space: normal; min-width: 9rem; overflow-wrap: anywhere; }
+.ws-tool.is-whole .ws-tool-table:has(td.ws-long) > .ws-card-h .ws-label:not(.ws-count) { font: var(--regular) 13px / 1.45 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink-2); }
 .ws-state { display: inline-block; padding: 2px 6px; border-radius: 2px; font-size: var(--t-12); line-height: 1.3; background: var(--paper); color: var(--ink-2); border: 1px solid var(--rule); }
 /* a state takes one colour of the workspace's (BRAND.md v10 names each), and is always said in words in the chip */
 .ws-table tr[data-state="slipping"] .ws-state { background: var(--ws-gold); border-color: var(--ws-gold); color: var(--ws-ink); }
@@ -257,26 +260,28 @@
 }
 
 /* a built tool (lib/tool_page.js): figures and charts across the top, the table with the chosen thing's panel beside it,
-   the filter rail down the right, as the field guide's Workshop screens are laid out (docs/build/ONTOLOGY.md) */
-.ws-tool { display: grid; grid-template-columns: minmax(0, 1fr) 240px; grid-template-rows: auto 1fr; gap: 0 var(--s-4); align-items: start; min-height: 100%; }
+   the filter rail down the left (BRAND.md v17) */
+.ws-tool { display: grid; grid-template-columns: 220px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 var(--s-4); align-items: start; min-height: 100%; }
 .ws-tool.is-whole { grid-template-columns: minmax(0, 1fr); }
 .ws-tool > .ws-tool-bar { grid-column: 1 / -1; }
 .ws-tool-main { min-width: 0; }
-/* the strip along the top of an opened screen (lib/tool_page.js toolBar): what it is on the left, what can be done with
-   all of it on the right */
-.ws-tool-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
+.ws-tool:not(.is-whole) > .ws-tool-main { grid-column: 2; grid-row: 2; }
+.ws-tool > .ws-rail { grid-column: 1; grid-row: 2; }
+/* the strip along the top of an opened screen (lib/tool_page.js toolBar): what it is, and under it on one line what can
+   be done with all of it */
+.ws-tool-bar { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-4); padding: var(--s-3) var(--s-4) 0; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
 .ws-tool-bar > .ic-tile { width: 32px; height: 32px; }
 .ws-tool-n { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); min-width: 0; }
 .ws-tool-n .ws-count { margin: 0; }
 .ws-tool-bar .ws-tool-t { font-size: 18px; }
 .ws-tool-bar .ws-tool-w { flex: 1 0 100%; min-width: 0; font-size: 13px; }
-.ws-tool-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--s-2); min-width: 0; max-width: 46rem; }
+.ws-tool-bar:not(:has(.ws-tool-acts)) { padding-bottom: var(--s-3); }
+.ws-tool-acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); min-width: 0; margin: 0 calc(-1 * var(--s-4)); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); }
 .ws-tool-acts .ow-yes { border-color: var(--blue); }
 .ws-tool-acts .ws-actions { align-items: center; margin: 0; padding: 0; border: 0; }
-.ws-tool-acts .ow-note { flex: 1 1 14rem; margin: 0; font-size: var(--t-12); }
+.ws-tool-acts .ow-note { margin: 0; font-size: var(--t-12); }
 /* a form opened from the strip takes a row of its own under it */
 .ws-tool-acts .ob-try-all:has(.ob-act[open]) { flex: 1 0 100%; }
-.ws-tool-bar:has(.ob-act[open]) .ws-tool-acts { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
 .ws-tool-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-4); }
 .ws-tool-t { margin: 0; font: var(--strong) var(--t-20) / 1.25 var(--font); letter-spacing: -0.01em; }
 .ws-tool-w { margin: 0; font-size: var(--t-14); color: var(--ink-3); flex: 1 1 20rem; }
@@ -326,7 +331,7 @@
 .ws-pivot tfoot th:first-child, .ws-pivot tfoot .ws-sum { z-index: 2; background: var(--paper); }
 /* on a phone the name stays and the total scrolls with the months, so there is room for them */
 @media (max-width: 760px) { .ws-pivot .ws-sum, .ws-pivot thead .ws-sum { position: static; } .ws-pivot tfoot .ws-sum { right: auto; } }
-.ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: var(--s-4); align-items: start; }
+.ws-lower { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--s-4); align-items: start; }
 .ws-lower > .ws-card { margin: 0 0 var(--s-4); }
 .ws-lower > :is(.ws-tool-table, .bs, .wo, .ws-tables):only-child { grid-column: 1 / -1; }
 .ws-tables { min-width: 0; }
@@ -340,6 +345,28 @@
 .ws-none { color: var(--ink-3); }
 .ws-details-t { margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); }
 .ws-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+/* beside a list the panel is narrow: what can be done takes two short rows, and the facts start above the fold */
+@media (min-width: 901px) { .ws-details > .ws-actions { gap: var(--s-1); } .ws-details > .ws-actions .ws-btn { min-height: 26px; padding: 2px var(--s-2); font-size: var(--t-12); } }
+/* on a phone the first row of what can be done shows, and More opens the rest (lib/acts_row.js), so the list or the thing
+   itself starts on the first screen; an open form, or a button reached with the keyboard, opens it too */
+label.ws-btn.act-more { display: none; }
+.act-more input { position: absolute; opacity: 0; pointer-events: none; }
+@media (max-width: 900px) {
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { position: relative; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) :is(.ws-actions, .ob-docs) { display: contents; }
+  :is(.ws-tool-acts, .om-obj-acts) > label.ws-btn.act-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 0; right: 0; color: var(--blue-ink); }
+  .ws-tool-acts > label.ws-btn.act-more { top: var(--s-2); right: var(--s-3); }
+  /* the app marks a row that all fits (assets/owner-app.js foldActs): nothing to open, so no More */
+  .is-one > label.ws-btn.act-more { display: none; }
+  .act-more:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 1px; }
+  :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { box-sizing: content-box; max-height: 30px; overflow: hidden; }
+  :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { padding-right: 76px; }
+  :is(.ws-tool-acts, .om-obj-acts):is(.is-one, :has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: var(--s-3); }
+  .om-obj-acts:is(.is-one, :has(> .act-more input:checked), :has(.ob-act[open])) { padding-right: 0; }
+  :is(:has(> input:checked), :has(~ * .ob-act[open], ~ .ob-act[open])).act-more { display: none !important; }
+}
+/* as tall as one button: a finger's size on a phone, and never so tall that a strip of the second row shows */
+@media (max-width: 760px) { :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { max-height: 44px; } }
 .ws-btn { min-height: 30px; padding: 0 var(--s-3); border-radius: 3px; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); font: var(--regular) var(--t-14) / 1 var(--font); cursor: pointer; }
 .ws-btn:hover { background: var(--paper); }
 .ws-btn:disabled { color: var(--ink-4); cursor: not-allowed; }
@@ -373,7 +400,7 @@
 }
 @media (max-width: 760px) {
   .ws-tool-bar { grid-template-columns: auto minmax(0, 1fr); align-items: start; padding: var(--s-3); }
-  .ws-tool-acts { grid-column: 1 / -1; justify-content: flex-start; max-width: none; }
+  .ws-tool-acts { margin: 0 calc(-1 * var(--s-3)); padding: var(--s-2) var(--s-3); }
   .ws-filter a { min-height: 44px; }
 }
 /* a built list on a phone: the chosen one first with its way back, then the filters behind one line, then the list, each row
@@ -484,7 +511,7 @@
 .om-linked { display: flex; align-items: center; gap: var(--s-2); }
 :is(.om, .om-home) .ws-table tbody a, .ob-odd-t a { color: var(--blue-ink); text-decoration: none; }
 :is(.om, .om-home) .ws-table tbody a:hover, .ob-odd-t a:hover { text-decoration: underline; }
-.om .ws-table :is(th, td) { padding-block: 6px; font-size: 13px; }
+.om .ws-table :is(th, td) { padding-block: 5px; font-size: 13px; }
 .om .ws-props { font-size: 13px; gap: 6px var(--s-4); }
 .om-thing-m { margin: var(--s-3) 0 var(--s-4); max-width: 60rem; }
 .om-panels { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--s-4); align-items: start; }
@@ -503,6 +530,10 @@
 .om-obj-acts { margin: var(--s-3) 0 var(--s-4); padding: 0; border: 0; }
 .om-from { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-3); }
 .om-panels > div > .ws-card { margin-bottom: var(--s-4); }
+/* what a kind is made of: for whoever asks, one press under its list */
+.om-made { margin: var(--s-4) 0 0; }
+.om-made > summary { width: fit-content; padding: var(--s-2) 0; font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
+.om-made > .om-panels { margin-top: var(--s-2); }
 .om-lineage .ws-table th, .om-lineage .ws-table td { padding: 6px var(--s-2); }
 .om-lineage .ws-table th:first-child, .om-lineage .ws-table td:first-child { padding-left: var(--s-4); color: var(--ink-3); }
 .om-lineage .ws-table .om-what { white-space: normal; min-width: 10em; }
@@ -561,7 +592,7 @@
 .os-why { font-size: var(--t-12); color: var(--ink-3); }
 .ws-count a, a.ws-count { color: var(--blue-ink); text-decoration: none; }
 /* a narrow window (a split screen, a tablet on its side) puts a list's filters above it and a record's halves one under the other */
-@media (max-width: 1200px) { .om-panels, .ws-tool { grid-template-columns: minmax(0, 1fr); } .ws-tool { grid-template-rows: none; } .ws-tool > .ws-rail { grid-column: 1; } }
+@media (max-width: 1200px) { .om-panels, .ws-tool { grid-template-columns: minmax(0, 1fr); } .ws-tool { grid-template-rows: none; } .ws-tool > :is(.ws-rail, .ws-tool-main):nth-child(n) { grid-column: 1; grid-row: auto; } }
 @media (max-width: 900px) { .om, .om-panels { grid-template-columns: minmax(0, 1fr); } .om-side { display: none; } .om-cols { grid-template-columns: minmax(0, 1fr); } .om-kinds, .om-beside { grid-column: 1; grid-row: auto; } }
 /* One thing's page: its properties and its file lines on the left, what is linked to it on the right. On a phone the
    three are one column and the file lines, folded, come last. */
@@ -1059,6 +1090,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-offer.is-row { grid-template-columns: auto minmax(0, 1fr) auto; column-gap: var(--s-3); row-gap: 2px; padding: var(--s-3) var(--s-4); border: 0; border-radius: 0; }
 .ob-offer.is-row + .ob-offer.is-row { border-top: 1px solid var(--rule); }
 .ob-offer.is-row > * { grid-column: 2; }
+.ob-offer.is-row:not(:has(> .ic-tile)) { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; }
 .ob-offer.is-row > .ic-tile { grid-column: 1; grid-row: 1 / span 2; margin-top: 2px; }
 .ob-offer.is-row > .ws-label { font: 400 var(--t-12) / 1.35 var(--font); letter-spacing: 0; text-transform: none; }
 .ob-offer.is-row > .ws-label::first-letter { text-transform: uppercase; }
@@ -1069,6 +1101,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-offers > .ws-tool-w { font-size: 13px; }
 @media (max-width: 760px) {
   .ob-offer.is-row { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-3); }
+  .ob-offer.is-row:not(:has(> .ic-tile)) { grid-template-columns: 0 minmax(0, 1fr); }
   .ob-offer.is-row > .ob-change { display: grid; }
   .ob-offer.is-row > .ob-change dt { margin: 0; }
   .ob-offer.is-row > .ws-actions { grid-column: 2; grid-row: auto; flex-wrap: wrap; padding-top: var(--s-2); }
