@@ -21,7 +21,7 @@ async function api(query = "", body = null) {
 const isLead = () => Boolean(view?.lead), isCloser = () => Boolean(view?.closer);
 function draw(keep = true) {
   const note = keep ? $("[data-note]")?.value ?? "" : "", script = Boolean($("[data-script]")?.open), at = $("[data-list] .tm-list")?.scrollTop ?? 0;
-  app.innerHTML = isCloser() ? closerPage(view.closer, { said: ui.said }) : isLead() ? leadPage(view.lead, ui) : repPage(view.rep, { ...ui, now: new Date(), note });
+  app.innerHTML = isCloser() ? closerPage(view.closer, { said: ui.said, roomSaid: ui.roomSaid }) : isLead() ? leadPage(view.lead, ui) : repPage(view.rep, { ...ui, now: new Date(), note });
   if (script && $("[data-script]")) $("[data-script]").open = true;
   const list = $("[data-list] .tm-list");
   if (list) list.scrollTop = at;
@@ -136,7 +136,12 @@ async function change(body, done) {
 document.addEventListener("submit", async (e) => {
   const f = e.target, d = new FormData(f);
   e.preventDefault();
-  if (f.matches("[data-add-form]")) { const b = $("button", f); b.disabled = true; await change({ add: d.get("names") }, "Their lists are ready. Copy the message and send it to your team."); b.disabled = false; }
+  if (f.matches("[data-room-form]")) {
+    const { status, data } = await api("", { room: d.get("room") });
+    // said beside the box: on a phone the top of the page is far above it
+    if (status !== 200) { $("[data-room-said]").textContent = data.say ?? "That didn't save. Try it again."; return; }
+    changes++; view = data; ui.roomSaid = "Saved. Your demos are held in your own room now."; draw(); $("[data-room]").scrollIntoView({ block: "nearest", behavior: "instant" });
+  } else if (f.matches("[data-add-form]")) { const b = $("button", f); b.disabled = true; await change({ add: d.get("names") }, "Their lists are ready. Copy the message and send it to your team."); b.disabled = false; }
   else if (f.matches("[data-stop-form]")) {
     const { status, data } = await api("", { stop: d.get("stop") });
     if (status === 200) {
@@ -149,12 +154,13 @@ document.addEventListener("submit", async (e) => {
 });
 
 // a page left open: a new day's list by itself, and the lead's figures as the calls come in; never under someone typing
-const typing = () => ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || Boolean($("textarea")?.value);
+const typing = () => ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || Boolean($("textarea")?.value) || Boolean(view?.closer && $("#cp-room") && $("#cp-room").value !== (view.closer.room ?? ""));
+let changes = 0;   // a refresh asked for before something was saved is not drawn over it
 async function again() {
   if (document.visibilityState !== "visible" || !view || typing() || ui.panel || unsaved.length) return;
-  const { status, data } = await api();
+  const before = changes, { status, data } = await api();
   if (status === 401) return closed(data.say);
-  if (status !== 200 || typing() || ui.panel || unsaved.length) return;
+  if (status !== 200 || before !== changes || typing() || ui.panel || unsaved.length) return;
   const was = view;
   view = data;
   if (JSON.stringify(was) !== JSON.stringify(data)) { if (view.rep && !ui.id) ui.id = $("[data-number]")?.dataset.number ?? null; draw(); }

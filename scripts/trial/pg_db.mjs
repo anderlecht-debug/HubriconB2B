@@ -59,7 +59,7 @@ function query(run, table) {
     const rows = Array.isArray(body) ? body : [body], keys = [...new Set(rows.flatMap((r) => Object.keys(r).filter((k) => r[k] !== undefined)))], names = keys.map(id).join(", ");
     const given = (json) => `select ${names} from json_populate_recordset(null::${from}, ${json}::json)`;
     if (verb === "update") return `update ${from} set (${names}) = (${given(put(JSON.stringify([body])))})${filter}${back}`;
-    const onto = verb !== "upsert" ? "" : ` on conflict (${columns(conflict)}) do update set ${keys.map((k) => `${id(k)} = excluded.${id(k)}`).join(", ")}`;
+    const onto = verb !== "upsert" ? "" : ` on conflict ${conflict ? `(${columns(conflict)})` : `on constraint ${id(`${table}_pkey`)}`} do update set ${keys.map((k) => `${id(k)} = excluded.${id(k)}`).join(", ")}`;
     return `insert into ${from} (${names}) ${given(put(JSON.stringify(rows)))}${onto}${back}`;
   };
   const q = {

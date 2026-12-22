@@ -175,7 +175,8 @@ Built that way (`lib/team_data.js`, `supabase/migrations/20261222000003_call_tea
 - **A closer has one private link too** (built 2026-12-22, `lib/closers.js`, `supabase/migrations/20261222000005_closers.sql`).
   Hagen picks who runs each booked demo under Demos. The link opens the demos given to that closer and nothing else: no
   other closer's, no call list, no price. The answers they save carry their name, which is what the closer's share is
-  paid on once payouts are built.
+  paid on once payouts are built. Each closer adds their own Google Meet link there, so two demos at the same hour are in two
+  rooms; the owner's link (`/join`) opens the right one.
 
 ### 5. Managing them: what Hagen sees
 

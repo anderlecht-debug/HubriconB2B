@@ -155,7 +155,7 @@ export const JOURNEYS = [
       await page.waitForTimeout(300);
       const drop = await page.locator(".sp-a").boundingBox();
       check("the drop box is on the first screen", drop && drop.y < page.viewportSize().height, JSON.stringify(drop));
-      const noPay = async (when) => { const t = await page.locator(".ow-main").innerText(); check(`nothing asks for payment ${when}`, !/checkout|pay here|agreed on/i.test(t), t.match(/.{0,60}(?:checkout|pay here|agreed on).{0,40}/i)?.[0]); };
+      const noPay = async (when) => { const t = await page.locator("main").innerText(); check(`nothing asks for payment ${when}`, !/checkout|pay here|agreed on/i.test(t), t.match(/.{0,60}(?:checkout|pay here|agreed on).{0,40}/i)?.[0]); };
       await noPay("before the call");
       await shot("drop");
       await page.setInputFiles("#drop-file", "scripts/fixtures/henderson/MADE-UP-henderson-invoice-lines.csv");
@@ -900,6 +900,17 @@ export const JOURNEYS = [
         check("the time is the owner's, and theirs beside it", /2:00\sPM CST/.test(text) && /3:00\sPM where you are/.test(text), text.slice(0, 300));
         check("no price is on it", !/\$/.test(text), text);
         await see("closers-page", mine);
+        await mine.fill("#cp-room", "https://evil.example/room");
+        await mine.click("[data-room-form] [type=submit]");
+        await mine.waitForFunction(() => /isn't a Google Meet link/.test(document.querySelector("[data-room-said]")?.textContent ?? ""));
+        await mine.fill("#cp-room", "https://meet.google.com/kim-room-one");
+        await mine.click("[data-room-form] [type=submit]");
+        await mine.waitForSelector('a[href="https://meet.google.com/kim-room-one"]');
+        const seen = await mine.locator("[data-room-said]").boundingBox();
+        check("what was saved is said where they are looking", seen.y >= 0 && seen.y + seen.height <= mine.viewportSize().height, JSON.stringify(seen));
+        const press = await page.request.get(`${w.url}/join/${BLUFF}`, { maxRedirects: 0 });
+        check("the owner's link leads to their closer's own room", press.headers().location === "https://meet.google.com/kim-room-one", press.headers().location);
+        await see("closers-room", mine);
         const [presenter] = await Promise.all([theirs.waitForEvent("page"), mine.click("[data-open-presenter]")]);
         await presenter.waitForSelector("[data-answer]", { state: "attached" }).catch(() => {});
         const stage = await theirs.newPage();

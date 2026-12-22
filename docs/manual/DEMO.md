@@ -35,6 +35,10 @@ them and no one else's: when each is, what the caller wrote down, **Open the dem
 Open the demo from that page, or in the same browser: anywhere else it still opens, with nothing counted on it and
 nowhere to save. A demo given to someone else, a link replaced or a closer removed closes at once. Two weeks after a demo it is off the page.
 
+**Each closer has their own Google Meet room.** The closer pastes their link on their own page, once. The owner is sent
+`hubricon.com/join/...`, never a Google link: it opens the room of whoever runs their demo when they press it, so giving the
+demo to another closer changes nothing for the owner. A closer with no link of their own uses the one set in Calls, Settings. With neither, the owner is told the room isn't open yet, and Today says so.
+
 **Rehearse it.** On hubricon.com/admin, under Demos, **Rehearse the demo** opens the same demo and presenter for a business
 you make up, marked PRACTICE on the presenter, with a made-up file on the map if you tick it. **Fill in what an owner might say**
 types the answers for you, and saving and the pay link are acted out: nothing is saved, sent or charged. It is kept

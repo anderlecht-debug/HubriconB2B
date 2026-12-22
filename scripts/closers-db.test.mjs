@@ -3,11 +3,13 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { noPostgres, openTestDatabase } from "./trial/pg_db.mjs";
+import { joinLink } from "../lib/meet.js";
 import { SECRET } from "./trial/teams.mjs";
 import { meetRows } from "../lib/admin_data.js";
 import { handleAdmin } from "../lib/admin_route.js";
 import { supabaseCaller } from "../lib/caller_data.js";
-import { closersView, supabaseClosers } from "../lib/closers.js";
+import { handleJoin } from "../lib/book.js";
+import { closersView, roomOf, supabaseClosers } from "../lib/closers.js";
 import { closerPage } from "../lib/closers_page.js";
 import { DISCOVERY } from "../lib/demo.js";
 import { linksOf, supabaseTeams } from "../lib/team_data.js";
@@ -41,7 +43,7 @@ test("a closer sees the demos given to them; every other is refused, to read and
   let { demos } = await hagen({ closersAdd: "Kim Vale\nLee Moss" });
   assert.deepEqual(demos.closers.map((c) => [c.name, c.coming]), [["Kim Vale", 0], ["Lee Moss", 0]]);
   const [kim, lee] = demos.closers;
-  assert.deepEqual((await door(kim.link)).closer, { name: "Kim Vale", coming: [], past: [] });
+  assert.deepEqual((await door(kim.link)).closer, { name: "Kim Vale", room: null, coming: [], past: [] });
   assert.equal((await door(kim.link, { q: `?demo=${BLUFF}` })).status, 404, "not before it is theirs");
 
   await hagen({ demoTo: { meet: BLUFF, closer: kim.id } });
@@ -97,6 +99,42 @@ test("a closer taken off while their demo runs: it is nobody's, and Today says s
   await store.give(CEDAR, cam.id);
   await store.off(cam.id, during);
   assert.deepEqual((await pg.sql("select closer_id from meets where id = $1", [CEDAR]))[0], { closer_id: null });
+});
+
+test("an owner's link opens the room of whoever runs their demo now, and only a Google Meet room", { skip }, async () => {
+  const HAGENS = "https://meet.google.com/abc-defg-hij", KIMS = "https://meet.google.com/kim-room-one", SAMS = "https://meet.google.com/sam-room-two";
+  const press = async (id, now = NOW) => { const r = await handleJoin(new Request(`${BASE}/api/book?join=${id}`), { room: (m) => roomOf(store, m, { now }) }); return [r.status, r.headers.get("location")]; };
+  const kim = (await hagen()).demos.closers.find((c) => c.name === "Kim Vale");
+  await hagen({ demoTo: { meet: BLUFF, closer: kim.id } });
+  assert.deepEqual(await press(BLUFF), [302, HAGENS], "no room of Kim's yet: the one it was booked with");
+  for (const room of ["https://evil.example/abc", "javascript:alert(1)", "https://meet.google.com.evil.example/a", "https://meet.google.com/new", "https://meet.google.com/landing", ""]) assert.equal((await door(kim.link, { body: { room } })).status, 422, room);
+  const { closer } = await door(kim.link, { body: { room: " meet.google.com/kim-room-one/?authuser=0 " } });
+  assert.deepEqual([closer.room, closer.coming.find((m) => m.id === BLUFF).link], [KIMS, KIMS]);
+  assert.deepEqual(await press(BLUFF), [302, KIMS]);
+  // given to someone else after the owner has the link: the same address, the other room
+  await hagen({ closersAdd: "Sam Roe" });
+  const sam = (await hagen()).demos.closers.find((c) => c.name === "Sam Roe");
+  await door(sam.link, { body: { room: SAMS } });
+  await hagen({ demoTo: { meet: BLUFF, closer: sam.id } });
+  assert.deepEqual(await press(BLUFF), [302, SAMS]);
+  // booked while no Meet link was set: the owner's address is the same, and says so until there is a room
+  const BARE = "00000000-0000-4000-a000-000000000009", LEES = "https://meet.google.com/lee-room-six";
+  await pg.sql("insert into meets (id, business, tz, starts_at) values ($1, 'Pike Plating', 'America/Chicago', '2026-12-23T22:00:00Z')", [BARE]);
+  const says = async () => todayView({ demos: (await hagen()).demos }, { now: NOW }).alerts.some((a) => a.say === "Pike Plating's demo has no Google Meet link yet, so the owner can't join.");
+  assert.deepEqual([joinLink(await caller.meet(BARE)), await press(BARE), await says()], [`https://www.hubricon.com/join/${BARE}`, [200, null], true]);
+  await hagen({ demoTo: { meet: BARE, closer: sam.id } });
+  assert.deepEqual([await press(BARE), await says()], [[302, SAMS], false]);
+  // taken back from Sam, it is no longer Sam's room; the shared one, once Hagen sets it, is every demo's with no closer's own
+  await hagen({ demoTo: { meet: BARE, closer: null } });
+  assert.deepEqual(await press(BARE), [200, null]);
+  assert.equal((await hagen({ callerSettings: { meetLink: LEES } })).settings.meetLink, LEES);
+  assert.deepEqual([await press(BARE), await press(BLUFF), await says()], [[302, LEES], [302, SAMS], false]);
+  // over, cancelled, or no demo at all: on to the open times, never into somebody else's call
+  assert.deepEqual(await press(BLUFF, new Date("2026-12-23T23:01:00Z")), [302, "/book"]);
+  await pg.sql("update meets set cancelled_at = $2 where id = $1", [BARE, NOW.toISOString()]);
+  for (const id of [BARE, OLD, "x", "00000000-0000-4000-a000-0000000000ff"]) assert.deepEqual(await press(id), [302, "/book"], id);
+  await pg.sql("delete from meets where id = $1", [BARE]);
+  await hagen({ closerOff: sam.id });
 });
 
 test("only Hagen gives demos out, and a demo nobody runs is said on Today", { skip }, async () => {

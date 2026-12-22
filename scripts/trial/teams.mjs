@@ -13,7 +13,8 @@ import { adminRows, argoRows, callRows, logRows, meetRows, moneyRows } from "../
 import { handleAdmin } from "../../lib/admin_route.js";
 import { supabaseStore } from "../../lib/agent_store.js";
 import { supabaseCaller } from "../../lib/caller_data.js";
-import { supabaseClosers } from "../../lib/closers.js";
+import { handleJoin } from "../../lib/book.js";
+import { roomOf, supabaseClosers } from "../../lib/closers.js";
 import { linksOf, supabaseTeams } from "../../lib/team_data.js";
 import { handleTeam } from "../../lib/team_route.js";
 import { openTestDatabase } from "./pg_db.mjs";
@@ -47,6 +48,12 @@ export async function teamsWorld({ now = () => new Date(), access = async () => 
           reach: { database: async () => { const r = await pg.db.from("clients").select("id").limit(1); if (r.error) throw new Error(r.error.message); } } }) : new Response("{}", { status: 404 });
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
+    }
+    // vercel.json sends /join/<demo> to api/book.js
+    if (url.pathname.startsWith("/join/")) {
+      const r = await handleJoin(new Request(`${url.origin}/api/book?join=${url.pathname.slice(6)}`), { room: (id) => roomOf(closers, id, { now: now() }) });
+      res.writeHead(r.status, Object.fromEntries(r.headers));
+      return res.end();
     }
     const file = (url.pathname === "/" ? ["/index.html"] : [url.pathname, `${url.pathname}.html`]).map((p) => path.join(root, path.normalize(p))).find((f) => f.startsWith(root + path.sep) && existsSync(f) && statSync(f).isFile());
     if (!file) { res.writeHead(404); return res.end(); }
