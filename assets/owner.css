@@ -50,7 +50,7 @@
   display: grid; gap: var(--s-1); padding: var(--s-2); background: var(--paper-3);
   border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
 }
-.ow-menu-h { margin: 0; padding: var(--s-2) var(--s-3) var(--s-1); font: 11px / 1.2 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
+.ow-menu-h { margin: 0; padding: var(--s-2) var(--s-3) var(--s-1); font: var(--strong) var(--t-12) / 1.2 var(--font); color: var(--ink-3); }
 .ow-menu-l { margin: 0; padding: 0; list-style: none; }
 .ow-menu-i { display: grid; gap: 2px; padding: var(--s-2) var(--s-3); border-radius: calc(var(--radius) - 4px); color: var(--ink); text-decoration: none; }
 .ow-menu-i span { font-size: var(--t-14); color: var(--ink-2); }
@@ -229,7 +229,7 @@
   .ow-app .ow-main { padding: var(--s-4) var(--s-3) calc(64px + var(--s-6)); }
   .ow-app .ow-month { grid-template-columns: minmax(0, 1fr); }
   /* a built tool keeps every column it was asked for and scrolls sideways instead */
-  .ws-table:not(.ws-tool *, .bs *) th:nth-child(3), .ws-table:not(.ws-tool *, .bs *) td:nth-child(3), .ws-table:not(.ws-tool *, .bs *) th:nth-child(4), .ws-table:not(.ws-tool *, .bs *) td:nth-child(4), .ws-table:not(.ws-tool *, .bs *) th:nth-child(6), .ws-table:not(.ws-tool *, .bs *) td:nth-child(6) { display: none; }
+  .ws-table:not(.ws-tool *, .bs *, .om-rows) th:nth-child(3), .ws-table:not(.ws-tool *, .bs *, .om-rows) td:nth-child(3), .ws-table:not(.ws-tool *, .bs *, .om-rows) th:nth-child(4), .ws-table:not(.ws-tool *, .bs *, .om-rows) td:nth-child(4), .ws-table:not(.ws-tool *, .bs *, .om-rows) th:nth-child(6), .ws-table:not(.ws-tool *, .bs *, .om-rows) td:nth-child(6) { display: none; }
   .ws-table th, .ws-table td { padding: 7px var(--s-3); white-space: normal; }
 }
 @media (min-width: 1100px) {
@@ -311,7 +311,7 @@
 .ws-table .ws-num.is-up { color: var(--ws-green); }
 .ws-table .ws-num.is-down { color: var(--ws-red); }
 .ws-details > .ws-card-h { justify-content: flex-start; gap: var(--s-2); }
-.ws-none { color: var(--ink-4); font-style: italic; }
+.ws-none { color: var(--ink-3); }
 .ws-details-t { margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); }
 .ws-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
 .ws-btn { min-height: 30px; padding: 0 var(--s-3); border-radius: 3px; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); font: var(--regular) var(--t-14) / 1 var(--font); cursor: pointer; }
@@ -451,6 +451,8 @@
 .os-k { display: flex; align-items: center; gap: var(--s-2); margin: 0; font: var(--strong) var(--t-14) / 1.3 var(--font); }
 @media (max-width: 760px) { .os-band { margin-top: calc(-1 * var(--s-4)); padding: var(--s-4) 0; } }
 .os-sum { margin: 0 0 var(--s-4); }
+.os-lists { margin: 0 0 var(--s-4); }
+.os-lists .os-t { display: flex; align-items: center; gap: var(--s-2); }
 .os-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: var(--s-4); align-items: start; }
 .os-groups > .ws-card { margin: 0; }
 .os-list { list-style: none; margin: 0; padding: 0; }
@@ -459,6 +461,8 @@
 .os-list a:hover { background: var(--blue-wash); }
 .os-why { font-size: var(--t-12); color: var(--ink-3); }
 .ws-count a, a.ws-count { color: var(--blue-ink); text-decoration: none; }
+/* a narrow window (a split screen, a tablet on its side) puts a list's filters above it and a record's halves one under the other */
+@media (max-width: 1200px) { .om-panels, .ws-tool { grid-template-columns: minmax(0, 1fr); } .ws-tool { grid-template-rows: none; } .ws-tool > .ws-rail { grid-column: 1; } }
 @media (max-width: 900px) { .om, .om-panels { grid-template-columns: minmax(0, 1fr); } .om-side { display: none; } .om-cols { grid-template-columns: minmax(0, 1fr); } .om-kinds, .om-beside { grid-column: 1; grid-row: auto; } }
 /* The sign-in screen (app.html #signin, 2026-12-19; docs/build/SIGN_IN.md): the workspace's own look (BRAND.md v10), so
    the first screen an owner sees is the product they are signing in to. The slate bar with the company block in the
