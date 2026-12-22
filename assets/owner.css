@@ -968,3 +968,99 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .dc-blank:not(.is-ruled):has(.dc-slot:empty) { display: none; }
   .is-ruled .dc-slot:empty, .dc-table .dc-slot:empty, .dc-total .dc-slot:empty { border-bottom: 1px solid var(--ink); }
 }
+/* a page: several kept lists on one screen (lib/pages_page.js), on Today, on its own, and left open on a wall */
+.pg-g { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: stretch; }
+.pg-g > .pg-part { margin: 0; min-width: 0; }
+.pg-part.is-full { grid-column: 1 / -1; }
+.pg:not(.wall) .is-note { align-self: start; }
+.pg-t, .pg-n { margin: 0; font: var(--strong) var(--t-16) / 1.3 var(--font); letter-spacing: 0; overflow-wrap: anywhere; }
+.pg-n { font-size: var(--t-20); }
+.pg :is(.pg-t, .pg-n) a { color: inherit; text-decoration: none; }
+.pg :is(.pg-t, .pg-n) a:hover { color: var(--blue-ink); text-decoration: underline; }
+.pg-figs { display: flex; flex-wrap: wrap; gap: var(--s-4) var(--s-6); padding: var(--s-4); }
+.pg-words { margin: 0; padding: var(--s-4); font-size: var(--t-16); color: var(--ink); overflow-wrap: anywhere; }
+.pg-b > .ws-card { margin: 0; border: 0; }
+.pg .pg-part .ws-table :is(th, td):nth-child(n) { display: table-cell; }
+.pg .pg-part .ws-table td:not(.ws-num) { white-space: normal; }
+.pg-g + .ow-note { margin-top: var(--s-3); }
+.pg > .pg-g { padding: 0 var(--s-4) var(--s-6); }
+.pg-today { margin: 0 0 var(--s-5); }
+:is(.pg-today, .sh-preview.pg) > .pg-g { padding: 0; }
+.pg-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-3); }
+.pg-h .ow-note { margin: 0; }
+.pg-h .ws-btn { margin-left: auto; }
+.pg-do { align-items: center; border: 0; }
+.pg-do .ow-note { flex: 1 1 100%; margin: 0; }
+.pg a.ws-btn, .pg-built a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.pg-lead { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ink-2); }
+.pg-l { list-style: none; margin: 0; padding: 0 var(--s-4); font-size: var(--t-14); }
+.pg-l li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+.pg-l li > a:first-child { color: var(--ink); }
+.pg-l .ws-btn { margin-left: auto; }
+.pg-l .ow-note { margin: 0; }
+.pg-built .ow-said { padding: 0 var(--s-4); }
+.pg-built > .ws-actions { border: 0; }
+.pg-built :is(.ow-said):empty { display: none; }
+.pg-edit .pg-wide { grid-column: 1 / -1; }
+.pg-edit .sh-mv:disabled { opacity: .4; }
+.pg-edit [data-pg-undo] { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.pg-edit .sh-preview > .pg-n { margin: 0 0 var(--s-3); }
+@media (max-width: 760px) { .pg-g { grid-template-columns: minmax(0, 1fr); } .pg .ws-btn, .pg-built .ws-btn { min-height: 44px; } .pg-h .ws-btn { margin-left: 0; } }
+/* the wall: the whole window, big type, nothing to press unless somebody is at it (assets/pages.js sizes each part) */
+.ow-app:has([data-wall]) .ow-top, body:has([data-wall]) .ow-tabs { display: none; }
+.wall { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; gap: 1.6vh; padding: 2vh 1.6vw; background: var(--paper); color: var(--ink); overflow: hidden; }
+.wall-h { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 2vw; }
+.wall-t { margin: 0; font: var(--strong) clamp(26px, 4.6vh, 96px) / 1.1 var(--font); letter-spacing: -0.01em; }
+.wall-at { display: flex; flex-wrap: wrap; gap: 0 1.6vw; margin: 0; font-size: clamp(15px, 2.2vh, 44px); line-height: 1.3; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.wall-lost { margin: 0; padding: 1vh 1vw; font: var(--strong) clamp(17px, 2.8vh, 56px) / 1.25 var(--font); background: var(--ws-red); color: var(--paper-3); }
+.wall > .pg-g { flex: 1 1 0; min-height: 0; padding: 0; gap: 1.4vh 1vw; }
+.wall.is-lost > .pg-g { opacity: .45; }
+/* over the day and the time it takes the place of, so no row gives way to it */
+@media (min-width: 900px) { .wall-lost { position: absolute; top: 1.4vh; right: 1.6vw; max-width: 70vw; } }
+.wall .pg-part { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.wall .ws-card-h { flex: none; padding: .9vh 1vw; }
+.wall .pg-t { font-size: clamp(16px, 2.5vh, 52px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wall .ws-card-h .ws-count { flex: none; font-size: clamp(13px, 1.9vh, 40px); letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+.wall .pg-b { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.wall .ws-scroll { max-height: none; overflow: visible; }
+.wall .ws-table { font-size: 1em; }
+.wall .ws-table :is(th, td) { padding: .3em 1vw; }
+.wall .ws-table thead th { font-size: .72em; }
+.wall .pg-part .ws-table :is(tbody th, td:not(.ws-num)) { white-space: nowrap; max-width: 17em; overflow: hidden; text-overflow: ellipsis; }
+.wall .pg-part tr[hidden] { display: none; }
+.wall .pg-figs { height: 100%; align-items: center; padding: 0 1vw; gap: .2em .9em; }
+.wall .pg-figs .ws-label { font-size: max(15px, .36em); letter-spacing: .02em; text-transform: none; }
+.wall .ws-figure-v { font-size: 1em; margin: .1em 0 0; white-space: nowrap; }
+.wall .pg-words { padding: .5em 1vw; font-size: 1em; line-height: 1.3; }
+.wall .ws-empty { font-size: clamp(16px, 2.4vh, 44px); }
+.wall .ws-bar { display: flex; flex-direction: column; min-height: 100%; padding: 1vh 1vw; }
+.wall .ws-bar:has(> svg) { height: 100%; min-height: 0; }
+.wall .ws-bar svg { flex: 1 1 0; min-height: 0; }
+.wall .ws-axis { font-size: 13px; }
+.wall .ws-bar > .ws-label { font-size: max(14px, .7em); letter-spacing: 0; text-transform: none; }
+.wall .ws-hbar { flex: 1 0 auto; align-content: space-evenly; gap: .2em; margin: 0; }
+.wall .ws-hbar li { font-size: 1em; line-height: 1.25; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) auto; gap: .7em; }
+.wall .ws-hbar-t { height: .8em; }
+.wall .is-note .pg-b { display: grid; align-content: center; }
+.wall .ws-bar .ws-legend { font-size: clamp(14px, 1.9vh, 36px); flex: none; }
+.wall .ws-pie { height: 100%; padding: 1vh 1vw; gap: 1.2em; }
+.wall .ws-pie svg { width: 8em; height: 8em; }
+.wall .ws-pie .ws-legend { font-size: 1em; gap: .25em; }
+.wall .ws-pie .ws-legend i { width: .6em; height: .6em; }
+.wall-out { position: absolute; right: 1.6vw; bottom: 2vh; display: flex; gap: var(--s-2); margin: 0; opacity: 0; }
+.wall.is-near .wall-out, .wall-out:focus-within { opacity: 1; }
+.wall .wall-out .ws-btn { min-height: 44px; padding: 0 var(--s-4); font-size: 16px; border-color: var(--ink-3); }
+@media (max-width: 899px) {
+  .wall { display: block; overflow: auto; padding: var(--s-4) var(--s-3) 72px; }
+  .wall > .pg-g { grid-template-columns: minmax(0, 1fr); grid-template-rows: none !important; margin-top: var(--s-4); gap: var(--s-3); }
+  .wall .pg-part.is-full { grid-column: auto; }
+  .wall .pg-part { display: block; }
+  .wall .ws-scroll { overflow-x: auto; }
+  .wall .pg-words { padding: var(--s-3); font-size: 22px; }
+  .wall-lost { margin-top: var(--s-3); }
+  .wall .pg-figs { font-size: 34px; padding: var(--s-3); }
+  .wall .ws-pie { font-size: 16px; flex-wrap: wrap; }
+  .wall .ws-bar svg { flex: none; }
+  .wall .ws-card-h { padding: var(--s-2) var(--s-3); }
+  .wall-out { position: fixed; bottom: var(--s-3); right: var(--s-3); }
+}

@@ -929,6 +929,122 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "pages", says: "an owner puts three kept tools on one page, gives it to the warehouse, who sees it first on Today without what is hidden from them, and leaves it open on a wall screen that says when the connection is gone",
+    allow: [/ERR_INTERNET_DISCONNECTED/],
+    async go({ page, url, world, check, shot, context }) {
+      const { app } = world, { store, id } = app, { setup } = await store.inputs(id);
+      const kind = checkKind({ name: "Machine", means: "Each machine on the shop floor.", properties: { machine: { type: "text", means: "its name on the floor" }, bay: { type: "text", means: "where it stands" }, state: { type: "text", means: "running or down", choices: ["running", "down"] }, waiting_on: { type: "text", means: "what it needs to run again" } } }).kind;
+      const down = [["Press 4", "North", "Belt, due Tuesday"], ["Laser 2", "South", "New lens"], ["Lathe 1", "North", "Operator"]].map(([machine, bay, waiting_on]) => ({ machine, bay, state: "down", waiting_on, day: "2026-01-02" }));
+      const running = Array.from({ length: 9 }, (_, i) => ({ machine: `Mill ${i + 1}`, bay: i % 2 ? "North" : "South", state: "running", day: "2026-01-02" }));
+      await store.putInput(id, "setup", { rows: { ...setup, kinds: { ...(setup.kinds ?? {}), machine: kind.spec }, entered: { ...(setup.entered ?? {}), machine: [...down, ...running] } }, at: new Date().toISOString() });
+      // on a kind only this business has, which is on no other map
+      await store.putInput(id, "own", { name: "Your own", rows: [...((await store.inputs(id)).own ?? []), { name: "Machines down", asked: "Which machines are down?", every: 0, tool: { of: "machine", name: "Machines down", where: [{ property: "state", op: "=", value: "down" }], filters: [], blocks: [{ id: "figs", block: "figures", figures: [{ label: "Down now", measure: { op: "count" }, where: [] }] }, { id: "rows", block: "table", show: ["machine", "bay", "waiting_on"], sort: [{ by: "machine", dir: "asc" }], limit: 20 }] } }], at: new Date().toISOString() });
+      await app.keep({ name: "Late invoices", asked: "Who owes me past the due day?", recipe: "late_invoices", inputs: {}, every: "day" });
+      await app.keep({ name: "What we ship", asked: "What do we ship most?", every: 0, tool: { of: "item", name: "What we ship", where: [], filters: [], blocks: [{ id: "bars", block: "bar", x: "item", measure: { op: "sum", property: "sales_usd" } }, { id: "rows", block: "table", show: ["item", "sales_usd"], sort: [{ by: "item", dir: "asc" }], limit: 20 }] } });
+      // the warehouse has signed in once, so they are one of the people
+      await page.goto(`${url}/as/warehouse`, { waitUntil: "load" });
+      await page.waitForSelector("[data-staff]");
+
+      const see = page.locator("[data-page-preview]"), said = page.locator("[data-page-form] [data-sh-said]"), parts = page.locator("[data-pg-row]");
+      const settled = () => page.waitForFunction(() => { const s = document.querySelector("[data-page-preview]"); return s && !s.hasAttribute("aria-busy"); });
+      const pick = async (i, name, v) => { await parts.nth(i).locator(`select[name="${name}"]`).selectOption(v); await settled(); };
+      const more = async () => { const had = await parts.count(); await page.locator("[data-pg-more]").click(); await parts.nth(had).waitFor(); await settled(); };
+      await page.goto(`${url}/#business?tool=Machines+down`, { waitUntil: "load" });
+      await page.getByRole("link", { name: "Put it on a page" }).click();
+      await page.locator("[data-page-form]").waitFor();
+      check("it opens with that tool on it, on their own numbers", (await parts.count()) === 1 && /Laser 2/.test(await see.innerText()), await see.innerText());
+      await page.locator('[name="name"]').fill("Shop floor");
+      await more();
+      await pick(1, "as", "figures"); await pick(1, "from", "Late invoices");
+      await more();
+      await pick(2, "as", "chart");
+      await parts.nth(2).locator('select[name="from"]').selectOption({ label: "What we ship: bars by item" }); await settled();
+      await more();
+      await pick(3, "from", "Late invoices");
+      await more();
+      await pick(4, "as", "note");
+      check("a half-made part says what it needs", (await said.innerText()) === "Write the note, or take that part off.", await said.innerText());
+      await parts.nth(4).locator('[name="words"]').fill("Second shift starts at 3:00. Check press 4 first.");
+      await page.waitForFunction(() => /Check press 4/.test(document.querySelector("[data-page-preview]")?.innerText ?? ""));
+      // moved, taken off, and put back where it was
+      await parts.nth(4).locator("[data-pg-up]").click(); await settled();
+      await page.waitForFunction(() => document.querySelectorAll('[data-pg-row]')[3]?.querySelector('[name="words"]'));
+      await parts.nth(0).locator("[data-pg-less]").click(); await settled();
+      await page.locator("[data-pg-undo]:not([hidden])").waitFor();
+      check("a part taken off is gone from the look, and says so", (await parts.count()) === 4 && !/Laser 2/.test(await see.innerText()) && /Taken off: Machines down/.test(await page.locator("[data-pg-undo]").innerText()), await page.locator("[data-pg-undo]").innerText());
+      await page.locator("[data-pg-back]").click(); await settled();
+      await page.waitForFunction(() => document.querySelectorAll("[data-pg-row]").length === 5);
+      check("the undo puts it back where it was", /Machines down/.test(await parts.nth(0).locator('select[name="from"]').inputValue()), "elsewhere");
+      await page.getByLabel("Sam Invented").check(); await settled();
+      await page.waitForFunction(() => /Sam Invented won't see/.test(document.querySelector("[data-page-form]")?.innerText ?? ""));
+      check("it says what they won't see", /Sam Invented won't see .*What we ship.*: hidden for their role/.test(await page.locator("[data-page-form]").innerText()), await page.locator("[data-page-form]").innerText());
+      check("nothing is kept by looking", !(await store.inputs(id)).setup.pages?.length, "kept");
+      await shot("made", { fullPage: true });
+      await page.getByRole("button", { name: "Keep it", exact: true }).click();
+      await page.getByText("Kept: Shop floor. It is now first on Today for Sam Invented.").waitFor();
+      await shot("page", { fullPage: true });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.locator(".pg-built").waitFor();
+      check("Built names it and who it is for", /Shop floor 5 parts, first on Today for Sam Invented/.test((await page.locator(".pg-built").innerText()).replace(/\s+/g, " ")), await page.locator(".pg-built").innerText());
+      await page.locator(".pg-built").scrollIntoViewIfNeeded();
+      await shot("built");
+      const wallHref = `#business?page=${(await store.inputs(id)).setup.pages[0].id}&wall=1`;
+
+      // on the wall, as it is left open: everything on a full HD screen, nothing cut off
+      const size = page.viewportSize();
+      await page.setViewportSize({ width: 1920, height: 1080 });
+      await page.goto(`${url}/${wallHref}`, { waitUntil: "load" });
+      await page.locator("[data-wall] .pg-part").first().waitFor();
+      await page.waitForTimeout(500);
+      const fits = () => page.evaluate(() => ({ page: document.documentElement.scrollHeight <= innerHeight && document.documentElement.scrollWidth <= innerWidth, cut: [...document.querySelectorAll("[data-wall] .pg-b")].filter((b) => b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1).map((b) => b.closest(".pg-part").innerText.slice(0, 40)), small: Math.min(...[...document.querySelectorAll("[data-wall] tbody :is(th, td)")].map((x) => parseFloat(getComputedStyle(x).fontSize))) }));
+      const one = await fits();
+      check("the wall fits 1920 by 1080 with nothing to scroll or cut off", one.page && !one.cut.length, JSON.stringify(one));
+      check("its rows are large enough to read across a room", one.small >= 22, `${one.small}px`);
+      check("every machine down is on it", /Laser 2/.test(await page.locator("[data-wall]").innerText()) && /Press 4/.test(await page.locator("[data-wall]").innerText()), await page.locator("[data-wall]").innerText());
+      check("no menu is on it", !(await page.locator(".ow-top").isVisible()) && !(await page.locator(".ow-tabs").isVisible()), "a menu");
+      check("it says the day the files reach and when it was checked", /Files to \w+ \d+, \d{4}\s*Checked \d+:\d\d [AP]M/.test(await page.locator(".wall-at").innerText()), await page.locator(".wall-at").innerText());
+      await page.waitForTimeout(3200);
+      await shot("wall");
+      // a machine is mended while it is left open: it is off the wall the next time the page checks itself
+      await context.setOffline(true);
+      await page.locator("[data-wall-lost]:not([hidden])").waitFor();
+      check("with the connection gone it says the numbers are old", /^No connection\. These numbers are from .*, not from now\./.test(await page.locator("[data-wall-lost]").innerText()), await page.locator("[data-wall-lost]").innerText());
+      check("and still nothing is cut off, nor any machine gone from it", /Press 4/.test(await page.locator("[data-wall]").innerText()) && (await fits()).page && !(await fits()).cut.length, JSON.stringify(await fits()));
+      await shot("wall-lost");
+      const now = (await store.inputs(id)).setup;
+      await store.putInput(id, "setup", { rows: { ...now, entered: { ...now.entered, machine: now.entered.machine.map((m) => (m.machine === "Laser 2" ? { ...m, state: "running" } : m)) } }, at: new Date().toISOString() });
+      await context.setOffline(false);
+      await page.locator("[data-wall-lost]").waitFor({ state: "hidden" });
+      check("back on, it shows today's numbers by itself", !/Laser 2/.test(await page.locator("[data-wall]").innerText()) && /Press 4/.test(await page.locator("[data-wall]").innerText()), await page.locator("[data-wall]").innerText());
+      await page.keyboard.press("Escape");
+      await page.locator("[data-page-off]").waitFor();
+      check("Escape leaves the wall for the page", await page.locator(".ow-top").isVisible(), page.url());
+      await page.setViewportSize(size);
+
+      // the warehouse: first on their Today, without the dollars, and with no word of what is hidden
+      await page.goto(`${url}/as/warehouse`, { waitUntil: "load" });
+      await page.locator("[data-today-page]").waitFor();
+      const mine = await page.locator("[data-today-page]").innerText();
+      check("the page is the first thing on their Today", await page.evaluate(() => document.querySelector(".ow-home > .ow-head + *")?.matches("[data-today-page]")), "not first");
+      check("they see the machines and the note", /Press 4/.test(mine) && /Second shift/.test(mine), mine);
+      check("nothing hidden from them is on it, nor said to be", !/What we ship|\$|hidden/i.test(mine), mine);
+      await shot("warehouse-today", { fullPage: true });
+      await page.locator('[data-today-page] a[href*="wall=1"]').click();
+      await page.locator("[data-wall]").waitFor();
+      check("their wall holds back the same", !/What we ship|\$/.test(await page.locator("[data-wall]").innerText()), await page.locator("[data-wall]").innerText());
+      check("at their own width it reads too", await page.locator('[data-wall] tbody th').first().evaluate((x) => { const r = x.getBoundingClientRect(), b = x.closest(".pg-b").getBoundingClientRect(); return r.height > 10 && r.bottom <= b.bottom + 1; }), "cut off");
+      await shot("warehouse-wall");
+
+      // taken out, and put back
+      await page.goto(`${url}/${wallHref.replace("&wall=1", "")}`, { waitUntil: "load" });
+      await page.locator("[data-page-off]").click();
+      await page.getByText("Taken out: Shop floor.").waitFor();
+      await page.locator("[data-page-back]").click();
+      await page.getByText("Put back: Shop floor.").waitFor();
+      check("put back, it is on Built again", await page.locator('.pg-built a[href*="pages="]').first().isVisible(), "gone");
+    },
+  },
+  {
     surface: "app", name: "sign-out", says: "signing out shows the sign-in screen, and going back does not get in",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });

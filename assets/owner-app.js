@@ -21,6 +21,7 @@ import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountShape } from "/assets/shape.js";
+import { mountPages } from "/assets/pages.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -41,6 +42,7 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 
 // ── signing in (assets/sign-in.js): a passkey, or an emailed code that lets this device make one ──
 let signinSay = "";   // what the server said when a sitting ended
+let pages = null;   // a page being made, or left open on a screen (assets/pages.js)
 let live = null;   // Settings' drop folder: it forgets everything when anyone signs in or out
 const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
@@ -107,6 +109,7 @@ function draw({ glide = false } = {}) {
   drawnStage = stage;
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
+  pages?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -891,6 +894,15 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
     history.replaceState(null, "", `#business?tool=${encodeURIComponent(data.name)}`); shownAt = location.href;
     view = { ...data.view, businessMap: { html: data.html } }; draw(); scrollTo(0, 0);
     const said = $("[data-yours-said]"); if (said) said.textContent = data.said;
+  } });
+// a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
+pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
+  html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
+  shown(data, at) {
+    if (location.hash !== at) history.replaceState(null, "", at);
+    shownAt = location.href;
+    view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
+    const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
   } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
