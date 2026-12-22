@@ -134,6 +134,11 @@ yes/no it keeps and a calendar for each day; jobs have a board by status and a c
 with what each column comes to. Keep makes one a list in Built, and Today then shows what is on it, less a job that is done
 or a quote that is decided.
 
+An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a
+calendar, is answered with the very view that kind's page offers (`viewAsked`), and once it is kept the page says so. It is offered only
+where every word is the kind, the property or a way of saying show me: only the late permits on a calendar asks for more than the
+view shows, and a kind with two days needs one of them named, so what is not plain goes to the rest of the ear as before.
+
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
 - a day counted from the files' last day, in any condition: "90 days ago", "today", "in 14 days", [measured] [count]

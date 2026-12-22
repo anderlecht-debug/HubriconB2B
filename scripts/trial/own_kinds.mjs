@@ -25,6 +25,11 @@ import { SURE } from "../../lib/ai_build.js";
 
 export const SETS = JSON.parse(readFileSync(new URL("./own_kinds.json", import.meta.url), "utf8"));
 SETS.roundabout.businesses = SETS.practice.businesses;
+/** The same shops asking for a board or a calendar (lib/board_views.js viewAsked): the view wanted, or null for none. Written beside the reader, so they show only that nothing was lost. */
+export const VIEWS = { businesses: SETS.practice.businesses, sentences: [
+  ["tannock", "put my trucks on a board by state", ["board by state"]], ["saltmere", "show my permits on a calendar", ["calendar by renew_by"]], ["osterfell", "I want our tanks on a kanban board", ["board by stage"]],
+  ["corrowdale", "a calendar of when our sign permits expire", ["calendar by expires"]], ["tannock", "put my trucks on a calendar", null], ["tolliver", "we need a board for the presses by operator", null],
+] };
 /** The day every sentence is said, and the last day in each shop's files. */
 export const DAY = "2026-11-30";
 
@@ -43,7 +48,8 @@ export function score({ businesses, sentences }) {
   return sentences.map(([id, words, want, first], i) => {
     const inputs = at[id], p = proposeForGaps({ inputs, asOf: DAY, gaps: [{ id: `g${i}`, words }] })[0] ?? null;
     const own = p?.own.tool && inputs.setup.kinds[p.own.tool.of] ? p.own.tool : null;
-    const got = own ? runTool(own, ontologyOf(inputs, DAY)).blocks.find((b) => b.block === "table").rows.map((r) => r.title) : null;
+    const view = own?.blocks.find((b) => b.block === "board" || b.block === "calendar");
+    const got = view ? [`${view.block} by ${view.by ?? view.date}`] : own ? runTool(own, ontologyOf(inputs, DAY)).blocks.find((b) => b.block === "table").rows.map((r) => r.title) : null;
     const right = want === null ? !p : Boolean(got && (first ? low([got[0]]) === low([first]) : low(got) === low(want)));
     return { words, want, got, name: p?.name ?? null, sure: p?.sure ?? null, as: right ? "right" : p ? "another" : "nothing" };
   });
@@ -59,7 +65,7 @@ export function count(rows) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  for (const [name, set] of Object.entries(SETS)) {
+  for (const [name, set] of Object.entries({ ...SETS, views: VIEWS })) {
     const rows = score(set), { asks, none } = count(rows), sure = surely(rows);
     console.log(`${name}: of ${asks.said} sentences what is kept can answer, ${asks.right} the right list, ${asks.another} another, ${asks.nothing} nothing; of ${none.said} it cannot, ${none.right} left alone, ${none.another} given a list; ${sure.said} said to be sure, ${sure.wrong} of them wrong`);
     if (process.argv.includes("--misses")) for (const r of rows) if (r.as !== "right") console.log(`  ${r.words}\n    wanted ${r.want?.join(", ") ?? "nothing"}; got ${r.name ? `${r.name}: ${r.got?.join(", ") ?? "a list of another kind"}` : "nothing"}`);
