@@ -21,7 +21,8 @@ import pg from "pg";
 
 const MIGRATIONS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../supabase/migrations");
 const home = "/usr/lib/postgresql", version = existsSync(home) ? readdirSync(home).sort((a, b) => b - a)[0] : null;
-const bin = version && path.join(home, version, "bin");
+// Debian and Ubuntu keep it by version; other machines (Arch, Fedora, Homebrew) put initdb on the path.
+const bin = version ? path.join(home, version, "bin") : (process.env.PATH ?? "").split(path.delimiter).find((d) => d && existsSync(path.join(d, "initdb")));
 export const noPostgres = () => (!bin || !existsSync(path.join(bin, "initdb")) ? "no Postgres on this machine" : false);
 
 // What Supabase has before our first migration: its roles, the signed-in person, and file storage.
