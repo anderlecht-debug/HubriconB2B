@@ -77,7 +77,8 @@ brings is counted toward a month.
 One plan: $2,500 a month (Hagen, 2026-12-21). Stripe Checkout (`lib/checkout.js`) makes a subscription on the one
 price `STRIPE_CHECKOUT_PRICE_ID` names and charges the first month; Stripe charges every month after. The webhook
 (`api/stripe-webhook.js`, `lib/stripe_events.js`) files the client as active, marks it past due when a renewal fails,
-and churned when Stripe ends the subscription. A cancel sets the subscription to end with the month paid. Stripe's keys
+and churned when Stripe ends the subscription. When the last try at a renewal fails, the webhook ends the subscription
+itself, so no Stripe setting has to. A cancel sets the subscription to end with the month paid. Stripe's keys
 live in Vercel and in GitHub's Production environment. `npm run stripe:setup` makes the price, archives every other one
 except those a pay link's code names, and subscribes the webhook. A pay link may end in such a code
 (`/pay/<business>/<code>`, `lib/checkout.js` `codedPrice`): it charges the active monthly price under the lookup key
