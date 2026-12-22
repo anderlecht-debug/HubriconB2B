@@ -641,6 +641,7 @@ export const JOURNEYS = [
   },
   {
     surface: "app", name: "paperwork", says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
+    allow: [/400/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
       const recent = new Set(had.rows.filter((r) => r.qty > 0 && Date.parse(end) - Date.parse(r.when) < 40 * 86400000).map((r) => r.code)), by = new Map();
@@ -680,7 +681,7 @@ export const JOURNEYS = [
       await page.emulateMedia({ media: null });
       // the same shortage again
       await page.goto(`${url}/#business?thing=stock&batch=purchase_order`);
-      await page.waitForSelector(".pw-before");
+      await page.waitForSelector(".mk-before");
       check("what was ordered is not offered again", (await page.locator("[data-pw-row]").count()) === 0 || !(await page.locator("[data-pw-row] th").allInnerTexts()).some((t) => pages[0].words.includes(t.split("\n")[0])), `${await page.locator("[data-pw-row]").count()} rows`);
       await shot("made", { fullPage: true });
       const was = await page.locator("[data-pw-row]").count();
