@@ -218,7 +218,8 @@ Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company get
 | Piece | State | Where |
 |---|---|---|
 | Hubricon's own sign-in (2026-12-19, replacing Google, Microsoft and the emailed link): a passkey opens the app, an emailed code lets a new device make one, sessions of 12 hours at most. See `docs/build/SIGN_IN.md` | Built; Hagen applies the migration and sets `SIGN_IN_SECRET` (HAGEN.md) | `lib/sign_in_server.js`, `assets/sign-in.js`, `app.html` |
-| The company workspace made from the email domain; people and roles (owner, manager, sales, office, warehouse); Today cut by role; the Record naming who said yes | Next; one migration | |
+| The company workspace made from the email domain; Today cut by role | Next | |
+| People and roles (owner, manager, sales, office, warehouse), costs and prices held back, a log of who saw what (`docs/build/ACCESS.md`) | Built; waits for its migration | `lib/access.js`, `lib/people.js` |
 | Read-only connections, accounting first, never the bank; the site's promise and the terms change the day the first ships | After | |
 | The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Four states built in the top bar (below); measured and the pushes next | `lib/hubris_state.js`, `lib/owner_page.js` topBar |
 
@@ -321,6 +322,8 @@ steps, shown along the top, and each is finished by something that happened (`li
 - "Open Today now" is there from the first file on. Nobody has to finish.
 - In a setup sitting (`lib/sitting.js`) the owner sends files and confirms the map. Saying a gap, a join and Keep wait
   for their own sign-in, one button away, and they come back to the same step.
+- A manager the owner added (`docs/build/ACCESS.md`) sends files, answers joins, says gaps and keeps lists on the same path.
+  The yes to the map and opening Today stay the owner's: the server refuses them, and the page says whose they are.
 - It adds no list, recipe or template of its own: the map is the ontology, and the lists come from their words and files.
 
 To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at

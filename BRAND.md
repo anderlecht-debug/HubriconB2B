@@ -7,6 +7,28 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v12, 2026-12-21: a working piece of the product on each system's page
+
+Hagen, of the four systems' pages: "I do want our own version. I just want it to look like theirs in the UI component,
+not a copy, but similar", and that a page that does not carry out the offer is "just bland ... we should create it".
+Each page now holds one piece of the signed-in product a visitor can use (`.lv` in `assets/enterprise.css`, the last
+section of `assets/enterprise.js`):
+
+- **Poneglyph:** the model as a map. Open a kind, see one of it, follow it to the lines of the file.
+- **Hubris:** four sentences an owner might say, and the list built from each. Keep one and it goes on Today.
+- **Argo:** two changes to one shared rule, run against every saved list. One passes and one is held.
+- **Hermes:** three questions, and the rows the connector hands the owner's assistant.
+
+The rules: the look is the product's own (the `--ws-*` tokens, 3px corners, hairlines, a near-black bar that says the
+company is invented, no window dots). **Nothing in a piece is typed.** `node scripts/platform-art/live.mjs` asks the
+product's own code and writes the HTML (`scripts/platform-art/drawn/live-*.html`); `product_pages.py` and
+`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails when a page shows what the product
+no longer gives. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
+pane's rows arriving, and nothing at all when they ask for less motion.
+
+The six films on /hubris were filmed again on the product as it is now (`scripts/broll/film-app.cjs`): a lighter dim
+around what is pointed at, and the last is the map of the business in place of the retired Record screen.
+
 ## v11, 2026-12-21: the platform page
 
 Hagen, of the reference site's platform pages: "the same way they display on [their] site, they need to be displayed on

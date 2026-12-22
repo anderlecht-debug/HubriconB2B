@@ -433,6 +433,23 @@
 .st-keys td { padding: var(--s-2) var(--s-3) var(--s-2) 0; color: var(--ink); border-bottom: var(--line-hair) solid var(--rule); }
 .st-keys .st-num { font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
 .st-keys td:last-child { text-align: right; padding-right: 0; }
+/* Your people (lib/owner_page.js peoplePanel): one line a person, then the form that adds one, then who saw what */
+.st-row[data-people] { display: block; min-width: 0; }
+.st-row[data-people][hidden] { display: none; }
+.pp-l { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
+.pp-row { padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule); }
+.pp-f { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-size: var(--t-14); }
+.pp-n { flex: 1 1 200px; display: grid; margin: 0; overflow-wrap: anywhere; }
+.pp-n span { color: var(--ink-2); font-size: var(--t-12); }
+.pp-f select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+.pp-c { display: inline-flex; align-items: center; gap: var(--s-1); white-space: nowrap; }
+.pp-add { align-items: end; margin-top: var(--s-4); }
+.pp-add .ob-in { flex: 1 1 160px; }
+.pp-add .pp-c { min-height: 40px; }
+.pp-add .ow-note { flex: 1 0 100%; margin: 0; }
+.pp-log { margin-top: var(--s-3); }
+.pp-log summary { cursor: pointer; font-size: var(--t-14); }
+.pp-log .st-keys td:last-child, .pp-log .st-keys th:last-child { text-align: left; }
 
 /* Your business (lib/owner_business.js): the map, opened from the top of Built; the joins offered to the owner */
 .ow-app .ow-main.ow-wide { max-width: 1440px; }

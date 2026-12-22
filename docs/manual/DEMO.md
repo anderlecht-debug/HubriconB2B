@@ -288,6 +288,7 @@ yet. Nothing was charged." The words for the price, and for what they say after 
 | You're on a tablet | Tap the arrows at the right of the demo's top bar. |
 | The two windows fall out of step | Reload both. They reopen on the same screen. |
 | You rehearsed on this computer | Press **Start over** in the presenter before they join. |
+| The last call was on this computer | An address with the new name (`?for=`) starts a clean demo by itself. Reloading the same address keeps your place and your typing. |
 | The arrow does nothing | The cursor is in a field. Click an empty part of the presenter. |
 | P opens nothing | The browser blocked the pop-up. Allow pop-ups for hubricon.com, or open a new window with the demo's address and `#presenter` on the end. |
 
