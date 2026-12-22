@@ -1005,7 +1005,7 @@ document.addEventListener("click", async (e) => {
   if (status === 401) return showSignin();
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled, moreGaps: data.view.moreGaps } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
     const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };

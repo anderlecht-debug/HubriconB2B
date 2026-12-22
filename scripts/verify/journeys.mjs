@@ -903,14 +903,14 @@ await context.setOffline(true);
       await page.waitForFunction(() => /^Kept: /.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
       check("the gap they were on is still open, and says they keep it", (await panel.innerText()).includes("You keep this one") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
       await shot("built");
-      await panel.getByRole("link", { name: "Cost went up, price didn't" }).click();
+      await panel.getByRole("link", { name: "Cost went up more than price" }).click();
       await page.waitForFunction(() => /tool=/.test(location.hash));
       await page.waitForSelector("[data-room-body=business] table");
       check("the list opens with something on it", await page.locator("[data-room-body=business] tbody tr").count() > 0);
       await shot("list");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.reload({ waitUntil: "load" });
-      await page.locator('[data-own-drop="Cost went up, price didn\'t"]').waitFor({ state: "attached" });
+      await page.locator('[data-own-drop="Cost went up more than price"]').waitFor({ state: "attached" });
     },
   },
   {
@@ -1390,7 +1390,7 @@ await context.setOffline(true);
       await page.waitForSelector("[data-buying=orders]");
       const card = page.locator("[data-buying]"), said = await card.innerText();
       check("Today opens on the gaps and this week's orders come right after, with no dollars on them", !/\$/.test(said) && await card.evaluate((c) => { const [a, b] = [...document.querySelectorAll(".ow-home > .ws-card, .ow-home > .ow-ready")].filter((x) => !x.matches("[data-intro]")); return a.matches("[data-gaps]") && b === c; }), said.slice(0, 200));
-      check("an order that never came is a gap once, and the orders say what still rests on it", /N-LOST from .* never came/.test(await page.locator("[data-gaps]").innerText()) && /1 item is left off because an order that never came still counts/.test(said) && !/N-LOST/.test(said), said);
+      check("an order that never came is a gap once, and the orders say what still rests on it", /N-LOST from .* never came/.test(await page.locator("[data-gaps]").innerText()) && /1 item is left off because an order that is overdue still counts/.test(said) && !/N-LOST/.test(said), said);
       await shot("today");
       if (phone) { await card.scrollIntoViewIfNeeded(); await shot("card"); }
       await card.locator(".ws-btn-1").click();

@@ -84,7 +84,7 @@ dollars. One press opens every order on one screen.
   sold; their pack or smallest order makes it last 90 days or more [sourced: lib/buying.js ODD]; it is over twice the most ever bought at once; or the
   supplier's price rose 5% or more on the last bill, for those who see costs [sourced: lib/buying.js ODD].
 - "To check" shows only those lines. The rest stay ticked and are still ordered.
-- An order more than 7 days past that supplier's usual, the one Today calls never came [sourced: lib/buying.js NEVER, lib/map_gaps.js not_arrived], still counts as on
+- An order more than 7 days past that supplier's usual [sourced: lib/buying.js NEVER] is called overdue on the orders. Today calls it never came once enough orders are marked in to judge it (`lib/flow.js`). It still counts as on
   its way. A line that rests on one says so. An item left off only because of one is named, with "Order again" beside it.
 - With no stock count it asks for one, and shows what each item sold since it was last bought. No number is made up.
 - A supplier nobody has given a time for is named, with a link to type the days. Items sold but not counted are named.
