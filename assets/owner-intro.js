@@ -7,14 +7,14 @@ import { withDone } from "/lib/intro.js";
 const $ = (s) => document.querySelector(s);
 /** Where the hand goes for a job, on the page it is done on. */
 const START = {
-  why: () => $(".ob-built tbody a"),
+  why: () => $(".ob-built tbody a, .bw-who a"),
   gap: () => $("[data-gap-words]"),
   // on a phone the box is behind the glass in the bar (assets/owner-today.js)
   look: () => { const o = $("[data-search-open]"); if (o?.offsetParent) o.click(); return $("[data-business-search] input"); },
   note: () => { const f = $('form[data-act="add_note"]'), d = f?.closest("details"); if (d) d.open = true; return f?.querySelector("textarea, input") ?? null; },
 };
 /** The pages each job's line is true on. Anywhere else it is not drawn. */
-const WHERE = { why: /^#business\?(.*&)?tool=/, gap: /^#built$/, look: /^#business(\?|$)/, note: /^#business\?(.*&)?thing=/ };
+const WHERE = { why: /^#business\?(.*&)?(tool|build)=/, gap: /^#built$/, look: /^#business(\?|$)/, note: /^#business\?(.*&)?thing=/ };
 const AT = "hubricon_intro";   // the job on the go, so a reload in the middle of one keeps its line
 
 export function mountIntro({ api, view, room, draw }) {
@@ -78,7 +78,7 @@ export function mountIntro({ api, view, room, draw }) {
   }
 
   // a name on a list, on Today, in Built or on the list's own screen, that opens a page of its own
-  document.addEventListener("click", (e) => { const a = e.target.closest?.("a"); if (a) pressed = a.matches(".ow-named, .ob-built a") ? a.getAttribute("href") : null; }, true);
+  document.addEventListener("click", (e) => { const a = e.target.closest?.("a"); if (a) pressed = a.matches(".ow-named, .ob-built a, .bw-who a") ? a.getAttribute("href") : null; }, true);
 
   document.addEventListener("click", async (e) => {
     const go = e.target.closest?.("[data-intro-go]");
