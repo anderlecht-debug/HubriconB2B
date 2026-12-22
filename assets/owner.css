@@ -1865,6 +1865,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .in-l { color: var(--blue-ink); text-decoration: none; }
 .in-l:hover { text-decoration: underline; }
 .in-f .ow-later { flex: none; font-size: 13px; color: var(--ink-3); }
+.in-away { flex: none; color: var(--ink-3); }
+.in-f > .ow-later:not(:first-child) { margin-left: auto; }
 .in-strip { position: sticky; top: 0; z-index: 4; display: flex; justify-content: space-between; align-items: center; gap: var(--s-3) var(--s-5); padding: var(--s-2) var(--s-5); background: var(--paper-3); border-bottom: 2px solid var(--blue); font-size: var(--t-14); }
 .in-strip:focus { outline: none; }
 .in-strip:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
