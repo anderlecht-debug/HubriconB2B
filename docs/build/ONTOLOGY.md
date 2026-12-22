@@ -272,6 +272,23 @@ and the app only shows it, so nothing about the map lives in the browser.
   the new quote or job among what is linked. A note is kept too, and shows at the top of the page
   (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
   button does nothing.
+- **The top of a page** (`lib/thing_top.js`): what answers a phone call in ten seconds, above the full properties and
+  lines. A customer: what they owe and what is past due by invoice, when they last ordered and whether that is late for
+  them, what they usually buy at the price they pay now, what they bought and stopped (3 days or more, then nothing for
+  over twice their usual wait and 45 days at least), and the quotes, jobs and agreed prices still open. An item: price,
+  cost and what is left between, who buys it, who stopped, each cost it has had, who supplies it. A supplier: what went
+  up, what is still to arrive. An order: its lines and whether it is paid. Days are counted to the last day in the
+  files, a price `lib/odd.js` calls a slip is never read as what someone pays, what the files don't say is left out, and
+  each fact opens its source. It is read on the whole map and drawn through the person's own (`lib/access.js`), in an
+  order that never comes from dollars.
+- **One page a customer**: every customer's name in the app opens it, and an old `#account=` link does too
+  (`assets/owner-app.js` `settle`). Before the owner's own sign-in the map is closed, so there a customer still opens as
+  their branch of the tree (`lib/owner_account.js`).
+- **What is typed in an action's form** (`lib/act_words.js`): "$149.9 each", "next friday", "net 45" and part of an
+  item's name are read as an owner means them, what was read is said back, and what could be two things is asked about
+  with everything typed left in place. A form half filled is put back when the page is drawn again
+  (`assets/owner-half.js`). A quote, job, agreed price or material entered by mistake has "Take it out" on its own page,
+  for a role that may enter one; the log keeps what it was.
 - **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
   a four-week report, each filled from the map.
 - **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every

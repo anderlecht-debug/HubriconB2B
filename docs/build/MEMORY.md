@@ -11,7 +11,7 @@ finds it again by asking. Every answer is the owner's own words quoted, with whe
 | The call's answers | The demo call | `setup.discovery`, or carried (`lib/discovery_carry.js`) | You said this on the call |
 | A gap | Your gaps, in Built | `setup.gaps` | You said this in Your gaps, and the day |
 | Words typed with a quote, a job or an agreed price | A thing's page | `setup.entered` | You typed this with quote Q-1, and the day |
-| A note | What you've told Hubris, or Add note on any thing's page | `setup.memory.notes` | Your note, on what, and the day |
+| A note | What you've told Hubris, or Add a note on any thing's page | `setup.memory.notes` | Your note, on what, and the day |
 | A document | What you've told Hubris: pasted in, or a text file | `setup.memory.documents` | Its name, its lines and the day it was kept |
 
 How many notes and documents, and how long each may be, are the constants at the top of `lib/memory.js`. They sit in the
@@ -23,7 +23,7 @@ migration waits for Hagen.
 - **The search box on Your business.** A question in plain words, such as when a customer goes on hold, brings the
   passage above whatever the map finds by name.
 - **A thing's page.** What was noted on it, or names it, shows at the top: a customer's page says what the owner told
-  Hubris about that customer. Add note is now one of the page's actions.
+  Hubris about that customer. Add a note is now one of the page's actions.
 - **Their own AI app.** Hermes's `recall` (`lib/mcp/recall.js`) asks the same finder, so it quotes the same passage with
   the same source, and says so when nothing told answers. It only reads; only the owner writes a note, in the app.
 - **What you've told Hubris** (`#business?told=1`), linked from the map: everything held, two forms to add to it, and

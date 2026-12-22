@@ -870,3 +870,41 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .dc-blank:not(.is-ruled):has(.dc-slot:empty) { display: none; }
   .is-ruled .dc-slot:empty, .dc-table .dc-slot:empty, .dc-total .dc-slot:empty { border-bottom: 1px solid var(--ink); }
 }
+
+/* the top of one thing's page (lib/thing_top.js): the facts that answer a phone call, then the tables behind them */
+.tt { margin: 0 0 var(--s-5); }
+.tt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin: 0 0 var(--s-4); }
+.tt-f { min-width: 0; padding: var(--s-3) var(--s-4) var(--s-4); box-shadow: -1px -1px 0 var(--rule); }
+.tt-f.is-warn { background: color-mix(in srgb, var(--ws-gold) 16%, transparent); }
+.tt-facts { overflow: hidden; }
+.tt-f dt { font-size: var(--t-12); color: var(--ink-3); }
+.tt-f dd { display: grid; gap: 4px; margin: 4px 0 0; }
+.tt-f b { font: var(--strong) var(--t-20) / 1.25 var(--font); color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tt-f b a { color: inherit; text-decoration: none; }
+.tt-f b a:hover { color: var(--blue-ink); text-decoration: underline; }
+.tt-f span { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
+.tt-c .ws-scroll { max-height: none; }
+.tt-c td small { display: block; font-size: var(--t-12); color: var(--ink-3); }
+.tt-c tbody th { white-space: normal; min-width: 11em; }
+.tt-more { border-top: 1px solid var(--rule); }
+.tt-more > summary { padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
+.tt-more thead { border-top: 1px solid var(--rule); }
+.tt-why { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); }
+.tt-asof { margin: 0; }
+.ob-day { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); }
+.ob-day [data-day-pick] { width: 46px; min-width: 0; padding-inline: 12px; color: transparent; }
+.ob-day [data-day-pick]::-webkit-datetime-edit { display: none; }
+.ob-act-f [data-act-said]:not(:empty) { padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-gold); background: var(--paper); color: var(--ink); }
+.ob-kept { margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-green); background: var(--paper-3); color: var(--ink); }
+/* on a phone each row stands as its name and then its answers, two across, each under what it is */
+@media (max-width: 760px) {
+  .tt-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tt-f { padding: var(--s-3); }
+  .tt-c .ws-table thead { display: none; }
+  .tt-c .ws-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-3); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
+  .tt-c .ws-table tbody tr:last-child { border-bottom: 0; }
+  .tt-c .ws-table:not(.ws-tool *, .bs *) :is(th, td):nth-child(n) { display: block; min-width: 0; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .tt-c .ws-table:not(.ws-tool *, .bs *) tbody th:nth-child(n) { grid-column: 1 / -1; font-weight: var(--strong); }
+  .tt-c .ws-table:not(.ws-tool *, .bs *) td:empty { display: none; }
+  .tt-c .ws-table td::before { content: attr(data-l); display: block; font-size: var(--t-12); color: var(--ink-3); }
+}

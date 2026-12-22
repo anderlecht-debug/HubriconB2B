@@ -19,6 +19,7 @@ import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
+import { mountHalf } from "/assets/owner-half.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -56,11 +57,20 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 
 // ── Home ──
 let view = null;
-// #home, #built, #wiring, or #account=<name> (an old #yours or #record opens Built): an account's page is the tree zoomed in on its branch (task 7d)
-const accountNow = () => (location.hash.startsWith("#account=") ? decodeURIComponent(location.hash.slice(9)) : null);
+// #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Built)
+const accountNow = () => { if (!location.hash.startsWith("#account=")) return null; const n = location.hash.slice(9).replace(/\+/g, " "); try { return decodeURIComponent(n); } catch { return n; } };
 const WAS = { yours: "built", record: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
 const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
+/**
+ * One page a customer: an old #account= link opens their page on the map, whoever made it. Before the owner's own sign-in
+ * (a sitting) the map is not open yet, so there a customer still opens as their branch.
+ */
+function settle() {
+  const name = accountNow(), p = new URLSearchParams(businessNow() ?? ""), to = (hash) => history.replaceState(null, "", hash);
+  if (name && !sitLoad()) to(`#business?${new URLSearchParams({ thing: "customer", key: name })}`);
+  else if (sitLoad() && p.get("thing") === "customer" && p.get("key") && p.size === 2) to(`#account=${encodeURIComponent(p.get("key"))}`);
+}
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
 /** The owner's own day, which can be a day behind or ahead of the server's. */
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -84,6 +94,7 @@ function sizes() {
 }
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
+const half = mountHalf();   // an action's form, half filled (assets/owner-half.js)
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
@@ -96,6 +107,7 @@ function draw({ glide = false } = {}) {
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), ...sizes() });
   if (mcpWasOpen) mcpShow();
+  half.back();
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
@@ -152,6 +164,7 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
 }
 
 async function open() {
+  settle();
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
@@ -160,6 +173,7 @@ async function open() {
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
   if (status !== 200) return showSignin(data.say ?? "Your tree didn't open. Try again in a minute.");
+  settle();   // the address can have changed while the page was on its way
   view = data.view;
   draw();
   carryIn();
@@ -319,6 +333,7 @@ let wasAccount = accountNow();
 let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
+  settle();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
@@ -354,6 +369,7 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", async (e) => {
   if (!e.target.closest?.("[data-sign-out]")) return;
   live?.reset();
+  half.clear();
   sitForget();
   view = null;
   await signOut();
@@ -841,12 +857,16 @@ document.addEventListener("submit", async (e) => {
   const btn = f.querySelector("[type=submit]");
   if (btn) btn.disabled = true;
   const args = Object.fromEntries(new FormData(f));
-  const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args } });
+  const { status, data } = await api("POST", { act: { name: f.dataset.act, kind: f.dataset.kind, key: f.dataset.key, args, today: today() } });
   if (status === 401) return showSignin();
+  if (status === 200) half.done(f);
+  if (data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }   // the page it was on is gone with it
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
-  if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
-  else if (out) out.textContent = data.say ?? "That didn't keep. Try again in a minute.";
+  if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note ob-kept" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
+  else if (out) out.textContent = data.say ?? "That didn't keep, and what you wrote is still here. Try again in a minute.";
+  // the box to put right, ready to type in
+  if (data.field) f.querySelector(`[name="${CSS.escape(data.field)}"]`)?.focus();   // elements.item is a method, so not by elements[name]
   if (btn) btn.disabled = false;
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept
