@@ -31,7 +31,7 @@ Nowhere else in customer-facing copy.
 
 ## Who earns what when it sells
 
-A rep earns 40% of the customer's first $2,500, once: $1,000, paid once the charge clears. A sales manager earns 5% of
+A rep earns 40% of what the customer paid for their first month, once ($1,000 on $2,500), paid once the charge clears. A sales manager earns 5% of
 the monthly revenue from the customers their team brought, every month those customers pay (`SALES.md`). Figures in
 `data/offer.json` `commission`.
 
@@ -40,7 +40,8 @@ the monthly revenue from the customers their team brought, every month those cus
 - `lib/checkout.js`: Stripe Checkout in subscription mode on the one price `STRIPE_CHECKOUT_PRICE_ID` names. Before it
   makes a card page it checks that price is $2,500, monthly, in dollars and active (`priceProblem`), and refuses if not.
 - `scripts/stripe-setup.mjs` (`npm run stripe:setup`) makes the $2,500 monthly price and archives every other price on
-  the product, so no old price can be charged.
+  the product, so no old price can be charged. A price a pay link's code names is kept (`codedPrice`): what each code
+  charges is written in Stripe and on the closers' copy, never here.
 - `scripts/offer-terms.test.mjs` fails a surface that states another price, or any earlier offer's charge rule (a month
   paid only once proven, a first payment that "starts it", money back).
 - `scripts/legal-pages.test.mjs` holds the terms to the plan above, and holds "contract" to the risk reversal.
