@@ -17,6 +17,8 @@
  * three changes, which wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
  * decimal, a zero and a bill entered twice (lib/odd.js shows them). The clock starts on the trial's day and runs on from there.
  *
+ * /files/next-invoices.csv and /files/next-bills.csv are the next files they would send: last week again, and this one.
+ *
  * With --new nothing has been sent yet: the owner signs in to the first step of onboarding (lib/onboarding.js), and the
  * company's own exports are at /files/invoices.csv, /files/bills.csv and /files/statement.csv to send.
  *
@@ -59,6 +61,7 @@ import { LiveError } from "../../lib/live_net.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
+import { nextBills, nextInvoices } from "./next_files.mjs";
 import { PAPERS, paperFile, standIn } from "./papers.mjs";
 
 const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), "../..");
@@ -213,6 +216,9 @@ location.replace("/app" + location.hash);
     if (p === "/signed-out") return new Response(door.replace('location.replace("/app" + location.hash);', 'location.replace("/app");'), { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": "__Host-hubricon_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" } });
     const sent = fresh && p.match(/^\/files\/(invoices|bills|statement)\.csv$/)?.[1];
     if (sent) return new Response(trial.live.world.files(day)[sent], { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } });
+    // the next file this owner would send, overlapping the last (scripts/trial/next_files.mjs)
+    const next = p.match(/^\/files\/next-(invoices|bills)\.csv$/)?.[1];
+    if (next) { const i = await store.inputs(ID); return new Response(next === "invoices" ? nextInvoices(i.rows) : nextBills(i.bills), { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } }); }
     if (ROOT_FILES[p]) return file(ROOT_FILES[p]);
     // only what lies inside /assets and /lib: a path that climbs out of them is not here
     const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
@@ -242,7 +248,9 @@ export async function listen(app, port = 4173) {
       for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
       const r = await app.fetch(new Request(`http://127.0.0.1${req.url.startsWith("/") ? req.url : "/"}`, { method: req.method, headers, body }));
       res.writeHead(r.status, Object.fromEntries(r.headers));
-      res.end(Buffer.from(await r.arrayBuffer()));
+      // sent on as it comes, so a file watched on its way through (lib/watched.js) is seen here as it is in production
+      if (r.body) for await (const part of r.body) res.write(part);
+      res.end();
     } catch (err) {
       res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
       res.end(`The trial's server broke: ${String(err?.message ?? err)}`);

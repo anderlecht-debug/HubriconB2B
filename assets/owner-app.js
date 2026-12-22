@@ -30,6 +30,7 @@ import { mountPages } from "/assets/pages.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
+import { isWatched, stagesIn, watching } from "/assets/together.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -208,7 +209,7 @@ async function packed(body) {
   try { small = await new Response(whole.stream().pipeThrough(new CompressionStream("gzip"))).blob(); } catch { return whole.size <= SEND_MOST ? plain : null; }
   return small.size <= SEND_MOST ? { type: "application/gzip", body: await small.arrayBuffer() } : null;
 }
-async function api(method, body, query = "", { sittingOnly = false } = {}) {
+async function api(method, body, query = "", { sittingOnly = false, watch = null } = {}) {
   // a sitting first: it is the newest thing this browser was handed, and signing in clears it. Without one, the
   // owner's own session travels as its cookie
   const sit = sitLoad();
@@ -219,9 +220,11 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   const sent = body ? await packed(body) : null;
   if (body && !sent) return { status: 413, data: { say: TOO_BIG } };
   try { res = await fetch(`/api/owner${query}`, {
-    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(sent ? { "content-type": sent.type } : {}) },
+    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(sent ? { "content-type": sent.type } : {}), ...(watch ? { "x-watch": "1" } : {}) },
     body: sent?.body,
   }); } catch { return { status: 0, data: {} }; }
+  // a file watched on its way through: each stage as the server tells it, then the answer (assets/together.js)
+  if (watch && isWatched(res)) { try { return await stagesIn(res, watch); } catch { return { status: 0, data: {} }; } }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
   if (sit && res.status === 401) {
@@ -331,9 +334,11 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   if (count) count.textContent = `Reading ${lines.toLocaleString("en-US")} lines`;
   await painted();
   let status = 0, data = {};
-  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
+  const seen = watching(name);
+  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly, watch: seen.on })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
+    seen.stop();
     unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
     if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
@@ -341,6 +346,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   }
   view = data.view;
   draw();
+  seen.stand(data.moved);
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
