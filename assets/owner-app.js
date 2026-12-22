@@ -16,6 +16,7 @@ import { WORDS } from "/lib/sign_in.js";
 import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
 import { sentSaid } from "/lib/paper_said.js";
+import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -86,7 +87,6 @@ let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.j
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
-  mapFirst();
   signin.hide();
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
@@ -148,14 +148,11 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   return { status: res.status, data };
 }
 
-/** Someone whose role opens the map alone lands on it, whatever room the address named. */
-function mapFirst() { if (view?.seat?.map && roomNow() !== "wiring" && businessNow() == null) history.replaceState(null, "", "#business"); }
-
 async function open() {
   const account = accountNow();
   const { status, data } = await api("GET", null, account ? `?account=${encodeURIComponent(account)}` : "");
   if (status === 401) return showSignin();
-  // a link to a customer's page, opened by someone whose role opens the map alone: their own first screen instead
+  // a link to a customer's page, opened by someone whose role does not open it: their own first screen instead
   if (status === 403 && account && !sitLoad()) { history.replaceState(null, "", location.pathname); return open(); }
   // signed in as someone no business is linked to: end that session, so the next try is clean
   if (status === 403 && !sitLoad()) await signOut();
@@ -319,7 +316,6 @@ let wasAccount = accountNow();
 let shownAt = location.href;   // the address of the screen drawn now
 addEventListener("hashchange", async () => {
   if (!view) return;
-  mapFirst();
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
     const { status, data } = await api("GET", null, `?account=${encodeURIComponent(accountNow())}`);
@@ -636,7 +632,7 @@ document.addEventListener("click", async (e) => {
 let resizing;
 // drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
 // screen that did turn waits while the owner is writing, or has a document open to print
-const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc]")
+const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-own-sheet-view], [data-kind-form]")
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
@@ -758,8 +754,8 @@ document.addEventListener("click", async (e) => {
     if (!away) draw();
     answeredAt = performance.now();
   }
-  // beside the card, where the tap was; at the top of Today once the last one is answered
-  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : "[data-join-said]");
+  // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
+  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
@@ -844,7 +840,11 @@ document.addEventListener("submit", async (e) => {
   if (btn) btn.disabled = false;
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept
-mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } } });
+const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
+const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
+// a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
+mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
+  drawn(html, at = null) { if (at != null) { history.replaceState(null, "", at); shownAt = location.href; } redrawn(html); } });
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;

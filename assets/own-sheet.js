@@ -8,7 +8,15 @@ const BIG = "That file is larger than I take in one go. Save the one sheet as it
 const MAX_BYTES = 4_000_000;   // under Vercel's 4.5 MB request limit
 const LOST = "That didn't go through. Check your connection and try again.";
 
-/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html, said): the kind's page again. */
+/** A chosen file as its sheets: { sheets: [{ name, text }] }, or { say }, why it can't be read. */
+export async function readBook(file) {
+  let got = null;
+  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true }); } catch { /* it could not be opened */ }
+  if (!got || got.ask) return { say: got?.ask ?? "I couldn't open that file. Try it again." };
+  return new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES ? { say: BIG } : { sheets: got.sheets };
+}
+
+/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again. -> { open(sheet) } */
 export function mountOwnSheet({ post, signin, drawn }) {
   let held = null, turn = 0;   // the sheet being looked at, and which ask is the newest: an older answer is not drawn
 
@@ -45,6 +53,13 @@ export function mountOwnSheet({ post, signin, drawn }) {
     return null;
   }
 
+  async function open(sheet) {
+    held = sheet;
+    const card = await look();
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: "nearest" });
+  }
+
   document.addEventListener("change", async (e) => {
     const input = e.target.closest?.("[data-own-sheet]"), file = input?.files?.[0];
     if (file) {
@@ -52,20 +67,14 @@ export function mountOwnSheet({ post, signin, drawn }) {
       input.value = "";   // the same file again, once it is fixed, is a new choice
       clear(); held = null;
       say(`Reading ${file.name}.`);
-      let got = null;
-      try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true }); } catch { /* it could not be opened */ }
+      const got = await readBook(file);
       if (mine !== turn || location.hash !== from) return;
-      if (!got || got.ask) return say(got?.ask ?? "I couldn't open that file. Try it again.");
-      if (new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES) return say(BIG);
-      held = { kind, name: file.name, sheets: got.sheets };
-      const card = await look();
-      card?.focus({ preventScroll: true });
-      card?.scrollIntoView({ block: "nearest" });
-      return;
+      if (got.say) return say(got.say);
+      return open({ kind, name: file.name, sheets: got.sheets });
     }
     if (!held) return;
     // another sheet of the same file has columns of its own
-    if (e.target.matches?.("[data-own-sheet-tab]")) { held = { ...held, which: Number(e.target.value), picks: null }; await look(); $("[data-own-sheet-tab]")?.focus(); return; }
+    if (e.target.matches?.("[data-own-sheet-tab]")) { held = { ...held, which: Number(e.target.value), picks: null, head: null }; await look(); $("[data-own-sheet-tab]")?.focus(); return; }
     // a tick is kept with the sheet, so it stays as the owner left it when the card is drawn again
     for (const [what, tick] of [["change", "[data-own-sheet-change]"], ["maybe", "[data-own-sheet-maybe]"]]) if (e.target.matches?.(tick)) { held = { ...held, [what]: e.target.checked }; await look(); $(tick)?.focus(); return; }
     const picks = e.target.closest?.("[data-own-sheet-picks]");
@@ -100,4 +109,6 @@ export function mountOwnSheet({ post, signin, drawn }) {
     if (out) out.disabled = false;
     say(status === 0 ? UNSURE : data.say ?? LOST);
   });
+  // a kind just set up from a sheet (assets/own-kind.js): the same sheet, looked at to fill it
+  return { open };
 }

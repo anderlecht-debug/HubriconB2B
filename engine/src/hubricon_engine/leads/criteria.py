@@ -4,8 +4,9 @@
   and 424, makers (manufacturing) 31 to 33. A maker qualifies on the same website signals a wholesaler
   does, which are what show it sells to businesses; the kinds that sell mostly to the public (retail
   bakeries, jewelers) are left off by their code.
-- Size: roughly 5 to 100 employees, as a stand-in for 50 or more accounts. The plan calls this a
-  starting guess. A website rarely says its headcount, so an unknown size passes and the lead says so.
+- Size: up to 100 employees, with no smallest size (Hagen, 2026-12-22: "so that you didn't discount
+  smaller shops"; it was 5). A website rarely says its headcount, so an unknown size passes and the lead
+  says so.
 - Website signals: "wholesale", "foodservice", "we deliver", "open an account". A link to an ordering
   portal is noted, since Hubris works alongside the software a business already runs.
 - Exclude: national giants, retail-only shops, franchise locations, and anyone over about 200 employees.
@@ -31,7 +32,7 @@ CRITERIA: dict = {
     "naics_prefixes": ("423", "424", "31", "32", "33"),
     # makers whose code says they sell to the public
     "maker_exclude": {"311811": "a retail bakery", "339910": "a jeweler"},
-    "employees_min": 5,
+    "employees_min": 1,
     "employees_max": 100,
     "employees_never": 200,
     "size_unknown_ok": True,
@@ -314,7 +315,7 @@ def qualify(business: dict, site: dict | None) -> dict:
             quoted = " and ".join(f'"{s}"' for s in sig[:3])
             said = f"its site says {quoted}" if sig else f'its name says "{named.group(0)}"'
             code = f" (NAICS {business['naics']})" if business.get("naics") else ""
-            size = f"about {emp} employees" if emp else "size not published"
+            size = f"about {emp} employee{'s' if emp > 1 else ''}" if emp else "size not published"
             app = f"; orders through {out['app']}" if out["app"] else ""
             kind = f"Makes {category}" if maker else f"{category[0].upper()}{category[1:]} wholesaler"
             out["why"] = f"{kind}{code}; {said}; {size}{app}."
