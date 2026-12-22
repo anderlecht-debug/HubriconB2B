@@ -46,6 +46,8 @@ proposes are the owner's alone.
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
   read on the map as that person sees it, so with the dollars held back there is nothing to say.
+- **Where work waits keeps its days and loses its dollars** (`lib/flow.js`): how long something has waited is open to
+  everyone, what it comes to is a price, and the list then no longer comes by who owes the most.
 - **Asks are refused unless listed** (`mayAsk`), and actions unless the role is named (`WHO`, `lib/ontology.js`).
 - **No way round through the database.** People an owner adds are kept in `business_people`, not `client_users`: older
   tables let a `client_users` seat read its rows straight from the database.
