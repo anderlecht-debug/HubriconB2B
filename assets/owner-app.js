@@ -604,10 +604,13 @@ document.addEventListener("submit", async (e) => {
   const words = box.value.trim();
   if (!words) { box.focus(); return; }
   button.disabled = true;
+  button.textContent = "Reading it…";
   const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
-  if (status === 200) { box.value = ""; view = data.view; draw(); }
-  else button.disabled = false;
+  // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
+  const now = $("[data-gap-words]");
+  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; draw(); }
+  else { button.disabled = false; button.textContent = "Tell Hubris"; }
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");

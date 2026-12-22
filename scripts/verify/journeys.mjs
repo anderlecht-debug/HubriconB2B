@@ -318,6 +318,41 @@ export const JOURNEYS = [
     },
   },
   {
+    surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, then says something Hubris isn't sure of, picks what they meant, and says another one a different way",
+    async go({ page, url, check, shot }) {
+      const send = async () => {
+        await page.click("[data-gap-form] button[type=submit]");
+        await page.waitForFunction(() => document.querySelector("[data-gap-said]")?.textContent);
+      };
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.waitForSelector("[data-gap-words]");
+      const box = await page.locator("[data-gap-words]").boundingBox(), rail = await page.locator(".yr-gaps").boundingBox();
+      check("the box they say it in is above their gaps", box.y < rail.y, `${box.y} against ${rail.y}`);
+      await page.locator("[data-gap-try]").first().click();
+      check("an example goes in the box, to be sent by them", (await page.inputValue("[data-gap-words]")).length > 10, await page.inputValue("[data-gap-words]"));
+      await send();
+      await page.locator('[data-own-p^="g:"]').first().waitFor();
+      await page.fill("[data-gap-words]", "which jobs lost money");
+      await send();
+      await page.locator(".yr-ask [data-gap-mean]").first().waitFor();
+      check("it says it isn't sure", /not sure what you meant/.test(await page.locator(".yr-ask").innerText()), await page.locator(".yr-ask").innerText());
+      await shot("asked");
+      const name = await page.locator(".yr-ask [data-gap-mean] b").first().innerText();
+      await page.locator(".yr-ask [data-gap-mean]").first().click();
+      await page.waitForFunction(() => /^Got it\./.test(document.querySelector("[data-gap-said]")?.textContent ?? ""));
+      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "which jobs lost money" }).innerText()).includes(name), name);
+      await page.fill("[data-gap-words]", "my guys never get the packing right");
+      await send();
+      await page.locator(".yr-ask [data-gap-again]").click();
+      check("their words are back in the box to change", (await page.inputValue("[data-gap-words]")) === "my guys never get the packing right", await page.inputValue("[data-gap-words]"));
+      await page.fill("[data-gap-words]", "which items sell slowest");
+      await send();
+      await page.locator('[data-own-p^="g:"]', { hasText: "Slowest sellers" }).waitFor();
+      check("the first way of saying it is gone", !(await page.locator(".yr-gaps").innerText()).includes("packing"), "both kept");
+      await shot("picked");
+    },
+  },
+  {
     surface: "app", name: "drop-folder-off", says: "while live connections are off, Settings says nothing of a drop folder", widths: ["desktop"],
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#wiring`, { waitUntil: "load" });
