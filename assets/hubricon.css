@@ -533,7 +533,6 @@ body.nav-locked { overflow: hidden; }
 /* 5 · three steps */
 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 .steps li { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-6) var(--s-5) var(--s-5); border-top: 2px solid var(--ink); background: var(--paper-2); border-radius: 0 0 var(--radius) var(--radius); }
-.step-n { font-size: var(--t-display-s); font-weight: var(--strong); letter-spacing: var(--track-display); color: var(--ink-4); line-height: 1; font-variant-numeric: tabular-nums; }
 .step-time { font-size: var(--t-12); font-weight: var(--strong); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--ink-3); }
 .steps p { font-size: var(--t-16); }
 
@@ -1537,18 +1536,16 @@ html:not(.v-js) .segmented { display: none; }
 .sp #stack .scope { margin-top: 0; }
 .sp .yours { border-color: var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: var(--shadow-lift); }
 .sp .yours > .wbar { margin: calc(-1 * var(--s-6)) calc(-1 * var(--s-6)) 0; border-radius: 12px 12px 0 0; }
-.sp #calls-list { list-style: none; padding-left: 0; display: grid; gap: 10px; counter-reset: call; }
-.sp #calls-list li { counter-increment: call; position: relative; padding: 14px 16px 14px 54px; border: 1px solid var(--rule-2); border-left: 3px solid var(--ink);
+.sp #calls-list { list-style: none; padding-left: 0; display: grid; gap: 10px; }
+.sp #calls-list li { padding: 14px 16px; border: 1px solid var(--rule-2); border-left: 3px solid var(--ink);
   border-radius: 10px; background: var(--paper); font-size: var(--t-16); line-height: 1.45; color: var(--ink); }
-.sp #calls-list li::before { content: counter(call, decimal-leading-zero); position: absolute; left: 16px; top: 16px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
 .sp #calls-list li .tone { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; color: var(--ink-3); }
 .sp .sp-pay.closecard { padding: var(--s-6) var(--s-5); gap: var(--s-3); }
 .sp .cc-title { max-width: 16ch; font-family: var(--font-display); font-size: var(--t-display-s); line-height: 1.1; letter-spacing: -0.015em; color: var(--ink); text-wrap: balance; }
 .sp .sp-pay .cta { flex-direction: column; justify-content: center; }
 .sp .sp-pay .cta .btn { width: 100%; }
-.sp #paid-next .scope { counter-reset: row; margin-top: var(--s-5); border: 1px solid var(--rule-2); border-bottom: 0; background: var(--paper-3); }
-.sp #paid-next .scope li { counter-increment: row; position: relative; padding: 14px 40px 14px 56px; border-top: 0; border-bottom: 1px solid var(--rule); }
-.sp #paid-next .scope li::before { content: counter(row, decimal-leading-zero); position: absolute; left: 16px; top: 17px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+.sp #paid-next .scope { margin-top: var(--s-5); border: 1px solid var(--rule-2); border-bottom: 0; background: var(--paper-3); }
+.sp #paid-next .scope li { position: relative; padding: 14px 40px 14px 16px; border-top: 0; border-bottom: 1px solid var(--rule); }
 @media (max-width: 760px) {
   .sp #meet-card { grid-template-columns: minmax(0, 1fr); padding: var(--s-4); margin-bottom: var(--s-6); }
   .sp-meet-next, .sp-meet-go, .sp-meet-copy { grid-column: 1; grid-row: auto; }
@@ -1635,12 +1632,11 @@ html:not(.v-js) .segmented { display: none; }
 
 /* -- the courses and their one-page cards, at the system's level. Screen only: paper keeps the sheet. */
 @media screen {
-  /* the cover: what you will do as a checklist; what is inside as numbered lesson cards */
+  /* the cover: what you will do as a checklist; what is inside as lesson cards */
   .course-page .outcomes li { padding-left: 36px; }
   .course-page .outcomes li::before { content: "✓"; top: 1px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ink); color: var(--paper-3); font-size: 12px; line-height: 1; }
-  .course-page .cover .contents ol { list-style: none; counter-reset: lesson; padding-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .course-page .cover .contents li { counter-increment: lesson; position: relative; padding: 14px 16px 14px 52px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
-  .course-page .cover .contents li::before { content: counter(lesson, decimal-leading-zero); position: absolute; left: 16px; top: 17px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-3); }
+  .course-page .cover .contents ol { list-style: none; padding-left: 0; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .course-page .cover .contents li { padding: 14px 16px; border: 1px solid var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
   .course-page .cover .contents li b { display: block; margin-bottom: 2px; font-family: var(--font-display); font-weight: var(--display-weight); font-size: var(--t-20); line-height: 1.2; letter-spacing: -0.01em; color: var(--ink); }
   /* a lesson: its template as a file card, check yourself as a card, do this now on the night */
   .course-page .tpl { justify-content: flex-start; padding: 14px 16px; border-color: var(--rule-2); border-radius: 12px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); }
@@ -1811,10 +1807,8 @@ a.ow-action { text-decoration: none; }
 .ow-payoff.is-sample .ow-payoff-b { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
 .ow-src { margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 /* what comes next on Today: what to do in ink, why under it; the Home Screen row the same, its taps under a link */
-.ow-next { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; counter-reset: ow-next; }
-.ow-next > li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--s-3); row-gap: 2px; counter-increment: ow-next; }
-.ow-next > li::before { content: counter(ow-next); grid-row: 1 / span 2; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; font: 12px / 1 var(--font-mono); color: var(--ink-2); border: var(--line-hair) solid var(--rule-2); border-radius: 50%; }
-.ow-next > li > * { grid-column: 2; }
+.ow-next { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+.ow-next > li { display: grid; row-gap: 2px; }
 .ow-next b { font-size: var(--t-16); font-weight: var(--strong); line-height: 1.4; color: var(--ink); }
 .ow-next span { font-size: var(--t-14); line-height: 1.45; color: var(--ink-2); }
 .ow-next-app .ow-install { max-width: none; font-size: inherit; }
@@ -2215,9 +2209,8 @@ a.ow-yes { text-decoration: none; }
 .sp-consent input[type="tel"] { min-height: 44px; max-width: 16rem; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); font: inherit; color: var(--ink); }
 .sp-check { display: flex; gap: var(--s-2); align-items: flex-start; }
 .sp-consent .cta-note { margin: 0; }
-.fd-next { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: grid; gap: var(--s-3); counter-reset: nx; }
-.fd-next li { counter-increment: nx; position: relative; padding-left: 34px; font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
-.fd-next li::before { content: counter(nx); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: var(--t-12); font-weight: var(--strong); }
+.fd-next { list-style: none; margin: 0 0 var(--s-2); padding: 0; display: grid; gap: var(--s-3); }
+.fd-next li { padding-top: var(--s-3); border-top: 1px solid var(--rule-2); font-size: var(--t-14); line-height: 1.5; color: var(--ink-2); }
 
 
 @media (min-width: 1000px) { .ow-home .ow-ready.is-on { max-width: none; } }
@@ -2239,7 +2232,6 @@ a.ow-yes { text-decoration: none; }
 }
 h1, h2 { font-weight: var(--head-weight); line-height: 1.02; }
 h3 { font-weight: var(--head-weight); letter-spacing: -0.02em; }
-.key { font-style: normal; color: var(--blue); }
 .mono { font-family: var(--font-mono); font-size: var(--t-12); letter-spacing: var(--track-mono); text-transform: uppercase; }
 :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 

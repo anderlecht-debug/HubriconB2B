@@ -73,7 +73,7 @@ def holds():
     x, y = t.p(3, 12)
     d.line([(330, 420), (x - 60, y - 8)], BLUE, 1.3)
     d.record(80, 316, "ITEM", [("Sold to", "Customers"), ("Priced in", "Prices"), ("Bought in", "Supplier bills"), ("On hand", "Stock")], "Thing")
-    return d.svg("The kinds of things the model holds, and one item with what it is linked to")
+    return d.svg("The kinds of things the map holds, and one item with what it is linked to")
 
 
 def reads():
@@ -95,7 +95,7 @@ def reads():
     x, y = t.p(6.6, 4.8)
     d.add(f'<path d="M{x:.0f} {y:.0f}C{x + 120:.0f} {y - 40:.0f} 960 250 1040 250" fill="none" stroke="{BLUE}" stroke-width="1.4"/>')
     d.record(1040, 190, "CUSTOMER", [("Orders", "Invoices"), ("Pays", "Payments"), ("Buys", "Invoice lines"), ("Terms", "You set it"), ("Owes", "Open invoices")], "From", 270)
-    return d.svg("Files on the left, the model in the middle, and one customer on the right with the file each line came from")
+    return d.svg("Files on the left, the map in the middle, and one customer on the right with the file each line came from")
 
 
 def builds():
@@ -119,7 +119,7 @@ def builds():
     for x, y, t in ((cx - 400, cy, "HUBRIS"), (cx + 400, cy, "HERMES"), (cx - 570, cy - 0, "YOU"), (cx + 570, cy, "ARGO")):
         d.tag(x, y, t, 118, 44, 16)
     d.add(f'<rect x="{cx - 112}" y="{cy - 28}" width="224" height="56" fill="{INK}"/><text x="{cx}" y="{cy + 6}" text-anchor="middle" font-size="18" {MONO} fill="#fff">PONEGLYPH</text>')
-    return d.svg("The model in the middle, with Hubris, Hermes, Argo and you joined to it")
+    return d.svg("The map in the middle, with Hubris, Hermes, Argo and you joined to it")
 
 
 # ------------------------------------------------------------------------------------------------ the Hubris diagram
@@ -244,7 +244,7 @@ def engine():
         yy = y + 40 + i * 30
         d.add(f'<path d="M{x + 14} {yy}h194" stroke="#c9cfe0" stroke-width=".8"/><text x="{x + 14}" y="{yy + 19}" font-size="12" fill="{INK}">{a}</text><text x="{x + 66}" y="{yy + 19}" font-size="12" fill="{INK}">{b}</text>'
               f'<rect x="{x + 114}" y="{yy + 6}" width="94" height="19" rx="9.5" fill="{TINT}"/><text x="{x + 161}" y="{yy + 19}" text-anchor="middle" font-size="11" fill="{INK}">{c}</text>')
-    return d.svg("Hubris: you and your engineer at the top, the lists you keep, what is being built and your own AI under you, the model of your business in the middle, and your files, what it watches, its checks and what you log below", "pu-art",
+    return d.svg("Hubris: you and your engineer at the top, the lists you keep, what is being built and your own AI under you, the map of your business in the middle, and your files, what it watches, its checks and what you log below", "pu-art",
                  '<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfddfb"/><stop offset="1" stop-color="#fff"/></linearGradient>')
 
 
@@ -257,7 +257,7 @@ def layers():
     t.wire([(2.1, 2.1), (2.1, 7.5), (7.5, 7.5)]); t.wire([(2.1, 2.1), (7.5, 2.1), (7.5, 7.5)], True); t.wire([(4.8, 2.1), (4.8, 7.5)])
     place(t, [("truck", 2.1, 2.1, 1.4, False), ("sheets", 4.8, 2.1, 1.1, False), ("shop", 7.5, 2.1, 1.3, True), ("crates", 2.1, 4.8, 1.2, False), ("plant", 4.8, 4.8, 1.8, False), ("coins", 7.5, 4.8, 1.1, False), ("drums", 2.1, 7.5, 1.2, False), ("gear", 4.8, 7.5, 1.2, False), ("rack", 7.5, 7.5, 1.3, True)])
     d.out += t.out
-    return d.svg("The model of a business in four layers", "pu-layers")
+    return d.svg("The map of a business in four layers", "pu-layers")
 
 
 # ------------------------------------------------------------------------------------------------ the Hermes panels

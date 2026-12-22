@@ -218,7 +218,7 @@ if (page === "apply") {
       if (r.status !== 200) { $("#bk-notice").textContent = r.data.say ?? "That link no longer works. You can book a new call below."; $("#bk-notice").hidden = false; return; }
       moving = moveToken; current = r.data.current.at; state.answers = { business: r.data.business };
       openBook(r.data);
-      $("#bk-book-h").innerHTML = 'Pick a <em class="key">new time</em> for your call.';
+      $("#bk-book-h").innerHTML = 'Pick a new time for your call.';
       $("#bk-map").textContent = `Your call is set for ${dayLong(current)} at ${clock(current)}. Pick a new time below, and that one opens again.`;
     });
   } else if (state.stage === "book" && state.id) {
@@ -261,7 +261,7 @@ if (page === "confirmed") (async () => {
     b = next;
     $("#bk-when").innerHTML = "";
     $("#bk-when").append(`${dayLong(b.at)} at ${clock(b.at)}`, Object.assign(document.createElement("small"), { textContent: `${zoneName}. ${b.minutes ?? 20} minutes.` }));
-    if (b.moved) $("#bk-done-h").innerHTML = 'Your call is <em class="key">moved</em>.';
+    if (b.moved) $("#bk-done-h").innerHTML = 'Your call is moved.';
     if (b.link && /^https:\/\//.test(b.link)) { $("#bk-join-a").href = b.link; $("#bk-join-a").target = "_blank"; $("#bk-join").hidden = false; }
     $("#bk-cal-google").href = b.calendar.google;
     $("#bk-cal-outlook").href = b.calendar.outlook;

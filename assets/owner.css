@@ -684,14 +684,13 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* onboarding (lib/onboarding_page.js): the four steps along the top, each said in words, and the step they are on */
 .op-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; }
-.op-step { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
+.op-step { display: grid; padding: var(--s-3) var(--s-4); border-bottom: 2px solid transparent; font-size: var(--t-14); line-height: 1.35; color: var(--ink-3); }
 .op-step + .op-step { border-left: 1px solid var(--rule); }
 .op-step b { font-weight: var(--strong); }
-.op-n { grid-row: 1 / span 2; font-variant-numeric: tabular-nums; }
 .op-said { grid-column: 2; font-size: var(--t-12); color: var(--ink-3); overflow-wrap: anywhere; }
 .op-step.is-done b, .op-step.is-here b { color: var(--ink); }
 .op-step.is-here { border-bottom-color: var(--blue); }
-.op-step.is-here .op-n, .op-step.is-here .op-said { color: var(--blue-ink); }
+.op-step.is-here .op-said { color: var(--blue-ink); }
 .op-stage { display: grid; gap: var(--s-4); min-width: 0; }
 .op-stage .op-card, .op-stage .yr-list { margin: 0; }
 .op-stage .yr-lists { margin: var(--s-2) 0 0; }
@@ -730,8 +729,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .is-setup .ow-setup-side .ow-has > .ow-panel.is-todo .ow-fold-go { flex: 1 1 100%; padding-left: calc(16px + var(--s-2)); }
 @media (max-width: 760px) {
   .op-path { grid-template-columns: minmax(0, 1fr); }
-  .op-step { grid-template-columns: auto auto minmax(0, 1fr); align-items: baseline; padding: var(--s-2) var(--s-3); border-bottom: 0; }
-  .op-n { grid-row: 1; }
+  .op-step { grid-template-columns: auto minmax(0, 1fr); column-gap: var(--s-2); align-items: baseline; padding: var(--s-2) var(--s-3); border-bottom: 0; }
   .op-said { grid-column: 3; text-align: right; }
   .op-step + .op-step { border-left: 0; border-top: 1px solid var(--rule); }
   .op-step.is-here { box-shadow: inset 2px 0 0 var(--blue); }
