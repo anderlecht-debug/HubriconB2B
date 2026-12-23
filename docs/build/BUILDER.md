@@ -193,7 +193,9 @@ while the welcome is still up.
   is the way forward again, unless a newer one already waits.
 - **A save and a turn at the same moment.** Every save names the version it was made under. If that is no longer the one on, it is refused in the same
   database transaction, and nothing is left at a step that is gone (`lib/built/turns.test.mjs`).
-- **Our words never show a property's id** (`lib/built/words.js`, `called` in `lib/built/manifest.js`).
+- **Our words never show a property's id** (`lib/built/words.js`, `called` in `lib/built/manifest.js`): not in what it keeps, a refusal, a sheet or a
+  reminder. A property whose `means` is only its id again is refused at write. A call the piece's own code made wrongly has the code `asked` or
+  `undeclared`: the owner reads that something is off, and the words with the ids go to its writer through software_check and the list of what went wrong.
 
 - The page asks the frame for a sign of life. One that stops answering is taken off the screen, said plainly, with the
   version before offered. An error is said under the piece. Each is kept through the store, for our private page later.

@@ -104,7 +104,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.tall === "number") return grow(m.tall);
     if (typeof m.redrawn === "boolean") return on.redrawn?.(m.redrawn);
-    if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500));
+    if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500), typeof m.code === "string" ? m.code.slice(0, 20) : undefined);
     const key = m.home === true ? "home" : m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }

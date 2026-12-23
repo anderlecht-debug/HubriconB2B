@@ -68,7 +68,7 @@ const STEPS = [{ name: "Jobs", does: "Where each job is.", adds: [{ id: "paint_j
   { "index.html": "<main><div id=go></div><div id=b></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "paint_job", sort: "job" });
   kit.board("#b", { rows, step: "step", steps: ["Cut", "Painted"], card: (r) => ({ title: r.job }), onOpen: (r) => kit.open({ title: r.job, fill: (el) => kit.form(el, { fields: [{ id: "job", label: "Name", value: r.job }], onSave: async (v) => { if (v.job === "bug") return missing.thing; throw new Error("No renaming"); }, onRemove: async () => { throw new Error("It has been painted, so it stays"); } }) }),
     onMove: async (r, to) => { if (r.job === "Stuck") throw new Error("Stuck has no paint yet"); if (r.job === "Broken") return r.nothing.here; await hub.save([{ do: "edit", kind: "paint_job", key: r.key, values: { step: to } }]); await load(); } }); }
-document.querySelector("#go").replaceChildren(kit.button("Add three", async () => { await hub.save(["Broken", "Fine", "Stuck"].map((job) => ({ do: "add", kind: "paint_job", values: { job, step: "Cut", due: "today" } }))); await load(); }));
+document.querySelector("#go").replaceChildren(kit.button("Add three", async () => { await hub.save(["Broken", "Fine", "Stuck"].map((job) => ({ do: "add", kind: "paint_job", values: { job, step: "Cut", due: "today" } }))); await load(); }), kit.button("Ask wrongly", () => hub.read({ kind: "paint_job", sort: "by_day" })));
 hub.changed(load); await load();`, "checks.js": `check("draws what it saves", async (t) => { await hub.save([{ do: "add", kind: "paint_job", values: { job: "From the check", step: "Cut", due: "+2" } }]); t.sees("From the check"); });
 check("a rule in words", async (t) => { await t.press("Add three"); await t.fill("Move Stuck to", "Painted"); t.sees("Stuck has no paint yet"); });
 check("a mistake in the code", async (t) => { await t.press("Add three"); await t.fill("Move Broken to", "Painted"); });
@@ -83,6 +83,9 @@ test("a rule thrown in a handler is said in its own words and the part goes back
   await s.frame.getByRole("button", { name: "Fine" }).click(); await s.frame.getByRole("button", { name: "Remove" }).click(); await says(/^It has been painted, so it stays$/);
   await s.frame.getByRole("button", { name: "Save" }).click(); await s.sees(/No renaming/);
   await s.frame.getByLabel("Name").fill("bug"); await s.frame.getByRole("button", { name: "Save" }).click(); await s.sees(/Something in this went wrong/); await says(/missing is not defined/);
+  // asked for wrongly: the owner reads that something is off, and never the id; its writer hears which
+  await s.frame.getByRole("button", { name: "Cancel" }).click(); await s.frame.getByRole("button", { name: "Ask wrongly" }).click(); await says(/^Its code asked for something in a way that can't be answered, so part of it may not work\. Your Claude can see what\.$/); assert.doesNotMatch(await s.around(), /by_day/);
+  assert.match(JSON.stringify(await app.built.failures(app.id, pid)), /no by_day to sort by/);
   const r = await ran(pid, n), of = (name) => r.checks.find((k) => k.name === name);
   assert.equal(of("draws what it saves").ok, true, JSON.stringify(of("draws what it saves"))); assert.match(of("draws what it saves").drawn, /From the check/); assert.deepEqual(of("draws what it saves").today.map((x) => x.says), ["From the check is due"]);
   assert.equal(of("a rule in words").ok, true); assert.deepEqual(of("a rule in words").refused, ["Stuck has no paint yet"]); assert.deepEqual(of("a rule in words").errors, []);

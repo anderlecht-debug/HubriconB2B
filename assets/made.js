@@ -5,6 +5,8 @@ import { reportOf, runPiece } from "/assets/built-frame.js";
 import { backBox, onBox } from "/assets/made-on.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
 
+/** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
+const ITS = ["asked", "undeclared"];
 const LOST = "The connection dropped. Try it again.", LOOK = 2000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
@@ -156,7 +158,9 @@ export function mountMade({ api, signin }) {
     const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); if (chromium && Number(chromium.version) < 152) return stopped("This browser is too old to keep your software closed in. Update it, then open this again.");
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
-      refused(words, code) { if (over && code !== "newer") return; over = code === "newer"; say(words, code === "newer" ? button("Open it again", () => open()) : null); },
+      // asked for wrongly by its own code: its writer reads what, ids and all, and the owner that something is off
+      refused(words, code) { if (ITS.includes(code)) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); return say(data.draft ? "Its code asked for something in a way that can't be answered, so part of it may not work. Your Claude can see what." : "Something in this one went wrong, so part of it may not work.", backOffer()); }
+        if (over && code !== "newer") return; over = code === "newer"; say(words, code === "newer" ? button("Open it again", () => open()) : null); },
       saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },

@@ -135,7 +135,7 @@
   const wrong = (what) => { const said = S(what).slice(0, 500); if (errors.length < 30 && !errors.includes(said)) errors.push(said); moved = performance.now(); send({ error: said }); };
   const where = (err, file, line) => `${err?.message ?? err}${line ? `, ${file}` : ""}${line ? ` line ${line}` : ""}`;
   G.addEventListener("error", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.error?.stack ?? "") ?? /(app|checks|kit)\.js/.exec(e.filename ?? ""); wrong(where(e.error ?? e.message, at ? `${at[1]}.js` : "", at?.[2] ?? e.lineno)); });
-  G.addEventListener("unhandledrejection", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.reason?.stack ?? ""); if (e.reason?.code) { e.preventDefault(); if (e.reason.code === "said") refused.push(S(e.reason.message).slice(0, 500)); return send({ refused: S(e.reason.message).slice(0, 500) }); } wrong(where(e.reason, at ? `${at[1]}.js` : "", at?.[2])); });
+  G.addEventListener("unhandledrejection", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.reason?.stack ?? ""); if (e.reason?.code) { e.preventDefault(); if (e.reason.code === "said") refused.push(S(e.reason.message).slice(0, 500)); return send({ refused: S(e.reason.message).slice(0, 500), code: S(e.reason.code) }); } wrong(where(e.reason, at ? `${at[1]}.js` : "", at?.[2])); });
   G.addEventListener("securitypolicyviolation", (e) => { if (port) wrong(`Nothing outside can be reached from in here (${e.effectiveDirective}${e.blockedURI ? `, ${S(e.blockedURI).slice(0, 80)}` : ""}).`); });
 
   // ── what is on the screen, in words, for software_check ──
