@@ -22,8 +22,8 @@ async function write(manifest, files, pid = null) {
   return { pid: piece.id, n: version.n };
 }
 /** Signed in as the owner, or as a role, with the piece on the screen. */
-async function screen(pid, { as = null, width = 1280, height = 860 } = {}) {
-  const ctx = await browser.newContext({ viewport: { width, height } }), p = await ctx.newPage(); await p.goto(`${url}/${as ? `as/${as}` : ""}#business?piece=${pid}`);
+async function screen(pid, { as = null, width = 1280, height = 860, from = url } = {}) {
+  const ctx = await browser.newContext({ viewport: { width, height } }), p = await ctx.newPage(); await p.goto(`${from}/${as ? `as/${as}` : ""}#business?piece=${pid}`);
   const frame = p.frameLocator(".md-box iframe"), until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(100)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
   return { p, frame, until, text: () => frame.locator("body").innerText({ timeout: 1500 }), around: () => p.locator("[data-made]").innerText(), said: () => p.locator(".md-said").innerText(), sees: async (re, ms) => { if (!await until(async () => re.test(await frame.locator("body").innerText({ timeout: 1500 })), ms)) assert.fail(`${re} isn't on the screen: ${await p.locator("[data-made]").innerText()}\n${await frame.locator("body").innerText({ timeout: 1500 }).catch(() => "(no frame)")}`); }, close: () => ctx.close() };
 }
@@ -198,4 +198,31 @@ test("whose words and sums a piece is made of is said beside it, on or not, with
   const { pid, n } = await write(...PARTS), s = await screen(pid), by = s.p.locator(".md-by"); await s.sees(/Tarts/);
   assert.match(await by.locator("summary").innerText(), /^Your own Claude wrote this, sums included\./); await by.locator("summary").click(); const words = await by.innerText(); assert.match(words, /Customers\s+account, from sales\.csv/i); assert.match(words, /last cost, from .*\.csv/); if (process.env.OUT) await s.p.screenshot({ path: `${process.env.OUT}/by.png` });
   await s.close();
+});
+
+/** The owner's press, on a screen: Turn it on, and its yes. */
+const turnOn = async (s) => { await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\.|went wrong/.test(await s.said())), await s.said()); };
+
+test("two servers over one store: what is entered and turned on through one is there through the other, and each hears of a newer version", async () => {
+  const two = await appOf({ key: "ashgrove", built: app.built }), other = await listen(two, 0), there = other.url.replace(/\/$/, "");
+  try {
+    const { pid } = await write(...trucks("lorry_two")), a = await screen(pid), b = await screen(pid, { from: there });
+    await a.sees(/Seen by owner/); await b.sees(/Seen by owner/); await a.frame.getByRole("button", { name: "Add a truck" }).click(); await a.sees(/Lorry 1/); await b.p.reload(); await b.sees(/Lorry 1/);
+    await turnOn(b); await a.p.goto(`${url}/#business?piece=${pid}`); await a.p.reload(); await a.sees(/Lorry 1/); assert.ok(await a.until(async () => /Take it out/.test(await a.around())), await a.around());
+    await a.frame.getByRole("button", { name: "Add a truck" }).click(); await a.sees(/Lorry 2/); await b.p.reload(); await b.sees(/Lorry 2/);
+    const v = await app.built.version(app.id, pid, 1); await app.built.addVersion(app.id, { piece: pid, manifest: v.manifest, files: v.files, at: new Date().toISOString() });
+    for (const s of [a, b]) { assert.ok(await s.until(async () => /wrote a newer version/.test(await s.said())), await s.said()); await s.close(); }
+  } finally { other.server.close(); }
+});
+
+test("a version that breaks once it is on says so and gives the last one back; and one whose reading is gone says that", async () => {
+  const [m, f] = trucks("lorry_bad"), { pid } = await write(m, f), s = await screen(pid); await s.sees(/Seen by owner/); await turnOn(s); await s.sees(/Seen by owner/);
+  // it draws, and then its code stops at something: only in the newer one
+  await write(m, { ...f, "app.js": `${f["app.js"].replace("Seen by", "Second one, seen by")}\nif (!(await hub.read({ kind: "lorry_bad" })).rows.length) nowhere.at.all();` }, pid); await s.p.goto(`${url}/#business?piece=${pid}&draft=1`); await s.p.reload(); await s.sees(/Second one/); await turnOn(s);
+  assert.ok(await s.until(async () => /Something in this one went wrong, so part of it may not work\./.test(await s.said())), await s.said()); await s.p.locator(".md-said").getByRole("button", { name: "Put the last version back" }).click();
+  assert.ok(await s.until(async () => { const t = await s.text(); return /Seen by owner/.test(t) && !/Second one/.test(t); }), await s.text());
+  // another piece reads its trucks; then it is taken out
+  const reader = await write({ name: "How many", does: "Counts our trucks.", reads: { lorry_bad: ["truck"] }, open_to: [] }, { "index.html": "<main><p id=n></p></main>", "app.js": 'document.querySelector("#n").textContent = "Trucks: " + (await hub.read({ kind: "lorry_bad" })).total;' }), r = await screen(reader.pid);
+  await r.sees(/Trucks: 0/); await turnOn(r); await s.p.locator("[data-made]").getByRole("button", { name: "Take it out" }).click(); assert.ok(await s.until(async () => /taken out/.test(await s.around())), await s.around());
+  await r.p.reload(); assert.ok(await r.until(async () => /Something this reads is gone: .*What stands on it may be empty or wrong\./.test(await r.around())), await r.around()); await s.close(); await r.close();
 });

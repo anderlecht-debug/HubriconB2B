@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { isOn, liveBuilt } from "../lib/built/live.js";
 import { handleMcp } from "../lib/mcp/routes.js";
 
 /**
@@ -17,12 +18,8 @@ import { handleMcp } from "../lib/mcp/routes.js";
 // software_check waits up to 45 seconds for the owner's open screen to answer (lib/mcp/software.js)
 export const config = { maxDuration: 60 };
 
-const deps = () => ({
-  env: process.env,
-  makeDb: () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
-    auth: { persistSession: false },
-  }),
-});
+const makeDb = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
+const deps = () => ({ env: process.env, makeDb, built: isOn(process.env) ? liveBuilt({ env: process.env, db: makeDb() }) : null });
 
 export const POST = (request) => handleMcp(request, deps());
 export const GET = (request) => handleMcp(request, deps());
