@@ -1,0 +1,930 @@
+{
+"_": "Asks for software as invented owners say them, and what each has to come back with. Written before any answer was looked at. scripts/trial/software_bench.mjs scores them.",
+"asks": [
+{
+"words": "I want to see which job runs on which press and when",
+"of": "job",
+"has": [
+"lane",
+"day",
+"state"
+],
+"draws": [
+"lanes",
+"board"
+],
+"states": [],
+"place": "press",
+"links": [],
+"group": "six"
+},
+{
+"words": "we've got four CNC machines and I need a schedule of what job is on each one each day",
+"of": "job",
+"has": [
+"lane",
+"day"
+],
+"draws": [
+"lanes"
+],
+"states": [],
+"place": "machine",
+"links": [],
+"group": "six"
+},
+{
+"words": "a board for the shop floor showing what's running on every lathe this week",
+"of": "job",
+"has": [
+"lane",
+"day"
+],
+"draws": [
+"lanes"
+],
+"states": [],
+"place": "lathe",
+"links": [],
+"group": "six"
+},
+{
+"words": "schedule jobs on our 3 ovens, 10 hours a day, and tell me what's going to be late",
+"of": "job",
+"has": [
+"lane",
+"day",
+"hours",
+"due"
+],
+"draws": [
+"lanes"
+],
+"states": [],
+"place": "oven",
+"links": [],
+"group": "six"
+},
+{
+"words": "I need to keep track of our permits, when each one is due and where it stands",
+"of": "permit",
+"has": [
+"expires",
+"state"
+],
+"draws": [
+"board",
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "track every mold we have, which customer owns it, where it is and when it needs service",
+"of": "mold",
+"has": [
+"customer",
+"where",
+"next"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "something to keep up with our bee yards: where each one is and when we last checked it",
+"of": "bee yard",
+"has": [
+"where",
+"last"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "keep a list of certifications for the crew and warn me before they run out",
+"of": "certification",
+"has": [
+"who",
+"expires"
+],
+"draws": [
+"rows",
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "for every job I want the price, the hours and the bills and whether we made money on it",
+"of": "job",
+"has": [
+"price",
+"hours",
+"bills"
+],
+"draws": [
+"made"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "did we make money on this job or not, that's all I want to know for each job",
+"of": "job",
+"has": [
+"price",
+"hours",
+"bills"
+],
+"draws": [
+"made"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "I quote a job at one price and never know what it really cost me in labor and material",
+"of": "job",
+"has": [
+"price",
+"hours",
+"bills"
+],
+"draws": [
+"made"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "our machines stop all the time and I want to know why and for how long",
+"of": "stop",
+"has": [
+"place",
+"why",
+"long"
+],
+"draws": [
+"why"
+],
+"states": [],
+"place": "machine",
+"links": [],
+"group": "six"
+},
+{
+"words": "track downtime on the packaging lines, the reason and the minutes lost",
+"of": "stop",
+"has": [
+"place",
+"why",
+"long"
+],
+"draws": [
+"why"
+],
+"states": [],
+"place": "line",
+"links": [],
+"group": "six"
+},
+{
+"words": "every time the dough mixer goes down write down what broke and how long we lost",
+"of": "stop",
+"has": [
+"why",
+"long"
+],
+"draws": [
+"why"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "I want the day's deliveries with who signed for each one",
+"of": "delivery",
+"has": [
+"day",
+"sign",
+"customer"
+],
+"draws": [
+"run"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "six"
+},
+{
+"words": "my driver needs a list of today's stops on his phone and have the customer sign",
+"of": "delivery",
+"has": [
+"day",
+"sign",
+"customer"
+],
+"draws": [
+"run"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "six"
+},
+{
+"words": "deliveries by day, which truck took it and who signed",
+"of": "delivery",
+"has": [
+"day",
+"sign"
+],
+"draws": [
+"run"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "six"
+},
+{
+"words": "I want to follow every quote from when they ask to when we win it or lose it",
+"of": "quote",
+"has": [
+"customer",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [
+"Won",
+"Lost"
+],
+"place": null,
+"links": [
+"customer"
+],
+"group": "six"
+},
+{
+"words": "track quotes: asked, sent, won, lost",
+"of": "quote",
+"has": [
+"state",
+"customer"
+],
+"draws": [
+"board"
+],
+"states": [
+"Asked",
+"Sent",
+"Won",
+"Lost"
+],
+"place": null,
+"links": [
+"customer"
+],
+"group": "six"
+},
+{
+"words": "somewhere to see which quotes are still out there and who I should call back",
+"of": "quote",
+"has": [
+"state",
+"customer"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "six"
+},
+{
+"words": "we send samples out and never know if they liked them",
+"of": "sample",
+"has": [
+"customer",
+"state",
+"sent"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "track warranty claims, who it's for, what broke and whether we fixed it",
+"of": "claim",
+"has": [
+"customer",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "I need to know who has which tool and when it's coming back",
+"of": "tool",
+"has": [
+"holder",
+"back"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "our trucks need oil changes and inspections, tell me when each is coming up",
+"of": "truck",
+"has": [
+"next"
+],
+"draws": [
+"rows",
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "we loan kegs to bars and lose half of them",
+"of": "keg",
+"has": [
+"customer",
+"out"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "keep track of customer complaints and what we did about them",
+"of": "complaint",
+"has": [
+"customer",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "each print job goes through design, proof, print, and pickup",
+"of": "print job",
+"has": [
+"state"
+],
+"draws": [
+"board"
+],
+"states": [
+"Design",
+"Proof",
+"Print",
+"Pickup"
+],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "which crew is on which install and what day",
+"of": "install",
+"has": [
+"lane",
+"day"
+],
+"draws": [
+"lanes"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "wedding cake orders with the pickup date, flavor and who it's for",
+"of": "order",
+"has": [
+"customer",
+"due"
+],
+"draws": [
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "I want to see every kiln firing, what was in it and how it came out",
+"of": "firing",
+"has": [],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "a place to log every batch of soap, when it was poured and when it's cured",
+"of": "batch",
+"has": [],
+"draws": [
+"rows",
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "repairs that come in: whose it is, what's wrong, when I promised it and if it's ready",
+"of": "repair",
+"has": [
+"customer",
+"due",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "keep track of the new hires and what training each has finished",
+"of": "training",
+"has": [
+"who",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "track the rolls of fabric, how many yards are left and where they are",
+"of": "roll",
+"has": [
+"qty",
+"where"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "safety inspections every month for each forklift",
+"of": "forklift",
+"has": [
+"next",
+"last"
+],
+"draws": [
+"rows",
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "which racks went to which customer and when they come back",
+"of": "rack",
+"has": [
+"customer",
+"back"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "the engraving orders, what it says, who it's for, and is it done",
+"of": "order",
+"has": [
+"customer",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "I'd like an app for our recalls, which lot and who we told",
+"of": "recall",
+"has": [],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "purchase requests from the guys that I say yes or no to",
+"of": "purchase request",
+"has": [
+"state",
+"who"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "a schedule for the paint booth, which car is in and which day",
+"of": "car",
+"has": [
+"lane",
+"day"
+],
+"draws": [
+"lanes"
+],
+"states": [],
+"place": "booth",
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "track our gauges and when each has to be calibrated",
+"of": "gauge",
+"has": [
+"next"
+],
+"draws": [
+"rows",
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "we have hives in 14 yards and I need to know when each was fed",
+"of": "hive",
+"has": [
+"last"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "the greenhouse benches, what's planted on each and when it ships",
+"of": "bench",
+"has": [],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "visits our service guys make, which customer, what day and what they did",
+"of": "visit",
+"has": [
+"customer",
+"day",
+"who"
+],
+"draws": [
+"calendar"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "keep up with trade show leads and who followed up",
+"of": "lead",
+"has": [
+"who",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "a log of every weld with who did it and if it passed",
+"of": "weld",
+"has": [
+"who",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "dumpster rentals: where it's sitting, who has it, when we pick it up",
+"of": "dumpster",
+"has": [
+"where",
+"customer",
+"back"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "rush orders need their own board so nobody misses one",
+"of": "rush order",
+"has": [
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "returns that come back from stores, the reason and if we credited them",
+"of": "return",
+"has": [
+"customer",
+"why",
+"state"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "I keep the pallets we owe back to each supplier in my head",
+"of": "pallet",
+"has": [
+"supplier"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [
+"supplier"
+],
+"group": "not designed for"
+},
+{
+"words": "track casting patterns: which shelf, which customer, last used",
+"of": "pattern",
+"has": [
+"where",
+"customer",
+"last"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [
+"customer"
+],
+"group": "not designed for"
+},
+{
+"words": "which embroidery job is on which head and is the thread in",
+"of": "embroidery job",
+"has": [
+"lane"
+],
+"draws": [
+"lanes"
+],
+"states": [],
+"place": "head",
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "I want to stop using the whiteboard for what's getting finished today",
+"of": "job",
+"has": [
+"state",
+"day"
+],
+"draws": [
+"board"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "sign out sheet for the company vans",
+"of": "van",
+"has": [
+"holder",
+"out",
+"back"
+],
+"draws": [
+"rows"
+],
+"states": [],
+"place": null,
+"links": [],
+"group": "not designed for"
+},
+{
+"words": "which customers haven't ordered in 60 days",
+"of": null,
+"why": "list",
+"group": "not software"
+},
+{
+"words": "who owes me money",
+"of": null,
+"why": "list",
+"group": "not software"
+},
+{
+"words": "what should I order this week",
+"of": null,
+"why": "list",
+"group": "not software"
+},
+{
+"words": "which items lose money",
+"of": null,
+"why": "list",
+"group": "not software"
+},
+{
+"words": "top ten customers by what they bought last year",
+"of": null,
+"why": "list",
+"group": "not software"
+},
+{
+"words": "show me prices that went up from my suppliers",
+"of": null,
+"why": "list",
+"group": "not software"
+},
+{
+"words": "let customers order online",
+"of": null,
+"why": "not ours",
+"group": "not software"
+},
+{
+"words": "do my payroll",
+"of": null,
+"why": "not ours",
+"group": "not software"
+},
+{
+"words": "text every customer when their job is done",
+"of": null,
+"why": "not ours",
+"group": "not software"
+},
+{
+"words": "it's too hard to find good help",
+"of": null,
+"why": "nothing said",
+"group": "not software"
+}
+]
+}
