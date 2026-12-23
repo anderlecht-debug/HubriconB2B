@@ -22,7 +22,7 @@ export function over(pg, { db = capped(pg.db) } = {}) {
   const wrap = (store, known) => {
     // tests call a business "trial"; the database wants one of its own clients
     const idFor = (id) => known.get(id) ?? known.set(id, (async () => { const uuid = randomUUID(); await pg.sql("insert into public.clients (id, contact_email, company_name) values ($1, $2, 'Made up')", [uuid, `${uuid}@example.com`]); return uuid; })()).get(id);
-    const s = Object.fromEntries(Object.entries(store).map(([k, fn]) => [k, k === "open" ? () => wrap(store.open(), known) : k === "reminding" ? async () => { const mine = new Set(await Promise.all(known.values())); return (await fn()).filter((x) => mine.has(x.client)); } : async (id, ...rest) => fn(await idFor(id), ...rest)]));
+    const s = Object.fromEntries(Object.entries(store).map(([k, fn]) => [k, k === "open" ? () => wrap(store.open(), known) : k === "reminding" ? async () => { const mine = new Map(await Promise.all([...known].map(async ([name, id]) => [await id, name]))); return (await fn()).filter((x) => mine.has(x.client)).map((x) => ({ ...x, client: mine.get(x.client) })); } : async (id, ...rest) => fn(await idFor(id), ...rest)]));
     ids.set(s, idFor); return s;
   };
   return { newStore: () => wrap(databaseBuilt(db), new Map()), idFor: (s, id) => ids.get(s)(id) };
