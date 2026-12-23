@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/called.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -78,7 +78,11 @@ nothing to fill in or press.
   dollars for every customer. `lib/typed_in.js` finds one by giving everything the formula reads other values and seeing whether the answer
   moves. Argo's check says it is a thing to look at, and it stays marked "typed in, not from your files" on the list, on Today, in a
   download and on paper, with no line of a file beside it as its proof. A number that stands in where the files have none is marked
-  too. One added to or taken off what the files say is said before the yes, and in the sum, but not marked on the list.
+  too. So is one worked out with a typed number, whether it was added, taken off, multiplied or divided by. The mark goes wherever the figure goes, and the sum itself is in words before the yes. Of our own recipes only
+  `margin_fell` and `ordering_less` hold a number, and they are named in the code. The same sums sent by an owner's AI are marked.
+- **A figure is what it is called** (`lib/called.js`). The files hold what is overdue, owed, on hand, paid. One called by such a name and
+  not worked out from it is refused at the connector, which tells their AI why, what to work it out from, and what to call it
+  instead. One already waiting is not drawn. Where the owner gives the name by hand, a sentence under the list says it.
 - **No name or label passes for ours** (`lib/ai_words.js`). One that names Hubricon or one of the four systems, carries a phone
   number or a web address, or mixes two alphabets is refused at the connector, and checked again before it is shown. A customer of
   theirs called Argo Supply is still Argo Supply. A character that can't be seen is taken out of every word.
@@ -99,7 +103,7 @@ The press goes back from the version on that screen only, so two people pressing
 
 ## Checks
 
-- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
+- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/called.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
   have moved is set beside what moved, counted from the lines themselves. Run it after a change to what a
