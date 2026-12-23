@@ -1831,6 +1831,50 @@ await context.setOffline(true);
     },
   },
   {
+    surface: "app", name: "on-its-way", says: "a shop that keeps no purchase orders: what is on order says it isn't known, each supplier's order asks once what is already on its way, and the answer takes it off the number until their next bill",
+    allow: [/400/],
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
+      const sold = new Map(), many = new Map();
+      for (const r of had.rows) if (r.when > back(end, 112) && r.qty > 0) sold.set(r.code, (sold.get(r.code) ?? 0) + r.qty / 16);
+      for (const b of had.bills) if (!b.credit && b.qty > 0) many.set(b.code, (many.get(b.code) ?? 0) + 1);
+      const items = [...new Map(had.bills.filter((b) => !b.credit && sold.get(b.code) > 5 && many.get(b.code) > 4).map((b) => [b.code, b])).values()].slice(0, 4);
+      await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
+      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [] });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="card:orders"]').click();
+      await page.waitForSelector("[data-buying=orders]");
+      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.waitForSelector("form[data-paperwork]");
+      const order = page.locator("[data-pw-order]").first(), key = await order.getAttribute("data-pw-order"), mine = page.locator(`[data-pw-order="${key}"]`), row = mine.locator("[data-pw-row]").first(), cell = row.locator('[data-l="On order"]'), qty = row.locator("[name=qty]"), way = mine.locator(".mk-way");
+      check("what is on order is said not to be known, never none", (await page.locator('[data-l="On order"]').allInnerTexts()).every((x) => x.trim() === "Not known"), (await page.locator('[data-l="On order"]').allInnerTexts()).join(", "));
+      check("each supplier's order asks once what is already on its way", (await way.count()) === 1 && /already on its way, or here since your count and not billed yet\?/.test(await way.innerText()), await way.innerText());
+      const before = Number(await qty.inputValue());
+      await shot("asked", { fullPage: true });
+      await way.locator("summary").click();
+      const box = way.locator("[data-way-item]").first(), some = Math.max(1, Math.floor(before / 4));
+      await box.fill("lots");
+      await way.locator("[data-way-save]").click();
+      await page.waitForFunction((k) => /Type how many/.test(document.querySelector(`[data-way="${k}"] [data-way-said]`)?.textContent ?? ""), key);
+      check("words that are no number are refused beside the box, and stay typed", (await box.inputValue()) === "lots" && (await box.getAttribute("aria-invalid")) === "true");
+      await box.fill(String(some));
+      await shot("some-is");
+      await way.locator("[data-way-save]").click();
+      await mine.locator("[data-way-clear]").waitFor();
+      const after = Number(await qty.inputValue());
+      check("what is coming counts as on order, and that many fewer are ordered", (await cell.innerText()).trim() === String(some) && after < before && Math.abs(before - some - after) <= 1, `${before} less ${some} is ${after}, on order ${await cell.innerText()}`);
+      check("the screen says what was answered and until when", /You said on .* That counts as on order until their next bill\./.test(await way.innerText()), await way.innerText());
+      await shot("answered", { fullPage: true });
+      await mine.locator("[data-way-clear]").click();
+      await mine.locator("[data-way-none]").waitFor();
+      check("it can be asked again", (await cell.innerText()).trim() === "Not known" && Number(await qty.inputValue()) === before);
+      await mine.locator("[data-way-none]").click();
+      await mine.locator("[data-way-clear]").waitFor();
+      check("nothing on its way is none on order, and the number stands", (await cell.innerText()).trim() === "0" && Number(await qty.inputValue()) === before, await cell.innerText());
+      await shot("nothing");
+    },
+  },
+  {
     surface: "app", name: "paperwork", says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {

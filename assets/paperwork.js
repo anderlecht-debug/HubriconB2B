@@ -52,6 +52,7 @@ export function mountPaperwork({ post, signin, drawn, today }) {
 
   // Enter in a box goes to the same box of the next row, as in a spreadsheet: it never makes the orders
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches?.("[data-way-item]")) { e.preventDefault(); e.target.closest("[data-way]").querySelector("[data-way-save]").click(); return; }
     if (e.key !== "Enter" || !e.target.matches?.("form[data-paperwork] input")) return;
     e.preventDefault();
     const all = [...form(e.target).querySelectorAll(e.target.name ? `input[name=${e.target.name}]` : "[data-pw-tick]")], next = all[all.indexOf(e.target) + 1];
@@ -95,6 +96,22 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     try { await navigator.clipboard.writeText(b.dataset.pwCopy); said.textContent = "Copied. Paste it into an email to them."; } catch { said.textContent = "Select the order on the page and copy it."; }
   });
 
+  // what is already on its way from a supplier whose orders are on no file: nothing, how many of what, or asked again
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("[data-way-none], [data-way-save], [data-way-clear]");
+    if (!b || b.disabled) return;
+    const at = b.closest("[data-way]"), clear = "wayClear" in b.dataset, boxes = at && !("wayNone" in b.dataset) ? [...at.querySelectorAll("[data-way-item]")] : [];
+    b.disabled = true;
+    const { status, data } = await post({ paperwork: { do: "coming", supplier: clear ? b.dataset.wayClear : at.dataset.way, ...(clear ? { clear: true } : { lines: boxes.map((x) => ({ key: x.dataset.wayItem, qty: x.value })) }), today: today() } });
+    if (status === 401) return signin();
+    if (status === 200 && data.html) { drawn(data.html); return tell(data.said); }
+    b.disabled = false;
+    const words = data?.say ?? "That didn't go through. Try it again.", note = at?.querySelector("[data-way-said]");
+    if (!note) return tell(words);
+    note.textContent = words;
+    for (const x of boxes) if (x.dataset.wayItem === data?.at?.way) x.setAttribute("aria-invalid", "true"); else x.removeAttribute("aria-invalid");
+    boxes.find((x) => x.dataset.wayItem === data?.at?.way)?.focus();
+  });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest?.("[data-pw-back]");
     if (!b || b.disabled) return;
