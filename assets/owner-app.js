@@ -110,7 +110,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build)=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -350,7 +350,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   }
   view = data.view;
   draw();
-  seen.stand(data.moved);
+  seen.stand(data.moved, { open: !sitLoad() });   // a setup sitting looks at nothing of the map (lib/sitting.js), so it is offered no way there
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;

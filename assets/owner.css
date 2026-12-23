@@ -2296,6 +2296,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mv-p a[aria-current] { border-bottom-color: var(--blue); color: var(--ink); }
 .ob-moved .mv-f { margin: 0; padding: var(--s-3) var(--s-5); color: var(--ink-2); overflow-wrap: anywhere; }
 .bw h3 .mv-by { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--ink-2); white-space: nowrap; }
+.bw:has(.mv-by) h3 { height: 42px; }
+.bw:has(.mv-by) > .bw-l { margin-top: 54px; }
+@media (max-width: 900px) { .bw:has(.mv-by) h3 { height: auto; min-height: 18px; } .bw:has(.mv-by) > .bw-l { margin-top: 0; } }
 .bw h3 .mv-by b { color: var(--ink); font-weight: var(--strong); }
 .bw-n.is-still { border-color: var(--rule); background: none; }
 .bw-n.is-still :is(b, .bw-t span) { color: var(--ink-2); font-weight: var(--regular); }
@@ -2339,6 +2342,11 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 }
 /* while a file is on its way, only the lines just drawn move */
 .mv-live { margin: var(--s-4) 0; }
+/* before Today opens, the way back is to setup */
+.ow-app.is-setup .om-back + :is(.ob, .om) .om-back { display: none; }
+/* a new client's first file, once through: the drawing on a wide screen and the stages on a phone, so what it found is next */
+.ow-setup > .mv-live.is-done .mv-r { display: none; }
+@media (max-width: 900px) { .ow-setup > .mv-live.is-done .mv-r { display: block; border-top: 0; } .ow-setup > .mv-live.is-done .bw { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   .mv-live .bw-l.bw-l { animation: none; }
   .mv-live.at-map .bw-l:nth-child(2), .mv-live.at-lists .bw-l:nth-child(4), .mv-live.at-today .bw-l:nth-child(6) { animation: bw-draw 300ms cubic-bezier(0.2, 0, 0, 1) backwards; }

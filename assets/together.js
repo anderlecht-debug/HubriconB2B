@@ -4,7 +4,7 @@
  * was sent. Nothing here waits, times or makes up a stage: what is on the page is what the server said last.
  *
  *   stagesIn(res, on)           the lines of an answer still being given: on(event) for each, then { status, data }
- *   watching(name)              -> { on, stand(moved), stop() }, one file's picture under the line that says what was read
+ *   watching(name)              -> { on, stand(moved, { open }), stop() }, one file's picture under the line that says what was read
  */
 import { passing } from "../lib/passage_page.js";
 
@@ -32,7 +32,8 @@ export function watching(name) {
   let rec = { name };
   const put = (html) => {
     const said = document.querySelector("[data-said]"), old = document.querySelector("[data-passing]");
-    if (old) old.outerHTML = html; else said?.insertAdjacentHTML("afterend", html);
+    if (old) old.outerHTML = html; // under Today's greeting, or over a new client's steps: as wide as the page, since it is what they are there to see
+    else (said?.closest(".ow-home > .ow-head") ?? document.querySelector(".ow-setup > .ow-setup-grid")?.previousElementSibling ?? said)?.insertAdjacentHTML("afterend", html);
   };
   return {
     on(x) {
@@ -41,7 +42,7 @@ export function watching(name) {
       rec = stage === "start" ? { name: is.name ?? name } : { ...rec, kind: is.kind, first: is.first, [stage]: is };
       put(passing(rec));
     },
-    stand(moved) { if (moved) put(passing(moved, { done: moved.at })); else this.stop(); },
+    stand(moved, { open = true } = {}) { if (moved) put(passing(moved, { done: moved.at, open })); else this.stop(); },
     stop() { document.querySelector("[data-passing]")?.remove(); },
   };
 }
