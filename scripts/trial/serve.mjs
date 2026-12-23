@@ -100,7 +100,7 @@ async function slipInto(store, at) {
   const lost = bills.findLast((b) => !b.credit && b.when < back(last.when, 28)), nos = [...new Set(bills.filter((b) => !b.credit).map((b) => b.bill))];
   const pos = bills.filter((b) => !b.credit).map((b, i) => ({ line: i + 2, po: `PO-${1000 + nos.indexOf(b.bill)}`, supplier: b.supplier, what: b.what, code: b.code, qty: b.qty, ordered: back(b.when, 7 + (nos.indexOf(b.bill) % 5)), received: b.bill === lost.bill ? null : b.when }));
   await store.putInput(ID, "invoices", { name: "sales.csv", rows: copy, at });
-  await store.putInput(ID, "bills", { name: "bills.csv", rows: [...bills, ...again], at });
+  await store.putInput(ID, "bills", { name: "bills.csv", rows: [...bills.filter((b) => b.bill !== lost.bill), ...again], at });
   await store.putInput(ID, "purchase_orders", { name: "purchase-orders.csv", rows: pos, at });
 }
 
