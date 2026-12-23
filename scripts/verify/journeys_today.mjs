@@ -53,7 +53,9 @@ export const TODAY = [
       await page.locator("[data-td-all]").click();   // every one, so there are enough of a kind
       const quiet = await idsOf(page, "quiet");
       check("there are rows enough to try it on", quiet.length >= 4, String(quiet.length));
-      await page.route(API, async (r) => { if (post(r)) await wait(1500); await r.continue(); });
+      // the first answer is held on the way until the note has been read, however slow this machine is; those after it for 1.5 s
+      let arrive, held = new Promise((r) => { arrive = r; });
+      await page.route(API, async (r) => { if (post(r)) await (held ?? wait(1500)); await r.continue(); });
       await openRow(page, quiet[0]);
       await right(page, "Slow right now").click();
       check("its own buttons say they are taken while it is kept", await right(page, "Buying elsewhere").isDisabled(), "still live");
@@ -62,6 +64,7 @@ export const TODAY = [
       await right(page, "Slow right now").click();
       check("and it says that one waits its turn", /Kept next/.test(await said(page)), await said(page));
       await shot("two-on-their-way");
+      held = null; arrive();
       await page.waitForFunction(() => /comes back/.test(document.querySelector("[data-td-said]")?.textContent ?? ""));
       for (let i = 0; i < 40 && (await handled()).length < 2; i++) await wait(150);
       check("both are kept", (await handled()).length === 2, JSON.stringify((await handled()).map((h) => h.name)));
