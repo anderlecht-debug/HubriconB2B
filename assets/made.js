@@ -14,10 +14,10 @@ export function mountMade({ api, signin }) {
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
-  /** Left while it was answering: that is somebody going elsewhere, not a piece that stopped, so it starts by itself next time. */
-  const leave = () => { if (running && running.silent() < 4000) running.held.set(null); };
-  addEventListener("pagehide", leave);
-  function halt() { turn += 1; leave(); running?.stop(); running = null; clearTimeout(timer); timer = null; }
+  // The mark says "started, and never seen to run". The tab closed while it was answering: somebody going elsewhere, so it starts by itself next time.
+  addEventListener("pagehide", () => { if (running && running.silent() < 4000) running.held.set(null); });
+  /** Taken down by this page, for a press or another screen: never one that stopped answering, however long ago it was last heard. */
+  function halt() { turn += 1; running?.held.set(null); running?.stop(); running = null; clearTimeout(timer); timer = null; }
 
   // ── what is said over and under the piece ──
   function say(words, ...acts) { const el = parts.said; if (el) el.replaceChildren(...(words ? [h("span", {}, words), ...acts.filter(Boolean)] : [])); }
