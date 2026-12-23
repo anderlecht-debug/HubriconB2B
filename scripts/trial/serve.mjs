@@ -2,7 +2,7 @@
 /**
  * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
  *
- *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--drafts] [--proposals] [--slips] [--papers] [--new]
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--drafts] [--proposals] [--slips] [--papers] [--new] [--mcp-key]
  *
  * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
  * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
@@ -61,7 +61,12 @@ import { LiveError } from "../../lib/live_net.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
+import { mcpAnswer } from "../../lib/owner_mcp.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
+import { RATE as MADE_RATE } from "../../lib/built/door.js";
+import { keptBy } from "../../lib/built/kept.js";
+import { memoryBuilt } from "../../lib/built/store.js";
+import { SlidingWindow } from "../../lib/ratelimit.js";
 import { connectorDb } from "./connector.mjs";
 import { nextBills, nextInvoices } from "./next_files.mjs";
 import { PAPERS, paperFile, standIn } from "./papers.mjs";
@@ -71,14 +76,17 @@ const DAY = 86400000, ID = "trial";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 /** What is served beside /assets and /lib: the page itself and what its head names. */
-const ROOT_FILES = { "/app": "app.html", "/app.webmanifest": "app.webmanifest", "/favicon.svg": "favicon.svg", "/apple-touch-icon.png": "apple-touch-icon.png" };
+const ROOT_FILES = { "/app": "app.html", "/built-frame": "built-frame.html", "/app.webmanifest": "app.webmanifest", "/favicon.svg": "favicon.svg", "/apple-touch-icon.png": "apple-touch-icon.png" };
 const FOLDERS = ["assets", "lib"];
+/** The headers production sends with a page, read from the file that sets them, so a policy is tried here as it ships. */
+const HEADERS = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8")).headers;
+const headersFor = (p) => Object.fromEntries(HEADERS.filter((h) => h.source === p).flatMap((h) => h.headers.map((x) => [x.key.toLowerCase(), x.value])));
 
 const notHere = () => new Response("Not here.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
-function file(rel) {
+function file(rel, more = {}) {
   const full = path.resolve(root, rel);
   try { if (!statSync(full).isFile()) return notHere(); } catch { return notHere(); }
-  return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store" } });
+  return new Response(readFileSync(full), { status: 200, headers: { "content-type": TYPES[path.extname(full)] ?? "application/octet-stream", "cache-control": "no-store", ...more } });
 }
 
 /**
@@ -128,7 +136,7 @@ function invented(today) {
   return { Item: things.map((t) => t.it), Invoice, Payment, Bill: [bought(200, "Quickstep Metals", back(40), [[things[0].of, 500, 0.9]])], PurchaseOrder: [bought(210, "Quickstep Metals", back(6), [[things[1].of, 900, 0.3]], { DocNumber: "QB-PO-7", POStatus: "Open" })] };
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt() } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, rebates: true, months: 0, days: day });
@@ -198,6 +206,9 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
     return id;
   }
 
+  // the software the owner's own Claude writes (docs/build/BUILDER.md): held in memory, one store for the app and the connector
+  const madeWith = { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
+
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");
 location.replace("/app" + location.hash);
@@ -208,10 +219,10 @@ location.replace("/app" + location.hash);
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
     env.INTAKE_BASE_URL ??= url.origin;
-    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, now });
+    if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, built: madeWith, now });
     // the owner's own AI, with the key they made in the app: the real connector over this company's store (scripts/trial/connector.mjs), so
     // any AI on this machine can be connected to the invented business with the link the app gives
-    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), now });
+    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), built: madeWith, now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
     const role = p.match(/^\/as\/([a-z]+)$/)?.[1];
@@ -225,7 +236,7 @@ location.replace("/app" + location.hash);
     // the next file this owner would send, overlapping the last (scripts/trial/next_files.mjs)
     const next = p.match(/^\/files\/next-(invoices|bills)\.csv$/)?.[1];
     if (next) { const i = await store.inputs(ID); return new Response(next === "invoices" ? nextInvoices(i.rows) : nextBills(i.bills), { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } }); }
-    if (ROOT_FILES[p]) return file(ROOT_FILES[p]);
+    if (ROOT_FILES[p]) return file(ROOT_FILES[p], headersFor(p));
     // only what lies inside /assets and /lib: a path that climbs out of them is not here
     const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
     if (!folder || p.includes("\0")) return notHere();
@@ -240,7 +251,13 @@ location.replace("/app" + location.hash);
   };
   // a line of who opened what (lib/people.js logSeen), for a day before this run began
   const saw = (l) => (db.store.access_log ??= []).push({ client_id: ID, user_id: owner.id, email: owner.email, role: "owner", kind: null, key: null, hidden: [], ...l });
-  return { fetch: fetchApp, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit };
+  /** The connector's link, as the owner copies it from Settings: made with the owner's own yes, here by whoever runs this. */
+  const connect = async (origin) => {
+    const r = await mcpAnswer({ db, store, clientId: ID, business: setup.business, body: { do: "key" }, now: now() });
+    const key = /hbr_mcp_[\w-]+/.exec(r.body?.mcp?.link ?? "")?.[0];
+    return key ? `${origin}/mcp/${key}` : null;
+  };
+  return { fetch: fetchApp, connect, built, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit };
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */
@@ -279,4 +296,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const { url } = await listen(app, Number(opt("--port", 4173)));
   console.error(`${app.business}, an invented company, on day ${app.day} after signing, signed in as ${app.owner}. Rooms: ${url}#home, ${url}#built, ${url}#wiring. Ctrl-C stops it and forgets everything done here.`);
   console.log(url);
+  if (args.includes("--mcp-key")) console.log(await app.connect(url.replace(/\/$/, "")));
 }

@@ -1,0 +1,104 @@
+/* The look of a piece of the owner's own software, inside its closed frame. Every colour, size and space is a name from hubricon.css, whose
+   :root the page hands in ahead of this (assets/built-frame.js): no palette of its own. */
+*, *::before, *::after { box-sizing: border-box; }
+html { font: 400 var(--t-14)/1.45 var(--font); color: var(--ink); background: var(--paper-3); -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: var(--s-5); }
+h1, h2, h3, p, dl, dd { margin: 0; }
+h1 { font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; line-height: 1.25; }
+h2 { font-size: var(--t-18); font-weight: var(--strong); letter-spacing: -0.01em; }
+h3 { font-size: var(--t-14); font-weight: var(--strong); }
+a { color: var(--blue-ink); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+[hidden] { display: none !important; }
+main > * + *, .k-stack > * + * { margin-top: var(--s-5); }
+.k-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
+.k-quiet { color: var(--ink-3); }
+.k-btn { min-height: 34px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.k-btn:hover { background: var(--paper); }
+.k-btn.is-main { background: var(--ws-blue); border-color: var(--ws-blue); color: var(--paper-3); }
+.k-btn.is-main:hover { background: var(--ws-blue-ink); }
+.k-btn.is-quiet { border-color: transparent; background: none; color: var(--ink-3); }
+.k-btn:disabled { opacity: 0.55; cursor: default; }
+.k-none { padding: var(--s-5) 0; color: var(--ink-3); }
+.k-n { margin-left: var(--s-2); color: var(--ink-3); font-weight: 400; }
+.k-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: var(--s-3); overflow-x: auto; padding-bottom: var(--s-2); }
+.k-col { min-width: 0; background: var(--paper); border-radius: 6px; padding: var(--s-3); }
+.k-col.is-over, .k-slot.is-over { box-shadow: inset 0 0 0 2px var(--blue); }
+.k-col-h { padding-bottom: var(--s-2); }
+.k-col-in { display: grid; gap: var(--s-2); }
+.k-col-0 { color: var(--ink-3); font-size: var(--t-12); }
+.k-card { min-width: 0; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: 4px; }
+.k-card[draggable] { cursor: grab; }
+.k-card.is-held { opacity: 0.5; }
+.k-card.is-late { border-left-color: var(--ink); }
+.k-card.is-done { border-left-color: var(--blue); }
+.k-card-t { display: block; width: 100%; padding: 0; border: 0; background: none; font-weight: var(--strong); text-align: left; overflow-wrap: anywhere; }
+button.k-card-t { cursor: pointer; }
+button.k-card-t:hover { color: var(--blue-ink); }
+.k-card-l { color: var(--ink-2); font-size: var(--t-12); overflow-wrap: anywhere; }
+.k-tag { display: inline-block; margin-top: var(--s-1); padding: 1px 6px; border-radius: 3px; background: var(--paper-2); font-size: var(--t-12); font-weight: 500; }
+.k-move { width: 100%; min-height: 28px; margin-top: var(--s-2); padding: 0 var(--s-1); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-3); font-size: var(--t-12); color: var(--ink-2); }
+.k-plan, .k-cal { display: grid; border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
+.k-cal { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.k-plan > *, .k-cal > * { min-width: 0; padding: var(--s-2); border: 1px solid var(--rule); border-width: 0 1px 1px 0; }
+.k-plan-h { background: var(--paper); font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
+.k-plan-h.is-today { color: var(--blue-ink); }
+.k-lane span { display: block; color: var(--ink-3); font-size: var(--t-12); }
+.k-slot { min-height: 72px; display: grid; gap: var(--s-1); align-content: start; }
+.k-slot.is-today { background: var(--blue-wash); }
+.k-slot.is-out { background: var(--paper); color: var(--ink-3); }
+.k-slot .k-card { padding: var(--s-1) var(--s-2); }
+.k-add, .k-date { justify-self: start; border: 0; background: none; padding: 0 4px; color: var(--ink-3); font-size: var(--t-12); }
+button.k-add, button.k-date { cursor: pointer; min-width: 24px; min-height: 24px; }
+button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
+.k-loose { margin-top: var(--s-4); }
+.k-loose-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-2); }
+.k-cal-h { display: flex; align-items: center; gap: var(--s-2); padding-bottom: var(--s-3); }
+.k-cal-h h3 { margin-right: auto; font-size: var(--t-16); }
+.k-table { overflow-x: auto; }
+.k-table table { width: 100%; border-collapse: collapse; }
+.k-table th { padding: 0; text-align: left; border-bottom: 1px solid var(--rule-2); }
+.k-table th button { width: 100%; padding: var(--s-2) var(--s-3) var(--s-2) 0; border: 0; background: none; font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); text-align: inherit; cursor: pointer; white-space: nowrap; }
+.k-table th[aria-sort] button { color: var(--ink); }
+.k-table th[aria-sort="ascending"] button::after { content: " \2191"; }
+.k-table th[aria-sort="descending"] button::after { content: " \2193"; }
+.k-table td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+.k-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.k-table tr.is-press { cursor: pointer; }
+.k-table tr.is-press:hover td { background: var(--paper); }
+.k-row { padding: 0; border: 0; background: none; font-weight: 500; text-align: left; cursor: pointer; }
+.k-more { padding-top: var(--s-3); color: var(--ink-3); }
+.k-form { display: grid; gap: var(--s-4); max-width: 460px; }
+.k-field { display: grid; gap: var(--s-1); }
+.k-field label { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
+.k-field input, .k-field select, .k-field textarea { width: 100%; min-height: 36px; padding: 6px var(--s-2); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); }
+.k-field.is-check { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); }
+.k-field.is-check input { order: -1; width: 18px; min-height: 18px; }
+.k-hint { color: var(--ink-3); font-size: var(--t-12); }
+.k-wrong { font-weight: 500; }
+.k-wrong:empty { display: none; }
+.k-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }
+.k-bars { display: grid; gap: var(--s-2); }
+.k-bar { display: grid; grid-template-columns: minmax(90px, 1.1fr) 3fr auto; align-items: center; gap: var(--s-3); }
+.k-bar-n { overflow-wrap: anywhere; }
+.k-bar-t { height: 14px; background: var(--paper); }
+.k-bar-t i { display: block; height: 100%; background: var(--ink-2); }
+.k-bar-v { font-variant-numeric: tabular-nums; text-align: right; }
+.k-line svg { display: block; width: 100%; height: auto; }
+.k-grid { stroke: var(--rule); }
+.k-axis { font-size: 11px; fill: var(--ink-3); }
+.k-path { fill: none; stroke: var(--ink); stroke-width: 1.75; }
+.k-dot { fill: var(--ink); }
+.k-tabs { display: flex; gap: var(--s-4); border-bottom: 1px solid var(--rule); }
+.k-tabs button { padding: var(--s-2) 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-3); cursor: pointer; }
+.k-tabs [aria-selected="true"] { border-color: var(--ink); color: var(--ink); font-weight: var(--strong); }
+.k-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-4); }
+.k-figs dt, .k-figs p { color: var(--ink-3); font-size: var(--t-12); }
+.k-figs dd { font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.k-side { position: fixed; z-index: 5; inset: 0 0 0 auto; width: min(420px, 100%); overflow-y: auto; padding: var(--s-5); background: var(--paper-3); border-left: 1px solid var(--rule-2); }
+.k-side header { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-4); }
+.k-side-in > * + * { margin-top: var(--s-4); }
+.k-ask { position: fixed; z-index: 6; inset: 0; display: grid; place-items: center; background: var(--scrim, var(--mark)); }
+.k-ask > div { width: min(380px, calc(100% - 2 * var(--s-5))); padding: var(--s-5); background: var(--paper-3); border-radius: 6px; }
+.k-ask .k-acts { padding-top: var(--s-4); }

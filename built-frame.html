@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Hubricon</title>
+<style id="hub-look"></style>
+</head>
+<body>
+<script>
+/* The closed frame a piece of the owner's own software runs in (docs/build/BUILDER.md, section 4). Its policy comes with it, from vercel.json:
+   nothing allowed but inline code, inline styles and pictures written as data:. This is the first code to run here and the only code that is ours.
+   It closes what the policy doesn't cover, opens one channel to the page around it, and then runs the piece's files. Nothing here is a secret or
+   a permission: whatever the piece asks for is decided on the server, from what it stored. */
+(() => {
+  "use strict";
+  const G = window, D = document, parentPage = G.parent;
+  if (!G.trustedTypes || parentPage === G) return;   // without trusted types a written tag could reach the network: the page says so and runs nothing
+  const S = String, lower = (x) => S.prototype.toLowerCase.call(x), post = MessagePort.prototype.postMessage;
+
+  // ── elements that load, move or nest something ──
+  const NEVER = "script|iframe|frame|frameset|object|embed|applet|link|meta|base|portal|fencedframe|webview";
+  const never = new RegExp(`^(?:${NEVER})$`), written = new RegExp(`<(/?(?:[^\\s<>/:]+:)?(?:${NEVER}))(?=[\\s/>\\u0000]|$)`, "gi"), declared = /<!(?=\s*(?:doctype|entity|\[))/gi;
+  const html = (s) => S(s).replace(written, "&lt;$1").replace(declared, "&lt;!");
+  const ours = trustedTypes.createPolicy("hub", { createScript: (s) => s });
+  trustedTypes.createPolicy("default", { createHTML: html, createScript: (s) => s, createScriptURL: () => null });
+  const create = Document.prototype.createElement, createNS = Document.prototype.createElementNS;
+  const local = (n) => { const t = lower(n), i = t.lastIndexOf(":"); return i < 0 ? t : t.slice(i + 1); };
+  const refuse = (n) => { throw new Error(`<${n}> can't be made in here.`); };
+  const put = (o, k, value) => Object.defineProperty(o, k, { value, writable: false, configurable: false, enumerable: true });
+  put(Document.prototype, "createElement", function createElement(name) { const n = S(name); if (never.test(local(n))) refuse(local(n)); return create.call(this, n); });
+  put(Document.prototype, "createElementNS", function createElementNS(ns, name) { const n = S(name); if (never.test(local(n))) refuse(local(n)); return createNS.call(this, ns, n); });
+  const gone = (o, ...names) => { for (const n of names) if (o && n in o) { try { delete o[n]; } catch { /* kept below */ } if (n in o) { try { put(o, n, undefined); } catch { /* it is not ours to change */ } } } };
+  gone(Document.prototype, "write", "writeln", "open", "execCommand");
+  gone(Document, "parseHTML", "parseHTMLUnsafe");
+  gone(DOMImplementation.prototype, "createDocument");
+  for (const p of [Element.prototype, G.ShadowRoot?.prototype]) gone(p, "setHTML", "setHTMLUnsafe");
+  for (const n of Object.getOwnPropertyNames(G)) if (/^(webkit)?(RTC|Payment|Presentation|Speech|XSLT|WebTransport|WebSocket|WebSocketStream|EventSource|XMLHttpRequest|SharedWorker|Worker$|BroadcastChannel|Notification|SharedStorage|NavigationPreload|ServiceWorker|Fence)/.test(n)) gone(G, n);
+  gone(G, "DOMParser", "customElements", "speechSynthesis", "webkitSpeechRecognition", "navigation", "fetch", "fetchLater", "open", "print", "alert", "confirm", "prompt", "sharedStorage", "launchQueue", "documentPictureInPicture", "showOpenFilePicker", "showSaveFilePicker", "showDirectoryPicker");
+  gone(Navigator.prototype, "sendBeacon", "serviceWorker", "share", "registerProtocolHandler", "credentials", "joinAdInterestGroup", "runAdAuction", "presentation", "mediaDevices", "getUserMedia", "webkitGetUserMedia", "requestMediaKeySystemAccess", "clipboard", "usb", "serial", "hid", "bluetooth", "xr", "gpu");
+  // the page's own back and forward are not the piece's to press
+  for (const n of ["back", "forward", "go", "pushState", "replaceState"]) put(History.prototype, n, () => {});
+  // a link goes nowhere: only a place on this same page. The page around it would refuse it as well
+  G.addEventListener("click", (e) => { const a = e.composedPath().find((x) => x instanceof Element && local(x.localName) === "a" && (x.hasAttribute("href") || x.hasAttributeNS("http://www.w3.org/1999/xlink", "href"))); if (a && !/^#/.test(a.getAttribute("href") ?? "")) e.preventDefault(); }, true);
+
+  // a sandboxed frame never sends a form, and never says it was asked to: a press or Enter reaches the piece's own handler from here
+  const submitted = (form, submitter) => { if (!form.noValidate && !form.reportValidity()) return; form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: submitter ?? null })); };
+  G.addEventListener("click", (e) => { const b = e.target?.closest?.("button, input"); if (e.defaultPrevented || !b?.form || lower(b.type) !== "submit" || b.disabled) return; e.preventDefault(); submitted(b.form, b); });
+  put(HTMLFormElement.prototype, "requestSubmit", function requestSubmit(b) { submitted(this, b); });
+  put(HTMLFormElement.prototype, "submit", () => {});
+
+  let port = null, n = 0, busy = 0, moved = performance.now();
+  const waiting = new Map(), seen = new Map(), again = new Set(), errors = [], refused = [];
+  const send = (m) => post.call(port, m);
+  const call = (what, arg) => new Promise((ok, bad) => { const id = (n += 1); busy += 1; waiting.set(id, { ok, bad }); try { send({ id, call: what, arg }); } catch (err) { waiting.delete(id); busy -= 1; bad(new Error(`That can't be sent: ${err.message}`)); } });
+  const settled = (m) => {
+    const w = waiting.get(m.id); if (!w) return;
+    waiting.delete(m.id); busy -= 1; moved = performance.now();
+    if ("ok" in m) return w.ok(m.ok);
+    refused.push(m.no.say); w.bad(Object.assign(new Error(m.no.say), { code: m.no.code ?? "refused" }));
+  };
+  const remember = (kind, rows) => { if (!seen.has(kind)) seen.set(kind, new Map()); for (const r of rows ?? []) if (r?.key) { const had = seen.get(kind).get(r.key); seen.get(kind).set(r.key, { ...had, ...r }); } };
+  const hub = {
+    async read(ask) { const got = await call("read", ask), asks = Array.isArray(ask) ? ask : [ask]; (Array.isArray(got) ? got : [got]).forEach((g, i) => { if (!asks[i]?.group) remember(asks[i]?.kind, g.rows); }); return got; },
+    async save(ops) {
+      const list = Array.isArray(ops) ? ops : [ops];
+      // what each value was when this screen last read it, so a change somebody else made since is never written over
+      const full = list.map((o) => { if (o?.do !== "edit" || o.was) return o; const r = seen.get(o.kind)?.get(o.key); return r ? { ...o, was: Object.fromEntries(Object.keys(o.values ?? {}).filter((p) => p in r).map((p) => [p, r[p]])) } : o; });
+      const got = await call("save", full);
+      for (const r of got.rows) remember(r.kind, [r]);
+      return got;
+    },
+    me: () => call("me"),
+    open: (kind, key) => call("open", { kind, key }),
+    /** Told when what is kept changed outside this code: an undo, or somebody else's save. Read again and draw. */
+    changed(fn) { again.add(fn); },
+  };
+  const wrong = (what) => { const said = S(what).slice(0, 500); if (errors.length < 30 && !errors.includes(said)) errors.push(said); moved = performance.now(); send({ error: said }); };
+  const where = (err, file, line) => `${err?.message ?? err}${line ? `, ${file}` : ""}${line ? ` line ${line}` : ""}`;
+  G.addEventListener("error", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.error?.stack ?? "") ?? /(app|checks|kit)\.js/.exec(e.filename ?? ""); wrong(where(e.error ?? e.message, at ? `${at[1]}.js` : "", at?.[2] ?? e.lineno)); });
+  G.addEventListener("unhandledrejection", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.reason?.stack ?? ""); if (e.reason?.code) { e.preventDefault(); return send({ refused: S(e.reason.message).slice(0, 500) }); } wrong(where(e.reason, at ? `${at[1]}.js` : "", at?.[2])); });
+  G.addEventListener("securitypolicyviolation", (e) => { if (port) wrong(`Nothing outside can be reached from in here (${e.effectiveDirective}${e.blockedURI ? `, ${S(e.blockedURI).slice(0, 80)}` : ""}).`); });
+
+  // ── what is on the screen, in words, for software_check ──
+  const shows = (el) => { const c = getComputedStyle(el); return c.display !== "none" && c.visibility !== "hidden"; };
+  const tidy = (s) => S(s ?? "").replace(/\s+/g, " ").trim();
+  const labelOf = (el) => tidy(el.getAttribute("aria-label") || el.labels?.[0]?.textContent || el.placeholder || el.name || el.id);
+  function outline(root) {
+    const out = []; let size = 0;
+    const line = (s) => { if (s && size < 9000) { out.push(s); size += s.length + 1; } };
+    const walk = (el) => {
+      if (size >= 9000) return;
+      for (const x of el.childNodes) {
+        if (x.nodeType === 3) { line(tidy(x.data)); continue; }
+        if (x.nodeType !== 1 || !shows(x)) continue;
+        const t = lower(x.localName);
+        if (/^(style|template)$/.test(t)) continue;
+        if (/^h[1-6]$/.test(t)) line(`${"#".repeat(+t[1])} ${tidy(x.textContent)}`);
+        else if (t === "button") line(`[${tidy(x.textContent) || labelOf(x)}]${x.disabled ? " (off)" : ""}`);
+        else if (t === "input" || t === "textarea") line(`(${labelOf(x) || t}: ${x.type === "checkbox" || x.type === "radio" ? (x.checked ? "yes" : "no") : x.value || "empty"})`);
+        else if (t === "select") line(`(${labelOf(x) || "pick"}: ${tidy(x.selectedOptions[0]?.textContent)}; of ${[...x.options].slice(0, 12).map((o) => tidy(o.textContent)).join(", ")}${x.options.length > 12 ? `, ${x.options.length - 12} more` : ""})`);
+        else if (t === "tr") line([...x.cells].map((c) => tidy(c.innerText)).join(" | "));
+        else if (t === "svg") line(`(drawing: ${tidy(x.getAttribute("aria-label") || x.querySelector("title")?.textContent) || "no words for it"})`);
+        else if (!x.children.length) line(tidy(x.textContent));
+        else walk(x);
+      }
+    };
+    walk(root);
+    return out.join("\n") + (size >= 9000 ? "\n(and more below)" : "");
+  }
+  function wide() {
+    const w = D.documentElement.clientWidth, out = [];
+    for (const el of D.body.querySelectorAll("*")) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.right > w + 1 && !out.some((o) => o.el.contains(el))) { let p = el.parentElement, inside = false; while (p && p !== D.documentElement) { if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) && p !== D.body) { inside = true; break; } p = p.parentElement; } if (!inside) out.push({ el, says: `<${lower(el.localName)}${el.className && typeof el.className === "string" ? ` class="${el.className.slice(0, 40)}"` : ""}> goes ${Math.round(r.right - w)} px past the right edge: "${tidy(el.textContent).slice(0, 50)}"` }); }
+    }
+    return out.slice(0, 8).map((o) => o.says);
+  }
+  const rest = (ms) => new Promise((r) => setTimeout(r, ms));
+  /** Until nothing has been asked for or drawn for a moment. */
+  async function still(most = 6000) { const t0 = performance.now(); while (performance.now() - t0 < most) { await rest(60); if (!busy && performance.now() - moved > 250) return true; } return false; }
+
+  // ── the checks written with the piece ──
+  const checks = new Map();
+  const find = (what) => {
+    const all = [...D.querySelectorAll("button, [role=button], a, label, summary, [data-key], td, li, h1, h2, h3")].filter(shows), t = lower(tidy(what));
+    let hit = null; try { hit = D.querySelector(what); } catch { /* words, not a selector */ }
+    return hit ?? all.find((e) => lower(tidy(e.textContent) || labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)) === t) ?? all.filter((e) => lower(tidy(e.textContent)).includes(t)).sort((a, b) => a.textContent.length - b.textContent.length)[0] ?? null;
+  };
+  const field = (label) => { const t = lower(tidy(label)), all = [...D.querySelectorAll("input, select, textarea")].filter(shows); return all.find((e) => lower(labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)).startsWith(t)) ?? all.find((e) => e.name === label || e.id === label) ?? null; };
+  const t = {
+    async press(what) { const el = find(what); if (!el) throw new Error(`there is nothing to press called "${what}"`); el.click(); await still(); },
+    async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") el.checked = Boolean(value); else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(value) || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else el.value = S(value); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
+    sees(words) { if (!lower(tidy(D.body.innerText)).includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
+    not(words) { if (lower(tidy(D.body.innerText)).includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
+    is(got, want, what = "value") { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)?.slice(0, 200)}, not ${JSON.stringify(want)?.slice(0, 200)}`); return true; },
+    still, find,
+  };
+  put(G, "check", (name, fn) => { checks.set(S(name), fn); });
+
+  const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${text}\n})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
+  async function told(m) {
+    if (m.id) return settled(m);
+    if (m.ping) return send({ pong: m.ping });
+    if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
+    if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), errors: [...errors], refused: [...refused] }); }
+    if (m.check) {
+      await still(); const fn = checks.get(m.check); let said = null;
+      // an answer of false fails it; a check that says nothing passes when nothing in it threw
+      try { if (!fn) throw new Error("checks.js has no check by this name"); if ((await fn(t)) === false) throw new Error("it came back false"); } catch (err) { said = S(err?.message ?? err).slice(0, 400); }
+      return send({ check: m.check, ok: said == null, said, errors: [...errors] });
+    }
+  }
+  G.addEventListener("message", function first(e) {
+    // once, and only from the page around it: a frame beside this one can post here too
+    if (e.source !== parentPage || !e.ports[0] || port) return;
+    G.removeEventListener("message", first);
+    port = e.ports[0];
+    const { tokens, kit, look, files } = e.data;
+    D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;
+    D.querySelector("script")?.remove();
+    put(G, "hub", Object.freeze(hub));
+    port.onmessage = (m) => { told(m.data); };
+    run("kit.js", kit);
+    const box = create.call(D, "div"); box.id = "piece"; box.innerHTML = files["index.html"]; D.body.prepend(...box.childNodes);
+    new MutationObserver(() => { moved = performance.now(); }).observe(D.body, { childList: true, subtree: true, characterData: true });
+    if (files["checks.js"]) run("checks.js", files["checks.js"]);
+    run("app.js", files["app.js"]);
+    send({ ready: true });
+  });
+})();
+</script>
+</body>
+</html>
