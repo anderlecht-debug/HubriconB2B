@@ -140,6 +140,19 @@ The other two sets were in view while the reader was built, so they show only th
 The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
 A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
 
+### Nothing wrong in silence
+
+`node --test lib/accounted.test.mjs` puts 81 asks to the gap box as the app does and reads what was offered as the answer (`docs/build/BUILD.md`). [sourced: scripts/trial/whole_asks.json] [count]
+Wrong in silence is a list offered as theirs that leaves out part of what they said. Asking, or saying what is left out, is not wrong.
+
+| Asks | Wrong in silence | Basis |
+|---|---|---|
+| 40 written before the check was | 0 | [measured: on invented sentences] [count] |
+| A tester's 17, five wrong in silence before | 0 | [measured: on invented sentences] [count] |
+| 24 written after it: one slipped through on the first try and was fixed | 0 | [measured: on invented sentences] [count] |
+
+It asks more for that: 4 of the 40 open at once with nothing left out. [measured: on invented sentences] [count]
+
 ### Their own kinds
 
 `node scripts/trial/own_kinds.mjs` puts 410 sentences about the things only one shop has (presses, permits, bee yards) [measured] [count]

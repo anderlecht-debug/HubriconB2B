@@ -42,6 +42,27 @@ Telling Hubris a gap (`POST /api/owner { gap: { do: "say", words } }`) answers w
 the browser goes there. So does picking what they meant (`do: "mean"`), and saying the same gap again. When Hubris only
 guessed, or did not understand, `open` is null and they stay in Build with "Is it one of these?" on the left, above the examples.
 
+## Nothing wrong in silence
+
+A list that is not the one they asked for, offered as if it were, costs more trust than a question. So every word that carries
+meaning in the ask must be accounted for by what was built (`lib/accounted.js`). It starts from the built thing, never from
+the rule that matched: the list says itself in one sentence, and each word of the ask has to be in it, by itself or by another
+word for the same thing. A number is met only by that number, a stretch of time only by that stretch, a name only by that name,
+"not" only by something the list is without.
+
+- **All of it is there:** it opens, working.
+- **Something is left over:** they get "Is it one of these?", with the words the list leaves out said back in their own words.
+- **Nothing fits:** it is kept as asked, and nothing is claimed.
+
+There are no rules for one ask or another in it: a word nobody foresaw is met by nothing, so it is asked about. It asks more often
+for that, which is the better mistake. `lib/accounted.test.mjs` holds 81 asks (`docs/build/PROVING.md`). [sourced: scripts/trial/whole_asks.json] [count]
+
+## A name follows its rule
+
+A list's name never says one thing and its rule another (`lib/list_name.js`). Move "Top twenty customers" to ten and it is
+"Top ten customers", with all that hangs on the name: who has which row, groups, pages, what was answered. That is for a name we
+gave. One they gave is theirs: when it holds the old number it is said, and the new name is offered beside it.
+
 ## What is true on it
 
 Nothing on the screen is typed for the look of it.
@@ -106,7 +127,7 @@ two businesses that differ only in what is hidden and fails if the screens diffe
 ## Checks
 
 `npm run verify -- app/gap app/gap-meant app/gap-set-up app/gap-plan app/build-walk app/build-labels app/build-two-tabs app/build-quotes
-app/build-waits app/shape app/shelf app/ai-builds`, at a desktop, and
+app/build-waits app/shape app/shelf app/ai-builds app/today-names`, at a desktop, and
 `node scripts/trial/big_bench.mjs` for the time each screen takes on 120,000 lines. [sourced: scripts/trial/big_bench.mjs] [count]
 
 ## Not covered

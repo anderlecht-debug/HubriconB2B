@@ -25,19 +25,21 @@ when you open it" stays in Build.
 
 | Row | What it opens on | The choice | What the press keeps | Where it shows after |
 |---|---|---|---|---|
-| Gone quiet | Twelve months of what they bought, their usual order, a note | Order's coming, Slow right now, Buying elsewhere, No answer yet | An answer (`heard_from`) | On the customer; they are off "Worth a call" for staff until the day |
-| Behind on paying | Their usual days to pay beside now, each open invoice with a tick, a note naming the ticked ones | Paying this week, Something's wrong with it, No answer yet | An answer | On the customer; off "Owed" for staff until the day |
+| Gone quiet | Twelve months of what they bought, their usual order, a note | Order's coming, Slow right now, Buying elsewhere, No answer yet | An answer (`heard_from`) | On the customer; they are off everyone's open rows until the day |
+| Behind on paying | Their usual days to pay beside now, each invoice past its day with a tick, what is still to come apart and unticked, a note naming the ticked ones | Paying this week, Something's wrong with it, No answer yet | An answer | On the customer; off everyone's open rows until the day |
 | Stopped an item | That item month by month, what they last paid beside what it costs now, a note | Ordering again, Buying elsewhere, Don't need it now, No answer yet | An answer, with the item | On the customer |
 | Cost went up | Cost, the rise and what they keep; a price to slide; who buys it | Use this price | The new price of each item (`set_price`) | On the item, filled in on a new quote, and on the price list to print |
 | Never came | The order's days against that supplier's usual, what was on it, a note | It came, Still coming on a day, Mark it canceled | A mark on the order (`mark_order`) | What is on order, and what to order this week |
-| Billed twice | The two bills side by side | One, I'll pay it once; Two, both are right | A bill to put right (`dispute_bill`), or that the line is right | On the supplier, under "Bills to put right" |
+| Billed twice | The two bills side by side, a note that asks which it was and says nothing of how many deliveries came | One, I'll pay it once; Two, both are right | A bill to put right (`dispute_bill`), or that the line is right | On the supplier, under "Bills to put right" |
 | Price looks wrong | The usual price beside this one | It should be the usual, or this one is right | An invoice to fix (`fix_invoice`), or that the line is right | On the customer, under "Invoices to put right" |
 
 An invoice sent twice works as Billed twice does, and a supplier's price that looks wrong as Price looks wrong does. A late
 job, a quote with no answer and a job not invoiced open on their own page, or are marked handled.
 
-A row of one of their lists that is one of these things gets the same work (`lib/today_lists.js`). Any other list's row shows
-its own figures and the form its kind of thing has in Build (`lib/row_work.js`). A row in a whole piece of software carries the
+A row of a list they built gets the same work, whatever the list is about: a customer or a supplier a note, a call and what
+they said; an item its price or who stopped buying it; an order what became of it (`panesFor` in `lib/today_lists.js`). It is
+answered, put off and undone as a gap is, and the list says how many nobody has answered. Where none of that fits, the row
+shows its own figures and the form its kind of thing has in Build (`lib/row_work.js`). A row in a whole piece of software carries the
 step that moves it on, with Undo (`lib/software.js` needsToday).
 
 ## Open, waiting, handled
@@ -48,6 +50,12 @@ step that moves it on, with Undo (`lib/software.js` needsToday).
 
 How long each answer holds is in `lib/gap_answers.js`, `ANSWERS`: from 7 to 90 days [inference]. A bill or an invoice to put right is asked
 about again after `FIX_DAYS`, 14 days [inference]. All are judgements, not measurements. The day is on the row and the owner can move it.
+One still open can be put off to a day too.
+
+**Every press is there to be undone.** "Two, both are right" and "this one is right" stand under Handled with Undo like the rest.
+
+Open says how many there are and shows the first of them; "Show all" opens the rest. "New" is said of the few that came since
+they last looked, and of none when that would be most of the list.
 
 A paper marked put right is never raised again.
 
@@ -67,17 +75,45 @@ The press and the entry are kept in one save (`lib/today_press.js`), so the two 
 - A note opens in their own email or is copied. An address stands on it only where their files hold one; none is made up.
 - Every figure is worked out from their files. No figure is typed into a screen.
 
+- What must be pressed is on the screen when a row opens, with nothing to scroll for, at the two sizes most desks have: 1280 by 800 and 1440 by 900 pixels. [inference: the two sizes tested] [count]
+- **No press is dropped.** One made while another is being kept waits its turn, and until then its own buttons say they are taken.
+- **One press counts once.** Each carries an id of its own, kept in the same save as what it did (`lib/once.js`). When an answer
+  is lost on the way back, the screen asks what stands and says that. With no line at all it says it can't tell yet.
+
+## A price that is typed
+
+`lib/price_box.js` reads it, for the box and for the press that keeps it, so the two never differ. Nothing, letters, zero, under
+zero and a comma where the cents go are refused in one plain sentence, and nothing is kept. A price more than ten times away from what they charge
+now is asked about first. What stands in the box is what would be kept.
+
+## How old your files are
+
+- A day says its year whenever it isn't in this one (`lib/day_said.js`).
+- Days are counted to the day the files run to (`lib/last_day.js`), everywhere: on the row, on the map, in the list and in the
+  note. A customer has one usual, worked out in one place.
+- Where the files stopped longer ago than this business ever goes between invoices (twice its longest wait, and at least two
+  weeks [inference]), Today says so at the top. A note is offered only after the owner has been told and asks for it anyway.
+
 ## Who may
 
-Today is the owner's, and a manager's who sees costs and prices. Staff have their own (`docs/build/ACCESS.md`). On a thing's own
-page an action is open to the roles `WHO` gives it. What a wrong paper should have been needs both costs and prices.
+Today is one screen for everyone the owner added: the same list and the same open row, cut to what their role may see and do.
+The owner, and a manager who sees costs and prices, get all of it. Staff get the rows their role can work (`worksOn` in
+`lib/access.js`, `docs/build/ACCESS.md`), worked out on the map as they may see it, never the owner's with parts taken off. They
+keep what a customer said and what became of an order, and may undo their own press and nobody else's. A new price,
+Handled, putting off and what a wrong paper should have been are not theirs. On a thing's own page an action is open to the
+roles `WHO` gives it.
 
 ## What checks it
 
-`lib/today_work.test.mjs`, and three journeys in a browser: `app/today`, `app/worked` (one row of each of the seven kinds, each seen
-again elsewhere) and `app/worked-software`. `node scripts/trial/gaps_bench.mjs` scores the rows themselves.
+`lib/today_work.test.mjs`, `lib/today_fit.test.mjs` (what an owner found wrong on 2026-12-23, a test each), `lib/staff_fit.test.mjs`, and
+journeys in a browser: `app/today`, `app/worked` (one row of each of the seven kinds, each seen again elsewhere),
+`app/worked-software`, `app/staff`, `app/today-slow` (a slow line and a lost answer), `app/today-price`, `app/today-fits` (what must be in
+sight, at both sizes) and `app/today-names`. `node scripts/trial/gaps_bench.mjs` scores the rows themselves.
 
 ## Not there yet
 
-- Giving ticked rows to a person. On a list's own screen in Build it is there (`docs/build/WORK.md`).
 - Reading an answer out of a customer's email. The owner presses what they said.
+
+## Next action
+
+- Give ticked rows to a person from Today. On a list's own screen in Build it is there (`docs/build/WORK.md`).

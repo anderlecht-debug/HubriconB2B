@@ -16,23 +16,29 @@ they open.
 |---|---|---|---|
 | Owner | Everything | Costs and prices | Everything, and says who else may |
 | Manager | Today, Built, the map, the files, the papers | Costs and prices | Every action on the map, filling in many at once, the lists and who has each row of them, the gaps, joins, groups, files |
-| Sales | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, keep what a customer said, work the rows of a list |
-| Office | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, mark jobs done, keep what a customer said, say what became of an order, work the rows of a list |
-| Warehouse | Their own Today, their lists, the map | Neither | Mark jobs done, say what became of an order, work the rows of a list |
+| Sales | Today cut to theirs, their lists, the map | Prices | Log and mark quotes, log jobs, keep what a customer said, work the rows of a list |
+| Office | Today cut to theirs, their lists, the map | Prices | Log and mark quotes, log jobs, mark jobs done, keep what a customer said, say what became of an order, work the rows of a list |
+| Warehouse | Today cut to theirs, their lists, the map | Neither | Mark jobs done, say what became of an order, work the rows of a list |
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens what sales does, cut to what they see, since the
 owner's Today and Built are worked out from both. The plan, the people, QuickBooks, a drop folder, a database
 (`docs/build/LIVE.md`), the key for the owner's own AI, the drafts that AI keeps and the changes it proposes are the owner's alone; a manager's "Waiting for your yes" card holds the rest.
 
-## Their own Today, and the owner's lists
+## Today as each role has it, and the owner's lists
 
-`lib/staff_today.js` works it out and `lib/staff_page.js` draws it: the page the owner gave them, first (`docs/build/PAGES.md`); the rows of a list that are theirs to finish
-(`docs/build/WORK.md`); the open jobs and quotes, for a role that may answer
-them; the items running low; what their role is asked about most (sales: customers late on their usual order, or ordering
-less; the office: invoices past when each customer usually pays, and purchase orders past their usual days; the warehouse:
-those purchase orders), less any customer who answered, until the day they gave; and the owner's lists, every day, with those shown only when opened named and linked. Keeping a list,
-changing one and Built stay the owner's and a full manager's.
+It is the owner's screen (`docs/build/HANDS.md`): the same folders, rows and open row. `lib/staff_today.js` works out what is on it, on the map
+as that person may see it, and `lib/today_screen.js` draws it as it draws the owner's. On it:
+
+- **The rows their role can work** (`worksOn` in `lib/access.js`). Sales and the office: a customer gone quiet, behind on paying, or
+  who stopped an item. All three: an order to a supplier that never came.
+- **Jobs to finish, quotes waiting and items running low**, for a role that may answer them. Each opens its own page.
+- **What is theirs to finish** on a list (`docs/build/WORK.md`), the page the owner gave them (`docs/build/PAGES.md`), and the owner's
+  lists, every day, with those shown only when opened named and linked.
+
+They keep what a customer said and what became of an order, and undo what they pressed themselves (`mayPress`, checked again on
+the server). A new price, Handled, putting off, keeping a list, changing one and Build stay the owner's and a full manager's. What
+comes back after a press, one refused, or a lost answer asked about, is their own Today and never the owner's.
 
 A list opens for a person only if nothing hidden from them decides who is on it or in what order it is cut off
 (`lib/access_lists.js`):
@@ -48,14 +54,14 @@ A list opens for a person only if nothing hidden from them decides who is on it 
   it is for those who see costs and prices. Making, changing and giving a page is the owner's and a full manager's.
 - **What is not worked out on their map is worked out on blinded files** (`blind`): every hidden price or cost made a
   dollar a unit first, so a tie, an order or a sentence nobody thought of has nothing to give away.
-- **The owner's words on a list are never shown** to them. A list named by a figure ("Over 5,000 a month", not "Quiet 45
-  days") is for those who see both, and a number typed into a formula is held back unless its unit says it is not money.
+- **The owner's words on a list are never shown** to them. A list named by a figure of money, not one named by days,
+  is for those who see both, and a number typed into a formula is held back unless its unit says it is not money.
 - **A list that is hidden and one that is not there read the same**, so nobody learns which lists the owner keeps.
 
 The proof is a twin (`lib/access_lists.test.mjs`): the same invented business with every hidden figure changed. Each
-recipe, measure, reading and table, 700 tools made up at random, staff's Today and every screen of the map must read the
+recipe, measure, reading and table, 700 tools made up at random [sourced: lib/access_lists.test.mjs] [count], staff's Today and every screen of the map must read the
 same on both, to the letter. One thing is let through: where invoices carry no quantity, how wide an item's
-next-4-weeks range is rests on every item together (`lib/trend.js`), so a dollar series can move it by a unit. Prices are
+next-4-weeks range is rests on every item together [sourced: lib/trend.js] [count], so a dollar series can move it by a unit. Prices are
 changed in size, never in sign: whether a line is a credit or free decides what counts as an order, for everyone.
 
 ## How a figure is held back
@@ -121,7 +127,7 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 | `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
 | Two people changing something in the same moment | Built: a save goes through only on the copy it was worked out from, and is worked out again when another got there first (`carefulStore` in `lib/agent_store.js`). The owner's own AI saves no list since 2026-12-22: what it builds waits for their yes, and the yes goes through the same save (`docs/build/TOGETHER.md`). The function it used, `supabase/migrations/20261222000004_mcp_own_swap.sql`, was applied to production on 2026-12-22 with Hagen's yes |
 | Building a tool, copying one, and the groups in Build | The owner, and a manager who sees costs and prices: `shapeAnswer` and `groupAnswer` refuse anyone else, before and after the screen is drawn. A list with an "or" is hidden from a role that may not see any one thing it reads (`cutTool`) |
-| Staff's own Today, and the owner's lists as each role may see them | Built: `lib/staff_today.js`, `lib/staff_page.js`, `lib/access_lists.js`. Each list opened is logged by its name |
+| Staff's own Today, and the owner's lists as each role may see them | Built: `lib/staff_today.js`, `lib/today_screen.js`, `lib/access_lists.js`; held by `lib/staff_fit.test.mjs`. Each list opened is logged by its name |
 
 `lib/access.test.mjs` opens every screen of an invented business as each role and looks for any figure it may not see.
 

@@ -48,6 +48,8 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
   reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
   `gap_handled` with what was at stake.
 - **Days are counted to the real day.** An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
+  "You've been billed for it" is said only where a bill names that order, or bills since cover its items past what that
+  supplier's other orders account for.
 - **What to order is not a gap.** This week's orders have their own folder on Today (`docs/build/DOCUMENTS.md`). An order that never
   came is said once, here, with what to do; the orders say only which items still rest on it.
 - **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu
