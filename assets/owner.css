@@ -2485,6 +2485,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-tb .is-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .td-tb .is-t { width: 32px; padding-right: 0; }
 .td-tb .is-s { white-space: nowrap; }
+/* why a thing is here is a sentence: it wraps in the wider half, and the name keeps the other */
+.td-tb .is-why { width: 55%; padding-block: var(--s-2); line-height: var(--l-14, 20px); }
 .td-o { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: var(--s-3); width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font: var(--strong) var(--t-14) / var(--l-14) var(--font); text-align: left; cursor: pointer; }
 .td-o small { display: block; font: var(--regular) var(--t-12) / var(--l-12) var(--font); color: var(--ink-3); }
 .td-tag { display: inline-block; padding: 2px var(--s-2); border: 1px solid color-mix(in srgb, currentColor 40%, transparent); background: color-mix(in srgb, currentColor 10%, var(--paper-3)); border-radius: 3px; font-size: var(--t-12); line-height: var(--l-12); }

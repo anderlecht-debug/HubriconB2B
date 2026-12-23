@@ -186,7 +186,7 @@ while the welcome is still up.
 
 ## 6. Turning it on, putting it back, and when it breaks
 
-- **Turn it on begins with what is new since the last one**, in words (`lib/built/news.js`): who can open it, what it reads and changes, each property
+- **Turn it on begins with what is new since the last one**, in words (`lib/built/news.js`): who can open it, what it reads and changes, each reminder that comes or goes, each property
   and choice. Then who loses it, the figures in the code, and what may be money.
 - **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
   have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
@@ -344,6 +344,6 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   when it is crossed, and again only after it has been back under at a morning's look. A new wording, filter or limit of a rule is not a new rule, so what was
   said isn't said again.
 - **No more than is known.** It says the day and how far off it is, and never "overdue". A thing with no day, or one that can't be read as a day, is named on
-  Today, in one line for all of them: there is no reminder for it. The writer's words stand in quotes, said to be the owner's own Claude's. A name goes out as plain words with no address in it.
+  Today, in one line for all of them: there is no reminder for it. The writer's words stand in quotes, said to be the owner's own Claude's (the company's, to anyone else). On Today the Day is the thing's own day, not the morning it was said. A name goes out as plain words with no address in it.
 - **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
   under a floor, a rule over the owner's files, and texts.
