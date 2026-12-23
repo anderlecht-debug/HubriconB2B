@@ -158,9 +158,9 @@ const SHOTS = [
   { name: "desktop-argo", width: 1440, height: 1200, room: "argo" },
   { name: "desktop-activity", width: 1440, height: 900, room: "activity" },
   { name: "desktop-caller", width: 1440, height: 900, room: "caller", ui: { step: 2, hit: [], timer: { mode: "on", label: "37:12", block: 2 } } },
-  { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 6, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
-  { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 4, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
-  { name: "desktop-caller-meet", width: 1440, height: 900, room: "caller", ui: { step: 8, panel: "meet", timer: { mode: "on", label: "21:40", block: 2 } }, meetTimes: true },
+  { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 3, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
+  { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 2, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
+  { name: "desktop-caller-meet", width: 1440, height: 900, room: "caller", ui: { step: 4, panel: "meet", timer: { mode: "on", label: "21:40", block: 2 } }, meetTimes: true },
   { name: "desktop-caller-booked", width: 1440, height: 900, room: "caller", ui: { timer: { mode: "on", label: "19:02", block: 2 } }, booked: true },
   // the demo at hubricon.com/demo has stills of its own: node scripts/demo-still.mjs
 ];

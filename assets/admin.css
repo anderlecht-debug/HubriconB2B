@@ -138,10 +138,10 @@
 .cl-strip.is-practice { background: var(--ws-gold); color: var(--ws-ink); }
 .cl-strip.is-practice :is(.cl-k, .cl-link) { color: var(--ws-ink); }
 .cl-tagged { font: var(--strong) var(--t-14) / 1 var(--font-mono); letter-spacing: 0.06em; }
-.cl-link + .cl-link { margin-left: 0; }
+.cl-link + .cl-link, .cl-lines .cl-link { margin-left: 0; }
 .cl-throw, [data-thrown] .btn { align-self: start; }
-/* The calls room: read aloud under pressure. Three columns under a 48px strip, the outcomes across the
-   bottom, the whole window and nothing that scrolls while a call is live. No blue but a dollar figure. */
+/* The calls room: glanced at under pressure. Three columns under a 48px strip, the outcomes across the
+   bottom, the whole window. No blue but a dollar figure. */
 .hq[data-room="caller"] .ow-main { max-width: none; padding: 0; height: calc(100vh - 41px); overflow: hidden; }
 .cl { display: grid; grid-template-rows: 48px minmax(0, 1fr) auto auto; height: 100%; }
 .cl kbd { display: inline-grid; place-items: center; min-width: 1.6em; padding: 0 0.35em; font: 11px / 1.6 var(--font-mono); color: var(--ink-2); border: 1px solid var(--rule-2); border-radius: 3px; }
@@ -171,25 +171,11 @@
 .cl-row p + p { font-size: var(--t-14); color: var(--ink-2); line-height: 1.35; }
 .cl-note { width: 100%; padding: var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); }
 .cl-text { display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); color: var(--ink); }
-.cl-script { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-5) var(--s-6); min-height: 0; overflow: hidden; }
-.cl-tone, .cl-act, .cl-glimpse, .cl-small { margin: 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-3); }
+.cl-script { display: flex; flex-direction: column; gap: var(--s-3); padding: var(--s-5) var(--s-6); min-height: 0; overflow: hidden auto; }
+.cl-tone, .cl-act, .cl-small { margin: 0; font-size: var(--t-14); line-height: 1.4; color: var(--ink-3); }
 .cl-act { font-style: italic; }
-.cl-glimpse { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cl-step-k { margin-top: var(--s-3); color: var(--ink); }
-.cl-now { display: grid; gap: var(--s-3); flex: 1 1 auto; align-content: start; }
-/* the words to say stay large: they are read aloud at arm's length while the phone rings */
-.cl-say { margin: 0; font: var(--display-weight) 24px / 1.35 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); }
-.cl-now .cl-act { font: italic var(--t-18) / 1.4 var(--font-display); }
-.cl-say.cl-small { font: var(--display-weight) var(--t-18) / 1.4 var(--font-display); color: var(--ink-2); }
-.cl-move { display: flex; align-items: center; gap: var(--s-4); }
-.cl-move .cl-link { min-height: 32px; margin: 0; font-weight: var(--strong); }
-.cl-move .cl-link:disabled { color: var(--ink-3); text-decoration: none; cursor: default; }
-.cl-dots { display: flex; gap: var(--s-2); }
-.cl-dots i { width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--ink-3); }
-.cl-dots i.is-done { background: var(--ink-3); }
-.cl-dots i.is-here { background: var(--ink); border-color: var(--ink); }
-.cl-lines { display: grid; gap: var(--s-1); padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
-.cl-clarify { font-style: italic; }
+.cl-lines { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: auto; padding-top: var(--s-3); border-top: var(--line-hair) solid var(--rule); }
+.cl-say { margin: 0; font: var(--display-weight) var(--t-18) / 1.4 var(--font-display); color: var(--ink); }
 .cl-they { margin: 0; font: var(--display-weight) var(--t-24) / 1.2 var(--font-display); color: var(--ink-2); }
 .cl-search { width: 100%; padding: var(--s-2); font: inherit; font-size: var(--t-14); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); }
 .cl-objs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; min-height: 0; overflow: hidden auto; }
@@ -216,13 +202,11 @@
 .cl-settings label.cl-text { display: flex; }
 .cl-settings input:not([type=checkbox]) { padding: var(--s-2); font: inherit; color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: var(--radius); }
 @media (max-height: 820px) {
-  .cl-say { font-size: 22px; }
   .cl-qr .qr { width: 64px; height: 64px; }
   .cl-lead, .cl-obj { gap: var(--s-2); padding: var(--s-4); }
   .cl-script { gap: var(--s-2); padding: var(--s-4) var(--s-5); }
   .cl-biz { font-size: var(--t-16); }
-  .cl-row p + p, .cl-sells, .cl-tone, .cl-act, .cl-glimpse, .cl-small { font-size: 13px; line-height: 1.3; }
-  .cl-now .cl-act { font-size: var(--t-16); }
+  .cl-row p + p, .cl-sells, .cl-tone, .cl-act, .cl-small { font-size: 13px; line-height: 1.3; }
   .cl-objb { padding: 3px var(--s-2); font-size: 13px; }
   .cl-objb span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cl-out { min-height: 40px; font-size: var(--t-14); }

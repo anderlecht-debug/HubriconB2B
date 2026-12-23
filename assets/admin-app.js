@@ -7,7 +7,9 @@
 // owners (lib/practice.js), and saves nothing. #meet=<Meet> opens one booked demo: the invite, the text to send and the
 // demo, which lives at /demo?meet=<Meet> (assets/demo-app.js). Argo's room looks at what is live as it opens.
 import { adminPage, pushPanel, viewingStrip } from "/lib/admin_page.js";
-import { BLOCK_OFF_MIN, BLOCK_ON_MIN, OBJECTIONS } from "/lib/caller.js";
+import { BLOCK_OFF_MIN, BLOCK_ON_MIN, FLOW, OBJECTIONS } from "/lib/caller.js";
+import { keptSaid } from "/lib/flow_page.js";
+import { keepWords, wordsOf } from "/lib/flow_words.js";
 import { meetTimes } from "/lib/meet.js";
 import { ownerPage } from "/lib/owner_page.js";
 import { afterPractice, practiceState, throwOne } from "/lib/practice.js";
@@ -363,9 +365,13 @@ function listDone(said) {
 
 // ── the calls room ──
 // what the browser holds for the call in progress; an outcome sends it with the call and starts afresh
-const fresh = () => ({ step: 0, view: "script", objection: null, hit: [], okToText: false, panel: null, search: "", newObjection: null, said: cui?.said ?? "" });
+const fresh = () => ({ step: 0, view: "flow", objection: null, hit: [], okToText: false, panel: null, search: "", newObjection: null, said: cui?.said ?? "" });
 let cui = null, cuiOf = null;   // cuiOf: which calling screen it belongs to, "caller" or "practice"
 cui = fresh();
+// Hagen's own words for each step, on this device; the calls room and practice share them
+const store = () => { try { return localStorage; } catch { return null; } };
+let words = wordsOf(store(), "you"), wordsKept = true;
+const stepKey = () => FLOW[cui.step].key;
 let unsaved = [];   // calls that didn't reach the server, sent again with the next
 
 // the block timer: 50 minutes on, 10 off, kept on this device for the day
@@ -397,11 +403,14 @@ setInterval(tick, 1000);
 
 function drawCaller(focus) {
   if (!calling()) return;   // a save that ends after he has moved to another room
-  const note = $("[data-note]")?.value ?? "";
+  const note = $("[data-note]")?.value ?? "", own = document.activeElement?.matches?.("[data-own-words]") ? document.activeElement : null, caret = own?.selectionStart;
   const { roomKey } = here(), state = rooms[roomKey];
-  $("#app").innerHTML = adminPage(null, { ...sizes(), room: roomKey, [roomKey]: state, callerUi: { ...cui, timer: timer() } });
+  $("#app").innerHTML = adminPage(null, { ...sizes(), room: roomKey, [roomKey]: state, callerUi: { ...cui, words, kept: wordsKept, now: new Date(), timer: timer() } });
   const n = $("[data-note]");
   if (n) n.value = note;
+  // a refresh while he writes his own words leaves him where he was in them
+  const again = own && !focus ? $(`[data-own-words="${own.dataset.ownWords}"]`) : null;
+  if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(caret, caret); }
   if (focus) { const el = $(focus); if (el) { el.focus(); if (["text", "search"].includes(el.type)) el.setSelectionRange(el.value.length, el.value.length); } }
   document.title = state?.lead ? `${state.lead.first ?? state.lead.business} · ${state.practice ? "Practice" : "Calls"}` : "Calls · Hubricon";
 }
@@ -411,14 +420,14 @@ async function record(outcome, extra = {}) {
   const st = rooms[here().roomKey], lead = st?.lead;
   if (!lead) return;
   if (st.practice) {
-    rooms.practice = afterPractice(st, { outcome, step: cui.step, objections: cui.hit });
+    rooms.practice = afterPractice(st, { outcome, step: stepKey(), objections: cui.hit });
     cui = { ...fresh(), said: `${lead.first}: ${OUTCOME_SAID[outcome]}. Practice, so nothing was saved. Here's the next one.` };
     const n = $("[data-note]"); if (n) n.value = "";
     drawCaller();
     return;
   }
   const t = timer();
-  const call = { lead: lead.id, outcome, step: cui.step, objections: cui.hit, newObjection: cui.newObjection, note: $("[data-note]")?.value ?? "",
+  const call = { lead: lead.id, outcome, step: stepKey(), objections: cui.hit, newObjection: cui.newObjection, note: $("[data-note]")?.value ?? "",
     block: t.block, okToText: cui.okToText, ...extra };
   // the next lead at once, its note empty; the save runs behind it
   const said = `${lead.first ?? lead.business}: ${OUTCOME_SAID[outcome]}.`;
@@ -453,9 +462,11 @@ async function record(outcome, extra = {}) {
 // Meet booked: the time from the two the close offers (or another), the owner's email if given, then the invite,
 // the text and the demo on screen until Enter; this one waits for the save, since what it shows comes back with it
 function openMeet() {
-  cui.panel = "meet";
+  cui.panel = "meet"; cui.view = "flow"; cui.step = FLOW.length - 1;
   cui.times = meetTimes(new Date(), rooms[here().roomKey].lead.tz || "America/Chicago");
   drawCaller("[data-meet-email]");
+  // on a phone the button pressed is far below the form it opens
+  $("[data-meet-form]")?.scrollIntoView({ block: "center", behavior: "instant" });
 }
 /** What they push back with, before the answer: said out loud first, then shown. */
 function throwAt() {
@@ -467,21 +478,21 @@ function throwAt() {
 /** On a phone the words sit above the objections: what was just opened is brought into view. */
 const inView = () => $(".cl-script")?.scrollIntoView({ block: "nearest", behavior: "instant" });
 function stepBy(by) {
-  cui.view = "script";
-  cui.step = Math.max(0, Math.min(rooms[here().roomKey].lead.script.steps.length - 1, cui.step + by));
+  cui.view = "flow";
+  cui.step = Math.max(0, Math.min(rooms[here().roomKey].lead.flow.steps.length - 1, cui.step + by));
   drawCaller();
 }
 async function book(at) {
   if (rooms[here().roomKey]?.practice) {
     const st = rooms.practice;
-    rooms.practice = afterPractice(st, { outcome: "meet_booked", step: cui.step, objections: cui.hit });
+    rooms.practice = afterPractice(st, { outcome: "meet_booked", step: stepKey(), objections: cui.hit });
     cui = { ...fresh(), booked: { lead: st.lead, at }, said: "" };
     return drawCaller();
   }
   const lead = rooms.caller?.lead;
   if (!lead) return;
   const email = $("[data-meet-email]")?.value?.trim() ?? "";
-  const call = { lead: lead.id, outcome: "meet_booked", step: cui.step, objections: cui.hit, newObjection: cui.newObjection, note: $("[data-note]")?.value ?? "",
+  const call = { lead: lead.id, outcome: "meet_booked", step: stepKey(), objections: cui.hit, newObjection: cui.newObjection, note: $("[data-note]")?.value ?? "",
     block: timer().block, okToText: cui.okToText, meet: { at, email } };
   cui.said = "Booking…";
   drawCaller();
@@ -506,7 +517,7 @@ const tomorrowNine = () => {
 addEventListener("keydown", (e) => {
   const state = calling() ? rooms[here().roomKey] : null;
   if (!state || e.metaKey || e.ctrlKey || e.altKey) return;
-  if (cui.view === "settings") { if (e.key === "Escape") { cui.view = "script"; drawCaller(); } return; }
+  if (cui.view === "settings") { if (e.key === "Escape") { cui.view = "flow"; drawCaller(); } return; }
   if (cui.booked) {
     if (e.key === "Enter" && !typing(e.target)) { e.preventDefault(); cui = fresh(); drawCaller(); }
     return;
@@ -542,7 +553,7 @@ addEventListener("keydown", (e) => {
   else if (k === "Enter") { take(); if (timer().mode !== "on") startBlock(); $("[data-call]")?.click(); }
   else if (k === " " || k === "ArrowRight" || k === "ArrowDown") { take(); stepBy(1); }
   else if (k === "ArrowLeft" || k === "ArrowUp") { take(); stepBy(-1); }
-  else if (k === "Escape") { take(); cui.view = "script"; cui.panel = null; drawCaller(); }
+  else if (k === "Escape") { take(); cui.view = "flow"; cui.panel = null; drawCaller(); }
   else if (k === "/") { take(); drawCaller("[data-obj-search]"); }
   else if (k === "+") { take(); cui.panel = "newObjection"; drawCaller("[data-new-objection]"); }
   else if (k === "x") { take(); cui.okToText = !cui.okToText; drawCaller(); }
@@ -571,15 +582,17 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (!calling()) return;
   if (e.target.closest?.("[data-throw]")) { throwAt(); return; }
-  const move = e.target.closest?.("[data-step-by]");
-  if (move) { stepBy(Number(move.dataset.stepBy)); return; }
+  const move = e.target.closest?.("[data-flow]");
+  if (move) { cui.panel = null; stepBy(FLOW.findIndex((x) => x.key === move.dataset.flow) - cui.step); $(`[data-flow="${move.dataset.flow}"]`)?.focus({ preventScroll: true }); inView(); return; }
+  const side = e.target.closest?.("[data-side]");
+  if (side) { cui.view = side.dataset.side; cui.panel = null; drawCaller(); inView(); return; }
   const el = e.target.closest?.("[data-outcome], [data-objection], [data-back], [data-cancel], [data-timer], [data-new-objection-open], [data-callback], [data-caller-settings], [data-ok-to-text], [data-booked-next]");
   if (!el) return;
   if (el.matches("[data-booked-next]")) { cui = fresh(); drawCaller(); return; }
   if (el.matches("[data-ok-to-text]")) { cui.okToText = el.checked; return; }
   if (el.matches("[data-timer]")) { startBlock(); return; }
   if (el.matches("[data-caller-settings]")) { cui.view = "settings"; drawCaller(); return; }
-  if (el.matches("[data-back], [data-cancel]")) { cui.view = "script"; cui.panel = null; drawCaller(); return; }
+  if (el.matches("[data-back], [data-cancel]")) { cui.view = "flow"; cui.panel = null; drawCaller(); return; }
   if (el.matches("[data-new-objection-open]")) { cui.panel = "newObjection"; drawCaller("[data-new-objection]"); return; }
   if (el.matches("[data-objection]")) { openObjection(el.dataset.objection); return; }
   if (el.matches("[data-callback]")) { record("callback", { callbackAt: (el.dataset.callback === "2h" ? new Date(Date.now() + 2 * 3600e3) : tomorrowNine()).toISOString() }); return; }
@@ -618,7 +631,7 @@ document.addEventListener("submit", async (e) => {
   } else if (f.matches("[data-settings-form]")) {
     e.preventDefault();
     const d = new FormData(f);
-    const { status, data } = await api("", { callerSettings: { callbackNumber: d.get("callbackNumber") ?? "", meetLink: d.get("meetLink") ?? "", clientsLine: d.get("clientsLine") === "on" } });
+    const { status, data } = await api("", { callerSettings: { callbackNumber: d.get("callbackNumber") ?? "", meetLink: d.get("meetLink") ?? "" } });
     if (status === 200) { const r = await api("?room=caller"); if (r.status === 200) rooms.caller = r.data.caller; cui.settingsSaid = "Saved."; }
     else cui.settingsSaid = data.say ?? "That didn't save. Try it again.";
     drawCaller();
@@ -626,6 +639,13 @@ document.addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("input", (e) => {
+  const own = calling() && e.target.matches?.("[data-own-words]") ? e.target.dataset.ownWords : null;
+  if (own) {
+    words = { ...words, [own]: e.target.value };
+    wordsKept = keepWords(store(), "you", own, e.target.value);
+    $("[data-words-kept]").textContent = keptSaid(wordsKept);
+    return;
+  }
   if (!e.target.matches?.("[data-obj-search]")) return;
   cui.search = e.target.value;
   drawCaller("[data-obj-search]");

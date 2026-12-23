@@ -44,20 +44,17 @@
 .tm-notes { padding-left: var(--s-3); border-left: 2px solid var(--rule-2); font-size: var(--t-14); color: var(--ink-2); }
 .tm-note { width: 100%; min-height: 40px; font-size: var(--t-16); }
 .tm-marks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.tm-marks.is-nobody { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tm-end { border-top: 1px solid var(--rule); }
+.ow-app .tm-acts > * { box-sizing: border-box; display: inline-flex; align-items: center; min-height: 36px; }
+.tm-end-k { margin: 0; font: var(--strong) var(--t-16) / 1.3 var(--font); }
 .tm-mark { min-height: 48px; padding: var(--s-1) var(--s-2); font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; cursor: pointer; }
 .tm-mark:hover { border-color: var(--ink); }
 .tm-mark.is-good { color: var(--paper-3); background: var(--ws-green); border-color: var(--ws-green); }
 .tm-ask { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper); border-radius: 3px; font-size: var(--t-14); }
 .tm-ask p { margin: 0; flex: 1 1 100%; }
 .tm-ask .ow-action { min-height: 42px; }
-.tm-script { border-top: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.5; }
-.tm-script > summary, .tm-done > summary { padding: var(--s-3) var(--s-5); font: var(--strong) var(--t-14) / 1.5 var(--font); cursor: pointer; }
-.tm-script section { padding: 0 var(--s-5) var(--s-4); }
-.tm-script h3 { margin: 0 0 var(--s-1); font: var(--strong) var(--t-14) / 1.5 var(--font); color: var(--ink-3); }
-.tm-script p { margin: 0 0 var(--s-2); max-width: 62ch; }
-.tm-script .tm-act { font-size: var(--t-14); font-style: italic; color: var(--ink-3); }
-.tm-script section details { border-top: 1px solid var(--rule); }
-.tm-script section details summary { padding: var(--s-2) 0; cursor: pointer; }
+.tm-done > summary { padding: var(--s-3) var(--s-5); font: var(--strong) var(--t-14) / 1.5 var(--font); cursor: pointer; }
 .tm-list { list-style: none; margin: 0; padding: 0; max-height: 32rem; overflow: auto; }
 .tm-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 var(--s-3); width: 100%; min-height: 48px; padding: 6px var(--s-4); font: var(--t-14) / 1.4 var(--font); text-align: left; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; }
 .tm-item:hover { background: var(--blue-wash); }
@@ -71,8 +68,9 @@
 @media (max-width: 1000px) { .tm-cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .ow-app .tm-head { grid-template-columns: minmax(0, 1fr); align-items: start; }
-  .tm .ow-action, .tm .ow-save, .tm-does .ow-action, .tm-does .ow-save, .tm-off { min-height: 44px; }
+  .hq .tm-acts a.ow-save, .ow-app .tm-acts > *, .tm .ow-action, .tm .ow-save, .tm-does .ow-action, .tm-does .ow-save, .tm-off { min-height: 44px; }
   .tm-marks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tm-marks.is-nobody .tm-mark { min-height: 44px; }
   .tm-now .hq-b { padding: var(--s-4); }
   .tm-list { max-height: 24rem; }
   /* a person is a card: the name, their figures along one line, then what the lead can do */
@@ -84,6 +82,74 @@
   .tm-reps td[data-l]::before { content: attr(data-l) " "; color: var(--ink-3); }
   .ws-table.tm-reps td.tm-does { flex: 1 0 100%; text-align: left; }
 }
+/* The five steps of a call (lib/flow_page.js), on a rep's page, the calls room and practice. The bar stays in sight; one
+   step at a time under it, in type read at a glance with a phone to the ear; their own words beside it, or first on a phone
+   once there are some. */
+.fl { border-top: 1px solid var(--rule); }
+.fl-bar { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; background: var(--paper-3); border-bottom: 1px solid var(--rule-2); }
+.fl-bar button { width: 100%; min-height: 48px; padding: 0 var(--s-1); font: var(--strong) var(--t-16) / 1.2 var(--font); color: var(--ink-3); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.fl-bar button:hover { color: var(--ink); }
+.fl-bar .is-done { color: var(--ink); border-bottom-color: var(--rule-2); }
+.fl-bar .is-here { color: var(--paper-3); background: var(--ws-ink); border-bottom-color: var(--ws-ink); }
+.fl-bar .is-here:hover { color: var(--paper-3); }
+/* on the team's page the whole page scrolls, so the steps stop under its top bar */
+@media (min-width: 761px) { .tm .fl-bar { top: 40px; } .tm .fl { scroll-margin-top: 40px; } }
+.fl-bar button:focus-visible { outline-offset: -4px; }
+.fl-step { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s-4) var(--s-5); align-content: start; padding: var(--s-5); }
+.fl-step > * { min-width: 0; }
+.fl-step[data-side-at] { grid-template-columns: minmax(0, 1fr); }
+.fl-top { grid-column: 1 / -1; display: grid; gap: var(--s-1); }
+.fl-top h3 { margin: 0; font: var(--strong) var(--t-24) / 1.2 var(--font); letter-spacing: -0.01em; color: var(--ink); outline: none; }
+.fl-top p, .fl-body p, .fl-own p, .fl-on p, .fl-step > p { margin: 0; }
+.fl-top p { font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.fl-body { display: grid; gap: var(--s-4); align-content: start; }
+.fl-get { display: grid; gap: var(--s-3); margin: 0; padding: 0 0 0 1.1rem; font-size: var(--t-18); line-height: 1.4; color: var(--ink); }
+.fl-get li::marker { color: var(--ink-3); }
+.fl-k { margin: 0; font: var(--strong) var(--t-14) / 1.4 var(--font); color: var(--ink-3); }
+.fl-asks dl { margin: var(--s-2) 0 0; border-top: 1px solid var(--rule); }
+.fl-asks dl > div { padding: var(--s-3) 0; border-bottom: 1px solid var(--rule); }
+.fl-asks dt { font: var(--strong) var(--t-16) / 1.4 var(--font); color: var(--ink); }
+.fl-asks dd { margin: var(--s-1) 0 0; font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.fl-eg, .fl-there { font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.fl-careful { margin: 0; padding: var(--s-2) var(--s-3); font-size: var(--t-14); line-height: 1.45; color: var(--ink); background: var(--paper); border-left: 3px solid var(--ws-gold); }
+.fl-own { display: grid; gap: var(--s-2); align-content: start; }
+.fl-own label { font: var(--strong) var(--t-14) / 1.4 var(--font); color: var(--ink); }
+.fl-own textarea { box-sizing: border-box; width: 100%; min-height: 9rem; padding: var(--s-3); font: var(--t-18) / 1.4 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; resize: vertical; field-sizing: content; }
+.fl-own textarea:focus-visible { outline: 2px solid var(--blue); outline-offset: 0; }
+.fl-kept { font-size: var(--t-12); line-height: 1.4; color: var(--ink-3); }
+.fl-on { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
+.fl-on b { font-weight: var(--strong); color: var(--ink); }
+.fl-on button { flex: none; min-height: 44px; padding: 0 var(--s-4); font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--paper-3); background: var(--ws-ink); border: 0; border-radius: 3px; cursor: pointer; }
+.fl-they > details { border-bottom: 1px solid var(--rule); }
+.fl-they summary { padding: var(--s-3) 0; font: var(--strong) var(--t-16) / 1.4 var(--font); cursor: pointer; }
+.fl-they details[open] { padding-bottom: var(--s-4); }
+/* what sits beside the flow stays one tap away, however long the step */
+.fl-sides { position: sticky; bottom: 0; z-index: 2; display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-5); overflow-x: auto; background: var(--paper-3); border-top: 1px solid var(--rule); }
+.fl-sides button { flex: none; min-height: 44px; padding: 0 var(--s-3); font: var(--t-14) / 1.2 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; cursor: pointer; }
+.fl-sides .is-back { color: var(--paper-3); background: var(--ws-ink); border-color: var(--ws-ink); }
+.fl-sides button:hover { border-color: var(--ink); }
+.cl-script .fl-step { padding: var(--s-3) 0 0; }
+.cl-script:has(.fl-bar) { padding-block: 0; }
+.cl-script .fl-bar { flex: none; }
+.cl-script .cl-lines { position: sticky; bottom: 0; z-index: 2; flex: none; padding-block: var(--s-3); background: var(--paper); }
+.cl-script .fl-get { font-size: var(--t-16); }
+.fl-book { justify-self: start; }
+@media (max-width: 760px) {
+  /* under the app's own bar, which stays at the top of a phone */
+  .fl-bar { top: 44px; }
+  .cl-script { overflow: visible; }
+  .cl-script .cl-lines { bottom: 56px; flex-wrap: nowrap; overflow-x: auto; padding-block: 0; }
+  .cl-lines .cl-link { flex: none; min-height: 44px; }
+  .fl-bar button { font-size: var(--t-14); }
+  .fl-step { grid-template-columns: minmax(0, 1fr); padding: var(--s-4); }
+  .fl-own textarea { min-height: 5rem; }
+  .fl-step.has-words .fl-own { grid-row: 2; }
+  .fl-on { flex-wrap: wrap; }
+  .fl-on button { flex: 1 0 100%; }
+  .fl { scroll-margin-top: 44px; }
+  .fl-sides { padding: var(--s-2) var(--s-4); }
+}
+
 /* a closer: each demo given to them, and Hagen's picker of who runs one */
 .cp-demo .hq-b { gap: var(--s-3); }
 .cp-demo .hq-b > p { margin: 0; }

@@ -26,7 +26,8 @@ card every month. No contract: cancel online any time."
 3. What Hubris builds is shown in the owner's app. The fee is flat.
 4. Cancel online at any time: the month already paid runs to its end, nothing more is charged, nothing is refunded.
 
-The word "contract" is said only as the risk reversal: in the terms, in `data/offer.json` and in the closer's script.
+The word "contract" is said only as the risk reversal: in the terms, in `data/offer.json`, in the closer's script, and by a
+rep on the fourth step of a call, "The deal": no contract, they keep their software, the demo costs nothing.
 Nowhere else in customer-facing copy.
 
 ## Who earns what when it sells

@@ -24,7 +24,7 @@ import { handleTeam } from "../../lib/team_route.js";
 import { openTestDatabase } from "./pg_db.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".webmanifest": "application/manifest+json", ".pdf": "application/pdf" };
 export const SECRET = "teams-trial-only";
 
 /** An invented state's list, in the columns the real ones have. No business, name or number in it is real. */

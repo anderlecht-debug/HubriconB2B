@@ -4,7 +4,7 @@ For every setter and closer. Written 21 December 2026, replacing the manual of 1
 
 No prospect has been called for this yet, so nothing in it is a prospect's own words. When real calls happen, what owners actually say goes in `docs/foundation/CUSTOMER.md`, and this manual changes to match.
 
-**Say** marks words you speak. [measured] means we counted it, [sourced: ...] means a named source said it, [inference] means it is our own reasoning. The sources are at the end.
+On a cold call the words are your own: `docs/manual/COLD_CALL.md` gives the five steps every call goes through, and nothing in it is a line to read. **Say** below marks one way to say a thing, for you to put your own way. [measured] means we counted it, [sourced: ...] means a named source said it, [inference] means it is our own reasoning. The sources are at the end.
 
 ## 1. The one idea
 
@@ -21,9 +21,9 @@ If you forget everything else on a call, say this:
 | | Setter | Closer |
 | --- | --- | --- |
 | The job | Book a demo the owner wants to come to | Run the demo and sign the customer |
-| Gets from the owner | Their words, their number, how often, who decides | The full cost, in their own sum, and a yes or a no |
+| Gets from the owner | Their words, who decides, and their number if they give one | Their questions, at the very end, and a yes or a no |
 | The price | Never says it, or hints at it | Says it once, out loud, at the end of the demo |
-| Your script | `docs/manual/COLD_CALL.md` | The closer's script, from your team lead |
+| Your guide | `docs/manual/COLD_CALL.md`, five steps in your own words | The closer's script, from your team lead |
 
 The two jobs meet in one place: the setter's note. A closer who opens with the owner's exact words is continuing a conversation. A closer who opens cold is starting a second sales call.
 
@@ -31,7 +31,7 @@ The two jobs meet in one place: the setter's note. A closer who opens with the o
 
 Owners of small manufacturers: machine shops, fabricators, printers, food and packaging makers, electronics and equipment builders. We also serve wholesalers and makers. Everything here works for them, with "orders" in place of "jobs".
 
-- **You will often reach a front desk or someone beside the owner.** The script has the words for getting through.
+- **You will often reach a front desk or someone beside the owner.** The manual has the points for getting through.
 - **Their real systems don't show on their website.** Ask what they run on. Never assume.
 - **They are busy and on their feet.** Short sentences. Let them talk over a machine if they have to.
 - **Don't guess what they make.** Look before you dial.
@@ -54,7 +54,11 @@ These come from public sources, not from our prospects. Use them to ask better q
 
 ## 5. The four costs, and how to ask about them
 
-This is the heart of the job. A small manufacturer loses money in four places that rarely show up as one line in the books. Your questions make the owner look at one of them and put a number on it, out loud, before anyone mentions what we cost.
+These are for the call, not the demo: a closer asks nothing until the very end. A setter needs only one, and only if it fits what the owner has already named: step 3 of the call is about what they do by hand, not about a figure. If the owner gives a number, it goes in the note, and the closer says it back once, just before the price.
+
+A small manufacturer loses money in four places that rarely show up as one line in the books. Your questions make the owner look at one of them and put a number on it, out loud, before anyone mentions what we cost.
+
+**What Hubris does not do.** It doesn't put jobs on machines or plan a schedule. When the answer is late jobs or idle machines, write it down in their words, and promise nothing about it.
 
 **The rule: the number is always theirs.** You ask, they answer, you say it back. You never suggest one, never correct one, and never say we will get it back.
 
@@ -125,9 +129,9 @@ Ask what they do by hand every week, and how many hours it takes. Time counts. L
 
 **How they pay:** one flat monthly fee, month to month, cancelled online any time. It is not tied to results and there is no guarantee. A month already paid is not refunded [sourced: terms.html].
 
-**The price:** the closer says it at the end of the demo. It is on no page of the website and on no screen of the demo. If you are a setter and someone asks, use the words in section 7.
+**The price:** the closer says it at the end of the demo. It is on no page of the website and on no screen of the demo. If you are a setter and someone asks, use the answer in section 7.
 
-**What Hubris reads today:** exports, spreadsheets, and a photo of a report or a bank statement. Stacks of paper, video and voice are not built. Say "will" for those, never "does".
+**What Hubris reads today:** exports, spreadsheets, and a photo of a report or a bank statement. Stacks of paper, video and voice are not built. Putting jobs on machines and planning a schedule are not built either. Never say any of them "does".
 
 ## 7. The objection bank
 
@@ -137,7 +141,7 @@ The same three steps every time:
 2. **Answer in one or two lines.**
 3. **Go back to where you were:** the close if you are a setter, the screen if you are a closer.
 
-Almost half of cold-call objections, 49.5%, are brush-offs like "not interested" and "send me something" [sourced: Gong Labs, 2024]. They come before the owner knows what you do, so they are not about you. The words for those are in the cold call script. These are the ones that need a real answer.
+Almost half of cold-call objections, 49.5%, are brush-offs like "not interested" and "send me something" [sourced: Gong Labs, 2024]. They come before the owner knows what you do, so they are not about you. The points for those are in the cold call manual. These are the ones that need a real answer.
 
 ### The price, before the demo
 
@@ -262,7 +266,7 @@ And never leave a prerecorded voicemail, or text anyone who did not say yes to i
 
 ## 9. How to sound
 
-- Say why you called in the first breath. Reps who do have about twice the success [sourced: Gong, 2.1x, no date given for the data].
+- Say why you called in the first breath of your introduction. Reps who do have about twice the success [sourced: Gong, 2.1x, no date given for the data].
 - Never open by asking if you caught them at a bad time. It does worse than almost any other opener [sourced: Gong, 2024].
 - After a cost question, stop. Count to five in your head. The number usually comes out of the silence [inference].
 - Write their words down, not your version of them.
@@ -270,27 +274,28 @@ And never leave a prerecorded voicemail, or text anyone who did not say yes to i
 
 ## 10. Practice before live calls
 
-Pair up. One plays the owner. Pass each before you take a live lead.
+Pair up. One plays the owner. These are worth doing before your first live call, and nobody makes you. Your manager also runs a session each week on one of the five steps: come to any you like.
 
 **Everyone**
 
 1. Say what Hubricon does in two sentences, without the words "AI", "platform" or "solution".
-2. Ask all four cost questions, then stay quiet until the owner gives a number.
-3. The owner says they don't know what it costs. Get to a number without offering one.
+2. Get the owner to name what they still do by hand, then stay quiet until they've finished.
+3. The owner names late jobs. Write it down, and promise nothing.
 4. "So you'll save me that much?" Answer it truthfully, without apology.
 5. "Who else uses it?" The same.
 
 **Setters**
 
 6. The owner asks the price three times. Never give it, never hint, never sound shifty.
-7. A full call that ends with a time booked and a complete note.
+7. A full call through the five steps, in your own words, that ends with a time booked and a complete note.
 
 **Closers**
 
 8. Open the demo from a setter's note, in the owner's words.
-9. Do the sum out loud from the owner's figures, and have them agree to it.
+9. Run the demo from start to finish as straight value: what each thing is, why it matters, on to the next. Ask the owner nothing on the way.
 10. Say the price, then say nothing for ten seconds.
 11. The owner's number is smaller than the price. Handle it honestly.
+12. At the very end, ask "Any questions?" and wait. Each one gets "Good question", a small answer, then "Anything else?"
 
 Grade each one on three things: was it true, was it short, and did the owner talk more than you did?
 
@@ -314,3 +319,7 @@ Carried over from the manual of 17 December, not read again:
 - Gong Labs, objections across cold calls, 2024.
 
 Hubricon's own: `docs/foundation/`, `data/offer.json`, `terms.html`, `your-data.html`, `docs/manual/DEMO.md`.
+
+## Next action
+
+- Read `docs/manual/COLD_CALL.md` once, and write your own words for step 1.
