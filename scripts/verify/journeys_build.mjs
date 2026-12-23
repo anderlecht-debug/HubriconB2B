@@ -7,8 +7,10 @@
 const APP = ".ow-app[data-room]";
 const open = async (page, url, hash) => { await page.goto(`${url}/#${hash}`, { waitUntil: "load" }); await page.waitForSelector(APP); };
 const sayGap = async (page, url, words) => { await open(page, url, "built"); await page.locator("[data-gap-words]").fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); };
-/** Held up beside their words, before any of it opens (lib/covers.js): their press. */
-const yes = (page) => page.locator("[data-check-screen] [data-gap-open]").click();
+/** "The nearest I have ready", before any of it opens (lib/nearest.js): their press on the one of this name. */
+export const openNear = (page, name) => page.locator("[data-near-screen] [data-near]", { has: page.getByRole("heading", { name, exact: true }) }).locator("[data-gap-open]").click();
+/** A sentence of ours about their words: no screen may hold one. */
+export const ABOUT_WORDS = /\bto mean\b|leaves? (?:it )?out|left out|asked for this|more than you asked|you meant|don't say that|^Heard\b|what I made of it/im;
 /** A control moved, and the server's answer to it on the screen. */
 const moved = async (page, act) => { const back = page.waitForResponse((r) => /\/api\/owner\?/.test(r.url())); await act(); await back; await page.waitForFunction(() => !document.querySelector("[data-bs].is-working")); };
 const rows = (page) => page.locator("[data-bs-table] tbody tr[data-row]:visible");
@@ -24,7 +26,7 @@ export const BUILD = [
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, NAME = "Suppliers that went up", kept = async () => (await store.inputs(id)).own.find((o) => o.name === NAME);
       await sayGap(page, url, "Suppliers put prices up and I only see it when the bill comes. Tell me when one goes up.");
-      await yes(page);
+      await openNear(page, NAME);
       await page.locator(`[data-build="${NAME}"][data-build-state="ready"]`).waitFor();
       const all = await rows(page).count();
       check("what they said is on the left and the working list on the right", (await page.locator(".hb-top").innerText()).includes("I only see it when the bill comes") && all > 3, `${all} rows`);
@@ -68,10 +70,11 @@ export const BUILD = [
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
       await world.app.keep({ name: "Quotes and what they became", asked: "which quotes turned into orders", recipe: "quotes", inputs: {} });
-      const plan = "I retype every order from email into QuickBooks.";
-      await sayGap(page, url, plan);
-      await page.waitForFunction(() => /build=gap/.test(location.hash));
-      const at = [["running-low", "business?build=Running+low"], ["quotes", "business?build=Quotes+and+what+they+became"], ["plan", new URL(page.url()).hash.slice(1)], ["past-due", "business?build=Past+due"]];
+      // whole software being tried has the same column
+      await sayGap(page, url, "Which machines are down right now?");
+      await openNear(page, "Machine stops");
+      await page.locator(".is-soft").waitFor();
+      const at = [["running-low", "business?build=Running+low"], ["quotes", "business?build=Quotes+and+what+they+became"], ["board", new URL(page.url()).hash.slice(1)], ["past-due", "business?build=Past+due"]];
       for (const width of [1440, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         for (const [name, hash] of at) {
@@ -90,7 +93,7 @@ export const BUILD = [
     async go({ page, url, world, context, check, shot }) {
       const { store, id } = world.app, NAME = "Suppliers that went up", on = "[data-bs-on]";
       await sayGap(page, url, "Suppliers put prices up and I only see it when the bill comes. Tell me when one goes up.");
-      await yes(page);
+      await openNear(page, NAME);
       await page.locator(on).waitFor();
       const other = await context.newPage();
       await other.goto(page.url(), { waitUntil: "load" });
@@ -106,11 +109,11 @@ export const BUILD = [
     },
   },
   {
-    surface: "app", name: "build-quotes", says: "two sentences about quotes, typed into the real box, each held up beside their words and then open as working software to try, never an empty list or an empty screen",
+    surface: "app", name: "build-quotes", says: "two sentences about quotes, typed into the real box, the first of the nearest pressed on each, then open as working software to try, never an empty list or an empty screen",
     async go({ page, url, check, shot }) {
       for (const [name, words] of [["follow", "I want to follow every quote from when they ask to when we win it or lose it"], ["never-heard", "I want to know which quotes I never heard back on"]]) {
         await sayGap(page, url, words);
-        await yes(page);
+        await page.locator("[data-near]").first().locator("[data-gap-open]").click();
         await page.locator(".is-soft, [data-build]").first().waitFor();
         const right = page.locator(".tp-m").first(), seen = await right.innerText();
         check(`${name}: what they said is on it`, (await page.locator(".hb-top").innerText()).includes(words), await page.locator(".hb-top").innerText());

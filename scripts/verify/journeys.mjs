@@ -24,7 +24,7 @@ import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
-import { BUILD } from "./journeys_build.mjs";
+import { ABOUT_WORDS, BUILD, openNear } from "./journeys_build.mjs";
 import { TODAY } from "./journeys_today.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 
@@ -469,22 +469,21 @@ export const JOURNEYS = [
       await page.waitForSelector("[data-gap-words]");
       await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
-      // held up beside their words before any of it opens (lib/covers.js)
-      await page.locator("[data-check-screen]").waitFor();
-      const held = await page.locator(".ck").innerText();
-      check("what they said, what it shows and what it leaves out stand side by side, and nothing is open", held.includes(words) && /What I'd open: Suppliers that went up/.test(held) && /This leaves out:[\s\S]*“Norden put fasteners up again”/.test(held) && (await page.locator("[data-build], [data-bs-table], [data-bs-on]").count()) === 0 && !/Here it is|working|ready/i.test(await page.locator(".tp-l").first().innerText()), held);
-      check("two buttons: yes, and that's not it", (await page.locator(".ck .ow-row").first().locator("button").allInnerTexts()).join("|") === "Yes, open it|That's not it", (await page.locator(".ck .ow-row").first().innerText()));
-      const cols = await page.locator(".ck-3 > div").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: e.scrollWidth - e.clientWidth }; }));
-      check("the three are side by side, none of them cut", cols.length === 3 && cols.every((c, i) => c.y === cols[0].y && c.w <= 0 && (!i || c.x > cols[i - 1].x)), JSON.stringify(cols));
+      // the nearest there is, said by what each shows, before any of it opens (lib/nearest.js)
+      await page.locator("[data-near-screen]").waitFor();
+      const held = await page.locator("[data-near-screen]").innerText(), first = page.locator("[data-near]").first();
+      check("their words are on it, and up to three to open, each with what it shows and who is on it today", held.includes(words) && /The nearest I have ready/.test(held) && (await page.locator("[data-near]").count()) <= 3 && /Suppliers that went up\s+Items whose cost on your supplier bills rose[\s\S]*\d+ items? today: /.test(await first.innerText()), held);
+      check("nothing is open, and no sentence is about their words", (await page.locator("[data-build], [data-bs-table], [data-bs-on]").count()) === 0 && !ABOUT_WORDS.test(held), held);
+      check("each has the one button, and under them is the way to have it built whole", (await page.locator("[data-near] button").allInnerTexts()).every((t) => t === "Open this one") && /None of these is it|This isn't it/.test(await page.locator(".nr-none").innerText()) && (await page.locator(".nr-none [data-mcp-open]").getAttribute("data-words")) === words, await page.locator(".nr-none").innerText());
       await shot("held-up");
-      await page.locator("[data-gap-open]").click();
+      await openNear(page, name);
       await at.waitFor();
       check("its address names it, and it is ready, not on", new URLSearchParams(page.url().split("?")[1]).get("build") === name && (await at.getAttribute("data-build-state")) === "ready", page.url());
       check("their own words are on it", (await page.locator(".tp-l .hb-said").first().innerText()).includes("Norden put fasteners up again"), "not shown");
       check("it says it is being tried, on rows of their own, and that turning it on sends nothing", /Trying it on your numbers/.test(await at.innerText()) && (await at.locator("[data-bs-table] tbody tr:visible").count()) > 1 && (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", await at.innerText());
       await shot("ready");
       const said = await page.locator(".tp-l").first().innerText();
-      check("what it leaves out stays on it, and nothing claims to run yet", /It leaves out “Norden put fasteners up again”/.test(said) && !/Running|\bOn, every/.test(await at.innerText()), said);
+      check("nothing on it is about their words, and nothing claims to run yet", !ABOUT_WORDS.test(said) && !/Running|\bOn, every/.test(await at.innerText()), said);
       await page.locator('[data-bs-tab="map"]').click();
       check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Your business").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("#bs-p-map").innerText());
       await boxes("What we built").first().click();
@@ -538,12 +537,12 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, which opens at once; then says one that is held up and isn't it, says one nothing here shows, and says another a different way",
+    surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, which opens at once; then says one that could be two lists, one nothing here is near, and puts their words back in the box to say it a different way",
     async go({ page, url, check, shot }) {
       const say = async (words) => {
         if (words) await page.fill("[data-gap-words]", words);
         await page.click("[data-gap-form] button[type=submit]");
-      }, back = async () => { await page.goto(`${url}/#built`, { waitUntil: "load" }); await page.waitForSelector("[data-gap-words]"); }, built = page.locator("[data-build]");
+      }, back = async () => { await page.goto(`${url}/#built`, { waitUntil: "load" }); await page.waitForSelector("[data-gap-words]"); }, built = page.locator("[data-build]"), near = page.locator("[data-near-screen]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
       // the screen is in parts: the talk down the left, what is built to the right of it. Nothing they must read or answer is under the table or out of sight.
@@ -555,44 +554,31 @@ export const JOURNEYS = [
       await say();
       await built.waitFor();
       await back();
-      // two lists it could as well be: both with what they show, neither put first, and the one they press is held up
+      // two lists it could as well be: both with what they show
       await say("who is late paying");
-      await page.locator(".yr-last [data-gap-mean]").nth(1).waitFor();
-      const two = await page.locator(".yr-last").innerText();
-      check("words that mean two lists as readily show both, each with what it shows, and ask which", /It could be either of these\. Which did you mean\?/.test(two) && /Slow to pay\s+Customers that take over \d+ days to pay/.test(two) && /past their due day/.test(two) && (await built.count()) === 0, two);
+      await near.waitFor();
+      const two = await near.innerText();
+      check("words that could be two lists show both, each said by what it shows, and nothing is open", /Slow to pay\s+Customers that take over \d+ days to pay/.test(two) && /past their due day/.test(two) && (await built.count()) === 0 && !ABOUT_WORDS.test(two), two);
       await shot("which-one");
-      await page.locator('.yr-last [data-gap-mean="pay"]').click();
-      await page.locator("[data-check-screen]").waitFor();
-      const picked = await page.locator(".ck").innerText();
-      check("the one they pick is held up beside their words like any other", /What I'd open: Slow to pay/.test(picked) && /I took “late paying” to mean take over \d+ days to pay/.test(picked) && (await built.count()) === 0, picked);
+      await openNear(page, "Slow to pay");
+      await page.locator('[data-build="Slow to pay"]').waitFor();
+      check("the one they press is the one that opens", (await built.count()) === 1, `${await built.count()} open`);
       await back();
-      // held up, and it isn't what they meant: put away, nothing opened, their words kept
-      await say("who is behind on their bills");
-      await page.locator("[data-check-screen]").waitFor();
-      const read = await page.locator(".ck").innerText();
-      check("what their words were taken to mean is said in the list's own words", /I took “behind on their bills” to mean invoices past their due day/.test(read) && /Nothing you said is left out\./.test(read), read);
-      await shot("held-up");
-      await page.locator("[data-gap-not]").click();
-      await page.getByText("Not that, then. Your words are kept.").waitFor();
-      check("that's not it: nothing opened, and their words are kept", (await built.count()) === 0 && (await page.locator(".yr-last").innerText()).includes("who is behind on their bills") && (await page.locator("[data-gap-open]").count()) === 0, await page.locator(".yr-last").innerText());
-      await shot("not-it");
-      const less = "whos buying less welding wire then they used to";
+      const less = "my guys never get the packing right";
       await say(less);
-      await page.locator(".yr-last [data-stop]").waitFor();
-      const no = await page.locator(".yr-last").innerText();
-      check("one nothing here shows is said so, with the part that is missing, and no list is offered as if it were near", /I can't make that from words here yet\. What I have doesn't show this part: “/.test(no) && (await page.locator(".yr-last [data-gap-open], .yr-last a[href*=\"build=\"]").count()) === 0, no);
+      await near.waitFor();
+      const no = await near.innerText();
+      check("one nothing here is near is said so, with their words kept and the way to have it built", /I have nothing ready for that/.test(no) && no.includes(less) && (await near.locator("[data-gap-open]").count()) === 0 && (await near.locator(".nr-none [data-mcp-open]").count()) === 1 && !ABOUT_WORDS.test(no), no);
       for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
         await page.setViewportSize(size);
         await page.waitForTimeout(500);   // a new width draws the page again, once, 150 ms after it (assets/owner-app.js)
-        const m = await page.evaluate(() => { const r = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; }; return { pick: r(".yr-last [data-stop]"), asked: r(".yr-last"), table: r(".bt-all"), row: r(".bt-all tbody tr") }; });
-        check(`at ${size.width}, what they must answer is in sight without a scroll, starting above the first thing built`, Boolean(m.pick && m.asked && m.table && m.row) && m.pick.right <= m.table.x && m.pick.y >= 0 && m.pick.bottom <= size.height && m.asked.y <= m.row.y, JSON.stringify(m));
+        const m = await page.evaluate(() => ["[data-gap-words]", ".hb-said", ".nr-t", ".nr-none [data-mcp-open]"].map((sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { sel, y: b.y, bottom: b.bottom }; }));
+        check(`at ${size.width}, what was said, the answer and what to do next are all in sight without a scroll`, m.every((b) => b && b.y >= 0 && b.bottom <= size.height), JSON.stringify(m));
       }
       await shot("asked");
-      await say("my guys never get the packing right");
-      await page.locator(".yr-last [data-gap-again]").click();
-      check("their words are back in the box to change", (await page.inputValue("[data-gap-words]")) === "my guys never get the packing right", await page.inputValue("[data-gap-words]"));
+      check("their words are in the box to change", (await page.inputValue("[data-gap-words]")) === less, await page.inputValue("[data-gap-words]"));
       await say("which items sell slowest");
-      await page.locator("[data-gap-open]").click();
+      await openNear(page, "Slowest sellers");
       await page.locator('[data-build="Slowest sellers"]').waitFor();
       await back();
       check("the first way of saying it is gone", !(await page.locator(".bt-all").innerText()).includes("packing"), "both kept");
@@ -852,10 +838,11 @@ await context.setOffline(true);
       await page.fill("[data-gap-words]", "Which machines are down right now? I walk the floor to find out.");
       await page.click("[data-gap-form] button[type=submit]");
       const soft = page.locator(".is-soft"), app = page.locator("#bs-p-app");
-      await page.locator("[data-check-screen]").waitFor();
-      check("held up first, it says it starts empty and what it leaves out", /It starts empty: nothing in it comes from your files\.[\s\S]*This leaves out:[\s\S]*“I walk the floor to find out”/.test(await page.locator(".ck").innerText()) && (await soft.count()) === 0, await page.locator(".ck").innerText());
+      const first = page.locator("[data-near]").first();
+      await first.waitFor();
+      check("the board to keep them on comes first, and says they type it in and that it starts empty", /Machine stops[\s\S]*you type in yourself, one by one[\s\S]*It starts empty: nothing in it comes from your files\./.test(await first.innerText()) && (await soft.count()) === 0, await first.innerText());
       await shot("held-up");
-      await page.locator("[data-gap-open]").click();
+      await first.locator("[data-gap-open]").click();
       await soft.waitFor();
       check("it opens as software to try, with examples in it and nothing kept", /Trying it/.test(await soft.innerText()) && /made up to try it with/.test(await soft.innerText()) && (await app.locator(".sw-card").count()) > 0, (await soft.innerText()).slice(0, 500));
       check("beside the button it says that turning it on sends nothing", (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", "not said");
@@ -1279,31 +1266,33 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "gap-plan", says: "an ask bigger than a list opens its plan: what it would do, what is already in and what is missing, what each side brings, and where to start; then they say it another way",
+    surface: "app", name: "gap-nothing", says: "an ask nothing here is near: it says so, keeps their words, hands them whole to their own AI, and has a row in Build that opens it again; then they say it another way",
     async go({ page, url, check, shot }) {
-      const words = "It takes me two days to quote from a customer's drawings", left = page.locator(".tp-l").first();
+      const words = "It takes me two days to quote from a customer's drawings", near = page.locator("[data-near-screen]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
       await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
-      await page.waitForFunction(() => /build=gap/.test(location.hash) && document.querySelector(".hb-ps li"));
-      const said = await left.innerText(), all = await page.locator("[data-room-body=business]").innerText();
-      check("their words are on it, with what it takes from each side", said.includes(words) && (await left.locator(".hb-ps li").count()) >= 2 && /We build it/.test(said), said);
-      check("it says it is not built, and nothing is said to run", (await page.locator(".bw-n.is-open").count()) >= 1 && /Not built yet/.test(all) && !/Running/.test(all), all);
-      check("there is one place to start today, and nothing to turn on", (await page.locator(".hb-do a.ws-btn").count()) === 1 && (await page.locator(".hb-on, .hb-safe").count()) === 0, await page.locator(".hb-do").innerText());
-      await page.waitForTimeout(900);
-      await shot("plan", { fullPage: true });
+      await near.waitFor();
+      const said = await near.innerText();
+      check("it says there is nothing ready, with their words on it", /I have nothing ready for that/.test(said) && said.includes(words) && !ABOUT_WORDS.test(said) && !/Running/.test(said), said);
+      check("there is one way on, and nothing to open or turn on", (await near.locator(".nr-none button").count()) === 1 && (await near.locator("[data-gap-open], .hb-on, .hb-safe").count()) === 0, await near.locator(".nr-none").innerText());
+      await shot("nothing", { fullPage: true });
+      await near.locator(".nr-none [data-mcp-open]").click();
+      await page.locator("[data-mcp-words]").waitFor();
+      check("their words go with them to their own AI", (await page.locator("[data-mcp-words]").innerText()).includes(words), await page.locator("[data-mcp-words]").innerText());
+      await shot("own-ai");
       const at = page.url();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       const row = page.locator('[data-built-row][data-state="plan"]', { hasText: words });
       await row.waitFor();
       await shot("built");
       await row.locator("th a").click();
-      await page.locator(".hb-ps li").first().waitFor();
-      check("its row in Build opens the same plan", page.url() === at, `${page.url()} and ${at}`);
+      await near.waitFor();
+      check("its row in Build opens the same screen", page.url() === at, `${page.url()} and ${at}`);
       await page.fill("[data-gap-words]", "which items sell slowest");
       await page.click("[data-gap-form] button[type=submit]");
-      await page.locator("[data-gap-open]").click();
+      await openNear(page, "Slowest sellers");
       await page.locator('[data-build="Slowest sellers"]').waitFor();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.locator(".bt-all").waitFor();

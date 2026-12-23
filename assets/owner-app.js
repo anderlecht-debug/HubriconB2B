@@ -791,8 +791,7 @@ document.addEventListener("click", async (e) => {
       if (status === 200 && name && $("[data-build]")?.dataset.build === name) $("[data-wiring]")?.classList.add("is-on-now");
     } else { keep.disabled = false; keep.textContent = label; }
     const said = $("[data-yours-said]");
-    // where its question is asked on the page, the line under the box only says it was heard
-  if (said) said.textContent = status === 200 ? ($(".yr-last") ? "Heard, and kept in your words." : data.said) : (data.say ?? "That didn't go through. Try it again.");
+    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
   // an answer kept as a list (lib/ask.js): the question alone goes, and the server works the list out again
@@ -844,13 +843,14 @@ document.addEventListener("submit", async (e) => {
   const words = box.value.trim();
   if (!words) { box.focus(); return; }
   button.disabled = true;
-  button.textContent = "Building it…";
+  const label = button.textContent;
+  button.textContent = "Looking…";
   const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
   if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); }
-  else { button.disabled = false; button.textContent = "Build it"; if (landOn(data.open)) return; }   // said before: what it became opens
+  else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; }   // said before: where it is opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -898,7 +898,7 @@ buildHere = mountBuild({ api, showSignin,
     const said = $("[data-yours-said]");
     if (said && data.said) said.textContent = data.said;
   } });
-/** What was built from their words opens by itself (docs/build/BUILD.md), from Build; setup shows its own next step. */
+/** Where they land, from Build: the nearest to their words, or what they pressed (docs/build/BUILD.md); setup shows its own next step. */
 function landOn(address) {
   return address && (roomNow() === "built" || $("[data-bs]")) && view.state !== "setup" ? goTo(address) : false;
 }
@@ -908,30 +908,18 @@ function goTo(address) {
   return true;
 }
 document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });
-// what was made of their words, held up beside them (lib/built_page.js checkParts): opened, or not what they meant
+// one of the nearest to what they said, pressed (lib/built_page.js nearList)
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-gap-open], [data-gap-not]");
+  const b = e.target.closest?.("[data-gap-open]");
   if (!b) return;
-  const open = "gapOpen" in b.dataset, on = Boolean($("[data-check-screen]"));
-  for (const x of b.parentElement.children) x.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: open ? "open" : "not", key: b.dataset.gapOpen ?? b.dataset.gapNot } });
+  const all = document.querySelectorAll("[data-gap-open]");
+  for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: "open", id: b.dataset.gapOf, key: b.dataset.gapOpen } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; if (open && data.open) return void goTo(data.open); if (on) return toBuilt({ said: data.said }); draw(); }
-  else for (const x of b.parentElement.children) x.disabled = false;
+  if (status === 200) { view = data.view; if (view.state !== "setup" || /[?&]app=new/.test(data.open)) return void goTo(data.open); return draw(); }
+  for (const x of all) x.disabled = false;
   const said = $("[data-gap-said], [data-yours-said]");
-  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
-});
-// which list a gap meant, picked from the ones its words could have (lib/owner_gaps.js nearOf)
-document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-gap-mean]");
-  if (!b) return;
-  b.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: "mean", id: b.dataset.gapOf, key: b.dataset.gapMean } });
-  if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; if (landOn(data.open)) return; draw(); }
-  else b.disabled = false;
-  const said = $("[data-gap-said]");
-  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+  if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
 });
 document.addEventListener("click", async (e) => {
   const out = e.target.closest?.("[data-gap-drop]");
@@ -1020,7 +1008,11 @@ function mcpShow() {
   if (!d.open) d.showModal();
 }
 document.addEventListener("click", async (e) => {
-  if (e.target.closest?.("[data-mcp-open]")) {
+  const door = e.target.closest?.("[data-mcp-open]");
+  if (door) {
+    // what they said goes with them, ready to paste into their own AI
+    const box = $("[data-mcp-words]"), words = door.dataset.words ?? "";
+    if (box) { box.hidden = !words; $("code", box).textContent = words; $("button", box).dataset.mcpCopy = words; }
     mcpShow();
     // no key on, and none made in this page yet: make it now
     if (!mcpLast && !mcpMaking && !(mcpOnNow ?? $("[data-mcp-dialog]")?.dataset.mcpOn === "1")) await mcpKey();

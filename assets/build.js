@@ -131,9 +131,6 @@ export function mountBuild({ api, load, taken, showSignin }) {
       for (const a of document.querySelectorAll(".is-soft .hb-map .bw-n")) { a.classList.toggle("is-here", a === node); if (a === node) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }
       return;
     }
-    // the part of their sentence it left out, asked for as a change to it
-    const part = at("[data-bs-part]");
-    if (part) { const box = $("[data-bs-words]"); if (box) { box.value = part.dataset.bsPart; box.form.requestSubmit(); } return; }
     if (at("[data-bs-fold]")) { open = !open; return dress(); }
     if (at("[data-bs-undo]")) { talk.lines = []; stage().dataset.as = ""; return void ask(hashOf({})); }
     for (const [attr, what] of PRESS) { const b = at(`[${attr}]`); if (b) { const d = await send(what(b), b); if (d) { talk.lines = []; taken(d); } return; } }

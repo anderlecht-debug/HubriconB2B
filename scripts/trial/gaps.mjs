@@ -36,7 +36,8 @@ import { importBills } from "../../lib/bill_import.js";
 import { memoryStore } from "../../lib/agent_store.js";
 import { MAX_SHOWN, ownResult, ownSaid, readOwn } from "../../lib/own.js";
 import { keepProposal, proposeForGaps, proposeLists, regularItems } from "../../lib/own_propose.js";
-import { answerFor, sayGap } from "../../lib/owner_gaps.js";
+import { nearestTo } from "../../lib/nearest.js";
+import { sayGap } from "../../lib/owner_gaps.js";
 import { nameSaid } from "../../lib/notes.js";
 import { MAX_ROWS, runQuery } from "../../lib/model.js";
 
@@ -300,7 +301,7 @@ export async function runGaps({ company, seed = 101, format = "full", months = M
         // and said in the signed-in app (lib/owner_gaps.js), where a gap can be said any day: the list made ready from it
         const made = proposeForGaps({ inputs, asOf, gaps: [sayGap([], g.said, at).gap] })[0] ?? null;
         // an ask for what nobody has entered yet is answered with software to keep it in, not with an empty list
-        const kept = !made && g.kept && answerFor(g.said, { inputs, asOf })?.kind === "software";
+        const kept = !made && g.kept && nearestTo({ words: g.said }, { inputs, asOf })[0]?.kind === "software";
         const inApp = kept ? { name: "Software of its own", software: true, meant: true, needs: g.kept } : made ? { name: made.name, meant: Boolean(g.fits(made.own)), needs: made.needs ?? null } : null;
         const hand = readOwn(g.spec(g, c), { rows: inputs.rows });
         const row = { id: g.id, when: g.when, problem: g.problem, said: g.said, heard, heard_as: alone.map((p) => p.name), in_app: inApp, on_call: mine ? mine.name : null, by_another_answer: lucky ? lucky.name : null,
