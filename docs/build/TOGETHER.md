@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -93,6 +93,13 @@ Of 98 honest lists, 14 were turned away [measured: independent test, 2026-12-23]
   and Put it back, until the owner changes that sum or that word by hand. It is not part of what a list is, so it never makes a new version.
 - **What an AI wrote is marked as its words.** It says so by the list's name and by its reason. It is plain text,
   never a link of its own and never beside a line of ours that seems to vouch for it.
+- **One place marks it on its way out** (`lib/ai_gate.js`). Every screen, answer, push, spreadsheet and reply of the connector's
+  goes through it. It knows the AI's words from what was read to make that answer, and puts quotes around any that has none.
+  A new screen needs nothing done for this, and one that goes round it fails the telltale test below.
+- **The same for a quote, a job, a price or a note their AI entered.** After the yes the entry keeps which words are the AI's, so
+  its page says "From your AI", not "You typed this". On a paper for a customer the words stand plain, and the owner's screen says
+  above the paper which are the AI's and to read them first. That line is not printed.
+- **When the owner changes one step of a sum, only that step becomes theirs.** The sums built on it keep their working.
 - **Argo says only what it checked:** that every figure is worked out from their files, with how shown beside each. No tick says a figure is right.
 - **A sum of an AI's is not added into the month** (`lib/work.js`), and nor is a number typed in.
 - **What is refused is refused for what it is, not what it says:** a number and nothing else standing in for a figure
@@ -115,8 +122,12 @@ The press goes back from the version on that screen only, so two people pressing
 
 ## Checks
 
-- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/worked_out.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
+- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/worked_out.test.mjs lib/ai_gate.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
+- `node --test scripts/trial/telltale.test.mjs`: an invented word in every field an AI can write, a yes to each, then every screen,
+  answer, print, spreadsheet, push, email and connector reply read for it. A new action an AI can propose, or a new address on a
+  screen, fails it until it has a case. `TELL=1` prints each place found.
+- `node --test scripts/fast/names.test.mjs`: no file uses a name it never defines or imports.
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
   have moved is set beside what moved, counted from the lines themselves. Run it after a change to what a
   file is said to do.
@@ -124,6 +135,9 @@ The press goes back from the version on that screen only, so two people pressing
 
 ## Not covered
 
+- One plain word of an AI's ("Late") inside a sentence of ours, in lower case or as its first word, can't be told from our own word
+  and is left. Alone, or with its capital, it is quoted. A word the owner or their files use too counts as theirs.
+- What was entered from an AI's proposal before 2026-12-23 does not say which words were the AI's.
 - Live connections and paper bills are read, but write no passage yet.
 - Whether Vercel sends each stage as it happens has not been seen. If it holds them back, they all show at the end.
 - `mcp_own_swap` and `mcp_own_save` are still in the database, and nothing calls them.

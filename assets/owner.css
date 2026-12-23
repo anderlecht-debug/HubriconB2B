@@ -1648,7 +1648,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .wp-top { display: none; }
   body:has(.dc-paper) { background: none; }
   .ow-app:has(.dc-paper) { min-height: 0; }
-  .ow-app:has(.dc-paper) > :not(.ow-main), .dc > .om-back, .dc-side { display: none; }
+  .ow-app:has(.dc-paper) > :not(.ow-main), .dc > .om-back, .dc-side, .dc-ai { display: none; }
   .ow-app .ow-main:has(.dc-paper) { max-width: none; margin: 0; padding: 0; }
   .dc-desk { display: block; }
   .ob:has(.mo) > .ow-said, .mo-rows, .mo-un .ws-actions { display: none; }

@@ -111,7 +111,7 @@ test("a list their AI builds arrives as a draft: nothing is on until the owner s
   const [w] = await waits();
   assert.deepEqual([w.name, w.what, w.list], ["Owed over a month", "A list to look at", true]);
   const draft = await owner.screen({ build: `ai:${w.id}` });
-  for (const x of ["Waiting for your yes", "Your AI says you asked: who owes us for over a month", "Nothing of it is on until you say so", "Turn it on", "Say what to change", "No, leave it off", "Late by more than 30 days"]) assert.ok(text(draft).includes(x), x);
+  for (const x of ["Waiting for your yes", "Your AI says you asked: “who owes us for over a month”", "Nothing of it is on until you say so", "Turn it on", "Say what to change", "No, leave it off", "Late by more than 30 days"]) assert.ok(text(draft).includes(x), x);
   assert.match(draft, /data-argo-checks/);
   assert.ok((draft.match(/<tr data-row=/g) ?? []).length > 0, "what it would show today, a row each");
   assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Build");
@@ -119,7 +119,7 @@ test("a list their AI builds arrives as a draft: nothing is on until the owner s
   assert.equal(yes.status, 200, yes.data.say);
   assert.equal(yes.data.open, "#business?build=Owed+over+a+month");
   assert.deepEqual(await listNames(), [...had, "Owed over a month"]);
-  assert.match(await told(), /Owed over a month \(keep_list.*turned it on/);
+  assert.match(await told(), /“Owed over a month” \(keep_list.*turned it on/);
   assert.match(await owner.screen({ build: "Owed over a month" }), /data-argo[ >].*Your AI, with your yes/s);
 });
 
@@ -143,7 +143,7 @@ test("a no is kept, told to their AI, and the same list can't be asked for again
   const [w] = await waits(), no = await owner.post({ proposal: { id: w.id, yes: false, today: true } });
   assert.match(no.data.said, /stays off/);
   assert.ok(!(await listNames()).includes("Owed ten days"));
-  assert.match(await told(), /Owed ten days \(keep_list.*said no/);
+  assert.match(await told(), /“Owed ten days” \(keep_list.*said no/);
   const again = await ai.use("keep_list", { name: "Owed ten days", asked: "ten days late", query: query(10) });
   assert.match(again.says, /^Not proposed: the owner said no/);
   assert.deepEqual(await waits(), []);
@@ -220,7 +220,7 @@ test("one changed first is turned on as the owner made it, and their AI is told 
   assert.ok((await listNames()).includes("Late payers, my way") && !(await listNames()).includes("Late payers"));
   assert.match(await owner.screen({ build: "Late payers, my way" }), /Every Friday: orders, where open and days past due over 35/);
   assert.deepEqual(await waits(), []);
-  assert.match(await told(), /Late payers \(keep_list.*changed it first, then turned it on, as Late payers, my way/);
+  assert.match(await told(), /“Late payers” \(keep_list.*changed it first, then turned it on, as Late payers, my way/);
 });
 
 test("an AI that proposes nonsense, or tries to turn something on by itself, turns nothing on", async () => {
@@ -250,7 +250,7 @@ test("taking a list out waits for the owner too", async () => {
   assert.equal((await owner.post({ proposal: { id: w.id, yes: true, today: true } })).status, 409, "a yes says which one it takes out");
   await owner.post({ proposal: { id: w.id, yes: true, over, today: true } });
   assert.ok(!(await listNames()).includes("Owed over a month"));
-  assert.match(await told(), /Owed over a month \(drop_list.*took it out/);
+  assert.match(await told(), /“Owed over a month” \(drop_list.*took it out/);
 });
 
 test("a yes pressed twice at once turns one list on once, and nobody but the owner can answer", async () => {
@@ -407,4 +407,22 @@ test("a stock count from before the one in use does not take its place, unless t
   assert.deepEqual([held(), r.data.pick.older], [[[9, days.new]], true]);
   assert.equal((await at.post({ file: { ...old, picks: { older: "yes" } } })).status, 200);
   assert.deepEqual(held(), [[40, days.old]]);
+});
+
+test("a page that can't be drawn is never kept, and a page holding a list their AI made can be", async () => {
+  const { w, at, asks } = await another(), name = () => w.store.inputsOf[w.id].own.rows.find((o) => String(o.proposed).startsWith("ai:")).name;
+  const page = (called) => ({ name: called, people: [], parts: [["rows", "5"], ["figures", ""]].map(([as, n]) => ({ as, from: name(), n, width: "half", words: "" })) }), kept = () => w.store.inputsOf[w.id].setup?.rows?.pages ?? w.store.inputsOf[w.id].setup?.pages ?? [];
+  assert.equal((await at.post({ proposal: { id: asks(), yes: true } })).status, 200);
+  const proposals = w.store.proposals, quiet = console.error;
+  console.error = () => {};
+  w.store.proposals = async () => { throw new Error("made-up: the screen can't be drawn"); };
+  const no = await at.post({ page: { do: "keep", form: page("Broken") } }).catch((e) => e);
+  w.store.proposals = proposals; console.error = quiet;
+  assert.equal(no.status, 422);
+  assert.match(no.data.say, /could not be drawn, so it was not kept/);
+  assert.deepEqual(kept(), [], "nothing was kept");
+  const yes = await at.post({ page: { do: "keep", form: page("Morning") } });
+  assert.equal(yes.status, 200, yes.data.say);
+  assert.match(yes.data.html, /Morning/);
+  assert.equal(kept().length, 1);
 });
