@@ -61,8 +61,10 @@ export function mountSheet({ root, api, showSignin, redraw }) {
   function take(b) {
     const all = mine(sheet().dataset.sheet), k = id(b.dataset.key, b.dataset.prop);
     // saved against the value first seen, however often the box is drawn again; a box being saved now stays a change
-    if (b.value.trim() === b.dataset.was && !sending.has(k)) all.delete(k);
-    else all.set(k, { key: b.dataset.key, property: b.dataset.prop, value: b.value, was: all.get(k)?.was ?? b.dataset.was, title: b.getAttribute("aria-label") });
+    // a number asked about once more stands empty: left so it is no change, and the same number typed again is one
+    const again = "again" in b.dataset;
+    if (b.value.trim() === (again ? "" : b.dataset.was) && !sending.has(k)) all.delete(k);
+    else all.set(k, { key: b.dataset.key, property: b.dataset.prop, value: b.value, was: all.get(k)?.was ?? b.dataset.was, title: b.getAttribute("aria-label"), ...(again ? { again: true } : {}) });
     wrong = wrong.filter((w) => id(w.key, w.property) !== k);
     said = "";
   }
@@ -173,7 +175,7 @@ export function mountSheet({ root, api, showSignin, redraw }) {
       show();
     } else if (e.target.closest("[data-forget]")) {
       typed.delete(kind); wrong = []; said = "Dropped. Nothing was saved.";
-      for (const b of boxes(el)) b.value = b.dataset.was;
+      for (const b of boxes(el)) b.value = "again" in b.dataset ? "" : b.dataset.was;
       // drawn again from the server, so a value changed somewhere else shows as it is now
       await again(); show();
     } else if (e.target.closest("[data-save]")) {
