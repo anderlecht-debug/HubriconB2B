@@ -86,9 +86,13 @@ step("their files are read, whole", async () => {
 
 step("a gap in their words is a list, and the list is kept", async () => {
   const said = await owner({ gap: { do: "say", words: "Which suppliers went up on me, and on what?" } });
-  assert.match(said.said ?? said.say, /A list is ready from it: Suppliers that went up/);
-  const list = said.view.yours.proposed.find((p) => p.from === "gap");
+  assert.match(said.said ?? said.say, /Look at what I made of it beside what you said, before any of it opens/);
+  const list = said.view.yours.proposed.find((p) => p.from === "gap"), check = list.check;
+  assert.deepEqual([list.name, check.key, check.name], ["Suppliers that went up", list.key, list.name], "held up beside their words");
   assert.ok(list.rows.length, "it shows rows from their own bills");
+  const opened = await owner({ gap: { do: "open", key: check.key } });
+  assert.equal(opened.status, 200, opened.say);
+  assert.equal(opened.view.yours.proposed.find((p) => p.key === check.key).check, undefined, "pressed, so it is not held up again");
   const kept = await owner({ own: { do: "keep", key: list.key } });
   assert.equal(kept.status, 200, kept.say);
   assert.deepEqual(kept.view.yours.lists.map((l) => l.name), ["Suppliers that went up"]);

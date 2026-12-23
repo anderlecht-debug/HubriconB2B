@@ -115,8 +115,19 @@ rules were tuned on the same sentences.
 
 `node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer [measured]
 beside the right one: a list, a piece of
-software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong and unsure are never
-added up: wrong is another answer claimed as the one, unsure claims nothing. No AI is asked.
+software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong, unsure and not offered are never
+added up: wrong is another answer held up as the one, unsure claims nothing, and not offered is a no, or no answer, where we have the right list. No AI is asked.
+
+Since 2026-12-23 a list or board is only held up beside their words, and one that lacks the main thing they asked for is not offered.
+That took wrong answers down and right ones with them:
+
+| The three sets, before and since the rule | Right | Wrong | Not offered though we have it | Basis |
+|---|---|---|---|---|
+| A tester's 98 | 80, now 67 | 0, now 0 | not counted before, now 22 | [measured: on invented sentences] [count] |
+| The builder's own 99 | 79, now 66 | 0, now 0 | not counted before, now 26 | [measured: on invented sentences] [count] |
+| The 118 once unseen | 54, now 42 | 12, now 7 | not counted before, now 44 | [measured: on invented sentences] [count] |
+
+Of the 163 that want a list we have, 103 were given it before the rule and 58 have it held up now. [measured: on invented sentences] [count] The scores below are from the day before the rule.
 
 This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
 One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]

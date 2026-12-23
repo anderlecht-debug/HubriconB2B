@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
  * What an owner says, and what they are answered (docs/build/PROVING.md, "Hears the gap"): each sentence is put to the gap
- * box as the app does (lib/owner_gaps.js gapsView) and the answer set beside the right one. Three counts that are never added up:
+ * box as the app does (lib/owner_gaps.js gapsView) and the answer set beside the right one. Four counts that are never added up:
  *
- *   right   the list, the piece of software or the limit the sentence asks for; or, where nothing we have answers it, nothing claimed
- *   wrong   another list or kind of answer, claimed as the one; or "I can't build that" where we can
+ *   right   the list, the piece of software or the limit the sentence asks for; or, where nothing we have answers it, nothing claimed.
+ *           A list or a board counts here when it is held up beside their words, which is all that happens before their press
+ *   wrong   another list or kind of answer, held up as the one
+ *   none    nothing held up where we have the right one: told it can't be made from those words yet, or only that they were kept
  *   unsure  asked back, nothing claimed (offered: the right one was among the choices)
  *
  * Three sets, every sentence invented: `tester`, the 98 a tester put to it on 2026-12-22; `own`, written by the agent that
@@ -47,7 +49,7 @@ const inputsAt = (at) => (files ??= { a: withQuote(inputsOf(COMPANIES.ashgrove))
 /** What one sentence is answered with: the first answer, whatever else it says it heard, the choices offered, and what it says it left out. */
 export function answered(words, at) {
   const f = inputsAt(at), view = (gap) => { const v = gapsView({ gaps: [{ id: "g", words, at: f.asOf, ...gap }], inputs: f.inputs, asOf: f.asOf }); return { g: v.gaps[0], lists: v.ready.map((p) => ({ key: p.key, id: idOf(p.own) })) }; };
-  const { g, lists } = view(), listed = lists.find((x) => x.key === "g:g")?.id ?? null;
+  const { g, lists } = view(), listed = lists.find((x) => x.key === (g.check?.key ?? "g:g"))?.id ?? null;
   const kind = g.kind ?? (g.guess ? "unsure" : listed ? "list" : g.plan ? (g.plan.id === "send" ? "limit" : "software") : g.waits ? "list" : g.near ? "unsure" : null);
   const main = kind === "list" ? { kind, id: listed ?? (g.waits ? "lead_times" : null) } : kind === "software" ? { kind, id: g.plan ? `plan:${g.plan.id}` : null } : kind === "limit" ? { kind, id: g.plan?.id === "send" || g.limit?.id === "send" ? "plan:send" : null } : { kind: kind === "unsure" && !g.guess && !(g.closest ?? g.near)?.length ? null : kind, id: null };
   const near = (g.closest ?? [...(g.guess ? [{ key: null }] : []), ...(g.near ?? [])]);
@@ -65,7 +67,7 @@ function fits(a, ids, kinds) {
 export function score(set) {
   return set.map((s) => {
     const a = answered(s.words, s.at), k = s.asks.findIndex((ids, i) => fits(a.main, ids, s.kinds[i])), all = [a.main, ...a.also];
-    const as = a.main.kind === "unsure" ? (s.kinds.some((x) => x.includes("unsure")) ? "right" : "unsure") : k >= 0 ? "right" : "wrong";
+    const as = a.main.kind === "unsure" ? (s.kinds.some((x) => x.includes("unsure")) ? "right" : "unsure") : k >= 0 ? "right" : a.main.kind ? "wrong" : "none";
     const offered = a.main.kind === "unsure" && s.asks.some((ids, i) => a.choices.some((c) => ids.includes(c) || (c === "software" && s.kinds[i].includes("software"))));
     const found = s.asks.filter((ids, i) => all.some((x) => x.kind && x.kind !== "unsure" && fits(x, ids, s.kinds[i]))).length;
     const extra = a.also.filter((x) => !s.asks.some((ids, i) => fits(x, ids, s.kinds[i]))).length;
@@ -73,11 +75,11 @@ export function score(set) {
   });
 }
 const n = (rows, as) => rows.filter((r) => r.as === as).length;
-export const counts = (rows) => ({ said: rows.length, right: n(rows, "right"), wrong: n(rows, "wrong"), unsure: n(rows, "unsure"), offered: rows.filter((r) => r.as === "unsure" && r.offered).length });
+export const counts = (rows) => ({ said: rows.length, right: n(rows, "right"), wrong: n(rows, "wrong"), none: n(rows, "none"), unsure: n(rows, "unsure"), offered: rows.filter((r) => r.as === "unsure" && r.offered).length });
 /** Which of the four answers a sentence wants, by the first thing it asks. */
 const wants = (r) => (r.kinds[0].includes("list") ? "a list" : r.kinds[0].includes("software") ? "software" : r.kinds[0].includes("limit") ? "a limit" : "nothing");
 export function report(name, rows) {
-  const say = (c) => `${c.said} said: ${c.right} right, ${c.wrong} wrong, ${c.unsure} unsure (the right one offered in ${c.offered})`, many = rows.filter((r) => r.asks.length > 1), part = rows.filter((r) => r.part);
+  const say = (c) => `${c.said} said: ${c.right} right, ${c.wrong} wrong, ${c.none} not offered though we have it, ${c.unsure} unsure (the right one offered in ${c.offered})`, many = rows.filter((r) => r.asks.length > 1), part = rows.filter((r) => r.part);
   const out = [`${name}: ${say(counts(rows))}`];
   for (const w of ["a list", "software", "a limit", "nothing"]) { const xs = rows.filter((r) => wants(r) === w); if (xs.length) out.push(`  wanting ${w}: ${say(counts(xs))}`); }
   if (many.length) out.push(`  ${many.length} asking two or three things: every one found in ${many.filter((r) => r.found === r.asks.length).length}`);

@@ -95,7 +95,9 @@ Hubris's builder, change the map and the recipe book in this repository, never o
 sentence, and Hubris picks the list with the same ear the app uses (`lib/own_propose.js` `proposeForGaps`), names it and
 says what it shows today. The answer carries `pieces`, exactly what to send `keep_list`, so the list tried is the list
 put to the owner even if the ear learns something in between. Where the ear is under 60% sure [sourced: lib/ai_build.js `SURE`] the
-answer says so and asks for the owner's yes, and `keep_list` on the words alone refuses. Where the words pick nothing
+answer says so and asks for the owner's yes, and `keep_list` on the words alone refuses. What the words say and the list
+does not is named in the answer, and a list that runs against the words, or lacks the main thing they ask for, is not
+picked at all: the app's own rule (`lib/covers.js`). Where the words pick nothing
 the refusal points to `map` with `build`; the assistant then sends `recipe` with `inputs`, or `tool`, a spec
 `lib/tool.js` checks. The ready measures, queries and readings still work as before. A list Hubris named never replaces
 another the owner keeps by that name unless the name is given.

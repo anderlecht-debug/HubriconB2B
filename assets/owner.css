@@ -2776,7 +2776,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-not summary { width: fit-content; min-height: 32px; display: flex; align-items: center; color: var(--blue-ink); cursor: pointer; list-style: none; }
 .hb-not summary::-webkit-details-marker { display: none; }
 /* What was made of their words, held up beside them before any of it opens (lib/built_page.js checkParts). */
-.ck { display: grid; gap: var(--s-4); }
+.ck { display: grid; gap: var(--s-4); font-size: var(--t-14); }
 .ck-app .ck { padding: var(--s-5) var(--s-4); }
 .ck-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); }
 .ck-3 > div { display: grid; gap: var(--s-2); align-content: start; }
@@ -2784,7 +2784,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ck-app .ck-3 > div + div { padding-left: var(--s-5); border-left: 1px solid var(--rule); }
 .ck-h, .ck-t { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; }
 .ck-t { font-size: var(--t-16); line-height: var(--l-16); }
-.ck p { margin: 0; line-height: var(--l-run); overflow-wrap: anywhere; }
+.ck p { margin: 0; font-size: inherit; line-height: var(--l-run); overflow-wrap: anywhere; }
 .ck-said mark { background: none; color: inherit; border-bottom: 2px solid var(--ws-orange); }
 .ck .ck-n { color: var(--ink-2); }
 .ck-left { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; line-height: var(--l-run); }
