@@ -171,14 +171,20 @@ export function exploreHtml(xs) {
 <div class="lv-panes">${body}</div></div>`);
 }
 
-/** A row's line, short of its yearly estimate and its list of item names: the page has room for one line. */
-const short = (says) => says.replace(/ About \$.*$/, "").replace(/ \([^)]*\)\.$/, ".");
+/** A row's line, short of its yearly estimate, what a rise has cost so far and its list of item names: the page has room for one line. */
+const short = (says) => says.replace(/ \(up [\d.]+%\)\. You've paid .*$/, ".").replace(/ About \$.*$/, "").replace(/ \([^)]*\)\.$/, ".");
+/**
+ * Words on a page that the product has since put another way, kept until Hagen says yes to the new ones: [the product's, the page's].
+ * No figure is ever held here, and scripts/live.test.mjs fails once the product no longer says the first.
+ */
+export const WAITS = [["what you have paid the most extra for since first", "what costs you the most first"]];
+const asOnPage = (how) => WAITS.reduce((s, [now, was]) => s.replace(now, was), how);
 export function builtHtml(xs) {
   const id = "hb";
   return frame("built", "Hubris on an invented company: say what is missing and see the list built from it", `<div class="lv-two">
 <div class="lv-side"><p class="lv-k">What you said was missing</p><div role="tablist" aria-orientation="vertical" aria-label="What an owner might say">${xs.map((x, i) => tab(id, i, `<span>&ldquo;${esc(x.words)}&rdquo;</span>`, "lv-said")).join("")}</div></div>
 <div class="lv-panes">${xs.map((x, i) => pane(id, i, `
-<div class="lv-head"><div><p class="lv-tag">Built</p><h3>${esc(x.name)}</h3><p>${esc(x.how)}</p></div><button type="button" class="lv-keep" aria-pressed="false" data-keep="${esc(x.name)}"><span>Keep it</span></button></div>
+<div class="lv-head"><div><p class="lv-tag">Built</p><h3>${esc(x.name)}</h3><p>${esc(asOnPage(x.how))}</p></div><button type="button" class="lv-keep" aria-pressed="false" data-keep="${esc(x.name)}"><span>Keep it</span></button></div>
 <p class="lv-k">${n(x.total)} on it now</p>
 <ul class="lv-rows">${x.rows.slice(0, 5).map((r) => `<li><b>${esc(r.who)}</b><span>${esc(short(r.says))}</span></li>`).join("")}</ul>${x.total > 5 ? `
 <p class="lv-more">And ${n(x.total - Math.min(5, x.rows.length))} more.</p>` : ""}`)).join("\n")}</div></div>
