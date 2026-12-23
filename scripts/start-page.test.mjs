@@ -299,7 +299,7 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(start.PAID_LINE, "Paid today. Your plan renews each month. Cancel online any time.");
   assert.doesNotMatch(`${start.PAID_LINE} ${paid.dated(Date.UTC(2026, 11, 9, 18))}`, /\$\d/, "no figure: Stripe's page and receipt say it");
   const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds" id="paid-builds" hidden><\/aside>/)[0];
-  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
+  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris<\/a>/);
   // under it, what happens next, in the owner's order: the one file setup needs (lib/owner.js: the app opens once the
   // sales file is in), the map, then their own words. Never a fixed set of things we build (docs/foundation/COMPANY.md)
   assert.deepEqual(paid.NEXT.map(([t]) => t), ["Send what you have", "See your business on one map", "Say what's missing"]);

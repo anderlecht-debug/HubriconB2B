@@ -266,7 +266,8 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
 - **How it works and The offer** are white reading pages (`.x-doc`): the title large on the left, the lede and the
   button on the right, a sticky sub-nav, terms as hairline rows with `↳`, the questions beside a sticky heading, and a
   night close.
-- **The funnel** keeps its one light sheet; its fields are a single underline under a mono label.
+- **The funnel** keeps its one light sheet. Its type is an ordinary page's (2026-12-23): bold sentence-case labels, boxed
+  fields, one filled button, one reading width; no mono capitals and no hairlines. The picture and headline beside it stay.
 
 ## v6, 2026-12-17: dark first, and one hand
 
