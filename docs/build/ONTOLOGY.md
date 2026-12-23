@@ -582,6 +582,8 @@ A customer's name with no customer number beside it is the one account of that n
 spelled. Where two accounts share the name, or the file gives another number, it stays on its own.
 
 An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
+An export with an `Item` written as a code beside its `Description` is read as both, and a name that only one code has says that code,
+so the lines already here go on under the same item.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
 
