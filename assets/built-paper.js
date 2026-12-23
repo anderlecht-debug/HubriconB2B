@@ -54,11 +54,18 @@
     return { t: far && !out ? "div" : "span", s, k: [w], ...(e ? { i: [e.i] } : {}) };
   }
 
+  /** The columns of a grid as wide as they are drawn, and the room between them. One that borrows the columns of the grid around it has those it stands over. */
+  const columnsOf = (el, c) => {
+    const own = () => [c.gridTemplateColumns.split(" ").map(parseFloat), px(c.columnGap)]; if (!/^subgrid/.test(c.gridTemplateColumns)) return own();
+    let from = el, f = c; while (from && /^subgrid/.test(f.gridTemplateColumns)) { from = from.parentElement; f = from && getComputedStyle(from); } if (!from) return own();
+    const gap = px(f.columnGap), box = el.getBoundingClientRect(); let x = from.getBoundingClientRect().left + px(f.borderLeftWidth) + px(f.paddingLeft);
+    return [f.gridTemplateColumns.split(" ").map(parseFloat).filter((w) => { const mid = x + w / 2; x += w + gap; return mid > box.left && mid < box.right; }), gap];
+  };
   const styleOf = (el, c, up) => {
     const s = {}, inline = /^inline/.test(c.display);
     if (/flex|grid/.test(c.display)) {
       s.show = /flex/.test(c.display) ? "flex" : "grid"; s.gap = [px(c.rowGap), px(c.columnGap)]; s.items = c.alignItems; s.spread = c.justifyContent;
-      if (s.show === "grid") { const w = c.gridTemplateColumns.split(" ").map(parseFloat); if (w.length > 1 && w.every((x) => x >= 0)) s.cols = w; } else { s.down = /^column/.test(c.flexDirection); s.wrap = c.flexWrap !== "nowrap"; s.back = /reverse$/.test(c.flexDirection); }
+      if (s.show === "grid") { const [w, gap] = columnsOf(el, c); if (w.length > 1 && w.every((x) => x >= 0)) { s.cols = w; s.gap[1] = gap; } } else { s.down = /^column/.test(c.flexDirection); s.wrap = c.flexWrap !== "nowrap"; s.back = /reverse$/.test(c.flexDirection); }
     } else if (inline && c.display !== "inline") s.show = "inline-block";
     if (/flex/.test(up ?? "") && Number(c.flexGrow) > 0) s.grow = Number(c.flexGrow);
     const span = /span (\d+)/.exec(`${c.gridColumnStart} ${c.gridColumnEnd}`), line = [c.gridColumnStart, c.gridColumnEnd].map(Number); if (/grid/.test(up ?? "")) { if (span) s.span = +span[1]; else if (line.every((x) => Number.isInteger(x) && x)) s.line = line; }

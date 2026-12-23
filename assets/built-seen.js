@@ -104,8 +104,9 @@
       const h = held(el); if (h.faint < 0.1) return; const shown = c.visibility === "visible", t = el.localName, svg = el.namespaceURI === NS, line = struck || /line-through/.test(c.textDecorationLine);
       const inSight = (r) => within(h, r);
       if (c.position !== "static" && !svg && el !== root && seen(c.backgroundColor) && Number(c.opacity) > 0.9 && lifted.length < 200) lifted.push([el, el.getBoundingClientRect()]);
+      // a place to sign has nothing in it on the screen, and no height
       if (shown && (el.hasAttribute("data-sign") || ["input", "textarea", "select", "img", "canvas"].includes(t))) {
-        const r = el.getBoundingClientRect(); if (!inSight(r)) return; const tick = /^(checkbox|radio)$/.test(el.type), w = t === "select" ? [...el.selectedOptions].map((o) => o.textContent.trim()).join(", ") : tick ? (el.checked ? "x" : "") : el.hasAttribute("data-sign") || /img|canvas/.test(t) ? "" : el.value;
+        let r = el.getBoundingClientRect(); if (el.hasAttribute("data-sign")) r = new DOMRect(r.left, r.top, Math.max(r.width, 4), Math.max(r.height, 4)); if (!inSight(r)) return; const tick = /^(checkbox|radio)$/.test(el.type), w = t === "select" ? [...el.selectedOptions].map((o) => o.textContent.trim()).join(", ") : tick ? (el.checked ? "x" : "") : el.hasAttribute("data-sign") || /img|canvas/.test(t) ? "" : el.value;
         const e = note(el, masked(w, c), r, h, c, { el }); e.k = tick ? "tick" : /img|canvas/.test(t) ? "picture" : el.hasAttribute("data-sign") ? "sign" : "box"; if (table) e.t = true; return;
       }
       if (t === "svg") for (const u of el.querySelectorAll("use")) { const to = u.href?.baseVal?.startsWith("#") && document.getElementById(u.href.baseVal.slice(1)), w = to?.textContent.trim(); if (w) { const e = note(u, w.replace(/\s+/g, " "), u.getBoundingClientRect(), h, c, { svg: true }); e.lost = true; } }
