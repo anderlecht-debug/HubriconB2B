@@ -229,7 +229,12 @@
       // a long one waits until whoever is typing or dragging stops for a moment, and takes a tenth of the time at most
       const at = cost < QUICK ? Math.max(now + 15, told + 100 + cost * 10) : Math.min(Math.max(now + 150, told + cost * 10), first + 300 + cost * 10); clearTimeout(due); due = setTimeout(tell, Math.max(0, at - now));
     }, // where the page around it has scrolled to is written on the root, and is no change to the piece
-    watch = new MutationObserver((all) => { if (all.some((m) => m.target !== D.documentElement || m.attributeName !== "style")) later(); });
+    // a button is never on paper: one that goes grey while it works is looked over in a moment, and nothing is late for it
+    button = (x) => { for (let e = x.nodeType === 1 ? x : x.parentElement; e; e = e.parentElement) if (G.onScreen.forPressing(e)) return true; return false; },
+    watch = new MutationObserver((all) => {
+      const real = all.filter((m) => (m.target !== D.documentElement || m.attributeName !== "style") && !G.paper.mine(m)); if (!real.length) return;
+      if (real.every((m) => button(m.target))) due ??= setTimeout(tell, Math.max(500, cost * 10)); else later();
+    });
     // some changes tell nobody: a box filled by the piece's own code, a drawing drawn again. A piece that is quick to describe is looked over each second
     setInterval(() => { if (due || D.hidden || had === null || cost >= QUICK || away()) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
     watch.observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });

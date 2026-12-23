@@ -163,6 +163,9 @@
   }
   const list = (what) => (Array.isArray(what) || what instanceof NodeList || what instanceof HTMLCollection ? [...what] : [what]).flatMap((x) => { if (typeof x !== "string") return [x]; const all = [...document.querySelectorAll(x)]; if (!all.length) throw new Error(`There is nothing at "${x}" to print.`); return all; });
 
+  /** What is put in the page only while it is read for paper, and taken out again: no change to the piece. */
+  const passing = new WeakSet();
+  const mine = (m) => m.type === "childList" && (passing.has(m.target) || [...m.addedNodes, ...m.removedNodes].every((x) => passing.has(x)));
   /** what: an element, a selector or several, each a page of its own; none: what is marked data-page, or the whole piece. -> { pages: [tree] } */
   function of(what = null) {
     n = 0; counted = null;
@@ -175,12 +178,12 @@
       try { const tree = walk(el, "rgb(255, 255, 255)", null); leftOver(); return tree; } finally { window.onScreen.settle(); for (const e of here.list) { if (here.used.has(e.i)) delete e.w; all[e.i - 1] = e; } here = null; }
     };
     // rows a long table hasn't drawn yet are drawn for the moment it takes to read them: paper leaves none out
-    const drawn = []; for (const el of els) if (el instanceof Element) for (const x of [el, ...el.querySelectorAll("*")]) if (x._rest) { const more = x._rest(); x.append(...more); drawn.push(...more); }
+    const drawn = []; for (const el of els) if (el instanceof Element) for (const x of [el, ...el.querySelectorAll("*")]) if (x._rest) { const more = x._rest(); for (const e of more) passing.add(e); x.append(...more); drawn.push(...more); }
     try { const pages = els.map((el) => {
       if (!(el instanceof Element)) throw new Error("hub.print takes an element, a selector or a list of them.");
       if (el.isConnected) return one(el);
       // made for paper and never on the screen: laid out as wide as the paper, read, and taken away again before anything is drawn
-      const stage = document.createElement("div"); stage.style.cssText = "position:absolute;top:0;left:0;width:700px"; stage.append(el); document.body.append(stage);
+      const stage = document.createElement("div"); passing.add(stage); stage.style.cssText = "position:absolute;top:0;left:0;width:700px"; stage.append(el); document.body.append(stage);
       try { return one(el); } finally { stage.remove(); el.remove(); }
     }).filter(Boolean);
     if (!pages.length) throw new Error("There is nothing shown there to print.");
@@ -198,5 +201,5 @@
     const plain = (v) => (v == null ? null : v instanceof Node ? v.textContent.trim() : ["number", "boolean", "string"].includes(typeof v) ? v : Array.isArray(v) ? v.join(", ") : null);
     return { name: name == null ? null : String(name), columns: cols.map((c) => ({ name: String(c.name ?? c.of ?? ""), of: typeof c.of === "string" ? c.of : null, type: c.type == null ? null : String(c.type) })), rows: all.map((r) => cols.map((c) => plain(typeof c.of === "function" ? c.of(r) : r?.[c.of]))) };
   }
-  Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet }), writable: false, configurable: false });
+  Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet, mine }), writable: false, configurable: false });
 })();

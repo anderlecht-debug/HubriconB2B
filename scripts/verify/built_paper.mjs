@@ -105,6 +105,9 @@ test("printed the moment after a change, a long piece has the change or says it 
   await wait(4000); const then = await paper(w.p); assert.deepEqual(then.said, []); assert.match(then.text, /Total 125/); await w.close();
   const box = await piece({ html: `<input id=q value=10><input id=t readonly value=45><div id=l></div>`, js: `${lines(1000)} document.querySelector("#q").oninput = (e) => { document.querySelector("#t").value = e.target.value * 4.5; };` });
   await box.f.locator("#q").fill("20"); await wait(3000); await box.f.locator("#q").evaluate((e) => e.blur()); await wait(60); const got = await paper(box.p); assert.deepEqual(got.said, []); assert.match(got.text, /20 90/); await box.close();
+  // printing a page it made is no change to the piece, and neither is its button going grey for a moment
+  const own = await piece({ html: `<div id=l></div>`, js: `${lines(3000)} const go = kit.button("Print one", async () => { const e = document.createElement("section"); e.textContent = "Only this"; await hub.print(e); await new Promise((r) => setTimeout(r, 400)); }); document.body.prepend(go);`, settled: 5000 });
+  for (let i = 0; i < 3; i += 1) { await wait(5200); await own.f.getByRole("button", { name: "Print one" }).click(); for (let j = 0; j < 50 && (await own.p.evaluate(() => window.asked)) <= i; j += 1) await wait(10); assert.match(await own.p.evaluate(() => window.printed), /^Only this$/); const whole = await paper(own.p); assert.deepEqual(whole.said, [], `print ${i + 1}`); assert.match(whole.text, /line 2999/); } await own.close();
 });
 
 test("figures, a list, a board, a week plan, a calendar and a chart of our own kit print in their ordinary form, on one upright sheet where they fit", async () => {
