@@ -37,9 +37,10 @@ The server decides with the manifest it stored and the person's own seat, on eve
 
 | Call | What it does |
 |---|---|
-| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file it came from and its last day |
+| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file it came from and its last day. Each row also has its `key` and its name, `title` |
 | `hub.save([...])` | Adds, edits and removes, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
 | `hub.me()` | Name, role, whether they see prices and costs, and the day it is |
+| `hub.changed(fn)` | Called after an undo, to read and draw again |
 | `hub.open(kind, key)` | The page opens a thing from the owner's files on their map. Only a kind it declares |
 
 Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters a call, 60 calls in 10 seconds.
@@ -55,6 +56,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   prices and saves nothing may be opened to staff, with the prices left out. Refused in the manifest check, at Turn it on and
   at every call. Money in a kind the piece adds counts as a price.
 - Staff who need to work in something that holds prices get a second piece that doesn't read them.
+- Two pieces can still pass a price on: somebody who sees prices types one, in one piece, into words another piece shows to staff.
+  Whichever of the two is turned on second says so first.
 
 ## 4. What is refused
 
@@ -63,7 +66,8 @@ network, pop-ups, downloads, forms or way to move the page around it.
 
 - **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
 - **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
-  allows a frame at `/built-frame` only. A frame that loads twice is stopped.
+  allows a frame at `/built-frame` only. A frame that loads twice is stopped. What follows a `?` on our own address isn't held back by
+  that, so a piece could send words to Hubricon's own server that way, and to nobody else.
 - **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
 - **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
   address early, payment requests, remote voices, frames within the frame, new script elements.
@@ -79,7 +83,7 @@ turns software on.
 |---|---|
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
-| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once |
+| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
 | `software_check` | Checks the files, then waits up to 25 seconds for the open Build screen to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, and each
@@ -97,7 +101,7 @@ With no screen open it says the piece has not been run.
 ## 7. Where it is kept
 
 Everything goes through one interface, `lib/built/store.js`: pieces, versions, entries, saves, what a run found, failures,
-and whether a Build screen is open. **Nothing waits in a server's own memory**, since the live site runs on several servers
+files held to be mended, and whether a Build screen is open. **Nothing waits in a server's own memory**, since the live site runs on several servers
 that share none. The one thing a server keeps is a copy of a business's files, by business, used only while the store says
 they haven't changed (`lib/built/kept.js`).
 
@@ -122,5 +126,12 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 
 ## 8. Trying it here
 
-`node scripts/trial/serve.mjs --port 4267 --mcp-key` prints the app's address and a connector link.
-`node scripts/trial/mcp.mjs <link>` lists the tools; `node scripts/trial/mcp.mjs <link> <tool> args.json` calls one.
+On an invented company, held in memory. Nothing is sent, and no model is asked.
+
+- `node scripts/trial/serve.mjs --port 4267 --mcp-key` prints the app's address, then a connector link. Opening the address signs
+  that browser in as the owner; `/as/warehouse#business?made=p1` signs one in as a role.
+- `node scripts/trial/mcp.mjs <link>` lists the tools. `node scripts/trial/mcp.mjs <link> <tool> args.json` calls one.
+  `software_write` takes `--files <folder>` too, with the files as they are.
+- `#business?made=new` in the app opens the next piece written, `made=p1` that one, `made=all` lists them. software_check needs one of these
+  open. `node scripts/trial/screen.mjs http://127.0.0.1:4267 made=new --shot screen.png` keeps one open with nobody at it.
+- `node --test scripts/verify/built-frame.test.mjs` runs the pieces that mean harm, in real Chrome (about 100 seconds).
