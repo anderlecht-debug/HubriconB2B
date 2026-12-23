@@ -1,0 +1,126 @@
+# The builder: the owner's own Claude writes the software
+
+Written 2026-12-23. The owner says what is missing. Their own Claude reads their business through our connector, writes the
+software and tries it. It opens inside Hubricon on their data. Only a person in Hubricon can turn it on.
+
+This is step 1: it runs on the trial server (`scripts/trial/serve.mjs`) and is off in production, because `api/owner.js` and
+`api/mcp.js` pass no store for it. The page policies in `vercel.json` are not off: they apply to `/app` as soon as they ship.
+
+## 1. A piece
+
+Files, and nothing else: `manifest.json`, `index.html` (markup only), `style.css`, `app.js`, `checks.js`. At most 200,000
+characters together. Each write makes a new version. A piece has a draft, a version that is on, or both.
+
+## 2. The manifest
+
+Checked strictly: an unknown field is refused with what to fix (`lib/built/manifest.js`).
+
+| Field | Holds |
+|---|---|
+| `name`, `does` | Its name, and what it does in one line |
+| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links }`. A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date` or `yes/no`. Every number needs a unit: `$` for money |
+| `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
+| `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
+| `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
+| `today` | `[{ kind, when, title, day }]`. Checked and kept now; Today shows it from step 3 |
+| `not` | What it doesn't do, in plain words |
+| `checks` | The names of the checks in `checks.js` |
+
+- A piece may change only kinds that pieces brought. Kinds read from the owner's files are never changed by one.
+- `renamed` on a property with choices, `{ "Done": "Finished" }`, moves what stands at the old step when the version is
+  turned on, and moves it back when the version before is put back.
+
+## 3. The bridge
+
+The code sees `hub`, over one message channel to the page around it. The page passes each call to `POST /api/owner { made }`.
+The server decides with the manifest it stored and the person's own seat, on every call (`lib/built/bridge.js`).
+
+| Call | What it does |
+|---|---|
+| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file it came from and its last day |
+| `hub.save([...])` | Adds, edits and removes, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
+| `hub.me()` | Name, role, whether they see prices and costs, and the day it is |
+| `hub.open(kind, key)` | The page opens a thing from the owner's files on their map. Only a kind it declares |
+
+Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters a call, 60 calls in 10 seconds.
+
+- **Undo** is offered by the page around the piece, for the last save. The code can't touch it.
+- **While it is a draft**, what a person presses is held in the page and sent with each call. The server replays it on a copy.
+  Nothing is stored.
+
+### Who may open it
+
+- `open_to`, checked at every open and every call, because a person's role can change.
+- **A piece that reads any cost or price and may save anything opens only for people who see them.** A piece that reads
+  prices and saves nothing may be opened to staff, with the prices left out. Refused in the manifest check, at Turn it on and
+  at every call. Money in a kind the piece adds counts as a price.
+- Staff who need to work in something that holds prices get a second piece that doesn't read them.
+
+## 4. What is refused
+
+The frame is `/built-frame`, a small file of ours in an `<iframe sandbox="allow-scripts">`. It has no cookies, storage,
+network, pop-ups, downloads, forms or way to move the page around it.
+
+- **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
+- **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
+  allows a frame at `/built-frame` only. A frame that loads twice is stopped.
+- **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
+- **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
+  address early, payment requests, remote voices, frames within the frame, new script elements.
+- The page never acts on anything the frame says but the four calls. Turning on, taking out and putting back are presses
+  outside the frame.
+
+## 5. The connector's tools
+
+`lib/mcp/software.js`. **The connector has no idea of roles, so these are for the owner's own key only.** Nothing here
+turns software on.
+
+| Tool | What it does |
+|---|---|
+| `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
+| `software_list`, `software_read` | What this business has, and the files of any version |
+| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once |
+| `software_check` | Checks the files, then waits up to 25 seconds for the open Build screen to run that version |
+
+What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, and each
+written check. The checks run apart, on an empty copy. Where a role without prices may open it, it runs once as that role.
+With no screen open it says the piece has not been run.
+
+## 6. When it breaks
+
+- The page asks the frame for a sign of life. One that stops answering is taken off the screen, said plainly, with the
+  version before offered. An error is said under the piece. Each is kept through the store, for our private page later.
+- A piece that hung is not started by itself when the page opens again.
+- **What it reads can go missing** when a file changes shape. `missingFrom(manifest, now, before)` in
+  `lib/built/manifest.js` compares the map with what was there when it was turned on. The piece's own screen says so.
+
+## 7. Where it is kept
+
+Everything goes through one interface, `lib/built/store.js`: pieces, versions, entries, saves, what a run found, failures,
+and whether a Build screen is open. **Nothing waits in a server's own memory**, since the live site runs on several servers
+that share none. The one thing a server keeps is a copy of a business's files, by business, used only while the store says
+they haven't changed (`lib/built/kept.js`).
+
+### The tables of step 3 (a design; no migration yet)
+
+Every table carries `client_id` first in its key, has row protection on, and is reached by the server only.
+
+| Table | Columns |
+|---|---|
+| `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], rev, made_at, taken_out_at` |
+| `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
+| `built_entries` | `client_id, kind, key, name, row jsonb, rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
+| `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo) |
+| `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
+| `built_failures` | `client_id, piece_id, n, at, what, said` |
+| `built_screens` | `client_id, seen_at` |
+
+- **One save is one database function**: it checks the `rev` of every row it touches, then writes all of them or none.
+- **There is no limit of 5,000 things.** Each thing is its own row, and nothing is rewritten whole.
+- **Export and deletion are whole**: every table is keyed by `client_id`, so one statement a table takes a business out, and
+  the free export holds each version's files and everything entered, taken out or not.
+
+## 8. Trying it here
+
+`node scripts/trial/serve.mjs --port 4267 --mcp-key` prints the app's address and a connector link.
+`node scripts/trial/mcp.mjs <link>` lists the tools; `node scripts/trial/mcp.mjs <link> <tool> args.json` calls one.
