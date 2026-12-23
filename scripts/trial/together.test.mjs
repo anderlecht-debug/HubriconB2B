@@ -126,7 +126,9 @@ test("a new version of one they have shows both, and the earlier one is back in 
   assert.match(await owner.screen({ build: "Owed over a month" }), /days past due over 30/, "the one they have still runs");
   await owner.post({ proposal: { id: w.id, yes: true, today: true } });
   assert.match(await owner.screen({ build: "Owed over a month" }), /days past due over 14.*The version before.*days past due over 30.*data-own-back="Owed over a month"/s);
-  assert.equal((await owner.post({ own: { do: "put_back", name: "Owed over a month" } })).status, 200);
+  // two people press it at the same moment, from the same screen: one version back, not two
+  const ver = (await owner.screen({ build: "Owed over a month" })).match(/data-own-ver="([^"]+)"/)[1], press = async (o) => (await o.post({ own: { do: "put_back", name: "Owed over a month", ver } })).status;
+  assert.deepEqual((await Promise.all([press(owner), press(await signedIn("/as/manager"))])).sort(), [200, 409]);
   const back = await owner.screen({ build: "Owed over a month" });
   assert.match(back, /Put back to the version before/);
   assert.match(back, /The version before.*days past due over 14/s);

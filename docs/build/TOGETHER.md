@@ -87,6 +87,7 @@ that they are saved and how many.
 
 Under each list: the version that is on and since when, whether it works on today's files, what happened to it, who asked
 and in whose words, and the version before with "Put it back", one press. Read from the log and the kept list, never typed.
+The press goes back from the version on that screen only, so two people pressing at once go back one, not two.
 
 ## Checks
 

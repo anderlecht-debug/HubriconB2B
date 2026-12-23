@@ -813,9 +813,9 @@ document.addEventListener("click", async (e) => {
   const back = e.target.closest?.("[data-own-back]");
   if (back) {
     back.disabled = true;
-    const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
+    const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack, ver: back.dataset.ownVer } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
+    if (data.view) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }   // put back, or changed since this was drawn
     else back.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
