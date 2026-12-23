@@ -109,6 +109,8 @@ export function mountMade({ api, signin }) {
   async function start(as = null) {
     const mine = turn, held = flag(data.piece), told = new Set(), key = `${data.n}`;
     if (!window.trustedTypes) return stopped("This browser can't keep your software closed in. Open it in a current Chrome, Edge or Safari.");
+    // before 152 Chrome, and Edge with it, knocks at an address a frame sends itself to before it refuses it, and the name alone can carry words out
+    const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); if (chromium && Number(chromium.version) < 152) return stopped("This browser is too old to keep your software closed in. Update it, then open this again.");
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       refused(words) { say(words); },
