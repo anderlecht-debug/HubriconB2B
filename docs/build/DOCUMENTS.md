@@ -121,8 +121,11 @@ dollars. One press opens every order on one screen.
   [sourced: lib/crude.js FAR] the line is one to check, and says which two things disagree. "Everything you counted lasts"
   is said only when the second sum agrees on every item. It catches a number that is far off, never one a little off.
 - Where the owner sends no purchase orders for a supplier, one line says goods that came and aren't billed yet aren't counted,
-  nor is anything on its way, and goods billed after the count may be counted twice. That is said once above the orders and on
-  no line, and the screen asks there, once a supplier, how many days after the goods they bill (`bill_days`, none for the same day).
+  nor is anything on its way, and goods billed after the count may be counted twice. That is said once above the orders, and
+  the screen asks there, once a supplier, how many days after the goods they bill (`bill_days`, none for the same day). A line says it too
+  only where goods that may be counted twice would change its order several times over [sourced: lib/stock.js TWICE], or have
+  some ordered where none is. It is then one to check and says how many to order without them. No more of them
+  than is left now are taken to have been there, since the rest would have sold what nobody had.
 - **Files that stop.** Where the newest bill or order is well past that file's usual days between two [sourced: lib/came.js
   OLD_FILE, QUIET_FILE], the line says what came or was ordered since is not counted, or no number is given. So does an
   item no bill or order names, once its count is over a day old.

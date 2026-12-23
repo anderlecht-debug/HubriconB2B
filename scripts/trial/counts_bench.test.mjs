@@ -15,8 +15,9 @@ test("a shop is the same every time, and has something to order in it", () => {
 // Each limit is the one it had before, or what is measured, whichever is tighter. right_said counts the quiet "About" lines as
 // marks too, and right_above what is said once above of all of a supplier's lines. The one that is not: on 2026-12-23 the truth
 // itself was put right, a supplier's days between orders being read from every order and not only from those marked in. By that
-// truth the app of the day before had 216 of the first 1,000 shops exact and 243 wrong with nothing said, and this one 448 and 0;
-// the 450 it was held to was measured on the old truth.
+// truth the app of the day before (270516db), run on this bench as it is now with the same seeds, has 216 of the first 1,000
+// shops exact and this one 449: from shop 6100001, 188 and 446, and from 8100001, 190 and 406. So the yardstick moved and not
+// the app. The 450 it was held to was measured on the old truth.
 test("in 1,000 shops full of what goes wrong in real files, none has a wrong order with nothing said", () => {
   const t = run({ shops: 1000, newer: false });
   assert.equal(t.silent, 0, JSON.stringify(t.silent_shops)); assert.ok(t.exact > 0.445 * t.shops, `${t.exact} exact`);
