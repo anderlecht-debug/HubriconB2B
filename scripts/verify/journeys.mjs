@@ -2469,6 +2469,8 @@ await context.setOffline(true);
       await page.click('[data-mark="meet_booked"]');
       check("a demo is saved from the last step", (await at()) === "demo" && await page.locator('[data-meet-form] [name="at"]').evaluate((el) => el === document.activeElement), await at());
       check("with its form on the screen", await seen("[data-meet-form]"), "out of sight");
+      const under = await page.evaluate(() => document.querySelector(".fl-bar").getBoundingClientRect().top - document.querySelector(".ow-top").getBoundingClientRect().bottom);
+      check("the five steps stop under the top bar", under >= -1, `${under}px`);
       await shot("rep-booking");
       await page.fill('[data-meet-form] [name="at"]', "2026-12-24T14:00");
       await page.fill('[data-meet-form] [name="email"]', "rosa@bluffgear.example");

@@ -92,6 +92,8 @@
 .fl-bar .is-done { color: var(--ink); border-bottom-color: var(--rule-2); }
 .fl-bar .is-here { color: var(--paper-3); background: var(--ws-ink); border-bottom-color: var(--ws-ink); }
 .fl-bar .is-here:hover { color: var(--paper-3); }
+/* on the team's page the whole page scrolls, so the steps stop under its top bar */
+@media (min-width: 761px) { .tm .fl-bar { top: 40px; } .tm .fl { scroll-margin-top: 40px; } }
 .fl-bar button:focus-visible { outline-offset: -4px; }
 .fl-step { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s-4) var(--s-5); align-content: start; padding: var(--s-5); }
 .fl-step > * { min-width: 0; }
