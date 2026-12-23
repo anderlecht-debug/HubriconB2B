@@ -60,11 +60,19 @@ same for every business; one fitted to the business waits on the AI builder (`do
 |---|---|---|
 | Gone quiet: really leaving or buying less | 84% of 101 | [measured: on invented companies, baseline: none, first run] [count] |
 | Stopped buying an item: really dropped, or leaving | 91% of 108 | [measured: on invented companies, baseline: none, first run] [count] |
-| Cost up, price not: every item it names rose more than its price | 82% of 33 | [measured: on invented companies, baseline: none, first run] [count] |
+| Cost up, price not: every item it names rose more than its price | 92% of 24 | [measured: on invented companies, baseline: 82% of 33, before a rise had to be one supplier's own] [count] |
 | Lists offered that hold their own gap | all | [measured: on invented companies] [count] |
 
 Behind on paying and never came are scored by `flow_bench.mjs`, billed twice and far off by `odd_bench.mjs`. No real
 business has been through this yet.
+
+`node scripts/trial/truth_bench.mjs` asks the plainer question of what is said: is every figure and every day true of the
+files? It reads the first-day screen with its pictures, Today's gaps and every row of every list an owner can keep, on the
+four trades, two invented companies on new seeds, and one set of files with the mistakes a tester once found planted in it
+(a price with a part of a cent, a dearer supplier, one supplier under two names, an invoice dated next month). Each figure
+is worked out again from the lines, by code that shares nothing with the code that wrote the sentence. A sentence it has
+no check for counts as wrong, so a new one needs its own. About 8,000 texts are read, none wrong. [measured: on invented companies] [count]
+`truth_bench.test.mjs` holds it there in `npm test`.
 
 ## Not covered
 
