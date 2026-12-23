@@ -2357,6 +2357,25 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mv-lines .mv-t :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .mv-ai .mv-by { display: inline-flex; align-items: center; gap: 6px; }
 .ow-app .mv-live { margin: var(--s-3) 0; }
+/* on Today the drawing stands between two columns: the same four steps, their names whole, with the room taken from the gaps and the marks */
+.mv-live { container: mv / inline-size; }
+@container mv (min-width: 521px) and (max-width: 900px) {
+  .bw { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1.1fr) 20px minmax(0, 1fr); padding-inline: var(--s-4); }
+  .bw ul { gap: 6px; }
+  .bw .bw-n { height: 70px; padding: 0 var(--s-2); }
+  .bw .bw-n .ic-tile { display: none; }
+  .bw .bw-t { gap: 1px; }
+  .bw .bw-t b { line-height: 17px; overflow-wrap: break-word; }
+  .bw .bw-t span { line-height: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .bw:has(.mv-by) h3 { height: 56px; }
+  .bw:has(.mv-by) > .bw-l { margin-top: 68px; }
+  .bw h3 .mv-by { display: block; line-height: var(--l-12); white-space: normal; }
+  .bw h3 .mv-by .ic-tile { display: none; }
+  .bw h3 .mv-by b { display: block; }
+  .ob-moved .mv-f { padding-inline: var(--s-4); }
+  .mv-s > summary, div.mv-s { grid-template-columns: 136px minmax(0, 1fr) auto; padding-inline: var(--s-4); gap: var(--s-3); }
+  .mv-more { padding: 0 var(--s-4) var(--s-4); }
+}
 @media (max-width: 900px) { .mv-lines { padding-inline: var(--s-4); } .mv-lines .mv-t td:last-child { text-align: left; } }
 
 /* What waits for their yes, what Argo checked and the version before (docs/build/TOGETHER.md; lib/argo_page.js, lib/ai_here.js) */

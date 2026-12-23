@@ -518,7 +518,8 @@ The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (
 Every list on the messy report now reads as it does on clean files. What changed:
 
 1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
-   suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
+   suffix (`businessKey`), but for one name that ends in two kinds of company ("Harper Co" and "Harper Inc"), which the owner
+   is asked about (since 2026-12-23, `keyOfNames`); an invoice exported twice read once (its run of lines repeats one seen before, line for
    line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
    product name where its Memo/Description column holds the rest.
 2. `lib/bill_import.js`: bills, one supplier however typed, each unit cost to the part of a cent the file gives
@@ -572,7 +573,8 @@ is written. The same product on the same invoice at another figure is read as th
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the
-one in use is not taken unless the owner says it is the right one.
+one in use is not taken unless the owner says it is the right one. In a count with older and newer days in it, each item stands
+on its own newest day.
 
 A customer's name with no customer number beside it is the one account of that name that has a number, however it is
 spelled. Where two accounts share the name, or the file gives another number, it stays on its own.

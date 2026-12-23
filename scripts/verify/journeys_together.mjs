@@ -32,6 +32,12 @@ export const TOGETHER = [
       check("it says what was read, what was left out of the count and what is new", /lines read of/.test(words) && /\d+ new/.test(words) && /you had already, counted once/.test(words), words);
       check("each system is named with its job", ["Hubris\\s+reads", "Poneglyph\\s+maps", "Argo\\s+checks"].every((w) => new RegExp(w).test(words)), words);
       await shot("sent");
+      // Today's middle column is narrow beside the two others: no box, heading or figure in the drawing is cut or runs over the next
+      for (const width of [1280, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        const cut = await card.evaluate((x) => [...x.querySelectorAll(".bw-t > *, .bw-n, .bw h3, .bw .mv-by")].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3).map((e) => e.textContent.trim()));
+        check(`the drawing on Today is read whole at ${width}`, !cut.length, cut.join(", "));
+      }
       await card.locator('a[href*="moved="]').first().click();
       await page.locator(".ob-moved").waitFor();
       const stands = page.locator(".ob-moved"), stage = (name) => stands.locator("details.mv-s", { has: page.locator(".mv-k", { hasText: name }) });
