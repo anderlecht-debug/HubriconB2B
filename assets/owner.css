@@ -2637,7 +2637,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-q { margin: 0 0 var(--s-3); font: var(--strong) var(--t-20) / var(--l-20) var(--font); letter-spacing: -0.01em; }
 .hb-l .hb-said { margin: 0 0 var(--s-4) auto; width: fit-content; max-width: 90%; padding: var(--s-3) var(--s-4); border-radius: 3px; background: var(--ws-blue-wash); overflow-wrap: anywhere; line-height: var(--l-run); }
 /* what the owner's own AI wrote: always marked beside its name, and how its figures are worked out in one quiet line (lib/worked_out.js) */
-.by-ai { display: inline-block; margin-left: var(--s-2); font: var(--regular) var(--t-12) / 1.4 var(--font); letter-spacing: 0; text-transform: none; color: var(--ink-3); white-space: nowrap; }
+.by-ai { display: inline-block; margin-left: var(--s-2); font: var(--regular) var(--t-12) / var(--l-12) var(--font); letter-spacing: 0; text-transform: none; color: var(--ink-3); white-space: nowrap; }
 .tp-f .by-ai { display: block; margin-left: 0; }
 .tp-f button:has(.by-ai) { padding-top: var(--s-1); padding-bottom: var(--s-1); }
 .by-ai-w { margin: 0; padding: var(--s-2) var(--s-4); max-width: 100ch; font-size: var(--t-14); line-height: var(--l-run); color: var(--ink-2); overflow-wrap: anywhere; }
