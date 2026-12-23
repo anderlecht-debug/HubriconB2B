@@ -33,7 +33,7 @@ export function inventedTeams() {
 /** Two invented closers and the demos they were given, one left for nobody: the shape closersView gives. */
 export function inventedClosers(meets) {
   const all = [{ id: "c0", name: "Kim Vale" }, { id: "c1", name: "Lee Moss" }];
-  return { closers: all.map((c) => ({ ...c, link: `https://www.hubricon.com/team#${c.id}` })), all, given: Object.fromEntries(meets.map((m, i) => [m.id, i === 1 ? null : all[i % 2].id])) };
+  return { closers: all.map((c) => ({ ...c, link: `https://www.hubricon.com/team#${c.id}` })), all, given: Object.fromEntries(meets.map((m, i) => [m.id, i === 1 ? null : all[i % 2].id])), rooms: Object.fromEntries(meets.map((m) => [m.id, "https://meet.google.com/abc-defg-hij"])) };
 }
 export function inventedCalls() {
   const leads = [["l0", "Bluff Machine Works", "Waco", "TX"], ["l1", "Cedar Metal Forming", "Canton", "OH"], ["l2", "Pike Plating", "Flint", "MI"], ["l3", "Vela Castings", "Tyler", "TX"], ["l4", "Osage Gear", "Dayton", "OH"]].map(([id, business, city, state]) => ({ id, business, city, state }));

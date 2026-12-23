@@ -58,7 +58,7 @@
 .hq-search { min-height: 32px; box-sizing: border-box; padding: 0 var(--s-3); font: var(--t-14) var(--font); color: var(--ink); border: 1px solid var(--rule-2); border-radius: var(--radius); background: var(--paper-3); }
 .hq-find .hq-search { flex: 1 1 16rem; max-width: 28rem; min-height: 36px; }
 .hq-find .ow-action { min-height: 36px; }
-.hq-one { display: grid; }
+.hq-one { display: grid; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
 .hq-one .cl-first { font: var(--strong) var(--t-24) / 1.2 var(--font); letter-spacing: -0.01em; }
 /* the design system's button at the workspace's size, flat */
 .hq .btn { min-height: 40px; padding: 0 var(--s-4); font-size: var(--t-14); box-shadow: none; }
