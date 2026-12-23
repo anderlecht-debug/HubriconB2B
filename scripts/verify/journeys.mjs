@@ -550,8 +550,9 @@ export const JOURNEYS = [
       check("it says it isn't sure", /not sure what you meant/.test(await page.locator(".yr-last").innerText()), await page.locator(".yr-last").innerText());
       for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
         await page.setViewportSize(size);
-        const q = await inSight(".yr-last [data-gap-mean]"), table = await page.locator(".bt-all tbody tr").first().boundingBox(), asked = await page.locator(".yr-last").boundingBox();
-        check(`at ${size.width}, what they must answer is in sight without a scroll, starting above the first thing built`, q.ok && asked.y <= table.y, `${q.saw}, the question at ${asked.y}, the first row at ${table.y}`);
+        await page.waitForTimeout(500);   // a new width draws the page again, once, 150 ms after it (assets/owner-app.js)
+        const m = await page.evaluate(() => { const r = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; }; return { pick: r(".yr-last [data-gap-mean]"), asked: r(".yr-last"), table: r(".bt-all"), row: r(".bt-all tbody tr") }; });
+        check(`at ${size.width}, what they must answer is in sight without a scroll, starting above the first thing built`, Boolean(m.pick && m.asked && m.table && m.row) && m.pick.right <= m.table.x && m.pick.y >= 0 && m.pick.bottom <= size.height && m.asked.y <= m.row.y, JSON.stringify(m));
       }
       await shot("asked");
       const name = await page.locator(".yr-last [data-gap-mean] b").first().innerText();
