@@ -78,7 +78,7 @@ test("before yes, a sheet shows each figure as it will be kept, says who removed
   await panel.getByRole("button", { name: "Add 5 shop orders" }).click(); assert.ok(await s.until(async () => /5 shop orders added/.test(await s.said())), await s.said());
   const gone = (await app.built.tried(app.id)).find((e) => e.name === "503"); await s.p.evaluate(async ({ pid, key }) => { await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "save", piece: pid, n: 1, ops: [{ do: "remove", kind: "slip", key }] } }) }); }, { pid, key: gone.key });
   const again = await put(`Order,Customer,How many,Price\n${LINES}`); assert.match(again, /4 shop orders already here and the same in the columns that were found, 1 removed here before/); assert.match(again, /headed like the qty, so it wasn't found\. The 4 shop orders already here keep what they have/); assert.match(again, /Removed here since the sheet last came\s+Line 4: 503, Cedar, -\$12\.50\. Removed by .+ on \w{3} \d+, \d{4}\./); assert.doesNotMatch(again, /To add|new ones/);
-  await panel.getByLabel("Add this one again").click(); await s.until(async () => /To add/.test(await panel.innerText())); assert.match(await panel.innerText(), /1 shop order to add/); assert.equal(await panel.getByLabel("Add what was removed here again").isChecked(), true); await s.close();
+  await panel.getByLabel("Add this one again").click(); /* drawn afresh under other words, which check() would wait for in vain */ await s.until(async () => /To add/.test(await panel.innerText())); assert.match(await panel.innerText(), /1 shop order to add/); assert.equal(await panel.getByLabel("Add what was removed here again").isChecked(), true); await s.close();
 });
 
 const STEPS = [{ name: "Jobs", does: "Where each job is.", adds: [{ id: "paint_job", name: "Job", plural: "Jobs", means: "one job", properties: { job: { type: "text", means: "which" }, step: { type: "text", means: "where it is", choices: ["Cut", "Painted"] }, due: { type: "date", means: "the day it is due" } } }], changes: [{ kind: "paint_job", may: ["add", "edit", "remove"], roles: ["office"] }], open_to: ["office", "warehouse"], today: [{ kind: "paint_job", when: [{ property: "due", op: "=", value: "today" }], title: "{job} is due" }], checks: ["draws what it saves", "a rule in words", "a mistake in the code", "many calls", "too slow"] },
@@ -240,6 +240,52 @@ test("the parts: something over several days, a day's total, a closed day, late 
   const done = s.frame.locator("#one").getByRole("button", { name: "Done" }).first(); await done.scrollIntoViewIfNeeded(); await wait(300); await done.click(); await s.sees(/Is Loaves done/); await s.frame.getByRole("button", { name: "Cancel" }).click();
   await s.frame.getByRole("button", { name: "New job" }).click(); await s.sees(/Cancel/);
   const side = await s.frame.locator(".k-side").evaluate((e) => e.getBoundingClientRect().left), over = await s.frame.locator("main button, .k-slot, .k-plan-h").evaluateAll((x, side) => x.filter((e) => e.getBoundingClientRect().right > side).length, side); assert.equal(over, 0, "nothing is under the sheet"); await s.close();
+});
+
+/** The kit where a week is tight, with checks that fill and press in it. */
+const TIGHT = [{ name: "Rig week", does: "Who is out where.", open_to: [], checks: ["yes and no", "not a yes or a no", "not a day", "the sheet first", "beside a heading", "two headings"] },
+{ "index.html": `<main><div class="k-top" id="top"></div><div id="plan"></div><div id="month"></div><div id="bars"></div><div style="width:430px" id="narrow"></div><div style="width:420px" id="past"></div><p style="width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="cut">Hinge plates for the north gate</p><div id="rows" style="height:1500px"></div><div id="low"></div></main>`, "app.js": `
+kit.plan("#plan", { rows: [], lanes: ["Rig 1", "Rig 2"], lane: "rig", day: "on", from: "2026-06-08", days: 3, card: (r) => r.key, onAdd: () => {}, closed: (d, lane) => d === "2026-06-10" || (lane === "Rig 2" && d === "2026-06-09") });
+kit.calendar("#month", { rows: [], day: "on", month: "2026-06", card: (r) => r.key, onDay: () => {}, closed: ["2026-06-13"] });
+kit.chart("#bars", { rows: [{ n: "None", v: 0 }, { n: "Some", v: 5 }], x: "n", y: "v" });
+const line = { key: "a", job: "Fence at the far end of the yard", on: "2027-03-31", at: "2027-03-31T14:30-05:00", n: 1234567 };
+kit.table("#narrow", { rows: [line], columns: [{ name: "Job", of: "job" }, { name: "What is still to do before then", of: () => "Call the yard and ask who has the key" }, { name: "Day", of: "on", type: "date" }, { name: "At", of: "at", type: "time" }] });
+kit.table("#past", { rows: [line], columns: [{ name: "Job number", of: () => "J-1042" }, { name: "Customer name", of: () => "Alder" }, { name: "What it is for", of: () => "Fence" }, { name: "Pallets out", of: "n", type: "number" }, { name: "", of: () => kit.button("Mark it done", () => {}) }] });
+document.querySelector("#top").append(kit.h("h2", {}, "Rig 7"), kit.button("Start", () => { document.querySelector("#cut").textContent = "Started 7"; }));
+document.querySelector("#plan").before(kit.h("div", {}, kit.h("h2", {}, "Rig 8"), kit.button("Start", () => {})));
+const boom = kit.h("div"); document.querySelector("#top").append(boom);
+kit.form(boom, { fields: [{ id: "customer", label: "Customer" }, { id: "boom", label: "Needs the boom", type: "yes/no", value: true }, { id: "on", label: "Goes", type: "date" }], onSave: (v) => { document.querySelector("#cut").textContent = v.boom + " " + v.customer; } });
+document.querySelector("#top").append(kit.button("A job", () => kit.open({ title: "A job", fill: (el) => kit.form(el, { fields: [{ id: "customer", label: "Customer" }], onSave: (v) => { document.querySelector("#cut").textContent = "In the sheet: " + v.customer; } }) })));
+document.querySelector("#low").append(kit.button("Load it", () => { throw new Error("That truck is full"); }));`,
+"checks.js": `const cut = () => document.querySelector("#cut").textContent;
+check("yes and no", async (t) => { const box = t.find("[name=boom]"); await t.fill("Needs the boom", "no"); t.is(box.checked, false, "no"); await t.fill("Needs the boom", "Yes"); t.is(box.checked, true, "yes"); await t.fill("Needs the boom", false); t.is(box.checked, false, "false"); });
+check("not a yes or a no", async (t) => { await t.fill("Needs the boom", "maybe"); });
+check("not a day", async (t) => { await t.fill("Goes", "next Tuesday"); });
+check("the sheet first", async (t) => { await t.press("A job"); await t.fill("Customer", "Birch"); t.is(t.find(".k-side [name=customer]").value, "Birch", "in the sheet"); t.is(t.find("#top [name=customer]").value, "", "behind it"); await t.press("Close"); await t.fill("Customer", "Cedar"); t.is(t.find("#top [name=customer]").value, "Cedar", "with none open"); });
+check("beside a heading", async (t) => { await t.press("Start", "Rig 7"); t.is(cut(), "Started 7", "the one beside it"); });
+check("two headings", async (t) => { await t.press("Customer name", "Job number Customer name"); });` }];
+test("a day, a time and a figure stay on one line, nought has no bar, one lane or one day can be closed, and a check fills and presses where a person would", async () => {
+  const { pid, n } = await write(...TIGHT), s = await screen(pid, { width: 1500, height: 900 }); await s.sees(/Load it/);
+  const lines = await s.frame.locator("#narrow td.is-day").evaluateAll((x) => x.map((e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size; })); assert.deepEqual(lines, [1, 1]);
+  assert.deepEqual((await s.frame.locator("#bars .k-bar-t i").evaluateAll((x) => x.map((e) => e.getBoundingClientRect().width))).map((w) => w > 0), [false, true]);
+  assert.deepEqual(await s.frame.locator("#plan .k-add").evaluateAll((x) => x.map((e) => e.getAttribute("aria-label").replaceAll("\u00a0", " "))), ["Add on Rig 1, Mon Jun 8", "Add on Rig 1, Tue Jun 9", "Add on Rig 2, Mon Jun 8"]); assert.deepEqual(await s.frame.locator("#plan .k-plan-h").allInnerTexts().then((x) => x.map((t) => /Closed/.test(t))), [false, false, false, true]);
+  assert.equal(await s.frame.locator("#month button.k-date").count(), 34); assert.equal(await s.frame.locator("#month .is-shut").innerText(), "13");
+  const r = await ran(pid, n), of = (name) => r.checks.find((k) => k.name === name); for (const name of ["yes and no", "the sheet first", "beside a heading", "two headings"]) assert.equal(of(name).ok, true, `${name}: ${of(name).said}`);
+  assert.match(of("not a yes or a no").said, /is a box to tick: give it true or false, and not "maybe"/); assert.match(of("not a day").said, /"Goes" doesn't take "next Tuesday": it is a day, written/);
+  assert.match(r.wide.join("\n"), /a table is \d+ px wider than its place, so its right side is out of sight: the column number 5, with the button "Mark it done"/); assert.match(r.wide.join("\n"), /"Hinge plates for the north gate" is cut off in its box/); assert.doesNotMatch(r.wide.join("\n"), /Fence at the far end/); await s.close();
+});
+
+test("what fits a big screen and not a usual one is told to its writer", async () => {
+  const { pid, n } = await write({ name: "Broad", does: "A broad table." }, { "index.html": `<main><p>Here</p><div style="overflow-x:auto"><table style="width:1300px"><tr><td>Job</td><td style="text-align:right"><button>Finish</button></td></tr></table></div></main>`, "app.js": "// nothing" }), s = await screen(pid, { width: 1680, height: 900 }); await s.sees(/Here/);
+  const r = await ran(pid, n), { wide } = r; assert.equal(wide.length, 1, JSON.stringify(r).slice(0, 600)); assert.match(wide[0], /^on a screen 1,280 px wide, a table is \d+ px wider than its place.*with the button "Finish"$/); await s.close();
+});
+
+test("a refusal is in sight from far down the page, under the line that says whose software it is, and goes once something is kept", async () => {
+  const [m, f] = trucks("lorry_r"), { pid } = await write(m, { ...f, "index.html": `${f["index.html"].replace("</main>", "")}<div style="height:1600px"></div><div id=low></div></main>`, "app.js": `${f["app.js"]}\ndocument.querySelector("#low").append(kit.button("Load it", () => { throw new Error("That truck is full"); }), kit.button("Low sheet", () => kit.open({ title: "Low", body: kit.h("p", {}, "In the sheet") })), kit.button("Add low", async () => { await hub.save([{ do: "add", kind: "lorry_r", values: {} }]); }));` }), s = await screen(pid), bar = s.p.locator(".md-said");
+  await s.sees(/Seen by owner/); await s.p.evaluate(() => scrollTo(0, 1e6)); await wait(400); await s.frame.getByRole("button", { name: "Load it" }).click(); assert.ok(await s.until(async () => /^That truck is full$/.test(await s.said())), await s.said());
+  assert.ok(await s.p.evaluate(() => scrollY) > 600, "far down"); assert.ok(await inSight(bar, 860)); const by = await s.p.locator(".md-by").boundingBox(), at_ = await bar.boundingBox(); assert.ok(at_.y >= by.y + by.height - 1, "and not under that line"); assert.equal(await bar.getAttribute("role"), "alert");
+  await s.frame.getByRole("button", { name: "Low sheet" }).click(); const head = s.frame.locator(".k-side h2"); await s.until(() => inSight(head, 860)); assert.ok((await head.boundingBox()).y >= at_.y + at_.height - 1, "a sheet starts under it"); await s.frame.getByRole("button", { name: "Close" }).click();
+  await s.frame.getByRole("button", { name: "Add low" }).click(); assert.ok(await s.until(async () => /Kept in this draft/.test(await s.said())), await s.said()); assert.doesNotMatch(await bar.getAttribute("class"), /is-no/); await s.close();
 });
 
 test("whose words and sums a piece is made of is said beside it, on or not, with the file each field comes from", async () => {

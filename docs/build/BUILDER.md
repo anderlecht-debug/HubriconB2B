@@ -18,11 +18,11 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | Field | Holds |
 |---|---|
 | `name`, `does` | Its name, and what it does in one line |
-| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links, sheet }`. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) |
+| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, title, properties, links, sheet }`. `title` is the text property that Today and reminders call a thing by, where that says more than its key; `software_check` asks for one where they would say "Renewal 27". A link may be to its own kind, but not by its key. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
-| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. On Today once the piece is on, for as long as it is so (section 11) |
+| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. A condition can set two properties of the thing beside each other, `value: { property }`: where either is empty it doesn't hold. It may rest on who entered it, the day, and who signed and when. On Today once the piece is on, for as long as it is so (section 11) |
 | `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
 | `not` | What it doesn't do, in plain words |
 | `checks` | The names of the checks in `checks.js` |
@@ -31,11 +31,13 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 - A `time` is a day and a clock time, kept as `2026-06-05T14:30-05:00`: the wall where the business is, and its offset on that day
   (`lib/built/time.js`). "now" is the server's clock, never the browser's. A time the clocks skip is refused.
 - `numbered` on a text property, `{ from, before }`: the server gives each new one the next number. The counter only goes up, so none
-  is given twice, whatever is removed, undone or turned on, and two people adding at once get two numbers. A draft uses up none.
+  is given twice, whatever is removed, undone or turned on, and two people adding at once get two numbers. A draft uses up none. A number
+  the shop already uses may be typed: the next follows the highest, one that is taken or was given before is refused, and an Undo of it
+  puts the count back.
 - `signs` on a kind, `{ approved: { means, roles, locks } }`: who signed and when is written by the server, never sent. Signing says
   what the person had in front of them, and is refused if it moved. `locks` closes the thing, or some properties of it, to everybody
   and every piece until the sign-off is taken off, by whoever signed or the owner. What a signature closed stays as it was when it was
-  signed, whatever a later version says. A name that follows a rename still follows. One made while trying a draft is left off.
+  signed, whatever a later version says. Without `locks` nothing is closed, and `software_check` says so. A name that follows a rename still follows. One made while trying a draft is left off.
 - `renamed` on a property with choices, `{ "Done": "Finished" }`, moves what stands at the old step when the version is
   turned on, and moves it back when the version before is put back.
 
@@ -61,6 +63,7 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   said as it is kept, to its last decimal ($0.0375), with two at least unless it is whole. What the piece adds up or works out is to the cent. The frame
   knows which is which: it holds the figures `hub` gave. A mean is as fine as the finest figure in it. `kit.money(n, 4)` asks for four decimals.
 - **Undo** is offered by the page around the piece, for the last save. The code can't touch it.
+- **A refusal stays in sight** under the line that says whose software it is, however far down the page they are, and goes once something is kept.
 - **While it is a draft**, what the owner enters is kept beside what the business really entered, never in it (`lib/built/tried.js`).
   Only a draft of theirs reads it. It outlives a new version, a reload and "See it as". What a new version has no field for is kept,
   unseen, and what no longer fits reads as empty.
@@ -184,12 +187,14 @@ turns software on.
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
 | `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
 
-What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
+What `software_check` gives back: errors, refused calls, what was drawn as text, anything that doesn't fit (wider than the screen, columns
+and buttons past the edge of a table that rolls sideways, words cut off in their box; at 1,280 px too when their window is wider), each written check
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. A sheet that can't be
 read for a check is named and the rest of the check runs. The runs
 are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
 out of time is said to be that, never a fault. Everything a run drew or said, as any role, stands between two lines made up fresh for that
-answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run.
+answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run, and with another piece on the open
+screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
 `lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Build
@@ -352,6 +357,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   lines of the list, with no title and no figure in it. Any other first row, bold or not, is printed once. A list without one has no headings on its second page.
 - **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a
   canvas, a shape drawn with `use`, and which of two things that already stood over each other was meant to be read.
+- **Type keeps the size it has on the screen**, up to what fits on the paper, so a label can be big. Columns of a `kit.table` that were given shares of the width
+  (`wide`) keep them. Other widths, and heights with nothing to write in, are the paper's own.
 - **What prints** is what `hub.print` was given, else what is marked `data-page`, else the whole piece under its name. Where parts are marked, `software_check`
   names the figures and totals on the screen that stand in none of them, since no paper will have them. Only what is shown: a hidden
   column isn't on paper, and a price this person may not see never reached the frame. A `kit.table` prints every row, those behind "Show more" too.

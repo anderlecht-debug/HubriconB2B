@@ -149,9 +149,9 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (to > frame.clientHeight) { grown = now - grewAt < 400 ? grown + 1 : 0; grewAt = now; if (grown > 5) return; }
     frame.style.height = `${to}px`; sight();
   }
-  /** Which part of it is in sight, told each time that changes. The line that says who wrote it (data-over) always stands over it. */
+  /** Which part of it is in sight, told each time that changes. The line that says who wrote it (data-over) always stands over it, and so does what was refused. */
   function sight() {
-    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), edge = Math.max(0, box.parentElement?.querySelector("[data-over]")?.getBoundingClientRect().bottom ?? 0), top = Math.max(0, edge - r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(edge, r.top));
+    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), edge = Math.max(0, ...[...(box.parentElement?.querySelectorAll("[data-over], .md-said.is-no") ?? [])].map((e) => e.getBoundingClientRect().bottom)), top = Math.max(0, edge - r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(edge, r.top));
     port.postMessage({ view: { top: Math.round(top), height: Math.round(height) } });
   }
   addEventListener("scroll", sight, { passive: true }); addEventListener("resize", sight);
@@ -182,7 +182,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   // taken off the page before it had loaded, it would never say it is up
   const up_ = () => Promise.race([ready, wait(15000).then(() => false)]);
   let looks = 0;
-  return { stop, ready, frame, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
+  return { stop, ready, frame, sight, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await up_()) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
     async check(name) { return (await up_()) ? ask(`check ${name}`, { check: name }, CHECK.one) : null; },
     /** What Today would say of what this run holds, and on which day. */
@@ -199,7 +199,9 @@ const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: 
  */
 export async function reportOf({ data, post, aside, width }) {
   const until = performance.now() + CHECK.all, late = () => performance.now() > until || !aside.isConnected, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
-  const first = await run(), seen = seenIn(await first.look()) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
+  // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
+  const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), seen = seenIn(await first.look()) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
+  if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; narrow.stop(); seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
   const report = { n: data.n, width: Math.round(width), ...seen, ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
   for (const name of data.checks ?? []) {
     if (late()) { report.checks.push({ name, ok: null, said: "the ones before it took all the time there is" }); continue; }

@@ -24,7 +24,9 @@ export function mountMade({ api, signin }) {
   function halt() { turn += 1; running?.held.set(null); running?.stop(); running = null; clearTimeout(timer); timer = null; }
 
   // ── what is said over and under the piece ──
-  function say(words, ...acts) { const el = parts.said; if (el) el.replaceChildren(...(words ? [h("span", {}, words), ...acts.filter(Boolean)] : [])); }
+  function say(words, ...acts) { const el = parts.said; if (!el) return; el.classList.remove("is-no"); el.setAttribute("role", "status"); el.replaceChildren(...(words ? [h("span", {}, words), ...acts.filter(Boolean)] : [])); running?.sight(); }
+  /** What was refused or went wrong is said where they are, however far down that is, and until something is kept. */
+  function no(words, ...acts) { say(words, ...acts); const el = parts.said; if (!el) return; el.classList.add("is-no"); el.setAttribute("role", "alert"); const by_ = root()?.querySelector(".md-by"); if (by_) el.style.top = `${by_.offsetHeight + (parseFloat(getComputedStyle(by_).top) || 0)}px`; running?.sight(); }
   const shape = (...kids) => { const el = root(); el.replaceChildren(...kids.flat().filter(Boolean)); return el; };
   function plain(title, words, ...more) { shape(h("header", { class: "md-top" }, h("h1", {}, title)), h("p", { class: "md-line" }, words), ...more); }
 
@@ -167,11 +169,11 @@ export function mountMade({ api, signin }) {
     // before 152 Chrome, and Edge with it, knocks at an address a frame sends itself to before it refuses it, and the name alone can carry words out
     const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); if (chromium && Number(chromium.version) < 152) return stopped("This browser is too old to keep your software closed in. Update it, then open this again.");
     const p = await runPiece({ box: parts.box, data, post, as, on: {
-      error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
+      error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); no(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       // asked for wrongly by its own code: its writer reads what, ids and all, and the owner that something is off
-      refused(words, code) { if (ITS.includes(code)) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); return say(data.draft ? "Its code asked for something in a way that can't be answered, so part of it may not work. Your Claude can see what." : "Something in this one went wrong, so part of it may not work.", backOffer()); }
-        if (over && code !== "newer") return; over = code === "newer"; say(words, code === "newer" ? button("Open it again", () => open()) : null); },
-      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
+      refused(words, code) { if (ITS.includes(code)) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); return no(data.draft ? "Its code asked for something in a way that can't be answered, so part of it may not work. Your Claude can see what." : "Something in this one went wrong, so part of it may not work.", backOffer()); }
+        if (over && code !== "newer") return; over = code === "newer"; no(words, code === "newer" ? button("Open it again", () => open()) : null); },
+      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); else if (!over && parts.said.classList.contains("is-no")) say(""); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
       left() { failed("left", "It tried to leave its frame."); running = null; stopped("It tried to open something outside Hubricon, so I stopped it."); },
