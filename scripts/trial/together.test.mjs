@@ -314,13 +314,66 @@ test("a file that never arrived is said to be not here, and only once the server
   const down = await heardAgain(async () => ({ status: 0, data: {} }), quick);
   assert.match(down.data.say, /can't tell yet/, "with no connection, nothing is claimed either way");
 });
+/** One more business of its own, with a list from their AI waiting. */
+async function another() {
+  const w = await appOf({ key: "ashgrove", day: 12 }), s = await listen(w, 0), at = await signedIn("/", s.url.slice(0, -1)); closing.push(s.server);
+  let n = 0;
+  const asks = () => { const id = `made-up-${++n}`; w.store.proposed.push({ id, client_id: w.id, status: "waiting", created_at: "2026-06-12T00:00:00Z", change: { action: "keep_list", target: { kind: "list", key: `Big ones ${n}` }, args: { asked: "who spends most", every: "day", query: { table: "accounts", fields: ["account", "spend_usd"], where: [{ field: "spend_usd", op: ">", value: 1000 + n }], group_by: [], measures: [], sort: [], limit: 20 } } } }); return id; };
+  const stands = (id) => { const i = w.store.inputsOf[w.id], row = w.store.proposed.find((p) => p.id === id); return { on: (i.own?.rows ?? []).some((o) => o.proposed === `ai:${id}`), told: (i.setup?.ai_answers ?? []).find((x) => x.id === id)?.said ?? null, row: row.status }; };
+  return { w, at, asks, stands };
+}
+
+test("a yes and a no at the same instant leave one answer: the list, its row and what their AI is told all say it", async () => {
+  const { w, at, asks, stands } = await another();
+  let gap = 0;
+  for (const k of ["inputs", "putInput", "swapInput", "proposals", "moveProposal"]) { const f = w.store[k]; w.store[k] = async function (...x) { await new Promise((r) => setTimeout(r, (gap = (gap * 7 + 3) % 11))); return f.apply(this, x); }; }
+  for (let i = 0; i < 5; i++) {
+    const id = asks(), rs = await Promise.all([true, false].map((yes) => at.post({ proposal: { id, yes, over: "" } }))), is = stands(id);
+    assert.equal(rs.filter((r) => r.status === 200).length, 1, JSON.stringify(rs.map((r) => [r.status, r.data.said ?? r.data.say])));
+    assert.deepEqual(is, rs[0].status === 200 ? { on: true, told: "yes", row: "kept" } : { on: false, told: "no", row: "refused" });
+  }
+});
+
+test("storage that fails at any one step of an answer: what is said is what holds, and pressing again finishes it", async () => {
+  const { w, at, asks, stands } = await another(), quiet = console.error;
+  console.error = () => {};
+  try {
+    for (const yes of [true, false]) for (const step of ["log", "putInput", "swapInput", "moveProposal", "inputs", "proposals"]) for (let nth = 1; nth < 4; nth++) {
+      const id = asks(), f = w.store[step]; let k = 0, hit = false;
+      w.store[step] = async function (...x) { if (++k === nth) { hit = true; throw new Error("made-up: storage is down"); } return f.apply(this, x); };
+      const r = await at.post({ proposal: { id, yes, over: "" } }), first = stands(id), about = `${yes ? "yes" : "no"}, ${step} ${nth}: ${r.status} ${r.data.said ?? r.data.say}`;
+      w.store[step] = f;
+      assert.equal(r.status === 200, first.told === (yes ? "yes" : "no") && first.on === yes, about);
+      if (r.status !== 200) { assert.deepEqual([first.on, first.told], [false, null], about); assert.equal((await at.post({ proposal: { id, yes, over: "" } })).status, 200, about); }
+      const last = stands(id);
+      assert.deepEqual([last.on, last.told], [yes, yes ? "yes" : "no"], about);
+      if (yes) await at.post({ own: { do: "drop", name: w.store.proposed.at(-1).change.target.key } });
+      if (!hit) break;
+    }
+  } finally { console.error = quiet; }
+});
+
+test("a log that is down when a file comes in costs nobody the file, and the page can still ask whether it came", async () => {
+  const { w, at } = await another(), log = w.store.log, had = w.store.inputsOf[w.id].invoices.rows.length, quiet = console.error;
+  console.error = () => {};
+  w.store.log = async () => { throw new Error("made-up: storage is down"); };
+  try {
+    const r = await at.post({ file: { name: "MADE-UP-invoices-this-week.csv", text: next, sent: "sending-0001" } });
+    assert.equal(r.status, 200, r.data.say);
+    assert.ok(w.store.inputsOf[w.id].invoices.rows.length > had, "the lines are kept");
+  } finally { w.store.log = log; console.error = quiet; }
+  const asked = (await at.get("?sent=sending-0001")).data;
+  assert.equal(asked.arrived, "saved");
+  assert.equal(asked.read.kind, "invoices");
+});
+
 test("storage that fails just after the lines are saved: the owner is told the lines are saved", async () => {
   const w = await appOf({ key: "ashgrove", day: 12 }), s = await listen(w, 0);
   closing.push(s.server);
-  const at = await signedIn("/", s.url.slice(0, -1)), log = w.store.log, had = w.store.inputsOf[w.id].invoices.rows.length;
-  w.store.log = async (l) => { if (l.what === "file_in") throw new Error("made-up: storage is down"); return log.call(w.store, l); };
+  const at = await signedIn("/", s.url.slice(0, -1)), put = w.store.putInput, had = w.store.inputsOf[w.id].invoices.rows.length;
+  w.store.putInput = async function (id, kind, x) { if (kind === "setup" && x.rows.last_files) throw new Error("made-up: storage is down"); return put.call(this, id, kind, x); };
   const r = await at.watch("MADE-UP-invoices-this-week.csv", next);
-  w.store.log = log;
+  w.store.putInput = put;
   assert.ok(w.store.inputsOf[w.id].invoices.rows.length > had, "the lines are kept");
   assert.equal(r.status, 500);
   assert.match(r.data.say, /^All [\d,]+ lines of your file are saved, so there is no need to send it again\./);

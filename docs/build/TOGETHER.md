@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/called.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/called.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -71,6 +71,10 @@ the address of an earlier one opens it, then the list it became.
 A yes to a change on the map carries what its card showed standing there (`standsNow` in `lib/owner_proposals.js`), and the change
 keeps what stood there when it was proposed. Where that was changed since, by the owner in another tab or by a newer file, nothing
 is done and the card is drawn again.
+
+A yes to a list is two saves, the list and the answer (`lib/ai_yes.js`). A no that gets in between them wins: the list is put back as
+it was and the yes is told so. Once an answer is kept, a log or a page that fails after it never turns it into a failure, and a yes
+pressed again finishes what was cut short.
 
 ### What stands in front of them before the yes
 
