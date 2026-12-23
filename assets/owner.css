@@ -2938,6 +2938,13 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-ask dl > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
 .md-ask dt { color: var(--ink-3); }
 .md-ask em { font-style: normal; background: var(--mark); }
+.md-today h2 { margin: 0; font-size: var(--t-14); font-weight: var(--strong); }
+.md-today p, .md-today ul { margin: var(--s-1) 0 0; padding: 0; list-style: none; font-size: var(--t-14); color: var(--ink-2); }
+.md-today li b { display: inline-block; min-width: 110px; font-weight: 500; color: var(--ink); }
+.md-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; padding: var(--s-3) 0 0; border: 0; border-top: 1px solid var(--rule); }
+.md-pick legend { float: left; width: 100%; padding: 0; font-weight: 500; }
+.md-ask .md-keep { display: flex; align-items: center; gap: var(--s-2); }
+.md-pick label { display: inline-flex; align-items: center; gap: var(--s-2); }
 .md-ask .md-warn { background: var(--paper); }
 .md-sheets { display: grid; gap: var(--s-3); }
 .md-sheets:empty { display: none; }

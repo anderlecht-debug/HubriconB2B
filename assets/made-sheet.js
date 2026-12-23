@@ -40,13 +40,13 @@ export function handBox({ post }) {
 const listed = (title, items, more = null) => (items.length ? h("section", {}, h("h3", {}, title), h("ul", {}, items.slice(0, LISTED)), items.length > LISTED ? h("details", {}, h("summary", {}, `See the other ${n(items.length - LISTED)}`), h("ul", {}, items.slice(LISTED))) : null, more) : null);
 
 /**
- * Around a piece. data: what "open" answered (data.sheet); trial(): a draft's presses so far; kept(answer): it is in, or tried; out(words): one came back out.
+ * Around a piece. data: what "open" answered (data.sheet); kept(answer): it is in; out(words): one came back out.
  * -> { el, open(), say() }: el stands empty until there is something to say.
  */
-export function sheetBox({ post, data, trial, kept, out }) {
+export function sheetBox({ post, data, kept, out }) {
   const el = h("div", { class: "md-sheets" }), at = { piece: data.piece, n: data.n }, S = data.sheet;
   let held = null, turn = 0;
-  const send = (body) => post({ ...at, ...body, ...(data.draft ? { trial: trial() } : {}) });
+  const send = (body) => post({ ...at, ...body });
   const waiting = S.handed.filter((s) => !s.in);
   /** Closed: a sheet put here for it and not brought in yet says so. */
   function rest() { held = null; turn += 1; el.replaceChildren(...waiting.map((s) => h("p", { class: "md-wait" }, h("span", {}, `${s.name} is here, and nothing from it is in yet.`), button("Look at it", () => look({ name: s.name, from: s.id }))))); }

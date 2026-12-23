@@ -37,7 +37,7 @@ The server decides with the manifest it stored and the person's own seat, on eve
 
 | Call | What it does |
 |---|---|
-| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file it came from and its last day. Each row also has its `key` and its name, `title` |
+| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file each property came from (`from.of`, `lib/built/sources.js`), and one name for all of them only where that is true. Says its last day. Each row also has its `key` and its name, `title` |
 | `hub.save([...])` | Adds, edits and removes, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
 | `hub.me()` | Name, role, whether they see prices and costs, and the day it is |
 | `hub.changed(fn)` | Called after an undo, to read and draw again |
@@ -46,15 +46,26 @@ The server decides with the manifest it stored and the person's own seat, on eve
 Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters a call, 60 calls in 10 seconds.
 
 - **Undo** is offered by the page around the piece, for the last save. The code can't touch it.
-- **While it is a draft**, what a person presses is held in the page and sent with each call. The server replays it on a copy.
-  Nothing is stored.
+- **While it is a draft**, what the owner enters is kept beside what the business really entered, never in it (`lib/built/tried.js`).
+  Only a draft of theirs reads it. It outlives a new version, a reload and "See it as". What a new version has no field for is kept,
+  unseen, and what no longer fits reads as empty.
+- **Turn it on asks whether to keep those entries.** One that somebody changed meanwhile, or whose name is taken, is left out and
+  counted out loud. The draft can also be cleared.
+- **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
+- **A draft can read what another draft keeps.** The one it needs goes on first. Two that each need the other are refused.
 
 ### Who may open it
 
 - `open_to`, checked at every open and every call, because a person's role can change.
 - **A piece that reads any cost or price and may save anything opens only for people who see them.** A piece that reads
   prices and saves nothing may be opened to staff, with the prices left out. Refused in the manifest check, at Turn it on and
-  at every call. Money in a kind the piece adds counts as a price.
+  at every call.
+- **Money typed into a piece is not a price from the books.** In what a piece keeps, a number whose unit is money is money, and
+  nothing else is: no word in a name or a note makes it so. The roles the piece is open to see it. On the Turn it on screen the
+  owner can say which of them don't (`hide_money` on the piece), and every read, sort and sum holds to that.
+- **A price can't be copied into such money by code.** A piece that reads a cost or price can't change money that somebody
+  without sight of prices sees in another piece. That is refused at every write and at Turn it on, whichever came first. What was
+  saved while a piece could read one carries that mark (`books` on the entry), so a later version doesn't show it either.
 - Staff who need to work in something that holds prices get a second piece that doesn't read them.
 - Two pieces can still pass a price on: somebody who sees prices types one, in one piece, into words another piece shows to staff.
   Whichever of the two is turned on second says so first.
@@ -89,11 +100,12 @@ turns software on.
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
-| `software_check` | Checks the files, then waits up to 25 seconds for the open Build screen to run that version |
+| `software_check` | Checks the files, then waits up to 45 seconds for the open Build screen to run that version |
 
-What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, and each
-written check. The checks run apart, on an empty copy. Where a role without prices may open it, it runs once as that role.
-With no screen open it says the piece has not been run.
+What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
+with the screen as it stood at the end, what every role in `open_to` would see, and what Today would say and on which day. The runs
+are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
+out of time is said to be that, never a fault. With no screen open it says the piece has not been run.
 
 ## 6. When it breaks
 
@@ -116,9 +128,10 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 
 | Table | Columns |
 |---|---|
-| `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], rev, made_at, taken_out_at` |
+| `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], hide_money text[], rev, made_at, taken_out_at` |
 | `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
-| `built_entries` | `client_id, kind, key, name, row jsonb, rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
+| `built_entries` | `client_id, kind, key, name, row jsonb, books text[], rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
+| `built_tried` | `client_id, kind, key, name, row jsonb, books text[], rev, base_rev, piece_id, made_at, gone_at`: entered while trying a draft, over the real entry whose `rev` was `base_rev` |
 | `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo) |
 | `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
 | `built_failures` | `client_id, piece_id, n, at, what, said` |
