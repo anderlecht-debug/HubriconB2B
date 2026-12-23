@@ -40,7 +40,7 @@ const nothing = (words) => h("p", { class: "k-none" }, words ?? "Nothing here ye
 
 /** One card, on a board, a plan or a calendar. what: { title, lines: [words], tag, tone: "late" | "done" }. */
 function cardOf(row, what, { onOpen, moves = null, grab = null }) {
-  const w = typeof what === "string" ? { title: what } : what, tone = ["late", "done"].includes(w.tone) ? ` is-${w.tone}` : "";
+  const w = typeof what === "string" ? { title: what } : what, tone = ["late", "done", "on"].includes(w.tone) ? ` is-${w.tone}` : "";
   const el = h("article", { class: `k-card${tone}`, "data-key": row.key, draggable: grab ? "true" : null },
     onOpen ? h("button", { type: "button", class: "k-card-t", onClick: () => onOpen(row) }, w.title || "No name") : h("p", { class: "k-card-t" }, w.title || "No name"),
     (w.lines ?? []).filter(Boolean).map((l) => h("p", { class: "k-card-l" }, l)), w.tag ? h("p", { class: "k-tag" }, w.tag) : null, moves);
@@ -59,13 +59,21 @@ function board(el, { rows, step, steps, card, onMove, onOpen, empty }) {
       mine.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null, moves: onMove ? pick(`Move ${card(r)?.title ?? "this"} to`, steps, name, (to, box) => guard(onMove, () => { box.value = name; })(r, to)) : null })), mine.length ? null : h("p", { class: "k-col-0" }, empty ?? "Nothing here"))), () => { if (held && onMove && held[step] !== name) guard(onMove)(held, name); held = null; });
   })));
 }
-/** Rows of what does the work, days across: a truck, a press, a person. */
-function plan(el, { rows, lanes, lane, day: by, from, days = 5, card, onMove, onOpen, onAdd, today = null, none = "Not planned" }) {
+/**
+ * Rows of what does the work, days across: a truck, a press, a person. until: the property that holds the last day of what lasts several.
+ * total: (what is on that day, the day) => words, or { says, tone: "late" }. closed: the days nothing is planned on, or (day) => yes or no.
+ */
+function plan(el, { rows, lanes, lane, day: by, until = null, total = null, closed = [], from, days = 5, card, onMove, onOpen, onAdd, today = null, none = "Not planned" }) {
   let held = null; const cols = Array.from({ length: days }, (_, i) => plus(from, i)), names = lanes.map((l) => (typeof l === "string" ? { name: l } : l));
-  const cell = (l, d) => takes(h("div", { class: `k-slot${d === today ? " is-today" : ""}` }, rows.filter((r) => (r[lane] ?? "") === l && r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null })),
-    onAdd ? h("button", { type: "button", class: "k-add", "aria-label": `Add on ${l}, ${day(d)}`, onClick: () => onAdd({ lane: l, day: d }) }, "+") : null), () => { if (held && onMove) guard(onMove)(held, { lane: l, day: d }); held = null; });
+  const shut = (d) => Boolean(typeof closed === "function" ? closed(d) : closed.includes(d)), first = (r) => r[by].slice(0, 10), last = (r) => (until && r[until]?.slice(0, 10) > first(r) ? r[until].slice(0, 10) : first(r)), on = (d) => rows.filter((r) => r[by] && names.some((l) => l.name === r[lane]) && first(r) <= d && last(r) >= d);
+  // what lasts several days is told in full on the first of them in sight, and by its name on the others
+  const one = (r, d) => { const n = Math.round((date(last(r)) - date(first(r))) / 86400000) + 1, i = Math.round((date(d) - date(first(r))) / 86400000) + 1, w = card(r), whole = typeof w === "string" ? { title: w } : w, grab = onMove && i === 1 ? (x) => { held = x; } : null;
+    return cardOf(r, n === 1 ? whole : i === 1 || d === from ? { ...whole, lines: [...(whole.lines ?? []), `Day ${i} of ${n}`] } : { title: whole.title, lines: [`Day ${i} of ${n}`], tone: whole.tone ?? "on" }, { onOpen, grab }); };
+  const head = (d) => { const t = total ? total(on(d), d) : null, w = t && typeof t === "object" ? t : { says: t }; return h("div", { class: `k-plan-h${d === today ? " is-today" : ""}` }, day(d), w.says ? h("span", { class: w.tone === "late" ? "is-late" : null }, w.says) : null, shut(d) ? h("span", {}, "Closed") : null); };
+  const cell = (l, d) => (shut(d) ? (x) => x : takes)(h("div", { class: `k-slot${d === today ? " is-today" : ""}${shut(d) ? " is-shut" : ""}` }, on(d).filter((r) => r[lane] === l).map((r) => one(r, d)),
+    onAdd && !shut(d) ? h("button", { type: "button", class: "k-add", "aria-label": `Add on ${l}, ${day(d)}`, onClick: () => onAdd({ lane: l, day: d }) }, "+") : null), () => { if (held && onMove) guard(onMove)(held, { lane: l, day: d }); held = null; });
   const loose = rows.filter((r) => !r[lane] || !r[by] || !names.some((l) => l.name === r[lane]));
-  at(el).replaceChildren(h("div", { class: "k-plan", style: { gridTemplateColumns: `minmax(120px, 0.8fr) repeat(${days}, minmax(0, 1fr))` } }, h("div", { class: "k-plan-h" }), cols.map((d) => h("div", { class: `k-plan-h${d === today ? " is-today" : ""}` }, day(d))),
+  at(el).replaceChildren(h("div", { class: "k-plan", style: { gridTemplateColumns: `minmax(120px, 0.8fr) repeat(${days}, minmax(0, 1fr))` } }, h("div", { class: "k-plan-h" }), cols.map(head),
     names.map((l) => [h("div", { class: "k-lane" }, h("b", {}, l.name), l.says ? h("span", {}, l.says) : null), cols.map((d) => cell(l.name, d))])),
   loose.length ? h("section", { class: "k-loose" }, h("h3", { class: "k-col-h" }, none, h("span", { class: "k-n" }, loose.length)), h("div", { class: "k-loose-in" }, loose.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null })))) : "");
 }
@@ -76,18 +84,27 @@ function calendar(el, { rows, day: by, month, card, onOpen, onMove, onDay, today
     h("div", { class: "k-cal" }, DAYS.map((d) => h("div", { class: "k-plan-h" }, d)), Array.from({ length: weeks * 7 }, (_, i) => { const d = plus(start, i); return takes(h("div", { class: `k-slot${d.slice(0, 7) === first.slice(0, 7) ? "" : " is-out"}${d === today ? " is-today" : ""}` },
       onDay ? h("button", { type: "button", class: "k-date", "aria-label": day(d), onClick: () => onDay(d) }, +d.slice(8)) : h("span", { class: "k-date" }, +d.slice(8)), rows.filter((r) => r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null }))), () => { if (held && onMove) guard(onMove)(held, d); held = null; }); })));
 }
-/** Rows and columns. columns: [{ name, of: "property" or (row) => value, type }]. Pressing a heading sorts by it. */
-function table(el, { rows, columns, onOpen, empty, most = 200 }) {
-  const box = at(el); let by = null, down = false, shown = most;
+/**
+ * Rows and columns. columns: [{ name, of: "property" or (row) => value or a button, type, wide }]. Pressing a heading sorts by it. find: true, or what
+ * the box over it asks for. tone: (row) => "late" or "done". wide, on any column: each takes its share, so two tables line up.
+ */
+function table(el, { rows: every, columns, onOpen, empty, most = 200, find = false, tone = null }) {
+  const outer = at(el), box = find ? h("div") : outer, set = columns.some((c) => c.wide), whole = columns.reduce((t, c) => t + (c.wide ?? 1), 0); let rows = every, by = null, down = false, shown = most;
   const val = (r, c) => (typeof c.of === "function" ? c.of(r) : r[c.of]), num = (c) => ["money", "number"].includes(c.type);
   const draw = () => {
-    if (!rows.length) return box.replaceChildren(nothing(empty));
+    if (!rows.length) return box.replaceChildren(nothing(every.length ? "Nothing here goes by that." : empty));
     const list = by == null ? rows : [...rows].sort((a, b) => { const [x, y] = [val(a, columns[by]), val(b, columns[by])]; if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1; const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "en", { numeric: true }); return down ? -c : c; });
-    box.replaceChildren(h("div", { class: "k-table" }, h("table", {}, h("thead", {}, h("tr", {}, columns.map((c, i) => h("th", { class: num(c) ? "is-num" : null, "aria-sort": by === i ? (down ? "descending" : "ascending") : null }, h("button", { type: "button", onClick: () => { down = by === i ? !down : num(c); by = i; draw(); } }, c.name))))),
-      h("tbody", {}, list.slice(0, shown).map((r) => { const tr = h("tr", { "data-key": r.key, class: onOpen ? "is-press" : null }, columns.map((c, i) => { const v = val(r, c), in_ = v instanceof Node ? v : said(v, c.type); return h("td", { class: num(c) ? "is-num" : null }, i === 0 && onOpen ? h("button", { type: "button", class: "k-row", onClick: (e) => { e.stopPropagation(); onOpen(r); } }, in_ || "No name") : in_); })); if (onOpen) tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) guard(onOpen)(r); }); return tr; })))),
+    box.replaceChildren(h("div", { class: `k-table${set ? " is-set" : ""}` }, h("table", {}, h("thead", {}, h("tr", { class: tone ? "has-tone" : null }, columns.map((c, i) => h("th", { class: num(c) ? "is-num" : null, style: set ? { width: `${(c.wide ?? 1) / whole * 100}%` } : null, "aria-sort": by === i ? (down ? "descending" : "ascending") : null }, h("button", { type: "button", onClick: () => { down = by === i ? !down : num(c); by = i; draw(); } }, c.name))))),
+      h("tbody", {}, list.slice(0, shown).map((r) => { const t = tone?.(r), tr = h("tr", { "data-key": r.key, class: `${onOpen ? "is-press" : ""}${tone ? " has-tone" : ""}${["late", "done"].includes(t) ? ` is-${t}` : ""}`.trim() || null }, columns.map((c, i) => { const v = val(r, c), in_ = v instanceof Node ? v : said(v, c.type); return h("td", { class: num(c) ? "is-num" : null }, i === 0 && onOpen ? h("button", { type: "button", class: "k-row", onClick: (e) => { e.stopPropagation(); onOpen(r); } }, in_ || "No name") : in_); })); if (onOpen) tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) guard(onOpen)(r); }); return tr; })))),
     rows.length > shown ? h("p", { class: "k-more" }, `Showing ${number(shown)} of ${number(rows.length)}. `, button("Show more", () => { shown += most; draw(); })) : "");
   };
-  draw();
+  if (find) {
+    // kept on the box across drawings, so a row saved while somebody is looking doesn't lose what they looked for
+    const i = h("input", { type: "search", class: "k-find", value: outer._find ?? "", placeholder: typeof find === "string" ? find : "Find", "aria-label": typeof find === "string" ? find : "Find" });
+    const pickOut = () => { const words = (outer._find = i.value).toLowerCase().split(/\s+/).filter(Boolean); shown = most; rows = every.filter((r) => { const line = columns.map((c) => { const v = val(r, c); return v instanceof Node ? v.textContent : `${said(v, c.type)} ${v ?? ""}`; }).join(" ").replaceAll("\u00a0", " ").toLowerCase(); return words.every((w) => line.includes(w)); }); draw(); };
+    const typing = document.activeElement?.classList.contains("k-find") && outer.contains(document.activeElement);
+    i.addEventListener("input", pickOut); outer.replaceChildren(i, box); pickOut(); if (typing) i.focus({ preventScroll: true });
+  } else draw();
 }
 /** Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "time" | "yes/no" | "pick", choices, options, value, required, hint }]. onSave gets { id: value }. */
 function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = "Remove" }) {
@@ -112,11 +129,11 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
   box.replaceChildren(el2);
   return el2;
 }
-/** Bars, or a line over time. rows: [{ x, y }] by the names given in x and y. */
-function chart(el, { rows, x, y, type = "bar", unit = "", says }) {
+/** Bars, or a line over time. rows: [{ x, y }] by the names given in x and y. top: the longest there could be, so two charts share one scale. */
+function chart(el, { rows, x, y, type = "bar", unit = "", says, top: given = 0 }) {
   const box = at(el), data = rows.filter((r) => typeof r[y] === "number"), show = (v) => (unit === "$" ? money(v) : `${number(v)}${unit ? ` ${unit}` : ""}`), name = (v) => (/^\d{4}-\d\d(-\d\d)?$/.test(v) ? day(v) : String(v ?? "Not said"));
   if (!data.length) return box.replaceChildren(nothing("Nothing to draw yet."));
-  if (type === "bar") { const top = Math.max(...data.map((r) => Math.abs(r[y])), 1e-9); return box.replaceChildren(h("div", { class: "k-bars", role: "img", "aria-label": says ?? `${data.length} bars, the longest ${show(top)}` }, data.map((r) => h("div", { class: "k-bar" }, h("span", { class: "k-bar-n" }, name(r[x])), h("span", { class: "k-bar-t" }, h("i", { style: { width: `${Math.max(0.5, Math.abs(r[y]) / top * 100)}%` } })), h("span", { class: "k-bar-v" }, show(r[y])))))); }
+  if (type === "bar") { const most = Math.max(...data.map((r) => Math.abs(r[y]))), hi = Math.max(...data.map((r) => r[y]), given, 0), lo = Math.min(...data.map((r) => r[y]), 0), top = hi - lo || 1; return box.replaceChildren(h("div", { class: "k-bars", role: "img", "aria-label": says ?? `${data.length} bars, the longest ${show(most)}` }, data.map((r) => h("div", { class: "k-bar" }, h("span", { class: "k-bar-n" }, name(r[x])), h("span", { class: "k-bar-t" }, h("i", { style: { width: `${Math.max(0.5, Math.abs(r[y]) / top * 100)}%`, marginLeft: `${(Math.min(r[y], 0) - lo) / top * 100}%` } })), h("span", { class: "k-bar-v" }, show(r[y])))))); }
   // round steps on the side, no more of them than read easily
   const hi0 = Math.max(...data.map((r) => r[y]), 0), lo0 = Math.min(...data.map((r) => r[y]), 0), raw = ((hi0 - lo0) || 1) / 4, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((m) => m >= raw) ?? raw;
   const lo = Math.floor(lo0 / step) * step, hi = Math.ceil(hi0 / step) * step, marks = Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step), H = 240, L = 78, B = 26;

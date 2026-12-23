@@ -104,6 +104,8 @@ network, pop-ups, downloads, forms or way to move the page around it.
 - **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
 - **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
   address early, payment requests, remote voices, frames within the frame, new script elements.
+- The page always says beside a piece that the owner's own Claude wrote it, sums included, and lists what it works with and the file
+  each field comes from. Nothing of ours around a piece speaks for what it adds up.
 - The page never acts on anything the frame says but the five calls. Turning on, taking out and putting back are presses
   outside the frame.
 

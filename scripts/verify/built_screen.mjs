@@ -166,3 +166,36 @@ test("a number Hubricon gives, a sign-off that closes what it is for, and who ch
   const words = await asked.innerText(); assert.match(words, /You and Office can sign a work slip: it may be made\. After that nobody can change its what until the sign-off is taken off\./); assert.match(words, /Each new work slip gets a number, from J-1042 up\. None is ever given twice\./);
   await s.close();
 });
+
+/** Nearly every part of the kit in one screen, with things made up here. */
+const PARTS = [{ name: "Shop week", does: "What each oven has on.", reads: { customer: ["account", "kind"], item: ["item", "last_cost_usd"] }, open_to: [] },
+{ "index.html": `<main><div class="k-top"><h1>Week</h1><div id="go"></div></div><div id="plan"></div><div id="bars"></div><div id="under"></div><div id="one"></div><div id="two"></div></main>`, "app.js": `
+const jobs = [{ key: "a", job: "Loaves", oven: "Oven 1", from: "2026-06-08", to: "2026-06-10", hours: 6 }, { key: "b", job: "Rolls", oven: "Oven 1", from: "2026-06-08", to: null, hours: 7 }, { key: "c", job: "Pies", oven: "Oven 2", from: "2026-06-04", to: "2026-06-08", hours: 2, late: true }, { key: "d", job: "Tarts", oven: "Oven 2", from: "2026-06-11", to: null, hours: 3, done: true }];
+const card = (r) => ({ title: r.job, lines: [r.hours + " hours"], tag: r.late ? "Late" : "", tone: r.late ? "late" : r.done ? "done" : null });
+document.querySelector("#go").replaceChildren(kit.button("Print it", () => {}), kit.button("New job", () => kit.open({ title: "New job", fill: (el) => kit.form(el, { fields: [{ id: "job", label: "Job" }], onSave: () => {} }) }), { main: true }));
+kit.plan("#plan", { rows: jobs, lanes: ["Oven 1", "Oven 2"], lane: "oven", day: "from", until: "to", from: "2026-06-08", days: 5, today: "2026-06-09", card, onAdd: () => {}, onMove: () => {}, closed: ["2026-06-12"],
+  total: (on) => { const n = on.reduce((t, r) => t + r.hours, 0); return n ? { says: n + " of 12 hours", tone: n > 12 ? "late" : null } : null; } });
+kit.chart("#bars", { rows: [{ n: "A", v: 100 }, { n: "A much longer name than that", v: 50 }, { n: "B", v: 1234567 }], x: "n", y: "v" });
+kit.chart("#under", { rows: [{ n: "Up", v: 30 }, { n: "Down", v: -10 }], x: "n", y: "v" });
+const rows = [...jobs]; const cols = [{ name: "Job", of: "job", wide: 2 }, { name: "Hours", of: "hours", type: "number" }, { name: "Oven", of: "oven" }, { name: "", of: (r) => kit.button("Done", async () => { await kit.ask("Is " + r.job + " done?", { yes: "It is" }); }) }];
+kit.table("#one", { rows, columns: cols, find: "Find a job", tone: (r) => r.late ? "late" : r.done ? "done" : null }); kit.table("#two", { rows: [{ key: "z", job: "A job whose name is a good deal longer than the others", hours: 1200, oven: "O" }], columns: cols });` }];
+
+test("the parts: something over several days, a day's total, a closed day, late in the warning colour, bars from one start, a search, tables that line up, and a sheet that covers nothing", async () => {
+  const { pid } = await write(...PARTS), s = await screen(pid, { width: 1280 }), shot = async (name) => { if (process.env.OUT) await s.p.screenshot({ path: `${process.env.OUT}/${name}.png`, fullPage: true }); };
+  await s.sees(/Tarts/); const words = await s.text(); assert.match(words, /Day 1 of 3/); assert.match(words, /Day 3 of 3/); assert.match(words, /Day 5 of 5/); assert.match(words, /Closed/); assert.equal(await s.frame.locator(".k-slot.is-shut .k-add").count(), 0);
+  const red = await s.frame.locator("body").evaluate((b) => { b.style.setProperty("--x", "var(--ws-red)"); const x = b.ownerDocument.createElement("i"); x.style.color = "var(--ws-red)"; b.append(x); const c = getComputedStyle(x).color; x.remove(); return c; });
+  assert.equal(await s.frame.locator(".k-card.is-late").first().evaluate((e) => getComputedStyle(e).borderLeftColor), red); assert.equal(await s.frame.locator(".k-plan-h .is-late").first().innerText(), "15 of 12 hours");
+  const lefts = await s.frame.locator("#bars .k-bar-t").evaluateAll((x) => x.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)} ${Math.round(r.width)}`; })); assert.equal(new Set(lefts).size, 1, lefts.join());
+  const [up, down] = await s.frame.locator("#under i").evaluateAll((x) => x.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right])); assert.ok(Math.abs(down[1] - up[0]) < 2, "one goes left of the start and one right");
+  const at = (id) => s.frame.locator(`${id} th`).evaluateAll((x) => x.map((e) => Math.round(e.getBoundingClientRect().left))); assert.deepEqual(await at("#one"), await at("#two"));
+  await shot("parts"); await s.frame.getByLabel("Find a job").fill("oven 2 pi"); assert.equal(await s.frame.locator("#one tbody tr").count(), 1); await s.frame.getByLabel("Find a job").fill("zzz"); await s.sees(/Nothing here goes by that/); await s.frame.getByLabel("Find a job").fill("");
+  await s.frame.locator("#one").getByRole("button", { name: "Done" }).first().click(); await s.sees(/Is Loaves done/); await shot("parts-ask"); await s.frame.getByRole("button", { name: "Cancel" }).click();
+  await s.frame.getByRole("button", { name: "New job" }).click(); await s.sees(/Cancel/); await shot("parts-sheet");
+  const side = await s.frame.locator(".k-side").evaluate((e) => e.getBoundingClientRect().left), over = await s.frame.locator("main button, .k-slot, .k-plan-h").evaluateAll((x, side) => x.filter((e) => e.getBoundingClientRect().right > side).length, side); assert.equal(over, 0, "nothing is under the sheet"); await s.close();
+});
+
+test("whose words and sums a piece is made of is said beside it, on or not, with the file each field comes from", async () => {
+  const { pid, n } = await write(...PARTS), s = await screen(pid), by = s.p.locator(".md-by"); await s.sees(/Tarts/);
+  assert.match(await by.locator("summary").innerText(), /^Your own Claude wrote this, sums included\./); await by.locator("summary").click(); const words = await by.innerText(); assert.match(words, /Customers\s+account, from sales\.csv/i); assert.match(words, /last cost, from .*\.csv/); if (process.env.OUT) await s.p.screenshot({ path: `${process.env.OUT}/by.png` });
+  await s.close();
+});

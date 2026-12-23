@@ -12,6 +12,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 [hidden] { display: none !important; }
 main > * + *, .k-stack > * + * { margin-top: var(--s-5); }
+/* buttons put side by side in a plain div stand apart; a piece's own style wins over it */
+:where(div:has(> .k-btn + .k-btn):not(:has(> :not(.k-btn)))) { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .k-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
 .k-quiet { color: var(--ink-3); }
 .k-btn { min-height: 34px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); font-weight: 500; cursor: pointer; white-space: nowrap; }
@@ -31,12 +33,16 @@ main > * + *, .k-stack > * + * { margin-top: var(--s-5); }
 .k-card { min-width: 0; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: 4px; }
 .k-card[draggable] { cursor: grab; }
 .k-card.is-held { opacity: 0.5; }
-.k-card.is-late { border-left-color: var(--ink); }
-.k-card.is-done { border-left-color: var(--blue); }
+.k-card.is-late { border-left-color: var(--ws-red); }
+.k-card.is-late .k-tag { background: none; padding-left: 0; color: var(--ws-red); }
+.k-card.is-done { border-left-color: var(--rule); }
+.k-card.is-done > * { color: var(--ink-3); }
+/* the days after the first of something that lasts several */
+.k-card.is-on .k-card-t { font-weight: 400; color: var(--ink-2); }
 .k-card-t { display: block; width: 100%; padding: 0; border: 0; background: none; font-weight: var(--strong); text-align: left; overflow-wrap: anywhere; }
 button.k-card-t { cursor: pointer; }
 button.k-card-t:hover { color: var(--blue-ink); }
-.k-card-l { color: var(--ink-2); font-size: var(--t-12); overflow-wrap: anywhere; }
+.k-card-l { color: var(--ink-2); font-size: var(--t-14); overflow-wrap: anywhere; }
 .k-tag { display: inline-block; margin-top: var(--s-1); padding: 1px 6px; border-radius: 3px; background: var(--paper-2); font-size: var(--t-12); font-weight: 500; }
 .k-move { width: 100%; min-height: 28px; margin-top: var(--s-2); padding: 0 var(--s-1); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-3); font-size: var(--t-12); color: var(--ink-2); }
 .k-plan, .k-cal { display: grid; border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
@@ -44,6 +50,9 @@ button.k-card-t:hover { color: var(--blue-ink); }
 .k-plan > *, .k-cal > * { min-width: 0; padding: var(--s-2); border: 1px solid var(--rule); border-width: 0 1px 1px 0; }
 .k-plan-h { background: var(--paper); font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
 .k-plan-h.is-today { color: var(--blue-ink); }
+.k-plan-h span { display: block; color: var(--ink-3); font-weight: 400; }
+.k-plan-h .is-late { color: var(--ws-red); font-weight: 500; }
+.k-slot.is-shut { background: var(--paper); }
 .k-lane span { display: block; color: var(--ink-3); font-size: var(--t-12); }
 .k-slot { min-height: 72px; display: grid; gap: var(--s-1); align-content: start; }
 .k-slot.is-today { background: var(--blue-wash); }
@@ -56,7 +65,14 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-loose-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-2); }
 .k-cal-h { display: flex; align-items: center; gap: var(--s-2); padding-bottom: var(--s-3); }
 .k-cal-h h3 { margin-right: auto; font-size: var(--t-16); }
+.k-find { width: min(320px, 100%); min-height: 34px; margin-bottom: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); }
 .k-table { overflow-x: auto; }
+.k-table.is-set table { table-layout: fixed; }
+.k-table td.is-num + td:not(.is-num), .k-table th.is-num + th:not(.is-num) button { padding-left: var(--s-3); }
+.k-table td .k-btn { min-height: 28px; margin: -3px 0; }
+.k-table .has-tone > :first-child { padding-left: var(--s-3); }
+.k-table .is-late > :first-child { box-shadow: inset 3px 0 var(--ws-red); }
+.k-table .is-done > td { color: var(--ink-3); }
 .k-table table { width: 100%; border-collapse: collapse; }
 .k-table th { padding: 0; text-align: left; border-bottom: 1px solid var(--rule-2); }
 .k-table th button { width: 100%; padding: var(--s-2) var(--s-3) var(--s-2) 0; border: 0; background: none; font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-3); text-align: inherit; cursor: pointer; white-space: nowrap; }
@@ -79,8 +95,9 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-wrong { padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-red); background: var(--paper); font-weight: 500; }
 .k-wrong:empty { display: none; }
 .k-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.k-bars { display: grid; gap: var(--s-2); }
-.k-bar { display: grid; grid-template-columns: minmax(90px, 1.1fr) 3fr auto; align-items: center; gap: var(--s-3); }
+/* one grid for all of them, so every bar starts at the same place and is drawn to the same length */
+.k-bars { display: grid; grid-template-columns: fit-content(36%) minmax(0, 1fr) auto; gap: var(--s-2) var(--s-3); }
+.k-bar { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
 .k-bar-n { overflow-wrap: anywhere; }
 .k-bar-t { height: 14px; background: var(--paper); }
 .k-bar-t i { display: block; height: 100%; background: var(--ink-2); }
@@ -96,14 +113,16 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-4); }
 .k-figs dt, .k-figs p { color: var(--ink-3); font-size: var(--t-12); }
 .k-figs dd { font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-/* the frame is as tall as the piece, so these two stand in the part of it that is in sight (assets/built-frame.js says which) */
 .k-hist { display: grid; margin: 0; padding: 0; list-style: none; }
 .k-hist li { padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
 .k-hist li > p:first-child { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 0 var(--s-1); }
 .k-hist b { font-weight: 500; }
 .k-hist span { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
 .k-hist-w { color: var(--ink-2); }
+/* the frame is as tall as the piece, so these two stand in the part of it that is in sight (assets/built-frame.js says which) */
 .k-side { position: fixed; z-index: 5; top: var(--view-top, 0); right: 0; height: var(--view-height, 100%); width: min(420px, 100%); overflow-y: auto; padding: var(--s-5) var(--s-5) 0; background: var(--paper-3); border-left: 1px solid var(--rule-2); }
+/* what is beside an open sheet makes room for it, so no button and no column is half under it */
+@media (min-width: 860px) { body:has(> .k-side) { padding-right: calc(min(420px, 42vw) + var(--s-5)); } .k-side.k-side { width: min(420px, 42vw); } }
 .k-side header { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-4); }
 .k-side-in { padding-bottom: var(--s-5); }
 .k-side-in > * + * { margin-top: var(--s-4); }
@@ -113,3 +132,4 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-ask { position: fixed; z-index: 6; top: var(--view-top, 0); left: 0; right: 0; height: var(--view-height, 100%); display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 24%, transparent); }
 .k-ask > div { width: min(380px, calc(100% - 2 * var(--s-5))); padding: var(--s-5); background: var(--paper-3); border-radius: 6px; }
 .k-ask .k-acts { padding-top: var(--s-4); }
+.k-ask .k-btn.is-main { background: var(--ink); border-color: var(--ink); }
