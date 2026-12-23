@@ -68,9 +68,9 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | Part | What it is |
 |---|---|
-| `THINGS` | Fifteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Five are filled by what the owner enters in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet |
-| `LINKS` | Twenty-five links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
-| `ACTIONS` | Fourteen actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
+| `THINGS` | Seventeen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Seven are filled by what is entered in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet; and answer (what a customer said when asked) and correction (a bill or an invoice to put right), both kept from Today (`docs/build/HANDS.md`) |
+| `LINKS` | Twenty-eight links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `ACTIONS` | Twenty actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, keep what a customer said, keep a supplier's bill or an invoice of their own that is wrong, mark that put right, set the price an item sells at, say what became of an order, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
 | `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)`, `dayOf(kind)` (the day its dates are counted from) and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
@@ -140,7 +140,7 @@ one. On a list the owner keeps, each card still to do says who has it, and opens
 
 A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
 yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board
-with what each column comes to. "Turn it on" makes one a list in Built, and Today then shows what is on it, less a job that is done
+with what each column comes to. "Turn it on" makes one a list in Build, and Today then shows what is on it, less a job that is done
 or a quote that is decided.
 
 An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a
@@ -231,7 +231,7 @@ finds nothing, Hubris reads the words once with the AI, inside the business's mo
 A plain question in the search box ("what does Calloway owe", "how much did we sell in October", "who buys gloves",
 "invoice 43517") gets its answer above what the search finds: the figures, how the question was read, the file it came
 from, the lines behind it with each name opening its page, and, where the answer is a list worth keeping, one tap that
-keeps it in Built. No AI service is called. The request to keep one carries the question alone; the list is worked out
+keeps it in Build. No AI service is called. The request to keep one carries the question alone; the list is worked out
 again on the server.
 
 - **Reading.** Trade words become a few ideas (sell, owe, late, price), periods become dates, and names are matched to
@@ -331,7 +331,7 @@ names the book leaves out, that is the next step here, inside the business's mon
 
 ## In the owner app (`lib/owner_business.js`)
 
-The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Built. A
+The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Build. A
 built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 

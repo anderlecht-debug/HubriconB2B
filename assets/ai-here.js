@@ -20,7 +20,11 @@ export function mountAiHere({ api, view, arrived }) {
     const here = came.filter((c) => !new RegExp(`ai:${c.id}(?![\\w-])`).test(at));
     const html = came.length && !here.length ? "" : arrivedLine({ last: seen, ago: seen?.ago ?? null, came: here }), old = document.querySelector("[data-ai-here]");
     if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) document.querySelector(".ow-main")?.insertAdjacentHTML("afterbegin", html);
+    room();
   };
+  // a screen in three parts fills the window under the bar (assets/owner.css .tp-w): it gives up the strip's own height, so its foot, where the box is, stays in sight
+  const room = () => document.documentElement.style.setProperty("--strip", `${document.querySelector("[data-ai-here]")?.offsetHeight ?? 0}px`);
+  addEventListener("resize", room);
   const next = (ms) => { clearTimeout(timer); timer = setTimeout(look, ms); };
   async function look() {
     if (asking) return;

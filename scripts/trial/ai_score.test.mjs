@@ -74,7 +74,7 @@ test("the line to beat, as docs/build/AI_TESTS.md says it: what the product gets
   const count = (marks, ids) => ["right", "wrong", "missed"].map((m) => ids.filter((id) => marks[id] === m).length);
   const was = baseline(BUILDER).marks, top = ceiling(BUILDER).marks, of = (unseen) => BUILDER.cases().filter((c) => Boolean(c.unseen) === unseen).map((c) => c.id);
   assert.deepEqual([count(was, of(false)), count(top, of(false))], [[36, 2, 2], [40, 0, 0]]);
-  assert.deepEqual([count(was, of(true)), count(top, of(true))], [[72, 6, 22], [98, 2, 0]]);
+  assert.deepEqual([count(was, of(true)), count(top, of(true))], [[73, 8, 19], [99, 1, 0]]);
 });
 
 test("the marking of a business's own kinds says wrong to another list of the same shop, one row too many or too few, and any list where nothing kept answers", () => {
@@ -89,8 +89,8 @@ test("the marking of a business's own kinds says wrong to another list of the sa
   // what docs/build/AI_TESTS.md says of them: right, wrong and missed with no model, then were the model always right
   const was = baseline(OWN_KINDS).marks, top = ceiling(OWN_KINDS).marks;
   const count = (marks, from, asks) => ["right", "wrong", "missed"].map((m) => cases.filter((c) => c.id.startsWith(from) && Boolean(c.want) === asks && marks[c.id] === m).length);
-  assert.deepEqual([count(was, "kinds.", true), count(top, "kinds.", true), count(was, "kinds.", false)], [[11, 10, 19], [38, 2, 0], [9, 0, 0]]);
-  assert.deepEqual([count(was, "round.", true), count(top, "round.", true), count(was, "round.", false)], [[1, 8, 31], [38, 2, 0], [5, 0, 0]]);
+  assert.deepEqual([count(was, "kinds.", true), count(top, "kinds.", true), count(was, "kinds.", false)], [[11, 10, 19], [39, 1, 0], [9, 0, 0]]);
+  assert.deepEqual([count(was, "round.", true), count(top, "round.", true), count(was, "round.", false)], [[1, 10, 29], [38, 2, 0], [5, 0, 0]]);
 });
 
 // ── a run, with a fake model behind the product's own buildGap ──

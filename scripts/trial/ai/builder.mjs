@@ -19,7 +19,7 @@
 import { World, dayOf } from "../world.mjs";
 import { COMPANIES } from "../companies.mjs";
 import { GAPS } from "../gaps.mjs";
-import { KEPT } from "../ear.mjs";
+import { KEPT, withQuote } from "../ear.mjs";
 import { importInvoices } from "../../../lib/importer.js";
 import { importBills } from "../../../lib/bill_import.js";
 import { AI, costOf, worstCase } from "../../../lib/ai_budget.js";
@@ -37,8 +37,9 @@ export function filesOf(key) {
   const world = new World(COMPANIES[key], { seed: SEED });
   world.advanceTo(-1);
   const f = world.files(0, "full");
-  const inputs = { rows: importInvoices(f.invoices).rows, bills: importBills(f.bills).rows, own: [] };
-  const asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+  const read = { rows: importInvoices(f.invoices).rows, bills: importBills(f.bills).rows, own: [] };
+  // with one quote logged: with none, an ask about quotes is answered with software to keep them in, not a list (lib/own_propose.js)
+  const { inputs, asOf } = withQuote({ inputs: read, asOf: read.rows.reduce((m, r) => (r.when > m ? r.when : m), "") });
   return (worlds[key] = { world, inputs, asOf, asOfDay: dayOf(asOf), until: -1 });
 }
 

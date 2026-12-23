@@ -45,6 +45,7 @@ look them all over on one screen, and print them together, each on its own sheet
 | Customers, orders | One statement a customer, for its open invoices |
 | Orders | One packing list each |
 | Quotes | The quotes themselves, printed together |
+| The prices set on Today or on an item | One undated price list, every item with a price of its own (`lib/document.js` price_sheet) |
 | Jobs | One job sheet each |
 | A kind of the business's own | One sheet each, of its own fields |
 
@@ -71,8 +72,8 @@ look them all over on one screen, and print them together, each on its own sheet
 - If what is on order moved while the screen was open, nothing is made and the owner is asked to look again. Two people
   pressing at once make one set.
 
-**This week's orders** (`lib/buying.js`, `lib/buying_card.js`). On Today right after the gaps on the map
-(`docs/build/GAPS.md`) when there is something to order, for the owner and a manager: a row a supplier, how many items, when they would arrive, how many to check, and no
+**This week's orders** (`lib/buying.js`, `lib/buying_card.js`). On Today, under "This week"
+(`docs/build/HANDS.md`), when there is something to order, for the owner and a manager: a row a supplier, how many items, when they would arrive, how many to check, and no
 dollars. One press opens every order on one screen.
 
 - It is worked out for someone who orders once a week: each order lasts until next week's would arrive, with spare for a

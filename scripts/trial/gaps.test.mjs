@@ -35,7 +35,7 @@ test("on the call the product builds every gap the two owners named, each from i
   assert.deepEqual(a.call.proposed_after_keeping, ["Prices behind cost", "Suppliers that went up", "Slow to pay"]);
 });
 
-test("a gap said after the call is said in the app: of the ten, each has the list that was meant ready, and four wait on a file or a fact", async () => {
+test("a gap said after the call is said in the app: of the ten, nine have the list that was meant ready, three of them waiting on a file or a fact, and quotes are software of their own", async () => {
   for (const key of ["ashgrove", "corvale"]) {
     const months = ledger(await run(key));
     assert.equal(months.length, 6);
@@ -48,7 +48,7 @@ test("a gap said after the call is said in the app: of the ten, each has the lis
   assert.equal(later.length, 10);
   assert.deepEqual(later.filter((g) => !g.in_app?.meant).map((g) => g.id), []);
   assert.deepEqual(later.filter((g) => g.in_app.needs).map((g) => [g.id, g.in_app.needs]), [
-    ["shelves", "a stock count"], ["quotes", "a quote logged on a customer's page in Your business"],
+    ["shelves", "a stock count"], ["quotes", "somewhere to keep each quote"],
     ["resin_margin", "what your products are made of, added on each item's page in Your business"], ["zinc_dust", "a stock count of your materials"]]);
 });
 

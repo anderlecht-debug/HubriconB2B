@@ -122,7 +122,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   await time("send three years of invoices", () => app.ask("POST", "", { file: { name: "invoices.csv", text: app.files.invoices } }));
   await time("send three years of bills", () => app.ask("POST", "", { file: { name: "bills.csv", text: app.files.bills } }));
   await time("open Today", () => app.ask("POST", "", { open: true }));
-  await time("Home, and Built", () => app.ask("GET"));
+  await time("Home, and Build", () => app.ask("GET"));
   await time("the map", () => app.ask("GET", b("")));
   await time("customers", () => app.ask("GET", b("thing=customer")));
   await time("items", () => app.ask("GET", b("thing=item")));
@@ -139,7 +139,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const ready = r.data.view?.yours?.proposed?.find((p) => p.from === "gap");
     if (ready) await time(`turn it on: ${ready.name}`, () => app.ask("POST", "", { own: { do: "keep", key: ready.key } }));
   }
-  await time("Home, and Built, with those lists on", () => app.ask("GET"));
+  await time("Home, and Build, with those lists on", () => app.ask("GET"));
   const kept = (await app.store.inputs(app.id)).own[0]?.name;
   if (kept) await time(`open its build screen: ${kept}`, () => app.ask("GET", b(`build=${encodeURIComponent(kept)}`)));
   if (kept) await time(`open a list: ${kept}`, () => app.ask("GET", b(`tool=${encodeURIComponent(kept)}`)));

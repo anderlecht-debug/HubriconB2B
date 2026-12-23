@@ -23,6 +23,8 @@ async function signedIn(door = "/", base = origin) {
   };
   return { cookie, get, post, watch, screen: async (p) => (await get(`?business=${encodeURIComponent(new URLSearchParams(p))}`)).data.html ?? "" };
 }
+/** The words on a screen, as they are read. */
+const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
 const owner = await signedIn(), next = await (await fetch(`${origin}/files/next-invoices.csv`)).text(), stage = (r, k) => r.seen.find((x) => x.stage === k);
 
 test("a file is told stage by stage as it goes through, and what is told is what was planted in it", async () => {
@@ -109,8 +111,10 @@ test("a list their AI builds arrives as a draft: nothing is on until the owner s
   const [w] = await waits();
   assert.deepEqual([w.name, w.what, w.list], ["Owed over a month", "A list to look at", true]);
   const draft = await owner.screen({ build: `ai:${w.id}` });
-  for (const x of ["Waiting for your yes", "Your AI says you asked: “who owes us for over a month”", "data-argo-checks", "What it would show today", "Turn it on", "Change it first", "No, leave it off", "days past due over 30"]) assert.ok(draft.includes(x), x);
-  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Built");
+  for (const x of ["Waiting for your yes", "Your AI says you asked: who owes us for over a month", "Nothing of it is on until you say so", "Turn it on", "Say what to change", "No, leave it off", "Late by more than 30 days"]) assert.ok(text(draft).includes(x), x);
+  assert.match(draft, /data-argo-checks/);
+  assert.ok((draft.match(/<tr data-row=/g) ?? []).length > 0, "what it would show today, a row each");
+  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Build");
   const yes = await owner.post({ proposal: { id: w.id, yes: true, today: true } });
   assert.equal(yes.status, 200, yes.data.say);
   assert.equal(yes.data.open, "#business?build=Owed+over+a+month");
@@ -161,11 +165,21 @@ test("one shown as new never takes the place of a list made meanwhile until the 
   }
   const from = await owner.post({ shape: { do: "keep", from: `ready:ai:${id}`, seal: "", form: { name: "Mine", asked: "mine", every: "day" } } });
   assert.match(from.data.say ?? "", /made or changed since you opened this/, "nor by way of Change it first");
-  assert.match(await owner.screen({ build: "Mine" }), /over 3\b/, "theirs is still on");
+  assert.match(text(await owner.screen({ build: "Mine" })), /Late by more than 3 days/, "theirs is still on");
   const again = await owner.screen({ build: `ai:${id}` });
   assert.match(again, /Turn on this version/);
   assert.equal((await owner.post({ proposal: { id, yes: true, over: over(again) } })).status, 200);
-  assert.match(await owner.screen({ build: "Mine" }), /over 44.*The version before.*over 3\b/s, "and theirs can be put back");
+  assert.match(text(await owner.screen({ build: "Mine" })), /The version before.*over 3\b.*Late by more than 44 days/s, "and theirs can be put back");
+});
+
+test("their AI's new version of a list, changed first, keeps the one they had, and only from a screen that showed it", async () => {
+  await ai.use("keep_list", { name: "Mine", asked: "mine again", query: { table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: 45 }] } });
+  const { id } = app.store.proposed.at(-1), over = (await owner.screen({ build: `ai:${id}`, as: '{"w1":46}' })).match(/data-bs-on data-over="([^"]*)"/)?.[1];
+  assert.ok(over);
+  assert.equal((await owner.post({ build: { do: "on", at: `ai:${id}`, as: { w1: 46 }, over: "stale" } })).status, 409);
+  const r = await owner.post({ build: { do: "on", at: `ai:${id}`, as: { w1: 46 }, over } });
+  assert.equal(r.status, 200, r.data.say);
+  assert.match(text(await owner.screen({ build: "Mine" })), /The version before.*over 44\b.*Late by more than 46 days/s);
 });
 
 test("the address of one asked for earlier opens the one that took its place, before the yes and after", async () => {
@@ -174,10 +188,12 @@ test("the address of one asked for earlier opens the one that took its place, be
   const { id } = app.store.proposed.at(-1);
   await ai.use("keep_list", { name: "Swap", asked: "then this", query: q(52) });
   const newer = app.store.proposed.at(-1).id, old = await owner.screen({ build: `ai:${id}` });
-  assert.match(old, /over 52/);
+  assert.match(text(old), /Late by more than 52 days/);
   assert.ok(old.includes(`data-proposal="${newer}"`) && !old.includes(`data-proposal="${id}"`));
   assert.equal((await owner.post({ proposal: { id: newer, yes: true, over: "" } })).status, 200);
-  assert.match(await owner.screen({ build: `ai:${id}` }), /data-argo.*over 52|over 52.*data-argo/s, "and afterwards the list it became");
+  const became = await owner.screen({ build: `ai:${id}` });
+  assert.match(became, /data-argo/);
+  assert.match(text(became), /Late by more than 52 days/, "and afterwards the list it became");
 });
 
 test("a list the owner said no to does not come back under other words, and one that differs may", async () => {

@@ -23,7 +23,7 @@ test("every list Built offers, every reading and every measure is kept on every 
   for (const [t, c] of Object.entries(companies)) {
     const missing = Object.keys(listsFor(c)).filter((n) => !rec.lists?.[t]?.saved?.[n]);
     assert.deepEqual(missing, [], `${t}: run node scripts/argo.mjs --accept to keep them`);
-    // asked of Built itself, not of listsFor: the first three it offers, one of the company's own items among them
+    // asked of Build itself, not of listsFor: the first three it offers, one of the company's own items among them
     for (const p of proposeLists({ inputs: c.inputs, asOf: c.asOf })) assert.deepEqual(rec.lists[t].saved[p.name], JSON.parse(JSON.stringify({ ...p.own, proposed: p.key })), `${t}: ${p.name}, as Built keeps it`);
     assert.ok(Object.values(rec.lists[t].saved).some((o) => o.item && o.proposed), `${t}: an item watch Built offers`);
   }
@@ -97,7 +97,7 @@ test("versions: a list replaced under its name keeps what it replaced, at most a
   assert.match(putBack([a], "Watch").say, /no earlier version/);
   // the same list kept again is the same list
   assert.deepEqual([keepVersion([a], { ...a, made_at: "2026-12-01T00:00:00Z" }).same, keepVersion([a], { ...a, made_at: "2026-12-01T00:00:00Z" }).list], [true, [a]]);
-  assert.match(putBack([a], "Nope").say, /isn't in Built/);
+  assert.match(putBack([a], "Nope").say, /isn't in Build/);
   assert.equal(keepVersion([a], { ...a, name: "Other" }).replaced, false);
 });
 

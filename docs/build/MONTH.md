@@ -45,7 +45,7 @@ list's first rows without opening it, which nothing logs, and the page says so. 
 
 - `lib/month.test.mjs`: an invented November over four files, each figure beside a count made by hand.
 - `npm run verify -- app/month`: June on five files of an invented company, counted again from the raw lines, printed on
-  one or two pages, at computer and phone width.
+  one or two pages, at computer width.
 
 ## Next action
 

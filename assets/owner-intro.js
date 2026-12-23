@@ -79,7 +79,7 @@ export function mountIntro({ api, view, room, draw }) {
     putHand();
   }
 
-  // a name on a list, on Today, in Built or on the list's own screen, that opens a page of its own
+  // a name on a list, on Today, in Build or on the list's own screen, that opens a page of its own
   document.addEventListener("click", (e) => { const a = e.target.closest?.("a"); if (a) pressed = a.matches(".ow-named, .ob-built a, .bw-who a") ? a.getAttribute("href") : null; }, true);
 
   document.addEventListener("click", async (e) => {

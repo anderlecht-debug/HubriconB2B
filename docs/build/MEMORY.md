@@ -9,7 +9,7 @@ finds it again by asking. Every answer is the owner's own words quoted, with whe
 | Kind | Where it is said | Kept in | Its source reads |
 |---|---|---|---|
 | The call's answers | The demo call | `setup.discovery`, or carried (`lib/discovery_carry.js`) | You said this on the call |
-| A gap | The box in Built | `setup.gaps` | You said this in Built, and the day |
+| A gap | The box in Build | `setup.gaps` | You said this in Build, and the day |
 | Words typed with a quote, a job or an agreed price | A thing's page | `setup.entered` | You typed this with quote Q-1, and the day |
 | A note | What you've told Hubris, or Add a note on any thing's page | `setup.memory.notes` | Your note, on what, and the day |
 | A document | What you've told Hubris: pasted in, or a text file | `setup.memory.documents` | Its name, its lines and the day it was kept |
