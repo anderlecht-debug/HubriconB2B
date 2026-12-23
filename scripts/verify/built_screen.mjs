@@ -234,13 +234,12 @@ test("a later version: what is new comes first, then who loses it and a tick tha
   const two = structuredClone(m); two.reads.supplier = ["supplier", "spend_usd"]; two.adds[0].properties.rate = { type: "number", unit: "%", means: "our margin on it" }; await write(two, page("<p>Over $1,250,000.77 a year goes to Marcus</p>"), pid);
   await s.p.goto(`${url}/#business?piece=${pid}&draft=1`); await s.p.reload(); await s.sees(/goes to Marcus/); await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor(); const words = await asked.innerText();
   assert.match(words, /^Turn on Buying board\?\s+New since the one that is on\s+It reads the supplier and the spend of suppliers now\.\s+Each line has a rate now\./); assert.match(words, /You opened it to Sam Invented for the last cost\. Now it can also show the .*, so it closes to them again\./); assert.match(words, /A figure of money is written into it\s+“Over \$1,250,000\.77 a year goes to Marcus” \(index\.html, line 1\)/); assert.match(words, /Is this money\? Untick what isn't\s+Lines: rate, counted in %/); assert.match(words, /So it stays closed to Sam Invented/);
-  if (process.env.SHOT) for (const width of [1440, 1280]) { await s.p.setViewportSize({ width, height: 900 }); await s.p.screenshot({ path: `${process.env.SHOT}/on-${width}.png`, fullPage: true }); }
   // not before the owner has said yes to the figure
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /There is one figure of money written into it/.test(await asked.locator("[role=alert]").innerText()))); assert.equal((await app.built.pieces(app.id)).find((p) => p.id === pid).on, 1);
   await asked.getByLabel(/^I have read it/).check(); await asked.getByLabel(/rate, counted in %/).uncheck(); await asked.getByLabel(/^Open it to Sam Invented again/).check(); assert.doesNotMatch(await asked.innerText(), /stays closed/);
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\./.test(await s.said()))); assert.doesNotMatch(await s.said(), /closed/); await sam.p.reload(); await sam.sees(/goes to Marcus/);
   // and back, with what goes read first, and forward again
-  await s.p.locator(".md-top").getByRole("button", { name: "Put the last version back" }).click(); await asked.waitFor(); assert.match(await asked.innerText(), /What changes\s+It no longer reads suppliers\.\s+A line no longer has the rate\./); if (process.env.SHOT) await s.p.screenshot({ path: `${process.env.SHOT}/back.png`, fullPage: true });
+  await s.p.locator(".md-top").getByRole("button", { name: "Put the last version back" }).click(); await asked.waitFor(); assert.match(await asked.innerText(), /What changes\s+It no longer reads suppliers\.\s+A line no longer has the rate\./);
   await asked.getByRole("button", { name: "Put it back" }).click(); assert.ok(await s.until(async () => /The version before is back/.test(await s.said()))); assert.ok(await s.until(async () => !/goes to Marcus/.test(await s.text()))); await s.p.locator(".md-said").getByRole("link", { name: "Go to the later one" }).click(); await s.sees(/goes to Marcus/); assert.ok(await s.until(async () => /A draft\./.test(await s.around())));
   await s.close(); await sam.close();
 });
@@ -275,6 +274,8 @@ test("a press made under a version that isn't on any more keeps nothing, says so
   // the owner has it open on another screen too, and turns the next one on there
   const other = await screen(pid); await other.sees(/Seen by owner/); await write(m, { ...f, "app.js": f["app.js"].replace("Seen by", "Second one, seen by") }, pid); await other.p.goto(`${url}/#business?piece=${pid}&draft=1`); await other.p.reload(); await other.sees(/Second one/); await turnOn(other); await other.close();
   await s.frame.getByRole("button", { name: "Add a truck" }).click(); assert.ok(await s.until(async () => /Another version of this was turned on while you had it open.* Open it again to go on\./.test(await s.said())), await s.said()); assert.equal((await app.built.entries(app.id, ["lorry_turn"])).length, 0);
+  // and that stays said, with its way on, when their Claude writes another one meanwhile
+  await write(m, { ...f, "app.js": f["app.js"].replace("Seen by", "Third one, seen by") }, pid); await wait(5000);
   await s.p.locator(".md-said").getByRole("button", { name: "Open it again" }).click(); await s.sees(/Second one, seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/); await s.close();
 });
 
@@ -304,7 +305,7 @@ test("before their first file is in, while the welcome is up, a piece opens by i
   } finally { [app, map] = was; on.server.close(); }
 });
 test("Build names the software their Claude wrote and opens it", async () => {
-  await write(...trucks("lorry_b")); const s = await screen("all"); await s.p.goto(`${url}/#build`); await s.p.reload();
+  await write(...trucks("lorry_shelf")); const s = await screen("all"); await s.p.goto(`${url}/#build`); await s.p.reload();
   await s.p.getByRole("link", { name: /^Your own software/ }).click(); assert.ok(await s.until(async () => /Trucks/.test(await s.around()))); await s.close();
 });
 test("a first version written the moment the screen says it is waiting opens there by itself", async () => {

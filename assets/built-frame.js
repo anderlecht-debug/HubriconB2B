@@ -18,7 +18,7 @@ function narrow() {
 const tops = () => window.navigation?.entries?.().length ?? 0;
 /**
  * Places a piece made in its own page stay in the way of Back when its frame goes before it took them back. The page goes to where the person was before
- * this screen and straight here again, which lands on the first step of it: nobody sees that, and nothing here hears of it. Opened by its own link there
+ * this screen and straight here again, which lands on the first step of it: it is over before a screen is drawn, and nothing here hears of it. Opened by its own link there
  * is nowhere before it, so it goes back by as many as were made. many: how many, where nothing took any of them back; else null.
  */
 async function unwind(many) {
