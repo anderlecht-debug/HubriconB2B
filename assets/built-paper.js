@@ -155,6 +155,7 @@
     if (!at.bar) Object.assign(at, room(el, c, s, !k.some((x) => typeof x !== "string" || x.trim()), up));
     if (!inTable && c.display !== "contents") at.r = window.onScreen.boxOf(el);
     // the first and the last row of a table: where its columns stand, for what is laid under it or over it
+    if (real && c.tableLayout === "fixed") { const r = [...el.rows].find((x) => x.getClientRects().length), all = r ? [...r.cells] : [], sum = all.reduce((t, x) => t + x.offsetWidth, 0); if (sum && all.every((x) => x.colSpan === 1)) at.shares = all.map((x) => Math.round((x.offsetWidth / sum) * 1000) / 10); }
     if (real) { const rows = [...el.rows].filter((x) => x.getClientRects().length); if (rows.length) at.edge = [rows[0], rows.at(-1)].map((x) => [...x.cells].map((y) => window.onScreen.boxOf(y))); at.real = true; }
     return keptBy(el, { t: tag, s, ...at, k, ...(ids.some(Boolean) ? { i: ids } : {}) });
   }

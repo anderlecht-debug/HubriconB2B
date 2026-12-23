@@ -214,3 +214,12 @@ test("the name of a piece is on its paper once, whether its own page says it fir
     const w = await piece({ html }), got = await paper(w.p); await w.close(); assert.equal(count(got.text.toLowerCase(), "shop floor"), n, html);
   }
 });
+
+test("type keeps the size the piece asks for, up to what fits on the paper, and columns with a share of the width have it on paper too", async () => {
+  const w = await piece({ css: ".a{font-size:60px}.b{font-size:92px}.c{font-size:170px}", html: "<div id=l data-page><div class=a>Bin 7</div><div class=b>A-14</div></div><div id=m data-page><div class=c>WAREHOUSE-9</div></div><div id=t data-page><div id=one></div><div id=two></div></div>", js: `const columns = [{ name: "Job", of: "job", wide: 3 }, { name: "Yard", of: "yard" }, { name: "Truck", of: "truck", wide: 2 }];
+kit.table("#one", { rows: [{ key: "a", job: "J-1", yard: "North", truck: "Blue" }], columns }); kit.table("#two", { rows: [{ key: "b", job: "A fence at the far end of the yard, with a gate", yard: "S", truck: "The red one with the long bed" }], columns });` });
+  const size = await w.p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); out.style.cssText = "display:block;position:absolute;top:0;left:0"; const got = [...out.children].map((q) => { q.style.width = `calc(${q.classList.contains("is-wide") ? "9.8in" : "7.3in"} / ${Number(q.style.zoom || 1)})`; return { over: q.scrollWidth - q.clientWidth, z: Number(q.style.zoom || 1), of: Object.fromEntries([...q.querySelectorAll("*")].map((e) => [e.textContent, parseFloat(getComputedStyle(e).fontSize)])) }; }); dispatchEvent(new Event("afterprint")); return got; });
+  assert.equal(size[0].of["Bin 7"], 60); assert.equal(size[0].of["A-14"], 92); assert.ok(size[1].over <= 1, "nothing runs off the paper"); assert.ok(size[1].of["WAREHOUSE-9"] * size[1].z > 92, JSON.stringify(size[1]));
+  const got = await paper(w.p); await w.close(); assert.deepEqual(got.said, []); for (const [a, b] of [["North", "S"], ["Blue", "The red one with the long bed"]]) assert.ok(Math.abs(one(got, a).x - one(got, b).x) < 3, `${a} at ${one(got, a).x} and ${b} at ${one(got, b).x}`);
+  const [l, t] = [one(got, "Bin 7"), one(got, "A-14")]; assert.ok(t.y >= l.b - 14, "big words don't stand over each other");
+});

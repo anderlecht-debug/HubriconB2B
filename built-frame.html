@@ -173,7 +173,30 @@
       const r = el.getBoundingClientRect();
       if (r.width && r.right > w + 1 && !out.some((o) => o.el.contains(el))) { let p = el.parentElement, inside = false; while (p && p !== D.documentElement) { if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) && p !== D.body) { inside = true; break; } p = p.parentElement; } if (!inside) out.push({ el, says: `<${lower(el.localName)}${el.className && typeof el.className === "string" ? ` class="${el.className.slice(0, 40)}"` : ""}> goes ${Math.round(r.right - w)} px past the right edge: "${tidy(el.textContent).slice(0, 50)}"` }); }
     }
-    return out.slice(0, 8).map((o) => o.says);
+    return [...out.slice(0, 8).map((o) => o.says), ...cutOff().slice(0, 8)];
+  }
+  /** What is drawn and can't be seen: columns past the edge of a table that rolls sideways, and words cut short in their box. */
+  function cutOff() {
+    const out = [], q = (s) => `"${tidy(s).slice(0, 50)}"`, some = (xs) => { const ys = [...new Set(xs)].filter(Boolean); return ys.length > 4 ? `${ys.slice(0, 4).join(", ")} and ${ys.length - 4} more` : ys.join(", "); };
+    for (const t of D.querySelectorAll("table")) {
+      if (!shows(t)) continue; let box = t.parentElement; while (box && box !== D.body && !/auto|scroll|hidden|clip/.test(getComputedStyle(box).overflowX)) box = box.parentElement; if (!box || box === D.body || t.scrollWidth <= box.clientWidth + 1) continue;
+      const edge = box.getBoundingClientRect().left + box.clientWidth, row = [...t.rows].find((r) => [...r.cells].some((c) => c.getBoundingClientRect().right > edge + 1)); if (!row) continue;
+      const past = [...row.cells].map((c, i) => [c, i]).filter(([c]) => c.getBoundingClientRect().right > edge + 1), buttons = [...t.querySelectorAll("tbody button")].filter((b) => shows(b) && b.getBoundingClientRect().right > edge + 1);
+      out.push(`a table is ${Math.round(t.scrollWidth - box.clientWidth)} px wider than its place, so its right side is out of sight: ${past.length === 1 ? "the column" : "the columns"} ${some(past.map(([c, i]) => (tidy(c.textContent) ? q(c.textContent) : `number ${i + 1}`)))}${buttons.length ? `, with the ${buttons.length === 1 ? "button" : "buttons"} ${some(buttons.map((b) => q(b.textContent || labelOf(b))))}` : ""}`);
+    }
+    const seen_ = new Set();
+    for (const el of D.body.querySelectorAll("*")) {
+      if (el.localName === "input" || el.localName === "select" || el.localName === "textarea" || ![...el.childNodes].some((x) => x.nodeType === 3 && x.data.trim()) || !shows(el)) continue;
+      const r = D.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); if (!b.width || !b.height) continue;
+      for (let x = el; x && x !== D.body; x = x.parentElement) {
+        const c = getComputedStyle(x), cell = /^t[dh]$/.test(x.localName), at = x.getBoundingClientRect(); if (at.width <= 1 || at.height <= 1) break;
+        const over = (/hidden|clip/.test(c.overflowX) || cell) && b.right > at.right + 1, under = /hidden|clip/.test(c.overflowY) && b.bottom > at.bottom + 2;
+        if (over || under) { const says = `${q(el.textContent)} is cut off in its ${cell || x.closest("td, th") ? "cell" : "box"}`; if (!seen_.has(says)) { seen_.add(says); out.push(says); } break; }
+        if (cell || /auto|scroll/.test(c.overflowX + c.overflowY)) break;
+      }
+      if (seen_.size >= 8) break;
+    }
+    return out;
   }
   const rest = (ms) => new Promise((r) => setTimeout(r, ms));
   /** Until nothing has been asked for or drawn for a moment. */
@@ -181,13 +204,17 @@
 
   // ── the checks written with the piece ──
   const checks = new Map();
+  /** Whether these words stand in it, as one piece of text or over several: "Job Customer" of two headings side by side. */
+  const holds = (x, w) => { if (lower(tidy(x.textContent)).includes(w)) return true; const all = [], at = D.createTreeWalker(x, 4); while (at.nextNode()) all.push(at.currentNode.data); return lower(tidy(all.join(" "))).includes(w); };
   const sayOf = (el) => lower(tidy(el.textContent)) || lower(labelOf(el)), press = "button, [role=button], a, summary";
   /** Everything on the screen that goes by these words, each once: the innermost of what only stands in one another. */
   const named = (what, inside = null) => {
     const w = lower(tidy(what)), near = inside && lower(tidy(inside)), over = [...D.querySelectorAll(".k-ask, .k-side")].at(-1);
-    const fits = (el) => { if (!near) return true; for (let x = el; x && x !== D.body; x = x.parentElement) if (x.matches("[data-key], tr, form, section, aside, header, .k-slot") && lower(tidy(x.textContent)).includes(near)) return true; return false; };
+    const fits = (el) => { if (!near) return true; for (let x = el; x && x !== D.body; x = x.parentElement) if (x.matches("[data-key], tr, form, section, aside, header, .k-slot") && holds(x, near)) return true; return false; };
     const all = [...D.querySelectorAll(`${press}, label, [data-key], td, li, h1, h2, h3`)].filter((e) => shows(e) && fits(e)), pick = (xs) => { const top = over ? xs.filter((e) => over.contains(e)) : []; const from = top.length ? top : xs; return from.filter((e) => !from.some((x) => x !== e && e.contains(x))); };
     for (const same of [(e) => sayOf(e) === w, (e) => lower(labelOf(e)) === w]) { const hit = pick(all.filter(same)), can = hit.filter((e) => e.matches(press)); if (hit.length) return can.length ? can : hit; }
+    // beside words that stand in no card, row or sheet with it, such as a heading with its own button: whatever holds both and no other of the same name
+    if (near) { const alike = [...D.querySelectorAll(press)].filter((e) => shows(e) && (sayOf(e) === w || lower(labelOf(e)) === w)), hit = pick(alike.filter((e) => { for (let x = e.parentElement; x && x !== D.body; x = x.parentElement) { if (alike.some((y) => y !== e && x.contains(y) && !y.contains(e) && !e.contains(y))) return false; if (holds(x, near)) return true; } return false; })); if (hit.length) return hit; }
     return pick(all.filter((e) => sayOf(e).includes(w))).sort((a, b) => a.textContent.length - b.textContent.length).slice(0, 1);
   };
   const whatIs = (el) => {
@@ -197,7 +224,9 @@
     return `${el.matches(press) ? "a button" : `words (${lower(el.localName)})`}${of && lower(of) !== sayOf(el) ? ` on "${of}"` : ""}`;
   };
   const find = (what, inside) => { let hit = null; try { hit = D.querySelector(what); } catch { /* words, not a selector */ } return hit ?? named(what, inside)[0] ?? null; };
-  const field = (label) => { const t = lower(tidy(label)), all = [...D.querySelectorAll("input, select, textarea")].filter(shows); return all.find((e) => lower(labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)).startsWith(t)) ?? all.find((e) => e.name === label || e.id === label) ?? null; };
+  /** The box that goes by this label: in an open sheet or question first, as somebody at it would take it. */
+  const field = (label) => { const over = [...D.querySelectorAll(".k-ask, .k-side")].at(-1); return (over && boxIn(over, label)) ?? boxIn(D, label); };
+  const boxIn = (home, label) => { const t = lower(tidy(label)), all = [...home.querySelectorAll("input, select, textarea")].filter(shows); return all.find((e) => lower(labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)).startsWith(t)) ?? all.find((e) => e.name === label || e.id === label) ?? null; };
   /** What somebody at it would read: the piece, and the words Hubricon says over it when something is refused. */
   const onScreen = () => lower(tidy(`${D.body.innerText} ${refused.join(" ")}`));
   /** hub as checks.js has it. A save made by a check is one the piece knows nothing of, so it is told as after an undo, and draws it. */

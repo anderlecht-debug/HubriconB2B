@@ -67,7 +67,7 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-cal-h h3 { margin-right: auto; font-size: var(--t-16); }
 .k-find { width: min(320px, 100%); min-height: 34px; margin-bottom: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); }
 .k-table { overflow-x: auto; }
-.k-table.is-set table { table-layout: fixed; }
+.k-table.is-set:not(.is-tight) table { table-layout: fixed; }
 .k-table td.is-num + td:not(.is-num), .k-table th.is-num + th:not(.is-num) button { padding-left: var(--s-3); }
 .k-table td .k-btn { min-height: 28px; margin: -3px 0; }
 .k-table .has-tone > :first-child { padding-left: var(--s-3); }
@@ -79,7 +79,10 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-table th[aria-sort] button { color: var(--ink); }
 .k-table th[aria-sort="ascending"] button::after { content: " \2191"; }
 .k-table th[aria-sort="descending"] button::after { content: " \2193"; }
-.k-table td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; overflow-wrap: anywhere; }
+.k-table td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.k-table td { overflow-wrap: break-word; }
+.k-table td.is-long { overflow-wrap: anywhere; }
+.k-table .is-day { white-space: nowrap; }
 .k-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .k-table tr.is-press { cursor: pointer; }
 .k-table tr.is-press:hover td { background: var(--paper); }

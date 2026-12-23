@@ -8,7 +8,7 @@ import { checker, counted, hollow, inWords, seenIn } from "/assets/made-check.js
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
 const NUMBERS = /^[-+\d.,\s%eE]{1,60000}$/, SHAPES = { path: ["d"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "x2", "y1", "y2"], circle: ["cx", "cy", "r"], ellipse: ["cx", "cy", "rx", "ry"], polyline: ["points"], polygon: ["points"] }, PLACES = { d: /^[-+\d.,\sMmLlHhVvCcSsQqTtAaZzeE]{1,60000}$/, transform: /^matrix\([-+\d.,\seE]+\)$/ };
 const ALIGN = /^(normal|start|end|center|stretch|baseline|flex-start|flex-end|space-between|space-around|space-evenly|left|right)$/, PICTURE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
-const MOST = 70000, DEEP = 120, TALL = 3000, WIDE = 8, WINDOW = 5000;
+const MOST = 70000, BIG = 400, DEEP = 120, TALL = 3000, WIDE = 8, WINDOW = 5000;
 const PAPER = { page: "7.3in", wide: "9.8in", least: 0.5 }, LATE = "This was still catching up with a change when it was printed, so it may be out of date. Close this and print it again.";
 const MARKS = /^(none|disc|circle|square|decimal|decimal-leading-zero|(lower|upper)-(alpha|latin|roman))$/;
 const num = (v, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0), list = (v, most = 60) => (Array.isArray(v) ? v.slice(0, most) : []);
@@ -26,7 +26,7 @@ function look(el, s) {
   if (s.struck === true) set("text-decoration", "line-through"); if (typeof s.mark === "string" && MARKS.test(s.mark)) set("list-style-type", s.mark);
   if (s.grow) set("flex", `${num(s.grow, 0, 100)} 1 0`);
   if (Number.isInteger(s.span)) set("grid-column", `span ${num(s.span, 1, 400)}`); else if (list(s.line).length === 2 && s.line.every(Number.isInteger)) set("grid-column", `${num(s.line[0], -400, 400)} / ${num(s.line[1], -400, 400)}`);
-  if (s.size) set("font-size", `${num(s.size, 11, 40)}px`);
+  if (s.size) { const z = num(s.size, 11, BIG); set("font-size", `${z}px`); if (z > 18) set("line-height", "1.2"); }
   if (s.mono === true) set("font-family", "monospace");
   set("font-weight", s.heavy === true ? "600" : "400"); if (s.slant === true) set("font-style", "italic");
   if (s.side === "right" || s.side === "center") set("text-align", s.side); if (s.lines === true) set("white-space", "pre-wrap"); if (s.caps === "uppercase" || s.caps === "capitalize") set("text-transform", s.caps);
@@ -93,6 +93,8 @@ export function built(tree, on = { words: new Map(), nodes: new Map() }) {
     if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     const kids = list(x.k, MOST);
     kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { if (typeof kids[i - 1] === "string") el.append(document.createComment("")); el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
+    // columns that were given their shares of the width have them here too, so tables that line up on the screen do on paper
+    if (x.t === "table" && Array.isArray(x.shares)) { const r = el.querySelector("tr"); if (r && r.cells.length === x.shares.length) [...r.cells].forEach((c, i) => { c.style.width = `${num(x.shares[i], 0, 100)}%`; }); }
     // an amount in parts, its sign in one element and its figure in another, is one amount
     if (kids.length > 1 && kids.length < 5) { const t = el.textContent.trim(); if (t.length <= LONG && /\d/.test(t) && !/\s/.test(t)) el.classList.add("mdp-n"); }
     return el;
