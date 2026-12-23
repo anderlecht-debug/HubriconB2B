@@ -91,3 +91,23 @@ test("a rule thrown in a handler is said in its own words and the part goes back
   assert.deepEqual(r.roles.map((x) => x.role), ["office", "warehouse"]); assert.match(r.roles[1].drawn ?? "late", /Fine|late/); assert.match(r.drawn, /Fine/); assert.equal(r.today.length, 3);
   assert.equal((await app.built.tried(app.id)).filter((e) => e.kind === "paint_job").length, 3, "a check leaves nothing in the draft"); await s.close();
 });
+
+test("while one is on: a newer version is said, and one taken out says so, with the way back", async () => {
+  const { pid, n } = await write(...trucks("lorry_c")), s = await screen(pid), press = (name) => s.p.locator("[data-made]").getByRole("button", { name }).first().click(), says = async (re, ms) => assert.ok(await s.until(async () => re.test(await s.around()), ms), await s.around());
+  await s.sees(/Seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/);
+  await press("Turn it on"); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await says(/is on\./); await s.sees(/Lorry 1/);
+  await s.p.reload(); await s.sees(/Lorry 1/); await wait(500);
+  const v = await app.built.version(app.id, pid, n); await app.built.addVersion(app.id, { piece: pid, manifest: v.manifest, files: v.files, at: new Date().toISOString() });
+  await says(/Your Claude wrote a newer version/, 8000);
+  await s.p.getByRole("link", { name: "Try it" }).click(); await says(/A draft\./); await press("Turn it on"); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await says(/is on\./); await s.sees(/Lorry 1/);
+  await press("Take it out"); await says(/Trucks is out\./); await says(/It is taken out\. What was entered in it is kept/);
+  await s.p.reload(); await says(/It is taken out/); await press("Put it back"); await s.sees(/Lorry 1/); await s.close();
+});
+
+test("the page drawn afresh around it leaves a piece alone, with what is half typed in it", async () => {
+  const { pid } = await write(...trucks("lorry_d")), s = await screen(pid); await s.sees(/Seen by owner/);
+  await s.p.evaluate(() => { document.querySelector(".md-box iframe").dataset.same = "1"; }); const top = await s.p.locator("#app").evaluate((a) => [...a.querySelectorAll("*")].filter((x) => !x.closest("[data-made]")).map((x) => x.localName).join());
+  await s.p.setViewportSize({ width: 1440, height: 900 }); await wait(1200);
+  assert.equal(await s.p.locator(".md-box iframe").getAttribute("data-same"), "1"); await s.sees(/Seen by owner/);
+  assert.equal(await s.p.locator("#app").evaluate((a) => [...a.querySelectorAll("*")].filter((x) => !x.closest("[data-made]")).map((x) => x.localName).join()), top, "and the rest of the page is whole, in order"); await s.close();
+});

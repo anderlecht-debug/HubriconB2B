@@ -70,6 +70,7 @@ export function mountMade({ api, signin }) {
     if (mine !== turn || !root()) return;
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
+    if (got.data.out) { data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }) }; plain(data.name, "It is taken out. What was entered in it is kept, and comes back with it.", h("div", { class: "md-acts" }, data.can.back ? button("Put it back", act("back"), true) : null), parts.said); say(after); after = null; return look(); }
     data = got.data; seen = as; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
     shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. What you enter stays in it, through new versions too. Nobody else sees it until you turn it on." : data.does)),
@@ -83,7 +84,7 @@ export function mountMade({ api, signin }) {
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.ask, parts.said, parts.box, parts.today, parts.aside);
-    say(after); after = null; cleared();
+    say(after ?? (data.waiting ? "Your Claude wrote a newer version. It waits for you to try it." : null)); after = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
     if (held.get() === key) stopped("It stopped answering last time, so it wasn't started again."); else await start(as);
@@ -146,5 +147,28 @@ export function mountMade({ api, signin }) {
     await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: await reportOf({ data: got.data, post, aside, width }) });
   }
 
-  return { drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else if (running || timer) halt(); } };
+  /**
+   * The app draws its page again (a new width, a file that came in). A frame taken off the page starts over, and what was half typed in it is gone:
+   * so while a piece runs, everything around it is swapped and it stays where it is. page: the new page, in words. -> whether that was done
+   */
+  function around(page) {
+    const here = root(), app = document.querySelector("#app"), t = document.createElement("template");
+    if (!here || !app || !running?.frame.isConnected) return false;
+    t.innerHTML = page;
+    const next = t.content.querySelector("[data-made]"), up = (el, top) => { const out = []; for (let x = el; x && x !== top; x = x.parentNode) out.push(x); return out; };
+    if (!next || next.dataset.made !== here.dataset.made || next.hasAttribute("data-made-draft") !== here.hasAttribute("data-made-draft")) return false;
+    const a = up(here, app), b = up(next, t.content);
+    if (a.length !== b.length || a.some((x, i) => x.localName !== b[i].localName)) return false;
+    for (const [i, old] of a.entries()) {
+      const fresh = b[i];
+      if (i) { for (const { name } of [...old.attributes]) if (!fresh.hasAttribute(name)) old.removeAttribute(name); for (const { name, value } of fresh.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value); }
+      while (old.previousSibling) old.previousSibling.remove();
+      while (old.nextSibling) old.nextSibling.remove();
+      const kin = [...fresh.parentNode.childNodes], at = kin.indexOf(fresh);
+      old.before(...kin.slice(0, at)); old.after(...kin.slice(at + 1));
+    }
+    return true;
+  }
+
+  return { around, drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else if (running || timer) halt(); } };
 }
