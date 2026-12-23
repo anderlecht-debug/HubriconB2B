@@ -171,3 +171,35 @@ On an invented company, held in memory. Nothing is sent, and no model is asked.
 - `#business?piece=new` in the app opens the next piece written, `piece=p1` that one, `piece=all` lists them. software_check needs one of these
   open. `node scripts/trial/screen.mjs http://127.0.0.1:4267 piece=new --shot screen.png` keeps one open with nobody at it.
 - `npm run verify:frame` runs the pieces that mean harm, in real Chrome (about 100 seconds).
+
+## 9. The spreadsheet they already keep
+
+- **In a piece** (`lib/built/sheet.js`, `lib/built/sheet_door.js`, `assets/made-sheet.js`): "Bring in a spreadsheet" beside a draft or one that
+  is on takes a file, or lines pasted. What would be kept is shown line by line, with what can't be read and what is left out. One press keeps
+  it, in one save.
+- **Before a piece exists**, the owner puts the sheet on the page where new software opens (`piece=new`). `software_sheets` then tells their Claude its
+  shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
+- **It fills the kinds the piece adds**, through the bridge's own save, so every rule of `hub.save` holds: types, choices, unique names, who may change
+  what. `sheet` on a kind says which heading fills what. Without it the headings are matched by their words. The owner can change either.
+- **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
+  out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
+- **The same sheet again never doubles.** A line is matched by the property that names each thing, or with no such column by its words and days
+  together. What a line said last time is kept with the save, so a change somebody made here since isn't undone by an old sheet.
+- **Take it back out** removes what it added and puts back what it changed. What was changed by hand since stays, and that is said.
+- **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
+- At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.
+
+## 10. On paper, and as a spreadsheet
+
+- **Paper.** The page can't read the frame, and the browser's own Print doesn't wait. So the frame keeps telling the page what is drawn, as words, sizes
+  and a short list of tags (`assets/built-paper.js`). The page builds the sheet from that (`assets/made-paper.js`) when a print starts and takes it away
+  after. Nothing the piece says is read as markup, an address or code. Hubricon's own bar and buttons are never on it.
+- **What prints** is what `hub.print` was given, else what is marked `data-page`, else the whole piece under its name. Only what is shown: a hidden
+  column isn't on paper, and a price this person may not see never reached the frame. A `kit.table` prints every row, those behind "Show more" too.
+- **Letter paper, black on white.** Rows aren't cut across a page and headings repeat. A table of more than eight columns turns the sheet on its side.
+  `data-sign` is a line to sign on.
+- **Spreadsheet.** `hub.sheet` sends rows the piece has read to `made { do: "file" }`. The server checks the person may open the piece and makes the file
+  (`lib/built/file.js`, `docs/build/OUT.md`). At most 20,000 rows and 60 columns. A time is written in words.
+- **Only on a press.** The page asks the browser whether somebody just pressed (`navigator.userActivation`, on its own side), and lets one of each through
+  every 5 seconds. A key typed in the piece counts as a press to the browser, so a piece could open the print window while somebody types.
+- A run of the checks does neither, and says nothing is wrong.
