@@ -366,7 +366,9 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   From January 31, monthly: February 28, March 31, April 30. From February 29, yearly: February 28, and February 29 when there is one. Counted from the day it
   was done, it goes from that day.
 - **Done** is a date the piece keeps, filled in by an ordinary save: Mark done on Today, or in the piece itself. Two people pressing at once count once.
-  It can be undone. `next: "schedule"` goes on from the schedule whenever it was done; `"done"` counts from that day.
+  It can be undone. Before or after a date, done is done whatever the day: a bill paid early is never said. Whoever moves the date of a thing already done clears
+  its done day too, or nothing is said of the new date. In a repeat, `"done"` counts from that day. `next: "schedule"` goes on from the schedule: a done day
+  counts for the round it came after, or for the next one where it falls in the last third before that. A done day still to come counts once it is here.
 - **The morning.** The hourly job's step for morning notices looks at each business once a day, between 7:00 and 11:59 there. It claims the day and what it
   will say in one database function, `built_remind`, then writes one event a person to the outbox, as the other morning notices do. Two passes at once say it
   once, and one that stopped half way is finished by the next. A morning missed is made up at the next, once, with the real day. The hourly job's own times
