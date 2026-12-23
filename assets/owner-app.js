@@ -28,6 +28,8 @@ import { mountGetOut } from "/assets/get-out.js";
 import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
+import { mountSoftware } from "/assets/software.js";
+import { mountThreePart } from "/assets/three-part.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
@@ -111,7 +113,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -134,7 +136,7 @@ const half = mountHalf();   // an action's form, half filled (assets/owner-half.
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
-let work = null;
+let work = null, software = null;
 /** The open gap's detail sits beside the list on a desk, and under its own row on a phone, where beside is off the screen. */
 function placeGap(card = $("[data-gaps]")) {
   if (!card) return;
@@ -187,6 +189,7 @@ function draw({ glide = false } = {}) {
   pages?.drawn();
   buildHere?.drawn();
   openAct();
+  software?.drawn();
   aiHere?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
@@ -542,7 +545,7 @@ addEventListener("hashchange", async () => {
     if (status === 401 || status === PASSED) return;
     if (lost(status)) { for (const el of outs) el.inert = false; return stayed(); }
   }
-  if (todayMoved && roomNow() === "home") await freshToday();
+  if (todayMoved && ["home", "built"].includes(roomNow())) await freshToday();
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
@@ -1256,6 +1259,11 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
 // many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
 mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
   async drawn(next, words) { view = next; if (businessNow() != null) await loadBusiness(); draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
+// a piece of software of their own: tried, turned on, worked in, changed (lib/software_door.js)
+mountThreePart();
+software = mountSoftware({ api, today, signin: () => showSignin(), address: businessNow, went: () => { todayMoved = true; },
+  async fresh() { const { status, data } = await api("GET"); if (status === 200) { view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
+  html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
