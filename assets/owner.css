@@ -90,6 +90,9 @@
   .is-new .bw-c ~ .bw-c ~ .bw-l { animation-delay: 300ms; }
   .is-new .bw-c ~ .bw-c ~ .bw-c ~ .bw-l { animation-delay: 600ms; }
   .is-on-now .bw-c ~ .bw-c ~ .bw-c ~ .bw-l { animation: bw-draw 500ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  /* a file on its way through (lib/passage_page.js): only the lines just drawn move */
+  .mv-live .bw-l.bw-l { animation: none; }
+  .mv-live.at-map .bw-l:nth-child(2), .mv-live.at-lists .bw-l:nth-child(4), .mv-live.at-today .bw-l:nth-child(6) { animation: bw-draw 300ms cubic-bezier(0.2, 0, 0, 1) backwards; }
 }
 @keyframes bw-draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
 @keyframes ow-ring-breathe { from { transform: scale(1); border-color: color-mix(in srgb, var(--blue) 45%, transparent); } 55%, to { transform: scale(1.35); border-color: transparent; } }
@@ -2341,17 +2344,12 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .mv-t td:first-child { flex: 1 1 100%; white-space: normal; }
   .mv-t td:empty { display: none; }
 }
-/* while a file is on its way, only the lines just drawn move */
 .mv-live { margin: var(--s-4) 0; }
 /* before Today opens, the way back is to setup */
 .ow-app.is-setup .om-back + :is(.ob, .om) .om-back { display: none; }
 /* a new client's first file, once through: the drawing on a wide screen and the stages on a phone, so what it found is next */
 .ow-setup > .mv-live.is-done .mv-r { display: none; }
 @media (max-width: 900px) { .ow-setup > .mv-live.is-done .mv-r { display: block; border-top: 0; } .ow-setup > .mv-live.is-done .bw { display: none; } }
-@media (prefers-reduced-motion: no-preference) {
-  .mv-live .bw-l.bw-l { animation: none; }
-  .mv-live.at-map .bw-l:nth-child(2), .mv-live.at-lists .bw-l:nth-child(4), .mv-live.at-today .bw-l:nth-child(6) { animation: bw-draw 300ms cubic-bezier(0.2, 0, 0, 1) backwards; }
-}
 .mv-lines { padding: 0 var(--s-5) var(--s-3); }
 .mv-lines .mv-t :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .mv-ai .mv-by { display: inline-flex; align-items: center; gap: 6px; }
