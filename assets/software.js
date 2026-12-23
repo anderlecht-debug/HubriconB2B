@@ -34,6 +34,7 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
     const was = root()?.closest("[data-room-body]"); if (!was) return;
     const parts = ["left", "middle", "right"], at = parts.map((p) => $(`[data-tp-${p}]`, was)?.scrollTop ?? 0), board = $(".sw-board", was)?.scrollLeft ?? 0, y = scrollY, up = $(".tp", was)?.classList.contains("is-open"), key = new URLSearchParams(view()).get("key"), on = document.activeElement?.id;
     const box = document.createElement("template"); box.innerHTML = next; const now = box.content.firstElementChild; if (!now) return;
+    if ($(".tp-m.is-week", was)) { $(".tp-m", now)?.classList.add("is-week"); $("[data-sw-week]", now)?.setAttribute("aria-expanded", "true"); }
     was.replaceWith(now); html(next);
     const same = new URLSearchParams(view()).get("key") === key;
     parts.forEach((p, i) => { const el = $(`[data-tp-${p}]`, now); if (el && (p !== "right" || same)) el.scrollTop = at[i]; });
@@ -127,6 +128,8 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
     if (b.dataset.swLeave != null) { $("[data-sw-look]").innerHTML = ""; $("[data-sw-change] [name=words]").focus(); return; }
     if (b.dataset.swPasted != null) return press({ do: "paste", text: file ?? $("[data-sw-paste] [name=text]").value }, { busy: b, tell: $("[data-sw-paste] .sw-err") });
     if (b.dataset.swPrint != null) return print();
+    if (b.dataset.swWeek != null) { const m = b.closest(".tp-m"), on = m.classList.toggle("is-week"); b.setAttribute("aria-expanded", String(on)); return; }
+    if (b.dataset.swEdit != null) { const w = b.closest("[data-sw-w]"); b.hidden = true; b.nextElementSibling.hidden = false; const i = w.querySelector("[data-sw-field]"); i.focus(); if (i.select) i.select(); return; }
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest?.("[data-software] [data-tp-back]")) return;
@@ -178,6 +181,9 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
       return readIt(file, tell);
     }
   });
+  // opened to change and left as it was: it reads as words again
+  document.addEventListener("focusout", (e) => { const x = e.target, w = x.closest?.("[data-sw-w]"); if (!w || !x.dataset.swField || x.value !== (x.dataset.was ?? "")) return; w.querySelector("[data-sw-edit]").hidden = false; x.parentElement.hidden = true; });
+  document.addEventListener("keydown", (e) => { const x = e.target; if (e.key === "Escape" && x.closest?.("[data-sw-w]") && x.dataset.swField) { x.value = x.dataset.was ?? ""; x.blur(); } });
   document.addEventListener("input", (e) => { if (e.target.matches?.("[data-sw-paste] textarea")) file = null; });
   // ── moved by hand: a press on the thing does the same without a mouse ──
   document.addEventListener("dragstart", (e) => { const c = e.target.closest?.(".sw-card[draggable]"); if (!c) return; dragged = c.dataset.key; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", dragged); c.classList.add("is-lifted"); });
