@@ -3,7 +3,7 @@
 // yes, and the earlier version back in one press. Then the ways to break it.
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { stagesIn } from "../../assets/together.js";
+import { heardAgain, stagesIn } from "../../assets/together.js";
 import { assistant } from "./connector.mjs";
 import { PLANTED } from "./next_files.mjs";
 import { appOf, listen } from "./serve.mjs";
@@ -21,7 +21,7 @@ async function signedIn(door = "/", base = origin) {
     if (!(r.headers.get("content-type") ?? "").startsWith("application/x-ndjson")) return { seen, status: r.status, data: await r.json() };
     return { seen, ...(await stagesIn(r, (x) => seen.push(x))) };
   };
-  return { get, post, watch, screen: async (p) => (await get(`?business=${encodeURIComponent(new URLSearchParams(p))}`)).data.html ?? "" };
+  return { cookie, get, post, watch, screen: async (p) => (await get(`?business=${encodeURIComponent(new URLSearchParams(p))}`)).data.html ?? "" };
 }
 const owner = await signedIn(), next = await (await fetch(`${origin}/files/next-invoices.csv`)).text(), stage = (r, k) => r.seen.find((x) => x.stage === k);
 
@@ -237,4 +237,43 @@ test("a list that can no longer be worked out is named and drawn as held, and on
   const back = await p.screen({ build: "Owed over a month" });
   assert.match(back, /the version before it is showing/);
   assert.match(back, /data-own-back/);
+});
+
+// The connection drops after the lines are saved: what the page then says is what the server has.
+const quick = { wait: async () => {} }, cutAfter = async (o, name, text, sent, stages) => {
+  const gone = new AbortController(), r = await fetch(`${origin}/api/owner`, { method: "POST", signal: gone.signal, headers: { cookie: o.cookie, origin, "content-type": "application/json", "x-watch": "1" }, body: JSON.stringify({ file: { name, text, sent } }) });
+  let n = 0;
+  await stagesIn(r, () => { if (++n === stages) gone.abort(); }).catch(() => {});
+  return n;
+};
+test("a connection dropped midway: the page is told that the file arrived, with its picture", async () => {
+  const sent = "made-up-sending-1", said = [], half = next.split("\n"), text = [half[0], half[1].replace(/\d+/, (n) => `${n}77`)].join("\n") + "\n";
+  assert.ok(await cutAfter(owner, "MADE-UP-cut.csv", text, sent, 2) >= 2);
+  const r = await heardAgain(() => owner.get(`?sent=${sent}`), { reached: true, tell: (t) => said.push(t), wait: () => new Promise((go) => setTimeout(go, 100)) });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.arrived, "done");
+  assert.deepEqual(r.data.read, { kind: "invoices", lines: 1 });
+  assert.equal(r.data.moved.name, "MADE-UP-cut.csv");
+  assert.ok(r.data.view && !("sent" in r.data.moved));
+  assert.ok((await owner.screen({ moved: r.data.moved.at })).includes("MADE-UP-cut.csv"), "and the picture stands at its own address");
+  assert.match(said[0], /Checking whether your file arrived/);
+});
+test("a file that never arrived is said to be not here, and only once the server has been asked", async () => {
+  let asked = 0;
+  const r = await heardAgain(() => { asked++; return owner.get("?sent=made-up-sending-2"); }, quick);
+  assert.match(r.data.say, /can't find that file here\. Send it again/);
+  assert.ok(asked > 1);
+  const down = await heardAgain(async () => ({ status: 0, data: {} }), quick);
+  assert.match(down.data.say, /can't tell yet/, "with no connection, nothing is claimed either way");
+});
+test("storage that fails just after the lines are saved: the owner is told the lines are saved", async () => {
+  const w = await appOf({ key: "ashgrove", day: 12 }), s = await listen(w, 0);
+  closing.push(s.server);
+  const at = await signedIn("/", s.url.slice(0, -1)), log = w.store.log, had = w.store.inputsOf[w.id].invoices.rows.length;
+  w.store.log = async (l) => { if (l.what === "file_in") throw new Error("made-up: storage is down"); return log.call(w.store, l); };
+  const r = await at.watch("MADE-UP-invoices-this-week.csv", next);
+  w.store.log = log;
+  assert.ok(w.store.inputsOf[w.id].invoices.rows.length > had, "the lines are kept");
+  assert.equal(r.status, 500);
+  assert.match(r.data.say, /^All [\d,]+ lines of your file are saved, so there is no need to send it again\./);
 });

@@ -30,7 +30,7 @@ import { mountPages } from "/assets/pages.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
-import { isWatched, stagesIn, watching } from "/assets/together.js";
+import { heardAgain, isWatched, stagesIn, watching } from "/assets/together.js";
 import { mountAiHere } from "/assets/ai-here.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -337,9 +337,12 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `Reading ${lines.toLocaleString("en-US")} lines`;
   await painted();
-  const seen = watching(name);
+  const seen = watching(name), sent = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
   let status = 0, data = {};
-  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly, watch: seen.on })); } catch { /* the request never arrived */ }
+  try { ({ status, data } = await api("POST", { file: { name, text, sent, ...(picks ? { picks } : {}) } }, "", { sittingOnly, watch: seen.on })); } catch { /* the request never arrived */ }
+  // the answer never came: the file may well have arrived, so the server is asked before anything is said of it
+  if (!status || (status >= 502 && !data.say)) ({ status, data } = await heardAgain(() => api("GET", null, `?sent=${sent}`, { sittingOnly }), {
+    reached: seen.reached(), tell: (t) => { for (const at of [line, count, $("[data-said]")]) if (at) at.textContent = t; } }));
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
     seen.stop();

@@ -10,7 +10,7 @@ every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
 `lib/ai_words.js`, `lib/typed_in.js`, `lib/ai_here.js`,
-`lib/argo_page.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
+`lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
 
@@ -76,6 +76,12 @@ nothing to fill in or press.
   theirs called Argo Supply is still Argo Supply. A character that can't be seen is taken out of every word.
 
 An owner with no AI connected sees none of this, and nothing says it is missing.
+
+When the connection drops, the page does not say the file failed: it stopped hearing, which is another thing. It asks the server for
+that one sending, by the name it gave it (`GET /api/owner?sent=`, `lib/arrived.js`), for as long as the work may still be going on. If the
+file is there, the picture and the numbers stand as if nothing had happened. If it is not, the owner is told to send it again. If
+the server can't be reached, the page says it can't tell yet. When something fails after the lines are saved, the owner is told
+that they are saved and how many.
 
 ## Argo, on each piece of software
 
