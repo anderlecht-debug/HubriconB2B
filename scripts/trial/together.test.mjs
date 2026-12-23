@@ -110,7 +110,7 @@ test("a list their AI builds arrives as a draft: nothing is on until the owner s
   assert.deepEqual([w.name, w.what, w.list], ["Owed over a month", "A list to look at", true]);
   const draft = await owner.screen({ build: `ai:${w.id}` });
   for (const x of ["Waiting for your yes", "Your AI says you asked: “who owes us for over a month”", "data-argo-checks", "What it would show today", "Turn it on", "Change it first", "No, leave it off", "days past due over 30"]) assert.ok(draft.includes(x), x);
-  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Built");
+  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Build");
   const yes = await owner.post({ proposal: { id: w.id, yes: true, today: true } });
   assert.equal(yes.status, 200, yes.data.say);
   assert.equal(yes.data.open, "#business?build=Owed+over+a+month");

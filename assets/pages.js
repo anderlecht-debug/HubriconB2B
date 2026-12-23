@@ -5,7 +5,7 @@
 
 const $ = (s, el = document) => el.querySelector(s);
 const LOST = "The connection dropped, so this is as it was before your last change. Change anything to try again.";
-const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Built before you try it again.";
+const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Build before you try it again.";
 const WAIT = 500;   // while words are being typed
 const CHECK = 5 * 60000, RETRY = 30000, QUIET = 3000;   // how often a wall asks, asks again when it got no answer, and how long its buttons stay
 

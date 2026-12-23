@@ -2,8 +2,8 @@
 // (passkeys, assets/sign-in.js, 2026-12-19; the session is a cookie this script never sees), ask /api/owner for Home and draw it with
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given. The tabs along the top
-// bar: Today, Built and Your business, with Settings and signing out behind the person's initial.
-// There is no Ask box, and nothing here needs an AI: the lists in Built are proposed and kept with a tap (2026-12-13);
+// bar: Today, Build and Your business, with Settings and signing out behind the person's initial.
+// There is no Ask box, and nothing here needs an AI: the lists in Build are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
 import { ROLES } from "/lib/access.js";
@@ -74,7 +74,7 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 
 // ── Home ──
 let view = null;
-// #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Built)
+// #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Build)
 const accountNow = () => { if (!location.hash.startsWith("#account=")) return null; const n = location.hash.slice(9).replace(/\+/g, " "); try { return decodeURIComponent(n); } catch { return n; } };
 const WAS = { yours: "built", record: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
@@ -800,7 +800,7 @@ document.addEventListener("click", async (e) => {
     const { status, data } = await api("POST", { own: { do: "keep", words: askKeep.dataset.answerKeep } });
     if (status === 401) return showSignin();
     const said = askKeep.parentElement.querySelector("[data-answer-said]");
-    if (status === 200) { view = data.view; askKeep.remove(); said.innerHTML = '<a href="#built">Open it in Built</a>'; said.prepend(`${data.said} `); }
+    if (status === 200) { view = data.view; askKeep.remove(); said.innerHTML = '<a href="#built">Open it in Build</a>'; said.prepend(`${data.said} `); }
     else { askKeep.disabled = false; said.textContent = data.say ?? "That didn't go through. Try it again."; }
     return;
   }
@@ -895,7 +895,7 @@ buildHere = mountBuild({ api, showSignin,
     const said = $("[data-yours-said]");
     if (said && data.said) said.textContent = data.said;
   } });
-/** What was built from their words opens by itself (docs/build/BUILD.md), from Built; setup shows its own next step. */
+/** What was built from their words opens by itself (docs/build/BUILD.md), from Build; setup shows its own next step. */
 function landOn(address) {
   if (!address || (roomNow() !== "built" && !$("[data-bs]")) || view.state === "setup") return false;
   // the same address answers something else now: asked for again where they are
@@ -1147,7 +1147,7 @@ mountGetOut({ root: $("#app"), post: (body) => api("POST", { ...body, report: { 
     // the owner may have moved on while it was being kept: their screen stays, and the report is there when they open it
     if (!view) return;
     if (businessNow() === "report=1") { view = { ...view, businessMap: { html } }; draw(); scrollTo(0, 0); }
-    // Today and Built say what the report is now
+    // Today and Build say what the report is now
     const { status, data } = await api("GET"); if (status === 200) view = { ...data.view, businessMap: view.businessMap };
   } });
 // a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
@@ -1252,7 +1252,7 @@ pages = mountPages({ api, today, signin: () => showSignin(), address: businessNo
     view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
     const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
   } });
-// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Built
+// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Build
 mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
   kept(data) {
     history.replaceState(null, "", data.id ? `#business?rule=${encodeURIComponent(data.id)}` : "#built"); shownAt = location.href;
