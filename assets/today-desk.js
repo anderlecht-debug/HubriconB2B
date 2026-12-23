@@ -6,19 +6,26 @@
  *        view()       the view as the app has it; took(next)  the app takes the one an answer brought
  *     -> { state(), ready(phone), drawn() }   the state lib/owner_page.js draws from; ready before a whole drawing, drawn after it
  *
- * What is typed or moved is this page's until it is kept, so a press that didn't go through loses none of it.
+ * What is typed or moved is this page's until it is kept, so a press that didn't go through loses none of it. No press is
+ * ever dropped: made while another is being kept, it waits its turn, and until then its own buttons say they are taken. One
+ * whose answer never came back is asked about, so what is said of it is what stands.
  */
-import { mailOf, priceNow, startOf } from "/lib/today_panes.js";
+import { mailOf, priceIn, priceNow, priceSaid, startOf } from "/lib/today_panes.js";
 import { freshState, rowsOf, settle, todayParts } from "/lib/today_screen.js";
 import { todayAct, todayFiles, todayFolders } from "/lib/owner_page.js";
 import { closeThing, mountThreePart, onPhone, openThing } from "/assets/three-part.js";
 
 const $ = (s, at = document) => at.querySelector(s);
-const FAIL = "That didn't go through. Nothing was changed. Try it again.";
+const FAIL = "That didn't go through, and nothing was changed. Press it again.";
+/** With no line to the server nobody can say which it was, and pressing again is safe: the press carries its own id (lib/once.js). */
+const UNSURE = "We can't reach Hubricon, so we can't tell yet if that was kept. Press it again when you're back online: it counts once either way.";
+const ASK_AFTER = [300, 1500, 4000], wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 
 export function mountDesk({ api, view, took, showSignin }) {
   const st = freshState();
-  let busy = false;
+  // presses on their way, in the order they were made: { key, row, sent }. One made while another is being kept is sent after it
+  const going = [], ids = new Map();
+  let line = Promise.resolve();
   const frame = () => $('[data-tp="today"]'), say = (t) => { for (const p of document.querySelectorAll("[data-td-said]")) p.textContent = t; };
   const row = () => todayParts(view(), st, opts()).row, opts = () => ({ ...todayFolders(view()), files: todayFiles(view()), act: todayAct(view()) });
 
@@ -26,13 +33,15 @@ export function mountDesk({ api, view, took, showSignin }) {
   function paint(parts = ["left", "middle", "right"], said = null) {
     const f = frame();
     if (!f) return;
-    const p = todayParts(view(), st, opts()), on = document.activeElement, key = on?.id ? `#${CSS.escape(on.id)}` : ["data-td-folder", "data-td-kind", "data-td-tick", "data-td-inv"].map((a) => on?.getAttribute?.(a) != null && `[${a}="${CSS.escape(on.getAttribute(a))}"]`).find(Boolean);
+    const p = todayParts(view(), st, opts()), on = document.activeElement, key = on?.id ? `#${CSS.escape(on.id)}` : ["data-td-folder", "data-td-kind", "data-td-tick", "data-td-inv", "data-td-note"].map((a) => on?.getAttribute?.(a) != null && `[${a}="${CSS.escape(on.getAttribute(a))}"]`).find(Boolean);
+    const caret = on?.matches?.("[data-td-note]") ? [on.selectionStart, on.selectionEnd] : null;
     const across = () => f.querySelectorAll("[data-tp-left], [data-tp-left] .tp-f, .td-folds"), wide = [...across()].map((x) => x.scrollLeft);
     for (const k of parts) { const at = $(`[data-tp-${k}]`, f), top = at?.scrollTop ?? 0; if (at) { at.innerHTML = p[k]; at.scrollTop = top; } }
     // on a phone the folders are rows that move sideways: they stay where they were pushed to
     if (parts.includes("left")) [...across()].forEach((x, i) => { x.scrollLeft = wide[i] ?? 0; });
     f.querySelector(".tp").classList.toggle("no-right", !p.right);
-    if (key && on !== document.activeElement) $(key, f)?.focus({ preventScroll: true });
+    if (key && on !== document.activeElement) { const now = $(key, f); now?.focus({ preventScroll: true }); if (caret) now?.setSelectionRange?.(...caret); }
+    hold();
     if (said != null) say(said);
   }
   function open(id, from) {
@@ -44,24 +53,52 @@ export function mountDesk({ api, view, took, showSignin }) {
     openThing(f, from);
   }
 
-  /** One press, kept. The row stays open with what was done on it and Undo, and its place in the folders is the new one. */
-  async function press(body, { keep = true, soft = null } = {}) {
-    if (busy) return;
-    busy = true;
-    const f = frame(), all = [...f.querySelectorAll("[data-tp-right] button, [data-td-done]")].filter((b) => !b.disabled && !b.matches("[data-tp-back]"));
-    for (const b of all) b.disabled = true;
-    say("Keeping it.");
-    const { status, data } = await api("POST", body).catch(() => ({ status: 0, data: {} }));
-    busy = false;
-    for (const b of all) b.disabled = false;
-    if (status === 401) return showSignin();
+  /** The buttons of a row whose press is on its way can't be pressed again; every other row's can. */
+  function hold() {
+    const f = frame(), mine = going.some((g) => g.row === st.open), many = going.some((g) => g.many);
+    for (const b of f?.querySelectorAll("[data-tp-right] :is(button, summary, input[type=date]), [data-td-done]") ?? []) {
+      const on = b.matches("[data-td-done]") ? many : mine && !b.matches("[data-tp-back]");
+      if (on && !b.disabled) { b.disabled = true; b.dataset.held = ""; } else if (!on && b.dataset.held != null) { b.disabled = false; delete b.dataset.held; }
+    }
+  }
+  /** One press, kept in its turn. The row stays open with what was done on it and Undo, and its place in the folders is the new one. */
+  function press(body, how = {}) {
+    const key = JSON.stringify(body), had = going.find((g) => g.key === key);
+    if (had) return had.sent;
+    const g = { key, row: st.open, many: Array.isArray(body.press?.gap) };
+    going.push(g);
+    say(going.length > 1 ? "Kept next, after the one before it." : "Keeping it.");
+    hold();
+    const done = () => { going.splice(going.indexOf(g), 1); hold(); };
+    g.sent = line = line.then(() => send(body, key, how, done)).catch(() => { done(); say(FAIL); return false; });
+    return g.sent;
+  }
+  /** What stands, asked of the server when the answer never came: { status, data } as the press itself would have been answered. */
+  async function stands(once, first) {
+    say("The answer didn't come back. Checking what was kept.");
+    for (const ms of ASK_AFTER) {
+      await wait(ms);
+      const { status, data } = await api("POST", { stands: once }).catch(() => ({ status: 0, data: {} }));
+      if (status === 401) return { status, data };
+      if (status === 200) return data.kept ? { status: 200, data: { ...data, said: "The line dropped, but that was kept." } } : { status: 409, data: { say: first?.say ?? FAIL, view: data.view } };
+    }
+    return { status: 0, data: { say: UNSURE } };
+  }
+  async function send(body, key, { soft = null } = {}, done) {
+    const once = ids.get(key) ?? crypto.randomUUID();
+    ids.set(key, once);
+    let { status, data } = await api("POST", { ...body, once }).catch(() => ({ status: 0, data: {} }));
+    if (status === 0 || status >= 500) ({ status, data } = await stands(once, data));
+    // an answer that is one: the same press made again later is a new press. Unanswered, it keeps its id
+    if (status && status !== 409) ids.delete(key);
+    done();
+    if (status === 401) { showSignin(); return false; }
     if (!soft && data?.view) took(data.view);
-    if (status !== 200) { say(data?.say ?? FAIL); return false; }
+    if (status !== 200) { if (data?.view) { if (soft) took(data.view); settle(view(), st, { phone: onPhone() }); paint(); } say(data?.say ?? FAIL); return false; }
     soft?.(data.said, data.undo);
-    if (soft || !data.view) { const t = await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
-    if (!keep) st.open = null;
+    if (soft || !data.view) { const t = data.view ? { data } : await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
     settle(view(), st, { phone: onPhone() });
-    paint(undefined, data.said ?? "");
+    paint(undefined, going.length ? "Keeping the next one." : data.said ?? "");
     if (onPhone() && !st.open) closeThing(frame());
     return true;
   }
@@ -90,11 +127,16 @@ export function mountDesk({ api, view, took, showSignin }) {
     if (act) { const r = row(); return void step(r, r.acts[Number(act.dataset.tdAct)].body); }
     if (t.closest("[data-td-undo]")) { const r = row(); if (r.pane === "app") return void step(r, r.done.undo); return void press(r.done.undo ?? at(r, { do: "undo" })); }
     if (t.closest("[data-td-use]")) {
-      const r = row(), prices = r.work.items.map((p) => ({ key: p.key, price: st.prices[r.id]?.[p.key] ?? startOf(p) }));
-      if (await press(at(r, { do: "price", prices }))) delete st.prices[r.id];
+      const r = row(), read = r.work.items.map((p) => ({ key: p.key, ...priceIn(r, st, p), sure: Boolean(st.sure?.[r.id]?.includes(p.key)) }));
+      // nothing is kept while one of the boxes holds no price: it says which, and what to type
+      if (read.some((p) => p.say)) return void $("[data-td-typed][aria-invalid]", f)?.focus();
+      if (await press(at(r, { do: "price", prices: read.map(({ key, price, sure }) => ({ key, price, ...(sure ? { sure } : {}) })) }))) { delete st.prices[r.id]; delete st.typed[r.id]; delete st.sure?.[r.id]; }
       return;
     }
     if (t.closest("[data-td-done]")) { const ids = st.ticked.length ? st.ticked : st.open ? [st.open] : []; if (ids.length) { const ok = await press({ press: { gap: ids, do: "done" } }); if (ok) { st.ticked = []; paint(["left", "middle"]); } } return; }
+    if (t.closest("[data-td-sure]")) { const box = t.closest("[data-td-price]"), r = row(), p = itemOf(box), x = priceIn(r, st, p).price; st.sure = { ...st.sure, [r.id]: [...(st.sure?.[r.id] ?? []), p.key] }; return move(box, x); }
+    if (t.closest("[data-td-all]")) { st.all = true; return paint(["left", "middle"]); }
+    if (t.closest("[data-td-anyway]")) { st.anyway[row().id] = true; return paint(["right"]); }
     const nudge = t.closest("[data-td-step]");
     if (nudge) { const box = nudge.closest("[data-td-price]"), now = priceAt(box); return move(box, Math.round((now + Number(nudge.dataset.tdStep)) * 100) / 100); }
     if (t.closest("[data-td-copy]")) return void copy($("[data-td-note]", f).value);
@@ -113,19 +155,40 @@ export function mountDesk({ api, view, took, showSignin }) {
 
   // ── a price, moved ──
   const itemOf = (box) => row().work.items.find((p) => p.key === box.dataset.tdPrice), priceAt = (box) => { const r = row(), p = itemOf(box); return st.prices[r.id]?.[p.key] ?? startOf(p); };
+  /** Is every price on this row one that can be kept? The button says so, and each box says what is wrong with its own. */
+  function check(box) {
+    const r = row(), p = itemOf(box), got = priceIn(r, st, p), typed = $("[data-td-typed]", box);
+    $("[data-td-bad]", box).innerHTML = priceSaid(got);
+    $("[data-td-pic]", box).hidden = Boolean(got.say);
+    if (got.say) typed.setAttribute("aria-invalid", "true"); else typed.removeAttribute("aria-invalid");
+    const use = $("[data-td-use]");
+    if (use && use.dataset.held == null) use.disabled = r.work.items.some((x) => priceIn(r, st, x).say);
+    return got;
+  }
   function move(box, x, from = null) {
-    if (!(x > 0)) return;
     const r = row(), p = itemOf(box), slide = $("[data-td-slide]", box), typed = $("[data-td-typed]", box);
+    // under a cent is no price: the buttons stop there
+    x = Math.max(0.01, x);
+    if (st.typed[r.id]) delete st.typed[r.id][p.key];
     st.prices[r.id] = { ...st.prices[r.id], [p.key]: x };
     if (from !== slide) slide.value = x;
     if (from !== typed) typed.value = x.toFixed(2);
     $("[data-td-pic]", box).innerHTML = priceNow(p, x);
+    check(box);
+  }
+  /** What is typed stays as it was typed, and is a price only once it reads as one. */
+  function type(box, t) {
+    const r = row(), p = itemOf(box);
+    st.typed[r.id] = { ...st.typed[r.id], [p.key]: t.value };
+    if (st.sure?.[r.id]) st.sure[r.id] = st.sure[r.id].filter((k) => k !== p.key);
+    const got = check(box);
+    if (!got.say) move(box, got.price, t);
   }
   document.addEventListener("input", (e) => {
     const t = e.target;
     if (!t.closest?.('[data-tp="today"]')) return;
     if (t.matches("[data-td-slide]")) return move(t.closest("[data-td-price]"), Number(t.value), t);
-    if (t.matches("[data-td-typed]")) return move(t.closest("[data-td-price]"), Math.round(Number(t.value.replace(/[$,\s]/g, "")) * 100) / 100, t);
+    if (t.matches("[data-td-typed]")) return type(t.closest("[data-td-price]"), t);
     if (t.matches("[data-td-note]")) { st.notes[row().id] = t.value; const m = mailNow(); $("[data-td-mail]").href = m.href; noteSaid(m.whole ? "" : "This note is too long to open in an email. Copy it, then paste it in."); }
   });
   document.addEventListener("change", (e) => {
@@ -140,6 +203,7 @@ export function mountDesk({ api, view, took, showSignin }) {
     const f = e.target;
     if (!f.closest?.('[data-tp="today"]')) return;
     if (f.matches("[data-td-day]")) { e.preventDefault(); return void press(at(row(), { do: "coming", day: f.elements.day.value })); }
+    if (f.matches("[data-td-later]")) { e.preventDefault(); return void press(at(row(), { do: "until", day: f.elements.day.value })); }
     // the work Build does on a row of a kept list (lib/row_work.js), kept the same way
     if (f.matches("[data-bs-row]")) { e.preventDefault(); e.stopImmediatePropagation(); const r = row(); return void press({ build: { do: "row", list: r.list, kind: r.thing.kind, key: r.thing.key, args: Object.fromEntries(new FormData(f)) } }); }
   }, true);
