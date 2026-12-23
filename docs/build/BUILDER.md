@@ -295,6 +295,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   another thing ever had is left out and said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
   signed is closed to a sheet: the rest still comes in, and which ones stayed is said. A number far past the others is asked about before it may lead the numbering.
 - **Take it back out** removes what it added and puts back what it changed or took out, and the numbering too when nothing has been numbered since. What was changed by hand since stays, and that is said.
+- **What its reminders would say is said before the sheet is kept** (`sheetReminds` in `lib/built/remind_run.js`): how many of its lines they would name the next morning, all in one alert.
+  A line held by a question reminds nobody. Taking the sheet out takes its reminders along, and a later sheet that moves a day moves the reminder.
 - **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
 - At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.
 
@@ -363,5 +365,6 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   said isn't said again.
 - **No more than is known.** It says the day and how far off it is, and never "overdue". A thing with no day, or one that can't be read as a day, is named on
   Today, in one line for all of them: there is no reminder for it. The writer's words stand in quotes, said to be the owner's own Claude's (the company's, to anyone else). On Today the Day is the thing's own day, not the morning it was said. A name goes out as plain words with no address in it.
+- **On paper** Today prints the folder that is open as a list, with its day and why it is there, and none of the screen round it (`assets/owner.css`).
 - **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
   under a floor, a rule over the owner's files, and texts.
