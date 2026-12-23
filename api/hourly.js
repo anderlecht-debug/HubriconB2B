@@ -17,7 +17,7 @@ export async function POST(request) {
   const res = await hourlyPass({
     store: supabaseStore(db), founder: supabaseFounderStore(db), db, env: process.env,
     say: (line) => console.log(line), wrong: (line) => console.error(line),
-    remind: () => remind({ store: supabaseCaller(db) }),
+    remind: ({ until }) => remind({ store: supabaseCaller(db), until }),
   });
   return new Response(null, { status: res.failed.length ? 500 : 200 });
 }

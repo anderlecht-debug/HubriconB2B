@@ -108,6 +108,12 @@ test("nobody signed in can read, change or empty it, only the server", async () 
   for (const role of ["anon", "authenticated"]) for (const what of ["select", "insert", "update", "delete"]) assert.equal((await pg.sql(`select has_table_privilege('${role}', 'public.hubris_homes', '${what}') as may`))[0].may, false, `${role} ${what}`);
 });
 
+test("two businesses may be told the same thing the same morning", async () => {
+  const [{ id: other }] = await pg.sql("insert into public.clients (company_name, contact_name, contact_email, status) values ('Invented Two','Ann','two@invented.example','active') returning id");
+  const say = (id) => server().store.emitOnce({ client_id: id, at: now().toISOString(), type: "push", body: { kind: "monday_lists" } }, "lists 2026-12-28");
+  assert.deepEqual([await say(clientId), await say(other), await say(clientId)], [true, true, false]);
+});
+
 test("were the table ever taken away, a file and a business can still be deleted", async () => {
   await pg.sql("drop table public.hubris_homes");
   await pg.sql("delete from public.hubris_inputs where client_id = $1 and kind = 'invoices'", [clientId]);
