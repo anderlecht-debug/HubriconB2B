@@ -1,1194 +1,324 @@
 {
-"_about": "Sentences put to the gap box and the right answers for each (scripts/trial/said_bench.mjs says how they are scored). Every one is invented. Each: [words, said at (a wholesaler, c maker), the lists or plans that answer it (| or, + and), the kinds of answer that are right, what a list would leave out].",
-"tester": [
-[
-"my biggest headache is i dont know which customers are about to leave me until its too late, by the time the salesman notices they been buying from the other guy for 3 months",
-"a",
-"quiet|less",
-"list"
-],
-[
-"we keep running out of the 2 inch stuff",
-"a",
-"stock|material",
-"list"
-],
-[
-"people owe me money and nobody chases them",
-"a",
-"late",
-"list"
-],
-[
-"i think some of my prices are way to low but i dont know witch ones",
-"a",
-"agreed|stale|cost_up|margins|thin",
-"list"
-],
-[
-"Suplier raised prices again and we never passed it on",
-"a",
-"cost_up|stale",
-"list"
-],
-[
-"who hasnt paid",
-"a",
-"late",
-"list"
-],
-[
-"we lose track of quotes we sent out, nobody follows up",
-"a",
-"quotes",
-"list"
-],
-[
-"I need to know what to order monday morning and also who owes me money",
-"a",
-"stock|material+late",
-"list+list"
-],
-[
-"my wife does the books on sundays and it takes her all day",
-"a",
-"none",
-"software,limit,none,unsure"
-],
-[
-"we got too much junk sitting on the shelf not moving",
-"a",
-"idle",
-"list"
-],
-[
-"what did we sell last month compared to last year",
-"a",
-"by_month",
-"list"
-],
-[
-"the guys on the floor never know what job is next",
-"a",
-"plan:schedule",
-"software"
-],
-[
-"Scheduling the CNC machines is a nightmare",
-"a",
-"plan:schedule",
-"software"
-],
-[
-"I want customers to be able to order online",
-"a",
-"none",
-"limit"
-],
-[
-"build me a website",
-"a",
-"none",
-"limit"
-],
-[
-"can you do payroll",
-"a",
-"none",
-"limit"
-],
-[
-"I need to track employee hours and vacation",
-"a",
-"none",
-"software"
-],
-[
-"stop people from stealing scrap out of the yard",
-"a",
-"none",
-"software,none"
-],
-[
-"the trucks go out half empty every day",
-"a",
-"none",
-"software,none"
-],
-[
-"our kiln goes down and nobody writes down why",
-"a",
-"plan:machine",
-"software"
-],
-[
-"quoting takes me all night, I do it at the kitchen table",
-"a",
-"plan:quote",
-"software"
-],
-[
-"I retype every order from email into quickbooks",
-"a",
-"plan:retype",
-"software,limit"
-],
-[
-"Jim is retiring in march and he's the only one who knows how to set up the big press",
-"a",
-"plan:know_how",
-"software"
-],
-[
-"make it automatically text customers when their invoice is late",
-"a",
-"plan:send",
-"limit"
-],
-[
-"we need to follow up better",
-"a",
-"none",
-"none,unsure"
-],
-[
-"its just chaos here",
-"a",
-"none",
-"none,unsure"
-],
-[
-"I want to know if my salesman is giving away the store on price",
-"a",
-"agreed|slips|margins",
-"list,limit"
-],
-[
-"which customers buy one thing but not the other thing they should",
-"a",
-"but_not|never|one_thing",
-"list,unsure"
-],
-[
-"tell me when a customer stops buying something they always bought",
-"a",
-"dropped",
-"list"
-],
-[
-"do we make money on small orders",
-"a",
-"none",
-"none,limit"
-],
-[
-"freight is killing us, we eat it half the time",
-"a",
-"none",
-"none,limit,software"
-],
-[
-"who are my best customers",
-"a",
-"biggest",
-"list"
-],
-[
-"how much money is tied up in inventory",
-"a",
-"none",
-"none,limit"
-],
-[
-"returns are out of control",
-"a",
-"none",
-"none,software"
-],
-[
-"the steel tariff is killing me and i dont know which customers to raise",
-"a",
-"stale|cost_up|supplier",
-"list"
-],
-[
-"bees keep dying in the north yard and I don't write down which hives i treated",
-"a",
-"none",
-"software"
-],
-[
-"I need my halal certificates to not expire",
-"a",
-"none",
-"software"
-],
-[
-"warranty claims pile up in a drawer",
-"a",
-"none",
-"software"
-],
-[
-"our pallets never come back from customers",
-"a",
-"none",
-"software"
-],
-[
-"i want a list of customers who havent bought in 60 days",
-"a",
-"quiet",
-"list"
-],
-[
-"customers over 90 days past due who are still ordering",
-"a",
-"late",
-"list",
-"who are still ordering"
-],
-[
-"which supplier is always late",
-"a",
-"lead_times",
-"list"
-],
-[
-"we forget to bill for the extra work",
-"a",
-"none",
-"software,none"
-],
-[
-"i need something to replace my whole erp",
-"a",
-"none",
-"limit,none,unsure"
-],
-[
-"predict what we'll sell next christmas",
-"a",
-"none",
-"limit,none"
-],
-[
-"email me every morning with what needs attention",
-"a",
-"none",
-"limit,none,unsure"
-],
-[
-"what does it cost us to make each product",
-"a",
-"none",
-"limit,software,none,unsure"
-],
-[
-"customers who are slow paying and also ordering less than they used to",
-"a",
-"slowpay+less",
-"list+list"
-],
-[
-"one customer is more than 20 percent of my sales and it scares me",
-"a",
-"biggest",
-"list"
-],
-[
-"my margins are shrinking and I cant see where",
-"a",
-"margin_fell|cost_up|stale|margins",
-"list"
-],
-[
-"AI that answers the phone for me",
-"a",
-"none",
-"limit"
-],
-[
-"we ship the wrong thing all the time",
-"a",
-"none",
-"software,none,unsure"
-],
-[
-"keep track of which molds need cleaning",
-"a",
-"none",
-"software"
-],
-[
-"which jobs lose money",
-"a",
-"plan:job_cost",
-"software"
-],
-[
-"the count is never right, we say we have 40 and theres 12",
-"a",
-"none",
-"software,none,unsure"
-],
-[
-"credit limits, nobody checks before we ship",
-"a",
-"late",
-"list,software,none"
-],
-[
-"i need to lay off somebody and dont know who",
-"a",
-"none",
-"none,unsure"
-],
-[
-"can hubris file my sales tax",
-"a",
-"none",
-"limit"
-],
-[
-"show me customers that dont order from us anymore but not the ones who went out of business",
-"a",
-"quiet",
-"list",
-"but not the ones who went out of business"
-],
-[
-"sales by rep",
-"a",
-"none",
-"limit"
-],
-[
-"when should i raise prices and by how much",
-"a",
-"cost_up|stale",
-"list"
-],
-[
-"my drivers lose the signed slips",
-"a",
-"plan:deliveries",
-"software"
-],
-[
-"a price list i can hand to each customer",
-"a",
-"none",
-"software,none,limit"
-],
-[
-"I quote jobs by hand and it takes all weekend",
-"a",
-"plan:quote",
-"software"
-],
-[
-"quotes take forever to get out the door",
-"a",
-"plan:quote",
-"software"
-],
-[
-"estimating is slow, customers go elsewhere before we get back to them",
-"a",
-"plan:quote",
-"software"
-],
-[
-"send reminders to people that owe us by itself",
-"a",
-"plan:send",
-"limit"
-],
-[
-"I keep the whole schedule in my head",
-"a",
-"plan:schedule",
-"software"
-],
-[
-"the oven is down again",
-"a",
-"plan:machine",
-"software"
-],
-[
-"which of my machines makes the most money",
-"a",
-"none",
-"software,limit"
-],
-[
-"our sales went down and i dont know why",
-"a",
-"by_month|less",
-"list,unsure"
-],
-[
-"my guys clock in and out on paper",
-"a",
-"none",
-"software"
-],
-[
-"who buys the most from us but pays the slowest",
-"a",
-"biggest+slowpay",
-"list+list"
-],
-[
-"we give discounts and nobody writes them down",
-"a",
-"agreed|slips",
-"list,software"
-],
-[
-"tell me before we run out of boxes",
-"a",
-"stock|material",
-"list"
-],
-[
-"the same part costs different from two suppliers and i always forget who is cheaper",
-"a",
-"none",
-"none,limit"
-],
-[
-"customers call asking where is my order",
-"a",
-"none",
-"software,limit,none"
-],
-[
-"one guy who knows all the prices is leaving",
-"a",
-"plan:know_how",
-"software"
-],
-[
-"we promise dates we can't hit",
-"a",
-"plan:schedule",
-"software"
-],
-[
-"customers who used to buy hinges and quit",
-"a",
-"item|dropped",
-"list,unsure"
-],
-[
-"how do i get more customers",
-"a",
-"none",
-"none,limit"
-],
-[
-"minimum order size, we lose money on little ones",
-"a",
-"none",
-"none,limit"
-],
-[
-"i wanna see everthing in one place",
-"a",
-"none",
-"none,unsure"
-],
-[
-"our open orders are on a whiteboard",
-"a",
-"none",
-"software"
-],
-[
-"purchase orders that never showed up",
-"a",
-"never_came",
-"list"
-],
-[
-"are we billing the right price, the price they agreed to",
-"a",
-"slips|agreed",
-"list"
-],
-[
-"im paying too much for cardboard",
-"a",
-"supplier",
-"list,unsure"
-],
-[
-"remind me when a permit is about to run out",
-"a",
-"none",
-"software"
-],
-[
-"which items make me the most margin",
-"a",
-"most_made|margins",
-"list"
-],
-[
-"sales are down in the winter and i run out of cash",
-"a",
-"by_month|late",
-"list,none,unsure"
-],
-[
-"we lose track of tools, somebody borrows one and its gone",
-"a",
-"none",
-"software"
-],
-[
-"compare what we were charged on the bill to what we ordered",
-"a",
-"none",
-"none,limit,software"
-],
-[
-"we should be making 40% and we arent",
-"a",
-"margins|thin",
-"list"
-],
-[
-"who bought last december but hasnt this year",
-"a",
-"quiet",
-"list,unsure"
-],
-[
-"my delivery driver takes the long way around",
-"a",
-"plan:deliveries",
-"software"
-],
-[
-"stock sits in three different buildings and nobody knows which",
-"a",
-"none",
-"software,none,limit"
-],
-[
-"i need commission for my 2 salesmen every month",
-"a",
-"none",
-"limit,software"
-],
-[
-"lot numbers, if there is a recall i am dead",
-"a",
-"none",
-"software"
-]
-],
-"own": [
-[
-"which accounts went silent on us this fall",
-"a",
-"quiet",
-"list"
-],
-[
-"nobody here notices when a shop quits ordering till its months later",
-"a",
-"quiet",
-"list"
-],
-[
-"anybody who normaly buys every couple weeks and skipped",
-"a",
-"quiet",
-"list"
-],
-[
-"customers that still buy from us but dropped one of their regular items",
-"a",
-"dropped",
-"list"
-],
-[
-"they still order gloves but somewhere along the line they quit getting the wheels from us and we never caught it",
-"a",
-"dropped|item",
-"list"
-],
-[
-"i want to know when an account cuts a product out of their usual order",
-"a",
-"dropped",
-"list"
-],
-[
-"who stopped buying flap discs",
-"a",
-"item",
-"list"
-],
-[
-"which customers have never bought cutting fluid from us",
-"a",
-"never",
-"list"
-],
-[
-"who buys N95 respirators but not safety glasses",
-"a",
-"but_not",
-"list"
-],
-[
-"who is behind on their bills",
-"a",
-"late",
-"list"
-],
-[
-"i got invoices out there from summer nobody paid",
-"a",
-"late",
-"list"
-],
-[
-"Which of my customers are the slowest to pay up",
-"a",
-"slowpay",
-"list"
-],
-[
-"some of these guys take 70 days when the terms say 30",
-"a",
-"slowpay",
-"list"
-],
-[
-"what did my vendors sneak up on me this year",
-"a",
-"supplier",
-"list"
-],
-[
-"our steel guy keeps bumping his prices a little every invoice",
-"a",
-"supplier",
-"list"
-],
-[
-"costs went up in july and our selling price is still the same as it was",
-"a",
-"cost_up|stale",
-"list"
-],
-[
-"where did we forget to raise our price after the vendor raised his",
-"a",
-"cost_up|stale",
-"list"
-],
-[
-"what are we eating because we never passed the increase along",
-"a",
-"cost_up|stale",
-"list"
-],
-[
-"which products am i making less on since resin jumped",
-"c",
-"margin_fell",
-"list"
-],
-[
-"two customers buy the same box and one pays way less, i want to see that",
-"a",
-"agreed",
-"list"
-],
-[
-"who is still on last years pricing",
-"a",
-"agreed|stale",
-"list"
-],
-[
-"catch it when someone fat fingers a price on an invoice",
-"a",
-"slips",
-"list"
-],
-[
-"last week we charged a guy 10 times the normal price by accident, i want to be warned",
-"a",
-"slips",
-"list"
-],
-[
-"i think we paid the same vendor invoice two times",
-"a",
-"twice",
-"list"
-],
-[
-"make sure no bill gets entered twice",
-"a",
-"twice",
-"list"
-],
-[
-"we place an order with the vendor and it just never comes and nobody chases it",
-"a",
-"never_came",
-"list"
-],
-[
-"what have we ordered that should have been here by now",
-"a",
-"never_came",
-"list"
-],
-[
-"how long does each vendor really take to get us stuff",
-"a",
-"lead_times",
-"list"
-],
-[
-"which items are about to run out before the truck comes",
-"a",
-"stock",
-"list"
-],
-[
-"tell me what to reorder every monday",
-"a",
-"stock",
-"list"
-],
-[
-"we ran out of epoxy resin in the middle of a batch again",
-"c",
-"material|stock",
-"list"
-],
-[
-"my top accounts are buying less then they did",
-"a",
-"less|biggest",
-"list"
-],
-[
-"whos ordering smaller than usual",
-"a",
-"less",
-"list"
-],
-[
-"who is buying more from us than they used to",
-"a",
-"more",
-"list"
-],
-[
-"new customers this year, did they come back",
-"a",
-"opened",
-"list"
-],
-[
-"people who bought one time and we never saw again",
-"a",
-"once|opened",
-"list"
-],
-[
-"quotes i sent that never turned into anything",
-"a",
-"quotes",
-"list"
-],
-[
-"how many of our quotes do we win",
-"a",
-"quotes",
-"list"
-],
-[
-"top 10 customers",
-"a",
-"biggest",
-"list"
-],
-[
-"sales by customer by month in one sheet",
-"a",
-"by_customer",
-"list"
-],
-[
-"are we up or down on last year",
-"a",
-"by_month",
-"list"
-],
-[
-"whats our best seller",
-"a",
-"best",
-"list"
-],
-[
-"what products make us the most money",
-"a",
-"most_made|margins",
-"list"
-],
-[
-"stuff in the warehouse that hasnt sold in half a year",
-"a",
-"idle",
-"list"
-],
-[
-"what is my markup on each item",
-"a",
-"margins",
-"list"
-],
-[
-"accounts that only ever buy the one item",
-"a",
-"one_thing",
-"list"
-],
-[
-"its a mess figuring out which job goes on which laser each morning",
-"a",
-"plan:schedule",
-"software"
-],
-[
-"the production board is a whiteboard and somebody keeps erasing it",
-"a",
-"plan:schedule",
-"software"
-],
-[
-"I need to see all open work orders and what day they're due",
-"c",
-"plan:schedule",
-"software"
-],
-[
-"we find out a job lost money after its shipped",
-"c",
-"plan:job_cost",
-"software"
-],
-[
-"nobody writes down the hours that go in each work order",
-"c",
-"plan:job_cost",
-"software"
-],
-[
-"it takes me three nights to price out one big bid",
-"a",
-"plan:quote",
-"software"
-],
-[
-"customers email a list of parts and i spend an hour working up the numbers",
-"a",
-"plan:quote",
-"software"
-],
-[
-"the extruder keeps stopping and nobody logs it",
-"c",
-"plan:machine",
-"software"
-],
-[
-"want to know how many hours each mixer sat idle",
-"c",
-"plan:machine",
-"software"
-],
-[
-"paper delivery tickets come back wet or dont come back",
-"a",
-"plan:deliveries",
-"software"
-],
-[
-"the driver picks his own order of stops and its always backwards",
-"a",
-"plan:deliveries",
-"software"
-],
-[
-"packing slips get keyed in by hand at night",
-"a",
-"plan:retype",
-"software"
-],
-[
-"everything comes in on paper and maria types it all in",
-"a",
-"plan:retype",
-"software"
-],
-[
-"if dave gets hit by a bus nobody knows how the color matching is done",
-"c",
-"plan:know_how",
-"software"
-],
-[
-"the setups for every die are in ernies notebook",
-"a",
-"plan:know_how",
-"software"
-],
-[
-"fork lift certs, i find out they lapsed when the inspector asks",
-"a",
-"none",
-"software"
-],
-[
-"who has the good torque wrench, it walks off every week",
-"a",
-"none",
-"software"
-],
-[
-"i want a log of every customer complaint and who is dealing with it",
-"a",
-"none",
-"software"
-],
-[
-"samples go out and nobody remembers who got what",
-"a",
-"none",
-"software"
-],
-[
-"rolls of film get used up and we dont write down which roll went in which order",
-"a",
-"none",
-"software"
-],
-[
-"keep up with the maintenance on the trucks",
-"a",
-"none",
-"software"
-],
-[
-"remind me when insurance is running out",
-"a",
-"none",
-"software"
-],
-[
-"our trade show leads sit in a shoebox",
-"a",
-"none",
-"software"
-],
-[
-"purchase requests go around on sticky notes and i never know what i already okayed",
-"a",
-"none",
-"software"
-],
-[
-"time off requests are texts to my phone",
-"a",
-"none",
-"software"
-],
-[
-"email the late ones for me every friday without me doing anything",
-"a",
-"plan:send",
-"limit"
-],
-[
-"have it call customers who owe us",
-"a",
-"plan:send",
-"limit"
-],
-[
-"i want hubris to post the payments in quickbooks for me",
-"a",
-"none",
-"limit"
-],
-[
-"can it enter my bills into sage",
-"a",
-"none",
-"limit,software"
-],
-[
-"a portal so shops can place their own orders at night",
-"a",
-"none",
-"limit"
-],
-[
-"do the payroll and the tax stuff",
-"a",
-"none",
-"limit"
-],
-[
-"which sales guy sells the most",
-"a",
-"none",
-"limit"
-],
-[
-"commissions by salesman",
-"a",
-"none",
-"limit,software"
-],
-[
-"which warehouse is more profitable",
-"a",
-"none",
-"limit"
-],
-[
-"how are our facebook ads doing",
-"a",
-"none",
-"limit,none"
-],
-[
-"what do my competitors charge for this",
-"a",
-"none",
-"limit,none"
-],
-[
-"how much did we spend on fuel per truck",
-"a",
-"none",
-"limit,software,none"
-],
-[
-"profit after rent and wages by month",
-"a",
-"none",
-"limit,none"
-],
-[
-"is copper going to go up next spring",
-"a",
-"none",
-"limit,none"
-],
-[
-"i need more hours in the day",
-"a",
-"none",
-"none,unsure"
-],
-[
-"the whole place runs on duct tape",
-"a",
-"none",
-"none,unsure"
-],
-[
-"hiring is impossible around here",
-"a",
-"none",
-"none"
-],
-[
-"our insurance guy is useless",
-"a",
-"none",
-"none"
-],
-[
-"who owes me money and what am i about to run out of",
-"a",
-"late+stock",
-"list+list"
-],
-[
-"show me best sellers and also whatever is just sitting there",
-"a",
-"best+idle",
-"list+list"
-],
-[
-"i need the jobs laid out by day and i need to know who hasnt paid",
-"a",
-"plan:schedule+late",
-"software+list"
-],
-[
-"which vendors raised prices, who hasnt ordered in a while, and what quotes are still open",
-"a",
-"supplier+quiet+quotes",
-"list+list+list"
-],
-[
-"track which molds are out for repair and tell me who is past due",
-"a",
-"none+late",
-"software+list"
-],
-[
-"people past due but only the ones over five grand",
-"a",
-"late",
-"list",
-"only the ones over five grand"
-],
-[
-"who quit ordering, leave off the ones that moved away",
-"a",
-"quiet",
-"list",
-"leave off the ones that moved away"
-],
-[
-"biggest customers in ohio",
-"a",
-"biggest",
-"list,limit",
-"in ohio"
-],
-[
-"stop showing me who is past due, i know that already",
-"a",
-"none",
-"none,unsure"
-],
-[
-"its not that people dont pay, its that we dont send the invoice out for two weeks",
-"a",
-"none",
-"none,software,unsure"
-]
-]
+ "_about": "Sentences put to the gap box and the right answers for each (scripts/trial/said_bench.mjs says how they are scored). Every one is invented. Each: [words, said at (a wholesaler, c maker), the lists or plans that answer it (| or, + and), the kinds of answer that are right, what a list would leave out]. held: 119 written and judged on 2026-12-22 by an agent that saw neither the reader nor its lessons; scored once unseen (docs/build/PROVING.md), read since.",
+ "tester": [
+  ["my biggest headache is i dont know which customers are about to leave me until its too late, by the time the salesman notices they been buying from the other guy for 3 months", "a", "quiet|less", "list"],
+  ["we keep running out of the 2 inch stuff", "a", "stock|material", "list"],
+  ["people owe me money and nobody chases them", "a", "late", "list"],
+  ["i think some of my prices are way to low but i dont know witch ones", "a", "agreed|stale|cost_up|margins|thin", "list"],
+  ["Suplier raised prices again and we never passed it on", "a", "cost_up|stale", "list"],
+  ["who hasnt paid", "a", "late", "list"],
+  ["we lose track of quotes we sent out, nobody follows up", "a", "quotes", "list"],
+  ["I need to know what to order monday morning and also who owes me money", "a", "stock|material+late", "list+list"],
+  ["my wife does the books on sundays and it takes her all day", "a", "none", "software,limit,none,unsure"],
+  ["we got too much junk sitting on the shelf not moving", "a", "idle", "list"],
+  ["what did we sell last month compared to last year", "a", "by_month", "list"],
+  ["the guys on the floor never know what job is next", "a", "plan:schedule", "software"],
+  ["Scheduling the CNC machines is a nightmare", "a", "plan:schedule", "software"],
+  ["I want customers to be able to order online", "a", "none", "limit"],
+  ["build me a website", "a", "none", "limit"],
+  ["can you do payroll", "a", "none", "limit"],
+  ["I need to track employee hours and vacation", "a", "none", "software"],
+  ["stop people from stealing scrap out of the yard", "a", "none", "software,none"],
+  ["the trucks go out half empty every day", "a", "none", "software,none"],
+  ["our kiln goes down and nobody writes down why", "a", "plan:machine", "software"],
+  ["quoting takes me all night, I do it at the kitchen table", "a", "plan:quote", "software"],
+  ["I retype every order from email into quickbooks", "a", "plan:retype", "software,limit"],
+  ["Jim is retiring in march and he's the only one who knows how to set up the big press", "a", "plan:know_how", "software"],
+  ["make it automatically text customers when their invoice is late", "a", "plan:send", "limit"],
+  ["we need to follow up better", "a", "none", "none,unsure"],
+  ["its just chaos here", "a", "none", "none,unsure"],
+  ["I want to know if my salesman is giving away the store on price", "a", "agreed|slips|margins", "list,limit"],
+  ["which customers buy one thing but not the other thing they should", "a", "but_not|never|one_thing", "list,unsure"],
+  ["tell me when a customer stops buying something they always bought", "a", "dropped", "list"],
+  ["do we make money on small orders", "a", "none", "none,limit"],
+  ["freight is killing us, we eat it half the time", "a", "none", "none,limit,software"],
+  ["who are my best customers", "a", "biggest", "list"],
+  ["how much money is tied up in inventory", "a", "none", "none,limit"],
+  ["returns are out of control", "a", "none", "none,software"],
+  ["the steel tariff is killing me and i dont know which customers to raise", "a", "stale|cost_up|supplier", "list"],
+  ["bees keep dying in the north yard and I don't write down which hives i treated", "a", "none", "software"],
+  ["I need my halal certificates to not expire", "a", "none", "software"],
+  ["warranty claims pile up in a drawer", "a", "none", "software"],
+  ["our pallets never come back from customers", "a", "none", "software"],
+  ["i want a list of customers who havent bought in 60 days", "a", "quiet", "list"],
+  ["customers over 90 days past due who are still ordering", "a", "late", "list", "who are still ordering"],
+  ["which supplier is always late", "a", "lead_times", "list"],
+  ["we forget to bill for the extra work", "a", "none", "software,none"],
+  ["i need something to replace my whole erp", "a", "none", "limit,none,unsure"],
+  ["predict what we'll sell next christmas", "a", "none", "limit,none"],
+  ["email me every morning with what needs attention", "a", "none", "limit,none,unsure"],
+  ["what does it cost us to make each product", "a", "none", "limit,software,none,unsure"],
+  ["customers who are slow paying and also ordering less than they used to", "a", "slowpay+less", "list+list"],
+  ["one customer is more than 20 percent of my sales and it scares me", "a", "biggest", "list"],
+  ["my margins are shrinking and I cant see where", "a", "margin_fell|cost_up|stale|margins", "list"],
+  ["AI that answers the phone for me", "a", "none", "limit"],
+  ["we ship the wrong thing all the time", "a", "none", "software,none,unsure"],
+  ["keep track of which molds need cleaning", "a", "none", "software"],
+  ["which jobs lose money", "a", "plan:job_cost", "software"],
+  ["the count is never right, we say we have 40 and theres 12", "a", "none", "software,none,unsure"],
+  ["credit limits, nobody checks before we ship", "a", "late", "list,software,none"],
+  ["i need to lay off somebody and dont know who", "a", "none", "none,unsure"],
+  ["can hubris file my sales tax", "a", "none", "limit"],
+  ["show me customers that dont order from us anymore but not the ones who went out of business", "a", "quiet", "list", "but not the ones who went out of business"],
+  ["sales by rep", "a", "none", "limit"],
+  ["when should i raise prices and by how much", "a", "cost_up|stale", "list"],
+  ["my drivers lose the signed slips", "a", "plan:deliveries", "software"],
+  ["a price list i can hand to each customer", "a", "none", "software,none,limit"],
+  ["I quote jobs by hand and it takes all weekend", "a", "plan:quote", "software"],
+  ["quotes take forever to get out the door", "a", "plan:quote", "software"],
+  ["estimating is slow, customers go elsewhere before we get back to them", "a", "plan:quote", "software"],
+  ["send reminders to people that owe us by itself", "a", "plan:send", "limit"],
+  ["I keep the whole schedule in my head", "a", "plan:schedule", "software"],
+  ["the oven is down again", "a", "plan:machine", "software"],
+  ["which of my machines makes the most money", "a", "none", "software,limit"],
+  ["our sales went down and i dont know why", "a", "by_month|less", "list,unsure"],
+  ["my guys clock in and out on paper", "a", "none", "software"],
+  ["who buys the most from us but pays the slowest", "a", "biggest+slowpay", "list+list"],
+  ["we give discounts and nobody writes them down", "a", "agreed|slips", "list,software"],
+  ["tell me before we run out of boxes", "a", "stock|material", "list"],
+  ["the same part costs different from two suppliers and i always forget who is cheaper", "a", "none", "none,limit"],
+  ["customers call asking where is my order", "a", "none", "software,limit,none"],
+  ["one guy who knows all the prices is leaving", "a", "plan:know_how", "software"],
+  ["we promise dates we can't hit", "a", "plan:schedule", "software"],
+  ["customers who used to buy hinges and quit", "a", "item|dropped", "list,unsure"],
+  ["how do i get more customers", "a", "none", "none,limit"],
+  ["minimum order size, we lose money on little ones", "a", "none", "none,limit"],
+  ["i wanna see everthing in one place", "a", "none", "none,unsure"],
+  ["our open orders are on a whiteboard", "a", "none", "software"],
+  ["purchase orders that never showed up", "a", "never_came", "list"],
+  ["are we billing the right price, the price they agreed to", "a", "slips|agreed", "list"],
+  ["im paying too much for cardboard", "a", "supplier", "list,unsure"],
+  ["remind me when a permit is about to run out", "a", "none", "software"],
+  ["which items make me the most margin", "a", "most_made|margins", "list"],
+  ["sales are down in the winter and i run out of cash", "a", "by_month|late", "list,none,unsure"],
+  ["we lose track of tools, somebody borrows one and its gone", "a", "none", "software"],
+  ["compare what we were charged on the bill to what we ordered", "a", "none", "none,limit,software"],
+  ["we should be making 40% and we arent", "a", "margins|thin", "list"],
+  ["who bought last december but hasnt this year", "a", "quiet", "list,unsure"],
+  ["my delivery driver takes the long way around", "a", "plan:deliveries", "software"],
+  ["stock sits in three different buildings and nobody knows which", "a", "none", "software,none,limit"],
+  ["i need commission for my 2 salesmen every month", "a", "none", "limit,software"],
+  ["lot numbers, if there is a recall i am dead", "a", "none", "software"]
+ ],
+ "own": [
+  ["which accounts went silent on us this fall", "a", "quiet", "list"],
+  ["nobody here notices when a shop quits ordering till its months later", "a", "quiet", "list"],
+  ["anybody who normaly buys every couple weeks and skipped", "a", "quiet", "list"],
+  ["customers that still buy from us but dropped one of their regular items", "a", "dropped", "list"],
+  ["they still order gloves but somewhere along the line they quit getting the wheels from us and we never caught it", "a", "dropped|item", "list"],
+  ["i want to know when an account cuts a product out of their usual order", "a", "dropped", "list"],
+  ["who stopped buying flap discs", "a", "item", "list"],
+  ["which customers have never bought cutting fluid from us", "a", "never", "list"],
+  ["who buys N95 respirators but not safety glasses", "a", "but_not", "list"],
+  ["who is behind on their bills", "a", "late", "list"],
+  ["i got invoices out there from summer nobody paid", "a", "late", "list"],
+  ["Which of my customers are the slowest to pay up", "a", "slowpay", "list"],
+  ["some of these guys take 70 days when the terms say 30", "a", "slowpay", "list"],
+  ["what did my vendors sneak up on me this year", "a", "supplier", "list"],
+  ["our steel guy keeps bumping his prices a little every invoice", "a", "supplier", "list"],
+  ["costs went up in july and our selling price is still the same as it was", "a", "cost_up|stale", "list"],
+  ["where did we forget to raise our price after the vendor raised his", "a", "cost_up|stale", "list"],
+  ["what are we eating because we never passed the increase along", "a", "cost_up|stale", "list"],
+  ["which products am i making less on since resin jumped", "c", "margin_fell", "list"],
+  ["two customers buy the same box and one pays way less, i want to see that", "a", "agreed", "list"],
+  ["who is still on last years pricing", "a", "agreed|stale", "list"],
+  ["catch it when someone fat fingers a price on an invoice", "a", "slips", "list"],
+  ["last week we charged a guy 10 times the normal price by accident, i want to be warned", "a", "slips", "list"],
+  ["i think we paid the same vendor invoice two times", "a", "twice", "list"],
+  ["make sure no bill gets entered twice", "a", "twice", "list"],
+  ["we place an order with the vendor and it just never comes and nobody chases it", "a", "never_came", "list"],
+  ["what have we ordered that should have been here by now", "a", "never_came", "list"],
+  ["how long does each vendor really take to get us stuff", "a", "lead_times", "list"],
+  ["which items are about to run out before the truck comes", "a", "stock", "list"],
+  ["tell me what to reorder every monday", "a", "stock", "list"],
+  ["we ran out of epoxy resin in the middle of a batch again", "c", "material|stock", "list"],
+  ["my top accounts are buying less then they did", "a", "less|biggest", "list"],
+  ["whos ordering smaller than usual", "a", "less", "list"],
+  ["who is buying more from us than they used to", "a", "more", "list"],
+  ["new customers this year, did they come back", "a", "opened", "list"],
+  ["people who bought one time and we never saw again", "a", "once|opened", "list"],
+  ["quotes i sent that never turned into anything", "a", "quotes", "list"],
+  ["how many of our quotes do we win", "a", "quotes", "list"],
+  ["top 10 customers", "a", "biggest", "list"],
+  ["sales by customer by month in one sheet", "a", "by_customer", "list"],
+  ["are we up or down on last year", "a", "by_month", "list"],
+  ["whats our best seller", "a", "best", "list"],
+  ["what products make us the most money", "a", "most_made|margins", "list"],
+  ["stuff in the warehouse that hasnt sold in half a year", "a", "idle", "list"],
+  ["what is my markup on each item", "a", "margins", "list"],
+  ["accounts that only ever buy the one item", "a", "one_thing", "list"],
+  ["its a mess figuring out which job goes on which laser each morning", "a", "plan:schedule", "software"],
+  ["the production board is a whiteboard and somebody keeps erasing it", "a", "plan:schedule", "software"],
+  ["I need to see all open work orders and what day they're due", "c", "plan:schedule", "software"],
+  ["we find out a job lost money after its shipped", "c", "plan:job_cost", "software"],
+  ["nobody writes down the hours that go in each work order", "c", "plan:job_cost", "software"],
+  ["it takes me three nights to price out one big bid", "a", "plan:quote", "software"],
+  ["customers email a list of parts and i spend an hour working up the numbers", "a", "plan:quote", "software"],
+  ["the extruder keeps stopping and nobody logs it", "c", "plan:machine", "software"],
+  ["want to know how many hours each mixer sat idle", "c", "plan:machine", "software"],
+  ["paper delivery tickets come back wet or dont come back", "a", "plan:deliveries", "software"],
+  ["the driver picks his own order of stops and its always backwards", "a", "plan:deliveries", "software"],
+  ["packing slips get keyed in by hand at night", "a", "plan:retype", "software"],
+  ["everything comes in on paper and maria types it all in", "a", "plan:retype", "software"],
+  ["if dave gets hit by a bus nobody knows how the color matching is done", "c", "plan:know_how", "software"],
+  ["the setups for every die are in ernies notebook", "a", "plan:know_how", "software"],
+  ["fork lift certs, i find out they lapsed when the inspector asks", "a", "none", "software"],
+  ["who has the good torque wrench, it walks off every week", "a", "none", "software"],
+  ["i want a log of every customer complaint and who is dealing with it", "a", "none", "software"],
+  ["samples go out and nobody remembers who got what", "a", "none", "software"],
+  ["rolls of film get used up and we dont write down which roll went in which order", "a", "none", "software"],
+  ["keep up with the maintenance on the trucks", "a", "none", "software"],
+  ["remind me when insurance is running out", "a", "none", "software"],
+  ["our trade show leads sit in a shoebox", "a", "none", "software"],
+  ["purchase requests go around on sticky notes and i never know what i already okayed", "a", "none", "software"],
+  ["time off requests are texts to my phone", "a", "none", "software"],
+  ["email the late ones for me every friday without me doing anything", "a", "plan:send", "limit"],
+  ["have it call customers who owe us", "a", "plan:send", "limit"],
+  ["i want hubris to post the payments in quickbooks for me", "a", "none", "limit"],
+  ["can it enter my bills into sage", "a", "none", "limit,software"],
+  ["a portal so shops can place their own orders at night", "a", "none", "limit"],
+  ["do the payroll and the tax stuff", "a", "none", "limit"],
+  ["which sales guy sells the most", "a", "none", "limit"],
+  ["commissions by salesman", "a", "none", "limit,software"],
+  ["which warehouse is more profitable", "a", "none", "limit"],
+  ["how are our facebook ads doing", "a", "none", "limit,none"],
+  ["what do my competitors charge for this", "a", "none", "limit,none"],
+  ["how much did we spend on fuel per truck", "a", "none", "limit,software,none"],
+  ["profit after rent and wages by month", "a", "none", "limit,none"],
+  ["is copper going to go up next spring", "a", "none", "limit,none"],
+  ["i need more hours in the day", "a", "none", "none,unsure"],
+  ["the whole place runs on duct tape", "a", "none", "none,unsure"],
+  ["hiring is impossible around here", "a", "none", "none"],
+  ["our insurance guy is useless", "a", "none", "none"],
+  ["who owes me money and what am i about to run out of", "a", "late+stock", "list+list"],
+  ["show me best sellers and also whatever is just sitting there", "a", "best+idle", "list+list"],
+  ["i need the jobs laid out by day and i need to know who hasnt paid", "a", "plan:schedule+late", "software+list"],
+  ["which vendors raised prices, who hasnt ordered in a while, and what quotes are still open", "a", "supplier+quiet+quotes", "list+list+list"],
+  ["track which molds are out for repair and tell me who is past due", "a", "none+late", "software+list"],
+  ["people past due but only the ones over five grand", "a", "late", "list", "only the ones over five grand"],
+  ["who quit ordering, leave off the ones that moved away", "a", "quiet", "list", "leave off the ones that moved away"],
+  ["biggest customers in ohio", "a", "biggest", "list,limit", "in ohio"],
+  ["stop showing me who is past due, i know that already", "a", "none", "none,unsure"],
+  ["its not that people dont pay, its that we dont send the invoice out for two weeks", "a", "none", "none,software,unsure"]
+ ],
+ "held": [
+  ["some of these shops order like clockwork and then one day they dont and i find out in june", "a", "quiet", "list"],
+  ["who's overdue for an order", "a", "quiet", "list"],
+  ["My inside sales guy used to call everybody who hadn't phoned in their regular order that week. He left in March and nobody does it now, so I'm guessing we've lost a few and I just don't know it yet.", "a", "quiet", "list"],
+  ["accounts we havent heard from in a bit, but only the ones that were spending real money, like over 10k a year", "a", "quiet", "list", "only the ones that were spending real money, like over 10k a year"],
+  ["Customers just sort of fade out on us. No fight, no phone call, they stop coming and it's four months before anybody says hey what happened to those guys", "c", "quiet", "list"],
+  ["couple of fab shops used to get all their welding wire off us. used to. I want to know who else went the same way on the wire", "a", "item", "list"],
+  ["who quit buying the floor coating kit", "c", "item", "list"],
+  ["Um so basically, the end mills, right, we had maybe fifteen shops on those and I think it's more like eight now, so who went away", "a", "item", "list"],
+  ["Tell me who's gone off the clear sealer since we changed the pail, not the ones who closed down", "c", "item", "list", "not the ones who closed down"],
+  ["They still call every week but there's always something missing off the order that used to be on it. Somebody else is selling them that stuff now and I can't see which stuff.", "a", "dropped", "list"],
+  ["which fabricators have never once bought stick electrodes from us", "a", "never", "list"],
+  ["I got a bunch of distributors who've never tried the high temp aluminum. give me names so I can send samples", "c", "never", "list"],
+  ["shops that buy hydraulic hose off us but get the fittings someplace else", "a", "but_not", "list"],
+  ["whos buying epoxy primer and no reducer, they gotta be thinning it with something", "c", "but_not", "list"],
+  ["AR is a mess. I've got sticky notes all over my monitor for who promised what and I still miss ones that are 60 days over", "c", "late", "list"],
+  ["past due invoices over $2,500 only, I'm not calling anybody about forty bucks", "a", "late", "list", "over $2,500 only"],
+  ["every friday I print the aging and go at it with a highlighter, thats my system lol", "c", "late", "list"],
+  ["There's customers that pay in ten days and customers that treat us like a bank. I want to know which is which before I give anybody more credit", "a", "slowpay", "list"],
+  ["average days to pay by customer", "c", "slowpay", "list"],
+  ["norden snuck another increase in on us didnt they. show me everybody who has", "a", "supplier", "list"],
+  ["what are we paying for resin now compared to a few months ago", "c", "supplier", "list"],
+  ["Halvard went up on grinding wheels and I bet you we're still selling em at the old number", "a", "cost_up|stale", "list"],
+  ["stuff where our cost jumped and the sell price never caught up", "a", "cost_up", "list"],
+  ["which customers are still on last year's pricing even though our cost went up, leave out anybody with a signed contract", "a", "stale", "list", "leave out anybody with a signed contract"],
+  ["The topcoats used to be our bread and butter and now I'm not so sure, everything that goes in the pail costs more than it did", "c", "margin_fell", "list"],
+  ["Are we even still making money on the zinc primer at what zinc dust costs these days?", "c", "margin_fell|margins", "list"],
+  ["what am I actually clearing on each thing I sell", "a", "margins|most_made", "list"],
+  ["anything we sell for less than a 15 percent margin, I want to see it", "a", "thin", "list"],
+  ["same box of hex nuts, three customers, three prices, and I couldnt tell you why", "a", "agreed", "list"],
+  ["Somebody gave Pellam Steel a deal way back when and now who knows who else is getting a break the others aren't", "c", "agreed", "list"],
+  ["fat fingered a price last month, charged a guy 394 for gloves instead of 39.40 and he was NOT happy. need something that catches that", "a", "slips", "list"],
+  ["I swear we paid Prescott two times for the same invoice", "a", "twice", "list"],
+  ["Bills come in the mail AND by email so I end up putting the same one in the system again and don't know til the statement shows up", "c", "twice", "list"],
+  ["I've got purchase orders out there I forgot I even placed. What's supposed to be here by now that isn't", "c", "never_came", "list"],
+  ["PO's that just never got filled", "a", "never_came", "list"],
+  ["how long does tesson actually take, not what their website says", "a", "lead_times", "list"],
+  ["I find out we're out of safety glasses when the customer is standing at the counter", "a", "stock", "list"],
+  ["what should i be ordering this week", "a", "stock", "list"],
+  ["heads up before we run out of stuff, except the special order things we don't keep on the shelf", "a", "stock", "list", "except the special order things we don't keep on the shelf"],
+  ["Had the whole crew standing around tuesday cause we were out of pails. Purchasing didn't know. I didn't know.", "c", "material|stock", "list"],
+  ["need to know when xylene's getting low", "c", "material|stock", "list"],
+  ["our bigger accounts are quietly cutting back and I only notice at year end", "a", "less", "list"],
+  ["which customers are down from what they normally do", "c", "less", "list"],
+  ["whos growing with us, who's buying more than they used to", "a", "more", "list"],
+  ["New accounts we opened since january, did any of them stick", "a", "opened", "list"],
+  ["one and done customers, just the ones from the trade show", "c", "once", "list", "just the ones from the trade show"],
+  ["I quote and quote and have no clue what we win", "c", "quotes", "list"],
+  ["which quotes are still hanging out there, I only care about ones over five grand", "a", "quotes", "list", "only care about ones over five grand"],
+  ["top 25 customers please", "a", "biggest", "list"],
+  ["my accountant wants a month by month of what every customer spent, takes me a whole day", "a", "by_customer", "list"],
+  ["each product's sales for each month so I can see the seasons", "c", "by_item", "list"],
+  ["are we up or down from last year", "a", "by_month", "list"],
+  ["what's our number one product", "c", "best", "list"],
+  ["forget what sells the most, which items put the most actual profit in my pocket", "a", "most_made", "list"],
+  ["slowest movers so I can quit carrying them", "a", "slow|idle", "list"],
+  ["theres boxes back there from before I even started here, what hasn't sold in like six months, not counting the winter stuff", "a", "idle", "list", "not counting the winter stuff"],
+  ["customers that come to us for a single item and thats all they ever get", "a", "one_thing", "list"],
+  ["everything Kestrel Machine ordered this year", "a", "bought", "list"],
+  ["Sefton Trailer Works wants to know what they got last time and I've got to dig thru invoices while they're on hold", "c", "bought", "list"],
+  ["got a recall notice on the N95s, who do I have to call", "a", "buyers", "list"],
+  ["who all takes the 55 gallon alkyd drums", "c", "buyers", "list"],
+  ["The board in the shop is out of date by 9am. A rush job comes in and I'm erasing half of it", "c", "plan:schedule", "software"],
+  ["what goes on which machine tomorrow, that's me and a legal pad every night at 8", "c", "plan:schedule", "software"],
+  ["We bid a cabinet job at 40 hours and I know for a fact it took more like 60, but nobody ever adds it up after", "c", "plan:job_cost", "software"],
+  ["custom signs. some of them we lose our shirt on. couldn't tell you which.", "c", "plan:job_cost", "software"],
+  ["Estimates eat my whole Sunday. People send a photo and one sentence and I gotta turn that into a price", "c", "plan:quote", "software"],
+  ["customer emails a list of 30 things and somebody has to look up his price on every one and write it back up for him, by then he bought it down the road", "a", "plan:quote", "software"],
+  ["the oven quits at 4 in the morning and I hear about it at 7", "c", "plan:machine", "software"],
+  ["how many hours a week is the saw just sitting there broke", "c", "plan:machine", "software"],
+  ["customer says he never got it, driver says he dropped it, and I've got no paper with a name on it", "a", "plan:deliveries", "software"],
+  ["my drivers zigzag all over the county. two of our trucks passed each other on the same road Thursday", "a", "plan:deliveries", "software"],
+  ["Orders come in by fax still, yes fax, and Donna keys every one of them into quickbooks", "a", "plan:retype", "software"],
+  ["batch sheets get filled out in pencil then I enter all of it in the computer at night", "c", "plan:retype", "software"],
+  ["Walt's been mixing here 31 years. Retires in may. God help us.", "c", "plan:know_how", "software"],
+  ["Everything about how each customer likes things done is in Rosa's brain and Rosa's on vacation for two weeks", "a", "plan:know_how", "software"],
+  ["I'd like the friendly nudge emails to overdue customers to be written for me", "a", "plan:send", "software"],
+  ["Reaching out to old customers is the thing I never get to. If the note was already written I'd hit send.", "c", "plan:send|quiet", "software|list"],
+  ["tell me who's behind on paying right now and which ones are always slow about it", "a", "late+slowpay", "list+list"],
+  ["raw material running out and suppliers that are late, those two things kill us", "c", "material|stock+never_came|lead_times", "list+list"],
+  ["best sellers, and then the junk that hasn't moved since last year", "a", "best+idle", "list+list"],
+  ["Want to see what Osprey Machine buys from us and what they quit buying", "a", "bought+dropped", "list+list"],
+  ["new customers this year and also who left", "c", "opened+quiet", "list+list"],
+  ["caught a bill entered double last month, and a price we charged somebody that was way off, both by pure luck", "a", "twice+slips", "list+list"],
+  ["I need the schedule off the whiteboard and I need to know what each job really cost me when its done", "c", "plan:schedule+plan:job_cost", "software+software"],
+  ["suppliers raising prices is one. the other is which of my customers are still paying the old price on that stuff", "a", "supplier+stale", "list+list"],
+  ["who buys cutting fluid, and which machine shops never have", "a", "buyers+never", "list+list"],
+  ["quotes, which ones did we win. and writing them up faster, that too", "c", "quotes+plan:quote", "list+software"],
+  ["who owes us, and can it do payroll", "a", "late+none", "list+limit"],
+  ["how'd we do this month against last month, and who are the ten biggest accounts", "c", "by_month+biggest", "list+list"],
+  ["OK so three things. Who hasn't ordered, who hasn't paid, and what am I about to run out of.", "a", "quiet+late+stock", "list+list+list"],
+  ["Machines going down and nobody saying so, stuff getting written on a clipboard and then typed up again, and the new guy asking the old guy how to do everything", "c", "plan:machine+plan:retype+plan:know_how", "software+software+software"],
+  ["biggest customers, margin by item, and how long each vendor takes to ship, I'd look at those every monday", "a", "biggest+margins+lead_times", "list+list+list"],
+  ["payroll takes me half of thursday", "a", "none", "limit"],
+  ["which of my salespeople is bringing in the most", "a", "none", "limit"],
+  ["we need certificates of analysis to go out with every drum", "c", "none", "software"],
+  ["freight is killing us, nobody can tell me which carrier is cheapest", "a", "none", "software|limit"],
+  ["Customers sending stuff back. I'd like to know why and how much of it there is, right now it just goes on a shelf by the door", "a", "none", "software"],
+  ["wish customers could place an order online themselves at midnight", "c", "none", "limit"],
+  ["only thing we run out of around here is coffee", "a", "none", "none"],
+  ["running out of room in the warehouse, where do I put everything", "c", "none", "software|none"],
+  ["guys show up late and I'm the one covering the counter", "a", "none", "none"],
+  ["my insurance price doubled this year, any way around that", "c", "none", "none"],
+  ["getting price tags printed for the showroom shelves", "a", "none", "software"],
+  ["OSHA wants the forklift training records and they're in a box somewhere", "c", "none", "software"],
+  ["in what order should I pick an order so I'm not walking the whole warehouse twice", "a", "none", "software"],
+  ["sales tax. different in every state, and I'm late on two of them", "c", "none", "limit"],
+  ["how much cash am I going to have at the end of next month after bills and payroll", "a", "none", "limit"],
+  ["safety data sheets, I can never find the current version when somebody asks", "c", "none", "software"],
+  ["track which lot of resin went in which batch in case something goes bad", "c", "none", "software"],
+  ["our website still has my dad's cell number on it", "a", "none", "limit"],
+  ["commission. I figure it on a napkin basically", "a", "none", "software|limit"],
+  ["scan a barcode and have it tell me what bin its in", "a", "none", "software"],
+  ["how does our price stack up against the other coatings guys", "c", "none", "limit"],
+  ["I pay my suppliers late sometimes because I lose track of what's due when", "a", "none", "software"],
+  ["waste. we dump maybe a pail a day cleaning out the tanks and nobody writes it down", "c", "none", "software"],
+  ["find me new customers, shops in the area that we dont sell to at all", "a", "none", "limit"],
+  ["color matching takes forever when they bring in a chip", "c", "none", "none|software"],
+  ["nothing really, phones ring, we answer em, it works", "a", "none", "none"]
+ ]
 }
