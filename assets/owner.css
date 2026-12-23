@@ -90,6 +90,9 @@
   .is-new .bw-c ~ .bw-c ~ .bw-l { animation-delay: 300ms; }
   .is-new .bw-c ~ .bw-c ~ .bw-c ~ .bw-l { animation-delay: 600ms; }
   .is-on-now .bw-c ~ .bw-c ~ .bw-c ~ .bw-l { animation: bw-draw 500ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+  /* a file on its way through (lib/passage_page.js): only the lines just drawn move */
+  .mv-live .bw-l.bw-l { animation: none; }
+  .mv-live.at-map .bw-l:nth-child(2), .mv-live.at-lists .bw-l:nth-child(4), .mv-live.at-today .bw-l:nth-child(6) { animation: bw-draw 300ms cubic-bezier(0.2, 0, 0, 1) backwards; }
 }
 @keyframes bw-draw { from { clip-path: inset(-4px 100% -4px 0); } to { clip-path: inset(-4px 0 -4px 0); } }
 @keyframes ow-ring-breathe { from { transform: scale(1); border-color: color-mix(in srgb, var(--blue) 45%, transparent); } 55%, to { transform: scale(1.35); border-color: transparent; } }
@@ -2283,4 +2286,115 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .bw-whole .ws-count { margin-top: 2px; font-weight: var(--regular); }
   .bw-whole .bw-jump { margin: 0 0 calc(-1 * var(--s-3)); }
   .bt-tb .bt-g { background: var(--ws-page); }
+}
+
+/* What came in and what it changed (lib/passage_page.js, docs/build/TOGETHER.md): the same drawing for the whole business,
+   lit where one file moved it, and each stage of the way under it as a row that opens. */
+.ob-moved .mv-c { padding: 0; margin: 0 0 var(--s-4); overflow: hidden; }
+.mv-h { padding: var(--s-4) var(--s-5) var(--s-3); }
+.mv-h h1 { margin: 0; font: var(--strong) var(--t-20, var(--t-16)) / var(--l-20, var(--l-16)) var(--font); }
+.mv-p ul { display: flex; margin: 0; padding: 0 var(--s-5); list-style: none; border-bottom: 1px solid var(--rule); overflow-x: auto; }
+.mv-p a { display: grid; gap: 2px; padding: var(--s-2) var(--s-4) var(--s-2) 0; margin-right: var(--s-4); border-bottom: 2px solid transparent; color: var(--ink-2); text-decoration: none; white-space: nowrap; }
+.mv-p a b { font: var(--strong) var(--t-14) / var(--l-14) var(--font); }
+.mv-p a span { font-size: var(--t-12); line-height: var(--l-12); }
+.mv-p a:hover b { color: var(--blue-ink); }
+.mv-p a[aria-current] { border-bottom-color: var(--blue); color: var(--ink); }
+.ob-moved .mv-f { margin: 0; padding: var(--s-3) var(--s-5); color: var(--ink-2); overflow-wrap: anywhere; }
+.bw h3 .mv-by { display: flex; align-items: center; gap: 6px; margin-top: 4px; color: var(--ink-2); white-space: nowrap; }
+.bw:has(.mv-by) h3 { height: 42px; }
+.bw:has(.mv-by) > .bw-l { margin-top: 54px; }
+@media (max-width: 900px) { .bw:has(.mv-by) h3 { height: auto; min-height: 18px; } .bw:has(.mv-by) > .bw-l { margin-top: 0; } }
+.bw h3 .mv-by b { color: var(--ink); font-weight: var(--strong); }
+.bw-n.is-still { border-color: var(--rule); background: none; }
+.bw-n.is-still :is(b, .bw-t span) { color: var(--ink-2); font-weight: var(--regular); }
+.bw-n.is-still .ic-tile { opacity: 0.45; }
+.bw-n.is-moved { border-color: var(--blue); }
+.bw-n.is-moved .bw-t span { color: var(--blue-ink); }
+.bw-w.is-on.is-still { stroke: var(--rule-2); stroke-width: 1; }
+.mv-r { border-top: 1px solid var(--rule); }
+.mv-s { border-bottom: 1px solid var(--rule); }
+.mv-s:last-child { border-bottom: 0; }
+.mv-s > summary, div.mv-s { display: grid; grid-template-columns: 220px minmax(0, 1fr) auto; gap: var(--s-4); align-items: baseline; padding: 10px var(--s-5); font-size: var(--t-14); line-height: var(--l-14); }
+.mv-s > summary { cursor: pointer; list-style: none; }
+.mv-s > summary::-webkit-details-marker { display: none; }
+.mv-s > summary:hover .mv-k { color: var(--blue-ink); }
+.mv-k { font-weight: var(--strong); }
+.mv-ms { color: var(--ink-3); font-size: var(--t-12); font-variant-numeric: tabular-nums; }
+.mv-s.is-wait { color: var(--ink-3); }
+.mv-more { padding: 0 var(--s-5) var(--s-4) calc(220px + var(--s-5) + var(--s-4)); }
+.mv-more p { margin: var(--s-2) 0 0; color: var(--ink-2); line-height: var(--l-run); max-width: 90ch; }
+.mv-l { margin: 0; padding: 0; list-style: none; }
+.mv-l li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
+.mv-t { width: 100%; border-collapse: collapse; }
+.mv-t :is(th, td) { padding: 6px var(--s-4) 6px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: baseline; font-size: var(--t-14); line-height: var(--l-14); }
+.mv-t th { font-size: var(--t-12); font-weight: var(--regular); color: var(--ink-2); }
+.mv-t td:first-child { white-space: nowrap; }
+.mv-t .ic-tile { margin-right: var(--s-2); vertical-align: middle; }
+@media (max-width: 900px) {
+  .mv-h, .ob-moved .mv-f { padding-inline: var(--s-4); }
+  .mv-p ul { padding-inline: var(--s-4); }
+  .mv-s > summary, div.mv-s { grid-template-columns: minmax(0, 1fr) auto; padding-inline: var(--s-4); gap: 2px var(--s-3); }
+  .mv-w { grid-column: 1 / -1; grid-row: 2; color: var(--ink-2); }
+  .mv-more { padding: 0 var(--s-4) var(--s-4); }
+  /* in a hand the way is what the file moved: the rest of the business is on its own screens */
+  .ob-moved .bw li:has(> .bw-n.is-still) { display: none; }
+  .mv-t, .mv-t tbody { display: block; }
+  .mv-t thead { display: none; }
+  .mv-t tr { display: flex; flex-wrap: wrap; gap: 2px var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--rule); }
+  .mv-t td { padding: 0; border: 0; }
+  .mv-t td:first-child { flex: 1 1 100%; white-space: normal; }
+  .mv-t td:empty { display: none; }
+}
+.mv-live { margin: var(--s-4) 0; }
+/* before Today opens, the way back is to setup */
+.ow-app.is-setup .om-back + :is(.ob, .om) .om-back { display: none; }
+/* a new client's first file, once through: the drawing on a wide screen and the stages on a phone, so what it found is next */
+.ow-setup > .mv-live.is-done .mv-r { display: none; }
+@media (max-width: 900px) { .ow-setup > .mv-live.is-done .mv-r { display: block; border-top: 0; } .ow-setup > .mv-live.is-done .bw { display: none; } }
+.mv-lines { padding: 0 var(--s-5) var(--s-3); }
+.mv-lines .mv-t :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.mv-ai .mv-by { display: inline-flex; align-items: center; gap: 6px; }
+.ow-app .mv-live { margin: var(--s-3) 0; }
+@media (max-width: 900px) { .mv-lines { padding-inline: var(--s-4); } .mv-lines .mv-t td:last-child { text-align: left; } }
+
+/* What waits for their yes, what Argo checked and the version before (docs/build/TOGETHER.md; lib/argo_page.js, lib/ai_here.js) */
+.bw-st.is-draft { color: var(--blue-ink); }
+.ar.ws-card { margin: 0 0 var(--s-4); padding: var(--s-4) var(--s-5); }
+.bw-two + .ar { margin-top: var(--s-4); }
+.ar-as { display: block; margin-top: 2px; font-size: var(--t-12); line-height: var(--l-12); }
+.ar > .ws-label { margin: var(--s-3) 0 var(--s-2); }
+.ar-c { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ar-c li { display: flex; gap: var(--s-2); align-items: flex-start; font-size: var(--t-14); line-height: var(--l-14); }
+.ar-c .ic { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+.ar-c .is-ok .ic { color: var(--ws-green); }
+.ar-c .is-open .ic { color: var(--ink-3); }
+.ar-c .is-no { font-weight: var(--strong); }
+.ar-c .is-no .ic { color: var(--ws-red); }
+.ar-why { margin: var(--s-3) 0 0; max-width: 90ch; line-height: var(--l-run); }
+.ar-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-3) var(--s-5); margin-top: var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.ar-two p { margin: 0; line-height: var(--l-run); }
+.ar-t { margin-top: var(--s-4); border-top: 1px solid var(--rule); }
+.ar-t td:nth-child(-n+3) { white-space: nowrap; }
+.ar-t td:last-child { color: var(--ink-2); overflow-wrap: anywhere; }
+.ar-back { display: flex; justify-content: space-between; align-items: center; gap: var(--s-4); margin-top: var(--s-4); }
+.ar-back p { margin: 0; line-height: var(--l-run); }
+.ar-back .ws-btn { flex: none; }
+.ar > .ow-note { margin: var(--s-3) 0 0; }
+.ah { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-4); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); }
+.ah:has(li) { border-color: var(--blue); }
+.ah > * { margin: 0; }
+.ah-s { color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-14); }
+.ah ul { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; list-style: none; }
+.ah li { display: flex; align-items: center; gap: var(--s-3); padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+.ah li b { flex: 1; min-width: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); overflow-wrap: anywhere; }
+.ah .ah-w { color: var(--ink-2); font-size: var(--t-14); }
+.ah .ws-btn { display: inline-flex; align-items: center; flex: none; min-height: 32px; text-decoration: none; }
+@media (max-width: 900px) {
+  .ar.ws-card { padding-inline: var(--s-4); }
+  .ar-two { grid-template-columns: minmax(0, 1fr); }
+  .ar-back { flex-wrap: wrap; }
+  .ar-t td:nth-child(-n+3) { white-space: normal; }
+  .ar-t td:first-child { flex: none; }
+  .ah li { flex-wrap: wrap; }
+  .ah li b { flex: 1 1 60%; }
 }

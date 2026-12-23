@@ -1,0 +1,81 @@
+# Working as one: Hubris, Poneglyph, Argo and Hermes on the owner's own business
+
+Hagen, 2026-12-22, by voice: "how are you going to build the platform in a way that allows Hubris, Poneglyph, Argo, and
+Hermes to all be right there working together in tandem" (Hagen, 2026-12-22). And: "they see all through our platform how
+all their data is being worked" (Hagen, 2026-12-22).
+
+Each system had a name and a line of text in its own corner. Now one thing is seen passing through all of them: a file,
+a name, or a list. A system's name never stands without its job: Hubris reads every line, Poneglyph maps it, Argo checks
+every change, Hermes connects their own AI.
+
+Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/ai_here.js`,
+`lib/argo_page.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
+
+## One file, watched
+
+A file sent from the app is answered while the work goes on (`lib/watched.js`): each stage is sent the moment the server
+has done it, with its own count and the time it took. Nothing is slowed down, and nothing is said before it is so.
+
+| Stage | What it says |
+|---|---|
+| Read | Lines and columns read, and what was left out, with why |
+| Set beside what you had | How many are new, already here, or changed |
+| Names joined | Which were found to be one, and which are asked about |
+| Laid on your map | What is new, by kind and by name |
+| Your software worked out again | Which lists moved, by how many, and any held |
+| On Today | What needs them now, and what is new because of this file |
+
+A file that can't be read stops at the first stage and says why. While setting up, the picture stands above the steps
+and can be opened again; someone setting up for the owner sees it with no links.
+
+## Followed, both ways
+
+| Address | What opens |
+|---|---|
+| `#business?moved=1` | What came in and what it changed, the newest file first |
+| `#business?moved=<time>` | One file, forward: everything it moved |
+| `#business?thing=<kind>&key=<key>&trail=1` | One name, back: the lines of their files it stands on, and on to Today |
+
+It is the build screen's drawing for the whole business (`lib/build_page.js`), lit where something moved. Today and each
+build screen link into it. Each file's passage is one line of the business's own log (`file_passed` in `hubris_log`), names and
+counts, never a dollar. It is read again for the person looking: a kind, list or name they may not see is left out, and a file that isn't
+theirs to open isn't there (`seenPassage`, `docs/build/ACCESS.md`).
+
+## Their own AI builds, and they say yes
+
+| What it does through Hermes | What happens |
+|---|---|
+| Reads, tries a list (`describe`, `query`, `map`, `objects`, `readings`, `recall`, `try_list`, `act`) | An answer. Nothing is kept |
+| `keep_list`, `drop_list` | A draft in the app. Nothing is on, changed or gone until the owner presses |
+| `propose`, `draft` | Waits on Today, as before |
+
+Until 2026-12-22 `keep_list` and `drop_list` changed the owner's lists themselves, on a yes said in the chat that Hubricon could not see.
+
+The draft shows up on whatever screen they are on, within seconds, and opens on the build screen: the words their AI says they
+used, what it reads, what it shows on their files today, what Argo checked, and the one it would replace beside it. Turn it
+on, change it first, or leave it off. It is checked again at the yes. `describe` then tells their AI what they answered. The same list
+can't be asked again for 30 days after a no. [sourced: supabase/migrations/20261221000002_connector_proposals.sql] [count]
+
+An owner with no AI connected sees none of this, and nothing says it is missing.
+
+## Argo, on each piece of software
+
+Under each list: the version that is on and since when, whether it works on today's files, what happened to it, who asked
+and in whose words, and the version before with "Put it back", one press. Read from the log and the kept list, never typed.
+
+## Checks
+
+- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs`: the real route and the real connector,
+  and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
+- `npm run verify -- app/file-through app/follow-back app/first-file-watched app/ai-builds`.
+
+## Not covered
+
+- Live connections and paper bills are read, but write no passage yet.
+- Whether Vercel sends each stage as it happens has not been seen. If it holds them back, they all show at the end.
+- `mcp_own_swap` and `mcp_own_save` are still in the database, and nothing calls them.
+- A file sent before 2026-12-22 has no passage, so the screen starts with the next one.
+
+## Next action
+
+Look at the preview link while a file goes in, and see whether the stages come one at a time.

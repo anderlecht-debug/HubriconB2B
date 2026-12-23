@@ -17,6 +17,7 @@ Read this before touching `lib/build_map.js`, `lib/build_trace.js`, `lib/build_s
 |---|---|
 | `#business?build=<name>` | A list the owner has on, or one ready for them to turn on. The same screen, in its own state |
 | `#business?build=<name>&row=<key>` | The same, with that row followed back instead of the first |
+| `#business?build=ai:<id>` | A list their own AI built, waiting for their yes (`docs/build/TOGETHER.md`): the same drawing, what Argo checked, and the one it would replace beside it |
 | `#business?build=gap:<id>` | Something bigger they asked for (`lib/takes.js`): what it would do and what it takes. Once something is built from that gap, it opens the build |
 | `#built` | The box they say it in, everything they run on in one drawing, and one table of their software |
 
@@ -42,6 +43,7 @@ Nothing on the screen is typed for the look of it.
 |---|---|---|
 | `on` | Running | The owner turned it on |
 | `ready` | Ready to turn on | Worked out on their files, not on yet |
+| `draft` | Waiting for your yes | Their own AI built it. Turn it on, change it first, or leave it off |
 | `waits` | Waiting on you | It needs a file that is not in |
 | `stuck` | Nothing to show today | Held after a change to its parts, or too much to work out |
 | `plan` | Not built yet | Asked for, and nothing is built from it |
@@ -65,8 +67,9 @@ quotes, jobs, pages and changes to a list are still kept, because keeping is wha
 - The box first, then the drawing of everything (`wholeWiring`): at most 8 pieces, and how many more are in the table. [sourced: lib/build_map.js wholeWiring] [count]
 - Then one table (`lib/built_table.js`), a row each: the name with their own words under it, what it found today, when it
   shows, and its state. What they asked for that is not built yet is in the same table. A row opens its build screen.
-- Change it, copy it, put it in a group, put back the earlier version and take it out are on the build screen, the last
-  few under More. Past 6 lists the table has a box to look through it, and the owner's groups. [sourced: lib/shelf_page.js MANY] [count]
+- Change it, copy it, put it in a group and take it out are on the build screen, the last few under More. Putting the
+  earlier version back is one press on the Argo card below, beside what happened to it (`lib/argo_page.js`). What waits for their yes
+  stands first in the table. Past 6 lists the table has a box to look through it, and the owner's groups. [sourced: lib/shelf_page.js MANY] [count]
 
 ## Who sees what
 

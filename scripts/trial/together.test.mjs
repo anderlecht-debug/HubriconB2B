@@ -1,0 +1,240 @@
+// Hubris, Poneglyph, Argo and Hermes working as one (docs/build/TOGETHER.md), on an invented company, over the real route and the
+// real connector: a file watched on its way through, followed both ways, a list the owner's AI built waiting for their
+// yes, and the earlier version back in one press. Then the ways to break it.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { stagesIn } from "../../assets/together.js";
+import { assistant } from "./connector.mjs";
+import { PLANTED } from "./next_files.mjs";
+import { appOf, listen } from "./serve.mjs";
+
+const app = await appOf({ key: "ashgrove", day: 12 }), { server, url } = await listen(app, 0), origin = url.slice(0, -1);
+const closing = [server];
+after(() => closing.forEach((s) => { s.closeAllConnections?.(); s.close(); }));
+/** One person signed in at one address: what they ask for, what they send, and a file they watch go through. */
+async function signedIn(door = "/", base = origin) {
+  const cookie = (await fetch(base + door)).headers.get("set-cookie").split(";")[0];
+  const get = async (q) => { const r = await fetch(`${base}/api/owner${q}`, { headers: { cookie } }); return { status: r.status, data: await r.json() }; };
+  const post = async (body) => { const r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, data: await r.json() }; };
+  const watch = async (name, text) => {
+    const seen = [], r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json", "x-watch": "1" }, body: JSON.stringify({ file: { name, text } }) });
+    if (!(r.headers.get("content-type") ?? "").startsWith("application/x-ndjson")) return { seen, status: r.status, data: await r.json() };
+    return { seen, ...(await stagesIn(r, (x) => seen.push(x))) };
+  };
+  return { get, post, watch, screen: async (p) => (await get(`?business=${encodeURIComponent(new URLSearchParams(p))}`)).data.html ?? "" };
+}
+const owner = await signedIn(), next = await (await fetch(`${origin}/files/next-invoices.csv`)).text(), stage = (r, k) => r.seen.find((x) => x.stage === k);
+
+test("a file is told stage by stage as it goes through, and what is told is what was planted in it", async () => {
+  const r = await owner.watch("MADE-UP-invoices-this-week.csv", next);
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.seen.map((x) => x.stage), ["start", "read", "beside", "joined", "map", "lists", "today"]);
+  const { left, saw, lines, cols } = stage(r, "read"), beside = stage(r, "beside"), customers = stage(r, "map").kinds.find((k) => k.kind === "customer");
+  assert.ok(cols.length > 3 && saw > lines && left.some((l) => /no date/.test(l)), JSON.stringify(left));
+  assert.equal(beside.changed, 1, "the one price corrected");
+  assert.ok(beside.added > 0 && beside.here > 0 && beside.now === beside.had + beside.added);
+  assert.ok(stage(r, "joined").names.some(([k]) => k === "customer"), "the customer written another way");
+  assert.deepEqual([customers.news, customers.names[0][1]], [1, PLANTED.customer]);
+  // the same picture is what the answer carries and what stands afterwards
+  assert.deepEqual(r.data.moved.beside, (({ stage: _s, kind: _k, ...x }) => x)(beside));
+  const stands = await owner.screen({ moved: r.data.moved.at });
+  for (const w of [PLANTED.customer, "MADE-UP-invoices-this-week.csv", "Hubris", "Poneglyph", "Argo"]) assert.ok(stands.includes(w), w);
+});
+
+test("the same file sent twice says that nothing in it is new", async () => {
+  const r = await owner.watch("MADE-UP-invoices-this-week.csv", next), b = stage(r, "beside");
+  assert.equal(r.status, 200);
+  assert.deepEqual([b.added, b.changed], [0, 0]);
+  assert.ok(b.here > 0);
+  assert.ok(stage(r, "map").kinds.every((k) => !k.news), "nothing is called new on the map either");
+});
+
+test("a file with nothing in it, or that can't be read, tells no stage it did not reach and leaves no picture", async () => {
+  const before = await owner.screen({ moved: "1" });
+  for (const [name, text] of [["MADE-UP-empty.csv", ""], ["MADE-UP-headings-only.csv", "Date,Customer,Item,Qty,Amount\n"], ["MADE-UP-not-a-table.csv", "hello\nthere\n"]]) {
+    const r = await owner.watch(name, text);
+    assert.notEqual(r.status, 200, name);
+    assert.ok(r.data.say, name);
+    assert.ok(!r.seen.some((x) => ["beside", "map", "lists", "today"].includes(x.stage)), `${name}: ${r.seen.map((x) => x.stage)}`);
+    assert.ok(!(await owner.screen({ moved: "1" })).includes(name), name);
+  }
+  assert.equal(await owner.screen({ moved: "1" }), before);
+});
+
+test("one half read says how much was left out and why, and counts only what was kept", async () => {
+  const [head, ...rows] = next.trim().split("\n"), date = head.split(",").findIndex((h) => /date/i.test(h));
+  const broken = rows.slice(-60).map((l, i) => (i % 2 ? l : l.split(",").map((c, j) => (j === date ? "n/a" : c)).join(",")));
+  const r = await owner.watch("MADE-UP-half.csv", [head, ...broken].join("\n"));
+  assert.equal(r.status, 200, r.data.say);
+  assert.ok(stage(r, "read").lines <= 31 && stage(r, "read").saw >= 59, JSON.stringify(stage(r, "read")));
+  assert.ok(stage(r, "read").left.some((l) => /no date/.test(l)));
+});
+
+test("anything on Today is followed back to the lines of the file it came from", async () => {
+  const { data: { view } } = await owner.get(""), gap = view.gaps.find((g) => g.on), html = await owner.screen({ thing: gap.on.thing, key: gap.on.key, trail: "1" });
+  assert.ok(html.includes("Needs you") && html.includes("data-wiring"), "the drawing, on to Today");
+  assert.match(html, /sales\.csv|MADE-UP-invoices-this-week\.csv/);
+  assert.match(html, /<td[^>]*>[\d,]+<\/td>|line [\d,]+/);
+  assert.ok(html.includes("What Hubris watches for"));
+});
+
+test("a warehouse hand and a salesperson see the same file only as far as their seat goes", async () => {
+  const bills = await (await fetch(`${origin}/files/next-bills.csv`)).text(), b = await owner.watch("MADE-UP-bills-this-week.csv", bills);
+  assert.equal(b.status, 200);
+  for (const role of ["sales", "warehouse"]) {
+    const p = await signedIn(`/as/${role}`), at = await p.screen({ moved: b.data.moved.at }), any = await p.screen({ moved: "1" });
+    assert.ok(!at.includes("MADE-UP-bills-this-week.csv") && !any.includes("MADE-UP-bills-this-week.csv"), `${role} sees no supplier bill`);
+    assert.ok(!any.includes("What Hubris watches for"), role);
+    assert.equal((await p.get("?ai=1")).status, 403, `${role} is not told what the owner's AI does`);
+    if (role === "warehouse") assert.doesNotMatch(any, /\$\d/);
+    assert.ok(!any.includes("Nothing has come in"), `${role} is not told that nothing came in when something did`);
+    if (role === "warehouse") assert.match(any, /The files that come in are not open to your role/);
+    assert.ok(!any.includes("is-wait"), `${role}: a stage they are not shown is left off, not left empty`);
+    const sent = await p.watch("MADE-UP-mine.csv", next);
+    assert.ok(![200].includes(sent.status) || !sent.data.moved?.today, role);
+  }
+});
+
+const query = (days) => ({ table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: days }] });
+const { data: { mcp } } = await owner.post({ mcp: { do: "key" } }), ai = assistant(mcp.link);
+const waits = async () => (await owner.get("?ai=1")).data.ai.waits, listNames = async () => (await owner.get("")).data.view.yours.lists.map((l) => l.name);
+const told = async () => (await ai.use("describe")).says;
+
+test("a list their AI builds arrives as a draft: nothing is on until the owner says so, and their AI is told", async () => {
+  assert.equal((await ai.start()).serverInfo.name, "hubricon");
+  assert.ok((await ai.tools()).some((t) => t.name === "keep_list"));
+  const had = await listNames(), r = await ai.use("keep_list", { name: "Owed over a month", asked: "who owes us for over a month", query: query(30) });
+  assert.ok(r.ok && /Waiting for the owner's yes/.test(r.says), r.says);
+  assert.deepEqual(await listNames(), had, "it is not on");
+  const [w] = await waits();
+  assert.deepEqual([w.name, w.what, w.list], ["Owed over a month", "A list to look at", true]);
+  const draft = await owner.screen({ build: `ai:${w.id}` });
+  for (const x of ["Waiting for your yes", "Your AI says you asked: “who owes us for over a month”", "data-argo-checks", "What it would show today", "Turn it on", "Change it first", "No, leave it off", "days past due over 30"]) assert.ok(draft.includes(x), x);
+  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Built");
+  const yes = await owner.post({ proposal: { id: w.id, yes: true, today: true } });
+  assert.equal(yes.status, 200, yes.data.say);
+  assert.equal(yes.data.open, "#business?build=Owed+over+a+month");
+  assert.deepEqual(await listNames(), [...had, "Owed over a month"]);
+  assert.match(await told(), /Owed over a month \(keep_list.*turned it on/);
+  assert.match(await owner.screen({ build: "Owed over a month" }), /data-argo[ >].*Your AI, with your yes/s);
+});
+
+test("a new version of one they have shows both, and the earlier one is back in one press", async () => {
+  await ai.use("keep_list", { name: "Owed over a month", asked: "make it two weeks", query: query(14) });
+  const [w] = await waits(), draft = await owner.screen({ build: `ai:${w.id}` });
+  for (const x of ["The one you have", "This one", "over 30", "over 14", "Turn on this version"]) assert.ok(draft.includes(x), x);
+  assert.match(await owner.screen({ build: "Owed over a month" }), /days past due over 30/, "the one they have still runs");
+  await owner.post({ proposal: { id: w.id, yes: true, today: true } });
+  assert.match(await owner.screen({ build: "Owed over a month" }), /days past due over 14.*The version before.*days past due over 30.*data-own-back="Owed over a month"/s);
+  assert.equal((await owner.post({ own: { do: "put_back", name: "Owed over a month" } })).status, 200);
+  const back = await owner.screen({ build: "Owed over a month" });
+  assert.match(back, /Put back to the version before/);
+  assert.match(back, /The version before.*days past due over 14/s);
+});
+
+test("a no is kept, told to their AI, and the same list can't be asked for again straight after", async () => {
+  await ai.use("keep_list", { name: "Owed ten days", asked: "ten days late", query: query(10) });
+  const [w] = await waits(), no = await owner.post({ proposal: { id: w.id, yes: false, today: true } });
+  assert.match(no.data.said, /stays off/);
+  assert.ok(!(await listNames()).includes("Owed ten days"));
+  assert.match(await told(), /Owed ten days \(keep_list.*said no/);
+  const again = await ai.use("keep_list", { name: "Owed ten days", asked: "ten days late", query: query(10) });
+  assert.match(again.says, /^Not proposed: the owner said no/);
+  assert.deepEqual(await waits(), []);
+  // the draft's own address says what became of it
+  assert.doesNotMatch(await owner.screen({ build: `ai:${w.id}` }), /data-proposal-yes/);
+});
+
+test("one changed first is turned on as the owner made it, and their AI is told so", async () => {
+  await ai.use("keep_list", { name: "Late payers", asked: "who is late", query: query(20) });
+  const [w] = await waits(), draft = await owner.screen({ build: `ai:${w.id}` }), from = `ready:ai:${w.id}`;
+  assert.ok(draft.includes(new URLSearchParams({ shape: "1", from }).toString().replace(/&/g, "&amp;")), "Change it first opens it by hand");
+  const form = await owner.screen({ shape: "1", from });
+  assert.match(form, /Its line: days past due over/);
+  assert.match(form, /name="value"[^>]*value="20"|value="20"[^>]*name="value"/);
+  const kept = await owner.post({ shape: { do: "keep", from, form: { name: "Late payers, my way", asked: "who is late", every: "5", value: "35" } } });
+  assert.equal(kept.status, 200, kept.data.say);
+  assert.ok((await listNames()).includes("Late payers, my way") && !(await listNames()).includes("Late payers"));
+  assert.match(await owner.screen({ build: "Late payers, my way" }), /Every Friday: orders, where open and days past due over 35/);
+  assert.deepEqual(await waits(), []);
+  assert.match(await told(), /Late payers \(keep_list.*changed it first, then turned it on, as Late payers, my way/);
+});
+
+test("an AI that proposes nonsense, or tries to turn something on by itself, turns nothing on", async () => {
+  const had = await listNames();
+  for (const [tool, args] of [
+    ["keep_list", { name: "x", asked: "x", query: { table: "secrets" } }], ["keep_list", { name: "<img src=x onerror=alert(1)>", asked: "<script>1</script>", query: query(1), on: true }],
+    ["keep_list", { name: "All of it", asked: "y", query: query(1), owner_said_yes: true }], ["propose", { action: "keep_list", target: { kind: "list", key: "Sneaky" }, args: { query: query(1) } }],
+    ["drop_list", { name: "No such list" }], ["turn_on", { name: "Owed over a month" }], ["act", { action: "own_put_back", target: { kind: "list", key: "Owed over a month" } }],
+  ]) {
+    const r = await ai.use(tool, args).catch((err) => ({ ok: false, says: err.message }));
+    assert.equal(r.ok, false, `${tool} ${JSON.stringify(args)}: ${r.says.slice(0, 200)}`);
+  }
+  assert.deepEqual([await listNames(), await waits()], [had, []]);
+  // the owner's own route takes no word from it either: its key opens nothing there
+  const key = new URL(mcp.link).pathname.split("/").at(-1);
+  assert.equal((await fetch(`${origin}/api/owner`, { method: "POST", headers: { authorization: `Bearer ${key}`, origin, "content-type": "application/json" }, body: JSON.stringify({ own: { do: "keep", key: "x" } }) })).status, 401);
+  // a name with markup in it is words on the screen, never markup
+  await ai.use("keep_list", { name: "<img src=x>", asked: "<b>bold</b>", query: query(20) });
+  const w = (await waits())[0];
+  if (w) { const html = await owner.screen({ build: `ai:${w.id}` }); assert.ok(!html.includes("<img src=x>") && !html.includes("<b>bold</b>")); await owner.post({ proposal: { id: w.id, yes: false } }); }
+});
+
+test("taking a list out waits for the owner too", async () => {
+  await ai.use("drop_list", { name: "Owed over a month" });
+  assert.ok((await listNames()).includes("Owed over a month"));
+  const [w] = await waits();
+  await owner.post({ proposal: { id: w.id, yes: true, today: true } });
+  assert.ok(!(await listNames()).includes("Owed over a month"));
+  assert.match(await told(), /Owed over a month \(drop_list.*took it out/);
+});
+
+test("a yes pressed twice at once turns one list on once, and nobody but the owner can answer", async () => {
+  await ai.use("keep_list", { name: "Twice", asked: "twice", query: query(25) });
+  const [w] = await waits();
+  for (const role of ["sales", "warehouse", "manager"]) assert.notEqual((await (await signedIn(`/as/${role}`)).post({ proposal: { id: w.id, yes: true } })).status, 200, role);
+  const got = await Promise.all([owner.post({ proposal: { id: w.id, yes: true } }), owner.post({ proposal: { id: w.id, yes: true } })]);
+  assert.ok(got.some((r) => r.status === 200));
+  assert.equal((await listNames()).filter((n) => n === "Twice").length, 1);
+  assert.doesNotMatch(await owner.screen({ build: "Twice" }), /data-own-back/, "and it is not its own earlier version");
+});
+
+test("turning the key off cuts their AI off at once", async () => {
+  await owner.post({ mcp: { do: "off" } });
+  await assert.rejects(ai.use("describe"));
+});
+
+test("somebody whose access is taken away sees nothing more, the picture and the lists included", async () => {
+  const p = await signedIn("/as/manager");
+  assert.ok((await p.screen({ moved: "1" })).length > 0);
+  const { data: { people } } = await owner.get("?people=1"), them = (people?.list ?? people ?? []).find((x) => x.role === "manager");
+  assert.equal((await owner.post({ people: { do: "remove", id: them.id } })).status, 200);
+  for (const q of ["", "?business=moved%3D1", "?business=build%3DPast%2Bdue", "?ai=1"]) assert.ok([401, 403].includes((await p.get(q)).status), q);
+});
+
+test("a business with nothing sent has no picture, and its first file is told as its first", async () => {
+  const fresh = await appOf({ key: "ashgrove", day: 12, fresh: true }), f = await listen(fresh, 0), base = f.url.slice(0, -1);
+  closing.push(f.server);
+  const them = await signedIn("/", base), r = await them.watch("MADE-UP-first.csv", next);
+  assert.equal(r.status, 200, r.data.say);
+  assert.equal(stage(r, "beside").first, true);
+  assert.ok(stage(r, "map").kinds.every((k) => k.news === k.now), "everything on the map is new");
+  assert.ok((await them.screen({ moved: r.data.moved.at })).includes("MADE-UP-first.csv"));
+});
+
+test("a list that can no longer be worked out is named and drawn as held, and one with an earlier version shows that", async () => {
+  const b = await appOf({ key: "ashgrove", day: 12 }), at = await listen(b, 0), base = at.url.slice(0, -1);
+  closing.push(at.server);
+  const { own } = await b.store.inputs(b.id), query = { table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: 30 }], group_by: [], measures: [], sort: [] };
+  const gone = { name: "Old reading", asked: "an old one", every: "day", reading: "gone_reading" };
+  const rows = [...own, gone, { ...gone, name: "Owed over a month", versions: [{ name: "Owed over a month", asked: "who owes us", every: "day", query, replaced_at: "2026-06-10T12:00:00.000Z" }] }];
+  await b.store.putInput(b.id, "own", { name: "Your own", rows, at: new Date().toISOString() });
+  const p = await signedIn("/", base), r = await p.watch("MADE-UP-invoices-this-week.csv", next), html = await p.screen({ moved: r.data.moved.at });
+  assert.match(html, new RegExp(`${rows.length - 1} of ${rows.length} were worked out on it`));
+  assert.match(html, /Old reading is held and shows nothing\. Owed over a month shows its earlier version\./);
+  assert.match(html, /Held, showing nothing/);
+  assert.match(await p.screen({ build: "Old reading" }), /It could not be worked out, so it is held and shows nothing/);
+  const back = await p.screen({ build: "Owed over a month" });
+  assert.match(back, /the version before it is showing/);
+  assert.match(back, /data-own-back/);
+});
