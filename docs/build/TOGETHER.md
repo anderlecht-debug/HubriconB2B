@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/called.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -82,22 +82,22 @@ Everything the list holds (`lib/draft_parts.js`): how each figure is worked out,
 else is drawn on it; and the names and labels their AI wrote, said to be its words. "It only shows" is said only of a list with
 nothing to fill in or press.
 
-- **A figure that is typed in says so.** A calculation can be a number and nothing else, under any name: "overdue balance", the same
-  dollars for every customer. `lib/typed_in.js` finds one by giving everything the formula reads other values and seeing whether the answer
-  moves. Argo's check says it is a thing to look at, and it stays marked "typed in, not from your files" on the list, on Today, in a
-  download and on paper, with no line of a file beside it as its proof. A number that stands in where the files have none is marked
-  too. So is one worked out with a typed number, whether it was added, taken off, multiplied or divided by. The mark
-  goes wherever the figure goes, and the sum itself is in words before the yes. Of our own recipes only `margin_fell` and
-  `ordering_less` hold a number, and they are named in the code. The same sums sent by an owner's AI are marked.
-- **A figure is what it is called** (`lib/called.js`). The files hold what is overdue, owed, on hand, paid. One called by such a name and
-  not worked out from it is refused at the connector, which tells their AI why, what to work it out from, and what to call it
-  instead. One already waiting is not drawn. Where the owner gives the name by hand, a sentence under the list says it.
-- **No name or label passes for ours** (`lib/ai_words.js`). One that names Hubricon or one of the four systems, carries a phone
-  number or a web address, or mixes two alphabets is refused at the connector, and checked again before it is shown. A customer of
-  theirs called Argo Supply is still Argo Supply. A character that can't be seen is taken out of every word.
-- **No name or label says a figure of its own.** Dollars, or a named customer said to owe, are refused there. A name may still say
-  the number its own list looks for.
-- **Their AI's reason is held to the same.** It may not speak for us or press for a yes. One already waiting is drawn with its reason left out.
+Nothing is judged by its words. Until 2026-12-23 names, labels and reasons were refused by which words they used.
+Of 98 honest lists, 14 were turned away [measured: independent test, 2026-12-23] [count], and an invented debt still got through. What is certain is said instead.
+
+- **Every sum their AI made says how it is worked out** (`lib/worked_out.js`), in our words, made from the sum itself and never from
+  what the AI says of it: that what it calls Still owed is money open, times orders. A typed number in the sum is printed there with
+  the rest. A figure that is one plain field of the map is said by the map's own name for it wherever the AI's label is another.
+  It is one line over the rows: on the draft, on Today, on the list, on one thing's page, on paper, and in a download's heading.
+- **It stays after the yes.** The kept list carries which sums and which words are the AI's (`ai`), through Copy it, Change it first
+  and Put it back, until the owner changes that sum or that word by hand. It is not part of what a list is, so it never makes a new version.
+- **What an AI wrote is marked as its words.** It says so by the list's name and by its reason. It is plain text,
+  never a link of its own and never beside a line of ours that seems to vouch for it.
+- **Argo says only what it checked:** that every figure is worked out from their files, with how shown beside each. No tick says a figure is right.
+- **A sum of an AI's is not added into the month** (`lib/work.js`), and nor is a number typed in.
+- **What is refused is refused for what it is, not what it says:** a number and nothing else standing in for a figure
+  (`lib/typed_in.js`, which gives everything the formula reads other values and sees whether the answer moves) is said to be one to
+  look at; a field the map does not have, or more than the length allowed, is refused. A character that can't be seen is taken out of every word.
 
 An owner with no AI connected sees none of this, and nothing says it is missing.
 
@@ -115,7 +115,7 @@ The press goes back from the version on that screen only, so two people pressing
 
 ## Checks
 
-- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/called.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
+- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/worked_out.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
   have moved is set beside what moved, counted from the lines themselves. Run it after a change to what a

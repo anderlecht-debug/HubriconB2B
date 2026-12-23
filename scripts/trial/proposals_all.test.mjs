@@ -3,7 +3,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { PROPOSABLE } from "../../lib/mcp/proposals.js";
-import { ACTIONS, ontologyOf } from "../../lib/ontology.js";
+import { ACTIONS, WRONGS, ontologyOf } from "../../lib/ontology.js";
 import { assistant } from "./connector.mjs";
 import { appOf, listen } from "./serve.mjs";
 
@@ -46,6 +46,23 @@ test("every action the connector can propose is kept by the owner's yes", async 
   await go("add_material", { kind: "item", key: coded._key }, full("add_material", { item: "Made-up resin", qty_per: 2, unit_cost_usd: 3.5 }));
   now = await go("edit", on, { property: "kind", value: "Machine shop" });
   assert.equal(now.get("customer", who._key).kind, "Machine shop");
+  // the answers Today keeps can come from their AI too
+  now = await go("heard_from", on, full("heard_from", { about: "paying", said: "Friday", item: coded.item, until: "2026-06-19" }));
+  assert.equal(now.things("answer").at(-1).said, "Friday");
+  const wrong = { wrong: Object.values(WRONGS)[0], paper: "M-1001", until: "2026-06-19", item: coded.item, should_be_usd: 10, amount_usd: 25 };
+  await go("dispute_bill", { kind: "supplier", key: now.things("supplier")[0]._key }, full("dispute_bill", wrong));
+  now = await go("fix_invoice", on, full("fix_invoice", wrong));
+  const bad = now.things("correction").at(-1);
+  assert.equal(bad.fixed, null, "still to be put right");
+  now = await go("mark_fixed", { kind: "correction", key: bad._key }, full("mark_fixed", { fixed: day }));
+  assert.equal(now.get("correction", bad._key).fixed, day);
+  now = await go("set_price", { kind: "item", key: coded._key }, full("set_price", { unit_price_usd: 41.5 }));
+  assert.equal(now.get("item", coded._key).list_price_usd, 41.5);
+  // an order they are still waiting on
+  const pos = (await store.inputs(id)).pos ?? [], due = { line: pos.length + 2, supplier: now.things("supplier")[0].name, po: "PO-MADE-UP", code: coded.code, what: coded.item, ordered: "2026-05-13", qty: 5, received: null };
+  await store.putInput(id, "purchase_orders", { name: "purchase-orders.csv", rows: [...pos, due], at: new Date().toISOString() });
+  const order = (await ont()).things("purchase_order").find((o) => o.open || o.expected);
+  await go("mark_order", { kind: "purchase_order", key: order._key }, full("mark_order", { did: "still coming", day: "2026-06-30" }));
   assert.deepEqual([...tried].sort(), [...PROPOSABLE].sort(), "none was left out");
 });
 
