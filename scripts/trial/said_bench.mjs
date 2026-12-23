@@ -19,7 +19,7 @@ import path from "node:path";
 import { gapsView } from "../../lib/owner_gaps.js";
 import { INTENTS } from "../../lib/own_intents.js";
 import { COMPANIES } from "./companies.mjs";
-import { inputsOf } from "./ear.mjs";
+import { inputsOf, withQuote } from "./ear.mjs";
 
 const split = (s) => s.split("+").map((x) => x.split(/[|,]/));
 const read = (rows) => rows.map((r) => (Array.isArray(r) ? { words: r[0], at: r[1], asks: split(r[2]), kinds: split(r[3]), part: r[4] ?? null } : r));
@@ -43,7 +43,7 @@ export function idOf(own) {
 }
 
 let files = null;
-const inputsAt = (at) => (files ??= { a: inputsOf(COMPANIES.ashgrove), c: inputsOf(COMPANIES.corvale) })[at];
+const inputsAt = (at) => (files ??= { a: withQuote(inputsOf(COMPANIES.ashgrove)), c: withQuote(inputsOf(COMPANIES.corvale)) })[at];
 /** What one sentence is answered with: the first answer, whatever else it says it heard, the choices offered, and what it says it left out. */
 export function answered(words, at) {
   const f = inputsAt(at), view = (gap) => { const v = gapsView({ gaps: [{ id: "g", words, at: f.asOf, ...gap }], inputs: f.inputs, asOf: f.asOf }); return { g: v.gaps[0], lists: v.ready.map((p) => ({ key: p.key, id: idOf(p.own) })) }; };

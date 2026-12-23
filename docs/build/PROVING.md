@@ -98,7 +98,8 @@ weekday ("every Friday" shows on Fridays), and a customer named is the only one 
 
 ### Hears the gap
 
-`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer beside the right one: a list, a piece of
+`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer [measured]
+beside the right one: a list, a piece of
 software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong and unsure are never
 added up: wrong is another answer claimed as the one, unsure claims nothing. No AI is asked.
 
@@ -121,6 +122,7 @@ cause fixed (an item named is not yet who quit buying it), which takes wrong to 
 
 The other two sets were in view while the reader was built, so they show only that nothing is lost: a tester's 98 went from [measured] [count]
 51 / 22 / 25 to 80 / 0 / 18, and the builder's own 99 from 55 / 14 / 30 to 79 / 0 / 20. [measured: on invented sentences] [count]
+The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
 A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
 
 ### Their own kinds
@@ -183,7 +185,7 @@ Ashgrove Industrial Supply, the wholesaler:
 | Month three | What is about to run out | The app; it waits for a stock count | | | [measured] |
 | Month four | Which machine shops aren't buying inserts from me | The app | 91% | 78% | [measured] |
 | Month five | My twenty biggest accounts this quarter, up or down | The app | 100% | 100% | [measured] |
-| Month six | Which quotes turned into orders | The app; it waits for a quote logged on a customer's page | | | [measured] |
+| Month six | Which quotes turned into orders | The app: software to keep each quote in, since 2026-12-22, and the list once one is logged | | | [measured] |
 
 Corvale Coatings, the maker:
 
@@ -218,9 +220,9 @@ the app, and the owner turning it on puts it on Today. On the first run the prod
    builds for "who hasn't ordered lately" shows ten rows, the longest gone first, and most of them are not news. The one
    for spending half as much names more of the accounts that leave within four weeks, and most of its rows are accounts
    that are fine. No part does both. [measured: the watches table `gaps.mjs` prints]
-3. **Four of the 17 lists are right and empty until the owner gives a fact.** A stock count, a stock count of materials, [measured] [count]
-   what each product is made of, and quotes. Each says which, and where to give it. The last two are entered by hand in
-   Your business; no file is read for them yet.
+3. **Three of the 17 lists are right and empty until the owner gives a fact.** A stock count, a stock count of materials, [measured] [count]
+   and what each product is made of. Each says which, and where to give it. The last is entered by hand in Your business. A fourth, [measured] [count]
+   quotes, is never offered empty since 2026-12-22: until one is logged, the answer is software to keep them in.
 4. **"Prices left behind" cannot tell a price left on purpose from one forgotten** until the owner enters the agreed
    ones. Every row it shows is true in the first sense [measured: on the invented companies].
 
@@ -272,7 +274,7 @@ materials running short. Every list opens as a full screen with its filters (`li
 |---|---|---|
 | We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
 | The owner tells us their gaps in their own words | **Holds on invented owners.** A gap can be said any day in the signed-in app and is kept as said. The right list comes back for all 17 of these sentences, which it was built with in view, and for 50 of 72 it was never shown | [measured] [count] |
-| We build each gap into their business, with nothing ready-made | **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 4 of them empty until the owner gives a fact.** Nothing was written for one company | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 3 of them empty until the owner gives a fact, and quotes answered with software to keep them in.** Nothing was written for one company | [measured] [count] |
 | Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report the past due and slow to pay lists are empty and name the export they need | [measured: seed 101] [count] |
 | Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. The parts for these 17 gaps were built once, for everyone | [measured] [count] |
 

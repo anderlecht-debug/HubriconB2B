@@ -293,7 +293,9 @@ Teach it by adding a sentence where one is misheard, then run `node scripts/tria
 
 **Four answers (2026-12-22).** Before it is settled which list a sentence means, it is settled what kind of answer it wants
 (`lib/own_propose.js` readingsOf). To know something from files they already send is a list. To keep track of something,
-plan it or run it is a piece of software, and the words are handed over to what composes one (`compose`, `lib/owner_gaps.js`). What
+plan it or run it is a piece of software, and so is a thing named with the steps it moves through (`lib/takes.js` namesSteps). A list of what
+only gets in by hand, such as quotes, is never chosen while none is in, since it would come up empty. For software
+the words are handed over to what composes one (`compose`, `lib/owner_gaps.js`). What
 Hubris never does (send, write into their accounting, take their customers' orders) or cannot see in their files is said in one plain
 line (`lib/takes.js` LIMITS). Anything else is not sure: the closest choices are offered and nothing is called built. The app and the
 owner's own AI go through the same choice, and a test holds them to one answer. A sentence that asks for two or three things
