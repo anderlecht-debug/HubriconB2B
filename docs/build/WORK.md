@@ -72,7 +72,7 @@ What was worked in a month, by list and by person, is on the month's page (`docs
 ## Proof
 
 - `lib/work.test.mjs`: the rules above, and the whole walk through the route, on an invented business.
-- `npm run verify -- app/work`, at computer and phone width: the owner gives three late invoices to the office person,
+- `npm run verify -- app/work`: the owner gives three late invoices to the office person,
   who marks one waiting with a note from their own Today; the owner reads it; a file with that one paid closes it.
 
 ## Next action

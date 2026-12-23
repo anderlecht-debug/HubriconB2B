@@ -49,7 +49,7 @@ The limits, Claude's choice, to change when a client needs it:
 ## Proof
 
 - `lib/pages.test.mjs`: the rules above, and the whole way through the route, on an invented business.
-- `npm run verify -- app/pages`, at computer and phone width: made from three kept tools, given to the warehouse, and
+- `npm run verify -- app/pages`: made from three kept tools, given to the warehouse, and
   left open on a full-size wall screen with the connection cut and brought back.
 
 ## Next action
