@@ -249,7 +249,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **What can't be told is asked.** A new line beside one that is gone and differs in one thing is asked about: "Is this the same one, changed?" Until
   they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed, each with a tick to do the same here.
 - **Money somebody isn't shown** is dropped from the kind before a sheet is read for them, so no change, count or right guess gives it away.
-- **Numbers.** The owner's own job numbers fill a numbered property as they are, blank ones get the next, and the next is past the highest. A number
+- **Numbers.** The owner's own job numbers fill a numbered property as they are (`sheet` may name their heading), blank ones get the next, and the next is past the highest. A number
   another thing ever had is left out and said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
   signed is closed to a sheet: the rest still comes in, and which ones stayed is said.
 - **Take it back out** removes what it added and puts back what it changed or took out. What was changed by hand since stays, and that is said.
