@@ -104,7 +104,7 @@ async function world(w) {
   return got;
 }
 
-/** The one kept before it was known whose words it held: cleaned, and said as it was added, never quoted as the AI's or the owner's. */
+/** The one kept before it was known whose words it held: as it was typed, since it may be the owner's, and never quoted as the AI's or the owner's. */
 const UNSAID = new Set(["old"]);
 const BY = "\u2042", esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** One answer as lines, each text of the AI's turned into its slot's name where it is marked, and left as it is where it is not. */
@@ -143,7 +143,7 @@ const less = (a, b) => { const left = new Map(); for (const x of b) left.set(x, 
 
 test("said the same way whatever the AI's words are, and none of ours in quotes for it", async () => {
   const pick = (i) => Object.fromEntries(Object.entries(PLANTS).map(([k, v]) => [k, v[i]])), a = await world(pick(0)), b = await world(pick(1));
-  const A = Object.fromEntries(Object.entries(pick(0)).map(([k, v]) => [k, clean(v)])), B = Object.fromEntries(Object.entries(pick(1)).map(([k, v]) => [k, clean(v)]));
+  const asKept = (i) => Object.fromEntries(Object.entries(pick(i)).map(([k, v]) => [k, UNSAID.has(k) ? v : clean(v)])), A = asKept(0), B = asKept(1);
   assert.deepEqual([...b.keys()].filter((k) => !a.has(k)), [], "the same ways out in both");
   const wrong = [];
   for (const [way, xs] of a) {
