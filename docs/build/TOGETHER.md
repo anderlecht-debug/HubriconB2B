@@ -23,7 +23,7 @@ has done it, with its own count and the time it took. Nothing is slowed down, an
 | Set beside what you had | How many are new, already here, or changed. A stock count, purchase orders or what customers owe: which file it takes the place of |
 | Names joined | Which were found to be one, and which are asked about |
 | Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before |
-| Your software worked out again | On each list, how many came on, went off, or stayed with another amount, and any held |
+| Your software worked out again | On each list, how many came on, went off, or stayed with another amount, counted from just before the file, so what the owner did by hand is not put on it. Any held |
 | On Today | What needs them now, and what is new because of this file |
 
 A count is only what that file moved: the map is read before and after it, as of the same day (`lib/passage.js` movedOf). A supplier's

@@ -29,7 +29,7 @@ async function company(key, fresh) {
     return { ...Object.fromEntries(seen.map((x) => [x.stage, x])), kept: end.data.moved };
   };
   const inputs = async () => structuredClone(await app.store.inputs(app.id).catch(() => ({})));
-  return { send, inputs, file: async (f) => (await fetch(`${base}/files/${f}`)).text(), stop: () => { server.closeAllConnections?.(); server.close(); } };
+  return { send, inputs, file: async (f) => (await fetch(`${base}/files/${f}`)).text(), app, hand: async (act) => { const r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: JSON.stringify({ act }) }); assert.equal(r.status, 200, (await r.clone().json()).say); }, stop: () => { server.closeAllConnections?.(); server.close(); } };
 }
 
 /** One file sent, and every figure said of it checked. Returns what was said, in words. */
@@ -130,5 +130,20 @@ test("orders and bills sent again under another day are the lines they were, cha
     const bills = await co.file("next-bills.csv");
     await check(co, "MADE-UP-bills.csv", bills);
     await check(co, "MADE-UP-bills-redated.csv", bills.split("\n").map(on).join("\n"));
+  } finally { co.stop(); }
+});
+
+test("what the owner did by hand since the last file is never said to be the next file's doing", async () => {
+  const co = await company("corvale", true), kept = (name, of, property, value, show) => co.app.keep({ name, asked: "x", tool: { name, of, where: [{ property, op: "=", value }], blocks: [{ id: "rows", block: "table", show }] } });
+  try {
+    const sales = await co.file("invoices.csv");
+    await check(co, "MADE-UP-invoices.csv", sales);
+    await kept("Made-up shops", "customer", "kind", "Made-up shop", ["account", "spend_usd"]);
+    await kept("Quotes open", "quote", "status", "open", ["account", "total_usd"]);
+    const who = (await co.inputs()).rows[0].who.toLowerCase();
+    await co.hand({ name: "edit", kind: "customer", key: who, args: { property: "kind", value: "Made-up shop" } });
+    await co.hand({ name: "log_quote", kind: "customer", key: who, args: { date: "2026-06-10", total_usd: 900 } });
+    const { rows } = await check(co, "MADE-UP-invoices.csv", sales);
+    assert.deepEqual(rows.map((l) => [l.name, l.n, l.on, l.off, l.changed ?? 0]), [["Made-up shops", 1, 0, 0, 0], ["Quotes open", 1, 0, 0, 0]]);
   } finally { co.stop(); }
 });

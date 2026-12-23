@@ -278,7 +278,8 @@ test("a list that can no longer be worked out is named and drawn as held, and on
   const rows = [...own, gone, { ...gone, name: "Owed over a month", versions: [{ name: "Owed over a month", asked: "who owes us", every: "day", query, replaced_at: "2026-06-10T12:00:00.000Z" }] }];
   await b.store.putInput(b.id, "own", { name: "Your own", rows, at: new Date().toISOString() });
   const p = await signedIn("/", base), r = await p.watch("MADE-UP-invoices-this-week.csv", next), html = await p.screen({ moved: r.data.moved.at });
-  assert.match(html, new RegExp(`${rows.length - 1} of ${rows.length} were worked out on it`));
+  // they were on before the file came, so what moved is told from just before it, and not from this file on
+  assert.match(html, new RegExp(`3 of ${rows.length} changed`));
   assert.match(html, /Old reading is held and shows nothing\. Owed over a month shows its earlier version\./);
   assert.match(html, /Held, showing nothing/);
   assert.match(await p.screen({ build: "Old reading" }), /It could not be worked out, so it is held and shows nothing/);
