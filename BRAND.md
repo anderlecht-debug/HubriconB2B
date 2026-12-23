@@ -67,8 +67,9 @@ is about `/app` and Hagen's own page; it adds to v15 and takes out its four figu
 - **Settings gives the address** where it says to write to us, and every row there has its icon.
 - **Hagen's own page follows the same rules.** Today opens on what needs them; the day's totals are the last row of the
   table they total. No step is numbered: one is ticked, one is next. A link is blue and underlined when pointed at.
-- **On the calling screen only the words to say are large,** because they are read aloud. The name, the number and the
-  labels are working type.
+- **On the calling screen what the step has to do is the largest reading,** because it is glanced at mid-call. Nothing there
+  is a line to read out, and the five steps are a bar that stays in sight: the one place in the signed-in product with a
+  fixed order, shown by name and not by number.
 
 ## v16, 2026-12-22: the hiring band is a word, not a picture
 
@@ -143,8 +144,9 @@ section of `assets/enterprise.js`):
 The rules: the look is the product's own (the `--ws-*` tokens, 3px corners, hairlines, a near-black bar that says the
 company is invented, no window dots). **Nothing in a piece is typed.** `node scripts/platform-art/live.mjs` asks the
 product's own code and writes the HTML (`scripts/platform-art/drawn/live-*.html`); `product_pages.py` and
-`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails when a page shows what the product
-no longer gives. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
+`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails on any figure, day, name or row of a
+piece that is not what the product says today, and on a dollar figure, day or percent typed beside one. New words wait in
+`WAITS` (live.mjs) until Hagen has said yes to them, and what /argo does not show yet is named in the test. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
 pane's rows arriving, and nothing at all when they ask for less motion.
 
 The six films on /hubris were filmed again on the product as it is now (`scripts/broll/film-app.cjs`): a lighter dim

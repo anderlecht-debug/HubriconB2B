@@ -3,7 +3,8 @@
  * at each width in WIDTHS (or `widths`). `go` is handed { page, url, world, shot, check, phone, context }:
  *   check(what, ok, saw)  one claim, in plain words, with what was seen when it is false
  *   shot(name)            a picture kept as evidence
- * An app journey can ask for its own company and day with `world` (appWorld in world.mjs).
+ * An app journey can ask for its own company and day with `world` (appWorld in world.mjs). A booking journey that needs
+ * Hagen's side too says `shared`: the funnel and the private page on one database (scripts/trial/teams.mjs).
  * Beside its own checks every journey fails on an uncaught error, an error in the console, a request to this machine
  * that failed, a broken picture, or a page wider than the screen.
  * Add a journey with the feature it proves. Never loosen a check to get one through: a failing check is a finding.
@@ -23,6 +24,7 @@ import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
+import { TOGETHER } from "./journeys_together.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -128,6 +130,119 @@ export const JOURNEYS = [
       check("the confirmation names the day", /Monday|Tuesday|Wednesday|Thursday|Friday/.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 200));
       check("one confirmation email was written", world.mails.length === 1, `${world.mails.length}`);
       await shot("confirmed");
+    },
+  },
+  {
+    surface: "book", name: "no-room-yet", shared: true, says: "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
+    world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
+    allow: [/\b422\b/],   // a pasted link that is not a room is turned down on purpose
+    async go({ page, world: w, check, shot, context }) {
+      const ROOM = "https://meet.google.com/new-room-now", words = (p = page) => p.locator("main:visible").innerText();
+      await page.clock.install({ time: new Date("2026-12-22T16:00:00Z") });
+      await bookOne(page, w.url);
+      const join = page.locator("#bk-join-a"), said = await join.innerText();
+      check("days ahead the way in says when it is for", /^Join on \w{3}, Dec \d+ at \d+:\d\d [AP]M$/.test(said), said);
+      check("the email says the same", w.mails[0].text.includes(`${said} CST: https://www.hubricon.com/join/`), w.mails[0].text.slice(0, 300));
+      await shot("confirmed");
+      // the link is the live site's; here the same address is on this machine
+      const at = w.url + new URL(await join.getAttribute("href")).pathname, [meet] = await w.sql("select id, starts_at from meets");
+      const press = async () => { const r = await page.request.get(at, { maxRedirects: 0 }); return [r.status(), r.headers().location ?? null]; };
+      check("the button is that demo's own address", at.endsWith(`/join/${meet.id}`), at);
+
+      const owner = await context.newPage(), left = [];
+      owner.on("request", (r) => { if (r.url().startsWith("https://meet.google.com/")) left.push(r.url()); });
+      await owner.goto(at, { waitUntil: "load" });
+      await owner.waitForFunction(() => document.querySelector("[data-said]")?.textContent);
+      const early = await words(owner), when = await page.locator("#bk-when").evaluate((el) => el.firstChild.textContent);
+      check("pressed early, it is the right place and says when", /You're in the right place/.test(early) && early.includes(when), early);
+      check("nothing of ours is on it", !/google|settings|admin|\$/i.test(early), early);
+      const see = async (name, p) => {
+        await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))).then(() => {}));   // the panel slides in: measured where it lands
+        const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        check(`${name} is no wider than the screen`, over <= 1, `${over}px too wide`);
+        await p.screenshot({ path: await shot.path(name) });
+      };
+      await see("early", owner);
+      const start = new Date(meet.starts_at).getTime();
+      w.setNow(start - 5 * 60e3);
+      await owner.reload({ waitUntil: "load" });
+      check("minutes before, it says to stay and how to reach us", /Your call starts soon/.test(await words(owner)) && /hagen\.simmons@hubricon\.com/.test(await words(owner)), await words(owner));
+      await see("soon", owner);
+      w.setNow(start + 4 * 60e3);
+      await owner.clock.runFor(9000);
+      await owner.waitForFunction(() => /Sorry to keep you waiting/.test(document.body.innerText));
+      check("once its time has come the page says so by itself", true);
+      await see("late", owner);
+      check("no owner was sent anywhere yet", left.length === 0, left.join(" "));
+
+      // Hagen's side: the day before, on the page he opens first
+      w.setNow("2026-12-22T16:05:00Z");
+      await context.addCookies([{ name: "hagen", value: "1", url: w.url }]);
+      await page.goto(`${w.url}/admin`, { waitUntil: "load" });
+      await page.waitForSelector("[data-room-ask]");
+      const ask = await page.locator("[data-room-ask]").innerText(), box = await page.locator("#cp-ask").boundingBox();
+      check("Today names the demo and says how to get a link", /Trinity Metal Works/.test(ask) && /New meeting/.test(ask) && /Create a meeting for later/.test(ask), ask);
+      check("the box is on the first screen", box.y + box.height <= page.viewportSize().height, JSON.stringify(box));
+      await shot("asked-today");
+      await page.goto(`${w.url}/admin#meet=${meet.id}`, { waitUntil: "load" });
+      await page.waitForSelector("[data-booked]");
+      check("the demo itself asks too, once", (await page.locator("[data-room-ask]").count()) === 1 && !/No shared Meet link/.test(await words()), await words());
+      await shot("asked-one");
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.waitForSelector("[data-coming] tbody tr");
+      await shot("asked-demos");
+      await page.fill("#cp-ask", "https://zoom.us/j/123456");
+      await page.click("[data-room-ask-form] [type=submit]");
+      await page.waitForFunction(() => /isn't a Google Meet link/.test(document.querySelector("p[data-room-ask-said]")?.textContent ?? ""));
+      check("what he pasted is still there to mend", (await page.inputValue("#cp-ask")) === "https://zoom.us/j/123456", await page.inputValue("#cp-ask"));
+      check("and nothing was kept", (await press())[0] === 200, JSON.stringify(await press()));
+      await shot("refused");
+      await page.fill("#cp-ask", " meet.google.com/new-room-now?authuser=0 ");
+      await page.click("[data-room-ask-form] [type=submit]");
+      await page.waitForSelector("[data-coming] [data-join-call]");
+      check("the box is gone and it says what happened", !(await page.locator("[data-room-ask]").count()) && /Saved\./.test(await page.locator("[data-room-ask-said]").innerText()), await words());
+      check("one button goes into the room, with what lets the owner in", (await page.locator("[data-coming] [data-join-call]").getAttribute("href")) === ROOM && /signed in to the Google account that made the link/.test(await page.locator("[data-coming]").innerText()), await page.locator("[data-coming]").innerText());
+      const row = await page.locator("[data-coming] [data-join-call]").boundingBox();
+      check("that button is on the screen without sliding the table", row.x >= 0 && row.x + row.width <= page.viewportSize().width, JSON.stringify(row));
+      await shot("room-set");
+
+      check("the same press goes to the room", JSON.stringify(await press()) === JSON.stringify([302, ROOM]), JSON.stringify(await press()));
+      w.setNow(start + 5 * 60e3);
+      await owner.clock.runFor(9000);
+      for (let i = 0; i < 50 && !left.length; i++) await new Promise((ok) => setTimeout(ok, 100));
+      check("the owner still waiting was taken there by the page itself", left[0] === ROOM, left.join(" "));
+      await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
+      await page.waitForSelector("[data-try]");
+      check("Today asks for nothing now", !(await page.locator("[data-room-ask]").count()), "still asks");
+      await shot("today-after");
+    },
+  },
+  {
+    surface: "book", name: "join-page", shared: true, says: "the address to join a moved, cancelled, passed, unknown or failing call says which it is and what to do",
+    world: { now: () => new Date("2026-12-22T16:00:00Z") },
+    allow: [/\b404\b/, /\b503\b/],
+    async go({ page, world: w, check, shot }) {
+      const ID = "00000000-0000-4000-a000-000000000001", main = () => page.locator("main").innerText();
+      await w.sql("insert into meets (id, business, first_name, tz, starts_at, moved_at) values ($1, 'Bluff Gear', 'Rosa', 'America/New_York', '2026-12-23T20:00:00Z', '2026-12-22T15:00:00Z')", [ID]);
+      const open = async (name, heading, more, id = ID) => {
+        await page.goto(`${w.url}/join/${id}`, { waitUntil: "load" });
+        const text = await main();
+        check(`${name}: ${heading}`, text.includes(heading) && more.test(text), text);
+        check(`${name}: how to reach us`, /hagen\.simmons@hubricon\.com/.test(text), text);
+        await shot(name, { fullPage: true });
+      };
+      await open("moved", "Your call was moved.", /Wednesday, December 23 at 2:00 PM[\s\S]*Central Time/);
+      await w.sql("update meets set cancelled_at = '2026-12-22T15:30:00Z'");
+      await open("cancelled", "This call was cancelled.", /Book a new time/);
+      await w.sql("update meets set cancelled_at = null, starts_at = '2026-12-21T20:00:00Z'");
+      await open("passed", "This call's time has passed.", /Book a new time/);
+      await open("unknown", "We couldn't find your call.", /Book a call/, "00000000-0000-4000-a000-0000000000ff");
+      await w.sql("alter table meets rename to meets_away");
+      await open("failing", "Your call didn't load.", /The fault is ours, not your link[\s\S]*Try again/i);
+      await w.sql("alter table meets_away rename to meets");
+      await page.click("[data-again]");
+      await page.waitForFunction(() => /time has passed/.test(document.body.innerText));
+      check("Try again opens it once it answers", true);
     },
   },
   {
@@ -342,58 +457,107 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "gap", says: "an owner says a gap in their own words, a list is ready, they keep it, and it is still there after a reload",
-    async go({ page, url, check, shot }) {
-      const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?";
+    surface: "app", name: "gap", says: "an owner says a gap in their own words and lands on what was built from it: the drawing of what it stands on and what it found; they turn it on there, and it is on after a reload and on Today",
+    async go({ page, url, check, shot, phone }) {
+      const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?", name = "Suppliers that went up";
+      const at = page.locator(`[data-build="${name}"]`), boxes = (label) => page.locator(".bw-c", { hasText: label }).locator(".bw-n");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
       await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
-      const keep = page.locator('[data-own-keep^="g:"]');
-      await keep.waitFor();
-      check("their own words are on the page", (await page.locator(APP).innerText()).includes("Norden put fasteners up again"), "not shown");
-      await shot("ready");
-      await keep.click();
-      await page.waitForSelector('[data-own-drop="Suppliers that went up"]');
+      await at.waitFor();
+      check("its address names it, and it is ready, not on", new URLSearchParams(page.url().split("?")[1]).get("build") === name && (await at.getAttribute("data-build-state")) === "ready", page.url());
+      check("their own words are on it", (await at.innerText()).includes("Norden put fasteners up again"), "not shown");
+      check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Your business").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("[data-wiring]").innerText());
+      check("no box claims a day it does not show on yet", !/Running/.test(await at.innerText()), await at.innerText());
+      const trace = page.locator("[data-trace]"), so = await trace.locator(".bw-so").innerText(), figures = (await trace.locator("tbody .is-n").allInnerTexts()).filter(Boolean);
+      check("one of them is followed back to lines of their files, in the figures its sentence says", figures.length >= 2 && figures.some((f) => so.includes(f)) && /line \d|lines/.test(await trace.locator(".bw-src").first().innerText()), `${figures.join(" ")} | ${so}`);
+      if (phone) {
+        await page.locator("[data-jump]").click();
+        await page.waitForFunction(() => { const r = document.querySelector("[data-found]").getBoundingClientRect(); return r.top >= -4 && r.top < innerHeight / 2; });
+        await page.evaluate(() => scrollTo(0, 0));
+      }
+      await page.waitForTimeout(900);   // its lines are drawn in as it opens
+      await shot("ready", { fullPage: true });
+      const other = page.locator(".bw-follow").first(), link = await other.getAttribute("href");
+      await other.click();
+      await page.waitForFunction((h) => location.hash === h && document.querySelector(".is-here"), link);
+      await page.waitForFunction((was) => document.querySelector("[data-trace] .bw-so")?.textContent !== was, so);
+      check("another one picked is followed instead", (await page.locator(".is-here .bw-who").innerText()).trim().endsWith((await trace.locator(".bw-on").innerText()).trim()), await trace.innerText());
+      await page.locator(".bw-acts [data-own-keep]").click();
+      await page.waitForFunction(() => document.querySelector("[data-build]")?.dataset.buildState === "on");
+      check("turned on, the same screen says so and when it shows", /^Turned on: Suppliers that went up\. It shows on Today/.test(await page.locator("[data-yours-said]").innerText()) && /Running/.test(await at.innerText()), await page.locator("[data-yours-said]").innerText());
       await page.reload({ waitUntil: "load" });
-      await page.waitForSelector("[data-gap-words]");
-      check("the list is still built after a reload", (await page.locator('[data-own-drop="Suppliers that went up"]').count()) === 1, "gone");
+      await at.waitFor();
+      check("it is still on after a reload", (await at.getAttribute("data-build-state")) === "on", await at.getAttribute("data-build-state"));
+      await shot("on", { fullPage: true });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const row = page.locator(`[data-built-row="${name}"]`);
+      await row.waitFor();
+      check("Built has it on a row of its own, with their words, running", (await row.getAttribute("data-state")) === "on" && (await row.innerText()).includes("Norden put fasteners up again"), await row.innerText());
+      await shot("built", { fullPage: true });
+      await row.locator("th a").click();
+      await at.waitFor();
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator("[data-own]").waitFor();
+      check("Today shows it on its day", /Suppliers that went up/.test(await page.locator("[data-own]").innerText()), await page.locator("[data-own]").innerText());
+      await page.locator("[data-own]").scrollIntoViewIfNeeded();
+      await shot("today");
+    },
+  },
+  {
+    surface: "app", name: "build-waits", says: "a list that waits on a file is drawn with that file's box open, says which file, and offers the button that sends it",
+    async go({ page, url, world, check, shot }) {
+      await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
+      await page.goto(`${url}/#business?build=Running+low`, { waitUntil: "load" });
+      const at = page.locator('[data-build="Running low"]');
+      await at.waitFor();
+      check("it says it waits, and nothing is claimed for it", (await at.getAttribute("data-build-state")) === "waits" && (await page.locator("[data-found]").count()) === 0, await at.innerText());
+      check("the file it waits on is the open box", /stock/i.test(await page.locator(".bw-c", { hasText: "Your files" }).locator(".bw-n.is-open").innerText()), await page.locator("[data-wiring]").innerText());
+      check("the button sends that file", (await at.locator("[data-upload]").count()) === 1 && /stock count/i.test(await at.locator(".yr-need").innerText()), await at.innerText());
+      await page.waitForTimeout(300);
+      await shot("waits", { fullPage: true });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const row = page.locator('[data-built-row="Running low"]');
+      await row.waitFor();
+      check("its row in Built has the same button", (await row.getAttribute("data-state")) === "waits" && (await row.locator("[data-upload]").count()) === 1, await row.innerText());
       await shot("built");
     },
   },
   {
     surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, then says something Hubris isn't sure of, picks what they meant, and says another one a different way",
     async go({ page, url, check, shot }) {
-      const send = async () => {
+      const say = async (words) => {
+        if (words) await page.fill("[data-gap-words]", words);
         await page.click("[data-gap-form] button[type=submit]");
-        await page.waitForFunction(() => document.querySelector("[data-gap-said]")?.textContent);
-      };
+      }, back = async () => { await page.goto(`${url}/#built`, { waitUntil: "load" }); await page.waitForSelector("[data-gap-words]"); }, built = page.locator("[data-build]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
-      const box = await page.locator("[data-gap-words]").boundingBox(), rail = await page.locator(".yr-gaps").boundingBox();
-      check("the box they say it in is above their gaps", box.y < rail.y, `${box.y} against ${rail.y}`);
+      const box = await page.locator("[data-gap-words]").boundingBox(), table = await page.locator(".bt-all").boundingBox();
+      check("the box they say it in is above everything built", box.y < table.y, `${box.y} against ${table.y}`);
       await page.locator("[data-gap-try]").first().click();
       check("an example goes in the box, to be sent by them", (await page.inputValue("[data-gap-words]")).length > 10, await page.inputValue("[data-gap-words]"));
-      await send();
-      await page.locator('[data-own-p^="g:"]').first().waitFor();
-      await page.fill("[data-gap-words]", "who do I need to talk to about money");
-      await send();
+      await say();
+      await built.waitFor();
+      await back();
+      await say("who do I need to talk to about money");
       await page.locator(".yr-ask [data-gap-mean]").first().waitFor();
       check("it says it isn't sure", /not sure what you meant/.test(await page.locator(".yr-ask").innerText()), await page.locator(".yr-ask").innerText());
       await shot("asked");
       const name = await page.locator(".yr-ask [data-gap-mean] b").first().innerText();
       await page.locator(".yr-ask [data-gap-mean]").first().click();
-      await page.waitForFunction(() => /^Got it\./.test(document.querySelector("[data-gap-said]")?.textContent ?? ""));
-      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "who do I need to talk to about money" }).textContent()).includes(name), name);
-      await page.fill("[data-gap-words]", "my guys never get the packing right");
-      await send();
+      await built.waitFor();
+      check("what they picked opens, with their own words on it", (await built.getAttribute("data-build")) === name && (await built.innerText()).includes("who do I need to talk to about money"), await built.innerText());
+      await shot("picked");
+      await back();
+      await say("my guys never get the packing right");
       await page.locator(".yr-ask [data-gap-again]").click();
       check("their words are back in the box to change", (await page.inputValue("[data-gap-words]")) === "my guys never get the packing right", await page.inputValue("[data-gap-words]"));
-      await page.fill("[data-gap-words]", "which items sell slowest");
-      await send();
-      await page.locator('[data-own-p^="g:"]', { hasText: "Slowest sellers" }).waitFor();
-      check("the first way of saying it is gone", !(await page.locator(".yr-gaps").innerText()).includes("packing"), "both kept");
-      await shot("picked");
+      await say("which items sell slowest");
+      await page.locator('[data-build="Slowest sellers"]').waitFor();
+      await back();
+      check("the first way of saying it is gone", !(await page.locator(".bt-all").innerText()).includes("packing"), "both kept");
+      check("each thing they said is a row of the one table", (await page.locator(".bt-all").innerText()).includes("which items sell slowest"), await page.locator(".bt-all").innerText());
     },
   },
   {
@@ -660,7 +824,8 @@ await context.setOffline(true);
       await page.getByText("10 machines added").waitFor();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.reload({ waitUntil: "load" });
-      await page.locator('[data-own-keep^="g:"]').first().waitFor();
+      await page.locator('[data-built-row][data-state="ready"]', { hasText: "I walk the floor to find out" }).locator("th a").click();
+      await page.locator('[data-build-state="ready"]').waitFor();
       check("nothing is left to set up", await go.count() === 0, "still offered");
       check("the list they asked for is ready", /Press 1\b/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 300));
       await shot("ready");
@@ -892,39 +1057,59 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "gap-built", says: "a gap on Today is plugged: one tap builds its list, the gap stays open and says so, the list opens with the gap on it, and it is still there after a reload",
+    surface: "app", name: "gap-built", says: "a gap on Today opens what we would build for it, already worked out; turned on there, the gap on Today says so, and it is still there after a reload",
     async go({ page, url, check, shot }) {
+      const name = "Cost went up more than price", gap = () => page.locator("[data-gap-row]").filter({ hasText: "your prices didn't" }).first(), panel = page.locator("[data-gap-panel]:visible");
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForSelector("[data-gaps]");
-      const row = page.locator("[data-gap-row]").filter({ hasText: "your prices didn't" }).first(), title = await row.locator(".gp-w").innerText();
-      await row.click();
-      const panel = page.locator("[data-gap-panel]:visible");
-      await panel.getByRole("button", { name: "Build this" }).click();
-      await page.waitForFunction(() => /^Kept: /.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
-      check("the gap they were on is still open, and says they keep it", (await panel.innerText()).includes("You keep this one") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
-      await shot("built");
-      await panel.getByRole("link", { name: "Cost went up more than price" }).click();
+      const title = await gap().locator(".gp-w").innerText();
+      await gap().click();
+      await panel.getByRole("link", { name: "Build this" }).click();
+      const at = page.locator(`[data-build="${name}"]`);
+      await at.waitFor();
+      check("it opens on its own screen, found on their files and not on yet", (await at.getAttribute("data-build-state")) === "ready" && (await page.locator(".bw-now li").count()) > 0, await at.innerText());
+      await shot("ready");
+      await page.locator(".bw-acts [data-own-keep]").click();
+      await page.waitForFunction(() => document.querySelector("[data-build]")?.dataset.buildState === "on");
+      check("it says it is on", (await page.locator("[data-yours-said]").innerText()).startsWith(`Turned on: ${name}.`), await page.locator("[data-yours-said]").innerText());
+      await shot("on");
+      await page.locator(".bw-all a", { hasText: "Work through them" }).click();
       await page.waitForFunction(() => /tool=/.test(location.hash));
       await page.waitForSelector("[data-room-body=business] table");
       check("the list opens with something on it", await page.locator("[data-room-body=business] tbody tr").count() > 0);
-      await shot("list");
-      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.reload({ waitUntil: "load" });
-      await page.locator('[data-own-drop="Cost went up more than price"]').waitFor({ state: "attached" });
+      await page.waitForSelector("[data-gaps]");
+      await gap().click();
+      check("the gap is still open, and says they have this one on", (await panel.innerText()).includes("You have this one on") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
+      await shot("today");
     },
   },
   {
-    surface: "app", name: "gap-plan", says: "an ask bigger than a list is told what it would do, what it takes from each side, and where to start",
+    surface: "app", name: "gap-plan", says: "an ask bigger than a list opens its plan: what it would do, what is already in and what is missing, what each side brings, and where to start; then they say it another way",
     async go({ page, url, check, shot }) {
+      const words = "I need to schedule jobs on my machines so we stop missing due dates";
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
-      await page.fill("[data-gap-words]", "I need to schedule jobs on my machines so we stop missing due dates");
+      await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
-      const plan = page.locator('[data-plan="schedule"]');
+      const plan = page.locator('[data-plan="schedule"]'), all = page.locator("[data-room-body=business]");
       await plan.waitFor();
-      const said = await plan.innerText();
-      check("it says what it would do, what it takes and where to start", ["What it would do", "From you", "From us", "You can start today"].every((w) => said.includes(w)), said);
-      await shot("plan");
+      const said = await all.innerText();
+      check("it says it is not built, what it takes from each side and where to start", ["Not built yet", "What it takes from you", "What it takes from us"].every((w) => said.toLowerCase().includes(w.toLowerCase())) && said.includes(words) && (await all.locator(".bw-need .ws-btn-1").count()) === 1, said);
+      check("what is missing is an open box, and nothing is said to run", (await page.locator(".bw-n.is-open").count()) >= 1 && !/Running/.test(said), said);
+      await page.waitForTimeout(900);
+      await shot("plan", { fullPage: true });
+      const at = page.url();
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const row = page.locator('[data-built-row][data-state="plan"]', { hasText: words });
+      await row.waitFor();
+      await shot("built");
+      await row.locator("th a").click();
+      await plan.waitFor();
+      check("its row in Built opens the same plan", page.url() === at, `${page.url()} and ${at}`);
+      await page.getByRole("button", { name: "Say it another way" }).click();
+      await page.waitForFunction((w) => document.querySelector("[data-gap-words]")?.value === w, words);
     },
   },
   {
@@ -1662,8 +1847,8 @@ await context.setOffline(true);
       await page.locator('[name="every"]').selectOption("1");
       await settled();
       await shot("made", { fullPage: true });
-      await page.getByRole("button", { name: "Keep it", exact: true }).click();
-      await page.getByText("Kept: Who owes us. It shows on Today every Monday.").waitFor();
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Who owes us. It shows on Today every Monday.").waitFor();
       check("it opens as the tool it was shown as", (await app.locator(".ws-figure-v").first().innerText()) === figure && (await app.locator(".ws-tool-t").innerText()) === "Who owes us", await app.innerText());
       await shot("kept");
       // changed: one condition more, a column off, then put back
@@ -1693,7 +1878,8 @@ await context.setOffline(true);
       check("the change is kept, with the version before behind it", kept.every === 0 && kept.versions.length === 1 && kept.versions[0].every === 1, JSON.stringify(kept).slice(0, 300));
       page.on("dialog", (d) => d.accept());
       await page.goto(`${url}/#built`, { waitUntil: "load" });
-      await page.locator('[data-own-back="Who owes us"]').click();
+      await page.locator('[data-built-row="Who owes us"] th a').click();
+      await page.locator('[data-argo] [data-own-back="Who owes us"]').click();
       await page.getByText("Put back: Who owes us").waitFor();
       check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
       // through two links: what each supplier's items sold for
@@ -1720,13 +1906,13 @@ await context.setOffline(true);
       await page.locator('[name="name"]').first().fill("Slowest to pay");
       await settled();
       await shot("from");
-      await page.getByRole("button", { name: "Keep it", exact: true }).click();
-      await page.getByText("Kept: Slowest to pay.").waitFor();
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Slowest to pay.").waitFor();
       await page.getByRole("link", { name: "Copy it" }).click();
       await page.locator("[data-shape-form][data-from]").waitFor();
       check("a copy has a name of its own", (await page.locator('[name="name"]').first().inputValue()) === "Slowest to pay copy", await page.locator('[name="name"]').first().inputValue());
-      await page.getByRole("button", { name: "Keep it", exact: true }).click();
-      await page.getByText("Kept: Slowest to pay copy.").waitFor();
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Slowest to pay copy.").waitFor();
       check("both are kept", (await lists()).filter((o) => o.name.startsWith("Slowest to pay") && o.recipe === "slow_payers").length === 2, (await lists()).map((o) => o.name).join(", "));
     },
   },
@@ -1739,18 +1925,22 @@ await context.setOffline(true);
       const lines = page.locator("[data-shelf-says]:visible"), find = page.locator("[data-shelf-find]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await find.waitFor();
-      check("all 60 are there, a line each", (await lines.count()) === MAX_OWN, `${await lines.count()}`);
+      check("all 60 are there, a row each", (await page.locator('[data-built-row][data-state="on"]:visible').count()) === MAX_OWN, `${await lines.count()}`);
+      check("the drawing holds eight, and says how many more are in the table", (await page.locator(".bw-c", { hasText: "What we built" }).locator(".bw-n").count()) === 8 && /52 more in the table under this/.test(await page.locator(".bw-left").innerText()), await page.locator(".bw").innerText());
       await shot("built");
       await find.fill("bought LATELY");
       check("a word finds one", (await lines.count()) === 1 && /1 found/.test(await page.locator("[data-shelf-none]").innerText()), `${await lines.count()}`);
-      await lines.first().locator("summary").click();
-      await lines.first().locator('[name="group"]').fill("money coming in");
       await shot("found");
-      await lines.first().getByRole("button", { name: "Put it there" }).click();
+      await lines.first().locator("th a").click();
+      await page.locator(".bw-more summary").click();
+      await page.locator('.bw-group [name="group"]').fill("money coming in");
+      await page.getByRole("button", { name: "Put it there" }).click();
       await page.getByText("Who bought lately is in Money coming in.").waitFor();
-      check("it is in the group already there", (await store.inputs(id)).own[13].group === "Money coming in" && (await lines.count()) === 1, "not grouped");
+      check("it is in the group already there", (await store.inputs(id)).own[13].group === "Money coming in", "not grouped");
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await find.waitFor();
       await find.fill("zebra");
-      check("a word none of them says is said", /None of your tools say that/.test(await page.locator("[data-shelf-none]").innerText()), "nothing said");
+      check("a word none of them says is said", /Nothing here says that/.test(await page.locator("[data-shelf-none]").innerText()), "nothing said");
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.locator("[data-own]").waitFor();
       check("Today shows eight in full and a way to the rest", (await page.locator("[data-own] [data-own-i]").count()) === 8 && /52 more lists today/.test(await page.locator(".ow-own-more summary").innerText()), "not eight");
@@ -1910,7 +2100,7 @@ await context.setOffline(true);
 
       // a view kept is a list like any other
       await page.click("[data-own-keep]");
-      await page.waitForFunction(() => /Kept: Machines by next service/.test(document.querySelector("[data-yours-said]")?.textContent ?? ""));
+      await page.waitForFunction(() => /Turned on: Machines by next service/.test(document.querySelector("[data-yours-said]")?.textContent ?? ""));
       check("kept, it is one of the owner's lists", (await store.inputs(id)).own.some((o) => o.name === "Machines by next service"), "not kept");
       await page.goto(`${url}/#business?tool=Machines+by+next+service`, { waitUntil: "load" });
       await page.waitForSelector("[data-calendar]");
@@ -2019,6 +2209,14 @@ await context.setOffline(true);
           const seen = await page.locator(APP).innerText();
           check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|last cost|left after cost|margin/i.test(seen) : !money.test(seen), seen);
           if (!i) await shot(`${role}-list`);
+          await page.click("text=Back to Today");
+          await page.waitForSelector("[data-staff]");
+          // how the same list is built, by its address: what it stands on, cut to what they may see, and nothing to change it by
+          await page.evaluate((h) => { location.hash = h; }, href.replace("tool=", "build="));
+          await page.locator("[data-wiring]").waitFor();
+          const built = await page.locator(APP).innerText();
+          check(`${role}: how it is built shows ${sees ? "no cost" : "no dollar"}, not the owner's words, and no button that changes it`, (sees ? !/unit cost|last cost|left after cost|margin|supplier bill/i.test(built) : !money.test(built)) && !/You said|You asked/.test(built) && !(await page.locator("[data-own-keep], [data-own-drop], .bw-acts").count()), built);
+          if (!i) await shot(`${role}-build`, { fullPage: true });
           await page.click("text=Back to Today");
           await page.waitForSelector("[data-staff]");
         }
@@ -2632,7 +2830,7 @@ await context.setOffline(true);
       const sent = [];
       page.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData()); });
       await page.goto(`${w.url}/admin#practice`);
-      await page.click('[data-step-by="1"]');
+      await page.click('[data-flow="problem"]');
       await page.check("[data-ok-to-text]");
       await page.click("[data-throw]");
       const box = await page.locator("[data-thrown]").boundingBox();
@@ -2646,11 +2844,95 @@ await context.setOffline(true);
       await page.click("text=End practice");
       await page.click('a[href="#caller"]');
       await page.waitForSelector("[data-call]");
-      check("the first real call starts at the first step, with no consent ticked", (await page.locator('[data-step="0"]').count()) === 1 && !(await page.isChecked("[data-ok-to-text]")), "practice carried over");
+      check("the first real call starts at the first step, with no consent ticked", (await page.locator('[data-flow-at="who"]').count()) === 1 && !(await page.isChecked("[data-ok-to-text]")), "practice carried over");
       await page.click('[data-outcome="no_answer"]');
       await page.waitForFunction(() => /DIALS\s*1/.test(document.querySelector(".cl-strip")?.textContent ?? ""));
       const [row] = await w.sql("select l.ok_to_text, a.objections from call_attempts a join call_leads l on l.id = a.lead_id");
       check("and saves no consent and no objection", row.ok_to_text === false && row.objections.length === 0, JSON.stringify(row));
+    },
+  },
+  {
+    surface: "admin", name: "five-step-call", says: "a call runs on the five steps, in the caller's own words, and the words are there on the next call",
+    world: { now: () => new Date("2026-12-22T16:00:00Z") },
+    async go({ page, world: w, check, shot, phone }) {
+      const STEPS = ["who", "intro", "problem", "deal", "demo"], at = () => page.locator("[data-flow-at]").getAttribute("data-flow-at");
+      const seen = async (sel) => { const b = await page.locator(sel).first().boundingBox(); return Boolean(b) && b.y >= 0 && b.y + b.height <= (phone ? 844 : 900); };
+      // practice: all five, the caller's own words, and a demo booked from inside the last step
+      await page.goto(`${w.url}/admin#practice`, { waitUntil: "load" });
+      await page.waitForSelector("[data-flow-at]");
+      check("the call opens on who they have", (await at()) === "who", await at());
+      for (const k of STEPS) {
+        await page.click(`.fl-bar [data-flow="${k}"]`);
+        check(`${k} is one tap away and the bar stays in sight`, (await at()) === k && (await seen(`.fl-bar [data-flow="${k}"]`)), await at());
+        check(`${k} is called a flow, not a line to read`, (await page.locator(".cl-script .cl-say").count()) === 0, "a line to read is on it");
+      }
+      await page.click('.fl-bar [data-flow="problem"]');
+      await page.fill("[data-own-words]", "What's still on the whiteboard out there?");
+      await shot("practice-problem");
+      const first = await page.locator(".cl-first").innerText();
+      await page.click('[data-outcome="meet_booked"]');
+      check("booking happens inside the last step", (await at()) === "demo" && (await page.locator('[data-flow-at="demo"] [data-meet-form]').count()) === 1, await at());
+      check("and the form is on the screen", await seen("[data-meet-form]"), "out of sight");
+      await shot("practice-booking");
+      await page.locator('[data-meet-form] [name="at"]').first().click();
+      await page.click("[data-booked-next]");
+      await page.waitForSelector("[data-flow-at]");
+      check("the next call is another owner, from the first step", (await at()) === "who" && (await page.locator(".cl-first").innerText()) !== first, await at());
+      await page.click('.fl-bar [data-flow="problem"]');
+      check("their words are there on the next call", (await page.inputValue("[data-own-words]")) === "What's still on the whiteboard out there?", await page.inputValue("[data-own-words]"));
+
+      // two reps on one phone, each on their own link
+      await page.goto(`${w.url}/admin#teams`);
+      await page.fill("#tm-lead", "Dana Cole");
+      await page.fill("#tm-names", "Ana Ruiz\nBo Li");
+      await page.click("[data-new-team] [type=submit]");
+      await page.waitForSelector("[data-rep]");
+      await page.setInputFiles("[data-makers]", { name: "TX.csv", mimeType: "text/csv", buffer: Buffer.from(inventedList("TX", 700)) });
+      await page.waitForFunction(() => /600 numbers/.test(document.querySelector("[data-team]")?.textContent ?? ""));
+      const links = await page.locator("[data-rep] a[href*='/team#']").evaluateAll((all) => all.map((a) => new URL(a.href).hash));
+      const open = async (hash) => { await page.goto("about:blank"); await page.goto(`${w.url}/team${hash}`, { waitUntil: "load" }); await page.waitForSelector("[data-flow-at]"); };
+      await open(links[0]);
+      check("the number to call is on the first screen", await seen(".tm-call"), "below the fold");
+      await shot("rep-first");
+      const STEP_SHOTS = { who: "rep-1", intro: "rep-2", problem: "rep-3", deal: "rep-4", demo: "rep-5" };
+      for (const k of STEPS) {
+        await page.click(`.fl-bar [data-flow="${k}"]`);
+        check(`the rep sees where they are on ${k}`, (await at()) === k && (await seen('.fl-bar [aria-current="step"]')) && (await seen("[data-flow-at] h3")), await at());
+        await shot(STEP_SHOTS[k]);
+      }
+      await page.click('.fl-bar [data-flow="intro"]');
+      await page.fill("[data-own-words]", "Hey, it's Ana with Hubricon.");
+      await page.click('[data-side="pushback"]');
+      await page.locator("[data-side-at] summary").first().click();
+      await shot("rep-pushback");
+      await page.click('[data-side=""]');
+      check("what they push back with leaves the step where it was", (await at()) === "intro" && (await page.inputValue("[data-own-words]")) === "Hey, it's Ana with Hubricon.", await at());
+      const called = await page.locator("[data-number]").getAttribute("data-number");
+      await page.click('[data-mark="meet_booked"]');
+      check("a demo is saved from the last step", (await at()) === "demo" && await page.locator('[data-meet-form] [name="at"]').evaluate((el) => el === document.activeElement), await at());
+      check("with its form on the screen", await seen("[data-meet-form]"), "out of sight");
+      const under = await page.evaluate(() => document.querySelector(".fl-bar").getBoundingClientRect().top - document.querySelector(".ow-top").getBoundingClientRect().bottom);
+      check("the five steps stop under the top bar", under >= -1, `${under}px`);
+      await shot("rep-booking");
+      await page.fill('[data-meet-form] [name="at"]', "2026-12-24T14:00");
+      await page.fill('[data-meet-form] [name="email"]', "rosa@bluffgear.example");
+      await page.click('.fl-bar [data-flow="deal"]');
+      await page.click('.fl-bar [data-flow="demo"]');
+      check("a time half typed is kept while they look back a step", (await page.inputValue('[data-meet-form] [name="at"]')) === "2026-12-24T14:00", await page.inputValue('[data-meet-form] [name="at"]'));
+      await page.click("[data-meet-form] [type=submit]");
+      await page.waitForFunction((id) => document.querySelector("[data-number]")?.dataset.number !== id, called);
+      check("the next number opens on the first step", (await at()) === "who", await at());
+      const [meet] = await w.sql("select count(*)::int as n from meets");
+      check("the demo is saved", meet.n === 1, JSON.stringify(meet));
+      await page.click('.fl-bar [data-flow="intro"]');
+      check("the rep's words are there on the next call", (await page.inputValue("[data-own-words]")) === "Hey, it's Ana with Hubricon.", await page.inputValue("[data-own-words]"));
+      await shot("rep-next-call");
+      await open(links[1]);
+      await page.click('.fl-bar [data-flow="intro"]');
+      check("another rep on the same phone never sees them", (await page.inputValue("[data-own-words]")) === "", await page.inputValue("[data-own-words]"));
+      await open(links[0]);
+      await page.click('.fl-bar [data-flow="intro"]');
+      check("and they are still there when the page is opened again", (await page.inputValue("[data-own-words]")) === "Hey, it's Ana with Hubricon.", await page.inputValue("[data-own-words]"));
     },
   },
   {
@@ -2745,4 +3027,5 @@ await context.setOffline(true);
       await shot("heard");
     },
   },
+  ...TOGETHER,
 ];

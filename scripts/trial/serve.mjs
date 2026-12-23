@@ -17,13 +17,15 @@
  * three changes, which wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
  * decimal, a zero and a bill entered twice (lib/odd.js shows them). The clock starts on the trial's day and runs on from there.
  *
+ * /files/next-invoices.csv and /files/next-bills.csv are the next files they would send: last week again, and this one.
+ *
  * With --new nothing has been sent yet: the owner signs in to the first step of onboarding (lib/onboarding.js), and the
  * company's own exports are at /files/invoices.csv, /files/bills.csv and /files/statement.csv to send.
  *
  * It listens on 127.0.0.1 only and serves app.html, /assets, /lib and three files beside them, nothing else of the
  * repo. /signed-out opens the sign-in screen instead, and the sign-in works end to end with a passkey of the
- * browser's (a code "sent" to owner@invented.example is printed, never mailed). Not here: the plan (no Stripe), alerts,
- * a key for the owner's own AI, the service worker. A person added under Your people signs in at /signed-out;
+ * browser's (a code "sent" to owner@invented.example is printed, never mailed). A key made under Connect your AI works at
+ * /mcp/<the key> on this address, for an MCP client on this machine. Not here: the plan (no Stripe), alerts, the service worker. A person added under Your people signs in at /signed-out;
  * /as/sales, /as/office, /as/warehouse and /as/manager each sign the browser in as someone in that role.
  * With --papers the Papers screen reads the invented papers of scripts/trial/papers.mjs (written to .cache/trial/papers/
  * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
@@ -59,6 +61,9 @@ import { LiveError } from "../../lib/live_net.js";
 import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
+import { handleMcp } from "../../lib/mcp/routes.js";
+import { connectorDb } from "./connector.mjs";
+import { nextBills, nextInvoices } from "./next_files.mjs";
 import { PAPERS, paperFile, standIn } from "./papers.mjs";
 
 const here = fileURLToPath(import.meta.url), root = path.resolve(path.dirname(here), "../..");
@@ -202,7 +207,11 @@ location.replace("/app" + location.hash);
     const url = new URL(request.url);
     let p;
     try { p = decodeURIComponent(url.pathname); } catch { return notHere(); }
+    env.INTAKE_BASE_URL ??= url.origin;
     if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, now });
+    // the owner's own AI, with the key they made in the app: the real connector over this company's store (scripts/trial/connector.mjs), so
+    // any AI on this machine can be connected to the invented business with the link the app gives
+    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
     const role = p.match(/^\/as\/([a-z]+)$/)?.[1];
@@ -213,6 +222,9 @@ location.replace("/app" + location.hash);
     if (p === "/signed-out") return new Response(door.replace('location.replace("/app" + location.hash);', 'location.replace("/app");'), { status: 200, headers: { "content-type": TYPES[".html"], "cache-control": "no-store", "set-cookie": "__Host-hubricon_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict" } });
     const sent = fresh && p.match(/^\/files\/(invoices|bills|statement)\.csv$/)?.[1];
     if (sent) return new Response(trial.live.world.files(day)[sent], { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } });
+    // the next file this owner would send, overlapping the last (scripts/trial/next_files.mjs)
+    const next = p.match(/^\/files\/next-(invoices|bills)\.csv$/)?.[1];
+    if (next) { const i = await store.inputs(ID); return new Response(next === "invoices" ? nextInvoices(i.rows) : nextBills(i.bills), { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } }); }
     if (ROOT_FILES[p]) return file(ROOT_FILES[p]);
     // only what lies inside /assets and /lib: a path that climbs out of them is not here
     const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
@@ -240,9 +252,11 @@ export async function listen(app, port = 4173) {
       const body = req.method === "GET" || req.method === "HEAD" ? undefined : Buffer.concat(chunks);
       const headers = new Headers();
       for (const [k, v] of Object.entries(req.headers)) if (typeof v === "string") headers.set(k, v);
-      const r = await app.fetch(new Request(`http://127.0.0.1${req.url.startsWith("/") ? req.url : "/"}`, { method: req.method, headers, body }));
+      const r = await app.fetch(new Request(`http://127.0.0.1:${server.address().port}${req.url.startsWith("/") ? req.url : "/"}`, { method: req.method, headers, body }));
       res.writeHead(r.status, Object.fromEntries(r.headers));
-      res.end(Buffer.from(await r.arrayBuffer()));
+      // sent on as it comes, so a file watched on its way through (lib/watched.js) is seen here as it is in production
+      if (r.body) for await (const part of r.body) res.write(part);
+      res.end();
     } catch (err) {
       res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
       res.end(`The trial's server broke: ${String(err?.message ?? err)}`);

@@ -29,6 +29,8 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
 
 - **A list is offered only when it is proven.** `proven()` works it out on the owner's own files first. One that does not
   show the very thing the gap is about, by name and by the lines it stands on, gets no button. The gap still stands, with what to do.
+- **"Build this" opens what we built for it** (`docs/build/BUILD.md`): what it stands on, what it found with the one they pressed followed
+  back to their files, and "Turn it on". Nothing is on until they do.
 - **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest.
 - **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
 - **Who is behind on paying always shows.** That rule never hides money owed: the few who owe the most show, with how many more there
@@ -37,6 +39,10 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
 - **Order is by what is pressing.** A yearly figure counts a quarter beside money that is out today. That weight is a
   judgement, not a measurement, and the card says it. What is left out is counted under the list, with the reason: only so many of a kind are shown, and so many in all.
 - **A yearly figure is what was really bought or sold.** A few weeks' burst is never stretched to a year.
+- **A line says what the files hold.** What a supplier's rise has cost is what was paid above the old price since the first
+  bill at a higher one, never the new price on a year's units. An old price is one a bill had, never an average. A price
+  that stood still is said of one item, by name, with that item's own percent and money. What others pay leaves out the
+  customer it is set against. An item goes by its whole name where another has the same first words. An estimate says it is one.
 - **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days of the calendar [inference], and it
   comes back at once when anything in it has changed since: another late invoice, a further rise, or the same order late again against a new date. Another small
   reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
@@ -51,7 +57,8 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
 
 An ask nothing here builds used to end at a flat no. `lib/takes.js` now answers eight
 kinds of ask with what the software would do, what it needs from the owner (marked where it is already in), what we
-still have to build, and what they can start on today. No date is promised. Each plan is written by hand, so it is the
+still have to build, and what they can start on today. It opens on a screen of its own, `#business?build=gap:<id>`, drawn with
+what is already in and what is missing left open (`docs/build/BUILD.md`). No date is promised. Each plan is written by hand, so it is the
 same for every business; one fitted to the business waits on the AI builder (`docs/build/AI_TESTS.md`).
 
 ## How true it is
@@ -62,11 +69,19 @@ same for every business; one fitted to the business waits on the AI builder (`do
 |---|---|---|
 | Gone quiet: really leaving or buying less | 84% of 101 | [measured: on invented companies, baseline: none, first run] [count] |
 | Stopped buying an item: really dropped, or leaving | 91% of 108 | [measured: on invented companies, baseline: none, first run] [count] |
-| Cost up, price not: every item it names rose more than its price | 82% of 33 | [measured: on invented companies, baseline: none, first run] [count] |
+| Cost up, price not: every item it names rose more than its price | 92% of 24 | [measured: on invented companies, baseline: 82% of 33, before a rise had to be one supplier's own] [count] |
 | Lists offered that hold their own gap | all | [measured: on invented companies] [count] |
 
 Behind on paying and never came are scored by `flow_bench.mjs`, billed twice and far off by `odd_bench.mjs`. No real
 business has been through this yet.
+
+`node scripts/trial/truth_bench.mjs` asks the plainer question of what is said: is every figure and every day true of the
+files? It reads the first-day screen with its pictures, Today's gaps and every row of every list an owner can keep, on the
+four trades, two invented companies on new seeds, and one set of files with the mistakes a tester once found planted in it
+(a price with a part of a cent, a dearer supplier, one supplier under two names, an invoice dated next month). Each figure
+is worked out again from the lines, by code that shares nothing with the code that wrote the sentence. A sentence it has
+no check for counts as wrong, so a new one needs its own. About 8,000 texts are read, none wrong. [measured: on invented companies] [count]
+`truth_bench.test.mjs` holds it there in `npm test`.
 
 ## Not covered
 

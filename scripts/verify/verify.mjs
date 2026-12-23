@@ -30,9 +30,12 @@ function playwright() {
   throw new Error("Playwright is not on this machine. Run: npm install --no-save playwright-core");
 }
 
+/** No name but this machine's is ever looked up. A request the page makes is stopped below, but one that follows a redirect is not seen there. */
+export const ONLY_HERE = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1";
+
 async function openBrowser() {
   const { chromium } = playwright(), found = CHROMES.find(existsSync);
-  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: [ONLY_HERE, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
 }
 
 /** The journeys these names mean: a surface, or surface/name. Throws on a name that means none. */
@@ -52,16 +55,17 @@ async function runOne(browser, journey, widthName, out) {
   const began = Date.now();
   let world, context;
   try {
-    world = journey.surface === "app" ? await appWorld(journey.world) : journey.surface === "admin" ? await teamsWorld(journey.world) : await siteWorld();
+    world = journey.surface === "app" ? await appWorld(journey.world) : journey.surface === "admin" || journey.shared ? await teamsWorld(journey.world) : await siteWorld();
     context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, timezoneId: "America/Chicago", serviceWorkers: "block" });
     context.setDefaultTimeout(20000);   // long enough for a machine that is also running the tests
-    const trouble = new Set(), allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));
+    const trouble = new Set(), far = [], allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));
     const note = (t) => { if (!allowed(t)) trouble.add(t); };
     // only this machine is reached: a font or a script from anywhere else is left out, and a page must stand without it
     await context.route((u) => u.origin !== world.url && /^https?:$/.test(u.protocol), (r) => r.abort());
     context.on("page", (p) => {
       p.on("pageerror", (e) => note(`uncaught: ${e.message}`));
       p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) note(`console: ${m.text()} ${m.location().url ?? ""}`); });
+      p.on("response", (r) => { if (!r.url().startsWith(world.url)) far.push(r.serverAddr().then((a) => { if (a && a.ipAddress !== "127.0.0.1") note(`reached ${a.ipAddress} for ${r.url().slice(0, 120)}`); }, () => {})); });
       p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(world.url)) note(`${r.status()} ${r.url().slice(world.url.length)}`); });
     });
     const page = await context.newPage();
@@ -80,6 +84,7 @@ async function runOne(browser, journey, widthName, out) {
     shot.path = pathOf;
     try { await journey.go({ page, url: world.url, world, shot, check, phone, context }); }
     catch (err) { check("the journey can be finished", false, String(err.message).split("\n").slice(0, 3).join(" ")); await page.screenshot({ path: await pathOf("stopped") }).catch(() => {}); }
+    await Promise.all(far);
     check("nothing broke behind it", trouble.size === 0, [...trouble].join(" | "));
   } finally { await context?.close(); await world?.close(); }
   return { id: `${journey.surface}/${journey.name}`, width: widthName, says: journey.says, pass: checks.every((c) => c.ok), seconds: Math.round((Date.now() - began) / 100) / 10, checks, pictures };

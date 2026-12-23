@@ -163,8 +163,8 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
 - An item prints as this customer's own invoices call it, since its latest name can be another customer's wording. One
   they never bought has a note to check the name. A line that prints with a code, or was typed as one, is shown as it
   will print before it is kept.
-- A price below the owner's last cost is said under its line. A bill's cost is kept to the cent, so a price inside that
-  rounding is not called below it. None of these notes print.
+- A price below the owner's last cost is said under its line. A bill off paper or a connection is kept to the
+  cent (`lib/unit_cost.js`), so a price inside that rounding is not called below it. None of these notes print.
 - A day more than a year from today is asked about, never kept.
 - Work that is no item of theirs ("cut to length") prints as they wrote it, at the price they set.
 - "Keep and print" keeps a quote only once each price has been on the owner's screen. It then opens as the page to print,

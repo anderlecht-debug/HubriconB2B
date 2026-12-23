@@ -30,6 +30,8 @@ import { mountPages } from "/assets/pages.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
+import { isWatched, stagesIn, watching } from "/assets/together.js";
+import { mountAiHere } from "/assets/ai-here.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -82,6 +84,8 @@ function settle() {
   if (name && !sitLoad()) to(`#business?${new URLSearchParams({ thing: "customer", key: name })}`);
   else if (sitLoad() && p.get("thing") === "customer" && p.get("key") && p.size === 2) to(`#account=${encodeURIComponent(p.get("key"))}`);
 }
+/** The build on the screen at this address (lib/build_screen.js), or null. */
+const buildNow = (at = location.href) => { const q = String(at ?? "").split("#business?")[1]; return q ? new URLSearchParams(q).get("build") : null; };
 const roomNow = () => { const r = accountNow() ? "account" : businessNow() != null ? "business" : (location.hash.slice(1) || "home").replace(/[^a-z]/g, ""); return WAS[r] ?? r; };
 /** The owner's own day, which can be a day behind or ahead of the server's. */
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
@@ -106,7 +110,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)tool=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -170,6 +174,7 @@ function draw({ glide = false } = {}) {
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   pages?.drawn();
+  aiHere?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
   const fig = $("[data-tree]");
@@ -208,7 +213,7 @@ async function packed(body) {
   try { small = await new Response(whole.stream().pipeThrough(new CompressionStream("gzip"))).blob(); } catch { return whole.size <= SEND_MOST ? plain : null; }
   return small.size <= SEND_MOST ? { type: "application/gzip", body: await small.arrayBuffer() } : null;
 }
-async function api(method, body, query = "", { sittingOnly = false } = {}) {
+async function api(method, body, query = "", { sittingOnly = false, watch = null } = {}) {
   // a sitting first: it is the newest thing this browser was handed, and signing in clears it. Without one, the
   // owner's own session travels as its cookie
   const sit = sitLoad();
@@ -219,16 +224,18 @@ async function api(method, body, query = "", { sittingOnly = false } = {}) {
   const sent = body ? await packed(body) : null;
   if (body && !sent) return { status: 413, data: { say: TOO_BIG } };
   try { res = await fetch(`/api/owner${query}`, {
-    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(sent ? { "content-type": sent.type } : {}) },
+    method, headers: { ...(sit ? { authorization: `Sitting ${sit}` } : {}), ...(sent ? { "content-type": sent.type } : {}), ...(watch ? { "x-watch": "1" } : {}) },
     body: sent?.body,
   }); } catch { return { status: 0, data: {} }; }
+  // a file watched on its way through: each stage as the server tells it, then the answer (assets/together.js)
+  if (watch && isWatched(res)) { try { return await stagesIn(res, watch); } catch { return { status: 0, data: {} }; } }
   let data = {};
   try { data = await res.json(); } catch { /* a page, not JSON */ }
   if (sit && res.status === 401) {
     // the sitting has ended: forget it, and ask again as whoever is signed in on this device
     sitForget();
     signinSay = data.say ?? "";
-    if (!sittingOnly) return api(method, body, query);
+    if (!sittingOnly) return api(method, body, query, { watch });
   }
   // what a sitting can't do (a key, alerts, the plan, a download) waits for the owner's own sign-in
   if (sit && res.status === 403 && data.signin) showSignin(data.say ?? SIGN_IN_FIRST);
@@ -330,10 +337,12 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   const lines = Math.max(0, text.split(/\r?\n/).filter((l) => l.trim()).length - 1);
   if (count) count.textContent = `Reading ${lines.toLocaleString("en-US")} lines`;
   await painted();
+  const seen = watching(name);
   let status = 0, data = {};
-  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly })); } catch { /* the request never arrived */ }
+  try { ({ status, data } = await api("POST", { file: { name, text, ...(picks ? { picks } : {}) } }, "", { sittingOnly, watch: seen.on })); } catch { /* the request never arrived */ }
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
+    seen.stop();
     unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
     if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
@@ -341,6 +350,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   }
   view = data.view;
   draw();
+  seen.stand(data.moved, { open: !sitLoad() });   // a setup sitting looks at nothing of the map (lib/sitting.js), so it is offered no way there
   const told = $("[data-said]");
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
@@ -451,6 +461,8 @@ async function freshToday() {
   view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
   return true;
 }
+// their own AI, at work while they watch (assets/ai-here.js): what it puts in front of them is on Today as it lands
+const aiHere = mountAiHere({ api, view: () => view, arrived: async () => { if (roomNow() === "home" && !writing() && await freshToday() && roomNow() === "home" && !writing()) draw(); } });
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden || !view || view.state === "setup" || roomNow() !== "home" || writing() || Date.now() - todayAt < TODAY_REST) return;
   if (await freshToday() && roomNow() === "home" && !writing()) draw();
@@ -494,7 +506,7 @@ addEventListener("resize", foldActs);
 addEventListener("hashchange", async () => {
   if (!view) return;
   settle();
-  const back = goingBack, move = ++moves;
+  const back = goingBack, move = ++moves, wasBuild = buildNow(shownAt), wasY = scrollY;
   goingBack = false;
   // an account's page needs that account's orders, so it is fetched; the other rooms are already here
   if (accountNow() && view.account?.name !== accountNow()) {
@@ -521,9 +533,14 @@ addEventListener("hashchange", async () => {
   drawnMove = move;
   shownAt = location.href;
   markSeen();
-  const place = back ? leftAt.get(shownAt) : null, to = place?.y ?? 0;
+  // another row of the same build followed back: the page stays where it is
+  const build = buildNow(), stays = Boolean(build) && build === wasBuild && !back;
+  const place = back ? leftAt.get(shownAt) : null, to = place?.y ?? (stays ? wasY : 0);
   draw({ glide: true });
   scrollTo({ top: to, behavior: "instant" });
+  if (stays && innerWidth <= 900) $("[data-trace]")?.scrollIntoView({ block: "start" });
+  if (build && !stays && !back) $("[data-wiring]")?.classList.add("is-new");   // its lines are drawn in as it opens (assets/owner.css)
+  arrive();
   if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
   if (toPanel) panelShown();
   toPanel = false;
@@ -759,12 +776,20 @@ document.addEventListener("click", async (e) => {
   }
   const keep = e.target.closest?.("[data-own-keep]");
   if (keep) {
+    const label = keep.textContent;
     keep.disabled = true;
+    if (/^Turn it on/.test(label)) keep.textContent = "Turning it on…";
     const { status, data } = await api("POST", { own: { do: "keep", key: keep.dataset.ownKeep } });
     if (status === 401) return showSignin();
     // a page left open while the list was settled elsewhere comes back with where they are now
-    if (data.view) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
-    else keep.disabled = false;
+    if (data.view) {
+      const name = $("[data-build]")?.dataset.build;
+      view = data.view;
+      if (businessNow() != null) await loadBusiness();
+      draw();
+      // turned on where it was built: the same screen shows it on, and the line to where they will see it is drawn in
+      if (status === 200 && name && $("[data-build]")?.dataset.build === name) $("[data-wiring]")?.classList.add("is-on-now");
+    } else { keep.disabled = false; keep.textContent = label; }
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
@@ -780,14 +805,14 @@ document.addEventListener("click", async (e) => {
     else { askKeep.disabled = false; said.textContent = data.say ?? "That didn't go through. Try it again."; }
     return;
   }
-  // Argo: a list changed since it was kept goes back to the version before its last change
+  // Argo: a list changed since it was kept goes back to the version before its last change. One press, with nothing asked:
+  // the one it replaces is kept, and the same press puts that one back
   const back = e.target.closest?.("[data-own-back]");
   if (back) {
-    if (!confirm(`Put ${back.dataset.ownBack} back as it was before its last change?`)) return;
     back.disabled = true;
     const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
     if (status === 401) return showSignin();
-    if (status === 200) { view = data.view; draw(); }
+    if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else back.disabled = false;
     const said = $("[data-yours-said]");
     if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -799,6 +824,7 @@ document.addEventListener("click", async (e) => {
     drop.disabled = true;
     const { status, data } = await api("POST", { own: { do: "drop", name: drop.dataset.ownDrop } });
     if (status === 401) return showSignin();
+    if (status === 200 && buildNow()) { view = data.view; return toBuilt({ said: data.said }); }
     if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else drop.disabled = false;
     const said = $("[data-yours-said]");
@@ -821,21 +847,46 @@ document.addEventListener("submit", async (e) => {
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
-  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; draw(); intro.did("gap"); }
-  else { button.disabled = false; button.textContent = "Tell Hubris"; }
+  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); }
+  else { button.disabled = false; button.textContent = "Tell Hubris"; if (landOn(data.open)) return; }   // said before: what it became opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 // an example about their own business goes in the box, and so do the words of a gap to say another way: the owner sends it
 document.addEventListener("click", (e) => {
-  const b = e.target.closest?.("[data-gap-try], [data-gap-again]"), box = b && $("[data-gap-words]");
+  const b = e.target.closest?.("[data-gap-try], [data-gap-again]");
+  if (!b) return;
+  const say = { words: b.dataset.gapTry ?? b.dataset.words, again: b.dataset.gapAgain };
+  // the box is in Built: a bigger ask's own screen goes back to it with the words in
+  if ($("[data-gap-words]")) fillGap(say); else toBuilt({ say });
+});
+function fillGap({ words, again }) {
+  const box = $("[data-gap-words]");
   if (!box) return;
-  box.value = b.dataset.gapTry ?? b.dataset.words;
-  if (b.dataset.gapAgain) box.form.dataset.instead = b.dataset.gapAgain; else delete box.form.dataset.instead;
+  box.value = words;
+  if (again) box.form.dataset.instead = again; else delete box.form.dataset.instead;
   box.focus();
   box.scrollIntoView({ block: "center" });
-});
+}
+/** Built, opened with something to say in it, or with their words back in the box. */
+let bring = null;
+function toBuilt(what) { bring = what; location.hash = "built"; }
+function arrive() {
+  const b = bring;
+  bring = null;
+  if (b?.say) fillGap(b.say);
+  const said = b?.said && $("[data-yours-said]");
+  if (said) said.textContent = b.said;
+  if (b?.on) $("[data-wiring]")?.classList.add("is-on-now");
+}
+/** What was built from their words opens by itself (docs/build/BUILD.md), from Built; setup shows its own next step. */
+function landOn(address) {
+  if (!address || roomNow() !== "built" || view.state === "setup") return false;
+  location.hash = address;
+  return true;
+}
+document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });
 // which list a gap meant, picked from the ones its words could have (lib/owner_gaps.js nearOf)
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-gap-mean]");
@@ -843,7 +894,7 @@ document.addEventListener("click", async (e) => {
   b.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "mean", id: b.dataset.gapOf, key: b.dataset.gapMean } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; draw(); }
+  if (status === 200) { view = data.view; if (landOn(data.open)) return; draw(); }
   else b.disabled = false;
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -851,13 +902,15 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("click", async (e) => {
   const out = e.target.closest?.("[data-gap-drop]");
   if (!out) return;
-  if (!confirm("Take this one out of your gaps? A list you kept from it stays.")) return;
+  if (!confirm("Take this one out of your gaps? A list you turned on from it stays.")) return;
   out.disabled = true;
   const { status, data } = await api("POST", { gap: { do: "drop", id: out.dataset.gapDrop } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; draw(); }
+  // on its own screen: a bigger ask, or one only ready, is gone with the words it was built from; one that is on stays
+  if (status === 200 && buildNow() && $("[data-build-state]")?.dataset.buildState !== "on") { view = data.view; return toBuilt({ said: data.said }); }
+  if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
   else out.disabled = false;
-  const said = $("[data-gap-said]");
+  const said = $("[data-gap-said], [data-yours-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
@@ -1003,6 +1056,9 @@ document.addEventListener("click", async (e) => {
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
   answering = false; b.disabled = false;
   if (status === 401) return showSignin();
+  aiHere?.soon();
+  // a list their own AI built, answered on its own screen: it opens as it now stands, or Built does
+  if (status === 200 && data.open && buildNow()?.startsWith("ai:")) { if (data.view) view = data.view; bring = { said: data.said, on: true }; location.hash = data.open; answeredAt = performance.now(); return; }
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
     const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled, moreGaps: data.view.moreGaps } : data.view ?? view;
@@ -1013,7 +1069,7 @@ document.addEventListener("click", async (e) => {
     answeredAt = performance.now();
   }
   // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
-  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]");
+  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]") || $("[data-yours-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }
@@ -1165,7 +1221,7 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
   } });
 // many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
 mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
-  drawn(next, words) { view = next; draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
+  async drawn(next, words) { view = next; if (businessNow() != null) await loadBusiness(); draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },

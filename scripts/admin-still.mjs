@@ -33,7 +33,7 @@ export function inventedTeams() {
 /** Two invented closers and the demos they were given, one left for nobody: the shape closersView gives. */
 export function inventedClosers(meets) {
   const all = [{ id: "c0", name: "Kim Vale" }, { id: "c1", name: "Lee Moss" }];
-  return { closers: all.map((c) => ({ ...c, link: `https://www.hubricon.com/team#${c.id}` })), all, given: Object.fromEntries(meets.map((m, i) => [m.id, i === 1 ? null : all[i % 2].id])) };
+  return { closers: all.map((c) => ({ ...c, link: `https://www.hubricon.com/team#${c.id}` })), all, given: Object.fromEntries(meets.map((m, i) => [m.id, i === 1 ? null : all[i % 2].id])), rooms: Object.fromEntries(meets.map((m) => [m.id, "https://meet.google.com/abc-defg-hij"])) };
 }
 export function inventedCalls() {
   const leads = [["l0", "Bluff Machine Works", "Waco", "TX"], ["l1", "Cedar Metal Forming", "Canton", "OH"], ["l2", "Pike Plating", "Flint", "MI"], ["l3", "Vela Castings", "Tyler", "TX"], ["l4", "Osage Gear", "Dayton", "OH"]].map(([id, business, city, state]) => ({ id, business, city, state }));
@@ -158,9 +158,9 @@ const SHOTS = [
   { name: "desktop-argo", width: 1440, height: 1200, room: "argo" },
   { name: "desktop-activity", width: 1440, height: 900, room: "activity" },
   { name: "desktop-caller", width: 1440, height: 900, room: "caller", ui: { step: 2, hit: [], timer: { mode: "on", label: "37:12", block: 2 } } },
-  { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 6, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
-  { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 4, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
-  { name: "desktop-caller-meet", width: 1440, height: 900, room: "caller", ui: { step: 8, panel: "meet", timer: { mode: "on", label: "21:40", block: 2 } }, meetTimes: true },
+  { name: "laptop-caller", width: 1280, height: 720, room: "caller", ui: { step: 3, hit: ["c"], timer: { mode: "on", label: "12:40", block: 2 } } },
+  { name: "desktop-caller-objection", width: 1440, height: 900, room: "caller", ui: { step: 2, view: "objection", objection: "e", hit: ["e"], timer: { mode: "on", label: "08:03", block: 3 } } },
+  { name: "desktop-caller-meet", width: 1440, height: 900, room: "caller", ui: { step: 4, panel: "meet", timer: { mode: "on", label: "21:40", block: 2 } }, meetTimes: true },
   { name: "desktop-caller-booked", width: 1440, height: 900, room: "caller", ui: { timer: { mode: "on", label: "19:02", block: 2 } }, booked: true },
   // the demo at hubricon.com/demo has stills of its own: node scripts/demo-still.mjs
 ];

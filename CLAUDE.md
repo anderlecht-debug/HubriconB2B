@@ -22,6 +22,7 @@ Read before changing anything, in this order (about 25 KB):
    ships, is versioned or is checked, and `docs/build/SYSTEMS.md` for how the map (Poneglyph), delivery (Argo) and the
    connector (Hermes) follow Palantir's own systems. `docs/build/LIVE.md` before touching a live connection,
    `docs/build/OUT.md` before changing what can be downloaded or printed, or the weekly report,
+   `docs/build/BUILD.md` before touching the screen a build opens on or the Built room,
    `docs/build/GAPS.md` before changing the gaps on Today or what a bigger ask is told,
    `docs/build/WORK.md` before touching who has a row of a list, `docs/build/PAGES.md` before touching a page of several
    lists, `docs/build/RULE_BOOK.md` before touching the rules an owner sets, `docs/build/INTRO.md` before touching how

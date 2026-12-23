@@ -23,8 +23,6 @@ gaps disagree with this order, theirs win.
 
 - **2 and 5** need an AI key with free credits to be scored before they are switched on (`docs/build/AI_TESTS.md`).
 - **6** needs its migration, `LIVE_KEY` and the privacy wording approved (`docs/build/HAGEN.md`, `docs/build/LIVE.md`).
-- **An owner's own AI still stops at 12 kept lists.** The app holds 60. The database function `mcp_own_swap` needs a
-  migration to match; until then the connector says so plainly.
 
 3 and 4 need nothing from him and can start at once, side by side.
 

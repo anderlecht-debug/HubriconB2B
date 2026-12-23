@@ -37,7 +37,18 @@ nowhere to save. A demo given to someone else, a link replaced or a closer remov
 
 **Each closer has their own Google Meet room.** The closer pastes their link on their own page, once. The owner is sent
 `hubricon.com/join/...`, never a Google link: it opens the room of whoever runs their demo when they press it, so giving the
-demo to another closer changes nothing for the owner. A closer with no link of their own uses the one set in Calls, Settings. With neither, the owner is told the room isn't open yet, and Today says so.
+demo to another closer changes nothing for the owner. A closer with no link of their own uses the shared one.
+
+**The shared room is one link, pasted once.** While a demo coming up has no room, Today, Demos and the demo itself name it and
+hold a box for the link: in Google Meet, **New meeting**, then **Create a meeting for later**, copy the link and paste it there. It
+works at once, for demos already booked too, and it is the same link as the one in Calls, Settings, which is where to change it.
+
+**Getting in yourself.** Press **Join the call** beside the demo, under Demos or on Today, or on a closer's own page. Be signed in to
+the Google account that made the link: Google lets that account admit the owner, who waits outside until it does.
+
+**What the owner sees.** With a room, their link takes them straight in, whenever they press it. Without one, it is a page that says when their
+call is and that this is the right place; it checks by itself and goes on when the room is there. Near the time it
+gives them the address to write to. A call that was moved, cancelled or has passed says so.
 
 **Rehearse it.** On hubricon.com/admin, under Demos, **Rehearse the demo** opens the same demo and presenter for a business
 you make up, marked PRACTICE on the presenter, with a made-up file on the map if you tick it. **Fill in what an owner might say**
@@ -168,7 +179,7 @@ came from." Each of these is held to `lib/ontology.js` by the tests.
 ![Screen 6: what they asked for, built on their map](../review/demo-06-built.png)
 
 A tab opens, named for what their words become. Down the left, the three things they said, each with what it becomes.
-On the page: you say it, it's built on your map, you keep it with a tap. What it is, in plain words (what they said,
+On the page: you say it, it's built on your map, you turn it on with a tap. What it is, in plain words (what they said,
 what it becomes, what it reads, when it shows, and that it sends nothing on its own), the kinds of thing on their map
 it reads, counted from their file, and the two ways it gets built: **with our engineers**, or **from the AI app they
 already use**, connected to their map, which asks before anything changes. Then what they can do on it. Say: *"You
