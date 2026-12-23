@@ -1,5 +1,6 @@
 // Every change an owner's own AI can propose, the whole way (docs/build/TOGETHER.md): asked for over the real connector, checked, kept
 // waiting, shown on the owner's screen, and taken by their yes, where it is checked again. On an invented company.
+import { bare } from "../../lib/ai_words.js";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { PROPOSABLE } from "../../lib/mcp/proposals.js";
@@ -45,10 +46,10 @@ test("every action the connector can propose is kept by the owner's yes", async 
   await go("reopen_job", { kind: "job", key: job._key }, {});
   await go("add_material", { kind: "item", key: coded._key }, full("add_material", { item: "Made-up resin", qty_per: 2, unit_cost_usd: 3.5 }));
   now = await go("edit", on, { property: "kind", value: "Machine shop" });
-  assert.equal(now.get("customer", who._key).kind, "Machine shop");
+  assert.equal(bare(now.get("customer", who._key).kind), "Machine shop");
   // the answers Today keeps can come from their AI too
   now = await go("heard_from", on, full("heard_from", { about: "paying", said: "Friday", item: coded.item, until: "2026-06-19" }));
-  assert.equal(now.things("answer").at(-1).said, "Friday");
+  assert.equal(bare(now.things("answer").at(-1).said), "Friday");
   const wrong = { wrong: Object.values(WRONGS)[0], paper: "M-1001", until: "2026-06-19", item: coded.item, should_be_usd: 10, amount_usd: 25 };
   await go("dispute_bill", { kind: "supplier", key: now.things("supplier")[0]._key }, full("dispute_bill", wrong));
   now = await go("fix_invoice", on, full("fix_invoice", wrong));

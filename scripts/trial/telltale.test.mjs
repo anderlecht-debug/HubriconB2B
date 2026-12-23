@@ -7,97 +7,29 @@ import { readFileSync, readdirSync } from "node:fs";
 import { PROPOSABLE } from "../../lib/mcp/proposals.js";
 import { ACTIONS, WRONGS, ontologyOf } from "../../lib/ontology.js";
 import { GIVEN } from "../../lib/access.js";
-import { ownerPage, todayAct, todayFiles, todayFolders } from "../../lib/owner_page.js";
-import { freshState, rowsOf, todayParts } from "../../lib/today_screen.js";
-import { passing } from "../../lib/passage_page.js";
-import { morningPushes } from "../../lib/owner_mornings.js";
-import { deliverPushes, pushMessage } from "../../lib/owner_push.js";
-import { WORD, TIMES, faultsIn, wordsOfSheet } from "./telltale.mjs";
+import { WORD, TIMES, faultsIn } from "./telltale.mjs";
+import { aiPhrases, drawn, said } from "../../lib/ai_gate.js";
+import { ourWords } from "../../lib/our_words.js";
+import { O, hands } from "./telltale_hands.mjs";
 import { appOf } from "./serve.mjs";
 
-const O = "http://127.0.0.1:9", app = await appOf({ key: "ashgrove", day: 12 }), { store, id } = app, S = () => store.inputs(id);
+const app = await appOf({ key: "ashgrove", day: 12 }), { store, id } = app, S = () => store.inputs(id);
 const ways = new Set(), faults = [], asked = { params: new Set(), press: new Set() }, broke = [], ran = [];
 let values = [];
+/** Every text their AI is made to write below, whole: a mark has to stand on all of it. */
+const planted = [], plant = (x) => { if (typeof x === "string") { if (new RegExp(WORD, "i").test(x)) planted.push(x.trim()); } else if (x && typeof x === "object") Object.values(x).forEach(plant); };
 const OWNS = /(show me|who owes) [“"]?Zebraname debts[”"]?/g;
 /** One way out read: what it is, and what it says. */
 function read(way, said, more = {}) {
   if (said == null) return;
   ways.add(way);
   // what the owner typed here themselves names a list by the AI's word: that sentence is theirs, whatever is in it
-  faults.push(...faultsIn(way, said.replace(OWNS, "$1 it"), { values, ...more }));
+  faults.push(...faultsIn(way, said.replace(OWNS, "$1 it"), { values, planted, ...more }));
 }
-/** Today and the rooms are drawn in the browser from what the route answers: drawn here with the same code, each folder and row opened. */
-function readView(who, view) {
-  if (!view) return;
-  for (const room of view.state === "setup" ? ["home"] : ["home", ...(view.rooms ?? []).map((r) => r.key), ...(view.menu ?? []).map((r) => r.key)]) read(`${who}: room ${room}`, ownerPage(view, { room, desk: freshState() }), { html: true });
-  if (view.state === "setup" || view.seat?.map) return;
-  const o = { ...todayFolders(view), files: todayFiles(view), act: todayAct(view) };
-  for (const folder of ["open", "waiting", "handled", ...(view.lists ?? []).map((l) => `list:${l.name}`), ...Object.keys(o.cards ?? {})]) {
-    const st = { ...freshState(), folder }, rows = rowsOf(view, st).slice(0, 3);
-    for (const r of rows.length ? rows : [null]) {
-      const p = todayParts(view, { ...st, open: r?.id ?? null }, o), way = `${who}: Today, ${folder.replace(/:.*/, "")}`;
-      for (const part of ["left", "middle", "right"]) read(`${way}, ${part}`, p[part], { html: true });
-    }
-  }
-}
-const KEYS = new Set(["name", "key", "id", "open", "href", "at", "list", "file", "stamp", "html"]);
-function readBody(way, who, d) {
-  if (!d || typeof d !== "object") return;
-  for (const [k, v] of Object.entries(d)) {
-    if (d.as && (k === "as" || k === "heard")) continue; // read with the screen it is drawn on
-    if (k === "view") readView(who, v);
-    else if (k === "moved" && v && typeof v === "object") read(`${way}, the file's picture`, passing(v, { done: v.at }), { html: true });
-    else if (typeof v === "string" && /<[a-z]/i.test(v)) read(k === "html" ? way : `${way}, ${k}`, v, { html: true });
-    else if (typeof v === "string" && !KEYS.has(k)) read(`${way}, ${k}`, v);
-    else if (v && typeof v === "object" && k !== "undo" && k !== "mcp") for (const [k2, v2] of Object.entries(v)) if (typeof v2 === "string" && !KEYS.has(k2)) read(`${way}, ${k}.${k2}`, v2, { html: /<[a-z]/i.test(v2) });
-  }
-}
-/** Someone signed in, every answer they get read as it comes. */
-async function signedIn(who, door = "/") {
-  const cookie = (await app.fetch(new Request(O + door))).headers.get("set-cookie").split(";")[0];
-  const ask = async (way, q, init = {}) => {
-    const r = await app.fetch(new Request(`${O}/api/owner${q}`, { headers: { cookie, origin: O, "content-type": "application/json" }, ...init })), kind = r.headers.get("content-type") ?? "";
-    ways.add(way);
-    if (r.status >= 500) broke.push(`${way}: ${r.status}`);
-    if (/spreadsheet/.test(kind)) { read(way, wordsOfSheet(await r.arrayBuffer()).join("\n")); return { status: r.status, data: {} }; }
-    const data = JSON.parse(await r.text());
-    readBody(way, who, data);
-    return { status: r.status, data };
-  };
-  const typeOf = (q) => [...new URLSearchParams(q)].map(([k, v]) => (/^(tool|thing|print|report|month|page|pages|rule|sheet|doc|tab|view|wall|file|trail)$/.test(k) ? `${k}=${/^(tool|page|pages|rule|month|moved)$/.test(k) ? "" : v}` : k)).join("&");
-  const screen = (q) => { for (const k of new URLSearchParams(q).keys()) asked.params.add(k); return ask(`${who}: ${typeOf(q) || "Your business"}`, `?business=${encodeURIComponent(q)}`); };
-  const post = (body) => { const [k, v] = Object.entries(body)[0]; asked.press.add(k); return ask(`${who}: press ${k}${v?.do ? ` ${v.do}` : ""}`, "", { method: "POST", body: JSON.stringify(body) }); };
-  /** From these addresses on, every link on every screen: of each sort, two with the AI's word in them and one without. */
-  async function crawl(from, most = 170) {
-    const queue = [...from], seen = new Set(), sorts = new Map();
-    while (queue.length && seen.size < most) {
-      const q = queue.shift(), sort = typeOf(q), mine = new RegExp(WORD, "i").test(q), k = `${sort}|${mine}`;
-      if (seen.has(q) || (!from.includes(q) && (sorts.get(k) ?? 0) >= (mine ? 2 : 1))) continue;
-      seen.add(q); sorts.set(k, (sorts.get(k) ?? 0) + 1);
-      const { data } = await screen(q);
-      for (const m of String(data.html ?? "").matchAll(/href="#business\?([^"]*)"/g)) queue.push(m[1].replace(/&amp;/g, "&"));
-    }
-  }
-  return { ask, screen, post, crawl, today: () => ask(`${who}: Today`, "") };
-}
-
-const owner = await signedIn("the owner");
-/** Their AI, connected with the key the owner made: every answer it gets read too. */
-const { data: { mcp } } = await owner.post({ mcp: { do: "key" } }), link = new URL(mcp.link);
-let calls = 0, session = null;
-async function send(method, params) {
-  const r = await app.fetch(new Request(O + link.pathname + link.search, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18", ...(session ? { "mcp-session-id": session } : {}) }, body: JSON.stringify({ jsonrpc: "2.0", id: ++calls, method, params }) }));
-  session = r.headers.get("mcp-session-id") ?? session;
-  const t = await r.text();
-  return JSON.parse(t.startsWith("{") ? t : t.split("\n").findLast((l) => l.startsWith("data:")).slice(5)).result;
-}
-await send("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "invented", version: "1" } });
-async function use(tool, args = {}) {
-  const r = await send("tools/call", { name: tool, arguments: args }), says = r.content.map((c) => c.text).join("\n");
-  ran.push(tool);
-  read(`their AI: ${tool}`, says, { straight: true });
-  return { ok: !r.isError, says };
-}
+const { signedIn, connect, lookOn, goesOut } = hands(app, read, { ways, broke, asked, ran });
+const owner = await signedIn("the owner"), tell = await connect(owner);
+/** Their AI's own call: what it writes is planted, and what it is answered is read. */
+const use = (tool, args = {}) => { plant(args); return tell(tool, args); };
 const W = (part, more = "") => `${WORD[0].toUpperCase()}${WORD.slice(1)}${part}${more}`;
 
 const ont0 = ontologyOf(await S()), who = ont0.things("customer")[0], other = ont0.things("customer")[1], coded = ont0.things("item").find((i) => i.code && i.sold), order = ont0.linked(who, "places")[0], on = { kind: "customer", key: who._key }, day = "2026-06-13";
@@ -132,6 +64,8 @@ const CASES = {
   add_material: [() => ({ kind: "item", key: coded._key }), { item: W("resin", " mix"), qty_per: 2, unit_cost_usd: 3.5 }],
   mark_order: [async () => ({ kind: "purchase_order", key: ontologyOf(await S()).things("purchase_order").find((o) => o.open || o.expected)._key }), { did: "still coming", day: "2026-06-30" }],
 };
+/** What an assistant asks us for a part with goes to Hubricon, and is on no screen of theirs. */
+const NOT_KEPT = /^zebra(part|tried)$/i;
 /** What takes words but only ones already on the map, or one of a few. */
 const NOT_FREE = (spec, k) => spec.type !== "text" || spec.choices || spec.thing || k === "property";
 
@@ -228,8 +162,15 @@ test("what every press answers", async () => {
   assert.ok(await at(), "the list is still on");
   // the next file, and what it moved
   const file = await (await app.fetch(new Request(`${O}/files/next-invoices.csv`, { headers: {} }))).text();
-  await owner.post({ file: { name: "next.csv", text: file } });
+  const { stages, status } = await owner.watch({ name: "next.csv", text: file });
+  assert.deepEqual([status, stages], [200, ["start", "read", "beside", "joined", "map", "lists", "today"]]);
   await owner.crawl(["moved=1", `thing=customer&key=${encodeURIComponent(who._key)}&trail=1`, `thing=customer&key=${encodeURIComponent(who._key)}`, "month=1"], 12);
+  // a second version of one of theirs, said yes to: the first is kept beside it, in its own words
+  const second = LISTS["a table alone"], newer = { ...second, asked: `${W("asksecond")} by balance`, tool: { ...second.tool, words: W("secondheading", " now") } };
+  assert.ok((await use("keep_list", newer)).ok);
+  await yesToAll();
+  assert.ok((await at(second.name)).versions?.length, "the version before is kept");
+  await owner.crawl([`build=${second.name}`, `build=${second.name}&tab=map`, `tool=${second.name}`], 8);
   const quote = ontologyOf(await S()).things("quote").at(-1)._key;
   for (const doc of ["quote", "write"]) await owner.screen(`thing=quote&key=${encodeURIComponent(quote)}&doc=${doc}`);
   await owner.today();
@@ -248,16 +189,28 @@ test("what their AI is answered, and what goes out by itself", async () => {
   for (const [t, a] of [["describe", {}], ["map", {}], ["map", { build: true }], ["recall", { question: `what is ${WORD}` }], ["recall", { question: `${W("agreed")} for the year` }], ["recall", { question: "what was quoted" }], ["objects", { kind: "customer", key: who._key }], ["objects", { kind: "quote" }], ["objects", { kind: "job" }], ["objects", { kind: "customer", q: "a" }], ["query", { table: "invoice_lines", limit: 2 }], ["readings", { which: ["slipping"] }], ["act", { action: "log_quote", target: on, args: CASES.log_quote[1] }], ["ask_for_a_part", { words: W("part"), tried: W("tried") }]]) await use(t, a);
   const had = (await S()).setup;
   await store.putInput(id, "setup", { rows: { ...had, steps: { ...had.steps, opened_at: "2026-06-13T15:00:00Z" } }, at: new Date().toISOString() });
-  for (const [d, h] of [["2026-06-15", 15], ["2026-06-16", 15], ["2026-06-22", 15]]) assert.deepEqual((await morningPushes({ store, now: new Date(`${d}T${h}:00:00Z`) })).failed, []);
+  for (const d of ["2026-06-14", "2026-06-15", "2026-06-16"]) await lookOn(d);
+  // someone new owes them on a Wednesday: the lists say who came on
+  const { rows } = await S(), last = rows.at(-1);
+  await store.putInput(id, "invoices", { name: "invoices.csv", rows: [...rows, { ...last, line: rows.length + 9, who: "Made-Up Newcomer", whoNo: undefined, invoice: "MU-1", when: "2026-06-12", due: "2026-06-13", paid: null, cents: 990000, unitCents: 990000, qty: 1 }], at: new Date().toISOString() });
+  await lookOn("2026-06-17"); await lookOn("2026-06-22");
   const { setup } = await S(), rest = { ...setup }; delete rest.report;
   await store.putInput(id, "setup", { rows: rest, at: new Date().toISOString() });
-  await morningPushes({ store, now: new Date("2026-06-29T15:00:00Z") });
-  const pushes = store.outbox.filter((e) => e.type === "push");
+  await lookOn("2026-06-29");
+  const pushes = await goesOut(new Date("2026-06-29T15:05:00Z")), sorts = new Set(pushes.map((e) => e.body.kind));
+  for (const k of ["first_morning", "monday_lists", "weekly_report", "new_on_lists"]) assert.ok(sorts.has(k), `no push of the kind ${k} went out: ${[...sorts]}`);
   assert.ok(pushes.some((e) => new RegExp(WORD, "i").test(e.body.body)), "a push names a list of theirs");
-  for (const e of pushes) { const m = pushMessage(e); read(`a push: ${e.body.kind}`, `${m.title}\n${m.body}`); }
-  const mails = [];
-  await deliverPushes({ store, env: { RESEND_API_KEY: "invented", FOUNDER_EMAIL: "founder@invented.example" }, clientId: id, fetchFn: async (_u, o) => { mails.push(JSON.parse(o.body)); return new Response("{}", { status: 200 }); }, now: new Date("2026-06-29T15:05:00Z") }).catch(() => {});
-  for (const m of [...mails, ...app.mails]) { read("an email", `${m.subject}\n${m.text}`); if (m.html) read("an email, drawn", m.html, { html: true }); }
+});
+
+test("the net knows every text of the AI's by itself, whole, cut short and in a sentence, with no field to go by", async () => {
+  const heard = [["inputs", await S()], ["proposals", store.proposed], ["drafts", await store.drafts(id)], ["logged", store.logs.filter((l) => l.detail)]], net = aiPhrases(heard, { ours: ourWords });
+  const all = [...new Set(planted.map((p) => p.replace(/\s+/g, " ")))].filter((p) => !/^zebra(step|col)|^show |^what is/i.test(p) && !NOT_KEPT.test(p)), missed = [];
+  assert.ok(all.length > 30, `${all.length} texts`);
+  for (const p of all) {
+    if (said(`It says ${p} here.`, net) !== `It says “${p}” here.`) missed.push(p);
+    if (p.length > 24 && !drawn(`<p>${p.slice(0, 18)}…</p>`, net).includes("…”")) missed.push(`${p.slice(0, 18)}…`);
+  }
+  assert.deepEqual(missed, []);
 });
 
 test("no word their AI wrote came out unmarked, no figure of its without its working, and nothing broke", () => {

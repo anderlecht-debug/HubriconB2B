@@ -386,7 +386,7 @@ function askColumns(name, text, pick, notes = []) {
   const form = document.createElement("form");
   form.className = "ow-pick";
   const dates = pick.dates ? `<label class="ob-in"><span class="ob-in-l">Which day is ${escHtml(pick.dates.said)}?</span><select name="dates" required><option value="">Choose a day</option><option value="month">${escHtml(pick.dates.month)}</option><option value="day">${escHtml(pick.dates.day)}</option></select></label>` : "";
-  form.innerHTML = dates + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, pick.numbers ? "None of them" : "Leave it out")).join("") + (pick.numbers ? '<input type="hidden" name="numbers" value="yes">' : "")
+  form.innerHTML = dates + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, pick.numbers && ["invoice", "bill", "po"].includes(k) ? "None of them" : "Leave it out")).join("") + (pick.numbers ? '<input type="hidden" name="numbers" value="yes">' : "")
     // an older stock count: the newer one is in use unless they say this one is right
     + (pick.older ? '<input type="hidden" name="older" value="yes"><button type="submit" class="ws-btn">Use the older one</button> <button type="button" class="ws-btn ws-btn-1" data-pick-drop>Keep the newer one</button>'
       : `<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>`);
