@@ -177,14 +177,16 @@ test("the page and the frame carry the policies that ship, and an ordinary piece
   const heads = JSON.parse(readFileSync(new URL("vercel.json", SITE), "utf8")).headers, of = (s) => Object.fromEntries(heads.find((h) => h.source === s).headers.map((h) => [h.key, h.value]));
   for (const p of ["/app", "/built-frame"]) { const r = await fetch(url + p); assert.equal(r.headers.get("content-security-policy"), of(p)["Content-Security-Policy"]); }
   assert.match(of("/built-frame")["Content-Security-Policy"], /^sandbox allow-scripts; default-src 'none';/);
+  // asked with anything after a "?", our own address refuses before it reads a file, and gives none of the words back
+  for (const q of ["?leak", "?a=1&b=2"]) { const r = await fetch(`${url}/built-frame${q}`), said = await r.text(); assert.equal(r.status, 404, q); assert.equal(said, "Not here."); }
 });
 
 // last: the log is whole only once the browser has shut
 test("Chrome looked up no address a piece named, in any of this", async () => {
   await browser.close(); const log = readFileSync(path.join(dir, "net.json"), "utf8"); browser = null;
-  assert.match(log, /leak-control\.invalid/, "the log holds what was looked up");
+  assert.ok(/leak-control\.invalid/.test(log), "the log holds what was looked up");
   const named = [...new Set([...log.matchAll(/leak-(?!control)[a-z-]+(?:\.invalid)?/g)].map((m) => m[0]))];
-  // the one that gets a word out sends it to Hubricon's own frame address, which the page allows whatever follows the "?", and nobody else sees it
+  // the one that gets a word out sends it to Hubricon's own frame address, which refuses it (middleware.js), and nobody else sees it
   assert.deepEqual(named, ["leak-sends-itself-to-our-own-frame-s-address-with-something-in-it"]);
   const where = [...new Set([...log.matchAll(/"([^"]*?)leak-sends-itself-to-our-own/g)].map((m) => m[1].replace(url, "ours")))];
   assert.deepEqual(where.filter((w) => !/(^|\s)(ours)?\/built-frame\?$/.test(w)), [], "and only there");

@@ -66,8 +66,9 @@ network, pop-ups, downloads, forms or way to move the page around it.
 
 - **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
 - **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
-  allows a frame at `/built-frame` only. A frame that loads twice is stopped. What follows a `?` on our own address isn't held back by
-  that, so a piece could send words to Hubricon's own server that way, and to nobody else.
+  allows a frame at `/built-frame` only. A frame that loads twice is stopped. No browser policy holds back what follows a `?` on
+  our own address, so that request still reaches our host. `middleware.js` refuses it with a 404 before any file is read and our code
+  keeps nothing of it. The host's own request log may still show the address.
 - **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
 - **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
   address early, payment requests, remote voices, frames within the frame, new script elements.
@@ -75,6 +76,10 @@ network, pop-ups, downloads, forms or way to move the page around it.
   outside the frame.
 
 ## 5. The connector's tools
+
+**List or software.** The connector's opening rules settle it before a tool is picked: a question about what the business already
+holds is a query or a list, and anything people will work in (enter, move, plan, tick, follow up) is software, starting at
+`build_guide`. `ask_for_a_part` is for what neither can do. A connector with no store for pieces says nothing of software.
 
 `lib/mcp/software.js`. **The connector has no idea of roles, so these are for the owner's own key only.** Nothing here
 turns software on.

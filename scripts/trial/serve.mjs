@@ -47,6 +47,7 @@ import { runTrial } from "./trial.mjs";
 import { SIGNUP } from "./world.mjs";
 import { GAPS } from "./gaps.mjs";
 import { memoryStore } from "../../lib/agent_store.js";
+import bareOnly from "../../middleware.js";
 import { handleOwner } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
@@ -236,6 +237,7 @@ location.replace("/app" + location.hash);
     // the next file this owner would send, overlapping the last (scripts/trial/next_files.mjs)
     const next = p.match(/^\/files\/next-(invoices|bills)\.csv$/)?.[1];
     if (next) { const i = await store.inputs(ID); return new Response(next === "invoices" ? nextInvoices(i.rows) : nextBills(i.bills), { status: 200, headers: { "content-type": "text/csv; charset=utf-8" } }); }
+    if (p === "/built-frame") { const refused = bareOnly(request); if (refused) return refused; }
     if (ROOT_FILES[p]) return file(ROOT_FILES[p], headersFor(p));
     // only what lies inside /assets and /lib: a path that climbs out of them is not here
     const folder = FOLDERS.find((f) => p.startsWith(`/${f}/`));
