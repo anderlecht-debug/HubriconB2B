@@ -169,6 +169,10 @@ test("paper that would say a line twice, lose one or leave pages empty is laid o
   }
 });
 
+test("words that stand against each other in the piece are no lost words on paper", async () => {
+  const w = await piece({ html: `<h2>Bin</h2><p>1<span hidden>of</span>5 pieces</p><p><b>$</b>12<i>.50</i> each</p><p>Averyveryverylongpartnumberwithnospacesinit-00417-B and 3 more</p>` }), got = await paper(w.p); await w.close(); assert.deepEqual(got.said, []); assert.match(got.text, /15? ?5? pieces/);
+});
+
 test("a table too wide for any paper keeps its name and says each box once", async () => {
   const many = 40, w = await piece({ html: `<h2>Year</h2><table><caption>Runs by week</caption><thead><tr><th>Press</th>${Array.from({ length: many }, (_, i) => `<th>Week number ${i + 1}</th>`).join("")}</tr></thead><tbody>${[1, 2, 3].map((r) => `<tr><td>Mill ${r}</td>${Array.from({ length: many }, (_, i) => `<td style="white-space:nowrap">Run R${r}C${i + 1}Z today</td>`).join("")}</tr>`).join("")}</tbody></table>` }), got = await paper(w.p); await w.close();
   assert.deepEqual(got.said, []); assert.equal(count(got.text, "Runs by week"), 1); assert.match(got.text, /Part 1 of \d.*Part 2 of \d/); for (const r of [1, 2, 3]) for (let i = 1; i <= many; i += 1) assert.equal(count(got.text, `R${r}C${i}Z`), 1, `run ${i} of mill ${r}`); assert.ok(count(got.text, "Mill 2") > 1, "each part names its rows");

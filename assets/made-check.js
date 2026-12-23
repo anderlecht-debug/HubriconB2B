@@ -239,7 +239,7 @@ export function counted(out, tree, seen, gone, high) {
   };
   for (const p of list(tree.pages, 2000)) go(p, false, 0);
   const paper = new Map(); let run = "", times = 1; const end = () => { for (const w of split(run)) more(paper, w, times > 1 && !named.has(w) ? times : 1); run = ""; };
-  const walk = (e) => { for (const x of e.childNodes) { if (x.nodeType === 3) { run += x.data; continue; } if (x.nodeType !== 1 || "ours" in x.dataset || x.classList.contains("mdp-late")) { if (x.nodeType === 1) end(); continue; } if (x.localName === "wbr") continue; if ("run" in x.dataset) { walk(x); continue; } end(); const was = times; if (x.localName === "thead") times = Math.max(1, Math.ceil(x.parentElement.getBoundingClientRect().height / high(x))); walk(x); end(); times = was; } };
+  const walk = (e) => { for (const x of e.childNodes) { if (x.nodeType === 3) { run += x.data; continue; } if (x.nodeType !== 1 || "ours" in x.dataset || x.classList.contains("mdp-late")) { end(); continue; } if (x.localName === "wbr") continue; if ("run" in x.dataset) { walk(x); continue; } end(); const was = times; if (x.localName === "thead") times = Math.max(1, Math.ceil(x.parentElement.getBoundingClientRect().height / high(x))); walk(x); end(); times = was; } };
   walk(out); end();
   const rare = (all) => [...new Set(all.sort((a, b) => (most.get(a) ?? 0) - (most.get(b) ?? 0)).map((w) => from.get(w) ?? w))];
   return { twice: rare([...paper].filter(([w, n]) => n > (most.get(w) ?? 0)).map(([w]) => w)), missing: rare([...least].filter(([w, n]) => n > (paper.get(w) ?? 0)).map(([w]) => w)) };

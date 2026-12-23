@@ -89,7 +89,7 @@ export function built(tree, on = { words: new Map(), nodes: new Map() }) {
     if (x.long) el.style.width = `${num(x.long, 20, 700)}px`;
     if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     const kids = list(x.k, MOST);
-    kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
+    kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { if (typeof kids[i - 1] === "string") el.append(document.createComment("")); el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
     // an amount in parts, its sign in one element and its figure in another, is one amount
     if (kids.length > 1 && kids.length < 5) { const t = el.textContent.trim(); if (t.length <= LONG && /\d/.test(t) && !/\s/.test(t)) el.classList.add("mdp-n"); }
     return el;
