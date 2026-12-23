@@ -133,3 +133,5 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-ask > div { width: min(380px, calc(100% - 2 * var(--s-5))); padding: var(--s-5); background: var(--paper-3); border-radius: 6px; }
 .k-ask .k-acts { padding-top: var(--s-4); }
 .k-ask .k-btn.is-main { background: var(--ink); border-color: var(--ink); }
+/* a dialog or a popover of the piece's own stands in the part of it that is in sight, however tall the piece is */
+dialog:modal, [popover]:popover-open { inset-block: calc(var(--view-top, 0px) + var(--s-5)) auto; margin-block: 0; max-height: calc(var(--view-height, 100vh) - var(--s-5) * 2); overflow: auto; }

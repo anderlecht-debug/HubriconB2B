@@ -31,14 +31,14 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   const trial = apart || empty ? [] : null;
   narrow();
   const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map();
-  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, steps = 0, stepped = 0;
+  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, inIt = -Infinity, stepped = 0;
   const ready = new Promise((r) => { up = r; });
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("title", data.name);
   frame.setAttribute("referrerpolicy", "no-referrer");
   if (width) frame.style.width = `${width}px`;
 
-  function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); keys(false); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); keys(false); hands(false); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
   /** The time where the business is: the server's when this opened, and what has passed since. A saved "now" is always the server's own. */
   const nowThere = () => { const s = data.me.now, off = s.slice(16); return `${new Date(Date.parse(`${s.slice(0, 16)}Z`) + performance.now() - opened).toISOString().slice(0, 16)}${off}`; }, opened = performance.now();
   const answer = (id, m) => { if (!over) port.postMessage({ id, ...m }); };
@@ -78,8 +78,10 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m === null || typeof m !== "object") return;
     if (Number.isInteger(m.id) && ["read", "save", "history", "me", "open", "print", "sheet"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
-    if (m.pressed === true) { press = heard; return; }
-    if (m.stepped === true) return back();
+    if (m.pressed === true) { press = heard; if (m.pointer === true) inIt = heard; return; }
+    if (m.moves === true) { freed = heard; return; }
+    if (m.pong !== undefined && m.pong === asking) return judged(m.took === true);
+    if (typeof m.stepped === "boolean") return back(m.stepped);
     if (m.paper !== undefined) return void (trial || hold(frame, data.name, m.paper));
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.tall === "number") return grow(m.tall);
@@ -88,11 +90,13 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const key = m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }
-  /** A place in its own page is a step for Back to go through. Each is taken back as it is made, and a piece that goes on making them is stopped. */
-  function back() {
-    const here = location.href; steps += 1; stepped += 1; if (steps > 1) return;
-    setTimeout(() => { const n = steps; steps = 0; if (location.href === here) history.go(-Math.min(n, history.length - 1)); if (stepped > STEPS) setTimeout(() => { if (!over) { stop(); on.filled?.(); } }, 300); }, 0);
-    setTimeout(() => { stepped = 0; }, 2000);
+  /** A place in its own page is a step for Back to go through. The frame takes each back as it is made, and a piece that goes on making them is stopped, once those it made are gone. */
+  function back(on_) {
+    if (on_) { took = performance.now(); if (settle !== null && !theirs()) undo(); }
+    const end = () => { if (!over) { stop(); on.filled?.(); } };
+    if (stepped > STEPS) { if (!on_) end(); return; } if (!on_) return;
+    stepped += 1; if (stepped > STEPS) { port.postMessage({ quit: true }); return void setTimeout(end, 3000); }
+    if (stepped === 1) setTimeout(() => { if (stepped <= STEPS) stepped = 0; }, 2000);
   }
   // The keys are the person's to move. While they type in something around the piece, nothing in it can take focus; a pointer over it, or Tab, lets it
   // again. And if it gets focus with neither a press in it nor a Tab into it, what had it before has it back
@@ -101,9 +105,19 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   const held = (e) => { if (e.target instanceof Element && e.target !== frame) had = e.target; };
   const lost = () => {
     const was = had, at = performance.now(); if (document.activeElement !== frame || at - tabbed < 500 || !was?.isConnected) return;
-    setTimeout(() => { if (!over && document.activeElement === frame && press < at - 500 && was.isConnected) was.focus({ preventScroll: true }); }, 120);
+    setTimeout(() => { if (!over && document.activeElement === frame && inIt < at - 500 && was.isConnected) was.focus({ preventScroll: true }); }, frame.inert ? 0 : 120);   // typing a moment ago, with the pointer elsewhere: no press of theirs is on its way
   };
   function keys(on) { if (trial) return; const f = on ? "addEventListener" : "removeEventListener"; document[f]("keydown", typed, true); document[f]("focusin", held, true); window[f]("blur", lost); box[f]("pointermove", loose); if (!on) loose(); }
+  // How far down the page they are is the person's too. Once the keys are in the frame, a box, a dialog or a place of its own making that takes them
+  // would bring itself into sight, and the page with it. So a scroll that follows no wheel, key or drag of theirs is asked about: the frame says whether
+  // focus had just been moved in there by code, and if it had, the page goes back to where they were. Anything else that scrolls, a screen reader too, is let be
+  let freed = -Infinity, stood = scrollY, asking = null, edge_ = false, took = -Infinity, settle = null;
+  const mineIs = () => !trial && document.activeElement === frame && document.hasFocus() && !edge_, moved = () => { freed = performance.now(); }, near = (e) => { edge_ = e.target !== frame && e.clientX > innerWidth - 24; if (e.buttons) moved(); };
+  const theirs = () => !mineIs() || performance.now() - freed < 700, here = () => { clearTimeout(settle); settle = null; stood = scrollY; }, undo = () => { clearTimeout(settle); settle = null; if (scrollY !== stood) scrollTo({ top: stood, behavior: "instant" }); };
+  function scrolled() { if (over || !port) return; if (theirs()) return here(); if (asking === null && scrollY !== stood) port.postMessage({ ping: (asking = pings += 1), at: performance.timeOrigin + performance.now() }); }
+  function judged(code) { asking = null; if (over) return; if (theirs()) return here(); if (code || performance.now() - took < 500) return undo(); clearTimeout(settle); settle = setTimeout(here, 300); }
+  const HANDS = ["wheel", "keydown", "pointerdown", "touchmove"];
+  function hands(on) { if (trial) return; const f = on ? "addEventListener" : "removeEventListener"; for (const n of HANDS) window[f](n, moved, { capture: true, passive: true }); for (const n of ["pointermove", "pointerover"]) window[f](n, near, { capture: true, passive: true }); window[f]("scroll", scrolled, { passive: true }); }
   // as tall as what is in it, so nobody scrolls in two places. A piece that is as tall as its frame and a little more would grow for ever: it is let
   // grow a few times on its own account, and then scrolls inside. A run apart has one size
   let grown = 0, grewAt = 0;
@@ -140,7 +154,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     ticking = setInterval(tick, PING); sight();
   });
   frame.src = FRAME; if (!trial) hold(frame, data.name, null);
-  box.append(frame); keys(true); if (!frame.isConnected) stop();
+  box.append(frame); keys(true); hands(true); if (!frame.isConnected) stop();
   const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
   // taken off the page before it had loaded, it would never say it is up
   const up_ = () => Promise.race([ready, wait(15000).then(() => false)]);
