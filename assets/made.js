@@ -14,7 +14,10 @@ export function mountMade({ api, signin }) {
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
-  function halt() { turn += 1; running?.stop(); running = null; clearTimeout(timer); timer = null; }
+  /** Left while it was answering: that is somebody going elsewhere, not a piece that stopped, so it starts by itself next time. */
+  const leave = () => { if (running && running.silent() < 4000) running.held.set(null); };
+  addEventListener("pagehide", leave);
+  function halt() { turn += 1; leave(); running?.stop(); running = null; clearTimeout(timer); timer = null; }
 
   // ── what is said over and under the piece ──
   function say(words, ...acts) { const el = parts.said; if (el) el.replaceChildren(...(words ? [h("span", {}, words), ...acts.filter(Boolean)] : [])); }
@@ -26,7 +29,7 @@ export function mountMade({ api, signin }) {
     if (!root() || status === 401) return;
     if (status !== 200) return plain("Your software", d?.say ?? LOST);
     if (!d.pieces.length) return plain("Your software", "Nothing has been written yet.");
-    plain("Your software", "Written by your own Claude, on your own business.", h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ made: p.id }) }, p.name), h("span", {}, p.does), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))));
+    plain("Your software", "Written by your own Claude, on your own business.", h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ piece: p.id }) }, p.name), h("span", {}, p.does), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))));
   }
 
   /** What it reads, what it can change and who can open it: read before the press that turns it on. */
@@ -45,14 +48,14 @@ export function mountMade({ api, signin }) {
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
       const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n });
       if (status !== 200) return el.append(h("p", { class: "md-warn", role: "alert" }, d?.say ?? LOST));
-      went(d.said, { made: data.piece });
+      went(d.said, { piece: data.piece });
     }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
     parts.ask.replaceChildren(el); el.querySelector("button").focus(); el.scrollIntoView({ block: "nearest" });
   }
   let after = null;
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
   function went(said, to = null) { after = said; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
-  const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, { made: data.piece }); };
+  const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, { piece: data.piece }); };
 
   async function open(as = null) {
     const el = root(); if (!el) return;
@@ -69,8 +72,8 @@ export function mountMade({ api, signin }) {
     shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. Try anything: nothing is kept until you turn it on." : data.does)),
       h("div", { class: "md-acts" },
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
-        data.waiting ? h("a", { class: "ws-btn", href: hash({ made: data.piece, draft: 1 }) }, "Try the newer version") : null,
-        data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ made: data.piece }) }, "Open the one that's on") : null,
+        data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
+        data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
         !data.draft && can.back ? button("Put the last version back", act("back")) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", act("back")) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
@@ -89,7 +92,6 @@ export function mountMade({ api, signin }) {
   async function start(as = null) {
     const mine = turn, held = flag(data.piece), told = new Set(), key = `${data.n}`;
     if (!window.trustedTypes) return stopped("This browser can't keep your software closed in. Open it in a current Chrome, Edge or Safari.");
-    held.set(key);
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       refused(words) { say(words); },
@@ -100,7 +102,7 @@ export function mountMade({ api, signin }) {
       redrawn(did) { if (!did) { running?.stop(); start(as); } },
     } });
     if (mine !== turn) return p.stop();
-    running = p;
+    held.set(key); running = Object.assign(p, { held });
     // it has drawn and still answers after a moment: it can be started by itself next time
     setTimeout(() => { if (p.frame.isConnected) held.set(null); }, 7000);
   }
@@ -116,10 +118,10 @@ export function mountMade({ api, signin }) {
     if (mine !== turn || root() !== el) return;
     if (status === 401 || status === 403) return;
     if (status === 200) {
-      if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ made: d.piece }).slice(1); return; } }
+      if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
       else if (id !== "all" && data) {
         if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(); }
-        if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ made: id, draft: 1 }) }, "Try it")); }
+        if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ piece: id, draft: 1 }) }, "Try it")); }
       }
       if (d.run && !reporting) { reporting = true; report(d.run).catch(() => {}).finally(() => { reporting = false; }); }
     }

@@ -115,7 +115,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|made)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|piece)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on

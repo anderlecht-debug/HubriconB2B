@@ -10,11 +10,13 @@ const h = (tag, props = {}, ...kids) => {
     else if (k === "value") el.value = v;
     else el.setAttribute(k, v === true ? "" : v);
   }
-  el.append(...kids.flat(9).filter((x) => x != null && x !== false).map((x) => (x instanceof Node ? x : String(x))));
+  el.append(...kids.flat(9).filter((x) => x != null && x !== false).map((x) => { if (typeof x === "object" && !(x instanceof Node)) throw new Error(`kit: ${JSON.stringify(x).slice(0, 80)} was given where words or an element go`); return x instanceof Node ? x : String(x); }));
   return el;
 };
 const s = (tag, props = {}, ...kids) => { const el = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const [k, v] of Object.entries(props)) if (v != null) el.setAttribute(k, v); el.append(...kids); return el; };
 const at = (el) => { const e = typeof el === "string" ? document.querySelector(el) : el; if (!(e instanceof Element)) throw new Error(`kit: there is no element ${typeof el === "string" ? el : ""} to draw in`); return e; };
+/** Only as part of somebody's own press: a check pressing by itself takes the keyboard from nobody. */
+const focus = (el) => { if (navigator.userActivation?.isActive !== false) el?.focus?.({ preventScroll: true }); };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const date = (iso) => new Date(`${iso}T00:00:00Z`), plus = (iso, n) => new Date(date(iso).getTime() + n * 86400000).toISOString().slice(0, 10);
 const number = (n, places = null) => (n == null ? "" : Number(n).toLocaleString("en-US", places == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: places, maximumFractionDigits: places }));
@@ -77,7 +79,7 @@ function table(el, { rows, columns, onOpen, empty, most = 200 }) {
 }
 /** Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "yes/no" | "pick", choices, options, value, required, hint }]. onSave gets { id: value }. */
 function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = "Remove" }) {
-  const box = at(el), wrong = h("p", { class: "k-wrong", role: "alert" });
+  const box = at(el), wrong = h("p", { class: "k-wrong", role: "alert" }), boxes = new Map();   // by id here: a form's own list has names of its own, such as item
   const input = (f) => {
     const id = `f-${f.id}-${Math.random().toString(36).slice(2, 7)}`, common = { id, name: f.id, required: Boolean(f.required) };
     let i;
@@ -85,12 +87,13 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
     else if (f.type === "long") i = h("textarea", { ...common, rows: 3, value: f.value ?? "" });
     else if (f.type === "yes/no") { i = h("input", { ...common, type: "checkbox", required: false }); i.checked = f.value === true; }
     else i = h("input", { ...common, type: f.type === "date" ? "date" : "text", inputmode: ["number", "money"].includes(f.type) ? "decimal" : null, value: f.value ?? "", list: f.options ? `${id}-l` : null, autocomplete: "off" });
+    boxes.set(f.id, i);
     return h("div", { class: `k-field${f.type === "yes/no" ? " is-check" : ""}` }, h("label", { for: id }, f.label), i, f.options ? h("datalist", { id: `${id}-l` }, f.options.slice(0, 2000).map((o) => h("option", { value: o }))) : null, f.hint ? h("p", { class: "k-hint" }, f.hint) : null);
   };
-  const go = h("button", { type: "submit", class: "k-btn is-main" }, save), el2 = h("form", { class: "k-form", onSubmit: async (e) => {
+  const go = h("button", { type: "submit", class: "k-btn is-main" }, save), el2 = h("form", { class: "k-form", novalidate: true, onSubmit: async (e) => {
     e.preventDefault(); wrong.textContent = "";
     const out = {};
-    for (const f of fields) { const i = el2.elements[f.id]; if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; i.focus(); return; } out[f.id] = n; } else out[f.id] = v || null; }
+    for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a day.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = v || null; }
     go.disabled = true;
     try { await onSave(out); } catch (err) { wrong.textContent = err.message; } finally { go.disabled = false; }
   } }, fields.map(input), wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null));
@@ -118,20 +121,20 @@ const shut = (el, back, done) => { el.remove(); removeEventListener("keydown", b
 function open({ title, body, fill, onClose }) {
   document.querySelector(".k-side")?.remove();
   const inside = h("div", { class: "k-side-in" }), was = document.activeElement, el = h("aside", { class: "k-side", role: "dialog", "aria-label": title }, h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "k-btn is-quiet", onClick: () => close() }, "Close")), inside);
-  const back = (e) => { if (e.key === "Escape") close(); }, close = () => { if (el.isConnected) shut(el, back, () => { was?.focus?.({ preventScroll: true }); onClose?.(); }); };
+  const back = (e) => { if (e.key === "Escape") close(); }, close = () => { if (el.isConnected) shut(el, back, () => { focus(was); onClose?.(); }); };
   document.body.append(el); addEventListener("keydown", back);
   if (fill) fill(inside); else inside.append(...[body].flat().filter((x) => x != null));
-  (inside.querySelector("input, select, textarea") ?? el.querySelector("button")).focus({ preventScroll: true });
+  focus(inside.querySelector("input, select, textarea") ?? el.querySelector("button"));
   return { close, el: inside };
 }
 /** A yes or no before something that matters. -> true or false */
 const ask = (question, { yes = "Yes", no = "Cancel" } = {}) => new Promise((r) => {
   const el = h("div", { class: "k-ask" }, h("div", { role: "alertdialog", "aria-label": question }, h("p", {}, question), h("div", { class: "k-acts" }, button(yes, () => end(true), { main: true }), button(no, () => end(false))))), back = (e) => { if (e.key === "Escape") end(false); };
   const end = (v) => { if (el.isConnected) shut(el, back); r(v); };
-  document.body.append(el); addEventListener("keydown", back); el.querySelector("button").focus();
+  document.body.append(el); addEventListener("keydown", back); focus(el.querySelector("button"));
 });
-/** Tabs across the top. tabs: [name]. onPick(name). */
-const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div", { class: "k-tabs", role: "tablist" }, names.map((n) => h("button", { type: "button", role: "tab", "aria-selected": String(n === on), onClick: () => onPick(n) }, n))));
+/** Tabs across the top. tabs: names, or { id, name }. onPick(name or id). */
+const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div", { class: "k-tabs", role: "tablist" }, names.map((t) => (typeof t === "object" ? t : { id: t, name: t })).map(({ id, name }) => h("button", { type: "button", role: "tab", "aria-selected": String(id === on), onClick: () => onPick(id) }, name))));
 /** The big figures over a screen: [{ says, value, type }], each with what it was worked out from. */
 const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }, list.map((f) => h("div", {}, h("dt", {}, f.says), h("dd", {}, said(f.value, f.type) || "Not said"), f.from ? h("p", {}, f.from) : null))));
 

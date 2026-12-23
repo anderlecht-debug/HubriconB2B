@@ -134,9 +134,9 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 On an invented company, held in memory. Nothing is sent, and no model is asked.
 
 - `node scripts/trial/serve.mjs --port 4267 --mcp-key` prints the app's address, then a connector link. Opening the address signs
-  that browser in as the owner; `/as/warehouse#business?made=p1` signs one in as a role.
+  that browser in as the owner; `/as/warehouse#business?piece=p1` signs one in as a role.
 - `node scripts/trial/mcp.mjs <link>` lists the tools. `node scripts/trial/mcp.mjs <link> <tool> args.json` calls one.
   `software_write` takes `--files <folder>` too, with the files as they are.
-- `#business?made=new` in the app opens the next piece written, `made=p1` that one, `made=all` lists them. software_check needs one of these
-  open. `node scripts/trial/screen.mjs http://127.0.0.1:4267 made=new --shot screen.png` keeps one open with nobody at it.
+- `#business?piece=new` in the app opens the next piece written, `piece=p1` that one, `piece=all` lists them. software_check needs one of these
+  open. `node scripts/trial/screen.mjs http://127.0.0.1:4267 piece=new --shot screen.png` keeps one open with nobody at it.
 - `npm run verify:frame` runs the pieces that mean harm, in real Chrome (about 100 seconds).

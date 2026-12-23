@@ -92,7 +92,7 @@ export async function runPiece({ box, data, post, trial = [], as = null, empty =
   box.append(frame);
   const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
   let looks = 0;
-  return { stop, ready, frame, trial, changed: () => { if (!over) port?.postMessage({ changed: true }); },
+  return { stop, ready, frame, trial, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await ready) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
     async check(name) { return (await ready) ? ask(`check ${name}`, { check: name }, 6000) : null; } };
 }
@@ -111,7 +111,7 @@ export async function reportOf({ running, data, post, aside, width }) {
   for (const name of data.checks ?? []) {
     if (performance.now() > until) { report.checks.push({ name, ok: null, said: "not run: the checks before it took too long" }); continue; }
     const p = await apart({ empty: true }), r = await p.check(name); p.stop();
-    report.checks.push({ name, ok: r ? r.ok === true : false, ...(r?.ok === true ? {} : { said: String(r?.said ?? "it never finished").slice(0, 400) }) });
+    report.checks.push({ name, ok: r ? r.ok === true : false, ...(r?.ok === true ? {} : { said: String(r?.said ?? "it never finished").slice(0, 400), errors: (r?.errors ?? []).slice(0, 5) }), drawn: String(r?.drawn ?? "").slice(0, 1500) });
   }
   if (data.check_as) {
     const got = await post({ do: "open", piece: data.piece, draft: true, as: data.check_as });

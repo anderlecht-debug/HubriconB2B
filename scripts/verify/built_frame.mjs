@@ -42,7 +42,7 @@ async function kept(files, manifest = PLAIN, { on = false } = {}) {
 async function opened(pid, { as = null, until = "done", before: first = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), p = await ctx.newPage();
   await first?.(p);
-  await p.goto(`${url}/${as ? `as/${as}` : ""}#business?made=${pid}`);
+  await p.goto(`${url}/${as ? `as/${as}` : ""}#business?piece=${pid}`);
   if (until) await p.waitForFunction(() => document.querySelector(".md-box iframe, .md-stopped, .ws-empty:not([role=status])"), null, { timeout: 20000 });
   const frame = () => p.frames().find((f) => f.url().endsWith("/built-frame") && f.parentFrame());
   for (let i = 0; until && !frame() && i < 50; i += 1) await wait(100);   // the element is there a moment before what is in it
@@ -112,7 +112,7 @@ for (const [name, code] of Object.entries({
   "saves a file": "const a = document.createElement('a'); a.href = 'data:text/plain,x'; a.download = 'x.txt'; document.body.append(a); a.click();", "presses back": "history.back(); history.go(-1);" })) test(`a piece that ${name} gets nowhere, and the page stays`, async () => {
   hits.length = 0; const pid = await kept({ "app.js": `const L = ${JSON.stringify(LEAK())}, secret = "leak-${name.replace(/[^a-z]+/g, "-")}";\ndocument.querySelector("#out").textContent = "done";\nawait new Promise((r) => setTimeout(r, 400));\n${code}` });
   const w = await opened(pid), windows = []; w.p.context().on("page", (x) => windows.push(x.url())); let files = 0; w.p.on("download", () => { files += 1; }); await wait(1800);
-  assert.deepEqual(hits, []); assert.deepEqual(windows, []); assert.equal(files, 0); assert.match(w.p.url(), new RegExp(`/app#business\\?made=${pid}$`));
+  assert.deepEqual(hits, []); assert.deepEqual(windows, []); assert.equal(files, 0); assert.match(w.p.url(), new RegExp(`/app#business\\?piece=${pid}$`));
   for (const f of w.p.frames().slice(1)) assert.ok(f.url().endsWith("/built-frame"), f.url());
   assert.match(await w.around(), /Harm/); await w.close();
 });
@@ -136,7 +136,7 @@ test("a page that opened ours can't be reached through it", async () => {
   const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "opener " + (top.opener ? "there" : "gone") + " done"; try { top.opener?.postMessage("leak", "*"); } catch {}` });
   const ctx = await browser.newContext(), home = await ctx.newPage(); await home.goto(`${url}/`); await home.waitForTimeout(800);
   const from = await ctx.newPage(); await from.goto(`${LEAK()}/opens`); await from.evaluate(() => { window.got = []; addEventListener("message", (e) => got.push(e.data)); });
-  const [popup] = await Promise.all([ctx.waitForEvent("page"), from.evaluate((u) => { window.open(u, "x"); }, `${url}/app#business?made=${pid}`)]);
+  const [popup] = await Promise.all([ctx.waitForEvent("page"), from.evaluate((u) => { window.open(u, "x"); }, `${url}/app#business?piece=${pid}`)]);
   await wait(5000); const f = popup.frames().find((x) => x.url().endsWith("/built-frame"));
   if (f) assert.match(await f.evaluate(() => document.body.innerText), /opener gone/);
   assert.deepEqual(await from.evaluate(() => window.got), []); await ctx.close();

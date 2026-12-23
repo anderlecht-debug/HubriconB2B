@@ -25,6 +25,7 @@ import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
 import { TOGETHER } from "./journeys_together.mjs";
+import { MADE } from "./journeys_made.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -3127,4 +3128,5 @@ await context.setOffline(true);
     },
   },
   ...TOGETHER,
+  ...MADE,
 ];

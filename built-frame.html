@@ -147,7 +147,7 @@
       await still(); const fn = checks.get(m.check); let said = null;
       // an answer of false fails it; a check that says nothing passes when nothing in it threw
       try { if (!fn) throw new Error("checks.js has no check by this name"); if ((await fn(t)) === false) throw new Error("it came back false"); } catch (err) { said = S(err?.message ?? err).slice(0, 400); }
-      return send({ check: m.check, ok: said == null, said, errors: [...errors] });
+      return send({ check: m.check, ok: said == null, said, errors: [...errors], drawn: outline(D.body).slice(0, 1500) });
     }
   }
   G.addEventListener("message", function first(e) {
