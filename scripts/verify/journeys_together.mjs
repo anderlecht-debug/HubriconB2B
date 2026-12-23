@@ -35,6 +35,7 @@ export const TOGETHER = [
       // Today's middle column is narrow beside the two others: no box, heading or figure in the drawing is cut or runs over the next
       for (const width of [1280, 1440]) {
         await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(500); // the page is drawn again at a new width, and the picture stays on it
         const cut = await card.evaluate((x) => [...x.querySelectorAll(".bw-t > *, .bw-n, .bw h3, .bw .mv-by")].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3).map((e) => e.textContent.trim()));
         check(`the drawing on Today is read whole at ${width}`, !cut.length, cut.join(", "));
       }
@@ -159,7 +160,7 @@ export const TOGETHER = [
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
       check("the owner's yes turns it on", (await lists()).join() === [...had, NAME].join(), (await lists()).join());
-      check("their AI is told", /Owed over a month \(keep_list.*turned it on/.test(await told()), (await told()).slice(0, 600));
+      check("their AI is told", /“Owed over a month” \(keep_list.*turned it on/.test(await told()), (await told()).slice(0, 600));
 
       await keep(NAME, "make it two weeks", 14);
       await (await arrive(NAME)).click();
@@ -192,7 +193,7 @@ export const TOGETHER = [
       await built("Owed ten days", "draft");
       await page.locator('[data-proposal-yes="0"]').click();
       await page.waitForFunction(() => location.hash === "#built");
-      check("a no leaves it off, and their AI is told", !(await lists()).includes("Owed ten days") && /Owed ten days \(keep_list.*said no/.test(await told()), (await lists()).join());
+      check("a no leaves it off, and their AI is told", !(await lists()).includes("Owed ten days") && /“Owed ten days” \(keep_list.*said no/.test(await told()), (await lists()).join());
 
       await keep("Late payers", "who is late", 20);
       await (await arrive("Late payers")).click();
@@ -205,7 +206,7 @@ export const TOGETHER = [
       await shot("changed");
       await page.getByRole("button", { name: "Turn it on", exact: true }).click();
       await built("Late payers", "on");
-      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === over && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
+      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === over && /“Late payers” \(keep_list.*changed it first/.test(await told()), await told());
 
       check("a list it made up from nothing is refused with what to fix", !(await ai.use("keep_list", { name: "Nonsense", asked: "x", query: { table: "secrets" } })).ok, "taken");
       await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "off" } }) }));

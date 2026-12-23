@@ -44,6 +44,7 @@ const KEYS = new Set(["name", "key", "id", "open", "href", "at", "list", "file",
 function readBody(way, who, d) {
   if (!d || typeof d !== "object") return;
   for (const [k, v] of Object.entries(d)) {
+    if (d.as && (k === "as" || k === "heard")) continue; // read with the screen it is drawn on
     if (k === "view") readView(who, v);
     else if (k === "moved" && v && typeof v === "object") read(`${way}, the file's picture`, passing(v, { done: v.at }), { html: true });
     else if (typeof v === "string" && /<[a-z]/i.test(v)) read(k === "html" ? way : `${way}, ${k}`, v, { html: true });
@@ -144,6 +145,7 @@ const LISTS = {
     { id: "pv", block: "pivot", rows: ["kind"], measures: [{ op: "sum", property: "zebracol_owed" }] },
     { id: "rows", block: "table", show: ["account", "kind", "zebracol_owed", "zebracolinner_quotes"], sort: [{ by: "zebracol_owed", dir: "desc" }], limit: 8 }, { id: "d", block: "details", show: ["account", "zebracol_owed"] }] } },
   "a board": { asked: `${W("askboard")} by kind`, name: W("board", " wall"), tool: { name: W("board", " wall"), of: "customer", blocks: [calc("f1", "zebracol_board", times(P("open_usd"))), { id: "bd", block: "board", by: "kind", show: ["account", "zebracol_board"], measure: { op: "sum", property: "zebracol_board" } }] } },
+  "a table alone": { asked: `${W("asktable")} by balance`, name: W("table", " owing"), tool: { name: W("table", " owing"), of: "customer", blocks: [calc("f1", "zebracol_table", times(P("open_usd"))), { id: "rows", block: "table", show: ["account", "zebracol_table"], sort: [{ by: "zebracol_table", dir: "desc" }], limit: 8 }] } },
   "a query": { asked: `${W("askquery")} what sold`, name: W("query", " sales"), query: { table: "invoice_lines", where: [{ field: "item", op: "!=", value: W("qval", " thing") }], measures: [{ op: "sum", field: "amount_usd" }], group_by: ["account"], limit: 10 } },
   "a recipe": { asked: `${W("askrecipe")} who slipped`, name: W("recipe", " list"), recipe: "ordering_less" },
 };
@@ -183,6 +185,7 @@ test("their AI's words are read back to it as its own, and wait for the owner ma
 test("every screen the owner can open", () => owner.crawl(STARTS));
 
 test("what every press answers", async () => {
+  let heard = 0;
   const at = async (n = NAME) => (await S()).own.find((o) => o.name === n), form = { name: "Morning wall", people: [], parts: [["rows"], ["figures"], ["chart"]].map(([as]) => ({ as, from: NAME, n: "5", width: "half", words: "" })) };
   await owner.post({ page: { do: "look", form } }); await owner.post({ page: { do: "keep", form } });
   const page = (await S()).setup.pages?.[0]?.id;
@@ -192,7 +195,12 @@ test("what every press answers", async () => {
   for (const [name, what] of [["New on it", "tell"], ["Give it", "give"]]) { const f = { name, about: `l:${NAME}`, what, who: "owner", now: true }; await owner.post({ rule: { do: "look", form: f } }); await owner.post({ rule: { do: "keep", form: f } }); }
   await owner.crawl(["rule=1", "rule=r1", "rule=r1&edit=1", `rule=new&list=${NAME}`], 20);
   const { data: { html = "" } } = await owner.screen(`build=${NAME}`);
-  await owner.post({ build: { at: NAME, do: "say", words: "show the smallest first" } });
+  // what was heard stands on the list as it was then drawn, at the address the answer gives (assets/build.js)
+  for (const n of [NAME, LISTS["a table alone"].name]) {
+    const { data: d } = await owner.post({ build: { at: n, do: "say", words: "show the smallest first" } });
+    if (d.as) { const { data } = await owner.screen(`build=${n}&as=${encodeURIComponent(JSON.stringify(d.as))}`); read("the owner: press build say, heard", `<p>${d.heard}</p>${data.html}`, { html: true }); heard += 1; }
+  }
+  assert.ok(heard, "a sentence that sorts one of theirs was heard");
   await owner.post({ build: { at: NAME, do: "say", words: "zzz not a change" } });
   await owner.post({ build: { at: NAME, do: "on", as: { every: "1" } } });
   await owner.screen(`build=${NAME}`);

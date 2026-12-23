@@ -7,6 +7,7 @@
  *   heardAgain(ask, { reached, wait, tell })   the answer to a file whose connection dropped: asked for until it is known. ask() looks up what
  *                               the server has of it (lib/arrived.js); reached: had the server said anything of the file; wait(ms)
  *   watching(name)              -> { on, stand(moved, { open }), reached(), stop() }, one file's picture under the line that says what was read
+ *   keepPicture(draw)           draws the page again at another width with that picture still on it
  */
 import { passing } from "../lib/passage_page.js";
 
@@ -47,13 +48,19 @@ export async function heardAgain(ask, { reached = false, wait = (ms) => new Prom
   return saved ?? { status: 0, data: { say: up ? NOT_HERE : CANT_TELL } };
 }
 
+const put = (html) => {
+  const said = document.querySelector("[data-said]"), old = document.querySelector("[data-passing]");
+  if (old) old.outerHTML = html; // under Today's greeting, or over a new client's steps: as wide as the page, since it is what they are there to see
+  else (said?.closest(".ow-home > .ow-head") ?? document.querySelector(".ow-setup > .ow-setup-grid")?.previousElementSibling ?? said)?.insertAdjacentHTML("afterend", html);
+};
+/** Draws the page again at another width with the file's picture still on it: only the owner puts it away. */
+export function keepPicture(draw) {
+  const html = document.querySelector("[data-passing]")?.outerHTML;
+  draw();
+  if (html) put(html);
+}
 export function watching(name) {
   let rec = { name };
-  const put = (html) => {
-    const said = document.querySelector("[data-said]"), old = document.querySelector("[data-passing]");
-    if (old) old.outerHTML = html; // under Today's greeting, or over a new client's steps: as wide as the page, since it is what they are there to see
-    else (said?.closest(".ow-home > .ow-head") ?? document.querySelector(".ow-setup > .ow-setup-grid")?.previousElementSibling ?? said)?.insertAdjacentHTML("afterend", html);
-  };
   return {
     on(x) {
       // told first, and again when a save by someone else had this one worked out afresh

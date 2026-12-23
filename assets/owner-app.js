@@ -34,7 +34,7 @@ import { mountThreePart } from "/assets/three-part.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
-import { heardAgain, isWatched, stagesIn, watching } from "/assets/together.js";
+import { heardAgain, isWatched, keepPicture, stagesIn, watching } from "/assets/together.js";
 import { mountAiHere } from "/assets/ai-here.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -972,7 +972,7 @@ const writing = () => document.activeElement?.matches("#app textarea, #app input
 // away the very button a file is being chosen with, and lose the file
 addEventListener("resize", () => {
   clearTimeout(resizing);
-  resizing = setTimeout(() => { if (innerWidth !== drawnAt && !writing()) { drawnAt = innerWidth; draw(); } }, 150);
+  resizing = setTimeout(() => { if (innerWidth !== drawnAt && !writing()) { drawnAt = innerWidth; keepPicture(draw); } }, 150);
 });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
