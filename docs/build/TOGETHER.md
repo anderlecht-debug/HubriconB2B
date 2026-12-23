@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/typed_in.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -58,7 +58,10 @@ Until 2026-12-22 `keep_list` and `drop_list` changed the owner's lists themselve
 The draft shows up on whatever screen they are on, within seconds, and opens on the build screen: the words their AI says they
 used, what it reads, what it shows on their files today, what Argo checked, and the one it would replace beside it. Turn it
 on, change it first, or leave it off. It is checked again at the yes. `describe` then tells their AI what they answered. The same list
-can't be asked again for 30 days after a no. [sourced: supabase/migrations/20261221000002_connector_proposals.sql] [count]
+can't be asked again for 30 days after a no [sourced: lib/said_no.js, supabase/migrations/20261221000002_connector_proposals.sql] [count]. A list is
+known by what it is: what it reads, which things are on it, how each figure is worked out, what it shows and when. Another name,
+other words or other labels are still the same list. One that differs in what it is (over 30 days, not over 14) may be asked. A list
+that could not have gone on is only cleared, so their AI may put it right and ask again.
 
 ### What stands in front of them before the yes
 
@@ -91,7 +94,7 @@ The press goes back from the version on that screen only, so two people pressing
 
 ## Checks
 
-- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs`: the real route and the real connector,
+- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
   have moved is set beside what moved, counted from the lines themselves (about 20 seconds). Run it after a change to what a

@@ -147,6 +147,18 @@ test("a no is kept, told to their AI, and the same list can't be asked for again
   assert.doesNotMatch(await owner.screen({ build: `ai:${w.id}` }), /data-proposal-yes/);
 });
 
+test("a list the owner said no to does not come back under other words, and one that differs may", async () => {
+  const query = (n, order = (xs) => xs) => ({ table: "orders", where: order([{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: n }]) });
+  assert.equal((await ai.use("keep_list", { name: "Slow to pay", asked: "who is slow to pay", query: query(41) })).ok, true);
+  assert.equal((await owner.post({ proposal: { id: app.store.proposed.at(-1).id, yes: false } })).status, 200);
+  const n = app.store.proposed.length, again = await ai.use("keep_list", { name: "Money not in", asked: "what money has not come in", query: query(41, (xs) => xs.reverse()) });
+  assert.equal(again.ok, false);
+  assert.match(again.says, /the owner said no to this same list on Jun 1\d, 2026, whatever it is called\. Ask them what they would change/);
+  assert.equal(app.store.proposed.length, n, "and nothing waits for them");
+  assert.equal((await ai.use("keep_list", { name: "Money not in", asked: "make it two months", query: query(60) })).ok, true, "a line further out is another list");
+  await owner.post({ proposal: { id: app.store.proposed.at(-1).id, yes: false } });
+});
+
 test("one changed first is turned on as the owner made it, and their AI is told so", async () => {
   await ai.use("keep_list", { name: "Late payers", asked: "who is late", query: query(20) });
   const [w] = await waits(), draft = await owner.screen({ build: `ai:${w.id}` }), from = `ready:ai:${w.id}`;
