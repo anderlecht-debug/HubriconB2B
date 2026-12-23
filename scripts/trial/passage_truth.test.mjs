@@ -13,6 +13,8 @@ import { listRows } from "../../lib/work.js";
 import { appOf, listen } from "./serve.mjs";
 
 const RAW = { supplier_bill: ["bills", (r) => [r.supplier, r.bill, r.code, r.what, r.when, r.qty, r.cents]], purchase_order: ["pos", (r) => [r.supplier, r.po, r.code, r.what, r.ordered, r.qty, r.received]], order_line: ["rows", (r) => [r.who, r.invoice, r.code, r.what, r.when, r.qty, r.cents, r.paid, r.due, r.open]] };
+/** Which line it is, whatever it says now: whose, on which paper and for what, and its day only where the paper has no number. */
+const WHICH = { supplier_bill: (r) => [r.supplier, r.bill || r.when, r.code, r.what], purchase_order: (r) => [r.supplier, r.po || r.ordered, r.code, r.what], order_line: (r) => [r.who, r.invoice || r.when, r.code, r.what] };
 const bag = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return m; };
 /** How many of these are in one and not in the other, each as often as it is there. */
 const extra = (a, b) => { const left = bag(b); let n = 0; for (const x of a) { const k = left.get(x) ?? 0; if (k) left.set(x, k - 1); else n++; } return n; };
@@ -40,6 +42,8 @@ async function check(co, name, text) {
       assert.equal(k.now, b.length, at(`${k.kind} now`));
       assert.equal(k.news + k.touched, extra(b, a), at(`${k.kind} new or changed`));
       assert.equal(k.touched, extra(a, b) - Math.max(0, a.length - b.length + k.news), at(`${k.kind} changed`));
+      const which = (rows) => (rows ?? []).map((r) => JSON.stringify(WHICH[k.kind](r)));
+      assert.equal(k.news, extra(which(is[file]), which(was[file])), at(`${k.kind} new`));
       const no = k.kind === "supplier_bill" ? "bill" : "po";
       if (k.docs) assert.equal(k.docs.now, new Set(is[file].map((r) => `${r.supplier}|${r[no]}`)).size, at(`${k.kind} papers`));
       continue;
@@ -110,5 +114,17 @@ for (const key of ["ashgrove", "corvale"]) test(`${key}, with lists on: who came
     if (key === "corvale") assert.deepEqual([prices.n, prices.on, prices.off], [19, 0, 0], "the same 19 are on it, so none came on");
     const paid = [head, ...lines.slice(0, 40)].join("\n") + "\n";
     await check(co, "MADE-UP-again.csv", paid);
+  } finally { co.stop(); }
+});
+
+test("orders and bills sent again under another day are the lines they were, changed, and not new ones", async () => {
+  const co = await company("corvale", false);
+  try {
+    const week = await co.file("next-invoices.csv"), [head, ...lines] = week.trim().split("\n"), on = (l) => l.replace(/2026-0[56]-\d\d/, "2026-06-12");
+    await check(co, "MADE-UP-week.csv", week);
+    await check(co, "MADE-UP-redated.csv", [head, ...lines.slice(0, 59).map(on)].join("\n") + "\n");
+    const bills = await co.file("next-bills.csv");
+    await check(co, "MADE-UP-bills.csv", bills);
+    await check(co, "MADE-UP-bills-redated.csv", bills.split("\n").map(on).join("\n"));
   } finally { co.stop(); }
 });
