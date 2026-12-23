@@ -18,6 +18,7 @@ create table if not exists public.built_business (
   held bigint not null default 0,
   sheets bigint not null default 0,
   seen_at timestamptz,                      -- when a Build screen was last open
+  seen_on text,                             -- and which piece was on it
   reminded_day text                         -- the last morning its reminders were looked at, a day where the business is
 );
 create table if not exists public.built_pieces (
