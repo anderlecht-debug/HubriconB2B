@@ -177,4 +177,19 @@ step("a card that fails, then pays, then a cancel", async () => {
   assert.equal(gone.status, 200, gone.say);
   assert.equal(await event("customer.subscription.deleted", { id: "sub_new1" }), null);
   assert.equal(await status(), "churned");
+  // the hourly pass leaves them alone from here, and an alert written before the cancel doesn't go out after it
+  const store = supabaseStore(pg.db), [{ client_id: id }] = await pg.sql("select distinct client_id from public.hubris_inputs"), mail = [];
+  assert.deepEqual(await store.clients(), []);
+  await store.emit({ client_id: id, at: now().toISOString(), type: "push", body: { title: "Your lists are ready", body: "A made-up alert." } });
+  const send = () => deliverPushes({ store, env: ENV, now: now(), fetchFn: async (url, init) => { mail.push(url); return resend(url, init); } });
+  assert.deepEqual([await send(), mail], [{ pushed: 0, emailed: 0, waiting: 0 }, []]);
+  // somebody who comes back is looked at again
+  await pg.sql("update public.clients set status = 'active'");
+  assert.deepEqual(await store.clients(), [id]);
+  await pg.sql("update public.clients set status = 'churned'");
+  // more lines than one read brings: everybody is still reached
+  await pg.sql("insert into public.clients (id, company_name, contact_email, status) select ('00000000-0000-4000-8000-' || lpad(n::text, 12, '0'))::uuid, 'Made up ' || n, 'n' || n || '@example.com', 'active' from generate_series(1, 300) n");
+  await pg.sql("insert into public.hubris_inputs (client_id, kind, rows) select c.id, k, '[]'::json from public.clients c, unnest(array['invoices', 'bills', 'stock_count', 'own', 'setup']) k where c.company_name like 'Made up %'");
+  assert.equal((await store.clients()).length, 300);
+  await pg.sql("delete from public.clients where company_name like 'Made up %'");
 });
