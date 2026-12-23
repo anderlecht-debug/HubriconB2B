@@ -1747,14 +1747,15 @@ await context.setOffline(true);
       await page.waitForSelector("form[data-paperwork]");
       const none = page.locator(".mk-left li", { hasText: "N-77" });
       check("the item is named with what is missing and a way to type how many", (await none.count()) === 1 && /gives no quantity/.test(await none.innerText()) && (await none.locator("a").innerText()) === "Type how many", await page.locator(".mk-left").innerText());
-      // no orders are on file, so how late each supplier bills is asked once, above the orders
-      const days = page.locator("[data-sheet=supplier] [data-prop=bill_days]"), marks = page.locator("[data-odd] .by-why", { hasText: "Say how many days after the goods they bill" }), before = await marks.count();
-      check("with no orders kept it asks how long after the goods each supplier bills", before > 0 && (await days.count()) > 0 && /How many days after the goods does the bill come\?/.test(await page.locator("[data-sheet=supplier]").innerText()), `${before} marked`);
+      // no orders are on file, so how late each supplier bills is asked and said once, above the orders, and on no line
+      const days = page.locator("[data-sheet=supplier] [data-prop=bill_days]"), lines = page.locator("[data-pw-row]", { hasText: /days after the goods|bill late/ }), before = await page.locator("[data-sheet=supplier]").innerText();
+      check("with no orders kept it asks how long after the goods each supplier bills", (await days.count()) > 0 && /How many days after the goods does the bill come\?/.test(before), before);
+      check("and says so once, above the orders, on no line", (await page.locator("[data-sheet=supplier]").count()) === 1 && (await lines.count()) === 0, `${await lines.count()} lines`);
       await shot("bill-days", { fullPage: true });
       for (let i = 0; i < (await days.count()); i++) await days.nth(i).fill("0");
       await page.locator("[data-sheet=supplier] [data-save]").click();
       await days.first().waitFor({ state: "detached" });
-      check("the answer clears every line it was asked for", (await marks.count()) === 0);
+      check("the answer clears the question", (await days.count()) === 0 && !/How many days after the goods/.test(await page.locator("body").innerText()));
       const about = page.locator("[data-pw-row]", { hasText: twice.what }).locator(".by-about");
       check("a small doubt is a quiet word, its reason closed until pressed", (await about.count()) === 1 && !(await about.locator("p").isVisible()));
       await about.locator("summary").click();

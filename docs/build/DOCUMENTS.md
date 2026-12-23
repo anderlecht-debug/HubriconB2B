@@ -128,7 +128,7 @@ dollars. One press opens every order on one screen.
   item no bill or order names, once its count is over a day old.
 - **Who it goes to** is whoever it was last ordered from, by an order or a bill. While that rests on one order the line says so,
   and so it does where the count sheet names a supplier the item was never bought from.
-- **Costs.** Someone who may not see costs reads the same marks in words that give no price, share or ratio of one.
+- **Costs and prices.** Someone who may not see both reads the same marks in words that give no price, share or ratio of one.
 - A supplier nobody has given a time for is named, with a link to type the days. Items sold but not counted are named.
 - A maker's materials are ordered from what its products use, once what each is made of is on file (`usedRows`).
 - A count made after the last invoice counts, so a shelf counted on Sunday works with invoices to Friday.
