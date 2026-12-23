@@ -63,16 +63,20 @@ def fetch_rows(db: Client, table: str, columns: str = "*", page: int = 1000,
 
 
 def fetch_all(db: Client, table: str, client_id: str, page: int = 1000,
-              filters: dict | None = None) -> list[dict]:
+              filters: dict | None = None, order: str | None = None) -> list[dict]:
     """PostgREST caps responses, so page through the client's rows.
 
-    filters are extra equality clauses on the same table."""
+    filters are extra equality clauses on the same table. order: a column no two
+    rows share, for a table that may run past one page: without it nothing says
+    the second page carries on where the first one stopped."""
     out: list[dict] = []
     start = 0
     while True:
         q = db.table(table).select("*").eq("client_id", client_id)
         for column, value in (filters or {}).items():
             q = q.eq(column, value)
+        if order:
+            q = q.order(order)
         rows = q.range(start, start + page - 1).execute().data
         out.extend(rows)
         if len(rows) < page:

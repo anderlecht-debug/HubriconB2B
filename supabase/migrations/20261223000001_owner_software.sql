@@ -124,6 +124,7 @@ create table if not exists public.built_changes (
   after json,
   followed boolean not null default false,  -- changed only because what it names was renamed
   rev text,                                 -- the rev it had after this save
+  seq bigint generated always as identity,
   primary key (client_id, save_n, ord)
 );
 create index if not exists built_changes_of_thing on public.built_changes (client_id, kind, key, save_n);

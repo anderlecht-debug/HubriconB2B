@@ -9,7 +9,14 @@ import { readFileSync } from "node:fs";
 import { databaseBuilt, tablesThere } from "../../lib/built/db_store.js";
 import { Changed } from "../../lib/built/store.js";
 import { NO_TABLES, liveBuilt, softwareState } from "../../lib/built/live.js";
+import { seatOf } from "../../lib/access.js";
+import { checkedNow, madeDoor } from "../../lib/built/door.js";
+import { keptBy, mapFor } from "../../lib/built/kept.js";
+import { DELIVERIES, filesFor } from "../../lib/built/sample.mjs";
+import { withDay } from "../../lib/local_time.js";
+import { capped } from "./built_stores.mjs";
 import { noPostgres, openTestDatabase } from "./pg_db.mjs";
+import { appOf } from "./serve.mjs";
 
 const skip = noPostgres(), pg = skip ? null : await openTestDatabase(); after(() => pg?.close());
 const FILE = readFileSync(new URL("../../supabase/migrations/20261223000001_owner_software.sql", import.meta.url), "utf8"), AT = "2026-06-05T15:00:00.000Z";
@@ -102,4 +109,19 @@ step("without the tables on is off and Hagen is told; the file then adds them, t
     const before = await rest(); assert.ok(before.length > 10_000); await c.query(`begin; ${FILE}; commit`); assert.equal(await rest(), before); await c.query(`begin; ${FILE}; commit`); assert.equal(await rest(), before);
     assert.equal(await softwareState({ env, db: pg.db }), "on"); await s.commit(id, saveOf(entry("k1"), { price: 1 }, "x")); assert.equal((await s.entries(id, ["job"])).length, 1);
   } finally { await c.end(); }
+});
+step("6,000 of one kind: every call a screen makes counts all of them, over a database that hands over 1,000 lines at most", async () => {
+  const app = await appOf({ key: "ashgrove" }), inputs = await app.store.inputs(app.id), at = new Date(AT), kept = keptBy(), load = () => mapFor(kept, { store: { stamp: async () => "1" }, clientId: "x", now: at, read: async () => ({ inputs: withDay(inputs, at), setup: inputs.setup }) }), { map } = await load();
+  let trips = 0; const cut = capped(pg.db), db = { ...cut, from: (t) => { trips += 1; return cut.from(t); }, rpc: (...a) => { trips += 1; return cut.rpc(...a); } }, id = await client("big"), store = databaseBuilt(db), took = [];
+  const who = (role) => ({ seat: seatOf({ role, sees_costs: false, sees_prices: false }), me: { id: role, name: role } }), ask = async (what, person, body) => { trips = 0; const t0 = performance.now(), r = await madeDoor({ built: { store }, clientId: id, ...who(person), at, load, body }); took.push([what, Math.round(performance.now() - t0), trips]); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 300)); return r.body; };
+  const files = filesFor(DELIVERIES), c = await checkedNow(store, id, null, files, map), v = { piece: (await store.addVersion(id, { manifest: c.manifest, files, at: AT })).piece.id, n: 1 }; await ask("turn on", "owner", { do: "on", ...v });
+  const all = Array.from({ length: 6000 }, (_, i) => ({ kind: "delivery", key: `k${i}`, name: `Delivery ${i + 1}`, row: { delivery: `Delivery ${i + 1}`, customer: null, truck: null, on_day: `2026-06-${String(1 + (i % 28)).padStart(2, "0")}`, step: i % 3 ? "Planned" : "Loaded" }, by: "Pat", day: "2026-06-05", made_at: AT, gone: false }));
+  await store.commit(id, { puts: all, save: { piece: v.piece, version: 1, person: "x", by: "Pat", at: AT, changes: all.map((e) => ({ kind: e.kind, key: e.key, before: null, after: { name: e.name, row: e.row } })) } });
+  await ask("open", "office", { do: "open", piece: v.piece }); const read = (await ask("read", "office", { do: "read", ...v, asks: [{ kind: "delivery", limit: 2000 }, { kind: "delivery", group: { by: "step", count: true } }, { kind: "delivery", where: [{ property: "delivery", op: "=", value: "Delivery 6000" }] }] })).read;
+  assert.equal(read[0].total, 6000); assert.equal(read[2].total, 1); assert.equal(JSON.stringify(read[1]).match(/4000|2000/g)?.length >= 2, true, JSON.stringify(read[1]).slice(0, 300));
+  const one = read[2].rows[0]; await ask("save one", "office", { do: "save", ...v, ops: [{ do: "edit", kind: "delivery", key: one.key, values: { step: "planned" }, was: { step: one.step } }] }); const h = (await ask("history of one", "office", { do: "history", ...v, kind: "delivery", key: one.key })).history; assert.equal(h.length, 2); assert.equal((await ask("history of all", "office", { do: "history", ...v, kind: "delivery" })).history.length, 200);
+  const text = `Which,Customer,Goes,Step\n${Array.from({ length: 3000 }, (_, i) => `Delivery ${i + 1},,6/9/2026,Planned`).join("\n")}`; await ask("a sheet of 3,000 looked at", "owner", { do: "sheet", ...v, name: "June.xlsx", sheets: [{ name: "June", text }], picks: { delivery: "0", on_day: "2", step: "3" } });
+  // a new version of it, tried and turned on over all of them
+  const next = filesFor({ ...DELIVERIES, does: "Plans which truck takes which order." }), c2 = await checkedNow(store, id, v.piece, next, map); assert.deepEqual(c2.say ?? [], []); await store.addVersion(id, { piece: v.piece, was: 1, manifest: c2.manifest, files: next, at: AT }); await ask("open the draft", "owner", { do: "open", piece: v.piece, draft: true }); await ask("turn the draft on", "owner", { do: "on", piece: v.piece, n: 2 });
+  assert.equal((await store.entries(id, ["delivery"])).length, 6000); console.log(`6,000 entries: ${took.map(([w, ms, n]) => `${w} ${ms} ms (${n} trips)`).join(", ")}`); const slow = took.sort((a, b) => b[1] - a[1])[0]; assert.ok(slow[1] < 10_000, slow.join(" "));
 });

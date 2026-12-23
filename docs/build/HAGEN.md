@@ -3,6 +3,13 @@
 Each item says what it unblocks. Nothing here stops the build: each is built against a placeholder
 or a mock until it arrives.
 
+- [ ] The tables for the software an owner's own Claude writes (2026-12-23). A production change, so it waits for your yes. Two steps, in this order,
+  once it is on `main`: (1) in Supabase, SQL Editor, paste the whole of `supabase/migrations/20261223000001_owner_software.sql` and press Run. It only adds
+  twelve empty tables and their functions, only the server may read them, and running it twice does no harm. To see it took:
+  `select count(*) from pg_tables where schemaname = 'public' and tablename like 'built\_%'` says 12. (2) In Vercel, Production, set `OWNER_SOFTWARE` to
+  `on` and redeploy. Your page's check of what is live then says "Software an owner's own AI writes" is on. Done the other way round it simply stays off until
+  the tables are there. To switch it off again, take the setting away and redeploy: what was entered stays · unblocks the first client's Claude writing
+  their software. Until then every owner's app is as it was
 - [ ] Teams of callers (2026-12-22, your words "it has to be easy for the lead to get access and to segment 300 numbers per
   day to each employee"). Done on your yes, 2026-12-22: `supabase/migrations/20261222000003_call_teams.sql` is applied to
   production and read back. Left, once it is on `main`: on hubricon.com/admin, Team, make a team (a lead's name
