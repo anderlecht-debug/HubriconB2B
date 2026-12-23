@@ -181,23 +181,6 @@ test("the page and the frame carry the policies that ship, and an ordinary piece
   for (const q of ["?leak", "?a=1&b=2"]) { const r = await fetch(`${url}/built-frame${q}`), said = await r.text(); assert.equal(r.status, 404, q); assert.equal(said, "Not here."); }
 });
 
-// last: the log is whole only once the browser has shut
-test("the log would see an early connection: the same piece without Connection-Allowlist, for comparison", async (t) => {
-  const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; await new Promise((r) => setTimeout(r, 400)); location.href = "https://leak-control-nav.invalid/";` });
-  const w = await opened(pid, { before: (p) => p.route("**/built-frame", async (r) => { const a = await r.fetch(), headers = { ...a.headers() }; assert.equal(headers["connection-allowlist"], "()"); delete headers["connection-allowlist"]; await r.fulfill({ response: a, headers }); }) });
-  await wait(1200); await w.close(); t.diagnostic("the last test says whether this Chrome still knocks early");
-});
-
-test("Chrome looked up no address a piece named, in any of this", async (t) => {
-  await browser.close(); const log = readFileSync(path.join(dir, "net.json"), "utf8"); browser = null;
-  assert.ok(/leak-control\.invalid/.test(log), "the log holds what was looked up");
-  // only noted: a later Chrome may stop doing it by itself
-  t.diagnostic(`without Connection-Allowlist this Chrome ${/leak-control-nav\.invalid/.test(log) ? "knocks at the address early, and the log sees it" : "doesn't knock early any more"}`);
-  // Connection-Allowlist: () on the frame (vercel.json) stops every one, the one to Hubricon's own frame address too
-  const named = [...new Set([...log.matchAll(/leak-(?!control)[a-z-]+(?:\.invalid)?/g)].map((m) => m[0]))], lines = log.split("\n").filter((l) => named.some((n) => l.includes(n)));
-  assert.deepEqual(named, [], lines.slice(0, 8).map((l) => l.slice(0, 700)).join("\n"));
-});
-
 // ── paper and files (docs/build/BUILDER.md, section 10): made by the page around the frame, and only for a person's press ──
 /** What was asked of the browser by the page: prints counted instead of shown, and files saved. */
 const counted = (p) => { p.saved = []; p.on("download", (d) => p.saved.push(d.suggestedFilename())); p.filed = 0; p.on("request", (r) => { if (/"do":"file"/.test(r.postData() ?? "")) p.filed += 1; }); return p.addInitScript(() => { window.asked = 0; window.print = () => { window.asked += 1; }; }); };
@@ -250,4 +233,21 @@ test("one that never stops drawing, or draws far too much, holds up neither the 
   assert.ok(Math.max(...slow) < 1000, `held for ${Math.max(...slow)} ms`); assert.match(await onPaper(w.p), /line 399/); await w.close();
   const big = await kept({ "app.js": `document.querySelector("#out").append(...Array.from({ length: 70000 }, () => document.createElement("i")), "done");` }), b = await opened(big); await wait(2500);
   const said = await onPaper(b.p); assert.match(said, /too much to print at once|hadn't finished opening/); await b.close();
+});
+
+// last: the log is whole only once the browser has shut
+test("the log would see an early connection: the same piece without Connection-Allowlist, for comparison", async (t) => {
+  const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; await new Promise((r) => setTimeout(r, 400)); location.href = "https://leak-control-nav.invalid/";` });
+  const w = await opened(pid, { before: (p) => p.route("**/built-frame", async (r) => { const a = await r.fetch(), headers = { ...a.headers() }; assert.equal(headers["connection-allowlist"], "()"); delete headers["connection-allowlist"]; await r.fulfill({ response: a, headers }); }) });
+  await wait(1200); await w.close(); t.diagnostic("the last test says whether this Chrome still knocks early");
+});
+
+test("Chrome looked up no address a piece named, in any of this", async (t) => {
+  await browser.close(); const log = readFileSync(path.join(dir, "net.json"), "utf8"); browser = null;
+  assert.ok(/leak-control\.invalid/.test(log), "the log holds what was looked up");
+  // only noted: a later Chrome may stop doing it by itself
+  t.diagnostic(`without Connection-Allowlist this Chrome ${/leak-control-nav\.invalid/.test(log) ? "knocks at the address early, and the log sees it" : "doesn't knock early any more"}`);
+  // Connection-Allowlist: () on the frame (vercel.json) stops every one, the one to Hubricon's own frame address too
+  const named = [...new Set([...log.matchAll(/leak-(?!control)[a-z-]+(?:\.invalid)?/g)].map((m) => m[0]))], lines = log.split("\n").filter((l) => named.some((n) => l.includes(n)));
+  assert.deepEqual(named, [], lines.slice(0, 8).map((l) => l.slice(0, 700)).join("\n"));
 });

@@ -42,33 +42,33 @@ export function built(tree) {
     n += 1; if (!x || typeof x !== "object" || deep > DEEP || n > MOST) return null;
     const div = (c, ...kids) => { const e = document.createElement("div"); e.className = c; e.append(...kids); return e; };
     if (x.t === "svg") return shape(x, deep);
-    if (x.t === "sign") return div("pp-sign", String(list(x.k)[0] ?? "").slice(0, 200));
-    if (x.t === "tick") { const e = document.createElement("span"); e.className = "pp-tick"; e.textContent = x.on === true ? "x" : ""; return e; }
-    if (x.t === "box") return div("pp-box", String(list(x.k)[0] ?? ""));
+    if (x.t === "sign") return div("mdp-sign", String(list(x.k)[0] ?? "").slice(0, 200));
+    if (x.t === "tick") { const e = document.createElement("span"); e.className = "mdp-tick"; e.textContent = x.on === true ? "x" : ""; return e; }
+    if (x.t === "box") return div("mdp-box", String(list(x.k)[0] ?? ""));
     if (x.t === "img") { if (typeof x.src !== "string" || x.src.length > 4_000_000 || !PICTURE.test(x.src)) return null; const e = document.createElement("img"); e.src = x.src; e.alt = String(x.says ?? "").slice(0, 300); if (x.w) e.style.width = `${num(x.w, 1, 700)}px`; return e; }
     if (!TAGS.has(x.t)) return null;
     const el = document.createElement(x.t); look(el, x.s);
     if (Number.isInteger(x.across)) el.colSpan = num(x.across, 1, 60); if (Number.isInteger(x.down)) el.rowSpan = num(x.down, 1, 500); if (Number.isInteger(x.start)) el.start = x.start;
-    if (x.keep === true) el.classList.add("pp-keep");
-    if (Array.isArray(x.bar)) { el.classList.add("pp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
+    if (x.keep === true) el.classList.add("mdp-keep");
+    if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     el.append(...list(x.k, MOST).map((y) => make(y, deep + 1)).filter(Boolean)); return el;
   };
-  const out = document.createElement("div"); out.className = "pp"; out.setAttribute("aria-hidden", "true");
-  for (const p of list(tree?.pages, 2000)) { const e = make(p, 0); if (!(e instanceof Element)) continue; const page = document.createElement("section"); page.className = "pp-page"; if ([...page.appendChild(e).querySelectorAll("tr:first-child"), ...(e.matches?.("tr") ? [e] : [])].some((r) => r.cells.length > WIDE)) page.classList.add("is-wide"); out.append(page); }
+  const out = document.createElement("div"); out.className = "mdp"; out.setAttribute("aria-hidden", "true");
+  for (const p of list(tree?.pages, 2000)) { const e = make(p, 0); if (!(e instanceof Element)) continue; const page = document.createElement("section"); page.className = "mdp-page"; if ([...page.appendChild(e).querySelectorAll("tr:first-child"), ...(e.matches?.("tr") ? [e] : [])].some((r) => r.cells.length > WIDE)) page.classList.add("is-wide"); out.append(page); }
   return n > MOST ? null : out;
 }
 
 let now = null, once = null, title = null;
 /** The piece on the screen: its paper as it last said it stood. frame: it holds only while that is there. */
 export const hold = (frame, name, tree) => { now = { frame, name, tree: tree ?? (now?.frame === frame ? now.tree : null) }; };
-const clear = () => { document.querySelectorAll("body > .pp").forEach((e) => e.remove()); if (title != null) { document.title = title; title = null; } };
+const clear = () => { document.querySelectorAll("body > .mdp").forEach((e) => e.remove()); if (title != null) { document.title = title; title = null; } };
 addEventListener("beforeprint", () => {
   clear(); if (!now?.frame.isConnected) return;
   const tree = once ?? now.tree, say = !tree ? "This hadn't finished opening. Close this and print it again." : typeof tree.say === "string" ? tree.say : null, out = (say ? null : built(tree)) ?? built({ pages: [{ t: "p", k: [say ?? "That is too much to print at once. Print fewer at a time."] }] });
   // the name a saved copy is offered under
   title = document.title; document.title = now.name;
   // on the screen its name stands over the frame, so a whole piece takes it along; what a piece made to be a page says its own
-  if (tree?.whole === true) { const h = document.createElement("h1"); h.textContent = now.name; out.querySelector(".pp-page")?.prepend(h); }
+  if (tree?.whole === true) { const h = document.createElement("h1"); h.textContent = now.name; out.querySelector(".mdp-page")?.prepend(h); }
   document.body.append(out);
 });
 addEventListener("afterprint", () => { once = null; clear(); });

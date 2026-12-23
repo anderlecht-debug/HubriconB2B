@@ -136,7 +136,7 @@ export const MADE = [
       const made = await paper(), said = made.map((p) => p.text).join(" ");
       check("the page it made has all 40 lines", lost(made).length === 0, lost(made).join(", "));
       check("its own heading, the headings on every page and a place to sign", /^Stops for the driver/.test(made[0].text) && made.every((p) => /Customer Day What Pieces/.test(p.text)) && /Driver$/.test(said) && !OURS.test(said), said.slice(-200));
-      check("the screen is as it was", /40 stops,/.test(await text()) && !(await page.locator(".pp").count()) && !/Stops for the driver/.test(await text()), await text());
+      check("the screen is as it was", /40 stops,/.test(await text()) && !(await page.locator(".mdp").count()) && !/Stops for the driver/.test(await text()), await text());
       const after = await paper(); check("the browser's Print is the whole piece again", /^Stop sheet/.test(after[0].text) && lost(after).length === 0, after[0].text.slice(0, 100));
       const [file] = await Promise.all([page.waitForEvent("download"), frame.getByRole("button", { name: "Save as a spreadsheet" }).click()]), chunks = []; for await (const c of await file.createReadStream()) chunks.push(c);
       const { sheets } = await readFile(new Uint8Array(Buffer.concat(chunks)), { apart: true });

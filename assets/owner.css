@@ -2987,28 +2987,28 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-list a { color: var(--ink); font-weight: var(--strong); }
 .md-list b { font-weight: 500; color: var(--ink-3); }
 /* A piece on paper (assets/made-paper.js): there only while the browser prints, and then the only thing on the page. Breaks fall between rows */
-.pp { display: none; }
-@page pp { size: letter; margin: 0.6in; }
-@page pp-wide { size: letter landscape; margin: 0.6in; }
+.mdp { display: none; }
+@page mdp { size: letter; margin: 0.6in; }
+@page mdp-wide { size: letter landscape; margin: 0.6in; }
 @media print {
-  body:has(> .pp) { background: none; }
-  body:has(> .pp) > :not(.pp) { display: none !important; }
-  .pp { display: block; background: #fff; color: #000; font: 400 var(--t-14) / var(--l-14) var(--font); }
-  .pp, .pp * { box-sizing: border-box; min-width: 0; max-width: 100%; letter-spacing: 0; overflow-wrap: anywhere; }
-  .pp .pp-page > h1:first-child { margin-bottom: var(--s-4); font-size: var(--t-18); font-weight: var(--strong); }
-  .pp-page { page: pp; }
-  .pp-page.is-wide { page: pp-wide; }
-  .pp-page + .pp-page { break-before: page; }
-  .pp :is(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, dd, pre) { margin: 0; line-height: inherit; font-family: inherit; color: inherit; }
-  .pp table { width: 100%; border-collapse: collapse; }
-  .pp thead { display: table-header-group; }
-  .pp tfoot { display: table-row-group; }
-  .pp :is(th, td) { text-align: left; vertical-align: top; }
-  .pp th { border-bottom: 1px solid #000; }
-  .pp :is(tr, li, figure, svg, img, .pp-keep, .pp-sign, .pp-box) { break-inside: avoid; }
-  .pp :is(h1, h2, h3, h4, h5, h6, caption) { break-after: avoid; }
-  .pp-sign { width: 3.4in; margin-top: 0.7in; padding-top: 4px; border-top: 1px solid #000; }
-  .pp-box { display: inline-block; min-width: 1.2in; min-height: 1.6em; padding: 0 4px; border-bottom: 1px solid #000; white-space: pre-wrap; }
-  .pp-tick { display: inline-block; width: 1.2em; height: 1.2em; border: 1px solid #000; text-align: center; line-height: 1; }
-  .pp-bar { background: #888; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  body:has(> .mdp) { background: none; }
+  body:has(> .mdp) > :not(.mdp) { display: none !important; }
+  .mdp { display: block; background: white; color: black; font: 400 var(--t-14) / var(--l-14) var(--font); }
+  .mdp, .mdp * { box-sizing: border-box; min-width: 0; max-width: 100%; letter-spacing: 0; overflow-wrap: anywhere; }
+  .mdp .mdp-page > h1:first-child { margin-bottom: var(--s-4); font-size: var(--t-18); font-weight: var(--strong); }
+  .mdp-page { page: mdp; }
+  .mdp-page.is-wide { page: mdp-wide; }
+  .mdp-page + .mdp-page { break-before: page; }
+  .mdp :is(p, h1, h2, h3, h4, h5, h6, ul, ol, dl, dd, pre) { margin: 0; line-height: inherit; font-family: inherit; color: inherit; }
+  .mdp table { width: 100%; border-collapse: collapse; }
+  .mdp thead { display: table-header-group; }
+  .mdp tfoot { display: table-row-group; }
+  .mdp :is(th, td) { text-align: left; vertical-align: top; }
+  .mdp th { border-bottom: 1px solid black; }
+  .mdp :is(tr, li, figure, svg, img, .mdp-keep, .mdp-sign, .mdp-box) { break-inside: avoid; }
+  .mdp :is(h1, h2, h3, h4, h5, h6, caption) { break-after: avoid; }
+  .mdp-sign { width: 3.4in; margin-top: 0.7in; padding-top: 4px; border-top: 1px solid black; }
+  .mdp-box { display: inline-block; min-width: 1.2in; min-height: 1.6em; padding: 0 4px; border-bottom: 1px solid black; white-space: pre-wrap; }
+  .mdp-tick { display: inline-block; width: 1.2em; height: 1.2em; border: 1px solid black; text-align: center; line-height: 1; }
+  .mdp-bar { background: gray; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
