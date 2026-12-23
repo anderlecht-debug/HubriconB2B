@@ -252,6 +252,14 @@ test("two servers over one store: what is entered and turned on through one is t
   } finally { other.server.close(); }
 });
 
+test("a press made under a version that isn't on any more keeps nothing, says so, and offers the one that is on", async () => {
+  const [m, f] = trucks("lorry_turn"), { pid } = await write(m, f), s = await screen(pid); await s.sees(/Seen by owner/); await turnOn(s); await s.sees(/Seen by owner/);
+  // the owner has it open on another screen too, and turns the next one on there
+  const other = await screen(pid); await other.sees(/Seen by owner/); await write(m, { ...f, "app.js": f["app.js"].replace("Seen by", "Second one, seen by") }, pid); await other.p.goto(`${url}/#business?piece=${pid}&draft=1`); await other.p.reload(); await other.sees(/Second one/); await turnOn(other); await other.close();
+  await s.frame.getByRole("button", { name: "Add a truck" }).click(); assert.ok(await s.until(async () => /Another version of this was turned on while you had it open.* Open it again to go on\./.test(await s.said())), await s.said()); assert.equal((await app.built.entries(app.id, ["lorry_turn"])).length, 0);
+  await s.p.locator(".md-said").getByRole("button", { name: "Open it again" }).click(); await s.sees(/Second one, seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/); await s.close();
+});
+
 test("a version that breaks once it is on says so and gives the last one back; and one whose reading is gone says that", async () => {
   const [m, f] = trucks("lorry_bad"), { pid } = await write(m, f), s = await screen(pid); await s.sees(/Seen by owner/); await turnOn(s); await s.sees(/Seen by owner/);
   // it draws, and then its code stops at something: only in the newer one

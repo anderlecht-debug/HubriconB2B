@@ -150,7 +150,7 @@ export function mountMade({ api, signin }) {
     const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); if (chromium && Number(chromium.version) < 152) return stopped("This browser is too old to keep your software closed in. Update it, then open this again.");
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
-      refused(words) { say(words); },
+      refused(words, code) { say(words, code === "newer" ? button("Open it again", () => open()) : null); },
       saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
