@@ -8,7 +8,8 @@ Each system had a name and a line of text in its own corner. Now one thing is se
 a name, or a list. A system's name never stands without its job: Hubris reads every line, Poneglyph maps it, Argo checks
 every change, Hermes connects their own AI.
 
-Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/ai_here.js`,
+Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
+`lib/ai_words.js`, `lib/typed_in.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -56,6 +57,21 @@ used, what it reads, what it shows on their files today, what Argo checked, and 
 on, change it first, or leave it off. It is checked again at the yes. `describe` then tells their AI what they answered. The same list
 can't be asked again for 30 days after a no. [sourced: supabase/migrations/20261221000002_connector_proposals.sql] [count]
 
+### What stands in front of them before the yes
+
+Everything the list holds (`lib/draft_parts.js`): how each figure is worked out, in words; what can be filled in or pressed; what
+else is drawn on it; and the names and labels their AI wrote, said to be its words. "It only shows" is said only of a list with
+nothing to fill in or press.
+
+- **A figure that is typed in says so.** A calculation can be a number and nothing else, under any name: "overdue balance", 5,000
+  for every customer. `lib/typed_in.js` finds one by giving everything the formula reads other values and seeing whether the answer
+  moves. Argo's check says it is a thing to look at, and it stays marked "typed in, not from your files" on the list, on Today, in a
+  download and on paper, with no line of a file beside it as its proof. A number that stands in where the files have none is marked
+  too. One added to or taken off what the files say is said before the yes, and in the sum, but not marked on the list.
+- **No name or label passes for ours** (`lib/ai_words.js`). One that names Hubricon or one of the four systems, carries a phone
+  number or a web address, or mixes two alphabets is refused at the connector, and checked again before it is shown. A customer of
+  theirs called Argo Supply is still Argo Supply. A character that can't be seen is taken out of every word.
+
 An owner with no AI connected sees none of this, and nothing says it is missing.
 
 ## Argo, on each piece of software
@@ -65,7 +81,7 @@ and in whose words, and the version before with "Put it back", one press. Read f
 
 ## Checks
 
-- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs`: the real route and the real connector,
+- `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
 - `npm run verify -- app/file-through app/follow-back app/first-file-watched app/ai-builds`.
 
