@@ -63,7 +63,7 @@ export function checker(tree, seen, on) {
       const pa = chain(c.a.top ?? c.a.node), pb = chain(c.b.top ?? c.b.node), sb = new Set(pb); let i = 0; while (i < pa.length && !sb.has(pa[i])) i += 1; c.in = pa[i]; if (!c.in) continue; const j = pb.indexOf(c.in); c.A = pa[i - 1] ?? c.a; c.B = pb[j - 1] ?? c.b;
       const one = (x) => x === c.a || x === c.b || (info.get(x)?.units ?? 1) === 1, flat = (x, u) => x === u || (INLINE.has(x.t) && !x.s?.show && x.put !== true), row = /flex|grid/.test(c.in.s?.show ?? ""), box = (x, u) => info.get(x)?.r ?? u.box, card = (x) => !one(x) && (x.shade === true || (Array.isArray(x.s?.rule) && x.s.rule.filter(Boolean).length > 2));
       if (!row && flat(c.A, c.a) && flat(c.B, c.b)) continue;
-      const [ba, bb] = [box(c.A, c.a), box(c.B, c.b)]; c.lined = same(c.up, c.a.box, c.b.box) || same(c.up, ba, bb) || same(c.up, c.a.box, bb) || same(c.up, ba, c.b.box);
+      const [ba, bb] = [box(c.A, c.a), box(c.B, c.b)], pad = c.up ? c.b.box.x - c.a.box.x : c.b.box.y - c.a.box.y; c.lined = same(c.up, c.a.box, c.b.box) || (pad > 0 && pad <= 16) || (one(c.B) && same(c.up, c.a.box, bb)) || (one(c.A) && same(c.up, ba, c.b.box));
       const [oa, ob] = [one(c.A), one(c.B)]; if (c.b.put || (c.a.put && oa && ob)) { c.counts = true; continue; } if (card(c.A) && card(c.B) && row) continue;
       if (oa && ob) { c.counts = c.lined || (c.A.s?.show !== "inline-block" && c.B.s?.show !== "inline-block"); continue; }
       const n = info.get(c.in).n; for (const k of oa !== ob ? [`${n} ${c.up} ${oa}`] : [`${n} ${c.up} a${info.get(c.A)?.n}`, `${n} ${c.up} b${info.get(c.B)?.n}`]) (groups.get(k) ?? groups.set(k, []).get(k)).push(c);

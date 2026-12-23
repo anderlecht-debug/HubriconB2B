@@ -139,7 +139,7 @@
     if (tag === "ol" && el.start !== 1) at.start = el.start;
     if (own !== bg) at.shade = true;
     // a bar in a chart: a colour and a length, with nothing written in it
-    if (!k.length && own !== bg && el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) >= 1 && el.clientHeight <= 40 && el.parentElement?.clientWidth) at.bar = [Math.min(100, (el.offsetWidth / el.parentElement.clientWidth) * 100), el.clientHeight];
+    if (!k.length && own !== bg && c.display !== "table-cell" && ![1, 2, 3].includes(s.rule?.filter(Boolean).length) && el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) >= 1 && el.clientHeight <= 40 && el.parentElement?.clientWidth) at.bar = [Math.min(100, (el.offsetWidth / el.parentElement.clientWidth) * 100), el.clientHeight];
     if (t === "article" || (s.rule?.filter(Boolean).length >= 3 && el.offsetHeight < 500)) at.keep = true;
     // somebody chose its place, and didn't leave that to what comes before it
     if (/absolute|fixed/.test(c.position) || px(c.marginLeft) >= 20 || px(c.paddingLeft) >= 60 || (c.position === "relative" && (px(c.left) || px(c.top))) || (c.transform !== "none" && !/^matrix\((?:1, 0, 0, 1, 0, 0)\)$/.test(c.transform)) || (c.translate && c.translate !== "none") || (/grid/.test(up ?? "") && /^-?\d+$/.test(c.gridColumnStart)) || c.float !== "none") at.put = true;
