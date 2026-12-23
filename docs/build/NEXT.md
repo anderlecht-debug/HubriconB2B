@@ -34,21 +34,24 @@ gaps disagree with this order, theirs win.
 
 | Company, spare stock on the first day | Lines sold short: the owner, the app | Average on the shelf: the owner, the app |
 |---|---|---|
-| Wholesaler, 1 week | 10.2%, 1.5% | $40,319, $81,942 |
-| Wholesaler, 2 weeks | 3.4%, 1.1% | $68,482, $84,682 |
-| Wholesaler, 4 weeks | 0.6%, 1.0% | $135,395, $91,963 |
-| Maker, 1 week | 13.2%, 3.3% | $40,059, $71,518 |
-| Maker, 2 weeks | 2.4%, 1.8% | $60,257, $75,927 |
-| Maker, 4 weeks | 0.0%, 1.3% | $119,585, $82,874 |
+| Wholesaler, 1 week | 10.2%, 1.5% | $40,319, $82,264 |
+| Wholesaler, 2 weeks | 3.4%, 1.1% | $68,482, $84,909 |
+| Wholesaler, 4 weeks | 0.6%, 0.9% | $135,395, $91,903 |
+| Maker, 1 week | 13.2%, 3.2% | $40,059, $71,360 |
+| Maker, 2 weeks | 2.4%, 1.3% | $60,257, $75,762 |
+| Maker, 4 weeks | 0.0%, 1.3% | $119,585, $83,008 |
 
 - **It buys fewer stockouts with more stock where the owner ran lean, and does the reverse where the owner held a lot.**
   It is not better on both at once.
 - **Before, ordering once a week from the app was worse than the owner.** The app's low list was made for someone who
-  looks every day, and sold 7.8% to 18.5% of lines short [measured]. Orders now last until next week's would arrive.
-- **A person has 0.7 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
-  Presses did not change: 2. At 10 seconds a line [inference, nobody was timed] that is 1.7 minutes before and 0.1 now.
+  looks every day, and sold 7.7% to 18.5% of lines short [measured]. Orders now last until next week's would arrive.
+- **A person has 2.7 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
+  It was 0.7 until 2026-12-22 [measured] [count]. A line now also says when last year's season, a sale there twice or an order due near the
+  count could change it (`docs/build/DOCUMENTS.md`). These companies have no seasons in them, so that reason is noise here.
+  Presses did not change: 2. At 10 seconds a line [inference, nobody was timed] that is 1.7 minutes before and 0.5 now.
 - **The lines pointed at for their sales are the riskier ones, and most are still fine.** The pace was wrong by half or
-  more in 18.8% of them, against 3.0% of the rest [measured].
+  more in 19.3% of them, against 3.0% of the rest [measured].
+- Files with mistakes in them are `scripts/trial/counts_bench.mjs`'s (`docs/build/DOCUMENTS.md`).
 - Not in the test: a wrong count, stock lost or broken, packs and smallest orders, and an owner changing a number.
 
 ## Smaller things known to be missing
