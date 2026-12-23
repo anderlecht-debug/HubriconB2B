@@ -106,7 +106,7 @@ export async function hendersonViews() {
   const nextDay = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  // Today, Built and Settings on December 15
+  // Today, Build and Settings on December 15
   const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   await handleArrival({ store: vs, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });

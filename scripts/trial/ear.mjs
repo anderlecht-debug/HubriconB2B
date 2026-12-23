@@ -189,10 +189,17 @@ export function inputsOf(company, seed = 101) {
   return { inputs: { rows, bills: importBills(f.bills).rows, own: [] }, asOf: rows.reduce((m, r) => (r.when > m ? r.when : m), "") };
 }
 
+/** The same business with one quote logged in Hubris. With none, an ask about quotes is answered with software to keep them in, not an empty list. */
+const logged = new Map();
+export function withQuote({ inputs, asOf }) {
+  if (!logged.has(inputs)) logged.set(inputs, { asOf, inputs: { ...inputs, setup: { ...inputs.setup, entered: { ...inputs.setup?.entered, quote: [{ quote: "Q-1", account: inputs.rows[0].who, what: "A first order", date: asOf, total_usd: 100, status: "open" }] } } } });
+  return logged.get(inputs);
+}
+
 /** Each sentence as if said in the app: what was built from it, beside what was meant. */
 export function hear(set, files) {
   return set.map(([meant, at, words], i) => {
-    const { inputs, asOf } = files[at], p = proposeForGaps({ inputs, asOf, gaps: [{ id: `g${i}`, words }] })[0] ?? null;
+    const { inputs, asOf } = withQuote(files[at]), p = proposeForGaps({ inputs, asOf, gaps: [{ id: `g${i}`, words }] })[0] ?? null;
     const got = p ? kindOf(p.own) : null;
     return { words, meant, got, near: p ? [] : (nearOf(words).near ?? []).map((x) => kindOf(proposeForGaps({ inputs, asOf, gaps: [{ id: "n", words, means: x.key }] })[0]?.own)), name: p?.name ?? null, guess: Boolean(p?.guess), as: got === meant ? "right" : got == null ? "nothing" : "another" };
   });

@@ -520,7 +520,7 @@ export const JOURNEYS = [
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       const row = page.locator('[data-built-row="Running low"]');
       await row.waitFor();
-      check("its row in Built has the same button", (await row.getAttribute("data-state")) === "waits" && (await row.locator("[data-upload]").count()) === 1, await row.innerText());
+      check("its row in Build has the same button", (await row.getAttribute("data-state")) === "waits" && (await row.locator("[data-upload]").count()) === 1, await row.innerText());
       await shot("built");
     },
   },
@@ -580,7 +580,7 @@ export const JOURNEYS = [
       await strip.waitFor();
       await page.evaluate(() => { location.hash = "built"; });
       await page.locator("[data-gap-words]").waitFor();
-      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Built");
+      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Build");
       await page.goBack();
       await strip.waitFor();
       await page.reload({ waitUntil: "load" });
@@ -1199,7 +1199,7 @@ await context.setOffline(true);
       await shot("built");
       await row.locator("th a").click();
       await plan.waitFor();
-      check("its row in Built opens the same plan", page.url() === at, `${page.url()} and ${at}`);
+      check("its row in Build opens the same plan", page.url() === at, `${page.url()} and ${at}`);
       await page.getByRole("button", { name: "Say it another way" }).click();
       await page.waitForFunction((w) => document.querySelector("[data-gap-words]")?.value === w, words);
     },
@@ -1494,7 +1494,7 @@ await context.setOffline(true);
       await page.evaluate(() => { location.hash = "built"; });
       await card.waitFor({ state: "detached" });
       const list = page.getByText(/^Top \d+ customers$/).filter({ visible: true }).first();
-      check("the kept list is in Built", await list.waitFor({ timeout: 20000 }).then(() => true, () => false), (await page.locator("main").first().innerText()).slice(0, 500));
+      check("the kept list is in Build", await list.waitFor({ timeout: 20000 }).then(() => true, () => false), (await page.locator("main").first().innerText()).slice(0, 500));
       await shot("built");
       await page.setViewportSize({ width: 390, height: 844 });
       await page.evaluate(() => { location.hash = "business?q=best%20customers"; });
@@ -2298,7 +2298,7 @@ await context.setOffline(true);
         const words = await page.locator(APP).innerText(), money = /\$\s?\d/;
         check(`${role}: their day is on it`, jobs ? /job is open/.test(words) && /Late/.test(words) : /quote waits/.test(words) && !/job is open/.test(words), words);
         check(`${role}: ${sees ? "their lists are on it" : "not a dollar on it"}`, sees ? /Your lists/i.test(words) : !money.test(words), words);
-        check(`${role}: no word of Built`, !/\bBuilt\b/.test(words), words);
+        check(`${role}: no word of Build`, !/\bBuil[dt]\b/.test(words), words);
         await shot(role);
         const lists = await page.$$eval('[data-staff] a[href*="tool="]', (as) => as.map((a) => a.getAttribute("href")));
         check(`${role}: a list to open`, lists.length > 0, words);
@@ -2697,7 +2697,7 @@ await context.setOffline(true);
       await page.getByText("Taken out: Shop floor.").waitFor();
       await page.locator("[data-page-back]").click();
       await page.getByText("Put back: Shop floor.").waitFor();
-      check("put back, it is on Built again", await page.locator('.pg-built a[href*="pages="]').first().isVisible(), "gone");
+      check("put back, it is on Build again", await page.locator('.pg-built a[href*="pages="]').first().isVisible(), "gone");
     },
   },
   {

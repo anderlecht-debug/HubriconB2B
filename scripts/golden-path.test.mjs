@@ -190,7 +190,7 @@ step(4, "owner setup completes, roots appear on the tree, and the first-run list
   assert.deepEqual(ready.map((p) => p.key), ["p:price", "p:supplier", "p:pay"], "found in the files: prices behind cost, suppliers that went up, slow payers");
 });
 
-step(5, "the owner keeps two lists; they show on Today and in Built, and Hubris sends nothing", async () => {
+step(5, "the owner keeps two lists; they show on Today and in Build, and Hubris sends nothing", async () => {
   const s = world.store;
   for (const key of ["p:price", "p:supplier"]) {
     const res = await owner("POST", { own: { do: "keep", key } });
@@ -201,7 +201,7 @@ step(5, "the owner keeps two lists; they show on Today and in Built, and Hubris 
   assert.deepEqual(Object.keys(run).sort(), ["clientId", "finds", "trigger"], "it reads and finds; it seals, grades and counts nothing");
   assert.ok(!s.outbox.some((e) => e.type === "send"), "nothing goes to a customer");
   const { view } = await (await owner("GET")).json();
-  assert.equal(view.yours.lists.length, 2, "both kept lists are in Built");
+  assert.equal(view.yours.lists.length, 2, "both kept lists are in Build");
   assert.equal(view.verdict, undefined, "no Record, no verdict");
   assert.equal(view.month, undefined, "no month counted");
   const home = ownerPage(view, { room: "home", width: 1120 });

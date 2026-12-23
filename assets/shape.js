@@ -4,7 +4,7 @@
 
 const $ = (s, el = document) => el.querySelector(s);
 const LOST = "The connection dropped, so this is as it was before your last change. Change anything to try again.";
-const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Built before you try it again.";
+const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Build before you try it again.";
 const WAIT = 500;   // while words are being typed
 
 /** post(body) -> { status, data }; signin(); kept(data): the tool as it was kept, for the app to show. */
