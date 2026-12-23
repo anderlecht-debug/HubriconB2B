@@ -68,14 +68,14 @@ export function mountMade({ api, signin }) {
       shut.length ? [s.says.map((x) => h("p", {}, x)), h("div", { class: "md-acts" }, shut.map((p) => press(p, "let", `Open it to ${p.name}`)))] : null,
       opened.length ? [s.opened.map((x) => h("p", {}, x)), h("div", { class: "md-acts" }, opened.map((p) => press(p, "unlet", `Close it to ${p.name}`)))] : null);
   }
-  let after = null, act_ = null;
+  let after = null, act_ = null, over = false;   // over: another version is on than the one on this screen, which stays said until it is opened again
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
   function went(said, to = null, way = null) { after = said; act_ = way; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
   const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, what === "clear" ? null : { piece: data.piece }); };
 
   async function open(as = null) {
     const el = root(); if (!el) return;
-    halt();
+    halt(); over = false;
     const mine = turn, id = el.dataset.made;
     if (id === "all") { await all(); return look(); }
     if (id === "new") {
@@ -130,7 +130,7 @@ export function mountMade({ api, signin }) {
     const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); if (chromium && Number(chromium.version) < 152) return stopped("This browser is too old to keep your software closed in. Update it, then open this again.");
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
-      refused(words, code) { say(words, code === "newer" ? button("Open it again", () => open()) : null); },
+      refused(words, code) { if (over && code !== "newer") return; over = code === "newer"; say(words, code === "newer" ? button("Open it again", () => open()) : null); },
       saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
@@ -156,7 +156,7 @@ export function mountMade({ api, signin }) {
     if (status === 401 || status === 403) return;
     if (status === 200) {
       if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
-      else if (id !== "all" && data) {
+      else if (id !== "all" && data && !over) {
         if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(seen); }
         if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ piece: id, draft: 1 }) }, "Try it")); }
       }
@@ -169,7 +169,7 @@ export function mountMade({ api, signin }) {
   function beside(run) {
     const id = `${run.piece}/${run.turn}`; if (asked?.id !== id) asked = { id, at: performance.now(), told: false };
     if (asked.told || performance.now() - asked.at < 8000) return;
-    asked.told = true; say(`Your Claude wants to try ${run.name}. That can't run beside this one.`, h("a", { class: "ws-btn", href: hash({ piece: run.piece, draft: 1 }) }, `Open ${run.name}`));
+    asked.told = true; if (!over) say(`Your Claude wants to try ${run.name}. That can't run beside this one.`, h("a", { class: "ws-btn", href: hash({ piece: run.piece, draft: 1 }) }, `Open ${run.name}`));
     post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: { beside: data?.name ?? "another piece" } }).catch(() => {});
   }
   async function report(run) {
