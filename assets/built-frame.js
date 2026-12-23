@@ -51,7 +51,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     calls.push(now);
     if (call === "print" || call === "sheet") {
       if (trial) return answer(id, { ok: true });   // a check presses by itself: it finds out that this can be done, and nothing is done
-      const say = pressed(call); if (say) return no(id, say, "press");
+      const say = pressed(call, frame, press); if (say) return no(id, say, "press");
       if (call === "print") { printNow(arg); return answer(id, { ok: true }); }
       if (JSON.stringify(arg ?? null).length > FILE) return no(id, "That is more than one file holds. Save fewer lines at a time.");
       const { status, data: got } = await post({ do: "file", piece: data.piece, n: data.n, file: arg, ...(data.draft && as ? { as } : {}) }); if (over) return;

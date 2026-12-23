@@ -199,11 +199,21 @@
 
   /** The browser's own Print asks nobody and waits for nothing, so the page around this frame always holds what is drawn here, told again a moment after it changes. */
   function onPaper() {
-    let due = null, cost = 0;
-    const tell = () => { due = null; const t0 = performance.now(); let tree; try { tree = G.paper.of(); } catch (err) { tree = { say: S(err?.message ?? err).slice(0, 300) }; } watch.takeRecords(); send({ paper: tree }); cost = performance.now() - t0; };
-    const later = () => { due ??= setTimeout(tell, Math.max(300, cost * 10)); }, watch = new MutationObserver(later);
+    const QUICK = 30;   // ms
+    let due = null, cost = 0, told = 0, had = null, first = 0, cold = 2;
+    const drawn = () => { try { return G.paper.of(); } catch (err) { return { say: S(err?.message ?? err).slice(0, 300) }; } }, timed = (f) => { const t0 = performance.now(), got = f(); told = performance.now(); cost = told - t0; return got; };
+    const tell = () => { due = null; const tree = timed(drawn); had = cost < QUICK ? JSON.stringify(tree) : null; watch.takeRecords(); send({ paper: tree }); if (cost >= QUICK && cold > 0) { cold -= 1; setTimeout(() => { due ??= setTimeout(tell, 0); }, 500); } };   // the first time through is slow for any piece
+    // a change is said at once, so a page printed before it is described says it was still catching up. Where describing takes no time, that is at once too
+    const later = () => {
+      const now = performance.now(); if (due && cost < QUICK) return; if (!due) { first = now; send({ paper: { late: true } }); }
+      // a long one waits until whoever is typing or dragging stops for a moment, and takes a tenth of the time at most
+      const at = cost < QUICK ? Math.max(now + 15, told + 100 + cost * 10) : Math.min(Math.max(now + 150, told + cost * 10), first + 300 + cost * 10); clearTimeout(due); due = setTimeout(tell, Math.max(0, at - now));
+    }, // where the page around it has scrolled to is written on the root, and is no change to the piece
+    watch = new MutationObserver((all) => { if (all.some((m) => m.target !== D.documentElement || m.attributeName !== "style")) later(); });
+    // some changes tell nobody: a box filled by the piece's own code, a drawing drawn again. A piece that is quick to describe is looked over each second
+    setInterval(() => { if (due || D.hidden || had === null) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
     watch.observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
-    for (const e of ["input", "change", "toggle"]) G.addEventListener(e, later, true);
+    for (const e of ["input", "change", "toggle", "transitionend", "animationend", "load", "resize"]) G.addEventListener(e, later, true);
     later();
   }
 

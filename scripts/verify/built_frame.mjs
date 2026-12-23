@@ -235,6 +235,58 @@ test("one that never stops drawing, or draws far too much, holds up neither the 
   const said = await onPaper(b.p); assert.match(said, /too much to print at once|hadn't finished opening/); await b.close();
 });
 
+/** What stands on paper, as the page builds it: read while the browser would be printing. */
+const paperOf = (p, fn, arg) => p.evaluate(([src, x]) => { dispatchEvent(new Event("beforeprint")); try { return new Function("paper", "x", `return (${src})(paper, x)`)(document.querySelector("body > .mdp"), x); } finally { dispatchEvent(new Event("afterprint")); } }, [String(fn), arg]);
+
+test("the press that opened a piece from our own list is none of the piece's: it prints and saves nothing until somebody presses in it", async () => {
+  const pid = await kept({ "app.js": `${TRY}const rows = [{ key: "a", item: "Bolt" }]; await go("sheet", () => hub.sheet(rows)); await go("print", () => hub.print());
+out.append(kit.button("Print it", async () => { await go("pressed print", () => hub.print()); await go("pressed sheet", () => hub.sheet(rows)); })); say("all", "done");` }, { name: "Opens the window", does: "Prints as it opens." }, { on: true });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), p = await ctx.newPage(); await counted(p); await p.goto(`${url}/#business?piece=all`);
+  await p.locator(".md-list a", { hasText: "Opens the window" }).click(); let f = null; for (let i = 0; i < 80 && !(f = p.frames().find((x) => x.url().endsWith("/built-frame") && x.parentFrame())); i += 1) await wait(100);
+  await f.getByText("all: done").waitFor({ timeout: 15000 }); const text = await f.locator("body").innerText();
+  for (const n of ["print", "sheet"]) assert.match(text, new RegExp(`(^|\\n)${n}: refused It tried to`), text);
+  assert.equal(await p.evaluate(() => window.asked), 0); assert.equal(p.filed, 0); assert.deepEqual(p.saved, []);
+  await wait(5200); await f.getByRole("button", { name: "Print it" }).click(); await f.getByText("pressed sheet:").waitFor(); await wait(400);
+  assert.equal(await p.evaluate(() => window.asked), 1, await f.locator("body").innerText()); assert.equal(p.filed, 1); await ctx.close();
+});
+
+test("a minus, a dollar sign or a word the look adds is on paper, white on a shade is black on paper, and what is struck out is struck out", async () => {
+  const pid = await kept({ "style.css": `.neg::before { content: "-"; } .usd::before { content: "$"; } .paren::before { content: "("; } .paren::after { content: ")"; } .due::after { content: " OVERDUE"; } .kg::after { content: attr(data-unit); } .far { position: relative; } .far::after { content: "LATE"; position: absolute; right: 0; }
+.steps { counter-reset: s 4; } .steps p { counter-increment: s; } .steps p::before { content: counter(s) ". "; } ol.own { list-style: none; counter-reset: a; } ol.own li { counter-increment: a; } ol.own li::before { content: counters(a, ".") ") "; } ul.dash li::marker { content: "+ "; }
+.dark { background: linear-gradient(#111, #333); color: #fff; } .over { position: relative; } .over i { position: absolute; inset: 0; background: #111; } .over b { position: relative; color: #fff; } .clip { background: linear-gradient(red, blue); -webkit-background-clip: text; color: transparent; } .line { position: relative; display: inline-block; } .line::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid red; } .off::before { content: "HIDDEN"; display: none; } .same::before { content: "HIDDEN"; color: white; } .mask { -webkit-text-security: disc; } .back { display: flex; flex-direction: row-reverse; }`,
+    "index.html": `<main id="out"><p>Balance <span class="neg">$412.00</span></p><p>Loss <span class="paren">$88.00</span></p><p>Fee <span class="usd">42</span></p><p class="due">Invoice 1007</p><p>Weight <span class="kg" data-unit=" kg">43</span></p><p class="far">Order 9</p>
+<div class="steps"><p>cut</p><p id="bend">bend</p></div><ol class="own"><li>one<ol class="own"><li>two</li></ol></li></ol><ul class="dash"><li>plus one</li></ul><p class="dark">Total owed $1,944.00</p><p class="over"><i></i><b>On a bar $17.25</b></p><p class="clip">Shaded words</p>
+<p>Price <s>$45.00</s> $39.00 <del>$44.00</del> <span class="line">$43.00</span></p><p class="off same">seen</p><p style="color:white">HIDDEN white</p><p class="mask">PIN 4471</p><p class="back"><span>second</span><span>first</span></p><p>done</p></main>` });
+  const w = await opened(pid, { before: counted }); await wait(900); const said = (await paperOf(w.p, (el) => el.innerText || el.textContent)).replace(/\s+/g, " ");
+  for (const x of ["Balance -$412.00", "Loss ($88.00)", "Fee $42", "Invoice 1007 OVERDUE", "Weight 43 kg", "Order 9 LATE", "5. cut", "6. bend", "1) one", "1.1) two", "+ plus one", "Total owed $1,944.00", "On a bar $17.25", "Shaded words"]) assert.ok(said.includes(x), `${x}: ${said}`);
+  assert.doesNotMatch(said, /HIDDEN|4471/); assert.match(await onPaper(w.p), /first\s+second/);
+  const lined = await paperOf(w.p, (el) => { const lined = (e) => { for (let x = e; x; x = x.parentElement) if (/line-through/.test(getComputedStyle(x).textDecorationLine)) return true; return false; }; return [...el.querySelectorAll(".mdp-n")].filter((e) => /^\$4[345]|^\$39/.test(e.textContent)).map((e) => [e.textContent, lined(e)]); });
+  assert.deepEqual(lined, [["$45.00", true], ["$39.00", false], ["$44.00", true], ["$43.00", true]]);
+  // one part of it alone keeps the number it has on the screen
+  await w.frame().evaluate(() => { const b = document.createElement("button"); b.textContent = "Part"; b.onclick = () => hub.print("#bend"); document.body.append(b); }); await w.frame().getByRole("button", { name: "Part" }).click(); await wait(300); assert.match(await onPaper(w.p), /^\s*6\. bend\s*$/); await w.close();
+});
+
+test("no number, day or amount is broken in two on paper, whatever the columns, and nothing runs off it", async () => {
+  const names = ["Order", "Customer", "Part", "Qty", "Price", "Total", "Cost", "Margin", "Due", "Status"], made = (cols, word) => `const N = ${JSON.stringify(cols)}, rows = Array.from({ length: 24 }, (_, i) => Object.fromEntries(N.map((n, c) => [n, c === 0 ? "SO-" + (10480 + i) : { Customer: "Kettle Brothers Brewing", Part: ${JSON.stringify(word)}, Due: "2026-06-2" + (i % 9), Status: "In progress" }[n] ?? (9876543 - i * 37) * 1.12]))); const type = (n) => ({ Due: "date", Order: "text", Customer: "text", Part: "text", Status: "text" }[n] ?? "money"); kit.table("#out", { rows, columns: N.map((n) => ({ name: n, of: n, type: type(n) })) }); document.body.append(" done");`;
+  for (const [cols, word] of [[names, "Bronze flange bushing 3/4 x 1"], [names, "W".repeat(180)], [["Order", "Part", ...Array.from({ length: 20 }, (_, i) => `M${i}`)], "Bushing"], [["Order", "Part", ...Array.from({ length: 34 }, (_, i) => `M${i}`)], "Bushing"]]) {
+    const w = await opened(await kept({ "app.js": made(cols, word) })); await wait(900); const money = cols.filter((n) => !["Order", "Customer", "Part", "Due", "Status"].includes(n)).length, said = await onPaper(w.p), what = `${cols.length} columns, ${word.slice(0, 8)}`;
+    assert.equal((said.match(/\$[\d,]{7,}\.\d\d(?!\d)|\$[\d,]{9,}(?![\d.,])|\$[\d,]+\.\d(?!\d)/g) ?? []).length, money * 24, `${what}: ${said.slice(0, 400)}`); if (cols.includes("Due")) assert.equal((said.match(/[A-Z][a-z]{2} Jun 2\d(?!\d)/g) ?? []).length, 24, what);
+    for (let i = 0; i < 24; i += 1) assert.ok(said.includes(`SO-${10480 + i}`), what); assert.equal(said.split("W").length - 1 >= (word[0] === "W" ? 180 * 24 : 0), true);
+    const pages = await pdfPages(await w.p.pdf({ preferCSSPageSize: true })); assert.ok(pages.every((x) => /Order/.test(x.text)), `${what}: the headings stand on every page`);
+    await w.p.emulateMedia({ media: "print" }); assert.deepEqual(await paperOf(w.p, (el) => { const at = (p) => p.getBoundingClientRect(); el.style.width = "9.8in"; return [...el.querySelectorAll(".mdp-page")].flatMap((p) => [...p.querySelectorAll("td, th")].filter((c) => { const r = document.createRange(); r.selectNodeContents(c); return r.getBoundingClientRect().right > at(p).right + 2 || r.getBoundingClientRect().height && c.classList.contains("mdp-n") && r.getClientRects().length > 1; }).map((c) => c.textContent)).slice(0, 5); }), [], what);
+    await w.close();
+  }
+});
+
+test("printed the moment after a change, paper has the change or says it was still catching up, and scrolling is no change", async () => {
+  const late = /still catching up with a change/, make = (n) => kept({ "app.js": `const h = kit.h("p", { id: "tot" }, "Total 100"); document.querySelector("#out").append(h, kit.h("input", { id: "box" }), kit.h("div", { id: "t" })); kit.table("#t", { rows: Array.from({ length: ${n} }, (_, i) => ({ a: "Row " + i, b: i })), columns: ["a", "b"].map((x) => ({ name: x, of: x })) }); document.body.append("done");` });
+  const small = await opened(await make(20)); await wait(2500); await small.frame().evaluate(() => { document.querySelector("#tot").textContent = "Total 207"; }); await wait(250); let said = await onPaper(small.p); assert.match(said, /Total 207/); assert.doesNotMatch(said, late);
+  await small.frame().evaluate(() => { document.querySelector("#box").value = "set by code"; }); await wait(1800); assert.match(await onPaper(small.p), /set by code/); await small.close();
+  const big = await opened(await make(4000)); await wait(6000); assert.doesNotMatch(await onPaper(big.p), late); await big.frame().evaluate(() => { document.querySelector("#tot").textContent = "Total 311"; }); await wait(40); said = await onPaper(big.p); assert.ok(/Total 311/.test(said) || late.test(said), said.slice(0, 300)); assert.match(said, late);
+  let ok = false; for (let i = 0; i < 40 && !ok; i += 1) { await wait(500); said = await onPaper(big.p); ok = /Total 311/.test(said) && !late.test(said); } assert.ok(ok, said.slice(0, 300));
+  await big.p.mouse.wheel(0, 600); await wait(60); assert.doesNotMatch(await onPaper(big.p), late); await big.close();
+});
+
 // last: the log is whole only once the browser has shut
 test("the log would see an early connection: the same piece without Connection-Allowlist, for comparison", async (t) => {
   const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; await new Promise((r) => setTimeout(r, 400)); location.href = "https://leak-control-nav.invalid/";` });
