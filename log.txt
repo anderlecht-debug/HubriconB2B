@@ -1,0 +1,20 @@
+
+regular payments and arrivals
+  a customer stops paying            said 18 of 18 within 16 weeks, half within 26 days of when it was owed
+  a customer pays twice as late      said 12 of 18 within 16 weeks, half within 16 days of when it was owed
+  a purchase order never comes       said 18 of 18 within 16 weeks, half within 14 days of when it was owed
+  a supplier takes twice as long     said 13 of 18 within 16 weeks, half within 14 days of when it was owed
+  every customer pays a third later  said  6 of 6 within 16 weeks, half within 55 days of when it was owed
+  said with no stall planted, paid     8 of 5,446 (0.1%), 0.2 every 4 weeks
+  said with no stall planted, arrived  0 of 861 (0.0%), 0.0 every 4 weeks
+  a step called slower with none slowed: 0 of 162 weekly looks
+
+payments and arrivals as uneven as an office's
+  a customer stops paying            said 17 of 18 within 16 weeks, half within 35 days of when it was owed
+  a customer pays twice as late      said  6 of 18 within 16 weeks, half within 65 days of when it was owed
+  a purchase order never comes       said 18 of 18 within 16 weeks, half within 24 days of when it was owed
+  a supplier takes twice as long     said 15 of 18 within 16 weeks, half within 38 days of when it was owed
+  every customer pays a third later  said  6 of 6 within 16 weeks, half within 61 days of when it was owed
+  said with no stall planted, paid     55 of 5,743 (1.0%), 1.4 every 4 weeks
+  said with no stall planted, arrived  9 of 897 (1.0%), 0.2 every 4 weeks
+  a step called slower with none slowed: 0 of 162 weekly looks
