@@ -77,7 +77,12 @@ export function mountMade({ api, signin }) {
     halt();
     const mine = turn, id = el.dataset.made;
     if (id === "all") { await all(); return look(); }
-    if (id === "new") { plain("New software", "Waiting for your Claude to write it. It opens here by itself, on your own business.", handBox({ post })); return look(); }
+    if (id === "new") {
+      // from when it waits is settled before it says so: one written a moment after is then never missed
+      if (since === undefined) { const { status, data: d } = await post({ do: "look", piece: id }).catch(() => ({ status: 0 })); if (mine !== turn || !root()) return; if (status === 200) since = d.since; }
+      plain("New software", "Waiting for your Claude to write it. It opens here by itself, on your own business.", handBox({ post }));
+      return look();
+    }
     const got = await post({ do: "open", piece: id, draft: el.hasAttribute("data-made-draft"), ...(as ? { as } : {}) });
     if (mine !== turn || !root()) return;
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }

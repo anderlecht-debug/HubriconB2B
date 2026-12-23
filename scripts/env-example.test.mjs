@@ -22,11 +22,7 @@ const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_
   // set by GitHub Actions for the hunt (scripts/hunt/issue.mjs)
   "GITHUB_REPOSITORY",
   // the commit running, set by Vercel and by GitHub Actions (lib/agent.js releaseOf, lib/argo_live.js)
-  "VERCEL_GIT_COMMIT_SHA", "VERCEL_GIT_COMMIT_MESSAGE", "GITHUB_SHA",
-  // set by Vercel on every server of its own, so the store in memory never starts there (lib/built/store.js)
-  "VERCEL",
-  // where one browser check on this machine leaves its pictures, given on its command line (scripts/verify/built_screen.mjs)
-  "OUT"]);
+  "VERCEL_GIT_COMMIT_SHA", "VERCEL_GIT_COMMIT_MESSAGE", "GITHUB_SHA"]);
 
 function walk(dir, exts, out = []) {
   for (const name of readdirSync(dir)) {
