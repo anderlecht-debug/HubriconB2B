@@ -16,9 +16,9 @@ they open.
 |---|---|---|---|
 | Owner | Everything | Costs and prices | Everything, and says who else may |
 | Manager | Today, Built, the map, the files, the papers | Costs and prices | Every action on the map, filling in many at once, the lists and who has each row of them, the gaps, joins, groups, files |
-| Sales | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, work the rows of a list |
-| Office | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, mark jobs done, work the rows of a list |
-| Warehouse | Their own Today, their lists, the map | Neither | Mark jobs done, work the rows of a list |
+| Sales | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, keep what a customer said, work the rows of a list |
+| Office | Their own Today, their lists, the map | Prices | Log and mark quotes, log jobs, mark jobs done, keep what a customer said, say what became of an order, work the rows of a list |
+| Warehouse | Their own Today, their lists, the map | Neither | Mark jobs done, say what became of an order, work the rows of a list |
 
 The roles are the founder's (`COMPANY.md`). What each starts with is Claude's choice [inference], Hagen's to change in
 `lib/access.js` ROLES. A manager who may not see costs or prices opens what sales does, cut to what they see, since the
@@ -31,7 +31,7 @@ owner's Today and Built are worked out from both. The plan, the people, QuickBoo
 (`docs/build/WORK.md`); the open jobs and quotes, for a role that may answer
 them; the items running low; what their role is asked about most (sales: customers late on their usual order, or ordering
 less; the office: invoices past when each customer usually pays, and purchase orders past their usual days; the warehouse:
-those purchase orders); and the owner's lists due that day, with the others named and linked. Keeping a list,
+those purchase orders), less any customer who answered, until the day they gave; and the owner's lists, every day, with those shown only when opened named and linked. Keeping a list,
 changing one and Built stay the owner's and a full manager's.
 
 A list opens for a person only if nothing hidden from them decides who is on it or in what order it is cut off

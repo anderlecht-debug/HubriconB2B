@@ -1182,6 +1182,44 @@ await context.setOffline(true);
     },
   },
   {
+    surface: "app", name: "worked-software", says: "an owner moves a job on from Today, in a piece of software they turned on, takes it back, and finishes it",
+    async go({ page, url, check, shot }) {
+      const read = (body) => page.evaluate(async (b) => (await fetch("/api/owner", b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : {})).json(), body);
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.locator("[data-td-row]").first().waitFor();
+      const today = (await read()).view.calendar, day = (n) => new Date(Date.parse(today) + n * 864e5).toISOString().slice(0, 10);
+      await read({ software: { do: "on", words: "I want to see which job runs on which press and when", answers: { start: "none", places: "Press 1, Press 2" }, today } });
+      const id = (await read()).view.software.on[0].id, job = (shop_job, press, run_day, hours, due) => ({ shop_job, customer: "Kestrel Machine", press, run_day, hours, due });
+      await read({ software: { do: "rows", id, lines: [job("1043", "Press 1", day(0), "30", day(1)), job("1045", "", "", "3", day(6)), job("1046", "Press 2", day(-3), "5", day(-1))], today } });
+      await page.goto(`${url}/?in#home`, { waitUntil: "load" });
+      const folder = page.locator(`[data-td-folder="app:${id}"]`), row = (name) => page.locator("[data-td-of]", { hasText: name }).locator("[data-td-row]"), side = page.locator("[data-tp-right]"), count = async () => Number((await folder.innerText()).match(/\d+\s*$/)?.[0]);
+      const step = async (name) => { const r = page.waitForResponse((x) => x.request().method() === "POST"); await side.getByRole("button", { name, exact: true }).click(); await r; };
+      await folder.click();
+      check("the jobs that need somebody are in its folder", (await count()) === 3 && (await page.locator("[data-td-of]").count()) === 3, await folder.innerText());
+      await row("1043").click();
+      check("one that will end late says so, and not that its day is gone", /The work ends after that/.test(await side.innerText()) && !/has passed/.test(await side.innerText()), await side.innerText());
+      await row("1046").click();
+      check("one whose day is gone says that", /Its day has passed/.test(await side.innerText()), await side.innerText());
+      await step("Under way");
+      await side.locator("[data-td-undo]").waitFor();
+      check("one press moves it on", /1046: Under way/.test(await side.innerText()), await side.innerText());
+      await shot("moved-on");
+      await step("Undo");
+      await side.getByRole("button", { name: "Under way", exact: true }).waitFor();
+      await step("Under way");
+      await side.locator("[data-td-undo]").waitFor();
+      await page.goto(`${url}/?again#home`, { waitUntil: "load" });
+      await folder.click();
+      await row("1046").click();
+      await step("Done");
+      await page.waitForFunction((k) => /2\s*$/.test(document.querySelector(`[data-td-folder="${k}"]`)?.innerText ?? ""), `app:${id}`);
+      check("finished, it no longer counts as needing somebody", (await count()) === 2, await folder.innerText());
+      await page.goto(`${url}/?at#business?app=${id}&key=1046`, { waitUntil: "load" });
+      await page.locator("[data-software]").waitFor();
+      check("and the software itself has it as done", /Done/.test(await page.locator("[data-software]").innerText()), (await page.locator("[data-software]").innerText()).slice(0, 400));
+    },
+  },
+  {
     surface: "app", name: "gap-built", says: "a gap on Today opens what we would build for it, already worked out; turned on there, the gap on Today says so, and it is still there after a reload",
     async go({ page, url, check, shot }) {
       const name = "Cost went up more than price", gap = () => page.locator('[data-td-of^="cost_up."] [data-td-row]').first(), panel = page.locator("[data-tp-right]");
