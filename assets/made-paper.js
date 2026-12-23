@@ -8,7 +8,7 @@ import { checker, counted, hollow, inWords, seenIn } from "/assets/made-check.js
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
 const NUMBERS = /^[-+\d.,\s%eE]{1,60000}$/, SHAPES = { path: ["d"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "x2", "y1", "y2"], circle: ["cx", "cy", "r"], ellipse: ["cx", "cy", "rx", "ry"], polyline: ["points"], polygon: ["points"] }, PLACES = { d: /^[-+\d.,\sMmLlHhVvCcSsQqTtAaZzeE]{1,60000}$/, transform: /^matrix\([-+\d.,\seE]+\)$/ };
 const ALIGN = /^(normal|start|end|center|stretch|baseline|flex-start|flex-end|space-between|space-around|space-evenly|left|right)$/, PICTURE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
-const MOST = 70000, DEEP = 120, WIDE = 8, WINDOW = 5000;
+const MOST = 70000, DEEP = 120, TALL = 3000, WIDE = 8, WINDOW = 5000;
 const PAPER = { page: "7.3in", wide: "9.8in", least: 0.5 }, LATE = "This was still catching up with a change when it was printed, so it may be out of date. Close this and print it again.";
 const MARKS = /^(none|disc|circle|square|decimal|decimal-leading-zero|(lower|upper)-(alpha|latin|roman))$/;
 const num = (v, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0), list = (v, most = 60) => (Array.isArray(v) ? v.slice(0, most) : []);
@@ -79,13 +79,16 @@ export function built(tree, on = { words: new Map(), nodes: new Map() }) {
     if (x.t === "svg") return kept(drawing(x));
     if (x.t === "sign") return kept(div("mdp-sign", String(list(x.k)[0] ?? "").slice(0, 200)));
     if (x.t === "tick") { const e = document.createElement("span"); e.className = "mdp-tick"; e.textContent = x.on === true ? "x" : ""; return kept(e); }
-    if (x.t === "box") return kept(div("mdp-box", String(list(x.k)[0] ?? "")));
+    if (x.t === "box") { const e = div("mdp-box", String(list(x.k)[0] ?? "")), [w, h] = [num(x.room?.[0], 0, 2000), num(x.room?.[1], 0, TALL)]; if (x.tall === true) e.classList.add("is-tall"); if (h > 500) Object.assign(e.style, { breakInside: "auto", display: "block" }); if (h) e.style.minHeight = `${h}px`; if (w && x.cell !== true) e.style.width = `${w}px`; return kept(e); }
     if (x.t === "img") { if (typeof x.src !== "string" || x.src.length > 4_000_000 || !PICTURE.test(x.src)) return null; const e = document.createElement("img"); e.src = x.src; e.alt = String(x.says ?? "").slice(0, 300); if (x.w) e.style.width = `${num(x.w, 1, 700)}px`; return kept(e); }
     if (!TAGS.has(x.t)) return null;
     const el = kept(document.createElement(x.t)), ids = list(x.i, MOST); look(el, x.s);
     if (Number.isInteger(x.value) && x.t === "li") el.value = x.value;
     if (Number.isInteger(x.across)) el.colSpan = num(x.across, 1, 60); if (Number.isInteger(x.down)) el.rowSpan = num(x.down, 1, 500); if (Number.isInteger(x.start)) el.start = x.start;
     if (x.keep === true) el.classList.add("mdp-keep");
+    // room to write in: as high as on the screen, and a line or a box that is only so long, so long
+    if (x.high) el.style[x.t === "tr" ? "height" : "minHeight"] = `${num(x.high, 1, TALL)}px`; if (x.wide) el.style.width = `${num(x.wide, 1, 2000)}px`;
+    if (Array.isArray(x.ruled)) for (let i = num(x.ruled[1], 0, 200); i >= 1; i -= 1) { const line = div("mdp-line"); line.style.height = `${num(x.ruled[0], 12, 200)}px`; el.append(line); }
     if (x.long) el.style.width = `${num(x.long, 20, 700)}px`;
     if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     const kids = list(x.k, MOST);
@@ -140,7 +143,12 @@ function prepare(tree, name) {
 function laid(tree, name, mend) {
   const on = { words: new Map(), nodes: new Map() }, out = built(tree, on); if (!out) return null;
   // on the screen its name stands over the frame, so a whole piece takes it along; what a piece made to be a page says its own
-  if (tree.whole === true) { const h = document.createElement("h1"); h.dataset.ours = ""; h.textContent = name; (on.nodes.get(tree.pages.at(-1))?.closest(".mdp-page") ?? out.firstElementChild)?.prepend(h); }
+  if (tree.whole === true) {
+    const page = on.nodes.get(tree.pages.at(-1))?.closest(".mdp-page") ?? out.firstElementChild, flat = (s) => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+    // the piece's own heading may be its name already, and then once is enough
+    const first = page && [page.querySelector("h1, h2, h3"), [...page.querySelectorAll("*")].find((e) => !e.children.length && flat(e.textContent))];
+    if (page && !first.some((e) => e && flat(e.textContent) === flat(name))) { const h = document.createElement("h1"); h.dataset.ours = ""; h.textContent = name; page.prepend(h); }
+  }
   out.classList.add("is-laid"); document.body.append(out); let say = [], wrong = false;
   try {
     fit(out);

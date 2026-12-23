@@ -186,3 +186,31 @@ test("figures, a list, a board, a week plan, a calendar and a chart of our own k
     assert.deepEqual(got, [0, 0, "", 0, name === "chart"], name); if (name !== "chart") { const p = await paper(w.p); one(p, "Job 11"); one(p, "Job 12"); if (name === "plan") stands(p, "Job 12", "Fri Jun 12", ["Mon Jun 8", "Tue Jun 9", "Wed Jun 10", "Thu Jun 11", "Fri Jun 12"]); } await w.close();
   }
 });
+
+test("a form to fill in by hand prints as one, on one page and on three: rows high enough to write in, boxes and lines the size they are; and a blank page is still called blank", async () => {
+  const A = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)).join(""), line = '<div style="border-bottom:1px solid #000;height:34px"></div>', cell = '<td style="border:1px solid #888"></td>', wrong = [];
+  // [html, what on the paper, how many of it, the least each is high, and how wide, pages]
+  const table = (n) => `<table style="width:100%"><thead><tr><th>Part</th><th>Counted</th></tr></thead><tbody>${A(n, () => `<tr>${cell}${cell}</tr>`)}</tbody></table>`, forms = {
+    "ruled lines": [(n) => A(n, () => line), 'div[style*="min-height"]', [12, 40], 34, 600], "lines by hr": [(n) => A(n, () => '<hr style="margin:34px 0">'), "hr", [12, 60], 1, 600],
+    "lines drawn as a pattern": [(n) => A(n / 10, () => '<div style="height:320px;background:repeating-linear-gradient(#fff,#fff 31px,#bbb 31px,#bbb 32px)"></div>'), ".mdp-line", [20, 70], 31, 600],
+    "an empty table": [table, "tbody tr", [20, 80], 28, 600], "a count sheet with one column to fill in": [(n) => `<table><thead><tr><th>Part</th><th>Counted</th></tr></thead><tbody>${A(n, (i) => `<tr><td>ZQ${i}X</td><td></td></tr>`)}</tbody></table>`, "tbody tr", [20, 80], 28, 100],
+    "boxes with a name in them": [(n) => `<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${A(n, (i) => `<div style="border:1px solid #000;height:120px">Check ${i}</div>`)}</div>`, ".mdp-keep", [8, 36], 120, 300],
+    "boxes to type in": [(n) => A(n, () => '<p><input style="width:400px;height:34px"></p>'), ".mdp-box", [12, 40], 34, 400], "a box for notes": [(n) => A(n, () => '<textarea style="width:600px;height:700px"></textarea>'), ".mdp-box", [1, 3], 700, 600],
+  };
+  const sized = (p, what) => p.evaluate((sel) => { dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); out.style.cssText = "display:block;position:absolute;top:0;left:0;width:7.3in"; const all = [...out.querySelectorAll(sel)].map((e) => { const b = e.getBoundingClientRect(), z = Number(e.closest(".mdp-page").style.zoom || 1), c = [e, ...e.children].map((x) => getComputedStyle(x)); return { h: b.height / z, w: b.width / z, line: c.some((x) => ["Top", "Bottom"].some((k) => parseFloat(x[`border${k}Width`]) > 0)) }; }), say = [...out.querySelectorAll(".mdp-late p")].map((e) => e.textContent); dispatchEvent(new Event("afterprint")); return { all, say }; }, what);
+  for (const [how, [html, what, many, high, wide]] of Object.entries(forms)) for (const [k, n] of many.entries()) {
+    const w = await piece({ html: `<h2>Form</h2>${html(n)}<p>Signed ZT77</p>` }), { all, say } = await sized(w.p, what), got = await printed(w.p); await w.close();
+    const off = all.filter((x) => x.h < high - 1 || x.w < wide - 1 || (how !== "a count sheet with one column to fill in" && !x.line)); if (say.length || all.length !== n || off.length || (k ? got.pages < 2 || got.pages > 4 : got.pages > 1) || count(got.text, "ZT77") !== 1) wrong.push(`${how}, ${n}: ${all.length} on ${got.pages} pages, ${off.length} off (${JSON.stringify(off[0] ?? null)}), said ${say.join(" / ")}`);
+  }
+  // a line after a word and a box to tick are as long and as wide as they are drawn
+  const w = await piece({ html: '<h2>Form</h2><p><span style="display:inline-block;width:14px;height:14px;border:1px solid #000"></span> Guards on</p><div style="display:flex;gap:8px"><span>Name</span><span style="width:260px;border-bottom:1px solid #000"></span></div>' }), { all } = await sized(w.p, 'span[style*=" width: 14px"], div[style*=" width: 260px"]'); await w.close(); assert.deepEqual(all.map((x) => [Math.round(x.w), x.line]), [[14, true], [260, true]]);
+  // the same empty rows with no line anywhere to write on: that is a page of nothing
+  const bare = await piece({ html: `<h2>Form</h2>${A(30, () => '<table><tr style="height:100px"><td></td><td></td></tr></table>')}<p>Signed</p>` }), none = await paper(bare.p); await bare.close(); assert.match(none.said.join(), /It comes out with empty pages/);
+  assert.deepEqual(wrong, []);
+});
+
+test("the name of a piece is on its paper once, whether its own page says it first or not", async () => {
+  for (const [html, n] of [["<h2>Parts</h2><p>Bolt</p>", 1], ["<h1>Shop  Floor</h1><p>Bolt</p>", 1], ['<div><div style="font-size:22px">Shop floor</div><p>Bolt</p></div>', 1], ["<p>Bolt</p><h2>Parts of the shop floor</h2>", 2]]) {
+    const w = await piece({ html }), got = await paper(w.p); await w.close(); assert.equal(count(got.text.toLowerCase(), "shop floor"), n, html);
+  }
+});

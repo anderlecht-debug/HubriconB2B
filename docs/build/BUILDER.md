@@ -329,6 +329,9 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   the heading it stands under. The browser's own menu asks nobody: there it is said on the paper only.
 - **Then every word on the paper is counted against the screen**, repeats too, and pages with nothing on them are looked for. Paper that says a line twice,
   loses one, or comes out with empty pages is laid out plainly instead, with nothing set again. What is still wrong is said before the print window.
+- **A form to fill in by hand is no blank page.** A row with nothing in it, or a table with a column to fill in, keeps a height a person can write in (28 px at
+  least). Boxes, boxes to type in and notes keep the size they have on the screen, and ruled lines print, also those drawn as a pattern. What has a line
+  under it or round it counts as something on the page; a page with neither words nor lines is empty, and that is said.
 - **A row stands again at the top of each page only where the piece says it is a heading**: `th`, `thead`, `role="columnheader"`, or a `header` outside the
   lines of the list, with no title and no figure in it. Any other first row, bold or not, is printed once. A list without one has no headings on its second page.
 - **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a

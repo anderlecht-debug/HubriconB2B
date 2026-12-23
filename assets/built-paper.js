@@ -86,7 +86,7 @@
   const hidden = (el, c) => {
     if (c.display === "contents") return false;
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: false })) return true;
-    if (/hidden|clip/.test(c.overflowX + c.overflowY) && (el.clientWidth <= 1 || el.clientHeight <= 1) && el.namespaceURI !== NS) return true;
+    if (/hidden|clip/.test(c.overflowX + c.overflowY) && (el.clientWidth <= 1 || el.clientHeight <= 1) && el.namespaceURI !== NS && el.localName !== "hr") return true;
     if (/absolute|fixed/.test(c.position)) { const r = el.getBoundingClientRect(); return r.right + scrollX <= 0 || r.bottom + scrollY <= 0 || r.left >= Math.max(innerWidth, document.documentElement.scrollWidth); }
     return false;
   };
@@ -130,7 +130,7 @@
     if (t === "progress" || t === "meter") { const most = el.max || 1, low = el.min || 0, part = (el.value - low) / (most - low || 1); return { t: "div", s: { show: "inline-block", rule: [1, 1, 1, 1] }, k: [{ t: "div", bar: [Math.max(0, Math.min(1, part || 0)) * 100, 10], s: {}, k: [] }], long: el.clientWidth }; }
     if (t === "input" || t === "textarea" || t === "select") {
       if (/^(checkbox|radio)$/.test(el.type)) return leaf({ t: "tick", on: el.checked });
-      return leaf({ t: "box", k: [t === "select" ? [...el.selectedOptions].map((o) => o.textContent.trim()).join(", ") : day(el.value)] });
+      return leaf({ t: "box", k: [t === "select" ? [...el.selectedOptions].map((o) => o.textContent.trim()).join(", ") : day(el.value)], room: [el.offsetWidth, el.offsetHeight], tall: t === "textarea", ...(inTable ? { cell: true } : {}) });
     }
     // what stands behind the words: a picture or a shade is no one colour, and hides none
     const own = c.backgroundImage !== "none" ? null : seen(c.backgroundColor) ? c.backgroundColor : bg, k = [], ids = [], put = (x, i = null) => { k.push(x); ids.push(i); }, real = here.tables.has(el);
@@ -152,10 +152,31 @@
     if (t === "article" || (s.rule?.filter(Boolean).length >= 3 && el.offsetHeight < 500)) at.keep = true;
     // somebody chose its place, and didn't leave that to what comes before it
     if (/absolute|fixed/.test(c.position) || px(c.marginLeft) >= 20 || px(c.paddingLeft) >= 60 || (c.position === "relative" && (px(c.left) || px(c.top))) || (c.transform !== "none" && !/^matrix\((?:1, 0, 0, 1, 0, 0)\)$/.test(c.transform)) || (c.translate && c.translate !== "none") || (/grid/.test(up ?? "") && /^-?\d+$/.test(c.gridColumnStart)) || c.float !== "none") at.put = true;
+    if (!at.bar) Object.assign(at, room(el, c, s, !k.some((x) => typeof x !== "string" || x.trim()), up));
     if (!inTable && c.display !== "contents") at.r = window.onScreen.boxOf(el);
     // the first and the last row of a table: where its columns stand, for what is laid under it or over it
     if (real) { const rows = [...el.rows].filter((x) => x.getClientRects().length); if (rows.length) at.edge = [rows[0], rows.at(-1)].map((x) => [...x.cells].map((y) => window.onScreen.boxOf(y))); at.real = true; }
     return keptBy(el, { t: tag, s, ...at, k, ...(ids.some(Boolean) ? { i: ids } : {}) });
+  }
+  // ── room to write in by hand: a blank form is mostly that, and paper has to keep it ──
+  const bare = (cell) => !cell.children.length && !cell.textContent.trim(), WRITE = 28;   // px: the least a line can be written on
+  /** How much of its height an element has to spare over what is in it. */
+  const spare = (el, c) => { const r = document.createRange(); r.selectNodeContents(el); return el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) - r.getBoundingClientRect().height; };
+  /** Whether a column of a table is there to be filled in: a heading at most, and nothing under it. */
+  const toFill = (table) => { const had = here.fill.get(table); if (had !== undefined) return had; const rows = [...table.rows].filter((x) => x.parentElement.localName !== "thead" && [...x.cells].some((y) => y.localName === "td")), many = rows[0]?.cells.length ?? 0, got = many > 1 && rows.every((x) => x.cells.length === many) && Array.from({ length: many }, (_, i) => i).some((i) => rows.every((x) => bare(x.cells[i]))); here.fill.set(table, got); return got; };
+  /** Lines drawn as a pattern behind nothing: how far apart they are. */
+  const pitchOf = (c) => { const g = c.backgroundImage, last = [...g.matchAll(/([\d.]+)px/g)].map((m) => +m[1]), size = /^(?:auto|[\d.]+(?:px|%)) ([\d.]+)px$/.exec(c.backgroundSize); return /^repeating-linear-gradient\(/.test(g) ? Math.max(0, ...last) : /^linear-gradient\(/.test(g) && size && c.backgroundRepeat !== "no-repeat" ? +size[1] : 0; };
+  function room(el, c, s, empty, up) {
+    if (el.localName === "tr" && c.display === "table-row") {
+      const cells = [...el.cells], all = cells.length > 0 && cells.every(bare), free = cells.length ? Math.min(...cells.map((x) => spare(x, getComputedStyle(x)))) : 0, least = el.parentElement.localName !== "thead" && (all || toFill(el.closest("table"))) ? WRITE : 0;
+      return free > 8 || least ? { high: Math.max(el.offsetHeight, least) } : {};
+    }
+    if (/^table/.test(c.display) || c.display === "inline" || c.display === "contents") return {};
+    const pitch = empty ? pitchOf(c) : 0; if (pitch >= 12 && el.clientHeight >= pitch) return { ruled: [pitch, Math.min(200, Math.floor(el.clientHeight / pitch))] };
+    if (!s.rule || !(empty ? el.offsetHeight > 0 : spare(el, c) > 8)) return {};
+    // a line after a word, or a small box to tick, is as wide as it is drawn; one that fills its place fills it on paper
+    const about = el.parentElement, narrow = empty && !s.grow && (/^inline/.test(c.display) || /flex/.test(up ?? "") || (about && el.offsetWidth < about.clientWidth * 0.9 && !/grid/.test(up ?? "")));
+    return { high: el.offsetHeight, ...(narrow ? { wide: el.offsetWidth } : {}) };
   }
   /** Words on the screen that the description came past without: each goes with the nearest thing that is described, by name, for the page to put right. */
   const keptBy = (el, node) => { if (node) here.nodes.set(el, node); return node; };
@@ -175,7 +196,7 @@
       // what has come up in front of the piece is what they are looking at: it is the first page, and the rest comes after it
       els = what == null ? (marked.length ? [...up, ...marked] : [...up, document.body]) : list(what);
     const all = [], one = (el) => {
-      const got = window.onScreen.look(el); here = { ...got, root: el, last: all.length + got.list.length, used: new Set(), nodes: new Map() };
+      const got = window.onScreen.look(el); here = { ...got, root: el, last: all.length + got.list.length, used: new Set(), nodes: new Map(), fill: new Map() };
       if (all.length) { const by = all.length; for (const e of got.list) e.i += by; for (const [k, i] of here.ids) here.ids.set(k, i + by); }
       try { const tree = walk(el, "rgb(255, 255, 255)", null); leftOver(); return tree; } finally { window.onScreen.settle(); for (const e of here.list) { if (here.used.has(e.i)) delete e.w; all[e.i - 1] = e; } here = null; }
     };

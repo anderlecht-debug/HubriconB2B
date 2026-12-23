@@ -249,6 +249,9 @@ export function hollow(page, high) {
   const r = document.createRange(), top = page.getBoundingClientRect().top, spans = [], put = (b) => { if (b.width > 0 && b.height > 0) spans.push([b.top - top, b.bottom - top]); };
   const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim()) { r.selectNodeContents(w.currentNode); for (const b of r.getClientRects()) put(b); }
   for (const e of page.querySelectorAll("img, svg, .mdp-bar, .mdp-box, .mdp-tick, .mdp-sign")) put(e.getBoundingClientRect());
+  // a form to fill in by hand has lines and boxes where another page has words. What has a line round it or under it, and nothing in it, is room to write in,
+  // and so is a finger's breadth over it. A page with neither words nor lines is blank
+  for (const e of page.querySelectorAll("*")) if (!e.firstElementChild && !e.textContent.trim() && e.getClientRects().length) { const c = getComputedStyle(e); if (["Top", "Right", "Bottom", "Left"].some((k) => c[`border${k}Style`] !== "none" && parseFloat(c[`border${k}Width`]) > 0)) { const b = e.getBoundingClientRect(); put({ width: b.width, height: 1, top: b.top - 60, bottom: b.bottom }); } }
   let to = 0, full = 0, gap = 0; for (const [a, b] of spans.sort((p, q) => p[0] - q[0])) { gap = Math.max(gap, a - to); full += Math.max(0, b - Math.max(a, to)); to = Math.max(to, b); } const all = page.getBoundingClientRect().height; gap = Math.max(gap, all - to);
   return gap > high * 0.9 || (all > high * 3 && all > full * 8);
 }
