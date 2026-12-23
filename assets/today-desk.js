@@ -10,7 +10,7 @@
  */
 import { mailOf, priceNow, startOf } from "/lib/today_panes.js";
 import { freshState, rowsOf, settle, todayParts } from "/lib/today_screen.js";
-import { todayFolders, todayFiles } from "/lib/owner_page.js";
+import { todayAct, todayFiles, todayFolders } from "/lib/owner_page.js";
 import { closeThing, mountThreePart, onPhone, openThing } from "/assets/three-part.js";
 
 const $ = (s, at = document) => at.querySelector(s);
@@ -20,14 +20,17 @@ export function mountDesk({ api, view, took, showSignin }) {
   const st = freshState();
   let busy = false;
   const frame = () => $('[data-tp="today"]'), say = (t) => { for (const p of document.querySelectorAll("[data-td-said]")) p.textContent = t; };
-  const row = () => todayParts(view(), st, opts()).row, opts = () => ({ ...todayFolders(view()), files: todayFiles(view()) });
+  const row = () => todayParts(view(), st, opts()).row, opts = () => ({ ...todayFolders(view()), files: todayFiles(view()), act: todayAct(view()) });
 
   /** The parts that changed, drawn in place: where they were scrolled and what they were on stays. */
   function paint(parts = ["left", "middle", "right"], said = null) {
     const f = frame();
     if (!f) return;
     const p = todayParts(view(), st, opts()), on = document.activeElement, key = on?.id ? `#${CSS.escape(on.id)}` : ["data-td-folder", "data-td-kind", "data-td-tick", "data-td-inv"].map((a) => on?.getAttribute?.(a) != null && `[${a}="${CSS.escape(on.getAttribute(a))}"]`).find(Boolean);
+    const across = () => f.querySelectorAll("[data-tp-left], [data-tp-left] .tp-f, .td-folds"), wide = [...across()].map((x) => x.scrollLeft);
     for (const k of parts) { const at = $(`[data-tp-${k}]`, f), top = at?.scrollTop ?? 0; if (at) { at.innerHTML = p[k]; at.scrollTop = top; } }
+    // on a phone the folders are rows that move sideways: they stay where they were pushed to
+    if (parts.includes("left")) [...across()].forEach((x, i) => { x.scrollLeft = wide[i] ?? 0; });
     f.querySelector(".tp").classList.toggle("no-right", !p.right);
     if (key && on !== document.activeElement) $(key, f)?.focus({ preventScroll: true });
     if (said != null) say(said);

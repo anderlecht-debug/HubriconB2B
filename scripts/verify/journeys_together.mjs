@@ -53,8 +53,8 @@ export const TOGETHER = [
       await sendWatched(page, FILE, await nextFile(url, "invoices"));
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
-      await page.locator("[data-gap-row]").first().waitFor();
-      if (phone) await page.locator("[data-gap-row]").first().click();   // on a phone what is behind a line opens under it
+      await page.locator("[data-td-row]").first().waitFor();
+      if (phone) await page.locator("[data-td-row]").first().click();   // on a phone the thing opens over the list
       await way.waitFor();
       await way.click();
       await page.locator("[data-wiring]").waitFor();
