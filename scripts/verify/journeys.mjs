@@ -113,7 +113,7 @@ export const JOURNEYS = [
     surface: "book", name: "no-room-yet", shared: true, says: "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
     world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
     async go({ page, world: w, check, shot, context }) {
-      const ROOM = "https://meet.google.com/new-room-now", words = (p = page) => p.locator("main").innerText();
+      const ROOM = "https://meet.google.com/new-room-now", words = (p = page) => p.locator("main:visible").innerText();
       await page.clock.install({ time: new Date("2026-12-22T16:00:00Z") });
       await bookOne(page, w.url);
       const join = page.locator("#bk-join-a"), said = await join.innerText();
@@ -133,6 +133,7 @@ export const JOURNEYS = [
       check("pressed early, it is the right place and says when", /You're in the right place/.test(early) && early.includes(when), early);
       check("nothing of ours is on it", !/google|settings|admin|\$/i.test(early), early);
       const see = async (name, p) => {
+        await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))).then(() => {}));   // the panel slides in: measured where it lands
         const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
         check(`${name} is no wider than the screen`, over <= 1, `${over}px too wide`);
         await p.screenshot({ path: await shot.path(name) });

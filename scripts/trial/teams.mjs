@@ -65,6 +65,8 @@ export async function teamsWorld({ now: clock = () => new Date(), access = async
       res.writeHead(r.status, Object.fromEntries(r.headers));
       return res.end(Buffer.from(await r.arrayBuffer()));
     }
+    // Vercel adds its page counter to the live site; here it is an empty script, so its absence is no finding
+    if (url.pathname.startsWith("/_vercel/")) { res.writeHead(200, { "content-type": TYPES[".js"] }); return res.end(); }
     const file = (url.pathname === "/" ? ["/index.html"] : [url.pathname, `${url.pathname}.html`]).map((p) => path.join(root, path.normalize(p))).find((f) => f.startsWith(root + path.sep) && existsSync(f) && statSync(f).isFile());
     if (!file) { res.writeHead(404); return res.end(); }
     res.writeHead(200, { "content-type": TYPES[path.extname(file)] ?? "application/octet-stream" });
