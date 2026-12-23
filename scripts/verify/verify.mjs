@@ -31,7 +31,7 @@ function playwright() {
 }
 
 /** No name but this machine's is ever looked up. A request the page makes is stopped below, but one that follows a redirect is not seen there. */
-export const ONLY_HERE = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1";
+export const ONLY_HERE = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost";
 
 /** Chrome as this machine has it. args: more switches for it. lookups: names are looked up as anywhere, for a test that counts them (built_frame.mjs). */
 export async function openBrowser({ args = [], lookups = false } = {}) {
