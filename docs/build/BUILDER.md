@@ -70,6 +70,12 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - Two pieces can still pass a price on: somebody who sees prices types one, in one piece, into words another piece shows to staff.
   Whichever of the two is turned on second says so first.
 
+### On the page
+
+The frame is as tall as what the piece draws, up to 12,000 px, and the page around it does the scrolling. The page tells the frame
+which part of it is in sight, and a side sheet or a question stands there. The piece is told the size of its own frame and nothing
+of the page. A piece whose height follows its own frame is stopped growing after five steps.
+
 ## 4. What is refused
 
 The frame is `/built-frame`, a small file of ours in an `<iframe sandbox="allow-scripts">`. It has no cookies, storage,

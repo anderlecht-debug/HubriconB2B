@@ -103,7 +103,7 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
     for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a day.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = v || null; }
     go.disabled = true;
     try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
-  } }, fields.map(input), wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null));
+  } }, fields.map(input), h("div", { class: "k-form-end" }, wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : box.closest(".k-side") ? button("Cancel", () => box.closest(".k-side").querySelector("[data-close]").click()) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null)));
   box.replaceChildren(el2);
   return el2;
 }
@@ -127,7 +127,7 @@ const shut = (el, back, done) => { el.remove(); removeEventListener("keydown", b
 /** A sheet at the side. fill(el) draws in it, or body: [nodes]. -> { close, el } */
 function open({ title, body, fill, onClose }) {
   document.querySelector(".k-side")?.remove();
-  const inside = h("div", { class: "k-side-in" }), was = document.activeElement, el = h("aside", { class: "k-side", role: "dialog", "aria-label": title }, h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "k-btn is-quiet", onClick: () => close() }, "Close")), inside);
+  const inside = h("div", { class: "k-side-in" }), was = document.activeElement, el = h("aside", { class: "k-side", role: "dialog", "aria-label": title }, h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "k-btn is-quiet", "data-close": true, onClick: () => close() }, "Close")), inside);
   const back = (e) => { if (e.key === "Escape") close(); }, close = () => { if (el.isConnected) shut(el, back, () => { focus(was); if (onClose) guard(onClose)(); }); };
   document.body.append(el); addEventListener("keydown", back);
   if (fill) fill(inside); else inside.append(...[body].flat().filter((x) => x != null));
@@ -136,13 +136,15 @@ function open({ title, body, fill, onClose }) {
 }
 /** A yes or no before something that matters. -> true or false */
 const ask = (question, { yes = "Yes", no = "Cancel" } = {}) => new Promise((r) => {
-  const el = h("div", { class: "k-ask" }, h("div", { role: "alertdialog", "aria-label": question }, h("p", {}, question), h("div", { class: "k-acts" }, button(yes, () => end(true), { main: true }), button(no, () => end(false))))), back = (e) => { if (e.key === "Escape") end(false); };
+  const el = h("div", { class: "k-ask" }, h("div", { role: "alertdialog", "aria-label": question }, h("p", {}, question), h("div", { class: "k-acts" }, button(yes, () => end(true), { main: true }), no ? button(no, () => end(false)) : null))), back = (e) => { if (e.key === "Escape") end(false); };
   const end = (v) => { if (el.isConnected) shut(el, back); r(v); };
   document.body.append(el); addEventListener("keydown", back); focus(el.querySelector("button"));
 });
+/** Something to know, with one button: true once it is read. */
+const notice = (words, { ok = "OK" } = {}) => ask(words, { yes: ok, no: null });
 /** Tabs across the top. tabs: names, or { id, name }. onPick(name or id). */
 const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div", { class: "k-tabs", role: "tablist" }, names.map((t) => (typeof t === "object" ? t : { id: t, name: t })).map(({ id, name }) => h("button", { type: "button", role: "tab", "aria-selected": String(id === on), onClick: () => onPick(id) }, name))));
 /** The big figures over a screen: [{ says, value, type }], each with what it was worked out from. */
 const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }, list.map((f) => h("div", {}, h("dt", {}, f.says), h("dd", {}, said(f.value, f.type) || "Not said"), f.from ? h("p", {}, f.from) : null))));
 
-Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, tabs, figures, button, money, number, day, plus, nothing }), writable: false, configurable: false });
+Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, tabs, figures, button, money, number, day, plus, nothing }), writable: false, configurable: false });

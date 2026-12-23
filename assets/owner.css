@@ -2926,7 +2926,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-as select { min-height: 30px; margin-left: var(--s-1); padding: 0 var(--s-1); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
 .md-said { display: flex; align-items: center; gap: var(--s-3); min-height: 30px; margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 .md-warn { margin: 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ink); background: var(--paper-3); font-size: var(--t-14); }
-.md-box iframe { display: block; width: 100%; height: max(480px, calc(100dvh - 250px)); border: 1px solid var(--rule); border-radius: 6px; background: var(--paper-3); }
+.md-box iframe { display: block; width: 100%; min-height: max(480px, calc(100dvh - 250px)); border: 1px solid var(--rule); border-radius: 6px; background: var(--paper-3); }
 .md-stopped { margin: 0; padding: var(--s-6) 0 var(--s-3); font-size: var(--t-16); }
 /* where a run is made out of sight: laid out in full, so what is too wide shows, and never on the screen */
 .md-aside { position: fixed; top: 0; left: -20000px; visibility: hidden; }

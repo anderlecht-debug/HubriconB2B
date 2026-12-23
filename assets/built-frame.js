@@ -3,7 +3,7 @@
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, PING = 1000, QUIET = 5000;
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, TALL = 12000, PING = 1000, QUIET = 5000;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -36,7 +36,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   frame.setAttribute("referrerpolicy", "no-referrer");
   if (width) frame.style.width = `${width}px`;
 
-  function stop() { if (over) return; over = true; clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
   const answer = (id, m) => { if (!over) port.postMessage({ id, ...m }); };
   const no = (id, say, code) => { on.refused?.(say, code); answer(id, { no: { say, code } }); };
 
@@ -64,11 +64,26 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (Number.isInteger(m.id) && ["read", "save", "me", "open"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
+    if (typeof m.tall === "number") return grow(m.tall);
     if (typeof m.redrawn === "boolean") return on.redrawn?.(m.redrawn);
     if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500));
     const key = m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }
+  // as tall as what is in it, so nobody scrolls in two places. A piece that is as tall as its frame and a little more would grow for ever: it is let
+  // grow a few times on its own account, and then scrolls inside. A run apart has one size
+  let grown = 0, grewAt = 0;
+  function grow(px) {
+    if (trial || width) return; const now = performance.now(), to = Math.min(TALL, Math.max(0, px) + 2);
+    if (to > frame.clientHeight) { grown = now - grewAt < 400 ? grown + 1 : 0; grewAt = now; if (grown > 5) return; }
+    frame.style.height = `${to}px`; sight();
+  }
+  /** Which part of it is in sight, told each time that changes. */
+  function sight() {
+    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), top = Math.max(0, -r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+    port.postMessage({ view: { top: Math.round(top), height: Math.round(height) } });
+  }
+  addEventListener("scroll", sight, { passive: true }); addEventListener("resize", sight);
   // it is asked for a sign of life, and given time again whenever this page was out of sight, when a browser slows everything
   const awake = () => { heard = performance.now(); };
   document.addEventListener("visibilitychange", awake);
@@ -88,7 +103,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     heard = performance.now();
     // "*": the frame has no address of its own to name. It is the only thing the port is ever given to
     frame.contentWindow.postMessage({ ...given, files: data.files }, "*", [c.port2]);
-    ticking = setInterval(tick, PING);
+    ticking = setInterval(tick, PING); sight();
   });
   frame.src = FRAME;
   box.append(frame);

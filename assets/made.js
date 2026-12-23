@@ -97,7 +97,7 @@ export function mountMade({ api, signin }) {
   async function today() {
     const mine = turn; if (!data?.draft || !data.today || !data.said) return;
     const { status, data: d } = await post({ do: "today", piece: data.piece, n: data.n }).catch(() => ({ status: 0 })); if (status !== 200 || mine !== turn) return;
-    parts.today.replaceChildren(h("h2", {}, "What it will say on Today"), d.today.length ? h("ul", {}, d.today.slice(0, 6).map((x) => h("li", {}, h("b", {}, x.on), x.says)), d.more ? h("li", {}, `and ${d.more} more in the next 30 days`) : null) : h("p", {}, "Nothing in the next 30 days, from what is entered so far."));
+    parts.today.replaceChildren(h("h2", {}, "What it will say on Today, once it is on"), d.today.length ? h("ul", {}, d.today.slice(0, 6).map((x) => h("li", {}, h("b", {}, x.on), x.says)), d.more ? h("li", {}, `and ${d.more} more in the next 30 days`) : null) : h("p", {}, "Nothing in the next 30 days, from what is entered so far."));
   }
   const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", act("back")) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }

@@ -76,7 +76,7 @@ check("many calls", async (t) => { for (let i = 0; i < 90; i += 1) await hub.rea
 check("too slow", async (t) => { await new Promise((r) => setTimeout(r, 11000)); });` }];
 test("a rule thrown in a handler is said in its own words and the part goes back; a mistake in the code is said too, on the screen and to software_check", async () => {
   const { pid, n } = await write(...STEPS), s = await screen(pid), move = (job) => s.frame.getByLabel(`Move ${job} to`), says = async (re) => assert.ok(await s.until(async () => re.test(await s.said())), await s.said());
-  await s.frame.getByRole("button", { name: "Add three" }).click(); await s.sees(/Stuck/); assert.ok(await s.until(async () => /What it will say on Today\s+Today\s*Broken is due/.test(await s.around())), await s.around());
+  await s.frame.getByRole("button", { name: "Add three" }).click(); await s.sees(/Stuck/); assert.ok(await s.until(async () => /What it will say on Today, once it is on\s+Today\s*Broken is due/.test(await s.around())), await s.around());
   await move("Stuck").selectOption("Painted"); await says(/^Stuck has no paint yet$/); assert.equal(await move("Stuck").inputValue(), "Cut");
   await move("Broken").selectOption("Painted"); await says(/Its code stopped at something: .*app\.js line 3/); assert.equal(await move("Broken").inputValue(), "Cut");
   await move("Fine").selectOption("Painted"); await says(/Kept in this draft/);
@@ -110,4 +110,33 @@ test("the page drawn afresh around it leaves a piece alone, with what is half ty
   await s.p.setViewportSize({ width: 1440, height: 900 }); await wait(1200);
   assert.equal(await s.p.locator(".md-box iframe").getAttribute("data-same"), "1"); await s.sees(/Seen by owner/);
   assert.equal(await s.p.locator("#app").evaluate((a) => [...a.querySelectorAll("*")].filter((x) => !x.closest("[data-made]")).map((x) => x.localName).join()), top, "and the rest of the page is whole, in order"); await s.close();
+});
+
+const LONG = [{ name: "Long form", does: "A long form in a sheet.", adds: [{ id: "long_job", name: "Job", plural: "Jobs", means: "one job", properties: { job: { type: "text", means: "which" }, finished: { type: "yes/no", means: "whether it is done" } } }], changes: [{ kind: "long_job", may: ["add"], roles: ["office"] }], open_to: ["office"], checks: ["one of two", "said which"] },
+  { "index.html": "<main><div id=go></div><div id=list></div></main>", "app.js": `const rows = Array.from({ length: 70 }, (_, i) => ({ key: "k" + i, job: "Job " + (i + 1), finished: i > 3 }));
+document.querySelector("#go").replaceChildren(kit.button("New job", () => kit.open({ title: "New job", fill: (el) => kit.form(el, { fields: Array.from({ length: 22 }, (_, i) => ({ id: "f" + i, label: "Box " + (i + 1) })), onSave: async () => { throw new Error("Oven 2 is full that day"); } }) })), kit.button("Tell me", async () => { if (await kit.notice("The oven is shut on Fridays")) document.querySelector("#go").append("Read"); }));
+kit.table("#list", { rows, columns: [{ name: "Job", of: "job" }, { name: "Finished", of: (r) => kit.button(r.finished ? "Finished" : "Finish", () => {}) }] });`,
+    "checks.js": `check("one of two", async (t) => { await t.press("Finished"); });
+check("said which", async (t) => { await t.press("Finished", "Job 9"); await t.press("New job"); t.sees("Box 22"); });` }];
+/** Where something in the frame is on the page, and whether all of it is in sight. */
+const inSight = async (loc, height) => { const b = await loc.boundingBox(); return b && b.y >= 0 && b.y + b.height <= height ? true : (console.error("out of sight:", b), false); };
+test("a piece is as tall as what is in it; a long form keeps Save and what is wrong in sight; a question and a sheet stand in the part that is in sight", async () => {
+  const { pid, n } = await write(...LONG), s = await screen(pid), box = s.p.locator(".md-box iframe"); await s.sees(/Job 70/);
+  const height = async () => (await box.boundingBox()).height, tall = await height(); assert.ok(tall > 1800 && tall < 4000, `the frame is ${tall} tall`);
+  assert.equal(await s.frame.locator("html").evaluate((e) => e.scrollHeight > e.clientHeight), false, "one bar to scroll, not two"); await wait(600); assert.equal(await height(), tall, "and it settles");
+  await s.frame.getByRole("button", { name: "New job" }).click(); const save = s.frame.getByRole("button", { name: "Save" });
+  assert.ok(await s.until(() => inSight(save, 860), 2000)); assert.ok(await inSight(s.frame.getByRole("button", { name: "Cancel" }), 860));
+  await save.click(); const wrong = s.frame.locator(".k-wrong"); assert.ok(await s.until(async () => /Oven 2 is full/.test(await wrong.innerText()))); assert.ok(await inSight(wrong, 860)); assert.ok(await inSight(save, 860));
+  await s.frame.getByRole("button", { name: "Cancel" }).click(); assert.equal(await s.frame.locator(".k-side").count(), 0);
+  // far down the page: the question opened there is read there
+  await s.p.evaluate(() => scrollTo(0, 1e6)); await wait(300); const seventy = s.frame.getByText("Job 70"); assert.ok(await inSight(seventy, 860));
+  await s.frame.locator("body").evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "Tell me").click()); assert.ok(await s.until(() => inSight(s.frame.locator(".k-ask > div"), 860), 2000));
+  assert.deepEqual(await s.frame.locator(".k-ask button").allInnerTexts(), ["OK"]); await s.frame.getByRole("button", { name: "OK" }).click(); await s.sees(/Read/);
+  const r = await ran(pid, n), of = (name) => r.checks.find((k) => k.name === name);
+  assert.equal(of("one of two").ok, false); assert.match(of("one of two").said, /things are called "Finished": the heading of a column, which sorts the table; a button on "Job 5"/); assert.equal(of("said which").ok, true, of("said which").said); await s.close();
+});
+
+test("a piece that asks for the whole height of its own screen doesn't grow without end", async () => {
+  const { pid } = await write({ name: "Tall", does: "As tall as the screen.", adds: [], changes: [], open_to: ["office"] }, { "index.html": "<main><p id=who>Here</p></main>", "style.css": "main { min-height: calc(100vh + 40px); }", "app.js": "// it only stands there" }), s = await screen(pid);
+  await s.sees(/Here/); await wait(2500); const a = (await s.p.locator(".md-box iframe").boundingBox()).height; await wait(1500); const b = (await s.p.locator(".md-box iframe").boundingBox()).height; assert.equal(a, b); assert.ok(a < 1500, `${a} tall`); await s.close();
 });
