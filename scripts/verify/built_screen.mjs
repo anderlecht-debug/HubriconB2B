@@ -290,6 +290,23 @@ test("a version that breaks once it is on says so and gives the last one back; a
   await r.p.reload(); assert.ok(await r.until(async () => /Something this reads is gone: .*What stands on it may be empty or wrong\./.test(await r.around())), await r.around()); await s.close(); await r.close();
 });
 
+test("before their first file is in, while the welcome is up, a piece opens by its own link and from Build, and the welcome says it is there", async () => {
+  const was = [app, map], on = await listen(app = await appOf({ key: "ashgrove", fresh: true }), 0), from = on.url.replace(/\/$/, ""); map = ontologyOf({ rows: [] });
+  try {
+    const welcome = await screen("all", { from }); assert.ok(await welcome.until(async () => /Nothing has been written yet/.test(await welcome.around())), await welcome.p.locator("#app").innerText());
+    const { pid } = await write(...trucks("lorry_w")), s = await screen(pid, { from }), page = () => s.p.locator("#app").innerText();
+    await s.sees(/Seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/); await turnOn(s); await s.sees(/Lorry 1/);
+    // back to where they were, which says it is there, and to it again from Build, however its address is spelled
+    await s.p.getByRole("link", { name: /Back to setting up/ }).click(); assert.ok(await s.until(async () => /Welcome/.test(await page()))); await s.p.reload();
+    await s.p.getByRole("link", { name: /1 piece of your own software/ }).click(); await s.p.getByRole("link", { name: "Trucks" }).click(); await s.sees(/Lorry 1/);
+    for (const hash of ["#build", "#built"]) { await s.p.goto(`${from}/${hash}`); await s.p.reload(); assert.ok(await s.until(async () => /Your software[\s\S]*Trucks[\s\S]*On/.test(await s.around())), `${hash}: ${await page()}`); }
+    await welcome.close(); await s.close();
+  } finally { [app, map] = was; on.server.close(); }
+});
+test("Build names the software their Claude wrote and opens it", async () => {
+  await write(...trucks("lorry_b")); const s = await screen("all"); await s.p.goto(`${url}/#build`); await s.p.reload();
+  await s.p.getByRole("link", { name: /^Your own software/ }).click(); assert.ok(await s.until(async () => /Trucks/.test(await s.around()))); await s.close();
+});
 test("a first version written the moment the screen says it is waiting opens there by itself", async () => {
   // a business with nothing written yet, and the piece written by its server's own clock, which is not this machine's
   const [was, on] = [app, await listen(app = await appOf({ key: "ashgrove" }), 0)];
