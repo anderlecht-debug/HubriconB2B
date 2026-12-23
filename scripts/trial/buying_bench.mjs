@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { World, dateOf } from "./world.mjs";
 import { COMPANIES } from "./companies.mjs";
 import { stockOf } from "../../lib/stock.js";
-import { buyingOf, oddOf, weekOf } from "../../lib/buying.js";
+import { buyingOf, lineOf, weekOf } from "../../lib/buying.js";
 import { ontologyOf } from "../../lib/ontology.js";
 
 const here = fileURLToPath(import.meta.url), WEEKS = 26, LAST = WEEKS * 7, PAST = -112;
@@ -47,7 +47,7 @@ export function runShelf(world, shelf, policy) {
   // the shelf holds what the supplier's wait takes as well, less what is already on its way
   for (const i of items) hand.set(i.code, Math.max(0, hand.get(i.code) + Math.ceil((pace.get(i.code) ?? 0) * (6 + 18 * world.u("buy", "lead", i.supplier))) - pos.filter((p) => p.code === i.code && p.came >= 0).reduce((t, p) => t + p.qty, 0)));
   const count = new Map(hand), sales = world.invoices.filter((v) => v.day < 0).flatMap((v) => v.lines.map((l) => ({ no: v.no, day: v.day, who: v.who, code: l.code, qty: l.qty, unit: l.unit })));
-  const t = { asked: 0, short: 0, worth: 0, lost: 0, orders: 0, lines: 0, odd: 0, shelfDays: 0, end: 0, reads: [], looks: [] };
+  const t = { asked: 0, short: 0, worth: 0, lost: 0, orders: 0, lines: 0, odd: 0, shelfDays: 0, end: 0, reads: [], looks: [], facts: [] };
   const arrive = (d) => { for (const p of pos) if (p.came === d) hand.set(p.code, (hand.get(p.code) ?? 0) + p.qty); };
   for (let d = 0; d < LAST; d++) {
     arrive(d);
@@ -96,10 +96,10 @@ export const app = (week) => (d, state) => {
   const read = filesOn(d, state), today = dateOf(d), asOf = read.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), s = week ? weekOf(read, { asOf, today }) : stockOf(read, { asOf }), low = s.products.filter((p) => p.orderQty > 0);
   const lines = (xs, code) => xs.filter((x) => x.code === code);
   for (const p of low) {
-    const why = oddOf(p, p.orderQty, { asOf, today, sales: lines(s.rows, p.code), bills: lines(read.bills, p.code), ordered: lines(read.pos, p.code).map((x) => x.qty) });
-    if (why.length) state.t.odd++;
-    for (const w of why) state.t.looks.push(w.id);
-    state.t.reads.push({ d, code: p.code, a_week: p.perWeek, pointed: why.some((w) => w.id === "pace" || w.id === "stopped" || w.id === "one_sale") });
+    const { check, facts } = lineOf(p, p.orderQty, { asOf, today, sales: lines(s.rows, p.code), bills: lines(read.bills, p.code), ordered: lines(read.pos, p.code).map((x) => x.qty) });
+    if (check) { state.t.odd++; state.t.looks.push(check.id); }
+    for (const w of facts) state.t.facts.push(w.id);
+    state.t.reads.push({ d, code: p.code, a_week: p.perWeek, pointed: ["pace", "stopped", "quiet", "season", "new", "once", "back", "one_sale"].includes(check?.id) });
   }
   return low.map((p) => ({ code: p.code, qty: p.orderQty }));
 };
@@ -139,9 +139,8 @@ function main() {
   const ms = Object.values(COMPANIES).map((company) => screenOn(new World(company, { seed: seeds[0] }).advanceTo(LAST), 2).ms);
   console.log(`\na Monday, from Today to every order made: 2 presses before and 2 now. Lines a person has to judge: ${was.toFixed(1)} before, none pointed at; ${now.toFixed(1)} of ${of.toFixed(1)} now`);
   console.log(`  at ${A_LINE} seconds a line [inference], ${((was * A_LINE) / 60).toFixed(1)} minutes before and ${((now * A_LINE) / 60).toFixed(1)} now. Working every order out took the computer ${Math.round(Math.max(...ms))} ms at most`);
-  const why = new Map();
-  for (const r of all) for (const id of r.week.looks) why.set(id, (why.get(id) ?? 0) + 1);
-  console.log(`why a line is pointed at: ${[...why].sort((a, b) => b[1] - a[1]).map(([id, k]) => `${id} ${k}`).join(", ")}, of ${all.reduce((s, r) => s + r.week.lines, 0).toLocaleString("en-US")} lines`);
+  const why = (of) => { const by = new Map(); for (const r of all) for (const id of r.week[of]) by.set(id, (by.get(id) ?? 0) + 1); return [...by].sort((a, b) => b[1] - a[1]).map(([id, k]) => `${id} ${k}`).join(", "); };
+  console.log(`why a number is to be checked: ${why("looks")}. Only said beside it: ${why("facts")}. Of ${all.reduce((s, r) => s + r.week.lines, 0).toLocaleString("en-US")} lines`);
   const wrong = (k) => all.reduce(([a, b], r) => [a + r.week.wrong[k][0], b + r.week.wrong[k][1]], [0, 0]), [a, b] = wrong("pointed"), [c, e] = wrong("rest");
   console.log(`the pace a line went by was wrong by half or more over the next 4 weeks: ${pct(a, b)} of ${b} pointed at for their sales, ${pct(c, e)} of the other ${e.toLocaleString("en-US")}`);
   const out = path.join(path.dirname(here), "../../.cache/trial");
