@@ -267,6 +267,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **One table is read.** The separate tables on a sheet are found before any heading is matched (`lib/built/sheet_tables.js`): side by side, one under
   another, a title over each. The one that fits best is read, the others are named with their lines, and the owner can pick. A heading never comes from
   another table. Headings and page names that come round again are left out and said.
+  A sheet with its headings down the side isn't read, and how to turn it around is said.
 - **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
   out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
 - **What stands in the sheet and is no value is said, by line** (`marks`, from `lib/formats.js`). A hidden line and one struck through aren't kept until
