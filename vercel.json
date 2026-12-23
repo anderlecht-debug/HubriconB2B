@@ -60,6 +60,14 @@
         {
           "type": "query",
           "key": "meet"
+        },
+        {
+          "type": "query",
+          "key": "session_id"
+        },
+        {
+          "type": "query",
+          "key": "cancelled"
         }
       ]
     },

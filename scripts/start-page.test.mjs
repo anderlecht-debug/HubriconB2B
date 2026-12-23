@@ -79,7 +79,7 @@ test("the offer's words: what it builds, no moves, no calls sealed, no ordering 
   for (const src of [all, beforePay, afterPay, said.join(" ")]) {
     assert.doesNotMatch(src, /\brecords?\b|\bsealed?\b|\bmoves?\b|\bgraded\b|ordering page|Shopify|Amazon|Profit Brief|drafts each/i);
   }
-  assert.equal(start.HEADLINES.paidTree, "You're in. Let's set up Hubris.");
+  assert.equal(start.HEADLINES.paidTree, "Your payment went through.");
 });
 
 test("State A: the promise, the invoice export, its four columns named, and nothing else read", () => {
@@ -198,7 +198,7 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // the only links: the legal pages (in a new tab, so a tap never throws a reading away), the contact address, the
   // owner app once paid, /book under the questions, and on the sample the sample file and a mail with no recipient
   const hrefs = [...page.replace(/<link rel="modulepreload" href="[^"]+">/g, "").matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^\/favicon\.svg$|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
-  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
   assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No export\? Email a photo of each page of your invoice report to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. Our team reads it\.<\/p>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
@@ -238,7 +238,7 @@ test("nothing leaves the browser before payment: no file and no row in any reque
 
 test("the export goes with them into setup: written when the card is saved, named under the button, sent by no request of this page", async () => {
   const carry = await import("../lib/carry.js");
-  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds"/)[0];
+  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?id="paid-app-line">/)[0];
   assert.match(tree, /<\/a><\/div>\s*<p class="cta-note" id="paid-carry" hidden><\/p>\s*<p class="cta-note" id="paid-app-line">/);
   // only with a sitting seated in this browser; with none, and none still being asked for, nothing of the reading stays
   assert.match(afterPay, /const carry = sitting \? await carryExport\(sitting, id\) : null;\s*if \(!sitting && !askingAgain\) \{ await forgetCarry\(\); await forgetReading\(\); \}\s*setLine\("paid-carry", carrySaid\(carry\)\);\s*\$\("paid-tree"\)\.hidden = false;/);
@@ -273,7 +273,7 @@ test("the reading is kept in this browser only on the way to the card page, and 
   assert.ok(read("privacy.html").replace(/\s+/g, " ").includes("after a day it no longer uses them, and deletes them the next time it opens"));
   // back without paying, the reading comes back to the result
   assert.match(beforePay, /async function restore\(rec\) \{[\s\S]*?drawFound\(\);/);
-  assert.match(beforePay, /"not-paid": \["not-paid", invoice \? "found" : "arrive"\],/);
+  assert.match(beforePay, /"not-paid": \["not-paid", \.\.\.\(invoice \? \["found"\] : \[\]\)\],/);
 });
 
 test("the checkout contract, built to exactly", () => {
@@ -286,21 +286,24 @@ test("the checkout contract, built to exactly", () => {
   assert.match(beforePay, /\$\("meet-card-btn"\)\.addEventListener\("click", \(\) => checkout\(\$\("meet-card-btn"\), \{ msg: "meet-msg", off: "meet-off" \}\)\);/);
   assert.ok(checkout.parsePlatform("tree").ok);
   assert.equal(checkout.parsePlatform("tree").platform, "any");
-  // paid: one button to the owner app, and the first month's line, dated from the day the card was saved
-  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paidCode = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", paidCode\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);/);
-  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "Paid on December 9, 2026. Your plan renews each month, next on January 8, 2027. Cancel online any time.");
-  assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
+  // paid: one button to the owner app, and the one thing setup needs
+  assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paidCode = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", start\.PAID_LINE\);/);
+  assert.deepEqual(paid.details(Date.UTC(2026, 11, 9, 18), "a@b.example"), [["Paid on", "December 9, 2026"], ["Next payment", "January 9, 2027"], ["Email", "a@b.example"]]);
+  // the same day of the next month, as Stripe bills a monthly price; a month without that day is charged on its last
+  for (const [paidOn, next] of [["2026-12-23", "January 23, 2027"], ["2027-01-31", "February 28, 2027"], ["2026-12-31", "January 31, 2027"], ["2027-04-30", "May 30, 2027"]]) {
+    assert.equal(paid.details(Date.parse(`${paidOn}T18:00:00Z`))[1][1], next, `paid ${paidOn}`);
+  }
+  assert.deepEqual(paid.details(undefined), [], "no day known: no date is made up");
   assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
   assert.ok(!("month_days" in JSON.parse(read("data/offer.json"))), "no month count in the offer: the renewal day is Stripe's");
-  assert.equal(start.PAID_LINE, "Paid today. Your plan renews each month. Cancel online any time.");
-  assert.doesNotMatch(`${start.PAID_LINE} ${paid.dated(Date.UTC(2026, 11, 9, 18))}`, /\$\d/, "no figure: Stripe's page and receipt say it");
-  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds" id="paid-builds" hidden><\/aside><\/div>/)[0];
-  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
-  assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["Your invoice export."], "the one file setup needs (lib/owner.js: the app opens once the sales file is in)");
-  // beside it, what Hubris builds (the demo no longer names a fixed set: what is built is what the owner asks for)
-  assert.ok(paid.BUILDS.length > 0);
-  assert.match(afterPay, /if \(paidCode\) \{ \$\("paid-builds"\)\.innerHTML = paidCode\.buildsHtml\(\); \$\("paid-builds"\)\.hidden = false; \}/);
-  assert.match(band("paid").body, /<span id="paid-where">Hubris stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.<\/span>/);
+  assert.equal(start.PAID_LINE, "Next, send us an export of your invoices from your accounting software. That's all we need to get started.", "the one file setup needs (lib/owner.js: the app opens once the sales file is in)");
+  assert.doesNotMatch(`${start.PAID_LINE} ${paid.details(Date.UTC(2026, 11, 9, 18)).flat().join(" ")}`, /\$\d/, "no figure: Stripe's page and receipt say it");
+  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?id="paid-app-line">[\s\S]*?<\/p>/)[0];
+  assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up your account<\/a>/);
+  // a payment confirmation: its details, set as text and never as markup, the email only to the buyer's own browser
+  assert.match(afterPay, /details\(savedAt, own \|\| params\.has\("session_id"\) \? answer\.email : null\)/);
+  assert.doesNotMatch(afterPay, /paid-details"\)\.innerHTML/);
+  assert.match(band("paid").body, /<span id="paid-where">Cancel online any time\. Your account is at hubricon\.com\/app\.<\/span>/);
   for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next", "paid-win", "paid-send", "paid-rows"]) assert.ok(!page.includes(`id="${id}"`), `${id} is gone: no file is asked for here`);
   // on the call the button goes straight into setup: the page asks for a sitting (sit=1) and keeps the one it is given
   // in this browser, where the owner app looks; without one the app asks for the email, and the line says so
@@ -310,7 +313,7 @@ test("the checkout contract, built to exactly", () => {
   assert.match(afterPay, /const kept = writeLS\(KEY_PAID, \{ id, at: savedAt, route: ROUTE, \.\.\.\(own \? \{ own: true \} : \{\}\) \}\);/);
   assert.doesNotMatch(js, /#sitting|paid-app"\)\.href/, "no link carries a sitting");
   assert.match(afterPay, /const askingAgain = own && !given && !again && Date\.now\(\) - savedAt < 5 \* 60 \* 1000;\s*if \(askingAgain\) setTimeout\(\(\) => checkPayment\(id, "paid", \{ again: true \}\), 1500\);/);
-  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout\. A sign-in code comes to your inbox\.<\/p>/);
+  assert.match(tree, /<p class="cta-note" id="paid-app-line">Sign in with the email you paid with\. We'll send a sign-in code to it\.<\/p>/);
   // back from Stripe: ?session_id= is polled until paid, processing keeps asking, open/expired is State D
   const made = checkout.checkoutParams({ price: "price_x", base: "https://www.hubricon.com", platform: "tree", from: "/start" });
   assert.equal(made.success_url, "https://www.hubricon.com/start?session_id={CHECKOUT_SESSION_ID}");
@@ -322,6 +325,19 @@ test("the checkout contract, built to exactly", () => {
   assert.doesNotMatch(beforePay.match(/async function leftCardPage\(\) \{[\s\S]*?\n\}/)[0], /HEADLINES\.open|No charge/);
   assert.match(band("not-paid").body, /<h2 id="np-head">Your reading is still here\.<\/h2>/);
   assert.match(afterPay, /if \(kept && params\.has\("session_id"\)\) history\.replaceState\(null, "", location\.pathname\);/);
+});
+
+test("back from the card page wears the booking page's look, from the first paint, and no other visit pays for it", () => {
+  // Hagen, 2026-12-23, of the page before this one: "That looks like the old Hubricon. That is unacceptable."
+  const head = page.slice(0, page.indexOf("</head>")), book = read("book.html");
+  assert.match(head, /classList\.add\("returning"\);[\s\S]*?for \(const f of \["book", "enterprise", "paid"\]\) document\.write\(/);
+  assert.deepEqual([...page.matchAll(/<link rel="stylesheet" href="\/assets\/([^"]+)"/g)].map(([, f]) => f), ["hubricon.css"], "the first screen loads the house stylesheet alone");
+  const classes = page.match(/document\.body\.className = "([^"]+)"/)[1].split(" ");
+  assert.deepEqual(classes, JSON.parse(beforePay.match(/const PANEL = (\[[^\]]+\]);/)[1]), "the first paint and the script put on the same look");
+  const inPanel = (h) => h.match(/<div class="bk-behind-t">[\s\S]*?<\/div>/)[0];
+  assert.equal(inPanel(page), inPanel(book), "the same words stand on the picture as on /book");
+  assert.match(beforePay, /const panel = name === "paid" \|\| \(name === "not-paid" && !invoice\);/);
+  assert.doesNotMatch(read("assets/paid.css").replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,8}\s*[;}]|rgb\(|hsl\(/i, "every colour is a token");
 });
 
 test("BRAND.md records /start's buttons and its one-page rule, dated", () => {
