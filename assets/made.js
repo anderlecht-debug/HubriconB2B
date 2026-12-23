@@ -2,7 +2,7 @@
 // goes on, Undo, and what to do when it breaks. The piece runs in its closed frame (assets/built-frame.js). Every press here is the person's own:
 // nothing the piece says turns anything on, takes it out or undoes it.
 import { reportOf, runPiece } from "/assets/built-frame.js";
-import { backBox, onBox } from "/assets/made-on.js";
+import { backBox, onBox, quoted } from "/assets/made-on.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
 
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
@@ -10,8 +10,6 @@ const ITS = ["asked", "undeclared"];
 const LOST = "The connection dropped. Try it again.", LOOK = 2000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
-/** Words a piece's manifest gives about itself: always in quotes, never said as ours. */
-const quoted = (x) => `\u201c${String(x).replace(/[\u201c\u201d"]/g, "'").replace(/\.$/, "")}\u201d`;
 const hash = (p) => `#business?${new URLSearchParams(p)}`;
 const flag = (id) => ({ key: `hub-made-${id}`, get() { try { return sessionStorage.getItem(this.key); } catch { return null; } }, set(v) { try { if (v) sessionStorage.setItem(this.key, v); else sessionStorage.removeItem(this.key); } catch { /* a private window */ } } });
 
@@ -46,22 +44,25 @@ export function mountMade({ api, signin }) {
   function remindBox() {
     const { roles, people } = data.team, changed = new Map(), open = new Map(), again = []; let hid = null;
     const one = (r, i) => {
-      const box = (id, name) => { const i_ = h("input", { type: "checkbox", id: `md-r-${i}-${id}`, value: id, checked: r.to.includes(id) }); i_.addEventListener("change", () => { const to = picks(); changed.set(r.key, to); told(to); }); return h("label", { for: i_.id }, i_, name); };
-      const soon = r.next.filter((x) => x.on > r.first).map((x) => `${x.name}, ${dated(x.on)}`), near = r.near.map((x) => `${x.name}, ${x.total.toLocaleString("en-US")}`), why = h("div", { class: "md-warns", "aria-live": "polite" });
+      // want: whom the owner chose. A tick stands only for somebody who hears it: one who can't is shown unticked, with why, and is ticked again once they can
+      const want = new Set(r.to), boxes = [], chose = () => { changed.set(r.key, [...want]); told(); };
+      const box = (id, name) => { const i_ = h("input", { type: "checkbox", id: `md-r-${i}-${id}`, value: id }); i_.addEventListener("change", () => { if (i_.checked) want.add(id); else want.delete(id); chose(); }); boxes.push({ id, i_ }); return h("label", { for: i_.id }, i_, name); };
+      const soon = r.next.filter((x) => x.on > r.first).map((x) => `${quoted(x.name)}, ${dated(x.on)}`), near = r.near.map((x) => `${quoted(x.name)}, ${x.total.toLocaleString("en-US")}`), why = h("div", { class: "md-warns", "aria-live": "polite" });
       // a number written into it: the very words, beside whom they would be opened to
-      const lets = (r.held?.people ?? []).map((p) => { const box = h("input", { type: "checkbox", id: `md-o-${i}-${p.id}`, checked: p.open }); box.addEventListener("change", () => { open.set(r.key, { words: r.held.words, people: lets.filter((x) => x.box.checked).map((x) => x.p.id) }); told(picks()); }); return { p, box, el: h("label", { for: box.id }, box, p.name) }; });
+      const lets = (r.held?.people ?? []).map((p) => { const box = h("input", { type: "checkbox", id: `md-o-${i}-${p.id}`, checked: p.open }); box.addEventListener("change", () => { open.set(r.key, { words: r.held.words, people: lets.filter((x) => x.box.checked).map((x) => x.p.id) }); if (box.checked && !chosen(p)) { want.add(p.id); return chose(); } told(); }); return { p, box, el: h("label", { for: box.id }, box, p.name) }; });
       const held = lets.length ? h("fieldset", { class: "md-pick md-held" }, h("legend", {}, "There is a number written into it. Who may hear these very words?"), h("p", {}, r.held.words.map(quoted).join(" ")), lets.map((x) => x.el)) : null;
-      const picks = () => [...el.querySelectorAll(".md-who input:checked")].map((x) => x.value), chosen = (to, x) => to.includes(x.id) || to.includes(x.role);
-      const told = (to) => {
-        for (const x of lets) x.el.hidden = !chosen(to, x.p); if (held) held.hidden = lets.every((x) => x.el.hidden);
-        const ticks = hid ? r.ticks ?? [] : [], cant = [...[...r.cant.filter((x) => !ticks.some((t) => t.id === x.id)), ...ticks.map((t) => ({ ...t, why: hid.has(t.role) ? t.hid : t.seen }))].filter((x) => !lets.some((l) => l.p.id === x.id)), ...lets.map(({ p, box }) => ({ ...p, why: box.checked ? p.waits : "may not see both costs and prices, and you haven't opened its number to them" }))].filter((x) => x.why && chosen(to, x));
-        why.replaceChildren(...(to.length ? cant.map((x) => `${x.name} won't hear it: they ${x.why}.`) : ["Nobody hears this one."]).map((x) => h("p", { class: "md-warn" }, x)));
+      const chosen = (x) => want.has(x.id) || want.has(x.role);
+      const told = () => {
+        const ticks = hid ? r.ticks ?? [] : [], cant = [...[...r.cant.filter((x) => !ticks.some((t) => t.id === x.id)), ...ticks.map((t) => ({ ...t, why: hid.has(t.role) ? t.hid : t.seen }))].filter((x) => !lets.some((l) => l.p.id === x.id)), ...lets.map(({ p, box }) => ({ ...p, why: box.checked ? p.waits : "may not see both costs and prices, and you haven't opened its number to them" }))].filter((x) => x.why), never = new Set(cant.filter((x) => x.why !== r.waits).map((x) => x.id));
+        const shut = (id) => { const of = people.filter((p) => p.id === id || p.role === id); return of.length > 0 && of.every((p) => never.has(p.id)); };
+        for (const { id, i_ } of boxes) { i_.disabled = shut(id); i_.checked = want.has(id) && !i_.disabled; }
+        why.replaceChildren(...[...(boxes.some((x) => x.i_.checked) ? [] : ["Nobody hears this one."]), ...cant.filter((x) => chosen(x) || shut(x.role)).map((x) => `${x.name} won't hear it: they ${x.why}.`)].map((x) => h("p", { class: "md-warn" }, x)));
       };
       const el = h("div", { class: "md-remind" }, h("p", {}, h("b", {}, r.said)), r.words ? h("p", {}, `Your Claude's words with it: ${quoted(r.words)}`) : null, r.unsure ? h("p", { class: "md-warn" }, "This may be a reminder you had before, changed, or a new one. Only you hear it until you choose who does.") : null,
-        h("p", {}, `${r.now ? `${r.now.toLocaleString("en-US")} to say on ${dated(r.first)}, in one alert${r.next.length ? `: ${list([...r.next.filter((x) => x.on === r.first).map((x) => x.name).slice(0, 3), ...(r.now > 3 ? [`${(r.now - 3).toLocaleString("en-US")} more`] : [])])}` : ""}.` : `Nothing to say on ${dated(r.first)}.`}${soon.length ? ` Then ${soon.slice(0, 3).join("; ")}.` : ""}${near.length ? ` Now: ${near.slice(0, 3).join("; ")}.` : ""}`),
+        h("p", {}, `${r.now ? `${r.now.toLocaleString("en-US")} to say on ${dated(r.first)}, in one alert${r.next.length ? `: ${list([...r.next.filter((x) => x.on === r.first).map((x) => quoted(x.name)).slice(0, 3), ...(r.now > 3 ? [`${(r.now - 3).toLocaleString("en-US")} more`] : [])])}` : ""}.` : `Nothing to say on ${dated(r.first)}.`}${soon.length ? ` Then ${soon.slice(0, 3).join("; ")}.` : ""}${near.length ? ` Now: ${near.slice(0, 3).join("; ")}.` : ""}`),
         h("fieldset", { class: "md-pick md-who" }, h("legend", {}, "Who hears it?"), box("owner", "You"), roles.map((x) => box(x.id, x.name)), people.length ? h("details", { open: people.some((p) => r.to.includes(p.id)) }, h("summary", {}, "Somebody by name"), people.map((p) => box(p.id, p.name))) : null), held, why,
         r.empty.length ? h("p", { class: "md-none" }, `Nobody of yours is in ${list(r.empty)} yet.`) : null, r.notes.map((x) => h("p", { class: "md-none" }, x)));
-      told(r.to); again.push(() => told(picks())); return el;
+      told(); again.push(told); return el;
     };
     return { el: [h("p", {}, WHEN), data.reminders.map(one)], picked: () => Object.fromEntries(changed), opened: () => Object.fromEntries(open), hides: (roles) => { hid = new Set(roles); for (const f of again) f(); } };
   }

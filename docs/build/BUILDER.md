@@ -91,8 +91,9 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   mark is never lost, not even when a save is undone.
 - **Money typed into a piece is not a price from the books.** On the Turn it on screen the owner ticks which roles see it (`hide_money` on
   the piece), and every read, sort and sum holds to that. **A role starts out ticked only when everybody in it sees that sort of money in this business
-  already**: costs for what we pay, prices for what we sell for, both where its words don't say which (`startsHidden` and `sortOf` in `manifest.js`). What
-  the owner said before stands, and is asked again only of money that is new. The same holds for a column a spreadsheet brings in.
+  already** (`startsHidden` in `manifest.js`). Seeing prices is enough only where its words plainly say, from end to end, that we charge, quote or sell it to
+  a customer (`soldByUs`). Everything else may be a cost and takes both sights, and the screen says so beside the ticks, with who can't see it. What the owner
+  said before stands, and is asked again only of money that is new. The same holds for a column a spreadsheet brings in.
   - The people of a role that isn't ticked are named under "Who can still open it, with that left out?", ticked. That is the opening by name above, made in
     the same press, under the words that say it could write the money into a note they can read. Without that tick, or without the screen, it closes to them.
 - **What counts as money** is read from the unit: a currency by sign, code or name (`$`, `¢`, `MXN`, `pesos`, `bucks`), alone or per something.
@@ -124,7 +125,7 @@ What is the person's own stays theirs, whatever a piece does:
 
 - **The line that says who wrote it is always in sight.** It stands under our own top bar, never over it, however far down they are, and says never to
   type a password or a card number into a piece. What a piece says of itself (its line, what it doesn't do, what a sign-off means) is in quotes, as its
-  writer's words, never under a heading of ours.
+  writer's words, never under a heading of ours. Its name holds no phone number, web, email or street address.
 - **How far down they are.** Code in the frame can't scroll the page. Where a browser would do it by itself, because code moved focus or went to a
   place in its own page, the page goes back to where they were.
 - **The keys.** Nothing in a piece takes focus while they type around it. For a few seconds after a press in a piece Chrome would let it,
@@ -366,12 +367,13 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   its conditions or its words rest on: they get nothing, and not a vaguer line. Somebody who has never signed in gets no email, and Turn it on says so. The owner is told
   on Today when nobody hears one.
 - **A number its writer typed** into `says`, or a limit (`over`), reaches only people who see both costs and prices, unless it is plainly a count of days, weeks
-  or months, or a date. The owner can open it to somebody by name where the very words are quoted. That ends when the words or that person's role change. A
+  or months with no word of money or of a rate beside it, or a date. The owner can open it to somebody by name where the very words are quoted. That ends when the words or that person's role change. A
   number from a `{property}` follows the property. A number written out in words isn't found, though words that name money are held too.
+- **A tick means they hear it.** A role or a person who can't hear one stands unticked beside why, though its writer chose them, and is ticked once they can.
 - **Which rule is which.** A rule has an identity of its own, never its place in the list (`named` in `remind.js`), and the owner's choice of who hears it hangs on
   that. In a new version it is the same rule when it says the same, looks at the same things in the same way, or is the only one of its sort in both. Where
   one of the last version is left without its like, a new one may be it: then only the owner hears it until they choose again.
-- **The mail.** The subject is ours alone: how many, and the software's name. In the text whatever somebody typed or their Claude wrote stands in quotes, the
+- **The mail.** The subject is ours alone: how many, and the software's name in quotes. In the text whatever somebody typed or their Claude wrote stands in quotes, the
   names of things and fields too, under a line that says where it came from. One reminder a line, and never cut inside a word.
 - **A business whose plan has ended** is reminded of nothing, and what was written before that isn't sent after it. Only the database knows it is over
   (`clients.status`).
@@ -380,7 +382,7 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   with no reminder sent, and no more, since a missed morning looks the same. A limit is said
   when it is crossed, and again only after it has been back under at a morning's look. A rule that is certainly the same one doesn't say again what it said.
 - **No more than is known.** It says the day and how far off it is, and never "overdue". A thing with no day, or one that can't be read as a day, is named on
-  Today, in one line for all of them: there is no reminder for it. The writer's words stand in quotes, said to be the owner's own Claude's (the company's, to anyone else). On Today the Day is the thing's own day, not the morning it was said. A name goes out as plain words with no address in it.
+  Today, in one line for all of them: there is no reminder for it. Names and the writer's words stand in quotes there as in the mail, said to be typed in or written by the owner's own Claude (the company's, to anyone else). No quote mark typed into one ends them (`inQuotes`). On Today the Day is the thing's own day, not the morning it was said. A name goes out as plain words with no address in it.
 - **On paper** Today prints the folder that is open as a list, with its day and why it is there, and none of the screen round it (`assets/owner.css`).
 - **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
   under a floor, a rule over the owner's files, and texts.
