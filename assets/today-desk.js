@@ -212,7 +212,7 @@ export function mountDesk({ api, view, took, showSignin }) {
   return {
     state: () => st,
     /** Before the whole page is drawn again: the folder and the row that are left standing. */
-    ready() { const v = view(); if (v && v.state !== "setup" && !v.seat?.map) settle(v, st, { phone: onPhone() }); return st; },
+    ready() { const v = view(); if (v && v.state !== "setup") settle(v, st, { phone: onPhone() }); return st; },
     drawn() { if (onPhone() && st.open && frame()) openThing(frame()); },
     /** A folder opened from elsewhere: a list just turned on. */
     go(folder) { Object.assign(st, { folder, open: null }); },
