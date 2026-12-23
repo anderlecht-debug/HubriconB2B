@@ -10,7 +10,7 @@ const hash = (p) => `#business?${new URLSearchParams(p)}`;
 const flag = (id) => ({ key: `hub-made-${id}`, get() { try { return sessionStorage.getItem(this.key); } catch { return null; } }, set(v) { try { if (v) sessionStorage.setItem(this.key, v); else sessionStorage.removeItem(this.key); } catch { /* a private window */ } } });
 
 export function mountMade({ api, signin }) {
-  let running = null, data = null, timer = null, since, turn = 0, reporting = false, parts = {};
+  let running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {};
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
@@ -35,7 +35,7 @@ export function mountMade({ api, signin }) {
   /** What it reads, what it can change and who can open it: read before the press that turns it on. */
   function consent() {
     const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
-    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, picks = [];
+    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, picks = [], keep = h("input", { type: "checkbox", checked: true });
     const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), h("dl", {},
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
@@ -45,9 +45,11 @@ export function mountMade({ api, signin }) {
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? " Only people who see those can open this." : " Anyone who may not see them opens it without them."}`) : null,
     s.typed ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Who sees the money typed into it (${list(s.typed.of)})?`), h("span", {}, "You"), s.typed.roles.map((r) => { const id = `md-m-${r.id}`, i = h("input", { type: "checkbox", id, value: r.id, checked: r.sees }); picks.push(i); return h("label", { for: id }, i, r.name); })) : null,
     s.pairs.map((p) => h("p", { class: "md-warn" }, `${p.sees} shows prices and can write into something ${p.shown} shows. A person working in ${p.sees} could type a price where ${list(p.who)} would read it.`)),
+    s.priced ? h("p", { class: "md-warn" }, `${s.priced.n === 1 ? "One thing" : `${s.priced.n} things`} in it ${s.priced.n === 1 ? "was" : "were"} entered while it could see prices. Money in ${s.priced.n === 1 ? "it" : "them"} stays hidden, but a price written into words would be read by ${list(s.priced.who)}.`) : null,
+    data.tried ? h("label", { class: "md-keep" }, keep, data.tried === 1 ? "Keep the one thing you entered while trying it" : `Keep the ${data.tried} things you entered while trying it`) : null,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(picks.length ? { hide_money: picks.filter((i) => !i.checked).map((i) => i.value) } : {}) });
+      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(picks.length ? { hide_money: picks.filter((i) => !i.checked).map((i) => i.value) } : {}), ...(data.tried ? { keep: keep.checked } : {}) });
       if (status !== 200) return el.append(h("p", { class: "md-warn", role: "alert" }, d?.say ?? LOST));
       went(d.said, { piece: data.piece });
     }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
@@ -56,7 +58,7 @@ export function mountMade({ api, signin }) {
   let after = null;
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
   function went(said, to = null) { after = said; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
-  const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, { piece: data.piece }); };
+  const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, what === "clear" ? null : { piece: data.piece }); };
 
   async function open(as = null) {
     const el = root(); if (!el) return;
@@ -68,11 +70,12 @@ export function mountMade({ api, signin }) {
     if (mine !== turn || !root()) return;
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
-    data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
+    data = got.data; seen = as; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
-    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. Try anything: nothing is kept until you turn it on." : data.does)),
+    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. What you enter stays in it, through new versions too. Nobody else sees it until you turn it on." : data.does)),
       h("div", { class: "md-acts" },
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
+        data.draft ? (parts.clear = button("Clear what I entered", act("clear"))) : null,
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
         !data.draft && can.back ? button("Put the last version back", act("back")) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
@@ -80,13 +83,15 @@ export function mountMade({ api, signin }) {
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.ask, parts.said, parts.box, parts.aside);
-    say(after); after = null;
+    say(after); after = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
     if (held.get() === key) stopped("It stopped answering last time, so it wasn't started again."); else await start(as);
     if (mine === turn) look();
   }
 
+  /** There is something to clear only once something was entered. */
+  const cleared = () => { if (parts.clear) parts.clear.hidden = !data.tried; };
   const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", act("back")) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }
   const failed = (what, said) => { post({ do: "failed", piece: data.piece, n: data.n, what, said }).catch(() => {}); };
@@ -96,7 +101,7 @@ export function mountMade({ api, signin }) {
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       refused(words) { say(words); },
-      saved(got) { if (got.tried) say("Tried. Nothing is kept in a draft."); else if (got.save) say("Kept.", undoes(got.save)); },
+      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
       left() { failed("left", "It tried to leave its frame."); running = null; stopped("It tried to open something outside Hubricon, so I stopped it."); },
@@ -107,7 +112,7 @@ export function mountMade({ api, signin }) {
     // it has drawn and still answers after a moment: it can be started by itself next time
     setTimeout(() => { if (p.frame.isConnected) held.set(null); }, 7000);
   }
-  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) running?.changed(); });
+  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; cleared(); } running?.changed(); } });
 
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
   function look() { clearTimeout(timer); timer = setTimeout(looked, LOOK); }
@@ -121,7 +126,7 @@ export function mountMade({ api, signin }) {
     if (status === 200) {
       if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
       else if (id !== "all" && data) {
-        if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(); }
+        if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(seen); }
         if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ piece: id, draft: 1 }) }, "Try it")); }
       }
       if (d.run && !reporting) { reporting = true; report(d.run).catch(() => {}).finally(() => { reporting = false; }); }
@@ -130,12 +135,10 @@ export function mountMade({ api, signin }) {
   }
   async function report(run) {
     let aside = parts.aside; if (!aside?.isConnected) root().append((aside = parts.aside = h("div", { class: "md-aside", "aria-hidden": "true", inert: true })));
-    const here = data?.draft && data.piece === run.piece && data.n === run.n && running ? running : null, width = Math.round(root().clientWidth);
-    let of = data, p = here;
-    if (!here) { const got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return; of = got.data; }
-    // always on what it opens with: what somebody pressed on the open one is theirs
-    if (!here || here.trial.length) p = await runPiece({ box: aside, data: of, post, width });
-    try { await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: await reportOf({ running: p, data: of, post, aside, width }) }); } finally { if (p !== here) p.stop(); }
+    const width = Math.round(root().clientWidth), got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return;
+    // never the one on the screen: somebody may be halfway through something in it
+    const p = await runPiece({ box: aside, data: got.data, post, apart: true, width });
+    try { await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: await reportOf({ running: p, data: got.data, post, aside, width }) }); } finally { p.stop(); }
   }
 
   return { drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else if (running || timer) halt(); } };

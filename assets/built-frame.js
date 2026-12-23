@@ -21,10 +21,11 @@ async function shellOf() {
 }
 
 /**
- * One piece running in `box`. data: what { made: { do: "open" } } answered. post(body) -> { status, data }. trial: the presses tried on a draft,
- * a list this fills. on: { ready, error(words), refused(words), saved(answer), open(kind, key), hung(), left() }.
+ * One piece running in `box`. data: what { made: { do: "open" } } answered. post(body) -> { status, data }. apart: a run of a draft nobody works in,
+ * for a check. What it saves goes with its own next calls, in trial, and is kept nowhere; empty: over nothing entered. on: { ready, error(words), refused(words), saved(answer), open(kind, key), hung(), left() }.
  */
-export async function runPiece({ box, data, post, trial = [], as = null, empty = false, width = null, on = {} }) {
+export async function runPiece({ box, data, post, as = null, apart = false, empty = false, width = null, on = {} }) {
+  const trial = apart || empty ? [] : null;
   narrow();
   const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map();
   let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null;
@@ -50,10 +51,10 @@ export async function runPiece({ box, data, post, trial = [], as = null, empty =
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
     if (!size || size > CHARS) return no(id, "That is more than one call can hold.");
-    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, [call === "read" ? "asks" : "ops"]: arg, ...(data.draft ? { trial, ...(as ? { as } : {}), ...(empty ? { empty: true } : {}) } : {}) });
+    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, [call === "read" ? "asks" : "ops"]: arg, ...(data.draft && as ? { as } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
     if (over) return;
     if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
-    if (call === "save") { if (data.draft) trial.push(arg); on.saved?.(got); return answer(id, { ok: got.saved }); }
+    if (call === "save") { trial?.push(arg); on.saved?.(got); return answer(id, { ok: got.saved }); }
     answer(id, { ok: got.read });
   }
   function said(m) {
@@ -92,7 +93,7 @@ export async function runPiece({ box, data, post, trial = [], as = null, empty =
   box.append(frame);
   const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
   let looks = 0;
-  return { stop, ready, frame, trial, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
+  return { stop, ready, frame, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await ready) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
     async check(name) { return (await ready) ? ask(`check ${name}`, { check: name }, 6000) : null; } };
 }
@@ -102,11 +103,11 @@ const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: 
 
 /**
  * What a run of a draft found, for software_check: what it draws, then each written check in a frame of its own on an empty copy, then what
- * somebody without prices would see. running: the piece already open on the screen. aside: a box out of sight, as wide as a real screen.
+ * somebody without prices would see. running: a run of it apart. aside: a box out of sight, as wide as a real screen.
  */
 export async function reportOf({ running, data, post, aside, width }) {
   const report = { n: data.n, width: Math.round(running.frame.clientWidth), ...(seenIn(await running.look()) ?? { drawn: "", errors: ["The piece stopped answering, so what it draws couldn't be read."] }), checks: [], as: null };
-  const apart = (more) => runPiece({ box: aside, data, post, trial: [], width, on: {}, ...more });
+  const apart = (more) => runPiece({ box: aside, data, post, apart: true, width, on: {}, ...more });
   const until = performance.now() + 18000;
   for (const name of data.checks ?? []) {
     if (performance.now() > until) { report.checks.push({ name, ok: null, said: "not run: the checks before it took too long" }); continue; }
@@ -116,7 +117,7 @@ export async function reportOf({ running, data, post, aside, width }) {
   if (data.check_as) {
     const got = await post({ do: "open", piece: data.piece, draft: true, as: data.check_as });
     if (got.status !== 200) report.as = { role: data.check_as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
-    else { const p = await runPiece({ box: aside, data: got.data, post, trial: [], as: data.check_as, width }); report.as = { role: data.check_as, ...(seenIn(await p.look()) ?? { drawn: "", errors: ["it stopped answering"] }) }; p.stop(); }
+    else { const p = await runPiece({ box: aside, data: got.data, post, apart: true, as: data.check_as, width }); report.as = { role: data.check_as, ...(seenIn(await p.look()) ?? { drawn: "", errors: ["it stopped answering"] }) }; p.stop(); }
   }
   return report;
 }

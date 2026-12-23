@@ -46,8 +46,13 @@ The server decides with the manifest it stored and the person's own seat, on eve
 Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters a call, 60 calls in 10 seconds.
 
 - **Undo** is offered by the page around the piece, for the last save. The code can't touch it.
-- **While it is a draft**, what a person presses is held in the page and sent with each call. The server replays it on a copy.
-  Nothing is stored.
+- **While it is a draft**, what the owner enters is kept beside what the business really entered, never in it (`lib/built/tried.js`).
+  Only a draft of theirs reads it. It outlives a new version, a reload and "See it as". What a new version has no field for is kept,
+  unseen, and what no longer fits reads as empty.
+- **Turn it on asks whether to keep those entries.** One that somebody changed meanwhile, or whose name is taken, is left out and
+  counted out loud. The draft can also be cleared.
+- **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
+- **A draft can read what another draft keeps.** The one it needs goes on first. Two that each need the other are refused.
 
 ### Who may open it
 
@@ -125,6 +130,7 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 | `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], hide_money text[], rev, made_at, taken_out_at` |
 | `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
 | `built_entries` | `client_id, kind, key, name, row jsonb, books text[], rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
+| `built_tried` | `client_id, kind, key, name, row jsonb, books text[], rev, base_rev, piece_id, made_at, gone_at`: entered while trying a draft, over the real entry whose `rev` was `base_rev` |
 | `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo) |
 | `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
 | `built_failures` | `client_id, piece_id, n, at, what, said` |

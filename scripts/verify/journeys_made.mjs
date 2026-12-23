@@ -25,13 +25,14 @@ export const MADE = [
       check("Claude is told it ran, and that its check passed", ran.ok && /Nothing went wrong/.test(ran.says) && /passed: a drop can be planned/.test(ran.says), ran.says);
       const truck = async (name) => { await frame.getByRole("button", { name: "Add a truck" }).click(); await frame.getByLabel("What you call it").fill(name); await frame.getByRole("button", { name: "Save" }).click(); };
       await truck("Tried truck");
-      check("what is tried on a draft is on it, and said not to be kept", await until(async () => /Tried truck/.test(await text()) && /Nothing is kept in a draft/.test(await said())), await said());
+      check("what is entered in a draft is on it, and said to be the draft's", await until(async () => /Tried truck/.test(await text()) && /Kept in this draft/.test(await said())), await said());
+      await page.reload({ waitUntil: "load" }); check("and is there after a reload", await until(async () => /Tried truck/.test(await text())), await text());
       await press("Turn it on");
       const asks = await page.locator(".md-ask").innerText(); await shot("ask");
-      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "What it doesn't do"].every((w) => asks.includes(w)), asks);
+      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "What it doesn't do", "Keep the one thing you entered"].every((w) => asks.includes(w)), asks);
       await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click();
       check("it is on", await until(async () => /Deliveries is on/.test(await said())), await page.locator("[data-made]").innerText());
-      check("what was only tried is gone", await until(async () => /Add a truck/.test(await text())) && !/Tried truck/.test(await text()), await text());
+      check("what they entered while trying is kept, as they left ticked", await until(async () => /Tried truck/.test(await text())), await text());
       await truck("Blue truck");
       check("what is entered now is kept", await until(async () => /Blue truck/.test(await text()) && /Kept/.test(await said())), await said());
       await page.locator(".md-said").getByRole("button", { name: "Undo" }).click();
