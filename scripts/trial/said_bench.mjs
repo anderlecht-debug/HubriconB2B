@@ -9,7 +9,7 @@
  *
  * Three sets, every sentence invented: `tester`, the 98 a tester put to it on 2026-12-22; `own`, written by the agent that
  * built the reader; `held`, written and judged by an agent that saw neither the reader nor its lessons, and read once, when the
- * work was done. Only `held` says how it hears. Once its misses have been read it is a set like the others: write a new one.
+ * work was done (docs/build/PROVING.md has that score, the only one that says how it hears). Its misses have been read since, so it is a set like the others: write a new one and pass it as --held.
  *
  *   node scripts/trial/said_bench.mjs [--misses tester,own] [--held <file>]
  */

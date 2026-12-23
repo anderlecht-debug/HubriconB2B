@@ -96,6 +96,33 @@ them. Owners' own words replace them once owners agree to it. [inference]
 A number said out loud is in the list (`lib/figures_said.js`): days, a percent, how many to show, a
 weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure, and an unsure ear asks the AI builder once Hagen turns it on.
 
+### Hears the gap
+
+`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer beside the right one: a list, a piece of
+software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong and unsure are never
+added up: wrong is another answer claimed as the one, unsure claims nothing. No AI is asked.
+
+This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
+One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]
+
+| Sentences never seen | Before: right / wrong / unsure | Now: right / wrong / unsure | Basis |
+|---|---|---|---|
+| All 119 | 46 / 27 / 46 | 55 / 16 / 48 | [measured: on invented sentences] [count] |
+| 76 that want a list | 36 / 11 / 29 | 38 / 9 / 29 | [measured: on invented sentences] [count] |
+| 31 that want a piece of software | 5 / 13 / 13 | 9 / 6 / 16 | [measured: on invented sentences] [count] |
+| 8 that want a limit said | 3 / 2 / 3 | 7 / 0 / 1 | [measured: on invented sentences] [count] |
+| 4 that ask for nothing | 2 / 1 / 1 | 1 / 1 / 2 | [measured: on invented sentences] [count] |
+| Unsure, with the right one among the choices | 15 of 46 | 33 of 48 | [measured: on invented sentences] [count] |
+| 15 with two or three asks: every one found | 3 | 5 | [measured: on invented sentences] [count] |
+| 8 with a condition no list draws: said to be left out | 0 | 4 | [measured: on invented sentences] [count] |
+
+So of ten sentences it has never seen, it still claims a wrong answer for more than one. [inference: from the table] Its misses have been read since and one
+cause fixed (an item named is not yet who quit buying it), which takes wrong to 12 and shows only what was fixed. [measured: on invented sentences] [count]
+
+The other two sets were in view while the reader was built, so they show only that nothing is lost: a tester's 98 went from [measured] [count]
+51 / 22 / 25 to 80 / 0 / 18, and the builder's own 99 from 55 / 14 / 30 to 79 / 0 / 20. [measured: on invented sentences] [count]
+A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
+
 ### Their own kinds
 
 `node scripts/trial/own_kinds.mjs` puts 410 sentences about the things only one shop has (presses, permits, bee yards) [measured] [count]
