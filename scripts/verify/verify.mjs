@@ -5,9 +5,9 @@
  *
  *   npm run verify -- doctor              is this machine ready: Chrome, the site, the app
  *   npm run verify -- list                every journey and what it proves
- *   npm run verify                        every journey, at desktop and phone width
+ *   npm run verify                        every journey; the public pages and booking at phone width too
  *   npm run verify -- demo                one surface: site, book, demo, app or admin
- *   npm run verify -- app/gap site/page-argo --width phone     named journeys, one width
+ *   npm run verify -- app/gap site/page-argo --width desktop   named journeys, one width
  *   npm run verify -- --json              the verdict as JSON on stdout
  *
  * Exit 0 when every check held, 1 when one failed, 2 when it could not run. Evidence is in .cache/verify/<run>/ (out
@@ -18,7 +18,7 @@ import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { JOURNEYS, WIDTHS } from "./journeys.mjs";
+import { JOURNEYS, WIDTHS, widthsOf } from "./journeys.mjs";
 import { appWorld, root, siteWorld } from "./world.mjs";
 import { teamsWorld } from "../trial/teams.mjs";
 
@@ -88,7 +88,7 @@ async function runOne(browser, journey, widthName, out) {
 /** Runs journeys a few at a time, each in its own world, so none can see what another did. */
 export async function run(journeys, { widths = Object.keys(WIDTHS), out, workers = 3, onResult = () => {} }) {
   mkdirSync(out, { recursive: true });
-  const queue = journeys.flatMap((j) => widths.filter((w) => !j.widths || j.widths.includes(w)).map((w) => [j, w]));
+  const queue = journeys.flatMap((j) => widths.filter((w) => widthsOf(j).includes(w)).map((w) => [j, w]));
   const browser = await openBrowser(), results = [];
   try {
     await Promise.all(Array.from({ length: workers }, async () => {

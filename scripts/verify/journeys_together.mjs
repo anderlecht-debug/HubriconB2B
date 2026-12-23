@@ -50,14 +50,13 @@ export const TOGETHER = [
   },
   {
     surface: "app", name: "follow-back", says: "an owner follows one thing on Today back to the lines of their own file, and from there forward to what that file changed",
-    async go({ page, url, check, shot, phone }) {
+    async go({ page, url, check, shot }) {
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.waitForSelector(APP);
       await sendWatched(page, FILE, await nextFile(url, "invoices"));
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
       await page.locator("[data-td-row]").first().waitFor();
-      if (phone) await page.locator("[data-td-row]").first().click();   // on a phone the thing opens over the list
       await way.waitFor();
       await way.click();
       await page.locator("[data-wiring]").waitFor();

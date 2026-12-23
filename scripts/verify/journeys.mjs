@@ -1,6 +1,6 @@
 /**
  * What a person does on each surface, and what proves it worked. One entry a journey, run by scripts/verify/verify.mjs
- * at each width in WIDTHS (or `widths`). `go` is handed { page, url, world, shot, check, phone, context }:
+ * at each width in WIDTHS (or `widths`); the signed-in app is for a desktop only (widthsOf). `go` is handed { page, url, world, shot, check, phone, context }:
  *   check(what, ok, saw)  one claim, in plain words, with what was seen when it is false
  *   shot(name)            a picture kept as evidence
  * An app journey can ask for its own company and day with `world` (appWorld in world.mjs). A booking journey that needs
@@ -24,9 +24,12 @@ import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
+import { BUILD } from "./journeys_build.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
+/** The widths a journey runs at. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only." The public site, booking and the join page still open on a phone. */
+export const widthsOf = (j) => (j.surface === "app" ? ["desktop"] : j.widths ?? Object.keys(WIDTHS));
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
 const APP = ".ow-app[data-room]";
 /** On a phone the bar's search box opens from its button; on a desktop it is always there. True when it had to be opened. */
@@ -458,7 +461,7 @@ export const JOURNEYS = [
   },
   {
     surface: "app", name: "gap", says: "an owner says a gap in their own words and lands on what was built from it: the drawing of what it stands on and what it found; they turn it on there, and it is on after a reload and on Today",
-    async go({ page, url, check, shot, phone }) {
+    async go({ page, url, check, shot }) {
       const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?", name = "Suppliers that went up";
       const at = page.locator(`[data-build="${name}"]`), boxes = (label) => page.locator(".bw-c", { hasText: label }).locator(".bw-n");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
@@ -472,11 +475,6 @@ export const JOURNEYS = [
       check("no box claims a day it does not show on yet", !/Running/.test(await at.innerText()), await at.innerText());
       const trace = page.locator("[data-trace]"), so = await trace.locator(".bw-so").innerText(), figures = (await trace.locator("tbody .is-n").allInnerTexts()).filter(Boolean);
       check("one of them is followed back to lines of their files, in the figures its sentence says", figures.length >= 2 && figures.some((f) => so.includes(f)) && /line \d|lines/.test(await trace.locator(".bw-src").first().innerText()), `${figures.join(" ")} | ${so}`);
-      if (phone) {
-        await page.locator("[data-jump]").click();
-        await page.waitForFunction(() => { const r = document.querySelector("[data-found]").getBoundingClientRect(); return r.top >= -4 && r.top < innerHeight / 2; });
-        await page.evaluate(() => scrollTo(0, 0));
-      }
       await page.waitForTimeout(900);   // its lines are drawn in as it opens
       await shot("ready", { fullPage: true });
       const other = page.locator(".bw-follow").first(), link = await other.getAttribute("href");
@@ -943,16 +941,15 @@ await context.setOffline(true);
     allow: [/400/],
   },
   {
-    surface: "app", name: "interrupted", says: "a dropped connection or a phone turned round does not lose what the owner was writing",
+    surface: "app", name: "interrupted", says: "a dropped connection or a window made smaller does not lose what the owner was writing",
     async go({ page, url, context, check, shot }) {
       const words = "Which customers owe me the most?";
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
       await page.fill("[data-gap-words]", words);
-      const { width, height } = page.viewportSize();
-      await page.setViewportSize({ width: height, height: width });
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.waitForTimeout(400);
-      check("the words are still there after the screen turned", (await page.inputValue("[data-gap-words]")) === words, await page.inputValue("[data-gap-words]"));
+      check("the words are still there after the window changed size", (await page.inputValue("[data-gap-words]")) === words, await page.inputValue("[data-gap-words]"));
       await context.setOffline(true);
       await page.click("[data-gap-form] button[type=submit]");
       await page.waitForTimeout(400);
@@ -967,7 +964,7 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "try-on-list", says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
-    async go({ page, url, world, check, shot, phone }) {
+    async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
         { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
       const address = `${url}/#business?tool=What+we+sell+most`;
@@ -983,7 +980,6 @@ await context.setOffline(true);
       check("it says what 4% more on all of them comes to", new RegExp(`${all} items: prices up 4%`, "i").test(said) && /You keep \$[\d,]+ more/.test(said), said.slice(0, 400));
       await shot("tried");
       const one = page.locator(".ws-rail a").first();
-      if (phone) await page.locator(".ws-rail-f").click();
       await one.click();
       await page.waitForFunction(() => !document.querySelector(".ob-try") && document.querySelector('.ws-rail a[aria-current="true"]'));
       const fewer = await page.locator(".ws-tool summary", { hasText: "Try a change on" }).innerText();
@@ -1023,15 +1019,15 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "today", says: "Today opens on the work in few words: rows are ticked and handled together, one is taken back, a press made with no connection loses nothing, and what they have on is there whatever its day",
-    async go({ page, url, context, check, shot, phone, world }) {
+    async go({ page, url, context, check, shot, world }) {
       const row = (kind) => page.locator(`[data-td-of^="${kind}."]`).first(), said = page.locator("[data-td-said]").first(), kept = () => page.waitForResponse((r) => r.request().method() === "POST"), folder = (key) => page.locator(`[data-td-folder="${key}"]`);
-      const count = async (key) => Number((await folder(key).innerText()).match(/\d+\s*$/)?.[0] ?? 0), back = async () => { if (phone) await page.locator("[data-tp-back]").click(); };
+      const count = async (key) => Number((await folder(key).innerText()).match(/\d+\s*$/)?.[0] ?? 0);
       await page.goto(`${url}/`, { waitUntil: "load" });
       await row("quiet").waitFor();
       const words = (await page.locator(APP).innerText()).split(/\s+/).filter(Boolean).length;
       check("it opens in few words", words < 600, String(words));
       check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-      check(phone ? "on a phone the list is read first" : "the first row is open beside the list", (await page.locator("[data-td-pane]:visible").count()) === (phone ? 0 : 1));
+      check("the first row is open beside the list", (await page.locator("[data-td-pane]:visible").count()) === 1);
       await shot("home");
       const open = await count("open");
       await row("quiet").locator("[data-td-tick]").check();
@@ -1048,7 +1044,6 @@ await context.setOffline(true);
       sent = kept();
       await page.locator("[data-td-undo]").click();
       await sent;
-      await back();
       await folder("open").click();
       check("and one press opens one again", (await count("open")) === open - 1, String(await count("open")));
       // with the keyboard, and the connection lost midway
@@ -1068,7 +1063,6 @@ await context.setOffline(true);
       await sent;
       await page.locator("[data-td-undo]").waitFor();
       check("then it is kept", (await count("waiting")) === 1);
-      await back();
       // what they have on, whatever day it is
       const own = (await world.app.store.inputs(world.app.id)).own.filter((o) => o.every !== 0);
       for (const o of own) check(`${o.name} is on Today`, (await folder(`list:${o.name}`).count()) === 1);
@@ -1091,7 +1085,7 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "worked", says: "an owner works one row of each kind on Today, and each press shows somewhere else in the app",
-    async go({ page, url, check, shot, phone }) {
+    async go({ page, url, check, shot }) {
       const kept = () => page.waitForResponse((r) => r.request().method() === "POST"), words = () => page.locator(APP).innerText();
       const open = async (kind) => { await page.goto(`${url}/?${kind}#home`, { waitUntil: "load" }); const b = page.locator(`[data-td-of^="${kind}."] [data-td-row]`).first(); await b.waitFor(); await b.click(); await page.locator("[data-td-pane]:visible").waitFor(); return page.locator("[data-tp-title]").innerText(); };
       const press = async (go) => { const r = kept(); await go(); await r; await page.locator(".td-ok").waitFor(); return page.locator(".td-ok").innerText(); };
@@ -1164,7 +1158,7 @@ await context.setOffline(true);
       await page.locator('[data-td-folder="waiting"]').click();
       check("those who will come back to them wait in one place", (await page.locator("[data-td-of]").count()) === 5, String(await page.locator("[data-td-of]").count()));
       await shot("waiting");
-      if (!phone) check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.locator('[data-td-of^="billed_twice."] [data-td-row]').first().click();
       said = await press(() => page.locator("[data-tp-right]").getByRole("button", { name: "Yes, it's put right" }).click());
       check("put right, it is handled", /Put right/.test(said), said);
@@ -1387,8 +1381,8 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "phone-list", says: "a built list reads whole on a phone: every value named and in sight, a row tapped anywhere opens on screen with the way back, and the filters are one line above it",
-    async go({ page, url, world, check, shot, phone }) {
+    surface: "app", name: "list-whole", says: "a built list reads whole: no value cut off, the filters open beside it, and a row far down opens on screen",
+    async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "What each order was", asked: "I look each order up by hand", tool: { of: "order", name: "What each order was", where: [], filters: ["account"], blocks: [
         { id: "count", block: "figures", figures: [{ label: "Orders", measure: { op: "count" } }] },
         { id: "rows", block: "table", show: ["order", "account", "date", "lines", "units", "total_usd"], sort: [{ by: "total_usd", dir: "desc" }] },
@@ -1399,37 +1393,15 @@ await context.setOffline(true);
       const cut = await page.$$eval(".ws-tool-table tbody :is(th, td)", (cells) => cells.filter((c) => { const b = c.getBoundingClientRect(), s = c.closest(".ws-scroll").getBoundingClientRect(); return !b.width || b.right > s.right + 1; }).length);
       check("no value is cut off sideways", cut === 0, `${cut} cells`);
       const filter = page.locator(".ws-filter a").first(), fold = page.locator(".ws-rail-f");
-      if (phone) {
-        const box = await page.locator(".ws-tool-table .ws-scroll").evaluate((s) => s.scrollHeight - s.clientHeight);
-        check("the list has no scroll box of its own", box <= 1, `${box}px hidden`);
-        const said = await rows.first().locator("td:not(.bs-tick)").evaluateAll((tds) => tds.map((t) => getComputedStyle(t, "::before").content));
-        check("every value has its column's name over it", said.length === 6 && said.every((s) => /^".+"$/.test(s)), said.join(", "));
-        const short = await rows.evaluateAll((trs) => Math.min(...trs.map((t) => t.getBoundingClientRect().height)));
-        check("a row is tall enough for a thumb", short >= 44, `${short}px`);
-        check("the list comes first while nothing is chosen", !(await panel.isVisible()), "details of a row nobody chose");
-        check("the filters are folded, on one line above the list", !(await filter.isVisible()) && (await fold.innerText()).trim() === "Filter: Customer" && (await top(fold)) < (await top(rows.first())), await fold.innerText());
-      } else check("the filters stay open beside the list", (await filter.isVisible()) && !(await fold.isVisible()), "folded");
+      check("the filters stay open beside the list", (await filter.isVisible()) && !(await fold.isVisible()), "folded");
       await shot("list");
-      // a row is tapped away from its name on a phone; at the desk its name is the link
       const third = rows.nth(2), name = (await third.locator("th").innerText()).trim();
       await third.evaluate((t) => t.scrollIntoView({ block: "center", behavior: "instant" }));
-      if (phone) await shot("rows");
-      if (phone) { const b = await third.boundingBox(); await page.mouse.click(b.x + b.width - 24, b.y + b.height - 14); }
-      else await third.locator("th a").click();
+      await third.locator("th a").click();
       await page.waitForFunction((n) => /selected=/.test(location.hash) && document.querySelector(".ws-details-t")?.textContent.includes(n) && scrollY === 0, name);
-      const at = await panel.locator(phone ? ".ws-props" : ".ws-details-t").boundingBox(); // at the desk who has it comes before the figures
+      const at = await panel.locator(".ws-details-t").boundingBox();
       check("what was chosen is on screen without scrolling", at != null && at.y < page.viewportSize().height - 100, `${at?.y}px down`);
       await shot("chosen");
-      if (!phone) return;
-      await page.getByRole("link", { name: "Back to the list" }).click();
-      await panel.waitFor({ state: "hidden" });
-      check("the way back leads to the list", (await rows.first().isVisible()) && !/selected=/.test(page.url()), page.url());
-      await fold.click();
-      const word = (await filter.evaluate((a) => a.firstChild.textContent)).trim();
-      await filter.click();
-      await page.waitForFunction(() => /f\.account=/.test(location.hash) && /^Showing/.test(document.querySelector(".ws-rail-f")?.innerText ?? ""));
-      check("the filter line says what is on, folded again", (await fold.innerText()).trim() === `Showing: Customer is ${word}` && !(await filter.isVisible()), await fold.innerText());
-      await shot("filtered");
     },
   },
   {
@@ -1463,7 +1435,7 @@ await context.setOffline(true);
   {
     surface: "app", name: "phone-rings", says: "a customer calls: their name opens one page that says what they owe, when they last ordered, what they buy and what was promised, from Today or an old link, and each fact opens its source",
     world: { slips: true },
-    async go({ page, url, check, shot, phone }) {
+    async go({ page, url, check, shot }) {
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.locator('[data-tab="business"], a[href="#business"]').first().click();
       await page.locator(".ws-customers tbody a").first().click();
@@ -1472,7 +1444,7 @@ await context.setOffline(true);
       const name = await page.locator(".om-thing-h h1").innerText(), said = await top.innerText();
       check("what they owe, when they last ordered and what they buy are at the top", /Owes you/.test(said) && /Last ordered/.test(said) && /usually order every \d+ day|too few|which happens with them/.test(said) && /what they usually buy/i.test(said), said.slice(0, 500));
       check("nothing there is empty", !/No value|undefined|NaN/.test(said));
-      if (!phone) check("the answer is on the first screen", (await page.locator(".tt-facts").boundingBox()).y < 400, JSON.stringify(await page.locator(".tt-facts").boundingBox()));
+      check("the answer is on the first screen", (await page.locator(".tt-facts").boundingBox()).y < 400, JSON.stringify(await page.locator(".tt-facts").boundingBox()));
       await shot("customer");
       await page.goto("about:blank");
       await page.goto(`${url}/#account=${encodeURIComponent(name)}`, { waitUntil: "load" });
@@ -1554,68 +1526,36 @@ await context.setOffline(true);
       const list = page.getByText(/^Top \d+ customers$/).filter({ visible: true }).first();
       check("the kept list is in Build", await list.waitFor({ timeout: 20000 }).then(() => true, () => false), (await page.locator("main").first().innerText()).slice(0, 500));
       await shot("built");
-      await page.setViewportSize({ width: 390, height: 844 });
+      await page.setViewportSize({ width: 1280, height: 800 });
       await page.evaluate(() => { location.hash = "business?q=best%20customers"; });
       await card.waitFor();
-      check("it fits a phone", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "scrolls sideways");
-      await shot("phone");
+      check("it fits a smaller desktop", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "scrolls sideways");
+      await shot("smaller");
     },
   },
   {
-    surface: "app", name: "phone-map", says: "an owner looks up a customer on the map and reads every figure of its orders, at a desk or on a phone",
-    async go({ page, url, phone, check, shot }) {
+    surface: "app", name: "map-figures", says: "an owner looks up a customer on the map and reads every figure of its orders",
+    async go({ page, url, check, shot }) {
       const seen = (sel) => page.locator(sel).evaluateAll((els) => els.filter((e) => e.getClientRects().length && getComputedStyle(e).visibility === "visible").length);
       const top = (sel) => page.locator(sel).first().evaluate((e) => e.getBoundingClientRect().top + scrollY);
       const said = (sel) => page.locator(sel).first().evaluate((r) => [...r.children].filter((c) => c.getClientRects().length).map((c) => c.innerText.trim()));
       const boxes = () => page.locator(".om *").evaluateAll((els) => els.filter((e) => e.getClientRects().length && e.scrollWidth > e.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(e).overflowX)).map((e) => e.className.baseVal ?? e.className));
       await page.goto(`${url}/#business`, { waitUntil: "load" });
       await page.locator(".om-card").first().waitFor();
-      if (phone) check("the kinds a person came to open are on the first screen", (await top(".om-card")) < 844, `the first is ${Math.round(await top(".om-card"))}px down`);
       check("nothing on the map scrolls sideways", (await boxes()).length === 0, (await boxes()).join(", "));
       await shot("map");
       await page.locator('.om-card[href*="thing=customer"]').click();
       await page.locator(".om-every tbody a").first().waitFor();
       const row = await said(".om-every tbody tr");
       check("a customer's row says its orders, its last order and its spend", row.length === 4 && /\d{4}/.test(row[2]) && /\$[\d,]+\.\d\d/.test(row[3]), row.join(" | "));
-      if (phone) {
-        const small = await page.locator(".om-every tbody tr").evaluateAll((rs) => rs.map((r) => {
-          r.scrollIntoView({ block: "center", behavior: "instant" });
-          const b = r.getBoundingClientRect(), over = document.elementFromPoint(b.left + 4, b.top + 4);
-          return b.height < 44 || !r.contains(over ?? r) ? `${r.innerText.split("\n")[0]}: ${Math.round(b.height)}px at ${Math.round(b.top)}, under ${over?.className}` : null;
-        }).filter(Boolean));
-        check("every row is tall enough to tap", small.length === 0, small.join(", "));
-      }
       await shot("customers");
-      // tapped on its figures, not on its name: on a phone the whole row opens it
       const name = (await page.locator(".om-every tbody a").first().innerText()).trim();
-      await page.locator(phone ? ".om-every tbody tr" : ".om-every tbody a").first().click();
+      await page.locator(".om-every tbody a").first().click();
       await page.waitForFunction((n) => document.querySelector(".om-thing-h h1")?.textContent === n, name);
       const order = await said('.om-panels tr:has(a[href*="thing=order"])');
       check("an order's row says its date, its total and whether it is open", order.length === 4 && /\$[\d,]+\.\d\d/.test(order[2]) && /(Yes|No)$/.test(order[3]), order.join(" | "));
-      if (phone) check("no table hides a figure in a box that scrolls sideways", (await boxes()).length === 0, (await boxes()).join(", "));
       await shot("customer", { fullPage: true });
-      if (phone) {
-        // the first buttons show; More opens every other one, and none is left off the side or cut
-        const cut = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > b.bottom + 1 || r.right > innerWidth + 1; }).map((x) => x.innerText); });
-        // at a phone's width and a tablet's, a button is whole or folded away, never a strip of one
-        const strips = () => page.locator(".om-obj-acts").evaluate((box) => { const b = box.getBoundingClientRect(); return [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).filter((x) => { const r = x.getBoundingClientRect(); return r.top < b.bottom - 1 && r.bottom > b.bottom + 1; }).map((x) => x.innerText); });
-        const size = page.viewportSize(), half = [];
-        for (const width of [size.width, 820]) { await page.setViewportSize({ ...size, width }); await page.waitForTimeout(200); half.push(...(await strips()).map((x) => `${x} at ${width}`)); }
-        await page.setViewportSize(size); await page.waitForTimeout(200);
-        check("no button is cut in half where the rest are folded", half.length === 0, half.join(", "));
-        const before = await cut(), facts = await top(".tt-f, .ws-card");
-        await page.locator(".om-obj-acts .act-more").click();
-        const after = await cut();
-        check("More opens every button there is", before.length > 0 && after.length === 0 && !(await page.locator(".act-more").isVisible()), `${before.length} folded before, ${after.length} after: ${after.join(", ")}`);
-        check("and before it, the customer's own figures are on the first screen", facts < 600, `${Math.round(facts)}px down`);
-        await shot("customer-more");
-      }
       const empty = ".om-obj .ws-props .ws-none", lines = ".om-lineage tbody tr";
-      if (phone) {
-        check("the orders come before the file lines", (await top('.om-panels a[href*="thing=order"]')) < (await top(".om-lineage")), "they come after");
-        check("empty properties and file lines are folded", (await seen(empty)) + (await seen(lines)) === 0, `${await seen(empty)} empty, ${await seen(lines)} lines`);
-        for (const l of await page.locator(".om-obj .om-fold-l").all()) await l.click();
-      }
       check("every empty property can be read", (await seen(empty)) === (await page.locator(empty).count()), `${await seen(empty)} of ${await page.locator(empty).count()}`);
       check("and every file line", (await seen(lines)) > 0 && (await seen(lines)) === (await page.locator(lines).count()), `${await seen(lines)} of ${await page.locator(lines).count()}`);
       await shot("opened", { fullPage: true });
@@ -1654,8 +1594,8 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "phone-forms", says: "a job is logged with an item picked from the owner's own, a quote's boxes are named, its page shows every figure without a sideways scroll at 390 and 360, and a paper can be a photo", world: { papers: true },
-    async go({ page, url, check, shot, phone }) {
+    surface: "app", name: "job-and-quote", says: "a job is logged with an item picked from the owner's own, a quote's boxes are named, its page shows every figure without a sideways scroll at 1440 and 1280, and a paper can be a photo", world: { papers: true },
+    async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
       await page.locator(".om-every tbody a").first().click();
       const job = page.locator("form[data-act=log_job]");
@@ -1674,16 +1614,12 @@ await context.setOffline(true);
       await page.getByRole("link", { name: "Write a quote" }).click();
       await page.waitForSelector("form[data-quote]");
       const line = page.locator("[data-quote-line]").first();
-      if (phone) {
-        const named = await line.locator("td").first().evaluate((td) => getComputedStyle(td, "::before").content);
-        check("the item box says what it is for", /Item or work/.test(named), named);
-      }
       await line.locator("[name=item]").fill("Cut to length"); await line.locator("[name=qty]").fill("1250"); await line.locator("[name=price]").fill("18.50");
       await shot("quote");
       await page.click("[data-quote-do=keep]");
       await page.waitForSelector("[data-doc]");
-      for (const width of phone ? [390, 360] : [1440]) {
-        await page.setViewportSize({ width, height: phone ? 844 : 900 });
+      for (const width of [1440, 1280]) {
+        await page.setViewportSize({ width, height: 900 });
         const out = await page.$$eval("[data-doc] :is(td.ws-num, .dc-total b)", (xs) => xs.filter((x) => { const r = x.getBoundingClientRect(), p = x.closest("[data-doc]").getBoundingClientRect(); return !r.width || r.left < p.left || r.right > p.right; }).map((x) => x.textContent));
         check(`at ${width}, every figure is on the page as it opens`, !out.length, out.join(", "));
         const slides = await page.$$eval("[data-doc], [data-doc] *", (xs) => xs.filter((x) => x.scrollWidth > x.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(x).overflowX)).map((x) => x.className));
@@ -1695,13 +1631,13 @@ await context.setOffline(true);
       await send.waitFor();
       check("a paper can be a photo, taken or chosen", await send.locator("input").evaluate((x) => /image\/\*/.test(x.accept) && x.multiple && !x.hasAttribute("capture")), "not offered");
       const words = (await send.innerText()).trim();
-      check("the button says what it does here", words === (phone ? "Take a photo or choose papers" : "Choose papers"), words);
+      check("the button says what it does here", words === "Choose papers", words);
       await shot("papers");
     },
   },
   {
     surface: "app", name: "this-week", says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
-    async go({ page, url, world, phone, check, shot }) {
+    async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), DAY = 86400000;
       const back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
       await page.goto(`${url}/#home`, { waitUntil: "load" });
@@ -1731,7 +1667,6 @@ await context.setOffline(true);
       check("this week's orders are a folder on Today with how many, and no dollars on them", !/\$/.test(said) && /This week's orders\s*\d/.test(await page.locator('[data-td-folder="card:orders"]').innerText()), said.slice(0, 200));
       check("an order that never came is a gap once, and the orders say what still rests on it", /N-LOST from .* never came/.test(gaps) && /1 item is left off because an order that is overdue still counts/.test(said) && !/N-LOST/.test(said), said);
       await shot("today");
-      if (phone) { await card.scrollIntoViewIfNeeded(); await shot("card"); }
       await card.locator(".ws-btn-1").click();
       await page.waitForSelector("form[data-paperwork]");
       const again = page.locator(".mk-late li", { hasText: "N-LOST" });
@@ -1759,7 +1694,7 @@ await context.setOffline(true);
       await page.locator("[data-pw-copy]").nth(1).click();
       const words = await page.evaluate(() => window.copied), second = await page.locator(".by-each li p").nth(1).innerText();
       check("one order copies alone, as words", words.includes(second.split(" ").slice(1).join(" ")) && /Quantity/.test(words), words.slice(0, 160));
-      await shot("made", phone ? {} : { fullPage: true });
+      await shot("made", { fullPage: true });
       await page.goto(`${url}/?done#home`, { waitUntil: "load" });
       await page.locator('[data-td-folder="card:orders"]').click();
       await page.waitForSelector("[data-buying]");
@@ -1842,10 +1777,9 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "who-buys", says: "an owner clicks from the map to a customer, sees what they stopped buying, opens that item, and sees who buys it and what each pays",
-    async go({ page, url, phone, check, shot }) {
+    async go({ page, url, check, shot }) {
       const app = page.locator(APP), card = page.locator(".tt");
       await page.goto(`${url}/#business`, { waitUntil: "load" });
-      if (phone) await page.getByText("Show the drawing").click();
       await page.locator('.om-graph a[href="#business?thing=customer"]').first().focus();
       await page.keyboard.press("Enter");
       await page.waitForFunction(() => location.hash === "#business?thing=customer");
@@ -1917,7 +1851,7 @@ await context.setOffline(true);
       const size = page.viewportSize();
       await page.setViewportSize({ width: size.width - 40, height: size.height });
       await page.waitForTimeout(400);
-      check("turning the phone keeps the sheet that is waiting", await card.isVisible(), "gone");
+      check("a window made smaller keeps the sheet that is waiting", await card.isVisible(), "gone");
       await page.setViewportSize(size);
       await card.locator("[data-own-sheet-keep]").click();
       await card.waitFor({ state: "detached" });
@@ -2150,7 +2084,7 @@ await context.setOffline(true);
   {
     surface: "app", name: "board", says: "a shop with its own machines has a board of them by state and a calendar of their services, moves cards from the Move button, by keyboard and by dragging, on a slow or lost connection too, gives one to someone, and each move is on the machine's page and in the log",
     allow: [/^409 \/api\/owner$/, /status of 409 .*\/api\/owner$/, /ERR_FAILED/, /failed.*\/api\/owner/i],   // the card somebody else had moved, and the connection cut on purpose
-    async go({ page, url, world, check, shot, phone }) {
+    async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, { setup } = await store.inputs(id);
       const kind = checkKind({ name: "Machine", means: "Each machine on the shop floor.", properties: { machine: { type: "text", means: "its name on the floor" }, state: { type: "text", means: "how it stands", choices: ["Running", "Waiting on parts", "Down"] }, hours: { type: "number", unit: "hours", means: "hours run since its service" }, next_service: { type: "date", means: "the day it is serviced next" }, bay: { type: "text", means: "the bay it stands in" } } }).kind;
       // the month the invented company's day is in (appWorld)
@@ -2169,15 +2103,14 @@ await context.setOffline(true);
       check("a column for each state, in the order they were set up", (await page.locator(".bd-h h3").allInnerTexts()).join("|") === "Running|Waiting on parts|Down", (await page.locator(".bd-h h3").allInnerTexts()).join("|"));
       await shot("board");
 
-      // the Move button: a tap on a phone, the keyboard at a desk
+      // the Move button, by the keyboard
       const button = card("Press 1").locator("[data-move]");
-      if (phone) { const box = await button.boundingBox(); check("the Move button is big enough for a thumb", box.height >= 40 && box.width >= 40, JSON.stringify(box)); await button.tap(); } else { await button.focus(); await page.keyboard.press("Enter"); }
+      await button.focus(); await page.keyboard.press("Enter");
       await page.waitForSelector(".bd-dialog[open]");
       const choices = await page.locator(".bd-choices button").allInnerTexts();
       check("it offers the other states and not the one it is in", choices.join("|") === "Waiting on parts|Down", choices.join("|"));
       await shot("move");
-      if (phone) await page.locator(".bd-choices button", { hasText: "Down" }).tap();
-      else { await page.keyboard.press("Tab"); await page.keyboard.press("Enter"); }
+      { await page.keyboard.press("Tab"); await page.keyboard.press("Enter"); }
       await says("Moved Press 1 to Down.");
       await page.waitForFunction(() => document.querySelector('.bd-col[data-at="Down"] .bd-card[data-title="Press 1"]:not(.is-moving)'));
       check("it is kept", (await held("Press 1")).state === "Down", JSON.stringify(await held("Press 1")));
@@ -2191,12 +2124,10 @@ await context.setOffline(true);
       await page.waitForSelector('.bd-col[data-at="Running"] .bd-card[data-title="Press 1"]');
       check("put back, it is as it was", (await held("Press 1")).state === "Running", JSON.stringify(await held("Press 1")));
 
-      if (!phone) {
-        await card("Press 2").dragTo(col("Down"));
-        await says("Moved Press 2 to Down.");
-        await page.waitForSelector('.bd-col[data-at="Down"] .bd-card[data-title="Press 2"]:not(.is-moving)');
-        check("dragged, it is kept the same way", (await held("Press 2")).state === "Down", JSON.stringify(await held("Press 2")));
-      }
+      await card("Press 2").dragTo(col("Down"));
+      await says("Moved Press 2 to Down.");
+      await page.waitForSelector('.bd-col[data-at="Down"] .bd-card[data-title="Press 2"]:not(.is-moving)');
+      check("dragged, it is kept the same way", (await held("Press 2")).state === "Down", JSON.stringify(await held("Press 2")));
 
       // somebody else moved it since this page was drawn
       const s2 = (await store.inputs(id)).setup;
@@ -2235,12 +2166,10 @@ await context.setOffline(true);
       await page.locator(".bd-dialog button[type=submit]").click();
       await says("Moved Mill 4 to");
       check("a day given to it is kept", (await held("Mill 4")).next_service === day(11), JSON.stringify(await held("Mill 4")));
-      if (!phone) {
-        await card("Lathe 3").dragTo(page.locator(`.cal-day[data-day="${day(16)}"]`));
-        await says("Moved Lathe 3 to");
-        await page.waitForFunction((d) => document.querySelector(`.cal-day[data-day="${d}"] .bd-card[data-title="Lathe 3"]:not(.is-moving)`), day(16));
-        check("dragged to another day, it is kept", (await held("Lathe 3")).next_service === day(16), JSON.stringify(await held("Lathe 3")));
-      }
+      await card("Lathe 3").dragTo(page.locator(`.cal-day[data-day="${day(16)}"]`));
+      await says("Moved Lathe 3 to");
+      await page.waitForFunction((d) => document.querySelector(`.cal-day[data-day="${d}"] .bd-card[data-title="Lathe 3"]:not(.is-moving)`), day(16));
+      check("dragged to another day, it is kept", (await held("Lathe 3")).next_service === day(16), JSON.stringify(await held("Lathe 3")));
       // to a day this month does not show: it says where it went, and the way there
       await card("Press 1").hover();
       await card("Press 1").locator("[data-move]").click();
@@ -2382,9 +2311,8 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "phone-hand", says: "on a slow signal a tap shows it was heard and a late answer never replaces the screen opened since; going back lands where the list was left; on a phone every button is a thumb's size and search is in the bar",
-    async go({ page, url, check, shot, phone }) {
-      await page.addInitScript(() => { navigator.share = async (m) => { window.shared = m; }; });
+    surface: "app", name: "slow-line", says: "on a slow connection a press shows it was heard and a late answer never replaces the screen opened since; going back lands where the list was left",
+    async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
       const row = page.locator(".om-every tbody a");
       await row.first().waitFor();
@@ -2421,50 +2349,7 @@ await context.setOffline(true);
       const at = await page.evaluate(() => scrollY);
       await mine.nth(12).click();
       await page.waitForSelector(".ws-details.is-chosen");
-      if (phone) {
-        await page.locator(".ws-back").click();
-        await page.waitForSelector(".ws-details.is-chosen", { state: "detached" });
-        await page.waitForTimeout(100);
-        const back = await page.evaluate(() => scrollY);
-        check("Back to the list lands on the row it was left at", at > 0 && Math.abs(back - at) < 60, `left at ${at}, back at ${back}`);
-        // two rows tapped on a slow signal: the first one's screen never comes, and the way back is still the list
-        await page.route("**/api/owner?business=*", async (r) => { await new Promise((ok) => setTimeout(ok, 700)); await r.continue().catch(() => {}); });
-        await page.evaluate(() => { const rows = document.querySelectorAll(".ws-tool-table tbody th a"); rows[4].click(); setTimeout(() => rows[6].click(), 150); });
-        await page.waitForSelector(".ws-details.is-chosen");
-        await page.locator(".ws-back").click();
-        await page.waitForSelector(".ws-details.is-chosen", { state: "detached" });
-        check("after two quick taps, Back to the list is still the list", /tool=/.test(page.url()) && !/selected=/.test(page.url()), page.url());
-        await page.unroute("**/api/owner?business=*");
-      }
-      // a document handed to the phone's own share sheet
-      await page.evaluate(() => { location.hash = "business?thing=order"; });
-      await row.first().waitFor();
-      await row.first().click();
-      await page.locator('.ow-main a[href*="doc="]').first().click();
-      await page.waitForSelector("[data-doc]");
-      if (await page.locator("[data-doc-share]").isVisible()) {
-        await page.locator("[data-doc-share]").click();
-        await page.waitForFunction(() => window.shared);
-        const sent = await page.evaluate(() => window.shared.text);
-        check("what is shared is the document's own words, with nothing left unfilled in code", /from Ashgrove Industrial Supply/.test(sent) && !/\{\{/.test(sent), sent);
-      } else check("only a phone offers to share", !phone, "no share on a phone");
-      if (!phone) { check("a desk has the search box itself, not the button that opens it", (await page.locator("[data-search-box]").isVisible()) && !(await page.locator("[data-search-open]").isVisible())); return; }
-      for (const hash of ["home", "built", "wiring", "business", "business?thing=customer"]) {
-        await page.evaluate((h) => { location.hash = h; }, hash);
-        await page.waitForTimeout(600);
-        const small = await page.$$eval(".ow-app :is(button, select, summary, textarea, a.ws-btn, a.ow-action, label:has(> input[type=file]), input:not([type=checkbox], [type=radio], [type=file], [type=hidden]))", (els) => els.map((e) => { const r = e.getBoundingClientRect(); return [e.innerText || e.name || e.className, Math.round(r.width), Math.round(r.height), parseFloat(getComputedStyle(e).fontSize), /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)]; })
-          .filter(([, w, h, f, box]) => w > 0 && h > 0 && (h < 40 || (box && f < 16))).map((x) => x.slice(0, 4).join(" ")));
-        check(`${hash}: every button and box is a thumb's size, and no box makes a phone zoom`, small.length === 0, small.slice(0, 6).join(" | "));
-      }
-      await page.evaluate(() => { location.hash = "home"; });
-      await page.waitForSelector(".td");
-      await shot("bar");
-      await page.locator("[data-search-open]").click();
-      await page.waitForFunction(() => document.activeElement?.matches("[data-business-search] input"));
-      await page.keyboard.type("redfern");
-      await page.keyboard.press("Enter");
-      await page.waitForFunction(() => /q=redfern/.test(location.hash) && /redfern/i.test(document.querySelector(".ow-main").innerText));
-      await shot("found");
+      check("the search box is in the bar, open", (await page.locator("[data-search-box]").isVisible()) && !(await page.locator("[data-search-open]").isVisible()));
     },
   },
   {
@@ -2871,7 +2756,7 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "month", world: { day: 29, today: "2026-07-01" }, says: "on the first of July the owner opens what June came to from Today: its paid invoices are the ones the files settled, a figure opens its rows, it prints on one or two pages, and a list nobody opened is taken out",
-    async go({ page, url, world, check, shot, phone }) {
+    async go({ page, url, world, check, shot }) {
       const { app } = world, words = () => page.locator(APP).innerText();
       const list = { every: "day", asked: "Who owes me past the due day?" };
       await app.keep({ ...list, name: "Late invoices", recipe: "late_invoices", inputs: {} });
@@ -2938,7 +2823,7 @@ await context.setOffline(true);
       check("on paper the rows and the buttons stay off", !(await fig.locator("li").first().isVisible()) && !(await page.locator("[data-doc-print]").isVisible()) && !(await page.locator("[data-own-drop]").first().isVisible()), "still drawn");
       const pdf = await page.pdf({ format: "Letter", preferCSSPageSize: true }), pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
       check("it prints on one or two pages", pages >= 1 && pages <= 2, `${pages} pages`);
-      if (!phone) { await page.setViewportSize({ width: 816, height: 1056 }); await shot("paper", { fullPage: true }); await page.setViewportSize({ width: 1440, height: 900 }); }
+      await page.setViewportSize({ width: 816, height: 1056 }); await shot("paper", { fullPage: true }); await page.setViewportSize({ width: 1440, height: 900 });
       await page.emulateMedia({ media: null });
 
       page.once("dialog", (d) => d.accept());
@@ -3192,5 +3077,6 @@ await context.setOffline(true);
       await shot("heard");
     },
   },
+  ...BUILD,
   ...TOGETHER,
 ];
