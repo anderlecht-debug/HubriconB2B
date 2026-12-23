@@ -3,7 +3,7 @@ import { supabaseStore } from "../lib/agent_store.js";
 import { supabaseCaller } from "../lib/caller_data.js";
 import { supabaseFounderStore } from "../lib/founder_push.js";
 import { hourlyPass } from "../lib/hourly.js";
-import { remind } from "../scripts/book-reminders.mjs";
+import { remind } from "../lib/book_reminders.js";
 
 // Vercel's schedule runs this at 47 minutes past each hour (vercel.json "schedules"). Its trigger makes it private: it
 // has no public address, so no secret has to be set. The check below holds should that trigger ever be taken out.

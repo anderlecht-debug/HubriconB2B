@@ -89,6 +89,12 @@ test("somebody whose seat changes, or who is taken off the list, leaves no kept 
   assert.equal((await ask(server(), user)).status, 403);
 });
 
+test("a morning's word to an owner is written once, by two passes at one moment", async () => {
+  const say = () => server().store.emitOnce({ client_id: clientId, at: now().toISOString(), type: "push", body: { title: "Your lists this week", kind: "monday_lists" } }, "lists 2026-12-21");
+  assert.deepEqual((await Promise.all([say(), say(), say()])).sort(), [false, false, true]);
+  assert.equal((await pg.sql("select count(*)::int as n from public.hubris_outbox where body->>'kind' = 'monday_lists'"))[0].n, 1);
+});
+
 test("when a file is deleted, no screen worked out from it stays", async () => {
   assert.ok((await rows()).length);
   await pg.sql("delete from public.hubris_inputs where client_id = $1 and kind = 'bills'", [clientId]);
@@ -100,4 +106,10 @@ test("nobody signed in can read, change or empty it, only the server", async () 
   const [t] = await pg.sql("select relrowsecurity as on from pg_class where oid = 'public.hubris_homes'::regclass");
   assert.equal(t.on, true);
   for (const role of ["anon", "authenticated"]) for (const what of ["select", "insert", "update", "delete"]) assert.equal((await pg.sql(`select has_table_privilege('${role}', 'public.hubris_homes', '${what}') as may`))[0].may, false, `${role} ${what}`);
+});
+
+test("were the table ever taken away, a file and a business can still be deleted", async () => {
+  await pg.sql("drop table public.hubris_homes");
+  await pg.sql("delete from public.hubris_inputs where client_id = $1 and kind = 'invoices'", [clientId]);
+  assert.equal((await pg.sql("select count(*)::int as n from public.hubris_inputs where client_id = $1 and kind = 'invoices'", [clientId]))[0].n, 0);
 });
