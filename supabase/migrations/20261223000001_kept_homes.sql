@@ -22,7 +22,8 @@ revoke all on public.hubris_homes from anon, authenticated;
 
 create or replace function public.forget_kept_homes() returns trigger language plpgsql security definer set search_path = '' as $$
 begin
-  delete from public.hubris_homes where client_id = old.client_id;
+  -- should the table ever be taken away, a file can still be deleted
+  if to_regclass('public.hubris_homes') is not null then delete from public.hubris_homes where client_id = old.client_id; end if;
   return old;
 end $$;
 revoke all on function public.forget_kept_homes() from public, anon, authenticated;

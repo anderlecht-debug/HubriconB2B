@@ -9,22 +9,8 @@
 //   node --env-file=.env scripts/book-reminders.mjs
 //
 // While TEST_MODE is on, every email goes to FOUNDER_EMAIL (lib/test_mode.js); with no RESEND_API_KEY nothing is sent.
-import { randomBytes } from "node:crypto";
 import { pathToFileURL } from "node:url";
-import { handleBook } from "../lib/book.js";
-import { bookMail, bookingConfig } from "../lib/book_mail.js";
-import { meetSecret, meetToken, readMeetToken } from "../lib/meet_token.js";
-
-/** One pass, through the endpoint's own handler so the schedule and the page can never disagree. */
-export async function remind({ store, env = process.env, now = new Date(), mail = null }) {
-  const config = bookingConfig(), secret = meetSecret(env), pass = randomBytes(24).toString("hex");
-  const res = await handleBook(new Request("https://www.hubricon.com/api/book", { method: "POST", headers: { "x-booking-secret": pass }, body: JSON.stringify({ task: "reminders" }) }), {
-    store, config, mail: mail ?? bookMail({ config, env }), now: () => now, cronSecret: pass, ip: "scheduler",
-    meetOf: (token, at) => readMeetToken(secret, token, { now: at }),
-    tokenOf: (m) => { try { return secret ? meetToken(secret, { id: m.id, startsAt: m.starts_at }) : null; } catch { return null; } },
-  });
-  return { status: res.status, ...(await res.json()) };
-}
+import { remind } from "../lib/book_reminders.js";
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;

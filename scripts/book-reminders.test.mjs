@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { remind } from "./book-reminders.mjs";
+import { remind } from "../lib/book_reminders.js";
 import { bookMail, bookingConfig } from "../lib/book_mail.js";
 import { memoryCaller } from "../lib/caller_data.js";
 
