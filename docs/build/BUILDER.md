@@ -190,7 +190,7 @@ check in Argo's room on his own page. Once they are there it comes on within a m
 
 ### The tables
 
-`supabase/migrations/20261223000001_owner_software.sql`. It is applied nowhere yet: running it is Hagen's step (`docs/build/HAGEN.md`). It only adds,
+`supabase/migrations/20261223000002_owner_software.sql`. It is applied nowhere yet: running it is Hagen's step (`docs/build/HAGEN.md`). It only adds,
 can be run twice, and changes nothing that was there. Every table carries `client_id` first in its key, goes with the business, has row protection
 on with no policy, and is reached by the server only.
 

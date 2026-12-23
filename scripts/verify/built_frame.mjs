@@ -27,7 +27,7 @@ before(async () => {
   await new Promise((r) => sink.listen(0, "127.0.0.1", r));
   udp = dgram.createSocket("udp4"); udp.on("message", () => hits.push("udp")); await new Promise((r) => udp.bind(0, "127.0.0.1", r));
   dir = mkdtempSync(path.join(tmpdir(), "built-frame-"));
-  browser = await openBrowser({ args: [`--log-net-log=${path.join(dir, "net.json")}`] });
+  browser = await openBrowser({ lookups: true, args: [`--log-net-log=${path.join(dir, "net.json")}`] });
 });
 after(async () => { await browser?.close(); server?.close(); sink?.close(); udp?.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
 

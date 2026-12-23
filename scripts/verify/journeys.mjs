@@ -1727,6 +1727,54 @@ await context.setOffline(true);
     },
   },
   {
+    surface: "app", name: "no-number", says: "a number the files can't give is not made up: an item says what is missing, a small doubt is one press away, and sales over 14 days old give no numbers at all and say what to send",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
+      const sold = new Map();
+      for (const r of had.rows) if (r.when > back(end, 112) && r.qty > 0) sold.set(r.code, (sold.get(r.code) ?? 0) + r.qty / 16);
+      const items = [...new Map(had.bills.filter((b) => !b.credit && sold.has(b.code)).map((b) => [b.code, b])).values()].slice(0, 6), [open, twice] = items;
+      await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
+      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [{ line: 2, po: "N-77", supplier: open.supplier, code: open.code, what: open.what, qty: null, ordered: back(end, 2), received: null }] });
+      // under a week's worth of it on one invoice twice
+      const own = had.rows.filter((r) => r.code === twice.code && r.when > back(end, 100) && r.qty > 0).sort((a, b) => a.qty - b.qty)[0], some = Math.max(2, Math.round(sold.get(twice.code) * 0.8)), one = { ...own, line: 900001, qty: some, cents: some * own.unitCents };
+      const rows = [...had.rows, one, { ...one, line: 900002 }];
+      await store.putInput(id, "invoices", { name: "sales.csv", at, rows });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="card:orders"]').click();
+      await page.waitForSelector("[data-buying=orders]");
+      check("Today says one more has no number yet", /1 more has no number yet/.test(await page.locator("[data-buying]").innerText()), await page.locator("[data-buying]").innerText());
+      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.waitForSelector("form[data-paperwork]");
+      const none = page.locator(".mk-left li", { hasText: "N-77" });
+      check("the item is named with what is missing and a way to type how many", (await none.count()) === 1 && /gives no quantity/.test(await none.innerText()) && (await none.locator("a").innerText()) === "Type how many", await page.locator(".mk-left").innerText());
+      const about = page.locator(".by-about").first();
+      check("a small doubt is a quiet word, its reason closed until pressed", (await about.count()) === 1 && !(await about.locator("p").isVisible()));
+      await about.locator("summary").click();
+      check("one press gives the reason", /twice/.test(await about.locator("p").innerText()), await about.innerText());
+      await shot("no-number", { fullPage: true });
+      await none.locator("a").click();
+      await page.getByRole("heading", { name: "Purchase orders" }).waitFor();
+      check("typing it opens with an empty box", (await page.locator("[data-pw-row] [name=qty]").first().inputValue()) === "" && /No number yet/.test(await page.locator("[data-pw-row]").first().innerText()));
+      await shot("type-how-many");
+      // the same business, its last three weeks of sales never sent
+      const stops = back(end, 21);
+      await store.putInput(id, "invoices", { name: "sales.csv", at, rows: rows.filter((r) => r.when <= stops) });
+      await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: 1 + i, counted: stops, casePack: null, minOrder: null, quotedLead: 10 })) });
+      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [] });
+      await page.goto(`${url}/?old#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="card:orders"]').click();
+      await page.waitForSelector("[data-buying=old]");
+      const card = await page.locator("[data-buying]").innerText();
+      check("sales too old to order from: Today says how old and what to send", /Your newest sales are \d+ days old, too old to order from\. Send your sales since/.test(card) && (await page.locator("[data-buying] [data-upload]").count()) === 1, card);
+      await page.locator("[data-buying]").scrollIntoViewIfNeeded();
+      await shot("old-today");
+      await page.locator("[data-buying] a.ws-btn").click();
+      await page.waitForSelector("form[data-paperwork]");
+      check("the items stay in view, and none has a number", (await page.locator("[data-pw-row]").count()) > 0 && await page.$$eval("[data-pw-row]", (xs) => xs.every((x) => x.querySelector("[name=qty]").value === "" && !x.querySelector("[data-pw-tick]").checked)));
+      await shot("old-orders", { fullPage: true });
+    },
+  },
+  {
     surface: "app", name: "paperwork", says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {

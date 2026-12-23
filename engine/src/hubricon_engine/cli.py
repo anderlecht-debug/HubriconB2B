@@ -50,7 +50,7 @@ EXPORT_TABLES = (
     "uploads", "directives", "invoices", "consents", "client_emails",
 )
 # The software their own Claude wrote and everything entered in it, taken out or
-# not (supabase/migrations/20261223000001_owner_software.sql), each with the
+# not (supabase/migrations/20261223000002_owner_software.sql), each with the
 # column it is read in order of. What only runs it (counts, held files) is left out.
 SOFTWARE_TABLES = {
     "built_pieces": "seq", "built_versions": "seq", "built_entries": "seq", "built_tried": "seq",

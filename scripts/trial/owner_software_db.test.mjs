@@ -1,5 +1,5 @@
 /**
- * The tables an owner's software is kept in (supabase/migrations/20261223000001_owner_software.sql), on a throwaway Postgres: what only a real database can
+ * The tables an owner's software is kept in (supabase/migrations/20261223000002_owner_software.sql), on a throwaway Postgres: what only a real database can
  * show. Several servers at once on connections of their own, a server that dies half way, nobody but the server let in, a business that leaves nothing
  * behind, and a file that can be run twice and touches nothing that was there. What the store answers is held in lib/built/store.test.mjs.
  */
@@ -19,7 +19,7 @@ import { noPostgres, openTestDatabase } from "./pg_db.mjs";
 import { appOf } from "./serve.mjs";
 
 const skip = noPostgres(), pg = skip ? null : await openTestDatabase(); after(() => pg?.close());
-const FILE = readFileSync(new URL("../../supabase/migrations/20261223000001_owner_software.sql", import.meta.url), "utf8"), AT = "2026-06-05T15:00:00.000Z";
+const FILE = readFileSync(new URL("../../supabase/migrations/20261223000002_owner_software.sql", import.meta.url), "utf8"), AT = "2026-06-05T15:00:00.000Z";
 const step = (name, fn) => test(name, { skip }, fn), sql = (...a) => pg.sql(...a), client = async (who) => (await sql("insert into public.clients (contact_email, company_name) values ($1, 'Made up') returning id", [`${who}@example.com`]))[0].id;
 const servers = async (n, fn) => { const all = await Promise.all(Array.from({ length: n }, () => pg.server())); try { return await fn(all.map((s) => databaseBuilt(s.db))); } finally { await Promise.all(all.map((s) => s.end())); } };
 const manifest = { name: "Jobs", does: "Holds the jobs.", adds: [] }, entry = (key, row = {}, more = {}) => ({ kind: "job", key, name: key, row, by: "Pat", day: "2026-06-05", made_at: AT, gone: false, ...more });

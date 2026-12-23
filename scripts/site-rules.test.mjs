@@ -19,6 +19,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { PAGES, sitemap } from "./build-pages.mjs";
 import { CALL, FOOT, TABS, TAGLINE, TITLE, barLine, foot, nav } from "./site-blocks.mjs";
 import { HOME, HOW, HOW_STEPS, OFFER, STACK, STEPS, VERSUS } from "./pages-v2.mjs";
+import { checkoutParams } from "../lib/checkout.js";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -219,9 +220,12 @@ test("8 · every deleted URL redirects with a 301 to a page that exists; the sit
     assert.equal(r.statusCode, 301, `${url} is a 301`);
     assert.ok(fileOf(r.destination.split("#")[0]), `${url} -> ${r.destination} is a page`);
   }
-  // /start is kept for one thing, a booked call's own link; without that link's token it goes to the booking page
-  const start = vercel.redirects.find((x) => x.source === "/start");
-  assert.deepEqual(start.missing, [{ type: "query", key: "meet" }]);
+  // /start is kept for two things, a booked call's own link and the way back from the card page; anyone else goes to the
+  // booking page. Until 2026-12-22 the rule named only the first, and an owner who had just paid was sent to book a demo.
+  const sentToBook = (address) => { const u = new URL(address), r = vercel.redirects.find((x) => x.source === u.pathname); return !r.missing.some((m) => m.type === "query" && u.searchParams.has(m.key)); };
+  const card = checkoutParams({ price: "price_x", base: "https://www.hubricon.com", platform: "tree" });
+  for (const kept of ["https://www.hubricon.com/start?meet=a-token", card.success_url, card.cancel_url]) assert.equal(sentToBook(kept), false, `${kept} opens`);
+  assert.equal(sentToBook("https://www.hubricon.com/start"), true);
   assert.equal(read("sitemap.xml"), sitemap(), "run: node scripts/build-pages.mjs");
   const urls = [...read("sitemap.xml").matchAll(/<loc>https:\/\/www\.hubricon\.com\/([^<]*)<\/loc>/g)].map(([, u]) => u);
   assert.deepEqual(urls, ["", "how-it-works", "platform", "poneglyph", "argo", "hermes", "who-we-serve", "careers", "hubris", "offer", "your-data", "terms", "privacy"]);
