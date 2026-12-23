@@ -230,8 +230,10 @@
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
 "Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
-"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
-"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"}
+"Query: bills 3, as kept before": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
+"Query: purchase_orders 3, as kept before": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded","ahead"],"limit":10},"every":"day"},
+"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come","expected","canceled"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).","digest":"c24c16d13c9729d0"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -353,8 +355,10 @@
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: Cost rounded: none.","digest":"7d3faa57e77436df"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Fryer oil, 35 lb jug: To come: 0 units.","digest":"c9483699ce004bfe"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: bills 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: Cost rounded: none.","digest":"7d3faa57e77436df"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Fryer oil, 35 lb jug: To come: 0 units.","digest":"c9483699ce004bfe"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Chicken thighs, 40 lb case: Cost rounded: none; Ahead: no.","digest":"c11bea87b5e0e0de"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Fryer oil, 35 lb jug: To come: 0 units; Expected: none; Canceled: none.","digest":"19ea738d45a914db"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "metals": {
@@ -478,8 +482,10 @@
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
 "Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
-"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
-"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"}
+"Query: bills 3, as kept before": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
+"Query: purchase_orders 3, as kept before": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded","ahead"],"limit":10},"every":"day"},
+"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come","expected","canceled"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).","digest":"b7387829fc12981b"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -601,8 +607,10 @@
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: Cost rounded: none.","digest":"0ee35fe1116e798a"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Aluminum angle, 2x2, 20 ft: To come: 0 units.","digest":"820ed90bc9ec0bfc"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: bills 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: Cost rounded: none.","digest":"0ee35fe1116e798a"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Aluminum angle, 2x2, 20 ft: To come: 0 units.","digest":"820ed90bc9ec0bfc"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Steel angle, 2x2x1/4, 20 ft: Cost rounded: none; Ahead: no.","digest":"c1cdefdb341d6032"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Aluminum angle, 2x2, 20 ft: To come: 0 units; Expected: none; Canceled: none.","digest":"b72e71755d483457"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "packaging": {
@@ -726,8 +734,10 @@
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
 "Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
-"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
-"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"}
+"Query: bills 3, as kept before": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
+"Query: purchase_orders 3, as kept before": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded","ahead"],"limit":10},"every":"day"},
+"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come","expected","canceled"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,203 in a usual 4 weeks before (-55%).","digest":"5da8464300af0d6a"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -849,8 +859,10 @@
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: Cost rounded: none.","digest":"4eaeb4723e56e5ab"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Bubble wrap, 12 in x 175 ft: To come: 0 units.","digest":"7c5e7502bf87d8eb"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: bills 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: Cost rounded: none.","digest":"4eaeb4723e56e5ab"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Bubble wrap, 12 in x 175 ft: To come: 0 units.","digest":"7c5e7502bf87d8eb"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Boxes, 18x12x12, 25 ct: Cost rounded: none; Ahead: no.","digest":"701dba180c327597"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Bubble wrap, 12 in x 175 ft: To come: 0 units; Expected: none; Canceled: none.","digest":"850dd82c12328db7"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "fabrication": {
@@ -974,8 +986,10 @@
 "Recipe: never_arrived": {"name":"Recipe: never_arrived","asked":"Stuff we ordered never shows up and nobody notices","recipe":"never_arrived","inputs":{},"every":"day"},
 "Recipe: billed_twice": {"name":"Recipe: billed_twice","asked":"We paid the same bill twice last year","recipe":"billed_twice","inputs":{},"every":"day"},
 "Recipe: price_slips": {"name":"Recipe: price_slips","asked":"Somebody typed the wrong price and it went out","recipe":"price_slips","inputs":{},"every":"day"},
-"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
-"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"}
+"Query: bills 3, as kept before": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded"],"limit":10},"every":"day"},
+"Query: purchase_orders 3, as kept before": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come"],"limit":10},"every":"day"},
+"Query: bills 3": {"name":"Query: bills 3","asked":"The bills, by item","query":{"table":"bills","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","cost_rounded","ahead"],"limit":10},"every":"day"},
+"Query: purchase_orders 3": {"name":"Query: purchase_orders 3","asked":"The purchase_orders, by item","query":{"table":"purchase_orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","to_come","expected","canceled"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).","digest":"58d0998325824eca"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -1097,8 +1111,10 @@
 "Recipe: never_arrived": {"blocks":{"list":{"says":"0 rows","digest":"dae1062f00d00585"},"later":{"says":"0 rows","digest":"dae1062f00d00585"},"young":{"says":"0 rows","digest":"dae1062f00d00585"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: billed_twice": {"blocks":{"list":{"says":"0 rows","digest":"bde3272a053acb34"},"later":{"says":"0 rows","digest":"bde3272a053acb34"},"young":{"says":"0 rows","digest":"bde3272a053acb34"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
 "Recipe: price_slips": {"blocks":{"list":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"later":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"young":{"says":"0 rows","digest":"9f5e52c55a3ac43e"},"today":{"says":"0 rows, every day","digest":"ddf2f77dae9babfd"}}},
-"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: Cost rounded: none.","digest":"dff2f29f0890a286"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: To come: 0 units.","digest":"dfc4f510b9a7f7ce"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: bills 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: Cost rounded: none.","digest":"dff2f29f0890a286"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3, as kept before": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: To come: 0 units.","digest":"dfc4f510b9a7f7ce"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: bills 3": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: Cost rounded: none; Ahead: no.","digest":"cb34e85d8e06fd7b"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: purchase_orders 3": {"blocks":{"list":{"says":"200 rows, first Bronze bushings, 2 in, 10 ct: To come: 0 units; Expected: none; Canceled: none.","digest":"1684ad5c7110ffc4"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 }
 },
@@ -1130,6 +1146,7 @@
 "customer pays": {"says":"296 links","digest":"f344b0e86b231dcf"},
 "customer paid": {"says":"1640 links","digest":"17d12d3207c75d75"},
 "customer agreed": {"says":"1 links","digest":"9db6817a59448322"},
+"customer told_you": {"says":"0 links","digest":"6b690d2c68ff5f95"},
 "customer quoted": {"says":"1 links","digest":"d6b8cc277e67689f"},
 "customer commissioned": {"says":"1 links","digest":"b3d51aef5fbb02ce"},
 "customer mold__owner": {"says":"1 links","digest":"9db6817a59448322"},
@@ -1150,6 +1167,7 @@
 "item._cite": {"says":"19 of 19","digest":"dfc2df0bc9f3319f"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
+"item.list_price_usd": {"says":"0 of 19","digest":"a5ea391525fa9278"},
 "item line_item": {"says":"7195 links","digest":"977f8d653dc1c22b"},
 "item price_item": {"says":"296 links","digest":"b928501735149335"},
 "item bought_from": {"says":"19 links","digest":"445887e8a19c8208"},
@@ -1244,6 +1262,7 @@
 "supplier_bill.credit": {"says":"1385 of 1385","digest":"dd62b4f7ccf008d9"},
 "supplier_bill.bill": {"says":"1385 of 1385","digest":"165d60aa3e9c9baf"},
 "supplier_bill.cost_rounded": {"says":"0 of 1385","digest":"b61e4e841e4a1ea8"},
+"supplier_bill.ahead": {"says":"1385 of 1385","digest":"195d72ba4d5e944b"},
 "supplier_bill._cite": {"says":"1385 of 1385","digest":"431e9a4a8d6f4b7a"},
 "supplier_bill sent": {"says":"1385 links","digest":"d6cc2216015a12c6"},
 "supplier_bill bill_item": {"says":"1385 links","digest":"d6cc2216015a12c6"},
@@ -1272,6 +1291,8 @@
 "purchase_order.lead_days": {"says":"1383 of 1384, adding to 6662","digest":"c9a22358b94efa91"},
 "purchase_order.open": {"says":"1384 of 1384","digest":"ecae1877d492e41a"},
 "purchase_order.to_come": {"says":"1384 of 1384, adding to 28","digest":"32d86f6909d47c78"},
+"purchase_order.expected": {"says":"0 of 1384","digest":"edd729026d8e2ad5"},
+"purchase_order.canceled": {"says":"0 of 1384","digest":"edd729026d8e2ad5"},
 "purchase_order._cite": {"says":"1384 of 1384","digest":"da4fa0574090eeaa"},
 "purchase_order ordered_from": {"says":"1384 links","digest":"aecf0cd83ca789a9"},
 "purchase_order po_item": {"says":"1384 links","digest":"aecf0cd83ca789a9"},
@@ -1289,6 +1310,8 @@
 "agreed_price agreed_for": {"says":"2 links","digest":"038966de9f6b9a90"},
 "agreed_price agreed_item": {"says":"1 links","digest":"080a9ed428559ef6"},
 "agreed_price lines": {"says":"0 lines of file","digest":"b6f445897f1de58d"},
+"answer told_you": {"says":"0 links","digest":"4f53cda18c2baa0c"},
+"answer lines": {"says":"0 lines of file","digest":"4f53cda18c2baa0c"},
 "quote.quote": {"says":"1 of 1","digest":"2e8591f73dbea90b"},
 "quote.account": {"says":"1 of 1","digest":"975eb2226bdffd2a"},
 "quote.date": {"says":"1 of 1","digest":"fe6ddfdf9e7edbfe"},
@@ -1378,6 +1401,7 @@
 "customer pays": {"says":"285 links","digest":"1a6261491989fadf"},
 "customer paid": {"says":"1653 links","digest":"c724146b29bdccde"},
 "customer agreed": {"says":"1 links","digest":"5dfd72d724c50f53"},
+"customer told_you": {"says":"0 links","digest":"6b690d2c68ff5f95"},
 "customer quoted": {"says":"1 links","digest":"c335f1a66ce69cfc"},
 "customer commissioned": {"says":"1 links","digest":"9db6817a59448322"},
 "customer mold__owner": {"says":"1 links","digest":"5dfd72d724c50f53"},
@@ -1398,6 +1422,7 @@
 "item._cite": {"says":"19 of 19","digest":"307b60fccbf61c21"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
+"item.list_price_usd": {"says":"0 of 19","digest":"a5ea391525fa9278"},
 "item line_item": {"says":"6831 links","digest":"745284f7e050dba6"},
 "item price_item": {"says":"285 links","digest":"96c5a4cabc2617cb"},
 "item bought_from": {"says":"19 links","digest":"445887e8a19c8208"},
@@ -1492,6 +1517,7 @@
 "supplier_bill.credit": {"says":"1356 of 1356","digest":"40566eaca4cf8e50"},
 "supplier_bill.bill": {"says":"1356 of 1356","digest":"e673fec9f7be552a"},
 "supplier_bill.cost_rounded": {"says":"0 of 1356","digest":"644b4c572a9061ef"},
+"supplier_bill.ahead": {"says":"1356 of 1356","digest":"a1d57d5bdc394ab0"},
 "supplier_bill._cite": {"says":"1356 of 1356","digest":"8605616be5be0d60"},
 "supplier_bill sent": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
 "supplier_bill bill_item": {"says":"1356 links","digest":"32a8cfdfe0e8eeaf"},
@@ -1520,6 +1546,8 @@
 "purchase_order.lead_days": {"says":"1354 of 1355, adding to 6895","digest":"218394ef8c8e52a3"},
 "purchase_order.open": {"says":"1355 of 1355","digest":"8fddee7f7a263d8e"},
 "purchase_order.to_come": {"says":"1355 of 1355, adding to 16","digest":"5134836358defa05"},
+"purchase_order.expected": {"says":"0 of 1355","digest":"8bbc5bea4951e874"},
+"purchase_order.canceled": {"says":"0 of 1355","digest":"8bbc5bea4951e874"},
 "purchase_order._cite": {"says":"1355 of 1355","digest":"ffad4e20eba84274"},
 "purchase_order ordered_from": {"says":"1355 links","digest":"7def13bf9f655f89"},
 "purchase_order po_item": {"says":"1355 links","digest":"7def13bf9f655f89"},
@@ -1537,6 +1565,8 @@
 "agreed_price agreed_for": {"says":"0 links","digest":"d0bca111f8628137"},
 "agreed_price agreed_item": {"says":"1 links","digest":"080a9ed428559ef6"},
 "agreed_price lines": {"says":"0 lines of file","digest":"b6f445897f1de58d"},
+"answer told_you": {"says":"0 links","digest":"4f53cda18c2baa0c"},
+"answer lines": {"says":"0 lines of file","digest":"4f53cda18c2baa0c"},
 "quote.quote": {"says":"1 of 1","digest":"2e8591f73dbea90b"},
 "quote.account": {"says":"1 of 1","digest":"984e08ec2434bdc7"},
 "quote.date": {"says":"1 of 1","digest":"fe6ddfdf9e7edbfe"},
@@ -1626,6 +1656,7 @@
 "customer pays": {"says":"298 links","digest":"75787e1fd0df00ce"},
 "customer paid": {"says":"1647 links","digest":"5a256f3a301c613e"},
 "customer agreed": {"says":"1 links","digest":"f40d6b03f3091b53"},
+"customer told_you": {"says":"0 links","digest":"6b690d2c68ff5f95"},
 "customer quoted": {"says":"1 links","digest":"e171e310a25d8d4a"},
 "customer commissioned": {"says":"1 links","digest":"663958e5781daa35"},
 "customer mold__owner": {"says":"1 links","digest":"f40d6b03f3091b53"},
@@ -1646,6 +1677,7 @@
 "item._cite": {"says":"19 of 19","digest":"fd7add6d47a60ab3"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
+"item.list_price_usd": {"says":"0 of 19","digest":"a5ea391525fa9278"},
 "item line_item": {"says":"7375 links","digest":"1eec4fb840346d6d"},
 "item price_item": {"says":"298 links","digest":"ffd544333e091120"},
 "item bought_from": {"says":"19 links","digest":"445887e8a19c8208"},
@@ -1740,6 +1772,7 @@
 "supplier_bill.credit": {"says":"1378 of 1378","digest":"ffe6dab5734a4a37"},
 "supplier_bill.bill": {"says":"1378 of 1378","digest":"55de6811cd0b220d"},
 "supplier_bill.cost_rounded": {"says":"0 of 1378","digest":"378b839cbe1a67e0"},
+"supplier_bill.ahead": {"says":"1378 of 1378","digest":"17dd15dfda4b339a"},
 "supplier_bill._cite": {"says":"1378 of 1378","digest":"04644bf77445fc84"},
 "supplier_bill sent": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
 "supplier_bill bill_item": {"says":"1378 links","digest":"a6ed2522aabd4f45"},
@@ -1768,6 +1801,8 @@
 "purchase_order.lead_days": {"says":"1376 of 1377, adding to 7882","digest":"f22d83dd7b9e22fc"},
 "purchase_order.open": {"says":"1377 of 1377","digest":"f401ca6b80442bc8"},
 "purchase_order.to_come": {"says":"1377 of 1377, adding to 21","digest":"dff2d43cfdf16135"},
+"purchase_order.expected": {"says":"0 of 1377","digest":"6b4b8a9d9fef6337"},
+"purchase_order.canceled": {"says":"0 of 1377","digest":"6b4b8a9d9fef6337"},
 "purchase_order._cite": {"says":"1377 of 1377","digest":"39297ba6d323423e"},
 "purchase_order ordered_from": {"says":"1377 links","digest":"626ae76e52e52672"},
 "purchase_order po_item": {"says":"1377 links","digest":"626ae76e52e52672"},
@@ -1785,6 +1820,8 @@
 "agreed_price agreed_for": {"says":"0 links","digest":"d0bca111f8628137"},
 "agreed_price agreed_item": {"says":"1 links","digest":"080a9ed428559ef6"},
 "agreed_price lines": {"says":"0 lines of file","digest":"b6f445897f1de58d"},
+"answer told_you": {"says":"0 links","digest":"4f53cda18c2baa0c"},
+"answer lines": {"says":"0 lines of file","digest":"4f53cda18c2baa0c"},
 "quote.quote": {"says":"1 of 1","digest":"2e8591f73dbea90b"},
 "quote.account": {"says":"1 of 1","digest":"6a6d0af4fbaef128"},
 "quote.date": {"says":"1 of 1","digest":"fe6ddfdf9e7edbfe"},
@@ -1874,6 +1911,7 @@
 "customer pays": {"says":"290 links","digest":"85cd29988449c7d1"},
 "customer paid": {"says":"1654 links","digest":"650ef91ed733618f"},
 "customer agreed": {"says":"1 links","digest":"8a8cd7819e5698ef"},
+"customer told_you": {"says":"0 links","digest":"6b690d2c68ff5f95"},
 "customer quoted": {"says":"1 links","digest":"ce104f6989bcd5a8"},
 "customer commissioned": {"says":"1 links","digest":"4264e46d7ef518d3"},
 "customer mold__owner": {"says":"1 links","digest":"8a8cd7819e5698ef"},
@@ -1894,6 +1932,7 @@
 "item._cite": {"says":"19 of 19","digest":"dbf631ade12bae43"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
+"item.list_price_usd": {"says":"0 of 19","digest":"a5ea391525fa9278"},
 "item line_item": {"says":"7235 links","digest":"645eedf0685ea75e"},
 "item price_item": {"says":"290 links","digest":"273e298372c2b27b"},
 "item bought_from": {"says":"19 links","digest":"445887e8a19c8208"},
@@ -1988,6 +2027,7 @@
 "supplier_bill.credit": {"says":"1354 of 1354","digest":"c5ffb8ad93e106da"},
 "supplier_bill.bill": {"says":"1354 of 1354","digest":"0c17196a007d3d55"},
 "supplier_bill.cost_rounded": {"says":"0 of 1354","digest":"ea185fc85bfe8d57"},
+"supplier_bill.ahead": {"says":"1354 of 1354","digest":"f2f32e5748da16de"},
 "supplier_bill._cite": {"says":"1354 of 1354","digest":"390edbda69d8b029"},
 "supplier_bill sent": {"says":"1354 links","digest":"24839073f1fd0e90"},
 "supplier_bill bill_item": {"says":"1354 links","digest":"24839073f1fd0e90"},
@@ -2016,6 +2056,8 @@
 "purchase_order.lead_days": {"says":"1352 of 1353, adding to 5855","digest":"8d7bc54f109ed055"},
 "purchase_order.open": {"says":"1353 of 1353","digest":"d68d17c186bf51c7"},
 "purchase_order.to_come": {"says":"1353 of 1353, adding to 79","digest":"95af54af07155d0c"},
+"purchase_order.expected": {"says":"0 of 1353","digest":"5715cf8220eead52"},
+"purchase_order.canceled": {"says":"0 of 1353","digest":"5715cf8220eead52"},
 "purchase_order._cite": {"says":"1353 of 1353","digest":"66ea74741f41117b"},
 "purchase_order ordered_from": {"says":"1353 links","digest":"3bc99fdd5123659c"},
 "purchase_order po_item": {"says":"1353 links","digest":"3bc99fdd5123659c"},
@@ -2033,6 +2075,8 @@
 "agreed_price agreed_for": {"says":"0 links","digest":"d0bca111f8628137"},
 "agreed_price agreed_item": {"says":"1 links","digest":"080a9ed428559ef6"},
 "agreed_price lines": {"says":"0 lines of file","digest":"b6f445897f1de58d"},
+"answer told_you": {"says":"0 links","digest":"4f53cda18c2baa0c"},
+"answer lines": {"says":"0 lines of file","digest":"4f53cda18c2baa0c"},
 "quote.quote": {"says":"1 of 1","digest":"2e8591f73dbea90b"},
 "quote.account": {"says":"1 of 1","digest":"ad2f2e783872d9af"},
 "quote.date": {"says":"1 of 1","digest":"fe6ddfdf9e7edbfe"},
