@@ -812,6 +812,7 @@ document.addEventListener("click", async (e) => {
     back.disabled = true;
     const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
     if (status === 401) return showSignin();
+    if (status === 200 && data.open) { view = data.view; history.replaceState(null, "", data.open); }
     if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else back.disabled = false;
     const said = $("[data-yours-said]");

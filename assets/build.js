@@ -105,7 +105,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (status !== 200) { if (line) line.textContent = data.say ?? FAIL; else said(data.say ?? FAIL); return null; }
     return data;
   }
-  const PRESS = [["data-bs-on", () => ({ do: "on", at: stage().dataset.at, as: tries() })], ["data-bs-off", (b) => ({ do: "off", name: b.dataset.bsOff })], ["data-bs-back-on", (b) => ({ do: "back_on", name: b.dataset.bsBackOn })], ["data-bs-unask", (b) => ({ do: "unask", id: b.dataset.bsUnask })]];
+  const PRESS = [["data-bs-on", () => ({ do: "on", at: stage().dataset.at, as: tries() })], ["data-bs-rename", (b) => ({ do: "rename", at: b.dataset.bsRename })], ["data-bs-off", (b) => ({ do: "off", name: b.dataset.bsOff })], ["data-bs-back-on", (b) => ({ do: "back_on", name: b.dataset.bsBackOn })], ["data-bs-unask", (b) => ({ do: "unask", id: b.dataset.bsUnask })]];
   document.addEventListener("click", async (e) => {
     const at = (s) => e.target.closest?.(s), tab = at("[data-bs-tab]");
     if (tab) return show(tab.dataset.bsTab);
