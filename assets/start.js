@@ -439,9 +439,12 @@ async function paid(answer, id, { own = false, again = false } = {}) {
   $("paid-files").hidden = false;
   $("paid-head").textContent = start.HEADLINES.paidTree;
   const paidCode = await import("/lib/paid.js").catch(() => null);
-  setLine("paid-line-1", paidCode?.dated(savedAt) ?? start.PAID_LINE);
+  setLine("paid-line-1", start.PAID_LINE);
   setLine("paid-line-2", "");
-  if (paidCode) { $("paid-builds").innerHTML = paidCode.nextHtml(); $("paid-builds").hidden = false; }
+  // the email only where it is the buyer's own to see: this browser's card page, or Stripe's own way back
+  const rows = paidCode?.details(savedAt, own || params.has("session_id") ? answer.email : null) ?? [];
+  $("paid-details").replaceChildren(...rows.map(([k, v]) => { const row = document.createElement("div"); for (const [tag, t] of [["dt", k], ["dd", v]]) row.append(Object.assign(document.createElement(tag), { textContent: t })); return row; }));
+  $("paid-details").hidden = !rows.length;
   const given = own && typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
   const sitting = given && seat(given) ? given : null;
   $("paid-app-line").hidden = Boolean(sitting);

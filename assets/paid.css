@@ -7,7 +7,7 @@
 .sp-back > .sp-top, .sp-back > .sp-foot { display: none; }
 .site.sp-back main.sp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; max-width: none; min-height: 100vh; min-height: 100dvh; margin: 0; padding: 0; background: var(--night); }
 .sp-back .sp-behind { display: grid; }
-.sp-back .sp-panel { min-width: 0; padding: 104px clamp(20px, 4.4vw, 64px) 80px; background: var(--x-ground); color: var(--x-ink); }
+.sp-back .sp-panel { min-width: 0; padding: 56px clamp(20px, 4.4vw, 64px) 80px; background: var(--x-ground); color: var(--x-ink); }
 .site.sp-back .sp-panel section { margin: 0; padding: 0; border: 0; background: none; }
 .sp-back .sp-c, .sp-back .sp-panel .stack { display: block; max-width: none; margin: 0; }
 .site.sp-back .sp-panel h1, .site.sp-back .sp-panel h2 { max-width: 36rem; margin: 0; font: 600 clamp(28px, 2.5vw, 36px) / 1.25 var(--font); letter-spacing: -0.01em; color: var(--x-ink); }
@@ -17,16 +17,18 @@
 .site.sp-back .sp-panel #paid-app:hover { background: var(--x-ink2); }
 .site.sp-back .sp-panel .cta-note { max-width: 36rem; margin-top: 12px; font-size: var(--t-14); line-height: 1.6; color: var(--x-ink2); }
 .site.sp-back .sp-panel .cta-note a, .site.sp-back .sp-panel .link-btn { font-size: inherit; font-weight: 400; color: var(--x-ink); text-decoration: underline; text-underline-offset: 3px; }
-.site.sp-back .sp-panel .pt-builds { max-width: 36rem; margin: 48px 0 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-.site.sp-back .sp-panel .pt-builds h2 { font-size: var(--t-20); line-height: 1.4; letter-spacing: 0; }
-.sp-back .pt-next { list-style: none; margin: 0; padding: 0; }
-.sp-back .pt-next li { margin-top: 16px; font-size: var(--t-16); line-height: 1.6; color: var(--x-ink2); }
-.sp-back .pt-next b { display: block; font-weight: 600; color: var(--x-ink); }
+.sp-back .sp-panel-top { display: block; margin: 0 0 40px; font-size: var(--t-14); line-height: 1.5; color: var(--x-ink3); }
+.sp-back .pt-details { max-width: 36rem; margin: 28px 0 0; padding: 20px 24px; border-radius: 4px; background: var(--x-ground2); font-size: var(--t-16); line-height: 1.5; color: var(--x-ink); }
+.sp-back .pt-details > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); }
+.sp-back .pt-details > div + div { margin-top: 10px; }
+.sp-back .pt-details dt { font-weight: 600; }
+.sp-back .pt-details dd { margin: 0; overflow-wrap: anywhere; }
 .sp-back #paid-files > .cta-note { margin-top: 32px; }
 @media (max-width: 1100px) { .site.sp-back main.sp { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
 @media (max-width: 820px) {
   .site.sp-back main.sp { grid-template-columns: minmax(0, 1fr); }
   .sp-back .sp-behind { display: none; }
   .site.sp-back .sp-panel #paid-app { width: 100%; }
-  .sp-back .sp-panel { padding-top: 56px; }
+  .sp-back .pt-details { padding: 16px; }
+  .sp-back .pt-details > div { grid-template-columns: 7.5rem minmax(0, 1fr); }
 }
