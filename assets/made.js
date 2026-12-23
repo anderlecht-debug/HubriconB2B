@@ -53,10 +53,10 @@ export function mountMade({ api, signin }) {
   const ask = (el) => { parts.ask.replaceChildren(el); el.querySelector(".md-acts button").focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
   function by() {
-    const s = data.said; if (!s) return h("p", { class: "md-by", "data-over": "" }, "Your company's own Claude wrote this, sums included.");
+    const s = data.said; if (!s) return h("p", { class: "md-by", "data-over": "" }, "Your company's own Claude wrote this, sums included. Never type a password or a card number into it.");
     const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what));
     const files = (x) => { const m = new Map(); for (const p of x.of) m.set(p.from, [...(m.get(p.from) ?? []), p.name]); return [...m].map(([f, ps]) => h("p", {}, `${list(ps)}${f ? `, ${/^(entered|set) in/.test(f) ? "" : "from "}${f}` : ""}`)); };
-    return h("details", { class: "md-by", "data-over": "" }, h("summary", {}, "Your own Claude wrote this, sums included. ", h("span", {}, "What it works with")), h("dl", {},
+    return h("details", { class: "md-by", "data-over": "" }, h("summary", {}, "Your own Claude wrote this, sums included. Never type a password or a card number into it. ", h("span", {}, "What it works with")), h("dl", {},
       s.reads.map((x) => row(x.name, files(x))), s.keeps.map((x) => row(x.name, h("p", {}, `${list(x.of.map((p) => p.name))}, entered here`))), !s.reads.length && !s.keeps.length ? row("Reads", h("p", {}, "Nothing of yours.")) : null));
   }
   /** On one that is on: whom it is closed to and why, and the owner's press that opens it to one of them, under the words that say what could happen. */
