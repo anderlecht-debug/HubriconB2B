@@ -2973,8 +2973,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-sum { font-size: var(--t-16); max-width: var(--measure); }
 .md-sheet .md-notes { padding-left: var(--s-4); list-style: disc; color: var(--ink-2); }
 .md-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-3); }
-.md-pick { display: grid; gap: 2px; min-width: 0; }
-.md-pick select { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
+.md-choice { display: grid; gap: 2px; min-width: 0; }
+.md-choice select { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
 .md-tick { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 .md-none { color: var(--ink-3); }
 .md-list { margin: 0; padding: 0; list-style: none; }
