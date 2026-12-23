@@ -145,6 +145,16 @@ function placeGap(card = $("[data-gaps]")) {
   }
 }
 
+let buildHere = null, actOpened = "";
+/** An address that names an action opens its form, ready to be typed in (lib/build_map.js planNow). */
+function openAct() {
+  const act = new URLSearchParams(businessNow() ?? "").get("act"), form = act && /^[a-z_]{1,40}$/.test(act) && actOpened !== location.hash ? $(`form[data-act="${act}"]`) : null;
+  if (!act) actOpened = "";
+  if (!form) return;
+  actOpened = location.hash;
+  const d = form.closest("details"); if (d) d.open = true;
+  const box = form.querySelector("textarea, input:not([type=hidden])"); box?.focus(); box?.scrollIntoView({ block: "center" });
+}
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
@@ -175,6 +185,8 @@ function draw({ glide = false } = {}) {
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   pages?.drawn();
+  buildHere?.drawn();
+  openAct();
   aiHere?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
@@ -290,10 +302,12 @@ async function send(file) {
   if (!got || got.ask) return unread(got?.ask ?? "I couldn't open that file. Try it again.");
   return read(file.name, got.text, { notes: got.notes });
 }
+/** Where what came of a file is said: the line of the screen they are on. */
+const saidAt = () => $("[data-said]") ?? $("[data-yours-said]");
 /** A file that was not read: the ring rests, the line says what it said before, and the reason is on the page. */
 function unread(say) {
   $(".ow-pulse")?.classList.remove("is-reading");
-  const st = $("[data-state-said]"), line = $("[data-live]"), count = $("[data-count]"), said = $("[data-said]");
+  const st = $("[data-state-said]"), line = $("[data-live]"), count = $("[data-count]"), said = saidAt();
   if (st) st.textContent = hubrisState(view).words;
   if (line) line.textContent = view.line;
   if (count) count.textContent = "";
@@ -305,7 +319,7 @@ async function take(files) {
   await sendAll(files.filter((f) => !isPaper(f)));
   if (!papers.length) return;
   // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
-  if (sitLoad() || view?.state === "setup") { const said = $("[data-said]"); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here. Papers open once your business does."; return; }
+  if (sitLoad() || view?.state === "setup") { const said = saidAt(); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here. Papers open once your business does."; return; }
   return sendPapers(papers);
 }
 /** Files chosen together (last year and this year) are read one after another, and what came of each is said by its name.
@@ -321,7 +335,7 @@ async function sendNext() {
   }
 }
 function tellIt(name) {
-  const said = $("[data-said]");
+  const said = saidAt();
   if (!said) return;
   tellings.push(`${name}: ${said.textContent}`);
   said.innerHTML = tellings.concat(!rest.length && stillNeeds ? stillNeeds : []).map((t) => `<span class="ow-told">${escHtml(t)}</span>`).join("");
@@ -329,7 +343,7 @@ function tellIt(name) {
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
-  $("[data-said]")?.classList.remove("is-unread");
+  saidAt()?.classList.remove("is-unread");
   const line = $("[data-live]");
   const count = $("[data-count]");
   if (line) line.textContent = `Reading ${name}.`;
@@ -350,9 +364,11 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
     return status >= 400 && status < 500;
   }
   view = data.view;
+  // a screen of the map is asked for again, so what waited on this file fills in where they are
+  if (businessNow() != null) await loadBusiness();
   draw();
   seen.stand(data.moved, { open: !sitLoad() });   // a setup sitting looks at nothing of the map (lib/sitting.js), so it is offered no way there
-  const told = $("[data-said]");
+  const told = saidAt();
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
   if (told && stillNeeds && !rest.length && !tellings.length) told.textContent += ` ${stillNeeds}`;
@@ -369,7 +385,7 @@ const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;"
  * without (how many, and the price of one) are asked only when it found them.
  */
 function askColumns(name, text, pick, notes = []) {
-  const at = $("[data-said]");
+  const at = saidAt();
   if (!at || !(pick?.missing?.length || pick?.dates)) return;
   const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
   const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
@@ -882,7 +898,7 @@ function arrive() {
   if (b?.on) $("[data-wiring]")?.classList.add("is-on-now");
 }
 // Build's own screen (assets/build.js): what is moved on it, turned on, turned off or said
-mountBuild({ api, showSignin,
+buildHere = mountBuild({ api, showSignin,
   async load(hash) {
     if (location.hash !== hash) { history.replaceState(history.state, "", hash); shownAt = location.href; }
     const { status, data } = await businessScreen();
@@ -899,8 +915,9 @@ mountBuild({ api, showSignin,
   } });
 /** What was built from their words opens by itself (docs/build/BUILD.md), from Built; setup shows its own next step. */
 function landOn(address) {
-  if (!address || roomNow() !== "built" || view.state === "setup") return false;
-  location.hash = address;
+  if (!address || (roomNow() !== "built" && !$("[data-bs]")) || view.state === "setup") return false;
+  // the same address answers something else now: asked for again where they are
+  if (location.hash === address) loadBusiness().then((got) => { if (got === 200) draw(); }); else location.hash = address;
   return true;
 }
 document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });

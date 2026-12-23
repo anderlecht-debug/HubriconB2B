@@ -37,9 +37,10 @@ export function mountBuild({ api, load, taken, showSignin }) {
   }
   /** What only this page knows: what was said and done since it opened, and whether the controls are folded out on a phone. */
   function dress() {
-    const box = $("[data-bs-talk]"), fold = $("[data-bs-fold]");
+    const box = $("[data-bs-talk]:not([data-own-talk])"), fold = $("[data-bs-fold]");
     if (fold) { fold.setAttribute("aria-expanded", String(open)); fold.textContent = open ? "Less" : "More"; }
     if (!box || talk.at !== stage()?.dataset.at) return;
+    box.dataset.ownTalk = "";
     for (const [mine, theirs, missed] of talk.lines) {
       const a = document.createElement("p"), b = document.createElement("p");
       a.className = "hb-said"; a.textContent = mine; b.className = "hb-line"; b.textContent = theirs;
@@ -176,6 +177,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (talk.at !== stage().dataset.at) talk = { at: stage().dataset.at, lines: [] };
     const line = [words, `${d.heard}${now !== was && !Number.isNaN(now) && !Number.isNaN(was) ? ` ${now} on it now, ${was} before.` : ""}`, d.missed ?? ""];
     talk.lines.push(line);
-    const box2 = $("[data-bs-talk]"); if (box2) { const n = talk.lines; talk.lines = [line]; dress(); talk.lines = n; }
+    const box2 = $("[data-bs-talk]"); if (box2) { delete box2.dataset.ownTalk; const n = talk.lines; talk.lines = [line]; dress(); talk.lines = n; }
   });
+  return { drawn: dress };
 }
