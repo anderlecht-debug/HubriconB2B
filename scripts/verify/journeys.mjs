@@ -2585,8 +2585,10 @@ await context.setOffline(true);
       const { rows } = await app.store.inputs(app.id), no = keys[0].split("|").at(-1), paid = rows.filter((r) => r.invoice === no);
       const csv = [["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount", "Due Date", "Paid Date"],
         ...paid.map((r) => [r.invoice, r.when, r.who, r.whoNo, r.code, `"${r.what.replace(/"/g, '""')}"`, r.qty, (r.unitCents / 100).toFixed(2), (r.cents / 100).toFixed(2), r.due, "2026-06-04"])].map((r) => r.join(",")).join("\n");
+      await page.locator('[data-td-folder="open"]').click();   // where a newer file is sent
       await page.locator("input[type=file]").first().setInputFiles({ name: "MADE-UP-paid.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
       await page.waitForFunction(() => /I read/.test(document.querySelector("[data-said]")?.textContent ?? ""));
+      await toFolder(page, "work");
       const news = await page.locator('[data-work-card="team"]').innerText();
       check("the owner's Today says it closed by itself", /Closed by itself: no longer on the list/.test(news) && /Sam Invented: 2/.test(news), news);
       await shot("owner-closed");
