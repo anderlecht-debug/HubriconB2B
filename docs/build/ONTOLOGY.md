@@ -571,7 +571,11 @@ place, so a file of this week's invoices erased the history. A line already here
 is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
-orders and what customers owe are pictures of one moment, and still take the last one's place.
+orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the
+one in use is not taken unless the owner says it is the right one.
+
+A customer's name with no customer number beside it is the one account of that name that has a number, however it is
+spelled. Where two accounts share the name, or the file gives another number, it stays on its own.
 
 An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
