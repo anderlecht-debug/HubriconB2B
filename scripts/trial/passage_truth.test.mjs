@@ -1,0 +1,114 @@
+// Every figure a file is said to have moved, set beside what it really moved (docs/build/TOGETHER.md). Two invented companies send
+// their files in several orders: the first of each kind, this week's again, the same one twice, a bill corrected, a count
+// and an order sheet that take the last one's place. The truth is counted here from the lines as they are kept before and
+// after, never by the code that said it.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { stagesIn } from "../../assets/together.js";
+import { lastDay } from "../../lib/last_day.js";
+import { ontologyOf } from "../../lib/ontology.js";
+import { namedLists, ownResult } from "../../lib/own.js";
+import { stagesOf } from "../../lib/passage_page.js";
+import { listRows } from "../../lib/work.js";
+import { appOf, listen } from "./serve.mjs";
+
+const RAW = { supplier_bill: ["bills", (r) => [r.supplier, r.bill, r.code, r.what, r.when, r.qty, r.cents]], purchase_order: ["pos", (r) => [r.supplier, r.po, r.code, r.what, r.ordered, r.qty, r.received]], order_line: ["rows", (r) => [r.who, r.invoice, r.code, r.what, r.when, r.qty, r.cents, r.paid, r.due, r.open]] };
+const bag = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return m; };
+/** How many of these are in one and not in the other, each as often as it is there. */
+const extra = (a, b) => { const left = bag(b); let n = 0; for (const x of a) { const k = left.get(x) ?? 0; if (k) left.set(x, k - 1); else n++; } return n; };
+const flat = (x) => JSON.stringify(Object.entries(x).filter(([k]) => k !== "_cite"));
+
+async function company(key, fresh) {
+  const app = await appOf({ key, day: 12, fresh }), { server, url } = await listen(app, 0), base = url.slice(0, -1), cookie = (await fetch(base + "/")).headers.get("set-cookie").split(";")[0];
+  const send = async (name, text) => {
+    const seen = [], r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json", "x-watch": "1" }, body: JSON.stringify({ file: { name, text } }) });
+    const end = (r.headers.get("content-type") ?? "").startsWith("application/x-ndjson") ? await stagesIn(r, (x) => seen.push(x)) : { status: r.status, data: await r.json() };
+    assert.equal(end.status, 200, `${name}: ${end.data.say}`);
+    return { ...Object.fromEntries(seen.map((x) => [x.stage, x])), kept: end.data.moved };
+  };
+  const inputs = async () => structuredClone(await app.store.inputs(app.id).catch(() => ({})));
+  return { send, inputs, file: async (f) => (await fetch(`${base}/files/${f}`)).text(), stop: () => { server.closeAllConnections?.(); server.close(); } };
+}
+
+/** One file sent, and every figure said of it checked. Returns what was said, in words. */
+async function check(co, name, text) {
+  const was = await co.inputs(), said = await co.send(name, text), is = await co.inputs(), day = lastDay(is.rows, is.today) || null;
+  const A = ["rows", "bills", "pos", "sheet"].some((k) => was[k]?.length) ? ontologyOf(was, day) : null, B = ontologyOf(is, day), at = (k) => `${name}, ${k}`;
+  for (const k of said.map.kinds) {
+    if (RAW[k.kind]) {
+      const [file, sign] = RAW[k.kind], a = (was[file] ?? []).map((r) => JSON.stringify(sign(r))), b = (is[file] ?? []).map((r) => JSON.stringify(sign(r)));
+      assert.equal(k.now, b.length, at(`${k.kind} now`));
+      assert.equal(k.news + k.touched, extra(b, a), at(`${k.kind} new or changed`));
+      assert.equal(k.touched, extra(a, b) - Math.max(0, a.length - b.length + k.news), at(`${k.kind} changed`));
+      const no = k.kind === "supplier_bill" ? "bill" : "po";
+      if (k.docs) assert.equal(k.docs.now, new Set(is[file].map((r) => `${r.supplier}|${r[no]}`)).size, at(`${k.kind} papers`));
+      continue;
+    }
+    const a = new Map((A?.things(k.kind) ?? []).map((x) => [x._key, flat(x)])), b = B.things(k.kind);
+    assert.equal(k.now, b.length, at(`${k.kind} now`));
+    assert.equal(k.news, b.filter((x) => !a.has(x._key)).length, at(`${k.kind} new`));
+    assert.equal(k.touched, b.filter((x) => a.has(x._key) && a.get(x._key) !== flat(x)).length, at(`${k.kind} changed`));
+  }
+  const ends = lastDay(was.rows, was.today);
+  for (const l of said.lists.rows) {
+    const own = namedLists(is.own).find((o) => o.name === l.name), shown = (i, d) => ownResult(own, i, d, { files: true, max: 1e6 }).rows.map((x) => (x.on ? x.on.key : x.who));
+    assert.equal(l.n, shown(is, day).length, at(`${l.name} today`));
+    if (l.start) { assert.deepEqual([l.on, l.off, l.changed], [0, 0, undefined]); continue; }
+    const a = new Set(shown(was, ends)), b = new Set(shown(is, day)), usd = (i) => new Map((listRows(own, i)?.rows ?? []).map((r) => [r.key, r.usd])), ua = usd(was), ub = usd(is);
+    assert.equal(l.on, [...b].filter((x) => !a.has(x)).length, at(`${l.name} came on`));
+    assert.equal(l.off, [...a].filter((x) => !b.has(x)).length, at(`${l.name} went off`));
+    assert.equal(l.changed ?? 0, [...ub].filter(([k, v]) => ua.has(k) && Math.round((ua.get(k) ?? 0) * 100) !== Math.round((v ?? 0) * 100)).length, at(`${l.name} changed`));
+  }
+  assert.deepEqual(said.map.kinds, said.kept.map.kinds, "what is kept is what was said");
+  return Object.fromEntries(stagesOf({ kind: said.read.kind, first: said.beside.first, began: said.map.began, name, ...said }).map((s) => [s.key, s.line]).concat([["rows", said.lists.rows]]));
+}
+
+const po = (was, n) => `PO Number,Supplier,Order Date,Item,Qty,Received Date\n${was.bills.slice(0, n).map((b, i) => `MU${i},${b.supplier},2026-06-0${1 + (i % 5)},${b.what.replace(/,/g, " ")},${10 + i},`).join("\n")}\n`;
+const owed = (was, n) => `Customer,Invoice No,Invoice Date,Due Date,Amount,Open Balance\n${was.rows.slice(-n).map((r) => `${r.who.replace(/,/g, " ")},${r.invoice},${r.when},2026-07-01,100.00,100.00`).join("\n")}\nMade-Up Newcomer,ZZ9,2026-06-01,2026-07-01,50.00,50.00\n`;
+const count = (was, n) => `Product Code,Product,On Hand,Date\n${[...new Map(was.rows.filter((r) => r.code).map((r) => [r.code, r])).values()].slice(0, n).map((r, i) => `${r.code},${r.what.replace(/,/g, " ")},${20 + i},2026-06-10`).join("\n")}\n`;
+
+test("a new client's first file of each kind is said to have moved only what was in it", async () => {
+  const co = await company("corvale", true);
+  try {
+    const first = await check(co, "MADE-UP-invoices.csv", await co.file("invoices.csv"));
+    assert.match(first.map, /customers.* are on it now/);
+    const bills = await check(co, "MADE-UP-bills.csv", await co.file("bills.csv"));
+    assert.match(bills.map, /1,098 supplier bill lines from 317 bills and 15 items/, "lines are not called bills, and an item only they name is new");
+    const orders = await check(co, "MADE-UP-orders.csv", po(await co.inputs(), 2));
+    assert.match(orders.map, /^2 purchase order lines from 2 orders are on it now\./);
+    const unpaid = await check(co, "MADE-UP-unpaid.csv", owed(await co.inputs(), 2));
+    assert.doesNotMatch(unpaid.map, /\d{3}/, `two lines moved a few things: ${unpaid.map}`);
+    await check(co, "MADE-UP-count.csv", count(await co.inputs(), 5));
+    // the next of a kind takes the last one's place
+    await check(co, "MADE-UP-orders-2.csv", po(await co.inputs(), 3).replace(",10,\n", ",11,2026-06-09\n"));
+    await check(co, "MADE-UP-count-2.csv", count(await co.inputs(), 6).replace(",20,", ",3,"));
+    await check(co, "MADE-UP-bills-next.csv", await co.file("next-bills.csv"));
+  } finally { co.stop(); }
+});
+
+test("bills before invoices, and the same file twice", async () => {
+  const co = await company("ashgrove", true);
+  try {
+    await check(co, "MADE-UP-bills.csv", await co.file("bills.csv"));
+    await check(co, "MADE-UP-invoices.csv", await co.file("invoices.csv"));
+    const again = await check(co, "MADE-UP-invoices.csv", await co.file("invoices.csv"));
+    assert.match(again.map, /^Nothing on it moved\./);
+  } finally { co.stop(); }
+});
+
+for (const key of ["ashgrove", "corvale"]) test(`${key}, with lists on: who came on, who went off and whose amount changed are three different things`, async () => {
+  const co = await company(key, false);
+  try {
+    const week = await co.file("next-invoices.csv"), [head, ...lines] = week.trim().split("\n");
+    await check(co, "MADE-UP-week.csv", week);
+    await check(co, "MADE-UP-bills.csv", await co.file("next-bills.csv"));
+    // the same customers buy again on the last day there is, so amounts move and few names do
+    const later = [head, ...lines.slice(0, 60).map((l, i) => l.replace(/2026-0[56]-\d\d/, "2026-06-13").replace(/,([A-Z]?\d{4,}),/, `,L${i},`))].join("\n") + "\n";
+    const { rows } = await check(co, "MADE-UP-later.csv", later);
+    const prices = rows.find((l) => l.name === "Prices left behind");
+    assert.ok(prices.changed > 0, "some stayed on it with another amount");
+    if (key === "corvale") assert.deepEqual([prices.n, prices.on, prices.off], [19, 0, 0], "the same 19 are on it, so none came on");
+    const paid = [head, ...lines.slice(0, 40)].join("\n") + "\n";
+    await check(co, "MADE-UP-again.csv", paid);
+  } finally { co.stop(); }
+});

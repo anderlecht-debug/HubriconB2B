@@ -39,7 +39,7 @@ export function watching(name) {
     on(x) {
       // told first, and again when a save by someone else had this one worked out afresh
       const { stage, ...is } = x;
-      rec = stage === "start" ? { name: is.name ?? name } : { ...rec, kind: is.kind, first: is.first, [stage]: is };
+      rec = stage === "start" ? { name: is.name ?? name } : { ...rec, kind: is.kind, first: is.first, ...(is.began == null ? {} : { began: is.began }), [stage]: is };
       put(passing(rec));
     },
     stand(moved, { open = true } = {}) { if (moved) put(passing(moved, { done: moved.at, open })); else this.stop(); },

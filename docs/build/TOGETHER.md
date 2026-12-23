@@ -22,9 +22,12 @@ has done it, with its own count and the time it took. Nothing is slowed down, an
 | Read | Lines and columns read, and what was left out, with why |
 | Set beside what you had | How many are new, already here, or changed |
 | Names joined | Which were found to be one, and which are asked about |
-| Laid on your map | What is new, by kind and by name |
-| Your software worked out again | Which lists moved, by how many, and any held |
+| Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before |
+| Your software worked out again | On each list, how many came on, went off, or stayed with another amount, and any held |
 | On Today | What needs them now, and what is new because of this file |
+
+A count is only what that file moved: the map is read before and after it, as of the same day (`lib/passage.js` movedOf). A supplier's
+bill and a purchase order are on the map a line at a time, so they are said as lines, with how many bills or orders they came on.
 
 A file that can't be read stops at the first stage and says why. While setting up, the picture stands above the steps
 and can be opened again; someone setting up for the owner sees it with no links.
@@ -83,6 +86,9 @@ and in whose words, and the version before with "Put it back", one press. Read f
 
 - `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
+- `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
+  have moved is set beside what moved, counted from the lines themselves (about 20 seconds). Run it after a change to what a
+  file is said to do.
 - `npm run verify -- app/file-through app/follow-back app/first-file-watched app/ai-builds`.
 
 ## Not covered
