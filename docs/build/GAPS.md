@@ -5,7 +5,7 @@ The map "kind of points towards gaps in their business and then we solve it" (Ha
 "Find the gaps within that itself. And plug them" (Hagen, 2026-12-22).
 "if it is a more complex solution, then it will tell them exactly what needs to happen. What it would do, and what it takes to get there." (Hagen, 2026-12-22)
 
-Read this before touching `lib/map_gaps.js` or `lib/takes.js`.
+Read this before touching `lib/map_gaps.js`.
 
 ## The path
 
@@ -15,7 +15,7 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 
 | Kind | Read from | The list it offers |
 |---|---|---|
-| Behind on paying | `lib/flow.js`, past that customer's own usual | Who owes you past due |
+| Behind on paying | `lib/flow.js`, past how that customer pays lately, or their due day where too few are paid to say | Who owes you past due |
 | Gone quiet | recipe `gone_quiet` | Hasn't ordered lately |
 | Stopped buying one item | reading `dropped` | Dropped an item |
 | Cost up more than price | recipe `cost_up_price_not` | Cost went up more than price |
@@ -30,7 +30,7 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
   show the very thing the gap is about, by name and by the lines it stands on, gets no button. The gap still stands, with what to do.
 - **"Build this" opens what we built for it** (`docs/build/BUILD.md`): what it stands on, what it found with the one they pressed followed
   back to their files, and "Turn it on". Nothing is on until they do.
-- **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest.
+- **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest. A note to one gone quiet says what they have past due.
 - **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
 - **Who is behind on paying always shows.** That rule never hides money owed: the few who owe the most show, with how many more there
   are and what they owe. In weeks when hardly any payment is marked, each customer is held to the longest they have ever
@@ -57,11 +57,9 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 
 ## When it is bigger than a list
 
-An ask nothing here builds used to end at a flat no. `lib/takes.js` now answers eight
-kinds of ask with what the software would do, what it needs from the owner (marked where it is already in), what we
-still have to build, and what they can start on today. It opens on a screen of its own, `#business?build=gap:<id>`, drawn with
-what is already in and what is missing left open (`docs/build/BUILD.md`). No date is promised. Each plan is written by hand, so it is the
-same for every business; one fitted to the business waits on the AI builder (`docs/build/AI_TESTS.md`).
+An ask nothing here builds shows the nearest we have ready, or says there is nothing ready, and either way their own AI can build the
+whole of it (`docs/build/BUILD.md`, "Nothing opens before their press"). The eight plans written by hand are gone (2026-12-23): they were the
+same for every business, and what a sentence meant can't be told from word rules.
 
 ## How true it is
 

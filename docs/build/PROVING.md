@@ -113,21 +113,24 @@ rules were tuned on the same sentences.
 
 ### Hears the gap
 
-`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer [measured]
-beside the right one: a list, a piece of
-software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong, unsure and not offered are never
-added up: wrong is another answer held up as the one, or an "I took … to mean …" that misstates its list, unsure claims nothing, and not offered is a no, or no answer, where we have the right list. No AI is asked.
+`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to "The nearest I have ready" as the app does [measured]
+(`lib/nearest.js`) and sets the lists and boards shown beside the right one: whether it is among the three, whether it is first, and
+whether nothing was shown though we have it. Nothing shown is ever called right on the page, so there is no "wrong" to count. No AI is asked.
 
-Since 2026-12-23 a list or board is only held up beside their words. The first rule that day refused every list that lacked the main
-thing they said, which took right answers down with the wrong ones. The rule now refuses only what the words contradict, and says what the rest was taken to mean:
+The measure changed on 2026-12-23. Until then one answer was held up as the one, with what we took their words to mean, and that was
+scored right or wrong. The old scores stand beside the new, not against them.
 
-| The three sets: before, the strict rule, now | Right | Wrong | Not offered though we have it | Basis |
-|---|---|---|---|---|
-| A tester's 98 | 80, 67, now 79 | 0, 0, now 0 | not counted, 22, now 3 | [measured: on invented sentences] [count] |
-| The builder's own 99 | 79, 66, now 81 | 0, 0, now 0 | not counted, 26, now 1 | [measured: on invented sentences] [count] |
-| The 118 once unseen | 54, 42, now 54 | 12, 7, now 5 | not counted, 44, now 9 | [measured: on invented sentences] [count] |
+| Of the sentences we have an answer for | Among the three | First | Nothing shown | Old measure: right, wrong | Basis |
+|---|---|---|---|---|---|
+| A tester's, 78 of 98 | 54 | 48 | 7 | 79, 0 | [measured: on invented sentences] [count] |
+| The builder's own, 83 of 99 | 69 | 67 | 6 | 81, 0 | [measured: on invented sentences] [count] |
+| Once unseen, 106 of 118 | 81 | 71 | 4 | 54, 5 | [measured: on invented sentences] [count] |
 
-Of the 163 that want a list we have, 103 were given it before, 58 had it held up under the strict rule and 101 have it held up now. [measured: on invented sentences] [count] The scores below are from the day before either rule.
+The old right also counted a limit said plainly and a plan for something bigger, and both of those answers are gone. Of the sentences that
+want a list and nothing else, the right one is among the three for 159 of 165 and first for 146. [measured: on invented sentences] [count]
+What is missed is nearly all asks for whole software. All three sets have been read and worked on since they were written, so none says how it hears a new
+sentence. Of the 48 sentences we have nothing for, 33 still show something near. [measured: on invented sentences] [count]
+The scores below are from the measure before.
 
 This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
 One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]
@@ -153,20 +156,12 @@ A test holds the wrong ones where they are, and holds the app and the owner's ow
 
 ### Nothing opens before their press
 
-`node --test lib/covers.test.mjs` puts 196 asks to the gap box as the app does (`docs/build/BUILD.md`). [sourced: scripts/trial/whole_asks.json] [count]
-It fails if a list or a board opens before a press, or if a word that means something is neither in the sentence beside their words, nor
-told back as what it was taken to mean, nor in the part said to be left out. It reads the words with a reader of its own, not the product's.
+`node --test lib/nearest.test.mjs` puts the 281 asks in `scripts/trial/whole_asks.json` and the three sets above to the gap box as the app does [measured] [count]
+(`docs/build/BUILD.md`). It fails if a list or a board opens before a press, or if the page holds a word that isn't theirs, a list's own
+sentence or one of the page's fixed words. It fails too if a list's sentence changes with what was typed. None opens today, and 17 of the 281 are told we have nothing ready. [measured: on invented sentences] [count]
 
-| Asks | Opened before a press | Basis |
-|---|---|---|
-| 40 written before the first check was | 0 | [measured: on invented sentences] [count] |
-| A tester's 17 | 0 | [measured: on invented sentences] [count] |
-| 24 written after it | 0 | [measured: on invented sentences] [count] |
-| A tester's 75 new ones, four opened wrong in silence before | 0 | [measured: on invented sentences] [count] |
-| 40 written before like words were let through | 0 | [measured: on invented sentences] [count] |
-
-It refuses more for that: 55 are held up to be pressed, 1 opens on what it would take, and 100 are told it can't be made from words [measured: on invented sentences] [count]
-here yet or asked for more. Some of those are right readings turned down.
+`node --test lib/in_the_last.test.mjs` holds "in the last N days" to the raw lines at both edges, on both invented companies, for the lists,
+the search box and the nearest list. The last day counts as one of the N, so there is one way to count them (`lib/last_day.js` `inLast`).
 
 ### Their own kinds
 

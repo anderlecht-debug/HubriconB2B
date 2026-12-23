@@ -50,14 +50,17 @@ test("the route is the real one: no session is a 401, and the owner's sees their
   assert.deepEqual(view.yours.lists.map((l) => l.name), ["Prices left behind", "Late on their usual", "Past due", "Cutting fluid watch"]);
 });
 
-test("the click-through a film makes: a gap said is heard and held up beside the words, Keep builds it, and it is on Yours", async () => {
+test("the click-through a film makes: a gap said is kept and opens nothing, their press on the nearest opens it, Keep turns it on, and it is on Yours", async () => {
   const said = await owner({ gap: { do: "say", words: "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?" } });
   assert.equal(said.status, 200);
   const a = await said.json();
-  assert.match(a.said, /Look at what I made of it beside what you said, before any of it opens\./);
+  assert.equal(a.said, "Kept in your words. Nothing opens until you press it.");
   assert.match(a.open, /^#business\?build=gap%3A/);
   const gap = a.view.yours.gaps.list.at(-1);
-  assert.deepEqual([gap.mine, gap.state, gap.name], [true, "ready", "Suppliers that went up"]);
+  assert.deepEqual([gap.mine, gap.state, gap.name ?? null], [true, "heard", null]);
+  const { html } = await (await fetch(at(`/api/owner?business=${encodeURIComponent(`build=gap:${gap.id}`)}`), { headers: { cookie } })).json();
+  const opened = (await (await owner({ gap: { do: "open", id: gap.id, key: /data-gap-open="([^"]+)"/.exec(html)[1] } })).json()).view.yours.gaps.list.at(-1);
+  assert.deepEqual([opened.state, opened.name], ["ready", "Suppliers that went up"]);
   const kept = await owner({ own: { do: "keep", key: `g:${gap.id}` } });
   assert.equal(kept.status, 200);
   const b = await kept.json();

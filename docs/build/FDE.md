@@ -291,15 +291,13 @@ What comes out is one of the recipe book's lists, a reading, a measure or a quer
 it makes the list meant for 45, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
 Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs` and `node scripts/trial/said_bench.mjs`.
 
-**Four answers (2026-12-22).** Before it is settled which list a sentence means, it is settled what kind of answer it wants
-(`lib/own_propose.js` readingsOf). To know something from files they already send is a list. To keep track of something,
-plan it or run it is a piece of software, and so is a thing named with the steps it moves through (`lib/takes.js` namesSteps). A list of what
-only gets in by hand, such as quotes, is never chosen while none is in, since it would come up empty. For software
-the words are handed over to what composes one (`compose`, `lib/owner_gaps.js`). What
-Hubris never does (send, write into their accounting, take their customers' orders) or cannot see in their files is said in one plain
-line (`lib/takes.js` LIMITS). Anything else is not sure: the closest choices are offered and nothing is called built. The app and the
-owner's own AI go through the same choice, and a test holds them to one answer. A sentence that asks for two or three things
-gets each. A condition no list draws is named as left out, never dropped in silence.
+**The nearest, never a verdict (2026-12-23).** What they type is kept, and up to three lists or boards near it are shown by what each
+shows, with a button to open one. No sentence of ours says what theirs meant (`lib/nearest.js`, `docs/build/BUILD.md`). To know something
+from files they already send is a list. To keep track of something, plan it or run it is a piece of software, and so is a thing named with
+the steps it moves through (`lib/takes.js` namesSteps): that only decides which is shown first. A plain question gets the search box's
+answer. Where nothing is near it says so, and their own AI can build it. The app and the
+owner's own AI go through the same choice, and a test holds them to one answer. In a sentence that asks for
+two or three things, a list near any of them can be shown.
 
 **What only one business has (2026-12-22).** No lesson can teach the ear a press or a bee yard, because each business names
 its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` reads those sentences against that one

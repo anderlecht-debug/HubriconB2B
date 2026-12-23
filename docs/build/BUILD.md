@@ -7,7 +7,7 @@ their business as we want to be the foundation." (Hagen, 2026-12-22)
 The signed-in software is for a desktop only. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only. It's a software solution after all." (Hagen, 2026-12-22)
 
 So there is one place, called Build. It opens on one box, which asks what they still do by hand, with what they
-have built beside it. Once they say it, the talk is on the left: what they said, what we took it to mean, the pieces it is made of,
+have built beside it. Once they say it, the talk is on the left: what they said, the pieces it is made of,
 and the box to say what to change. The working software is on the right, on their own numbers, under two tabs:
 
 - **Your software** is the list itself, working: its controls move the rows as they are moved, and each row has its own
@@ -35,44 +35,36 @@ Read this before touching `lib/build_map.js`, `lib/build_trace.js`, `lib/build_s
 | `#business?build=<name>&box=b&row=<key>` | "How it's built", with that box pressed and that row followed back |
 | `#business?app=new&words=<words>` | A whole piece of software made from their words (`docs/build/SOFTWARE.md`), to try before it is turned on |
 | `#business?build=ai:<id>` | A list their own AI built, waiting for their yes (`docs/build/TOGETHER.md`): the same drawing, what Argo checked, and the one it would replace beside it |
-| `#business?build=gap:<id>` | What was made of something they typed, held up beside their words until they press it; `gap:<id>:2` is the second thing the same sentence asked for. Something bigger (`lib/takes.js`) opens on what it would do and what it takes. Once something is built from that gap, it opens the build |
+| `#business?build=gap:<id>` | "The nearest I have ready" for something they typed. Once one is opened from it, it opens the build |
 | `#built` | Build before anything is said: the box on the left, one table of their software on the right, and one drawing of it all under "How it all connects" |
 
-Telling Hubris a gap (`POST /api/owner { gap: { do: "say", words } }`) answers with `open`, one of these addresses, and
-the browser goes there. So does picking what they meant (`do: "mean"`), and saying the same gap again. Where nothing
-we can make shows what they asked for, `open` is null and they stay in Build, told which part of it is missing.
+Telling Hubris a gap (`POST /api/owner { gap: { do: "say", words } }`) keeps the words and answers with `open`, one of these
+addresses, and the browser goes there. "Open this one" sends `{ gap: { do: "open", id, key } }`, and `key` is worked out again from the
+same words, so a request never carries a list. If the list has changed since, nothing opens and they are told to say it again.
 
 ## Nothing opens before their press
 
-A list that is not the one they asked for, offered as if it were, costs more trust than a question. So does a no to an owner whose
-list we have, only because they said it another way. So nothing made from typed words opens as finished
-(`lib/covers.js`, `checkScreen` in `lib/build_stage.js`). First, side by side:
+Three rounds of tests showed that word rules can't say truthfully what a sentence meant. So the page no longer tries: it says what it
+has, never what they meant, and real understanding is left to the owner's own AI. "The nearest I have ready"
+(`lib/nearest.js`, `nearScreen` in `lib/build_stage.js`) shows:
 
-- **You said:** their own words, with the ones it doesn't cover underlined.
-- **What I'd open:** in one sentence, exactly what this list or board shows, read off the list itself, with its columns and its day.
-  A stretch or an amount read another way is said here too, as in `I count “a month” as more than 30 days`.
-- **How I read your words**, in two parts. *What I took it to mean:* each thing they said another way, beside the list's own words for
-  it, as in `I took “behind on their bills” to mean invoices past their due day` (`lib/taken.js`). Like words may find the list, and every
-  use of one is shown here. Less and stopped are never alike, nor are a customer and a regular. *What this leaves out:* every other
-  phrase with a word that carries meaning and isn't in that sentence. Listing too much is fine, missing one is not. Where a second
-  condition is left out ("and", "but", "only"), it says the list shows more than they asked for.
+- **Their own words**, as typed, in the box to change.
+- **Up to three lists or boards**, best first. Each has its name, one sentence of what it shows, how many it finds today with the
+  first two names, and "Open this one". The sentence is made from the list's own rule (`lib/shows.js`), with the item, the amount and
+  the days it is set to. The same list says the same thing whatever was typed.
+- **"None of these is it"**, just as plain: their own AI builds the whole of it, with their words carried over. Where no AI of theirs may
+  be connected, their words are kept and it says so.
 
-Then two buttons, "Yes, open it" and "That's not it". The press is kept with the sentence it was given for (`setup.opened`), so a
-list that has come to show something else is held up again. Both parts stay on the draft after it opens.
+With nothing near it says "I have nothing ready for that" and goes to the last part. A plain question (`how much xylene did we buy this
+quarter`) gets the search box's answer, above the lists.
 
-- **The words contradict it:** an opposite, a comparison we don't make, a count or an amount the list doesn't give, or another thing
-  being listed. Then it is a no: the part that is missing, what comes nearest and that it isn't what they asked (never the opposite of
-  it), and that their own AI can build it. Words that are only different are never a no.
-- **It could be either of two lists** ("who is slipping"): both are shown with their sentences, and they choose.
-- **The second thing in one sentence** is said with what it shows and what it leaves out, and held up on its own.
-- **What they said on the call** is held up the same way. What they wished for is an ask and held to all of this; what gets in
-  their way is a description, so a list for it is never dropped, only held up.
-- **On their first day** the same three stand on the page they are on.
-- **The asks we wrote ourselves** (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
-- **A company they name** is no kind of thing to keep, so no board is called after one.
+No sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's
+answers. What decides the order is never shown (`fitsWords` in `lib/shows.js`): said with a no, a list with none in its rule goes last,
+and the plain opposite, or a list of the shop's own shelf for an ask about customers, isn't shown.
 
-`lib/covers.test.mjs` puts every ask tried so far through the app, 196 of them, and fails if one opens before a press or [sourced: scripts/trial/whole_asks.json] [count]
-if a word that means something is neither in the sentence, nor told back as what it was taken to mean, nor in the part left out (`docs/build/PROVING.md`).
+The asks we wrote ourselves (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
+`lib/nearest.test.mjs` puts every ask we have through the app. It fails if one opens before a press, or if the page holds a word that
+isn't theirs, a list's own sentence or one of the page's fixed words.
 
 ## A name follows its rule
 
@@ -101,7 +93,6 @@ Nothing on the screen is typed for the look of it.
 | `draft` | Waiting for your yes | Their own AI built it. Turn it on, change it first, or leave it off |
 | `waits` | Waiting on what it needs: "Waiting on a stock count" | It needs a file, or a first quote, that is not in. Its button brings it |
 | `stuck` | Can't be worked out today | Held after a change to its parts, or too much to work out |
-| `plan` | Not built yet | Asked for, and nothing is built from it |
 
 ## One of them, followed back
 
@@ -152,7 +143,6 @@ app/build-waits app/shape app/shelf app/ai-builds app/today-names`, at a desktop
 - "Build something for this", from a row on Today or a thing on the map: the screen can draw the thing over the box, and nothing opens it that way yet.
 - Rows given to a person show in "Where you see it" for a list that is on. One only ready can't be given out, so its drawing
   has one box there.
-- A bigger ask is drawn from the plan we wrote for it by hand (`lib/takes.js`), not fitted to the business yet.
 - Speed on a very big business is held back by working the lists out, not by this screen.
 
 ## Next action

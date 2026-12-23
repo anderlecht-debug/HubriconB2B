@@ -744,6 +744,9 @@ finish, finished jobs to invoice. A step with nothing in it is not shown.
 - **Past the usual** is set by that customer's or supplier's own last year where 5 or more of theirs are done, else by
   everyone's, and by the due date where that is later: a quarter longer than 9 in 10 of theirs took, and a week at least.
   One with neither a usual of their own nor a due date is named only at twice everyone's.
+- **A customer is judged by how they pay lately** (2026-12-23). Where the longest of their last 8 is well under what the year allowed, that [inference] [count]
+  is what they are held to, so one who used to be slow and got better is named sooner. One with too few paid to have a usual is held to
+  the due day, and a new customer's unpaid invoices are never taken for ones nobody marked. The card says it goes by the due day.
 - **What was never marked is not late.** It reads the same as what never happened, so the card says these apart: weeks in
   which many were never marked, a customer with nothing marked at all, anything open over a year, and, where it happens
   often, ones that later ones have overtaken. Days are counted to the last day anything was marked, so an old export is
