@@ -4,8 +4,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { cleanInputs, cleanProposal } from "../../lib/ai_read_back.js";
-import { aiFields, cutSaid } from "../../lib/ai_words.js";
+import { cleanInputs, cleanLine, cleanProposal, exactIn, namesKnown } from "../../lib/ai_read_back.js";
+import { aiFields, cutSaid, plainWords } from "../../lib/ai_words.js";
+import { workOut } from "../../lib/own.js";
+import { orderRows } from "../../lib/paperwork.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { wayOf } from "../../lib/passage_page.js";
 import { hands } from "./telltale_hands.mjs";
@@ -29,10 +31,56 @@ test("a quote mark in the AI's words is out at the door, and out of what was kep
   assert.equal((await row(co, "quote")).what, CLEAN);
   const kept = { setup: { rows: { proposals_kept: ["p1"], entered: { quote: [{ quote: "Q-1", what: CLAIM, by: "proposal", ai: { what: CLAIM } }, { quote: "Q-2", what: CLAIM, by: "action" }, { quote: "Q-3", what: 'The "good" one', by: "typed" }, { quote: "Q-4", what: '6" pipe', by: "action" }] } } } };
   const [one, two, three, four] = cleanInputs(kept).setup.rows.entered.quote;
-  assert.deepEqual([one.what, two.what, three.what, four.what], [CLEAN, CLEAN, 'The "good" one', '6" pipe']);
+  assert.deepEqual([one.what, two.what, three.what, four.what], [CLEAN, CLAIM, 'The "good" one', '6" pipe'], "where nobody kept who wrote it, it may be the owner's typing, so it stays");
   assert.deepEqual(aiFields(one), ["what"], "still the AI's once it is clean");
-  assert.equal(cleanInputs({ setup: { rows: { ...kept.setup.rows, proposals_kept: [] } } }).setup.rows.entered.quote[1].what, CLAIM, "no proposal was ever kept, so it is the owner's own typing");
+  // a line of the log, a list that is off, and the marks that only look like quotes
+  const said = cleanLine({ what: "acted", detail: { action: "log_quote", proposed_by: "assistant", args: { what: CLAIM, total_usd: 5 } } });
+  assert.deepEqual(said.detail.args, { what: CLEAN, total_usd: 5 });
+  const off = { setup: { rows: { turned_off: [{ at: "2026-06-01", own: { name: CLAIM, proposed: "ai:1", query: { of: "order", where: [] } } }] } } };
+  assert.equal(cleanInputs(off).setup.rows.turned_off[0].own.name, CLEAN);
+  for (let c = 0x2032; c <= 0x2037; c++) assert.equal(plainWords(`fine${String.fromCharCode(c)} and so on`), "fine and so on", c.toString(16));
   assert.equal(cleanProposal({ change: { action: "log_quote", args: { what: CLAIM }, why: CLAIM } }).change.why, CLEAN);
+});
+
+test("a name in their files is kept as the files write it, at the door and read back, however its quote marks were sent", () => {
+  const known = namesKnown([[{ who: "Harlan\u2019s Cabinets" }, { who: 'Joe "Red" Smith' }, { what: "Cl\u00e9 d\u2019Angelo 1/2\u2033" }]]);
+  for (const s of ["Harlan's Cabinets", "Harlan\u2019s Cabinets", "harlan\u2018s cabinets"]) assert.equal(plainWords({ value: s }, known).value, "Harlan\u2019s Cabinets");
+  assert.equal(plainWords({ value: "Joe \u201cRed\u201d Smith" }, known).value, 'Joe "Red" Smith');
+  assert.deepEqual(plainWords({ value: 'oe "Red"', name: 'oe "Red"' }, known), { value: 'oe "Red"', name: "oe Red" }, "a part of a name counts in a condition alone");
+  assert.equal(plainWords({ value: CLAIM }, known).value, CLEAN);
+  const args = { query: { where: [{ property: "account", op: "=", value: 'Joe "Red" Smith' }] } }, change = { action: "keep_list", target: { key: "Joe", title: "Joe" }, args, ...exactIn(args) };
+  assert.deepEqual(change.exact, ['Joe "Red" Smith']);
+  assert.deepEqual(cleanProposal({ change }).change.args, args, "read back the same with no file at hand");
+  assert.equal(cleanProposal({ change: { ...change, exact: undefined } }).change.args.query.where[0].value, "Joe Red Smith", "only what our door said");
+});
+
+test("a list about a customer with quote marks in the name finds the same rows tried, waiting and kept", async () => {
+  const co = await company(), names = ["Harlan\u2019s Cabinets", 'Joe "Red" Smith'], file = ["Customer,Invoice No,Invoice Date,Due Date,Product,Amount", ...names.flatMap((n, i) => [1, 2, 3].map((k) => `"${n.replace(/"/g, '""')}",MU-${i}${k},2026-06-0${k},2026-07-0${k},Made-up peg,100.00`))].join("\n");
+  assert.equal((await co.owner.post({ file: { name: "MADE-UP-quotes.csv", text: file } })).status, 200);
+  for (const [i, sent] of ["Harlan's Cabinets", 'Joe \u201cRed\u201d Smith'].entries()) {
+    const r = await co.use("keep_list", { name: `Theirs ${i}`, asked: "what they bought", tool: { name: `Theirs ${i}`, of: "order", where: [{ property: "account", op: "=", value: sent }], blocks: [{ id: "rows", block: "table", show: ["account", "order", "left_usd"], limit: 50 }] } });
+    assert.ok(r.ok, r.says);
+    const p = co.app.store.proposed.at(-1);
+    assert.equal(p.change.args.tool.where[0].value, names[i]);
+    assert.equal((await co.answer(p, true)).status, 200);
+    const now = await co.inputs(), own = now.own.find((o) => o.name === `Theirs ${i}`);
+    assert.equal(workOut(own, now, "2026-06-13").shown.total, 3, names[i]);
+  }
+});
+
+test("a supplier their AI put on an item is named over the order that goes to them", async () => {
+  const co = await company(), ont = ontologyOf(await co.inputs()), it = ont.things("item").find((i) => i.sold);
+  const r = await co.use("propose", { action: "edit", target: { kind: "item", key: it._key }, args: { property: "supplier", value: "MADE-UP Vq Supply" }, why: "asked for" });
+  assert.ok(r.ok, r.says);
+  await co.answer(co.app.store.proposed.at(-1), true);
+  const make = async () => { const now = await co.inputs(), g = orderRows(now, ontologyOf(now), { kind: "item", keys: [it._key] }).suppliers[0], n = (now.setup.paperwork?.n ?? 0) + 1;
+    const made = await co.owner.post({ paperwork: { do: "make", doc: "purchase_order", orders: [{ supplier: g.key, po: `MU-${n}`, lines: [{ key: it._key, qty: "5", each: "2", on_order: String(g.rows[0].on_order ?? 0) }] }] } });
+    assert.equal(made.status, 200, made.data.say);
+    const o = (await co.inputs()).setup.paperwork.orders.at(-1);
+    return over((await co.owner.screen(`batch=purchase_order&made=${o.run}`)).data.html); };
+  assert.match(await make(), /^Your AI filled in To \u201cMADE-UP Vq Supply\u201d\./);
+  assert.equal((await co.owner.post({ act: { name: "edit", kind: "item", key: it._key, args: { property: "supplier", value: "MADE-UP Own Supply" }, today: "2026-06-13" } })).status, 200);
+  assert.equal(await make(), "", "the owner named this one");
 });
 
 test("over a paper each thing their AI filled is named once, the amount and the day as much as the words", async () => {

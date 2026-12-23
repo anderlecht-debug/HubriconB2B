@@ -107,7 +107,10 @@ Of 98 honest lists, 14 were turned away [measured: independent test, 2026-12-23]
   its page says "From your AI", not "You typed this". On a paper for a customer the words stand plain, and the owner's screen names
   above it each field the AI filled with what it gave, amounts and days too, each once, and says to read them first. That line is not printed.
 - **Where nobody can say who wrote it, we don't guess.** An entry from before 2026-12-23 in a business that has said yes to a proposal is never said to be
-  typed by the owner, and the paper made from it is warned over.
+  typed by the owner, and the paper made from it is warned over. Its words stay as they were typed, quote marks too.
+- **A value that has to match their files is kept as the files write it** (`namesKnown`, `lib/ai_read_back.js`): `Harlan’s` and `Harlan's` find the
+  same customer. The connector's door keeps those values beside the proposal, so it reads back the same.
+- **A list whose trial found rows and which finds none now is held.** It says how many its AI found, can't be turned on, and is never shown as empty.
 - **A second one of the same is asked about.** If the owner logged the AI's quote by hand meanwhile, the card asks whether this is a second one before a yes.
 - **When the owner changes one step of a sum, only that step becomes theirs.** The sums built on it keep their working.
 - **Argo says only what it checked:** that every figure is worked out from their files, with how shown beside each. No tick says a figure is right.
