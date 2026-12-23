@@ -15,12 +15,12 @@ before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = 
 after(async () => { await browser?.close(); server?.closeAllConnections?.(); server?.close(); });
 
 /** A piece open on the screen, with the browser's print window counted and not shown: what would be on paper when it opened is kept in window.printed. */
-async function piece({ html, css = "", js = "" }) {
+async function piece({ html, css = "", js = "", settled = 700 }) {
   const manifest = { name: "Shop floor", does: "Shows the floor." }, m = checkManifest(manifest, { map });
   const { piece: made } = await app.built.addVersion(app.id, { piece: null, manifest: m.manifest, files: { "manifest.json": JSON.stringify(manifest), "index.html": `<main>${html}</main>`, "style.css": css, "app.js": `${js}\ndocument.body.append("done");` }, at: new Date(Date.now() + (at += 1)).toISOString() });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), p = await ctx.newPage(); await p.addInitScript(() => { window.asked = 0; window.print = () => { window.asked += 1; dispatchEvent(new Event("beforeprint")); window.printed = document.querySelector("body > .mdp")?.textContent; dispatchEvent(new Event("afterprint")); }; });
   await p.goto(`${url}/#business?piece=${made.id}`); let f = null; for (let i = 0; i < 150 && !(f = p.frames().find((x) => x.url().endsWith("/built-frame") && x.parentFrame())); i += 1) await wait(100);
-  await f.waitForFunction(() => document.body.innerText.includes("done"), null, { timeout: 15000 }); await wait(700); return { p, f, close: () => ctx.close() };
+  await f.waitForFunction(() => document.body.innerText.includes("done"), null, { timeout: 15000 }); await wait(settled); return { p, f, close: () => ctx.close() };
 }
 /** Every run of words on the paper and where it stands, on a sheet as wide as the paper's own. */
 const paper = (p) => p.evaluate(() => {
@@ -82,20 +82,27 @@ test("what can't be on the paper is said before the print window, from a button 
 
 test("a piece that lies about where its words stand gets out nothing but words, and holds nothing up", async () => {
   const w = await piece({ html: "<h2>Bays</h2>" }), got = await w.p.evaluate(async () => {
-    const { hold } = await import("/assets/made-paper.js"), bad = `<img src=x onerror="window.taken=1">`, big = 1e308, f = document.querySelector(".md-box iframe"), loop = { t: "div", k: ["a"], i: [1] }; loop.k.push(loop); const all = [], t0 = performance.now();
+    const { hold } = await import("/assets/made-paper.js"), bad = `<img src=x onerror="window.taken=1">`, big = 1e308, f = document.querySelector(".md-box iframe"), loop = { t: "div", k: ["a"], i: [1] }; loop.k.push(loop); let sets = 0; const all = [], t0 = performance.now();
+    const at_ = [[0, 0], [300, 0], [300, 40]].map(([x, y]) => [x, y, 60, 20]);   // words that have to be set again, one by one
     for (const [seen, tree] of [
+      [at_.map((p, i) => ({ i: i + 1, p, z: 14, l: i ? [] : [[bad, p], [bad, [0, 20, 60, 20]]] })), { t: "div", k: at_.map((r, i) => ({ t: "div", k: [bad + i], i: [i + 1], r, put: true })) }],
       [[{ i: 1, w: bad, p: [0, 0, big, big], z: big, l: [[bad, [NaN, "x", {}, null]]] }, { i: 2, w: bad, p: [bad, 0, -5, 9] }, { i: "x" }, null, 7, { i: 1e9, w: bad, p: [0, 0, 9, 9], k: bad }], { t: "div", k: ["a", { t: "p", k: [bad], i: [2], r: [big, -big, NaN, 0], put: true }], i: [1], r: "x", more: [2, 1e9, bad], edge: bad, real: true }],
       [Array.from({ length: 5000 }, (_, i) => ({ i: i + 1, p: [i % 7, i % 5, 500, 500], z: 9 })), { t: "div", k: Array.from({ length: 5000 }, (_, i) => ({ t: "span", k: ["w" + i], i: [i + 1], put: true, r: [i % 7, i % 5, 500, 500] })) }],
       [[{ i: 1, p: [0, 0, 5, 5] }], loop], [{ length: 1e9 }, { t: "svg", box: [big, bad], r: [bad], k: [{ t: "word", k: [bad] }, { t: "path", a: { d: bad, transform: "url(x)" } }, { t: "script" }], i: [1] }], "x", null].map((x) => (Array.isArray(x) ? x : [x, { t: "p", k: ["ok"] }]))) {
-      hold(f, "Bad", { pages: [tree], seen, cells: seen }); dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); all.push([out.querySelectorAll("img, script, iframe, a, link").length, /url\(/.test(out.outerHTML)]); dispatchEvent(new Event("afterprint"));
+      hold(f, "Bad", { pages: [tree], seen, cells: seen }); dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); sets += out.querySelectorAll(".mdp-stage").length; all.push([out.querySelectorAll("img, script, iframe, a, link").length, /url\(/.test(out.outerHTML)]); dispatchEvent(new Event("afterprint"));
     }
-    return { all, taken: window.taken ?? null, ms: performance.now() - t0 };
+    return { all, sets, taken: window.taken ?? null, ms: performance.now() - t0 };
   }); await w.close();
-  assert.ok(got.all.length === 6 && got.all.every(([n, u]) => n === 0 && !u), JSON.stringify(got.all)); assert.equal(got.taken, null); assert.ok(got.ms < 20000, `${Math.round(got.ms)} ms`);
+  assert.ok(got.all.length === 7 && got.all.every(([n, u]) => n === 0 && !u), JSON.stringify(got.all)); assert.ok(got.sets > 0, "some of it was set again"); assert.equal(got.taken, null); assert.ok(got.ms < 20000, `${Math.round(got.ms)} ms`);
 });
 
-test("a long piece printed the moment after a change says it was still catching up, and leaving a box somebody typed in is no change", async () => {
-  const w = await piece({ html: `<button id=b>Go</button><p>Total <b id=t>100</b></p><div id=l></div>`, js: `for (let i = 0; i < 4000; i += 1) { const p = document.createElement("p"); p.textContent = "line " + i; document.querySelector("#l").append(p); } document.querySelector("#b").onclick = () => { document.querySelector("#t").textContent = "999"; };` });
-  await wait(2500); await w.f.locator("#b").click(); const now = await paper(w.p); assert.ok(/still catching up/.test(now.said.join()) || /Total 999/.test(now.text), now.text.slice(0, 200)); await wait(4000); const then = await paper(w.p); assert.deepEqual(then.said, []); assert.match(then.text, /Total 999/); await w.close();
-  const box = await piece({ html: `<input id=q value=10><input id=t readonly value=45>`, js: `document.querySelector("#q").oninput = (e) => { document.querySelector("#t").value = e.target.value * 4.5; };` }); await box.f.locator("#q").fill("20"); await wait(1500); await box.f.locator("#q").evaluate((e) => e.blur()); await wait(30); const got = await paper(box.p); assert.deepEqual(got.said, []); assert.match(got.text, /20 90/); await box.close();
+test("printed the moment after a change, a long piece has the change or says it was still catching up, and leaving a box somebody typed in is no change", async () => {
+  const lines = (n) => `for (let i = 0; i < ${n}; i += 1) { const p = document.createElement("p"); p.textContent = "line " + i; document.querySelector("#l").append(p); }`;
+  const w = await piece({ html: `<button id=b>Go</button><p id=t>Total 100</p><div id=l></div>`, settled: 0, js: `${lines(4000)} let n = 100; document.querySelector("#b").onclick = () => { document.querySelector("#t").textContent = "Total " + (n += 1); };` });
+  // printed as soon as it opened, and pressed the moment the print window is gone: while it prints nothing in it is drawn, and it catches up afterwards
+  await w.p.evaluate(() => dispatchEvent(new Event("beforeprint"))); await w.p.emulateMedia({ media: "print" }); await wait(2500); await w.p.emulateMedia({ media: "screen" }); await w.p.evaluate(() => dispatchEvent(new Event("afterprint")));
+  for (let i = 0; i < 25; i += 1) { const now = await w.f.evaluate(() => { document.querySelector("#b").click(); return document.querySelector("#t").textContent; }); await wait(30); const got = await paper(w.p); assert.ok(got.text.includes(now) || /still catching up/.test(got.said.join()), `press ${i + 1}: the screen says ${now}, the paper ${/Total \d+/.exec(got.text)}, and nothing says it is late`); }
+  await wait(4000); const then = await paper(w.p); assert.deepEqual(then.said, []); assert.match(then.text, /Total 125/); await w.close();
+  const box = await piece({ html: `<input id=q value=10><input id=t readonly value=45><div id=l></div>`, js: `${lines(1000)} document.querySelector("#q").oninput = (e) => { document.querySelector("#t").value = e.target.value * 4.5; };` });
+  await box.f.locator("#q").fill("20"); await wait(3000); await box.f.locator("#q").evaluate((e) => e.blur()); await wait(60); const got = await paper(box.p); assert.deepEqual(got.said, []); assert.match(got.text, /20 90/); await box.close();
 });
