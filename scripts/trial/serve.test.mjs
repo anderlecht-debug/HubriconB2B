@@ -50,11 +50,12 @@ test("the route is the real one: no session is a 401, and the owner's sees their
   assert.deepEqual(view.yours.lists.map((l) => l.name), ["Prices left behind", "Late on their usual", "Past due", "Cutting fluid watch"]);
 });
 
-test("the click-through a film makes: a gap said is heard and its list made ready, Keep builds it, and it is on Yours", async () => {
+test("the click-through a film makes: a gap said is heard and held up beside the words, Keep builds it, and it is on Yours", async () => {
   const said = await owner({ gap: { do: "say", words: "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?" } });
   assert.equal(said.status, 200);
   const a = await said.json();
-  assert.match(a.said, /A list is ready from it: Suppliers that went up\./);
+  assert.match(a.said, /Look at what I made of it beside what you said, before any of it opens\./);
+  assert.match(a.open, /^#business\?build=gap%3A/);
   const gap = a.view.yours.gaps.list.at(-1);
   assert.deepEqual([gap.mine, gap.state, gap.name], [true, "ready", "Suppliers that went up"]);
   const kept = await owner({ own: { do: "keep", key: `g:${gap.id}` } });

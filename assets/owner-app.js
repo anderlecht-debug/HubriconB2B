@@ -900,12 +900,27 @@ buildHere = mountBuild({ api, showSignin,
   } });
 /** What was built from their words opens by itself (docs/build/BUILD.md), from Build; setup shows its own next step. */
 function landOn(address) {
-  if (!address || (roomNow() !== "built" && !$("[data-bs]")) || view.state === "setup") return false;
+  return address && (roomNow() === "built" || $("[data-bs]")) && view.state !== "setup" ? goTo(address) : false;
+}
+function goTo(address) {
   // the same address answers something else now: asked for again where they are
   if (location.hash === address) loadBusiness().then((got) => { if (got === 200) draw(); }); else location.hash = address;
   return true;
 }
 document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });
+// what was made of their words, held up beside them (lib/built_page.js checkParts): opened, or not what they meant
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-gap-open], [data-gap-not]");
+  if (!b) return;
+  const open = "gapOpen" in b.dataset, on = Boolean($("[data-check-screen]"));
+  for (const x of b.parentElement.children) x.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: open ? "open" : "not", key: b.dataset.gapOpen ?? b.dataset.gapNot } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; if (open && data.open) return void goTo(data.open); if (on) return toBuilt({ said: data.said }); draw(); }
+  else for (const x of b.parentElement.children) x.disabled = false;
+  const said = $("[data-gap-said], [data-yours-said]");
+  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+});
 // which list a gap meant, picked from the ones its words could have (lib/owner_gaps.js nearOf)
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-gap-mean]");

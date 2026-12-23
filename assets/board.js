@@ -95,6 +95,8 @@ export function mountBoard({ root, api, showSignin, redraw, today, drawnAt = () 
     }
     // on another screen by now: that one was fetched for itself, and is looked at again in a minute
     if (!waiting && place === placeOf()) await again({ key: move.key, at, to: status === 200 ? move.to : move.was });
+    // the answer was lost and not the move: the page as it now stands says so, and an Undo already done is not offered again
+    if (place === placeOf() && (!status || status >= 500) && cards(move.key)[0]?.dataset.was === move.to) tell(isUndo ? `${title} is back where it was. The line dropped, but that was kept.` : `${title} was moved. The line dropped, but that was kept.`);
   }
   const queue = (job) => { waiting++; job.nth = ++moves; job.place = placeOf(); line = line.then(() => send(job)); };
 

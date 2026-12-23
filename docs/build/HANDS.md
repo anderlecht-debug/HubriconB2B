@@ -79,6 +79,12 @@ The press and the entry are kept in one save (`lib/today_press.js`), so the two 
 - **No press is dropped.** One made while another is being kept waits its turn, and until then its own buttons say they are taken.
 - **One press counts once.** Each carries an id of its own, kept in the same save as what it did (`lib/once.js`). When an answer
   is lost on the way back, the screen asks what stands and says that. With no line at all it says it can't tell yet.
+- **Undo is shown only where it works.** What a lost answer finds kept comes back with its own undo (`undoOf` in `lib/once.js`). Where there
+  is none, no Undo is shown.
+- **A press that wasn't kept is named and stays.** The row, by name, what was pressed and why it wasn't kept, over every folder, until they
+  read it or that row's press goes through. A later one that is kept doesn't take it away.
+- **No day is given that nothing will happen on.** A paper said to be right, put right, arrived or canceled is not raised again, so no
+  "Back" day stands beside it.
 
 ## A price that is typed
 
@@ -90,7 +96,9 @@ now is asked about first. What stands in the box is what would be kept.
 
 - A day says its year whenever it isn't in this one (`lib/day_said.js`).
 - Days are counted to the day the files run to (`lib/last_day.js`), everywhere: on the row, on the map, in the list and in the
-  note. A customer has one usual, worked out in one place.
+  note. A customer has one usual, worked out in one place. What came due after the files stop is said as not known, with that day.
+- A customer with invoices past due is held to how they paid before the oldest of those was sent (`beforeSpell` in `lib/flow.js`, from five [inference]
+  paid by then). Paying two old ones late doesn't make late their usual, and the row then says "before these".
 - Where the files stopped longer ago than this business ever goes between invoices (twice its longest wait, and at least two
   weeks [inference]), Today says so at the top. A note is offered only after the owner has been told and asks for it anyway.
 
@@ -107,7 +115,7 @@ roles `WHO` gives it.
 
 `lib/today_work.test.mjs`, `lib/today_fit.test.mjs` (what an owner found wrong on 2026-12-23, a test each), `lib/staff_fit.test.mjs`, and
 journeys in a browser: `app/today`, `app/worked` (one row of each of the seven kinds, each seen again elsewhere),
-`app/worked-software`, `app/staff`, `app/today-slow` (a slow line and a lost answer), `app/today-price`, `app/today-fits` (what must be in
+`app/worked-software`, `app/staff`, `app/today-slow` (a slow line and a lost answer), `app/today-kept` (one press not kept, another kept after it), `app/today-price`, `app/today-fits` (what must be in
 sight, at both sizes) and `app/today-names`. `node scripts/trial/gaps_bench.mjs` scores the rows themselves.
 
 ## Not there yet

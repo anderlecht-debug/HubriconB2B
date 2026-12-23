@@ -99,6 +99,61 @@ export const TODAY = [
     },
   },
   {
+    surface: "app", name: "today-kept", says: "one that wasn't kept is named and stays until it is read, though a later one goes through; a step in their own software whose answer was lost can still be taken back",
+    allow: [/ERR_FAILED/, /Failed to load resource/],
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, post = (r) => r.request().method() === "POST" && r.request().postDataJSON?.(), fails = page.locator("[data-td-failed]");
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector("[data-td-of]");
+      await page.locator("[data-td-all]").click();
+      const [one, two] = await idsOf(page, "quiet"), name = (await page.locator(`[data-td-of="${one}"] [data-td-row]`).innerText()).split(" ").slice(0, 2).join(" ");
+      // the first never gets there, the second does
+      let n = 0;
+      await page.route(API, async (r) => { if (post(r)?.press && !n++) await r.abort(); else await r.continue(); });
+      await openRow(page, one);
+      await right(page, "Slow right now").click();
+      await fails.waitFor();
+      check("what wasn't kept is named", (await fails.innerText()).includes(name) && /nothing was changed/.test(await fails.innerText()), await fails.innerText());
+      await openRow(page, two);
+      await right(page, "Slow right now").click();
+      await page.locator("[data-td-undo]").waitFor();
+      check("a later one that is kept leaves it in sight", await fails.isVisible() && (await fails.innerText()).includes(name) && ((await store.inputs(id)).setup.handled ?? []).length === 1, await fails.allInnerTexts().then((x) => x.join()));
+      await shot("not-kept");
+      await page.locator('[data-td-folder="handled"]').click();
+      check("in another folder too", await fails.isVisible(), "gone");
+      await fails.getByRole("button", { name: "Go to it" }).click();
+      check("Go to it opens that row", await page.locator(`[data-td-pane="${one}"]`).isVisible(), await page.locator("[data-tp-right]").innerText());
+      await right(page, "Slow right now").click();
+      await page.locator("[data-td-undo]").waitFor();
+      check("pressed again and kept, it is no longer named", (await fails.count()) === 0, "still there");
+      n = 0;
+      const three = (await idsOf(page, "quiet"))[0];
+      await openRow(page, three);
+      await right(page, "Slow right now").click();
+      await fails.getByRole("button", { name: "OK" }).click();
+      check("OK puts it away", (await fails.count()) === 0, "still there");
+      await page.unroute(API);
+      // a step in software of their own, kept, and the answer lost on the way
+      const send = (body) => page.evaluate(async (b) => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })).json(), body);
+      const today = await page.evaluate(async () => (await (await fetch("/api/owner")).json()).view.calendar), day = (k) => new Date(Date.parse(today) + k * 864e5).toISOString().slice(0, 10);
+      await send({ software: { do: "on", words: "I want to see which job runs on which press and when", answers: { start: "none", places: "Press 1, Press 2" }, today } });
+      const app = (await store.inputs(id)).setup.apps[0].id, state = async () => (await store.inputs(id)).setup.entered.shop_job[0].state;
+      await send({ software: { do: "rows", id: app, lines: [{ shop_job: "1046", customer: "Kestrel Machine", press: "Press 2", run_day: day(-3), hours: "5", due: day(-1) }], today } });
+      await page.reload({ waitUntil: "load" });
+      await page.locator(`[data-td-folder="app:${app}"]`).click();
+      await page.locator("[data-td-of] [data-td-row]").first().click();
+      const was = await state();
+      await page.route(API, async (r) => { if (post(r)?.software) { await r.fetch(); await r.abort(); } else await r.continue(); });
+      await page.locator("[data-td-act]").first().click();
+      check("it says the step was kept", /that was kept/.test(await settled(page)) && (await state()) !== was, await said(page));
+      await page.unroute(API);
+      await page.locator("[data-td-undo]").click();
+      await page.locator("[data-td-act]").first().waitFor();
+      check("Undo takes it back", (await state()) === was, await state());
+      await shot("taken-back");
+    },
+  },
+  {
     surface: "app", name: "today-price", says: "a price that isn't one is refused in a plain sentence, one ten times off waits for a yes, and both answers to a bill that looks billed twice, or a price that looks wrong, can be taken back",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, setup = async () => (await store.inputs(id)).setup;

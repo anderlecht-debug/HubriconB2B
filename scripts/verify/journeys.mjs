@@ -469,13 +469,22 @@ export const JOURNEYS = [
       await page.waitForSelector("[data-gap-words]");
       await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
+      // held up beside their words before any of it opens (lib/covers.js)
+      await page.locator("[data-check-screen]").waitFor();
+      const held = await page.locator(".ck").innerText();
+      check("what they said, what it shows and what it leaves out stand side by side, and nothing is open", held.includes(words) && /What I'd open: Suppliers that went up/.test(held) && /What it doesn't cover[\s\S]*“Norden put fasteners up again”/.test(held) && (await page.locator("[data-build], [data-bs-table], [data-bs-on]").count()) === 0 && !/Here it is|working|ready/i.test(await page.locator(".tp-l").first().innerText()), held);
+      check("two buttons: yes, and that's not it", (await page.locator(".ck .ow-row").first().locator("button").allInnerTexts()).join("|") === "Yes, open it|That's not it", (await page.locator(".ck .ow-row").first().innerText()));
+      const cols = await page.locator(".ck-3 > div").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: e.scrollWidth - e.clientWidth }; }));
+      check("the three are side by side, none of them cut", cols.length === 3 && cols.every((c, i) => c.y === cols[0].y && c.w <= 0 && (!i || c.x > cols[i - 1].x)), JSON.stringify(cols));
+      await shot("held-up");
+      await page.locator("[data-gap-open]").click();
       await at.waitFor();
       check("its address names it, and it is ready, not on", new URLSearchParams(page.url().split("?")[1]).get("build") === name && (await at.getAttribute("data-build-state")) === "ready", page.url());
       check("their own words are on it", (await page.locator(".tp-l .hb-said").first().innerText()).includes("Norden put fasteners up again"), "not shown");
       check("it says it is being tried, on rows of their own, and that turning it on sends nothing", /Trying it on your numbers/.test(await at.innerText()) && (await at.locator("[data-bs-table] tbody tr:visible").count()) > 1 && (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", await at.innerText());
       await shot("ready");
       const said = await page.locator(".tp-l").first().innerText();
-      check("it says how it took their words, and nothing claims to run yet", said.includes("I took that to mean") && !/Running|\bOn, every/.test(await at.innerText()), said);
+      check("what it leaves out stays on it, and nothing claims to run yet", /It doesn't cover “Norden put fasteners up again”/.test(said) && !/Running|\bOn, every/.test(await at.innerText()), said);
       await page.locator('[data-bs-tab="map"]').click();
       check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Your business").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("#bs-p-map").innerText());
       await boxes("What we built").first().click();
@@ -529,7 +538,7 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, then says something Hubris isn't sure of, picks what they meant, and says another one a different way",
+    surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, which opens at once; then says one that is held up and isn't it, says one nothing here shows, and says another a different way",
     async go({ page, url, check, shot }) {
       const say = async (words) => {
         if (words) await page.fill("[data-gap-words]", words);
@@ -546,26 +555,31 @@ export const JOURNEYS = [
       await say();
       await built.waitFor();
       await back();
-      await say("who do I need to talk to about money");
-      await page.locator(".yr-last [data-gap-mean]").first().waitFor();
-      check("it says it isn't sure", /not sure what you meant/.test(await page.locator(".yr-last").innerText()), await page.locator(".yr-last").innerText());
+      // held up, and it isn't what they meant: put away, nothing opened, their words kept
+      await say("who is late paying");
+      await page.locator("[data-check-screen]").waitFor();
+      await shot("held-up");
+      await page.locator("[data-gap-not]").click();
+      await page.getByText("Not that, then. Your words are kept.").waitFor();
+      check("that's not it: nothing opened, and their words are kept", (await built.count()) === 0 && (await page.locator(".yr-last").innerText()).includes("who is late paying") && (await page.locator("[data-gap-open]").count()) === 0, await page.locator(".yr-last").innerText());
+      await shot("not-it");
+      const less = "whos buying less welding wire then they used to";
+      await say(less);
+      await page.locator(".yr-last [data-stop]").waitFor();
+      const no = await page.locator(".yr-last").innerText();
+      check("one nothing here shows is said so, with the part that is missing, and no list is offered as if it were near", /I can't make that from words here yet\. The nearest I have doesn't show this part: “/.test(no) && (await page.locator(".yr-last [data-gap-open], .yr-last a[href*=\"build=\"]").count()) === 0, no);
       for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
         await page.setViewportSize(size);
         await page.waitForTimeout(500);   // a new width draws the page again, once, 150 ms after it (assets/owner-app.js)
-        const m = await page.evaluate(() => { const r = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; }; return { pick: r(".yr-last [data-gap-mean]"), asked: r(".yr-last"), table: r(".bt-all"), row: r(".bt-all tbody tr") }; });
+        const m = await page.evaluate(() => { const r = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { x: b.x, y: b.y, right: b.right, bottom: b.bottom }; }; return { pick: r(".yr-last [data-stop]"), asked: r(".yr-last"), table: r(".bt-all"), row: r(".bt-all tbody tr") }; });
         check(`at ${size.width}, what they must answer is in sight without a scroll, starting above the first thing built`, Boolean(m.pick && m.asked && m.table && m.row) && m.pick.right <= m.table.x && m.pick.y >= 0 && m.pick.bottom <= size.height && m.asked.y <= m.row.y, JSON.stringify(m));
       }
       await shot("asked");
-      const name = await page.locator(".yr-last [data-gap-mean] b").first().innerText();
-      await page.locator(".yr-last [data-gap-mean]").first().click();
-      await built.waitFor();
-      check("what they picked opens, with their own words on it", (await built.getAttribute("data-build")) === name && (await page.locator(".tp-l").first().innerText()).includes("who do I need to talk to about money"), await page.locator(".tp-l").first().innerText());
-      await shot("picked");
-      await back();
       await say("my guys never get the packing right");
       await page.locator(".yr-last [data-gap-again]").click();
       check("their words are back in the box to change", (await page.inputValue("[data-gap-words]")) === "my guys never get the packing right", await page.inputValue("[data-gap-words]"));
       await say("which items sell slowest");
+      await page.locator("[data-gap-open]").click();
       await page.locator('[data-build="Slowest sellers"]').waitFor();
       await back();
       check("the first way of saying it is gone", !(await page.locator(".bt-all").innerText()).includes("packing"), "both kept");
@@ -825,6 +839,10 @@ await context.setOffline(true);
       await page.fill("[data-gap-words]", "Which machines are down right now? I walk the floor to find out.");
       await page.click("[data-gap-form] button[type=submit]");
       const soft = page.locator(".is-soft"), app = page.locator("#bs-p-app");
+      await page.locator("[data-check-screen]").waitFor();
+      check("held up first, it says it starts empty and what it leaves out", /It starts empty: nothing in it comes from your files\.[\s\S]*What it doesn't cover[\s\S]*“I walk the floor to find out”/.test(await page.locator(".ck").innerText()) && (await soft.count()) === 0, await page.locator(".ck").innerText());
+      await shot("held-up");
+      await page.locator("[data-gap-open]").click();
       await soft.waitFor();
       check("it opens as software to try, with examples in it and nothing kept", /Trying it/.test(await soft.innerText()) && /made up to try it with/.test(await soft.innerText()) && (await app.locator(".sw-card").count()) > 0, (await soft.innerText()).slice(0, 500));
       check("beside the button it says that turning it on sends nothing", (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", "not said");
@@ -1272,6 +1290,7 @@ await context.setOffline(true);
       check("its row in Build opens the same plan", page.url() === at, `${page.url()} and ${at}`);
       await page.fill("[data-gap-words]", "which items sell slowest");
       await page.click("[data-gap-form] button[type=submit]");
+      await page.locator("[data-gap-open]").click();
       await page.locator('[data-build="Slowest sellers"]').waitFor();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.locator(".bt-all").waitFor();
@@ -2217,6 +2236,13 @@ await context.setOffline(true);
       await says("Saw 5 wasn't moved: no connection.");
       check("with no connection the card goes back where it was", await col("Down").locator('.bd-card[data-title="Saw 5"]:not(.is-moving)').count() === 1 && (await held("Saw 5")).state === "Down", await page.locator("[data-board]").innerText());
       await page.unroute("**/api/owner");
+      // kept, and only the answer lost: it stands where it was put, and it says so
+      await page.route("**/api/owner*", async (r) => { if (r.request().method() === "POST") { await r.fetch(); await r.abort(); } else await r.fallback(); });
+      await card("Lathe 3").locator("[data-move]").click();
+      await page.locator(".bd-choices button", { hasText: "Running" }).click();
+      await says("Lathe 3 was moved. The line dropped, but that was kept.");
+      check("a move whose answer was lost stands where it was put", await col("Running").locator('.bd-card[data-title="Lathe 3"]').count() === 1 && (await held("Lathe 3")).state === "Running" && !(await page.locator(".bd-back").isVisible()), await page.locator("[data-board]").innerText());
+      await page.unroute("**/api/owner*");
       // a slow one: two moves of one card made one after the other are both kept, in the order they were made
       let slow = 0;
       await page.route("**/api/owner*", async (r) => { if (r.request().method() === "POST" || slow++ < 1) await new Promise((f) => setTimeout(f, 700)); await r.fallback(); });

@@ -140,18 +140,21 @@ The other two sets were in view while the reader was built, so they show only th
 The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
 A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
 
-### Nothing wrong in silence
+### Nothing opens before their press
 
-`node --test lib/accounted.test.mjs` puts 81 asks to the gap box as the app does and reads what was offered as the answer (`docs/build/BUILD.md`). [sourced: scripts/trial/whole_asks.json] [count]
-Wrong in silence is a list offered as theirs that leaves out part of what they said. Asking, or saying what is left out, is not wrong.
+`node --test lib/covers.test.mjs` puts 156 asks to the gap box as the app does (`docs/build/BUILD.md`). [sourced: scripts/trial/whole_asks.json] [count]
+It fails if a list or a board opens before a press, or if a word that means something is neither in the sentence beside their words nor
+in the part said to be left out. It reads the words with a reader of its own, not the product's.
 
-| Asks | Wrong in silence | Basis |
+| Asks | Opened before a press | Basis |
 |---|---|---|
-| 40 written before the check was | 0 | [measured: on invented sentences] [count] |
-| A tester's 17, five wrong in silence before | 0 | [measured: on invented sentences] [count] |
-| 24 written after it: one slipped through on the first try and was fixed | 0 | [measured: on invented sentences] [count] |
+| 40 written before the first check was | 0 | [measured: on invented sentences] [count] |
+| A tester's 17 | 0 | [measured: on invented sentences] [count] |
+| 24 written after it | 0 | [measured: on invented sentences] [count] |
+| A tester's 75 new ones, four opened wrong in silence before | 0 | [measured: on invented sentences] [count] |
 
-It asks more for that: 4 of the 40 open at once with nothing left out. [measured: on invented sentences] [count]
+It refuses more for that: 55 are held up to be pressed, 1 opens on what it would take, and 100 are told it can't be made from words [measured: on invented sentences] [count]
+here yet or asked for more. Some of those are right readings turned down.
 
 ### Their own kinds
 

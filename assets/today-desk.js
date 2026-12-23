@@ -26,7 +26,7 @@ export function mountDesk({ api, view, took, showSignin }) {
   // presses on their way, in the order they were made: { key, row, sent }. One made while another is being kept is sent after it
   const going = [], ids = new Map();
   let line = Promise.resolve();
-  const frame = () => $('[data-tp="today"]'), say = (t) => { for (const p of document.querySelectorAll("[data-td-said]")) p.textContent = t; };
+  const frame = () => $('[data-tp="today"]'), say = (t, no = false) => { for (const p of document.querySelectorAll("[data-td-said]")) { p.textContent = t; p.classList.toggle("sr-only", no); } };
   const row = () => todayParts(view(), st, opts()).row, opts = () => ({ ...todayFolders(view()), files: todayFiles(view()), act: todayAct(view()) });
 
   /** The parts that changed, drawn in place: where they were scrolled and what they were on stays. */
@@ -65,13 +65,20 @@ export function mountDesk({ api, view, took, showSignin }) {
   function press(body, how = {}) {
     const key = JSON.stringify(body), had = going.find((g) => g.key === key);
     if (had) return had.sent;
-    const g = { key, row: st.open, many: Array.isArray(body.press?.gap) };
+    const many = Array.isArray(body.press?.gap), g = { key, row: st.open, many, name: many ? namesOf(body.press.gap) : row()?.name ?? "", folder: st.folder };
     going.push(g);
     say(going.length > 1 ? "Kept next, after the one before it." : "Keeping it.");
     hold();
     const done = () => { going.splice(going.indexOf(g), 1); hold(); };
-    g.sent = line = line.then(() => send(body, key, how, done)).catch(() => { done(); say(FAIL); return false; });
+    g.sent = line = line.then(() => send(body, key, how, done, g)).catch(() => { done(); failed(g, FAIL); return false; });
     return g.sent;
+  }
+  const namesOf = (ids) => { const all = [...(view().gaps ?? []), ...(view().restGaps ?? [])].filter((x) => ids.includes(x.id)).map((x) => x.on.title); return `${all.slice(0, 2).join(" and ")}${all.length > 2 ? ` and ${all.length - 2} more` : ""}`; };
+  /** Said by name at the top of the list, and it stays until it is read or that press goes through (lib/today_screen.js failedList). */
+  function failed(g, words) {
+    st.failed = [...st.failed.filter((f) => f.key !== g.row + g.name), { key: g.row + g.name, id: g.many ? null : g.row, name: g.name, say: words, folder: g.folder }];
+    paint(["middle"]);
+    say(g.name ? `${g.name}. ${words}` : words, true);
   }
   /** What stands, asked of the server when the answer never came: { status, data } as the press itself would have been answered. */
   async function stands(once, first) {
@@ -84,7 +91,7 @@ export function mountDesk({ api, view, took, showSignin }) {
     }
     return { status: 0, data: { say: UNSURE } };
   }
-  async function send(body, key, { soft = null } = {}, done) {
+  async function send(body, key, { soft = null } = {}, done, g = {}) {
     const once = ids.get(key) ?? crypto.randomUUID();
     ids.set(key, once);
     let { status, data } = await api("POST", { ...body, once }).catch(() => ({ status: 0, data: {} }));
@@ -96,7 +103,8 @@ export function mountDesk({ api, view, took, showSignin }) {
     // the whole of Today, or nothing: a piece of software answers with the view of its own page
     const whole = data?.view?.rooms ? data.view : null;
     if (!soft && whole) took(whole);
-    if (status !== 200) { if (whole) { if (soft) took(whole); settle(view(), st, { phone: onPhone() }); paint(); } say(data?.say ?? FAIL); return false; }
+    if (status !== 200) { if (whole) { if (soft) took(whole); settle(view(), st, { phone: onPhone() }); paint(); } failed(g, data?.say ?? FAIL); return false; }
+    st.failed = st.failed.filter((f) => f.key !== g.row + g.name);
     soft?.(data.said, data.undo);
     if (soft || !whole) { const next = whole ?? (await api("GET", null).catch(() => ({}))).data?.view; if (next) took(next); }
     settle(view(), st, { phone: onPhone() });
@@ -123,6 +131,9 @@ export function mountDesk({ api, view, took, showSignin }) {
       return;
     }
     if (t.closest("[data-td-tick]")) return;
+    const see = t.closest("[data-td-see]"), read = t.closest("[data-td-read]");
+    if (see) { const f1 = st.failed[Number(see.dataset.tdSee)]; Object.assign(st, { folder: f1.folder, open: f1.id, kinds: [] }); settle(view(), st, { phone: onPhone() }); paint(undefined, ""); return void openThing(f, see); }
+    if (read) { st.failed = st.failed.filter((_, i) => i !== Number(read.dataset.tdRead)); return paint(["middle"], ""); }
     const press1 = t.closest("[data-td-press]");
     if (press1) return void press(at(row(), JSON.parse(press1.dataset.tdPress)));
     const act = t.closest("[data-td-act]");

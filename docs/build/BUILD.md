@@ -35,27 +35,39 @@ Read this before touching `lib/build_map.js`, `lib/build_trace.js`, `lib/build_s
 | `#business?build=<name>&box=b&row=<key>` | "How it's built", with that box pressed and that row followed back |
 | `#business?app=new&words=<words>` | A whole piece of software made from their words (`docs/build/SOFTWARE.md`), to try before it is turned on |
 | `#business?build=ai:<id>` | A list their own AI built, waiting for their yes (`docs/build/TOGETHER.md`): the same drawing, what Argo checked, and the one it would replace beside it |
-| `#business?build=gap:<id>` | Something bigger they asked for (`lib/takes.js`): what it would do and what it takes. Once something is built from that gap, it opens the build |
+| `#business?build=gap:<id>` | What was made of something they typed, held up beside their words until they press it; `gap:<id>:2` is the second thing the same sentence asked for. Something bigger (`lib/takes.js`) opens on what it would do and what it takes. Once something is built from that gap, it opens the build |
 | `#built` | Build before anything is said: the box on the left, one table of their software on the right, and one drawing of it all under "How it all connects" |
 
 Telling Hubris a gap (`POST /api/owner { gap: { do: "say", words } }`) answers with `open`, one of these addresses, and
-the browser goes there. So does picking what they meant (`do: "mean"`), and saying the same gap again. When Hubris only
-guessed, or did not understand, `open` is null and they stay in Build with "Is it one of these?" on the left, above the examples.
+the browser goes there. So does picking what they meant (`do: "mean"`), and saying the same gap again. Where nothing
+we can make shows what they asked for, `open` is null and they stay in Build, told which part of it is missing.
 
-## Nothing wrong in silence
+## Nothing opens before their press
 
-A list that is not the one they asked for, offered as if it were, costs more trust than a question. So every word that carries
-meaning in the ask must be accounted for by what was built (`lib/accounted.js`). It starts from the built thing, never from
-the rule that matched: the list says itself in one sentence, and each word of the ask has to be in it, by itself or by another
-word for the same thing. A number is met only by that number, a stretch of time only by that stretch, a name only by that name,
-"not" only by something the list is without.
+A list that is not the one they asked for, offered as if it were, costs more trust than a question. Groups of like words are
+guesses, and every round of them let a new sentence through. So nothing made from typed words opens as finished
+(`lib/covers.js`, `checkScreen` in `lib/build_stage.js`). First, side by side:
 
-- **All of it is there:** it opens, working.
-- **Something is left over:** they get "Is it one of these?", with the words the list leaves out said back in their own words.
-- **Nothing fits:** it is kept as asked, and nothing is claimed.
+- **You said:** their own words, with the ones it doesn't cover underlined.
+- **What I'd open:** in one sentence, exactly what this list or board shows, read off the list itself, with its columns and its day.
+  A stretch or an amount read another way is said here too: "I count “a month” as" so many days.
+- **What it doesn't cover:** every phrase with a word in it that carries meaning and isn't in that sentence, itself or by its own
+  word form. No like words count. Listing too much is fine, missing one is not.
 
-There are no rules for one ask or another in it: a word nobody foresaw is met by nothing, so it is asked about. It asks more often
-for that, which is the better mistake. `lib/accounted.test.mjs` holds 81 asks (`docs/build/PROVING.md`). [sourced: scripts/trial/whole_asks.json] [count]
+Then two buttons, "Yes, open it" and "That's not it". The press is kept with the sentence it was given for (`setup.opened`), so a
+list that has come to show something else is held up again. What it doesn't cover stays on the draft after it opens.
+
+- **It reverses the ask, or leaves out its point** (a comparison, an opposite, the thing to be counted): it is offered nowhere, not
+  even as near. They are told it can't be made from words here yet, with the part that is missing, and that their own AI can build it.
+- **The second thing in one sentence** is said with what it shows and what it leaves out, and held up on its own.
+- **What they said on the call** is held up the same way. What they wished for is an ask and held to all of this; what gets in
+  their way is a description, so a list for it is never dropped, only held up.
+- **On their first day** the same three stand on the page they are on.
+- **The asks we wrote ourselves** (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
+- **A company they name** is no kind of thing to keep, so no board is called after one.
+
+`lib/covers.test.mjs` puts every ask tried so far through the app, 156 of them, and fails if one opens before a press or [sourced: scripts/trial/whole_asks.json] [count]
+if a word that means something is neither in the sentence nor in the part left out (`docs/build/PROVING.md`).
 
 ## A name follows its rule
 
