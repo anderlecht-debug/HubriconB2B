@@ -112,6 +112,7 @@ export const JOURNEYS = [
   {
     surface: "book", name: "no-room-yet", shared: true, says: "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
     world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
+    allow: [/\b422\b/],   // a pasted link that is not a room is turned down on purpose
     async go({ page, world: w, check, shot, context }) {
       const ROOM = "https://meet.google.com/new-room-now", words = (p = page) => p.locator("main:visible").innerText();
       await page.clock.install({ time: new Date("2026-12-22T16:00:00Z") });
@@ -214,7 +215,7 @@ export const JOURNEYS = [
       await open("passed", "This call's time has passed.", /Book a new time/);
       await open("unknown", "We couldn't find your call.", /Book a call/, "00000000-0000-4000-a000-0000000000ff");
       await w.sql("alter table meets rename to meets_away");
-      await open("failing", "Your call didn't load.", /Nothing about your call has changed[\s\S]*Try again/i);
+      await open("failing", "Your call didn't load.", /The fault is ours, not your link[\s\S]*Try again/i);
       await w.sql("alter table meets_away rename to meets");
       await page.click("[data-again]");
       await page.waitForFunction(() => /time has passed/.test(document.body.innerText));

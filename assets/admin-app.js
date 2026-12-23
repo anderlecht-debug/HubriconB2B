@@ -673,6 +673,7 @@ document.addEventListener("submit", async (e) => {
     return;
   }
   rooms.demos = data.demos;
+  delete rooms.today;   // the copy kept of Today still asks: it is read again before it shows
   if (asked !== location.hash) return;
   dui.roomSaid = "Saved. Every owner with a demo coming up can join it now.";
   if (here().roomKey === "demos" && !here().meet) draw(); else await open({ quiet: true });
