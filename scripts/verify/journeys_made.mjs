@@ -6,7 +6,7 @@ import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { assistant } from "../trial/connector.mjs";
 import { readFile } from "../../lib/formats.js";
 import { pdfPages } from "./pdf_text.mjs";
-import { STOP_FILES, stopBook } from "./stop_sheet.mjs";
+import { STOP_FILES, dayBook, nextBook, stopBook } from "./stop_sheet.mjs";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -111,6 +111,30 @@ export const MADE = [
       check("lines pasted with no headings are read too", await until(async () => /2 stops to add|Which column is which/.test(await panel.innerText())), await panel.innerText()); await both("pasted");
       await page.goto(`${url}/as/warehouse#business?piece=p1`, { waitUntil: "load" }); await until(async () => /No stops yet/.test(await text()));
       check("somebody who may not add has no button for it", !/spreadsheet/i.test(await page.locator(".md-top").innerText()), await page.locator(".md-top").innerText());
+    },
+  },
+  {
+    surface: "app", name: "own-software-sheet-changed", says: "the sheet a day later, changed the way people change them: a line moved to another day is asked about, what was emptied, hidden, struck through or taken out is said, and only what the owner says is kept",
+    widths: ["desktop"],
+    async go({ page, url, world, check, shot }) {
+      const ai = assistant(await world.app.connect(url)), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText(), panel = page.locator(".md-sheet");
+      const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const both = async (name) => { await shot(name); await page.setViewportSize({ width: 1280, height: 860 }); await wait(300); await shot(`${name}-1280`); await page.setViewportSize({ width: 1440, height: 900 }); }, wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+      const put = async (buffer) => { await page.locator(".md-top").getByRole("button", { name: "Bring in a spreadsheet" }).click(); await panel.locator("input[type=file]").setInputFiles({ name: "Stops.xlsx", mimeType: "application/zip", buffer: Buffer.from(buffer) }); }, says = async (re) => until(async () => re.test(await panel.innerText())), tick = (label) => panel.getByLabel(label).check();
+      await ai.start(); await ai.use("software_write", { files: STOP_FILES });
+      await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); await until(async () => /No stops yet/.test(await text()));
+      await put(dayBook()); await panel.getByRole("button", { name: "Add 6 stops" }).click(); check("the first day is in", await until(async () => /6 stops, 32 pieces/.test(await text())), await text());
+      await put(nextBook());
+      check("the line moved to another day and the one whose note is gone are asked about", await says(/Is this the same one, changed\?/) && (await panel.locator("[data-pair]").count()) === 2, await panel.innerText());
+      const seen = await panel.innerText(); await both("asks");
+      for (const [what, re] of [["the stop that is gone", /not in this one\s+Stop 6: Larkin Machine/], ["the hidden line", /Hidden in your spreadsheet\s+Line 9: Larkin Machine/], ["the line struck through", /Struck through in your spreadsheet\s+Line 8: Thistle Machine/], ["the box over two lines", /"12" is one box over lines 10 to 11/], ["the formula that broke", /Line 12, pieces: "#REF!" is an error/], ["the color", /Line 6 is colored in your spreadsheet/], ["how many lines there were", /The sheet has 12 lines: 11 are stops, and 1 is its headings or is left out/]]) check(`it says ${what}`, re.test(seen), seen);
+      check("nothing runs off the side", !(await wide()));
+      const mine = (line) => panel.locator(`[data-pair="${line}"]`), first = await mine(4).locator("option").allInnerTexts(); check("the question says what differs", /Yes, it is Stop 1: goes was Jun 8, 2026/.test(first.join("|")), first.join("|"));
+      await mine(4).selectOption({ index: 1 }); await until(async () => (await panel.locator("[data-pair]").count()) === 1); await mine(3).selectOption({ index: 1 }); check("answered, the day is a change and the note is said to be emptied, by name", await says(/goes from Jun 8, 2026 to Jun 11, 2026/) && await says(/Emptied in the sheet\s+Stop 3: note was Call Lou/), await panel.innerText());
+      await tick("Empty these here too"); await says(/change 3/); await tick("Take this one out here too"); await says(/take out/); await tick("Read the line that is hidden like the others"); await tick(/^Where one box covers/); await wait(600); await both("answered");
+      await panel.locator(".md-acts .ws-btn-1").click();
+      check("only what was said is kept: moved once, emptied, taken out, added", await until(async () => { const x = await text(); return /Jun\s11/.test(x) && !/Call Lou/.test(x) && !/Dock 2, ring first[^]*Dock 2, ring first/.test(x) && /Not agreed yet/.test(x); }), await text()); await both("kept");
+      await page.locator(".md-said").getByRole("button", { name: "Take it back out" }).click(); check("and one press puts it all back as it was", await until(async () => /6 stops, 32 pieces/.test(await text()) && /Call Lou/.test(await text())), await text());
     },
   },
   {
