@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -19,9 +19,9 @@ has done it, with its own count and the time it took. Nothing is slowed down, an
 
 | Stage | What it says |
 |---|---|
-| Read | Lines and columns read, what was left out, with why, and each column nobody reads, by name |
+| Read | Lines and columns read, what was left out, with why, and each column nobody reads, by name. A column that looks like the number of a bill, an order or an invoice is asked about before a line is kept, and never called unused |
 | Set beside what you had | How many are new, already here, or changed. A stock count, purchase orders or what customers owe: which file it takes the place of, and how many are changed, new or not in this one, item by item. The day of the count is not a change. A count from before the one in use is not taken unless the owner says it is the right one, and in one with both older and newer days each item stands on its own newest. "As it was" is said only of the columns that are read |
-| Names joined | Which were found to be one, and which are asked about |
+| Names joined | Which were found to be one, and which are asked about. A bare name where both a Co and an Inc are held is asked about, picked for neither, and left out of the counts until it is answered |
 | Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before. Lines dated after today are said, with their days and whether they count yet: a sale or a bill counts at once, an order or a stock count on its day |
 | Your software worked out again | On each list, how many came on, went off, or stayed with another amount, counted from just before the file, so what the owner did by hand is not put on it. Any held |
 | On Today | What needs them now, and what is new because of this file |
@@ -93,12 +93,22 @@ Of 98 honest lists, 14 were turned away [measured: independent test, 2026-12-23]
   and Put it back, until the owner changes that sum or that word by hand. It is not part of what a list is, so it never makes a new version.
 - **What an AI wrote is marked as its words.** It says so by the list's name and by its reason. It is plain text,
   never a link of its own and never beside a line of ours that seems to vouch for it.
-- **One place marks it on its way out** (`lib/ai_gate.js`). Every screen, answer, push, spreadsheet and reply of the connector's
-  goes through it. It knows the AI's words from what was read to make that answer, and puts quotes around any that has none.
-  A new screen needs nothing done for this, and one that goes round it fails the telltale test below.
+- **It is marked by the field it filled, whatever it says.** A sum, "OK" or "Gone quiet" can't be told from ours by what it says, so
+  an entry keeps what the AI gave each field (`ai` on the entry, and on a list the marks of `lib/worked_out.js`). Where the field is read it goes on
+  between two characters nothing else can hold (`aiText` in `lib/ai_words.js`), and `lib/ai_gate.js` turns them into quotes on the way out. A new
+  screen that names a list says `quoted(own)`, or `namedIn(lists, name)` where only the name is at hand. An amount or a day counts as much as a word.
+- **No quote mark comes in with it.** At the door and again when it is read back (`lib/ai_read_back.js`), every quote mark, control, direction and
+  hidden character is taken out of the AI's words, so nothing in them can close our quote and read on as ours.
+- **Under that, a net for sentences** (`lib/ai_gate.js`). Every screen, answer, push, spreadsheet and reply of the connector's goes through it. It
+  knows the AI's longer phrases from what was read to make that answer, and quotes any that nobody marked. A phrase that is also one of ours
+  (`lib/our_words.js`) is left to its field, so our own headings are never put in quotes for it.
+- **Changed by hand, a field is the owner's.** It no longer holds what the AI gave, so the mark goes with it, for that field alone.
 - **The same for a quote, a job, a price or a note their AI entered.** After the yes the entry keeps which words are the AI's, so
-  its page says "From your AI", not "You typed this". On a paper for a customer the words stand plain, and the owner's screen says
-  above the paper which are the AI's and to read them first. That line is not printed.
+  its page says "From your AI", not "You typed this". On a paper for a customer the words stand plain, and the owner's screen names
+  above it each field the AI filled with what it gave, amounts and days too, each once, and says to read them first. That line is not printed.
+- **Where nobody can say who wrote it, we don't guess.** An entry from before 2026-12-23 in a business that has said yes to a proposal is never said to be
+  typed by the owner, and the paper made from it is warned over.
+- **A second one of the same is asked about.** If the owner logged the AI's quote by hand meanwhile, the card asks whether this is a second one before a yes.
 - **When the owner changes one step of a sum, only that step becomes theirs.** The sums built on it keep their working.
 - **Argo says only what it checked:** that every figure is worked out from their files, with how shown beside each. No tick says a figure is right.
 - **A sum of an AI's is not added into the month** (`lib/work.js`), and nor is a number typed in.
@@ -127,6 +137,11 @@ The press goes back from the version on that screen only, so two people pressing
 - `node --test scripts/trial/telltale.test.mjs`: an invented word in every field an AI can write, a yes to each, then every screen,
   answer, print, spreadsheet, push, email and connector reply read for it. A new action an AI can propose, or a new address on a
   screen, fails it until it has a case. `TELL=1` prints each place found.
+  Pushes are really posted, as the email they become, to an invented service, and read there. The mark has to be on the text itself.
+- `node --test scripts/trial/telltale_twin.test.mjs`: one invented company twice. In one the AI writes made-up words, in the other what is hard to
+  tell from ours: a quote mark and a claim, digits, a sum, a percent, two letters, our own phrases, a direction mark. Every way out has to say the
+  same in both, so a text of the AI's left bare fails it, and so does a sentence of ours put in quotes.
+- `node --test scripts/trial/whose_words.test.mjs`: the door, the read-back, the paper's line, a field changed by hand, an entry nobody can place.
 - `node --test scripts/fast/names.test.mjs`: no file uses a name it never defines or imports.
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
   have moved is set beside what moved, counted from the lines themselves. Run it after a change to what a
@@ -135,8 +150,8 @@ The press goes back from the version on that screen only, so two people pressing
 
 ## Not covered
 
-- One plain word of an AI's ("Late") inside a sentence of ours, in lower case or as its first word, can't be told from our own word
-  and is left. Alone, or with its capital, it is quoted. A word the owner or their files use too counts as theirs.
+- What the net alone would catch, in a place no field marks and the two tests don't open: a short text, digits or one of our own phrases goes out bare there.
+- An order marked as come, or still coming, from an AI's proposal does not say on the order that the AI proposed it. The log does.
 - What was entered from an AI's proposal before 2026-12-23 does not say which words were the AI's.
 - Live connections and paper bills are read, but write no passage yet.
 - Whether Vercel sends each stage as it happens has not been seen. If it holds them back, they all show at the end.

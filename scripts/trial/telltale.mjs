@@ -58,6 +58,8 @@ function endOf(s, i, planted) {
     let n = 0; while (n < w.length && rest[n] === w[n]) n++;
     if (rest[n] === "…" && n >= WORD.length) end = Math.max(end, n + 1);
   }
+  // a copy of a list of theirs is offered under its name with " copy" after it, and that whole name is still theirs
+  if (end && /^ copy”/.test(s.slice(i + end))) end += " copy".length;
   return i + (end || /^[a-z]+/i.exec(s.slice(i))[0].length);
 }
 /**
