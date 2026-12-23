@@ -182,7 +182,7 @@ Today and in every kept list, and fails on one the files don't bear out: run it 
 
 `node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
 asks whether each number is right in files as people keep them, how often it says so where it isn't; `--before` and `--easy` run the plainer shops its earlier limits were set on, and `--units` adds prices by the hundred, bills with no amount
-and suppliers who changed to boxes (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+and suppliers who changed to boxes, and `--trades` adds makers' materials bought by the bag and used by the pound, and goods sold by the dozen or the pair (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
 
 `node scripts/trial/crude_bench.mjs` asks what the second sum (`lib/crude.js`) is worth on those shops. One mistake is put into
 the app's own reading of an item and none into the files. The figures are of 2026-12-23, on 1,000 shops [measured] [count], `--from 6200001`:
@@ -193,10 +193,25 @@ the app's own reading of an item and none into the files. The figures are of 202
 | Sales 4 times too few | 421 | 83.1% | [measured: on invented shops] [count] |
 | Sales 4 to 100 times too many | 1,441 | 97.6% to 98.8% | [measured: on invented shops] [count] |
 | What came and is on order 12 to 100 times too many | 872 | 92.8% to 98.6% | [measured: on invented shops] [count] |
-| What came and is on order 4 times too many | 282 | 62.1% | [measured: on invented shops] [count] |
+| What came and is on order 4 times too many | 282 | 61.7% | [measured: on invented shops] [count] |
 | What came and is on order 4 to 100 times too few | 1,158 | 72.6% to 75.2% | [measured: on invented shops] [count] |
 
 It marks 13 of 2,481 right orders that nothing else marks, 0.5% [measured: on invented shops] [count].
+
+**The last guard** (`lib/crude.js` GUARD) marks an order far over the most ever bought at once. How far was chosen by counting, on
+2026-12-23: how many of 2,501 right orders each choice newly marks, and how many it catches of 101 orders far too big with nothing said [measured: on invented shops] [count]. Those
+came from 1,500 `--trades` shops read the way the app read boxes the day before [measured] [count]:
+
+| Marked from | Right orders newly marked | Far too big, caught | Basis |
+|---|---|---|---|
+| 3 times | 144 | 89 | [measured: on invented shops] [count] |
+| 4 times | 46 | 85 | [measured: on invented shops] [count] |
+| 5 times | 22 | 82 | [measured: on invented shops] [count] |
+| 6 times | 10 | 79 | [measured: on invented shops] [count] |
+| 8 times | 4 | 78 | [measured: on invented shops] [count] |
+
+It is set at the last of these [sourced: lib/crude.js GUARD]. A second way in, for an item billed often, starts lower where the order is also far over
+the supplier's largest bill. It is there for two cases a tester found that the first would miss.
 
 ### Gap by gap
 

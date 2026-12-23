@@ -103,7 +103,8 @@ dollars. One press opens every order on one screen.
   as having no number yet, with what is missing and a way to type one.
 - **Seasons.** Last year is read as far ahead as the order has to last, never under 6 weeks. With under 56 weeks of sales [sourced: lib/stock.js SEASON_DAYS] the card says once that a busy or slow season ahead isn't in the numbers.
   With more, an item is one to check, ordered or not, where the same weeks last year were off by over 2.5 times their own swing [sourced: lib/stock.js SEASON]. Where it is less clear and would change what is ordered
-  now, it is named on the card. A season last year's own lines hardly show is not seen.
+  now, it is named on the card. So is an item that sold 3 times today's pace [sourced: lib/stock.js COMING] last year in the weeks its order has to last or
+  the weeks soon after, where what is on hand and ordered would not last. A season last year's own lines hardly show is not seen.
 - "To check" shows only the lines whose number is in doubt. The rest stay ticked and are still ordered.
 - An item left off is named where it is out before next week's order would arrive, or where it is left off only as long as a
   guess holds. An item is named under one heading. "Everything you counted lasts" is said only when it is true of every item.
@@ -115,16 +116,21 @@ dollars. One press opens every order on one screen.
   file and there are too few bills to say, a week is taken [sourced: lib/stock.js], and the screen says once above the
   orders that it is a guess.
 - **An item counted and on no bill or order** is named with what is left, "none left" where it is, and that no file names
-  who it comes from. A maker's material is the usual one.
+  who it comes from. Those that are ordered anyway are named once above the orders, and on no line.
 - **A second sum checks each number** (`lib/crude.js`). It shares no code with the first: sales a day over the last weeks,
   the count, and what the bills brought read from their money, never from their quantity. Where the two are far apart
   [sourced: lib/crude.js FAR] the line is one to check, and says which two things disagree. "Everything you counted lasts"
   is said only when the second sum agrees on every item. It catches a number that is far off, never one a little off.
+- **The last guard shares nothing with either sum.** A line that asks for many times the most ever bought at once of that item, or
+  comes to many times its largest bill, is never shown as sure [sourced: lib/crude.js GUARD]. Nor is one several times over both that
+  most and the supplier's largest bill, where the item is billed often and the line asks for far more than ever came in a month.
+  It says both figures, the most ever bought at once and what the line asks for. An item with a single bill is held
+  to that bill. One never billed is held to the largest bill of its supplier.
 - Where the owner sends no purchase orders for a supplier, one line says goods that came and aren't billed yet aren't counted,
   nor is anything on its way, and goods billed after the count may be counted twice. That is said once above the orders, and
   the screen asks there, once a supplier, how many days after the goods they bill (`bill_days`, none for the same day). A line says it too
   only where goods that may be counted twice would change its order several times over [sourced: lib/stock.js TWICE], or have
-  some ordered where none is. It is then one to check and says how many to order without them. No more of them
+  some ordered where none is. It is then one to check and names no other quantity, since the one without them was seldom right. No more of them
   than is left now are taken to have been there, since the rest would have sold what nobody had.
 - **Files that stop.** Where the newest bill or order is well past that file's usual days between two [sourced: lib/came.js
   OLD_FILE, QUIET_FILE], the line says what came or was ordered since is not counted, or no number is given. So does an
@@ -133,7 +139,7 @@ dollars. One press opens every order on one screen.
   and so it does where the count sheet names a supplier the item was never bought from.
 - **Costs and prices.** Someone who may not see both reads the same marks in words that give no price, share or ratio of one.
 - A supplier nobody has given a time for is named, with a link to type the days. Items sold but not counted are named.
-- A maker's materials are ordered from what its products use, once what each is made of is on file (`usedRows`).
+- A maker's materials are ordered from what its products use, once what each is made of is on file (`lib/made_of.js`). Everything on this page holds for them too.
 - A count made after the last invoice counts, so a shelf counted on Sunday works with invoices to Friday.
 - Once made, each order has its own Print or save, and Copy, which puts it on the clipboard as words for an email.
 
@@ -146,6 +152,10 @@ unit words themselves are in `lib/unit_words.js`, which the first file read on /
 - **Each line is read by itself,** by its supplier and its day, since a supplier changes from singles to cases between one
   bill and the next. Quantity, price and the line's total say together what it counts: where the total is the quantity times a hundredth of the
   price, they are single ones priced by the hundred, whatever the unit column says. A price by the hundred or thousand is never a box.
+- **A material has no selling price,** so what was bought over a stretch is set against what was used and counted over the same
+  one. Four bags bought and hundreds of pounds used can't both be pounds, so how much is in one bag is asked.
+- **A pack is worked out in the unit the item is sold in.** A case of eggs sold by the dozen may be so many dozen or so many
+  eggs. The one that comes out whole, costs less than it sells for and fits what sold is taken. Where two fit, or none, it is asked.
 - An order has no price, so it is read beside the bill it was billed on, then beside how many are usually bought. One far
   smaller than usual, with no unit, is counted as it stands and is one to check, unless an ordinary order had just come.
 - A bill with no amount has nothing to check itself by. It is read by what sold, and asked about where that doesn't tell.
@@ -156,10 +166,13 @@ unit words themselves are in `lib/unit_words.js`, which the first file read on /
   is asked about too. A month's bill for several deliveries is not taken for a box.
 - Where it can't be settled no number is given. The orders screen asks how many are in one box, once an item, and keeps the
   answer (`box_of` in `setup.edits`; one where both count it the same way). It can be changed on the item, and the order line links there.
-- **An answer the files contradict is asked once more,** with what the files show. The same answer again stands. One no box could
+- **An answer the files contradict is asked once more,** with what the files show. The same answer again stands, and its line stays
+  one to check while the files say otherwise. One no box could
   hold is refused, and so is a bill half a year after the goods [sourced: lib/ontology.js SENSIBLE]. "Put them back" stays after the last question is answered.
 - **What one costs is the cost of one everywhere:** the item's page, what is kept, the alerts on Today, a quote, the pictures and a change
   tried on it. While the question is open none of them shows a cost or a margin, no alert is built on it, and the page says why.
+- **Who may answer.** Only someone who may see both costs and prices, since trying box sizes would show a hidden cost. Anyone
+  else reads that the owner can say it, and every other way in refuses it (`lib/access.js` TELLS).
 - A credit by another unit than the item sells by, for loose ones or the empties, counts as it stands and is one to check.
 - The order is in whole boxes. The line and the printed order say both, the boxes and how many are in one.
 
@@ -200,19 +213,20 @@ One file reads it for every screen (`lib/came.js`), by one rule for the owner's 
   last year than its weeks swing by themselves, the line says so.
 
 `node scripts/trial/counts_bench.mjs` makes small shops at random with all of this in their files, works out the right
-order from what really happened, and sets the app's beside it. The figures are of 2026-12-23, on 2,000 shops a column [measured] [count], `--from 6100001`: shops not looked
+order from what really happened, and sets the app's beside it. The figures are of 2026-12-23, on 2,000 shops a column [measured] [count], `--from 6500001`: shops not looked
 at while the rules were made. The right order reads how often a supplier is ordered from off every order, not only the ones marked in. `--units` adds
-prices by the hundred and thousand, bills with no amount and suppliers who changed to boxes. `--before` leaves out boxes, blank quantities, part deliveries, new suppliers, second codes, late seasons and
+prices by the hundred and thousand, bills with no amount and suppliers who changed to boxes. `--trades` adds materials bought by the
+bag and used by the pound, and goods sold by the dozen or the pair. `--before` leaves out boxes, blank quantities, part deliveries, new suppliers, second codes, late seasons and
 files that stop. `--easy` leaves out late bills, two days running and second counts too:
 
-| Of the made-up shops | With all of it | `--before` | `--easy` | `--units` | Basis |
-|---|---|---|---|---|---|
-| Every quantity right, to the unit | 26.0% | 34.1% | 43.7% | 22.9% | [measured: on invented shops] |
-| Wrong or left open somewhere, and said so | 73.3% | 65.3% | 56.3% | 76.2% | [measured: on invented shops] |
-| Wrong by any amount, with nothing said | 0.7% | 0.7% | 0.1% | 0.9% | [measured: on invented shops] |
-| Items off by a tenth or more, with nothing said | 0.13% | 0.16% | 0.01% | 0.14% | [measured: on invented shops] |
-| Right items with "Check the number" or named as open | 42.6% | 41.8% | 39.8% | 43.1% | [measured: on invented shops] |
-| The same, with "About" counted | 49.0% | 48.4% | 47.6% | 49.4% | [measured: on invented shops] |
+| Of the made-up shops | With all of it | `--before` | `--easy` | `--units` | `--trades` | Basis |
+|---|---|---|---|---|---|---|
+| Every quantity right, to the unit | 25.2% | 34.6% | 43.2% | 22.8% | 14.6% | [measured: on invented shops] |
+| Wrong or left open somewhere, and said so | 73.7% | 64.7% | 56.8% | 76.0% | 84.3% | [measured: on invented shops] |
+| Wrong by any amount, with nothing said | 1.1% | 0.7% | 0.1% | 1.3% | 1.1% | [measured: on invented shops] |
+| Items off by a tenth or more, with nothing said | 0.18% | 0.11% | 0.01% | 0.15% | 0.21% | [measured: on invented shops] |
+| Right items with "Check the number" or named as open | 41.3% | 40.1% | 38.8% | 41.9% | 41.3% | [measured: on invented shops] |
+| The same, with "About" counted | 48.9% | 47.4% | 46.7% | 49.0% | 47.7% | [measured: on invented shops] |
 
 These shops carry far more trouble than a real one. What is left silent is mostly what no file says: a supplier changed
 since the last bill, goods in that are not billed yet, a season last year's lines hardly show, and an item within a day or

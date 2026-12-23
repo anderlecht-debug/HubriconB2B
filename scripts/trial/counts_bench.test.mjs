@@ -35,6 +35,11 @@ test("with boxes, blank quantities, part deliveries, new suppliers, two codes, l
   assert.ok(t.silent <= 5, `${t.silent}: ${JSON.stringify(t.silent_shops)}`); assert.ok(t.exact > 0.28 * t.shops, `${t.exact} exact`);
   assert.ok(t.right_marked < 0.41 * t.right, `${t.right_marked} of ${t.right} right items marked`); assert.ok(t.right_above < 0.5 * t.right, `${t.right_above}`); assert.ok(t.right_said < 0.485 * t.right, `${t.right_said} of ${t.right} with the quiet ones`);
 });
+test("with materials bought by the bag and used by the pound, and goods sold by the dozen or the pair, no more than 2", () => {
+  const t = run({ shops: 1000, trades: true });
+  assert.ok(t.silent <= 2, `${t.silent}: ${JSON.stringify(t.silent_shops)}`); assert.ok(t.exact > 0.16 * t.shops, `${t.exact} exact`);
+  assert.ok(t.right_marked < 0.405 * t.right, `${t.right_marked} of ${t.right} right items marked`); assert.ok(t.right_above < 0.485 * t.right, `${t.right_above}`); assert.ok(t.right_said < 0.47 * t.right, `${t.right_said} of ${t.right} with the quiet ones`);
+});
 test("a line gives one reason to check its number, says nothing twice, and no item is named under two headings", () => {
   for (let seed = 1; seed <= 200; seed++) {
     const inputs = withMade(shopOf(seed).inputs), whole = ontologyOf(inputs), ont = mapFor(whole, seatOf({ role: "owner" })), b = buyingOf(inputs, { ont, whole, today: whole.day }), rows = b.suppliers.flatMap((g) => g.rows);

@@ -14,6 +14,8 @@
  *   node scripts/trial/counts_bench.mjs --easy                       the shops without what was added on 2026-12-22
  *   node scripts/trial/counts_bench.mjs --before                     with that, and without what was added on 2026-12-23
  *   node scripts/trial/counts_bench.mjs --units                      with prices by the hundred and suppliers who changed to boxes as well
+ *   node scripts/trial/counts_bench.mjs --trades                     with makers' materials bought by the bag and used by the pound, and goods
+ *                                                                    sold by the dozen or the pair and bought by the case, as well
  *   node scripts/trial/counts_bench.mjs --shop 41                    one shop: every item that differs, and its story
  *
  * A shop is exact when every quantity is the right one, to the unit. Else each item that differs either says so by name
@@ -55,12 +57,12 @@ const boxed = (item, q) => (item.box ? Math.max(1, Math.round(q / item.box.n)) *
 /** How many suppliers send the bill with the goods. */
 const AT_ONCE = 0.75;
 /** One shop: what really happened, and the files its owner keeps of it. newer: false leaves out what was added on 2026-12-22, for the shops the limit of 2 in 300 was set on. */
-export function shopOf(seed, { newer = true, wide = newer, units = false } = {}) {
+export function shopOf(seed, { newer = true, wide = newer, units = false, trades = false } = {}) {
   // the second stream is for what was added on 2026-12-22, so the shops from before then keep their stories
   const r = random(seed), extra = newer ? random(seed + 5e6) : { yes: (p) => p === AT_ONCE }, { int, one, yes } = r, today = one([0, 1, 2, 3, 3, 4, 6, 10]), long = yes(0.12), start = long ? -480 : yes(0.15) ? -int(30, 90) : -int(112, 170);
   const marks = one([1, 1, 0.5, 0]), jitter = yes(0.5), hasPos = yes(0.88), names = [...NAMES].sort(() => r.u() - 0.5), rows = [], bills = [], pos = [], sheet = [], made = [], story = [];
   // the third stream, for what was added on 2026-12-23
-  const turn = random(seed + 17e6), w = random(seed + 9e6), has = (p) => wide && w.yes(p), blanks = has(0.15) ? w.one([0.05, 0.15, 0.3]) : 0, saysHowMany = hasPos && has(0.25), stops = has(0.08) ? w.int(25, 70) : 0;
+  const turn = random(seed + 17e6), kind = random(seed + 29e6), recipes = [], w = random(seed + 9e6), has = (p) => wide && w.yes(p), blanks = has(0.15) ? w.one([0.05, 0.15, 0.3]) : 0, saysHowMany = hasPos && has(0.25), stops = has(0.08) ? w.int(25, 70) : 0;
   let line = 1, number = 1000;
   const suppliers = SUPPLIERS.slice(0, int(1, 3)).map((name) => ({ name, lead: int(4, 21), every: int(9, 26), orders: [], bills: extra.yes(AT_ONCE) ? "at once" : extra.one(["late", "monthly", "monthly", "one line a month"]), owed: [] }));
   const items = Array.from({ length: int(2, 6) }, (_, i) => {
@@ -74,6 +76,12 @@ export function shopOf(seed, { newer = true, wide = newer, units = false } = {})
     if (has(0.12)) { item.box = { n: w.one([6, 10, 12, 24, 50, 100]), as: w.one(["BX/n", "column", "BX", "BX", "", "", ""]), ordersToo: w.yes(0.8) }; item.tags.add("boxes"); if (units && turn.yes(0.6)) { item.box.since = -turn.int(2, 90); item.tags.add("boxes since"); } }
     if (suppliers.length > 1 && has(0.12)) { item.was = w.one(suppliers.filter((s) => s !== item.supplier)); item.since = -w.int(8, 70); item.tags.add("changed supplier"); }
     if (has(0.08)) { item.other = w.one([item.code.toLowerCase(), item.code.replace("-", ""), item.code.replace("-", " "), item.code.replace("-", "-0")]); item.tags.add("two codes"); }
+    // trades: in no other shop, so the ones the limits were set on stay as they were. sold: the unit it is sold and counted in; holds: how many single ones that is
+    if (trades && !item.box && kind.yes(0.5)) {
+      item.other = null;
+      if (kind.yes(0.5)) { item.per = kind.one([0.5, 2, 3, 5]); item.box = { n: kind.one([10, 25, 50, 130]), word: "BG", as: kind.one(["", "", "BX", "BX/n", "column"]), ordersToo: true }; item.tags.add("material"); }
+      else { const [sold, holds] = kind.one([["DZ", 12], ["DZ", 12], ["PR", 2]]), n = kind.one(sold === "DZ" ? [2, 6, 12, 15, 24] : [12, 36, 72, 100]); item.box = { n, says: kind.yes(0.5) ? n : n * holds, word: "CS", as: kind.one(["BX/n", "BX/n", "column", "BX"]), ordersToo: true, sold }; item.tags.add("dozen or pair"); }
+    }
     return item;
   });
   const tell = (item, tag, says) => { item.tags.add(tag); story.push(`${item.code} ${tag}: ${says}`); };
@@ -102,6 +110,13 @@ export function shopOf(seed, { newer = true, wide = newer, units = false } = {})
       item.sales.push({ day: d, qty: n }); rows.push({ line: ++line, invoice: `I${++number}`, when: iso(d), who, code: item.code, what: item.what, qty: n, unitCents: item.price, cents: n * item.price });
     }
     item.pace += (2 * qty) / 7; tell(item, "two days running", `${qty} to ${who}, every week`);
+  }
+  // a material is never sold: what is made of it is, and so many of it go into each
+  for (const item of items) if (item.per) {
+    const made = `${item.what} kit`; recipes.push({ id: `R-${item.code}`, made, item: item.what, qty_per: item.per });
+    for (const x of rows) if (x.code === item.code) Object.assign(x, { code: `K-${item.code}`, what: made, unitCents: Math.round(item.price * item.per), cents: x.qty * Math.round(item.price * item.per) });
+    for (const x of item.sales) x.qty *= item.per;
+    item.pace *= item.per; story.push(`${item.code} is a material: ${item.per} in each ${made}`);
   }
   // the shop is open every weekday, and its last invoice is on day 0
   for (const d of [start, 0]) rows.push({ line: ++line, invoice: `I${++number}`, when: iso(d), who: WHO[0], code: "FRT", what: "Freight", qty: null, unitCents: null, cents: 2500 });
@@ -199,9 +214,9 @@ export function shopOf(seed, { newer = true, wide = newer, units = false } = {})
   if (wide) {
     for (const [list, bill] of [[bills, true], [pos, false]]) for (const x of list) {
       const item = called(x), box = item?.box, from = box?.since == null ? "" : iso(box.since);
-      if (box && x.qty != null && (bill || box.ordersToo) && (x.when ?? x.ordered) >= from) { x.qty /= box.n; if (x.came != null) x.came /= box.n; if (bill) x.unitCents *= box.n; Object.assign(x, box.as === "BX/n" ? { unit: `BX/${box.n}` } : box.as === "column" ? { unit: "BX", pack: box.n } : box.as === "BX" ? { unit: "BX" } : {}); }
+      if (box && x.qty != null && (bill || box.ordersToo) && (x.when ?? x.ordered) >= from) { x.qty /= box.n; if (x.came != null) x.came /= box.n; if (bill) x.unitCents *= box.n; const word = box.word ?? "BX", says = box.says ?? box.n; Object.assign(x, box.as === "BX/n" ? { unit: `${word}/${says}` } : box.as === "column" ? { unit: word, pack: says } : box.as === "BX" ? { unit: word } : {}); }
     }
-    for (const x of rows) { const item = called(x); if (item?.other && w.yes(0.25)) x.code = item.other; if (blanks && item && x.qty > 0 && w.yes(blanks)) { x.qty = null; if (w.yes(0.5)) x.unitCents = null; item.tags.add("no quantity"); } }
+    for (const x of rows) { const item = called(x); if (item?.box?.sold) x.unit = item.box.sold; if (item?.other && w.yes(0.25)) x.code = item.other; if (blanks && item && x.qty > 0 && w.yes(blanks)) { x.qty = null; if (w.yes(0.5)) x.unitCents = null; item.tags.add("no quantity"); } }
     if (saysHowMany) for (const x of pos) if (x.came != null) { if (!(x.received && x.came === x.qty)) { x.got = x.came; if (x.got < x.qty) x.received = null; } delete x.came; const item = called(x); if (x.got > 0 && x.got < x.qty) item?.tags.add("came in part, said"); }
     if (stops) {
       const last = iso(today - stops); for (const list of [bills, pos]) for (let i = list.length - 1; i >= 0; i--) if ((list[i].when ?? list[i].ordered) > last) list.splice(i, 1);
@@ -224,7 +239,7 @@ export function shopOf(seed, { newer = true, wide = newer, units = false } = {})
       }
     }
   }
-  const setup = { business: "Invented Supply", ...(made.length ? { paperwork: { orders: made } } : {}) }, by = (k) => (a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : a.line - b.line);
+  const setup = { business: "Invented Supply", ...(made.length ? { paperwork: { orders: made } } : {}), ...(recipes.length ? { entered: { material: recipes } } : {}) }, by = (k) => (a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : a.line - b.line);
   return { seed, items, suppliers, story, start, today, hasPos: hasPos && pos.length > 0, inputs: { rows: rows.sort(by("when")), bills: bills.sort(by("when")), pos: hasPos ? pos.sort(by("ordered")) : null, sheet, setup, files: {}, today: iso(today) } };
 }
 
@@ -276,11 +291,15 @@ export function saidOf(shop) {
     if (row?.check) marks.push(row.check.says);
     if (row?.about) marks.push(row.about.says);
     if (row?.lag) marks.push(`above the orders: how many days after the goods ${row.lag} bill`);
+    if (row?.unnamed) marks.push("above the orders: no bill or order names it");
     if (row?.often) marks.push(`above the orders: how often ${row.often.supplier} is ordered from`);
     const ask = b.ask.find((x) => x.key === key);
     if (ask) marks.push(ask.says);
     for (const x of b.out) if (x.key === key && x.check) marks.push(x.check.says);
     if (b.season.items.some((x) => x.key === key)) marks.push("last year it sold otherwise in the weeks ahead");
+    // counted and used, and on no bill: named as something no order here can name, with about how many would do
+    const adrift = (b.adrift ?? []).find((x) => x.item === item.what); if (adrift) marks.push(adrift.says);
+    const next = b.season.ahead?.some((x) => x.key === key); if (next) marks.push("on the card: last year it sold several times more in the weeks after this order");
     if (row?.late?.length) marks.push("an order counted on its way is overdue");
     for (const x of [...b.late, ...b.watch]) if (x.key === key) marks.push(x.says ?? `${x.po} is overdue`);
     if (b.none.some((x) => x.key === key)) marks.push("no supplier known");
@@ -290,21 +309,21 @@ export function saidOf(shop) {
     for (const u of b.unmatched) if (words(u.what) === words(item.what)) marks.push(`${u.po} matches nothing`);
     // a line of it dated after today is listed by name, whether or not the item has any other
     if (b.ahead.some((x) => words(x.what ?? "") === words(item.what))) marks.push("a line of it is dated after today");
-    out.set(item.code, { qty: ask ? null : row?.order_qty ?? 0, mark: marks, line: Boolean(row), check: Boolean(row?.check), about: Number(Boolean(row?.about)), above: Number(Boolean(row?.lag)) + Number(Boolean(row?.often)), short: Boolean(b.season.from) });
+    out.set(item.code, { qty: ask || adrift ? null : row?.order_qty ?? 0, mark: marks, line: Boolean(row), check: Boolean(row?.check), about: Number(Boolean(row?.about)), above: Number(Boolean(row?.lag)) + Number(Boolean(row?.often)) + Number(Boolean(row?.unnamed)) + Number(Boolean(next)), ahead: Boolean(next), over: Boolean(row?.check?.id === "over"), short: Boolean(b.season.from) });
   }
   return out;
 }
 
 export function judge(shop) {
   const said = saidOf(shop);
-  return shop.items.map((item) => { const right = rightOrder(item, shop).qty, got = said.get(item.code); return { code: item.code, right, got: got.qty, mark: got.mark, line: got.line, check: got.check, about: got.about, above: got.above, short: got.short, tags: [...item.tags] }; });
+  return shop.items.map((item) => { const right = rightOrder(item, shop).qty, got = said.get(item.code); return { code: item.code, right, got: got.qty, mark: got.mark, line: got.line, check: got.check, about: got.about, above: got.above, ahead: got.ahead, over: got.over, short: got.short, tags: [...item.tags] }; });
 }
 /** Off by this share or more is a wrong order; under it, a few units. */
 const FAR = 0.1;
-export function run({ shops = 2000, from = 1, newer = true, wide = newer, units = false } = {}) {
+export function run({ shops = 2000, from = 1, newer = true, wide = newer, units = false, trades = false } = {}) {
   const t = { shops: 0, exact: 0, marked: 0, silent: 0, items: 0, items_marked: 0, items_silent: 0, items_far: 0, items_open: 0, far: 0, lines: 0, lines_check: 0, lines_about: 0, lines_about_wrong: 0, lines_check_wrong: 0, lines_wrong: 0, right: 0, right_marked: 0, right_said: 0, right_above: 0, plain: 0, plain_marked: 0, silent_shops: [], by: {} };
   for (let seed = from; seed < from + shops; seed++) {
-    const all = judge(shopOf(seed, { newer, wide, units })), wrong = all.filter((x) => x.got !== x.right && x.got !== null), silent = wrong.filter((x) => !x.mark.length), far = silent.filter((x) => Math.abs(x.got - x.right) >= FAR * Math.max(x.got, x.right));
+    const all = judge(shopOf(seed, { newer, wide, units, trades })), wrong = all.filter((x) => x.got !== x.right && x.got !== null), silent = wrong.filter((x) => !x.mark.length), far = silent.filter((x) => Math.abs(x.got - x.right) >= FAR * Math.max(x.got, x.right));
     t.items_far += far.length; if (far.length) t.far++;
     for (const x of all) if (x.line) { const off = x.got !== x.right; t.lines++; if (x.check) t.lines_check++; if (x.about) { t.lines_about++; if (off) t.lines_about_wrong++; } if (off) t.lines_wrong++; if (off && x.check) t.lines_check_wrong++; }
     const open = all.length - all.filter((x) => x.got !== null).length;
@@ -317,7 +336,7 @@ export function run({ shops = 2000, from = 1, newer = true, wide = newer, units 
 }
 
 if (process.argv[1] === here) {
-  const kinds = { units: process.argv.includes("--units"), newer: !process.argv.includes("--easy"), ...(process.argv.includes("--before") || process.argv.includes("--easy") ? { wide: false } : {}) };
+  const kinds = { units: process.argv.includes("--units"), trades: process.argv.includes("--trades"), newer: !process.argv.includes("--easy"), ...(process.argv.includes("--before") || process.argv.includes("--easy") ? { wide: false } : {}) };
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : Number(process.argv[i + 1]); }, one = arg("--shop", null);
   if (one != null) {
     const shop = shopOf(one, kinds);
