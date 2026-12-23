@@ -95,8 +95,8 @@ export function mountDesk({ api, view, took, showSignin }) {
       return;
     }
     if (t.closest("[data-td-done]")) { const ids = st.ticked.length ? st.ticked : st.open ? [st.open] : []; if (ids.length) { const ok = await press({ press: { gap: ids, do: "done" } }); if (ok) { st.ticked = []; paint(["left", "middle"]); } } return; }
-    const step = t.closest("[data-td-step]");
-    if (step) { const box = step.closest("[data-td-price]"), now = priceAt(box); return move(box, Math.round((now + Number(step.dataset.tdStep)) * 100) / 100); }
+    const nudge = t.closest("[data-td-step]");
+    if (nudge) { const box = nudge.closest("[data-td-price]"), now = priceAt(box); return move(box, Math.round((now + Number(nudge.dataset.tdStep)) * 100) / 100); }
     if (t.closest("[data-td-copy]")) return void copy($("[data-td-note]", f).value);
     const mail = t.closest("[data-td-mail]");
     if (mail && !mailNow().whole) return void copy($("[data-td-note]", f).value);
