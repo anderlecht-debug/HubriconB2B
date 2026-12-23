@@ -68,6 +68,10 @@ name was made or changed since, nothing is done, and the draft is drawn again be
 new never takes the place of a list they made meanwhile. When their AI asks for the same name again, the newest one waits, and
 the address of an earlier one opens it, then the list it became.
 
+A yes to a change on the map carries what its card showed standing there (`standsNow` in `lib/owner_proposals.js`), and the change
+keeps what stood there when it was proposed. Where that was changed since, by the owner in another tab or by a newer file, nothing
+is done and the card is drawn again.
+
 ### What stands in front of them before the yes
 
 Everything the list holds (`lib/draft_parts.js`): how each figure is worked out, in words; what can be filled in or pressed; what
