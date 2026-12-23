@@ -134,7 +134,17 @@ const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, r
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 mountToday();
-const desk = mountDesk({ api, view: () => view, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
+// what the reminders of software their own Claude wrote hold today (lib/built/remind_run.js): asked for once the page is drawn, so it never waits on them
+let reminds = null;
+const whole = () => (reminds && view ? { ...view, reminders: reminds } : view);
+async function askReminders() {
+  const { status, data } = await api("POST", { made: { do: "reminders" } });
+  if (status !== 200 || !data.reminders) return false;
+  const was = JSON.stringify(reminds); reminds = data.reminders;
+  return JSON.stringify(reminds) !== was;
+}
+async function showReminders() { if (await askReminders() && view && roomNow() === "home" && !writing()) { if (view.seat?.map) draw(); else desk.again(); } }
+const desk = mountDesk({ api, view: () => whole(), reminded: askReminders, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
 const half = mountHalf();   // an action's form, half filled (assets/owner-half.js)
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
@@ -159,7 +169,7 @@ function draw({ glide = false } = {}) {
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
-  const page = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
+  const page = ownerPage(whole(), { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
   if (!made?.around(page)) $("#app").innerHTML = page;   // software somebody is working in stays as it is, with the page drawn afresh around it
   if (mcpWasOpen) mcpShow();
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
@@ -260,6 +270,7 @@ async function open() {
   if (status !== 200) return showSignin(data.say ?? "Your business didn't open. Try again in a minute.");
   settle();   // the address can have changed while the page was on its way
   markSeen();
+  reminds = null; if (data.made) void showReminders();   // they come after the page is drawn
   view = data.view;
   draw();
   carryIn();
@@ -467,6 +478,7 @@ const TODAY_REST = 60000;
 async function freshToday() {
   const { status, data } = await api("GET", null);
   if (status !== 200 || !data.view) return false;
+  if (data.made) await askReminders();
   todayMoved = false; todayAt = Date.now();
   view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
   return true;
@@ -551,6 +563,7 @@ addEventListener("hashchange", async () => {
   scrollTo({ top: to, behavior: "instant" });
   if (stays && innerWidth <= 900) $("[data-trace]")?.scrollIntoView({ block: "start" });
   if (build && !stays && !back) $("[data-wiring]")?.classList.add("is-new");   // its lines are drawn in as it opens (assets/owner.css)
+  if (reminds && roomNow() === "home") void showReminders();
   arrive();
   if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
   if (toPanel) panelShown();
@@ -1245,7 +1258,7 @@ mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
 // a piece of software of their own: tried, turned on, worked in, changed (lib/software_door.js)
 mountThreePart();
 software = mountSoftware({ api, today, signin: () => showSignin(), address: businessNow, went: () => { todayMoved = true; },
-  async fresh() { const { status, data } = await api("GET"); if (status === 200) { view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
+  async fresh() { const { status, data } = await api("GET"); if (status === 200) { if (data.made) await askReminders(); view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
 // software their own Claude wrote (lib/built/door.js), in its closed frame
 made = mountMade({ api, signin: () => showSignin() });

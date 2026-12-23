@@ -36,20 +36,47 @@ export function mountMade({ api, signin }) {
     plain("Your software", "Written by your own Claude, on your own business. What stands in quotes is its own description.", h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ piece: p.id }) }, p.name), h("span", {}, quoted(p.does)), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))));
   }
 
+  // ── its reminders: what each says, who hears it, and when it next goes ──
+  const dated = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC", ...(iso.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: "numeric" }) });
+  const WHEN = "Each goes out once, in the morning between 7 and noon where the business is: to you as an alert or an email, to anybody else by email. It is on Today as well.";
+  /** picked(): who hears each now, where that was changed here. */
+  function remindBox() {
+    const { roles, people } = data.team, changed = new Map();
+    const one = (r, i) => {
+      const box = (id, name) => { const i_ = h("input", { type: "checkbox", id: `md-r-${i}-${id}`, value: id, checked: r.to.includes(id) }); i_.addEventListener("change", () => { const to = [...el.querySelectorAll("input:checked")].map((x) => x.value); changed.set(r.key, to); told(to); }); return h("label", { for: i_.id }, i_, name); };
+      const soon = r.next.filter((x) => x.on > r.first).map((x) => `${x.name}, ${dated(x.on)}`), near = r.near.map((x) => `${x.name}, ${x.total.toLocaleString("en-US")}`), why = h("div", { class: "md-warns", "aria-live": "polite" });
+      const told = (to) => why.replaceChildren(...(to.length ? r.cant.filter((x) => to.includes(x.id) || to.includes(x.role)).map((x) => `${x.name} won't hear it: they ${x.why}.`) : ["Nobody hears this one."]).map((x) => h("p", { class: "md-warn" }, x))); told(r.to);
+      const el = h("div", { class: "md-remind" }, h("p", {}, h("b", {}, r.said)), r.words ? h("p", {}, `Your Claude's words with it: ${quoted(r.words)}`) : null,
+        h("p", {}, `${r.now ? `${r.now.toLocaleString("en-US")} to say on ${dated(r.first)}, in one alert${r.next.length ? `: ${list([...r.next.filter((x) => x.on === r.first).map((x) => x.name).slice(0, 3), ...(r.now > 3 ? [`${(r.now - 3).toLocaleString("en-US")} more`] : [])])}` : ""}.` : `Nothing to say on ${dated(r.first)}.`}${soon.length ? ` Then ${soon.slice(0, 3).join("; ")}.` : ""}${near.length ? ` Now: ${near.slice(0, 3).join("; ")}.` : ""}`),
+        h("fieldset", { class: "md-pick" }, h("legend", {}, "Who hears it?"), box("owner", "You"), roles.map((x) => box(x.id, x.name)), people.length ? h("details", { open: people.some((p) => r.to.includes(p.id)) }, h("summary", {}, "Somebody by name"), people.map((p) => box(p.id, p.name))) : null), why,
+        r.empty.length ? h("p", { class: "md-none" }, `Nobody of yours is in ${list(r.empty)} yet.`) : null, r.notes.map((x) => h("p", { class: "md-none" }, x)));
+      return el;
+    };
+    return { el: [h("p", {}, WHEN), data.reminders.map(one)], picked: () => Object.fromEntries(changed) };
+  }
+  /** On one that is on: its reminders, and who hears each. */
+  function remindsBox() {
+    if (data.draft || !data.reminders?.length) return null;
+    const b = remindBox(), n = data.reminders.length;
+    return h("details", { class: "md-shut md-reminds" }, h("summary", {}, `${n === 1 ? "It has a reminder." : `It has ${n} reminders.`} `, h("span", {}, "Who hears, and when")), b.el,
+      h("div", { class: "md-acts" }, button("Save who hears", async () => { const { status, data: d } = await post({ do: "remind_to", piece: data.piece, to: b.picked() }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }, true)));
+  }
+
   /** What it reads, what it can change, whom it is closed to and what is lost: asked for afresh, and read before the press that turns it on. */
   async function consent() {
     const mine = turn, got = await post({ do: "open", piece: data.piece, draft: true }); if (mine !== turn || !root()) return;
     if (got.status !== 200) return say(got.data?.say ?? LOST);
     if (got.data.n !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(); }
-    data.said = got.data.said; data.tried = got.data.tried;
+    data.said = got.data.said; data.tried = got.data.tried; data.reminders = got.data.reminders; data.team = got.data.team;
     const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
-    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, picks = [], live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true });
+    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, picks = [], live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true }), reminds = data.reminders?.length ? remindBox() : null;
     const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), h("dl", {},
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
       row("Can change", s.changes.length ? s.changes.map((c) => h("p", {}, `${list(c.who)} can ${list(c.may.map((d) => does[d]))} `, h("b", {}, c.name.toLowerCase()), c.only.length ? `, but only the ${list(c.only)}` : "", c.new ? "" : ", which another piece keeps", ".")) : h("p", {}, "Nothing. It only shows.")),
       s.signs?.length ? row("Signs off", s.signs.map((x) => h("p", {}, `${list(x.who)} can sign ${an(x.name.toLowerCase())}. Your Claude describes that as ${quoted(x.means)}.${x.locks === true ? " After that nobody can change it until the sign-off is taken off." : x.locks ? ` After that nobody can change its ${list(x.locks)} until the sign-off is taken off.` : ""}`))) : null,
       s.numbered?.length ? row("Numbers", s.numbered.map((x) => h("p", {}, `Each new ${x.name.toLowerCase()} gets ${an(x.of)}, from ${x.from} up. None is ever given twice.`))) : null,
+      reminds ? row("Reminds", reminds.el) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       row("How your Claude describes it", [data.does, ...s.not].map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null,
@@ -58,7 +85,7 @@ export function mountMade({ api, signin }) {
     data.tried ? h("label", { class: "md-keep" }, keep, data.tried === 1 ? "Keep the one thing you entered while trying it" : `Keep the ${data.tried} things you entered while trying it`) : null,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(picks.length ? { hide_money: picks.filter((i) => !i.checked).map((i) => i.value) } : {}), ...(data.tried ? { keep: keep.checked } : {}) });
+      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(picks.length ? { hide_money: picks.filter((i) => !i.checked).map((i) => i.value) } : {}), ...(data.tried ? { keep: keep.checked } : {}), ...(reminds ? { remind_to: reminds.picked() } : {}) });
       if (status !== 200) return el.append(h("p", { class: "md-warn", role: "alert" }, d?.say ?? LOST));
       went(d.said, { piece: data.piece });
     }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
@@ -123,7 +150,7 @@ export function mountMade({ api, signin }) {
         !data.draft && can.back ? button("Put the last version back", act("back")) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", act("back")) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
-    by(), shutBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
+    by(), shutBox(), remindsBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? "Your Claude wrote a newer version. It waits for you to try it." : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;

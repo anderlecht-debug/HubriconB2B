@@ -2,8 +2,9 @@
  * Today in the browser (lib/today_screen.js, docs/build/HANDS.md): which folder and row are open, what is ticked, moved and typed and not
  * kept yet, and each press, which the server keeps and answers with Today as it now stands (lib/today_press.js).
  *
- *   mountDesk({ api, view, took, showSignin })
+ *   mountDesk({ api, view, took, showSignin, reminded })
  *        view()       the view as the app has it; took(next)  the app takes the one an answer brought
+ *        reminded()   asks again for what the reminders of software their own Claude wrote hold
  *     -> { state(), ready(phone), drawn() }   the state lib/owner_page.js draws from; ready before a whole drawing, drawn after it
  *
  * What is typed or moved is this page's until it is kept, so a press that didn't go through loses none of it.
@@ -16,7 +17,7 @@ import { closeThing, mountThreePart, onPhone, openThing } from "/assets/three-pa
 const $ = (s, at = document) => at.querySelector(s);
 const FAIL = "That didn't go through. Nothing was changed. Try it again.";
 
-export function mountDesk({ api, view, took, showSignin }) {
+export function mountDesk({ api, view, took, showSignin, reminded = async () => {} }) {
   const st = freshState();
   let busy = false;
   const frame = () => $('[data-tp="today"]'), say = (t) => { for (const p of document.querySelectorAll("[data-td-said]")) p.textContent = t; };
@@ -56,18 +57,18 @@ export function mountDesk({ api, view, took, showSignin }) {
     for (const b of all) b.disabled = false;
     if (status === 401) return showSignin();
     if (!soft && data?.view) took(data.view);
-    if (status !== 200) { say(data?.say ?? FAIL); return false; }
+    if (status !== 200) { if (body.made) { await reminded(); settle(view(), st, { phone: onPhone() }); paint(); } say(data?.say ?? FAIL); return false; }
     soft?.(data.said, data.undo);
-    if (soft || !data.view) { const t = await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
+    if (body.made) await reminded(); else if (soft || !data.view) { const t = await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
     if (!keep) st.open = null;
     settle(view(), st, { phone: onPhone() });
     paint(undefined, data.said ?? "");
     if (onPhone() && !st.open) closeThing(frame());
     return true;
   }
-  /** A step in a piece of software of theirs (lib/software_door.js), or that step taken back. */
+  /** A step in a piece of software of theirs (lib/software_door.js, or a reminder marked done, lib/built/door.js), or that step taken back. */
   async function step(r, body) {
-    const back = Boolean(r.done), ok = await press({ software: { ...body.software, today: view().calendar } }, { soft: (said, undo) => { if (back) delete st.did[r.id]; else st.did[r.id] = { row: r, said, undo: undo ? { software: undo } : null }; } });
+    const back = Boolean(r.done), ok = await press(body.made ? body : { software: { ...body.software, today: view().calendar } }, { soft: (said, undo) => { if (back) delete st.did[r.id]; else st.did[r.id] = { row: r, said, undo: undo ? (body.made ? { made: undo } : { software: undo }) : null }; } });
     return ok;
   }
   const at = (r, more) => ({ press: { ...r.press, ...more } });
@@ -150,6 +151,8 @@ export function mountDesk({ api, view, took, showSignin }) {
     /** Before the whole page is drawn again: the folder and the row that are left standing. */
     ready() { const v = view(); if (v && v.state !== "setup" && !v.seat?.map) settle(v, st, { phone: onPhone() }); return st; },
     drawn() { if (onPhone() && st.open && frame()) openThing(frame()); },
+    /** Something it shows changed under it: drawn in place. */
+    again() { if (!frame()) return; settle(view(), st, { phone: onPhone() }); paint(); },
     /** A folder opened from elsewhere: a list just turned on. */
     go(folder) { Object.assign(st, { folder, open: null }); },
   };
