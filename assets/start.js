@@ -5,7 +5,8 @@
 //   F, found:      the invoice export, read here (lib/found.js): what was read, their accounts as a tree, and
 //                  "Continue to checkout". No dollar figure is put on the file.
 //   C, card saved: back from Stripe: one button into setup in the owner app, the export this browser read carried there.
-//   D, not paid:   cancelled, open or expired: their reading and the button again.
+//   D, not paid:   cancelled, open or expired: their reading and the button again, or where to go from here.
+// C, and D with no reading kept, wear the booking page's look (assets/book.css, assets/paid.css), first paint included.
 // The file is read in this browser through /lib/formats.js and /lib/start.js and kept only as read (its rows), never as dropped. Before
 // payment the requests are the pay button, the payment check and the result's one note to /api/book: how many
 // accounts and lines were read, so Hagen hears of a drop at once (with the call's token, as it came, so the counts
@@ -62,6 +63,10 @@ const ownCheckout = (id) => readLS(KEY_SESSION)?.id === id || (readLS(KEY_PAID)?
 /** True once the sitting is where the app will find it; false in a browser that keeps nothing (the emailed sign-in then). */
 const seat = (sitting) => { try { localStorage.setItem(KEY_SITTING, sitting); return localStorage.getItem(KEY_SITTING) === sitting; } catch { return false; } };
 
+/** The booking page's panel round the paid and not-paid screens (assets/book.css, assets/paid.css), and off again. */
+const PANEL = ["site", "night", "x-page", "bk-page", "bk-drawer-page", "sp-back"];
+const panelLook = (on) => { for (const c of PANEL) document.body.classList.toggle(c, on); };
+
 /** Show the bands of one view; every other band is hidden. */
 function show(name) {
   view = name;
@@ -69,9 +74,13 @@ function show(name) {
     arrive: ["arrive"],
     found: ["found"],
     paid: ["paid"],
-    "not-paid": ["not-paid", invoice ? "found" : "arrive"],
+    "not-paid": ["not-paid", ...(invoice ? ["found"] : [])],
   }[name];
-  if (name !== "paid" && !adding) on.push("stack", "objections");
+  // not paid and nothing read here: the panel says so by itself. With a reading, the page they left, as they left it
+  const panel = name === "paid" || (name === "not-paid" && !invoice);
+  if (!panel && !adding) on.push("stack", "objections");
+  panelLook(panel);
+  $("np-ask").hidden = !panel;
   for (const b of BANDS) $(b).hidden = !on.includes(b);
   html.classList.remove("returning");
   place();
@@ -387,7 +396,7 @@ async function notPaid(status) {
   $("np-head").textContent = restored ? start.HEADLINES.stillHere : status === "expired" ? start.HEADLINES.expired : start.HEADLINES.open;
   $("np-line").textContent = restored
     ? "Kept in this browser, and used for a day. No charge was made."
-    : (status === "expired" ? "No charge was made. Drop your file again." : "Drop your file again to see it read.");
+    : (status === "expired" ? "No charge was made. Open the link our team sent you to try again." : "Open the link our team sent you to finish paying.");
 }
 
 async function notFound(from) {
@@ -404,7 +413,7 @@ async function leftCardPage() {
   const restored = await restore(await recallReading());
   show("not-paid");
   $("np-head").textContent = restored ? start.HEADLINES.stillHere : start.HEADLINES.left;
-  $("np-line").textContent = restored ? "Kept in this browser, and used for a day." : "Drop your file again to see it read.";
+  $("np-line").textContent = restored ? "Kept in this browser, and used for a day." : "Open the link our team sent you to go back to it.";
 }
 
 $("forget").addEventListener("click", async () => {
@@ -432,7 +441,7 @@ async function paid(answer, id, { own = false, again = false } = {}) {
   const paidCode = await import("/lib/paid.js").catch(() => null);
   setLine("paid-line-1", paidCode?.dated(savedAt) ?? start.PAID_LINE);
   setLine("paid-line-2", "");
-  if (paidCode) { $("paid-builds").innerHTML = paidCode.buildsHtml(); $("paid-builds").hidden = false; }
+  if (paidCode) { $("paid-builds").innerHTML = paidCode.nextHtml(); $("paid-builds").hidden = false; }
   const given = own && typeof answer.sitting === "string" && /^[A-Za-z0-9_-]{60,600}$/.test(answer.sitting) ? answer.sitting : null;
   const sitting = given && seat(given) ? given : null;
   $("paid-app-line").hidden = Boolean(sitting);

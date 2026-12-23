@@ -34,6 +34,8 @@
 try {
   if (/[?&](session_id|cancelled)=/.test(location.search) || localStorage.getItem("hubricon_start_session") || localStorage.getItem("hubricon_start_paid")) {
     document.documentElement.classList.add("returning");
+    // the booking page's look, only here: the first screen never pays for it (assets/start.js panelLook takes it from there)
+    for (const f of ["book", "enterprise", "paid"]) document.write('<link rel=stylesheet href=/assets/' + f + '.css>');
   }
 } catch (e) {}
 </script>
@@ -44,9 +46,10 @@ try {
 [hidden] { display: none !important; }
 html.returning #arrive, html.returning #stack, html.returning #objections { display: none !important; }
 html.returning #paid { display: block !important; }
+.sp-behind, .sp-panel-top { display: none; }
 
 .sp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding-block: var(--s-5); }
-#arrive, #paid { padding-top: var(--s-6); }
+#arrive { padding-top: var(--s-6); }
 #not-paid { padding-bottom: 0; }
 
 .sp-a { display: grid; gap: var(--s-7); align-items: center; }
@@ -75,10 +78,6 @@ html.returning #paid { display: block !important; }
 .sp-more:empty { display: none; }
 
 .sp-c { display: grid; gap: var(--s-5); max-width: 44rem; }
-#paid > .sp-c { max-width: none; }
-#paid-files:has(> #paid-tree:not([hidden])), #paid-tree { max-width: none; }
-.pt-grid { display: grid; grid-template-columns: minmax(0, 36rem) minmax(18rem, 30rem); gap: var(--s-6) var(--s-8); align-items: start; }
-@media (max-width: 900px) { .pt-grid { grid-template-columns: minmax(0, 1fr); } }
 .sp-c .stack { margin-bottom: var(--s-3); }
 .sp-foot { padding-block: var(--s-7); }
 
@@ -92,18 +91,31 @@ html.returning #paid { display: block !important; }
 </style>
 </head>
 <body>
+<script>
+/* back from the card page: the booking page's panel from the first paint */
+if (document.documentElement.classList.contains("returning")) document.body.className = "site night x-page bk-page bk-drawer-page sp-back";
+</script>
 
 <header class="wrap sp-top">
   <span class="nav-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg>Hubricon</span>
 </header>
 
 <main class="wrap course-page sp">
+  <!-- the way back from the card page wears the booking page's look (assets/book.css): its picture on the left, and
+       the paid and not-paid screens in its panel. Every other visit never shows this. -->
+  <div class="bk-behind sp-behind" aria-hidden="true">
+    <img class="bk-behind-img" loading="lazy" src="/assets/broll/aisle.jpg" alt="" width="1280" height="720">
+    <div class="bk-behind-t"><span class="bk-behind-mark"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 11a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v14h14V11a3 3 0 0 1 3-3h5.3a3 3 0 0 1 2.6 1.5l11.6 21a3 3 0 0 1 0 2.9L47.9 54.5a3 3 0 0 1-2.6 1.5H40a3 3 0 0 1-3-3V39H23v14a3 3 0 0 1-3 3h-9a3 3 0 0 1-3-3z" fill="currentColor"/></svg><b>Hubricon</b></span><p>Software that learns your business. <span>Then builds around it.</span></p></div>
+  </div>
+  <div class="sp-panel">
+  <div class="sp-panel-top"><p class="bk-crumb">Hubricon <span aria-hidden="true">/</span> <span id="sp-crumb">Payment</span></p></div>
 
   <!-- State D: not paid. One line over the reading, or over the first screen when nothing was kept. -->
   <section id="not-paid" data-band="not-paid" class="section" hidden>
     <div class="stack measure">
       <h2 id="np-head">Your reading is still here.</h2>
       <p class="lede" id="np-line" data-line></p>
+      <p class="cta-note" id="np-ask" hidden>Questions? Write to <a href="mailto:hagen.simmons@hubricon.com">hagen.simmons@hubricon.com</a>.</p>
     </div>
   </section>
 
@@ -264,14 +276,10 @@ html.returning #paid { display: block !important; }
 
       <div class="sp-c" id="paid-files" hidden>
         <div class="sp-c" id="paid-tree" hidden>
-          <div class="pt-grid"><div class="sp-c">
           <div><a class="btn btn-lg" id="paid-app" href="/app">Set up Hubris <span class="arrow" aria-hidden="true">→</span></a></div>
           <p class="cta-note" id="paid-carry" hidden></p>
           <p class="cta-note" id="paid-app-line">Sign in with the email you gave at checkout. A sign-in code comes to your inbox.</p>
-          <ol class="scope">
-            <li><b>Your invoice export.</b> Every line, with the date, the customer and the amount. It is all setup needs to start.</li>
-          </ol>
-          </div><aside class="pt-builds" id="paid-builds" hidden></aside></div>
+          <aside class="pt-builds" id="paid-builds" hidden></aside>
         </div>
 
         <p class="cta-note"><span id="paid-where">Hubris stays at hubricon.com/app. Sign in there with the email you gave at checkout.</span> <button class="link-btn" id="forget" type="button">Not you? Clear this browser.</button></p>
@@ -311,6 +319,7 @@ html.returning #paid { display: block !important; }
     </div>
   </section>
 
+  </div>
 </main>
 
 <footer class="wrap sp-foot">

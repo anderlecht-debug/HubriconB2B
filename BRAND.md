@@ -355,7 +355,8 @@ layouts, colours, people and capitals are not copied.
 /start is where an owner who booked a call drops their invoice export before it, and pays once they say yes. Its one
 solid button reads **Continue to checkout** and opens Stripe's card page (`POST /api/checkout`); beside it, the card
 plan's terms. No figure is printed on the page (2026-12-21): Stripe's checkout is the first place the price is written. Back from Stripe, one button, **Set up Hubris →**, leads into
-the owner app. There is no calendar and no booked call inside the flow: the call already happened. It reads the
+the owner app. The screens on the way back wear the booking page's look, its picture on the left and its panel on the right (2026-12-23,
+`assets/paid.css`; Hagen of the page before: "That looks like the old Hubricon. That is unacceptable"). There is no calendar and no booked call inside the flow: the call already happened. It reads the
 invoice export only, and no figure appears that the visitor's own file did not produce. The page's own `<style>`
 holds layout only; every face, size and colour is `/assets/hubricon.css`'s. `scripts/start-page.test.mjs` checks it.
 The page's earlier design record is in `docs/history/BRAND.md`.

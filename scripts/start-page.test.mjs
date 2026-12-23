@@ -198,7 +198,7 @@ test("on the house design: the shared stylesheet, and a page style that is layou
   // the only links: the legal pages (in a new tab, so a tap never throws a reading away), the contact address, the
   // owner app once paid, /book under the questions, and on the sample the sample file and a mail with no recipient
   const hrefs = [...page.replace(/<link rel="modulepreload" href="[^"]+">/g, "").matchAll(/href="([^"]+)"/g)].map(([, h]) => h).filter((h) => !/^https:\/\/fonts\.|^\/assets\/|^\/favicon\.svg$|^data:|^https:\/\/www\.hubricon\.com\/start$/.test(h));
-  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
+  assert.deepEqual(hrefs.sort(), ["/app", "/book", "/privacy", "/samples/MADE-UP-henderson-invoice-lines.csv", "/terms", "/terms#card-plan", "/terms#card-plan", "mailto:?body=https%3A%2F%2Fhubricon.com%2Fstart", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com", "mailto:hagen.simmons@hubricon.com"].sort());
   // the photo goes to a person, by mail, outside this page: nothing on the page uploads it
   assert.match(band("arrive").body, /<p class="cta-note" id="drop-photo">No export\? Email a photo of each page of your invoice report to <a href="mailto:hagen\.simmons@hubricon\.com">hagen\.simmons@hubricon\.com<\/a>\. Our team reads it\.<\/p>/);
   assert.match(page, /<script type="module" src="\/assets\/start\.js"><\/script>/);
@@ -273,7 +273,7 @@ test("the reading is kept in this browser only on the way to the card page, and 
   assert.ok(read("privacy.html").replace(/\s+/g, " ").includes("after a day it no longer uses them, and deletes them the next time it opens"));
   // back without paying, the reading comes back to the result
   assert.match(beforePay, /async function restore\(rec\) \{[\s\S]*?drawFound\(\);/);
-  assert.match(beforePay, /"not-paid": \["not-paid", invoice \? "found" : "arrive"\],/);
+  assert.match(beforePay, /"not-paid": \["not-paid", \.\.\.\(invoice \? \["found"\] : \[\]\)\],/);
 });
 
 test("the checkout contract, built to exactly", () => {
@@ -288,18 +288,24 @@ test("the checkout contract, built to exactly", () => {
   assert.equal(checkout.parsePlatform("tree").platform, "any");
   // paid: one button to the owner app, and the first month's line, dated from the day the card was saved
   assert.match(afterPay, /\$\("paid-head"\)\.textContent = start\.HEADLINES\.paidTree;\s*const paidCode = await import\("\/lib\/paid\.js"\)\.catch\(\(\) => null\);\s*setLine\("paid-line-1", paidCode\?\.dated\(savedAt\) \?\? start\.PAID_LINE\);/);
-  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "Paid on December 9, 2026. Your plan renews each month, next on January 8, 2027. Cancel online any time.");
+  assert.equal(paid.dated(Date.UTC(2026, 11, 9, 18)), "Paid on December 9, 2026. Your plan renews each month, next on January 9, 2027. Cancel online any time.");
+  // the same day of the next month, as Stripe bills a monthly price; a month without that day is charged on its last
+  for (const [paidOn, next] of [["2026-12-23", "January 23, 2027"], ["2027-01-31", "February 28, 2027"], ["2026-12-31", "January 31, 2027"], ["2027-04-30", "May 30, 2027"]]) {
+    assert.ok(paid.dated(Date.parse(`${paidOn}T18:00:00Z`)).includes(`next on ${next}.`), `paid ${paidOn}: ${paid.dated(Date.parse(`${paidOn}T18:00:00Z`))}`);
+  }
   assert.equal(paid.dated(undefined), null, "no day known: the page says its plain line");
   assert.ok(!firstScreen().some((f) => f.file === "lib/paid.js"), "lib/paid.js waits for the card");
   assert.ok(!("month_days" in JSON.parse(read("data/offer.json"))), "no month count in the offer: the renewal day is Stripe's");
   assert.equal(start.PAID_LINE, "Paid today. Your plan renews each month. Cancel online any time.");
   assert.doesNotMatch(`${start.PAID_LINE} ${paid.dated(Date.UTC(2026, 11, 9, 18))}`, /\$\d/, "no figure: Stripe's page and receipt say it");
-  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds" id="paid-builds" hidden><\/aside><\/div>/)[0];
+  const tree = band("paid").body.match(/<div class="sp-c" id="paid-tree" hidden>[\s\S]*?<aside class="pt-builds" id="paid-builds" hidden><\/aside>/)[0];
   assert.match(tree, /<a class="btn btn-lg" id="paid-app" href="\/app">Set up Hubris <span class="arrow" aria-hidden="true">→<\/span><\/a>/);
-  assert.deepEqual([...tree.matchAll(/<li><b>([^<]+)<\/b>/g)].map(([, k]) => k), ["Your invoice export."], "the one file setup needs (lib/owner.js: the app opens once the sales file is in)");
-  // beside it, what Hubris builds (the demo no longer names a fixed set: what is built is what the owner asks for)
-  assert.ok(paid.BUILDS.length > 0);
-  assert.match(afterPay, /if \(paidCode\) \{ \$\("paid-builds"\)\.innerHTML = paidCode\.buildsHtml\(\); \$\("paid-builds"\)\.hidden = false; \}/);
+  // under it, what happens next, in the owner's order: the one file setup needs (lib/owner.js: the app opens once the
+  // sales file is in), the map, then their own words. Never a fixed set of things we build (docs/foundation/COMPANY.md)
+  assert.deepEqual(paid.NEXT.map(([t]) => t), ["Send what you have", "See your business on one map", "Say what's missing"]);
+  assert.match(paid.NEXT[0][1], /invoice export/);
+  assert.doesNotMatch(paid.nextHtml(), /<ol|\b0?[1-9]\b/, "no numbered steps");
+  assert.match(afterPay, /if \(paidCode\) \{ \$\("paid-builds"\)\.innerHTML = paidCode\.nextHtml\(\); \$\("paid-builds"\)\.hidden = false; \}/);
   assert.match(band("paid").body, /<span id="paid-where">Hubris stays at hubricon\.com\/app\. Sign in there with the email you gave at checkout\.<\/span>/);
   for (const id of ["paid-upload", "paid-amazon", "paid-open", "paid-next", "paid-win", "paid-send", "paid-rows"]) assert.ok(!page.includes(`id="${id}"`), `${id} is gone: no file is asked for here`);
   // on the call the button goes straight into setup: the page asks for a sitting (sit=1) and keeps the one it is given
@@ -322,6 +328,19 @@ test("the checkout contract, built to exactly", () => {
   assert.doesNotMatch(beforePay.match(/async function leftCardPage\(\) \{[\s\S]*?\n\}/)[0], /HEADLINES\.open|No charge/);
   assert.match(band("not-paid").body, /<h2 id="np-head">Your reading is still here\.<\/h2>/);
   assert.match(afterPay, /if \(kept && params\.has\("session_id"\)\) history\.replaceState\(null, "", location\.pathname\);/);
+});
+
+test("back from the card page wears the booking page's look, from the first paint, and no other visit pays for it", () => {
+  // Hagen, 2026-12-23, of the page before this one: "That looks like the old Hubricon. That is unacceptable."
+  const head = page.slice(0, page.indexOf("</head>")), book = read("book.html");
+  assert.match(head, /classList\.add\("returning"\);[\s\S]*?for \(const f of \["book", "enterprise", "paid"\]\) document\.write\(/);
+  assert.deepEqual([...page.matchAll(/<link rel="stylesheet" href="\/assets\/([^"]+)"/g)].map(([, f]) => f), ["hubricon.css"], "the first screen loads the house stylesheet alone");
+  const classes = page.match(/document\.body\.className = "([^"]+)"/)[1].split(" ");
+  assert.deepEqual(classes, JSON.parse(beforePay.match(/const PANEL = (\[[^\]]+\]);/)[1]), "the first paint and the script put on the same look");
+  const inPanel = (h) => h.match(/<div class="bk-behind-t">[\s\S]*?<\/div>/)[0];
+  assert.equal(inPanel(page), inPanel(book), "the same words stand on the picture as on /book");
+  assert.match(beforePay, /const panel = name === "paid" \|\| \(name === "not-paid" && !invoice\);/);
+  assert.doesNotMatch(read("assets/paid.css").replace(/\/\*[\s\S]*?\*\//g, ""), /#[0-9a-f]{3,8}\s*[;}]|rgb\(|hsl\(/i, "every colour is a token");
 });
 
 test("BRAND.md records /start's buttons and its one-page rule, dated", () => {
