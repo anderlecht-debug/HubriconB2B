@@ -130,6 +130,8 @@ export const TOGETHER = [
       await (await arrive(NAME)).click();
       await built(NAME, "draft");
       check("a new version is set beside the one they have", /The one you have[\s\S]*over 30[\s\S]*This one[\s\S]*over 14/.test(await page.locator("[data-argo-checks]").innerText()), await page.locator("[data-argo-checks]").innerText());
+      const checked = await page.locator("[data-argo-checks]").innerText(), first = +(/files: (\d+) on it/.exec(words)?.[1]), now = +(/files: (\d+) on it/.exec(checked)?.[1]), more = +(/have: (\d+) more/.exec(checked)?.[1]);
+      check("how many more it holds is what the two lists really differ by", first > 0 && now === first + more, `${first} before, ${now} now, ${more} more`);
       await shot("beside", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");

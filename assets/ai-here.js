@@ -15,8 +15,9 @@ export function mountAiHere({ api, view, arrived }) {
   const opened = performance.now();
   const mine = () => { const v = view(); return Boolean(v && v.state !== "setup" && !v.seat && v.yours?.ai?.on); };
   const put = () => {
-    // on the screen of the very list that came, the list says it all: the strip would only say it twice
-    const here = came.filter((c) => c.href !== location.hash);
+    // on the screen of the very list that came, or the one it is changed on first, the list says it all: the strip would only say it twice
+    let at = location.hash; try { at = decodeURIComponent(at); } catch { /* an address cut short is read as it is */ }
+    const here = came.filter((c) => !new RegExp(`ai:${c.id}(?![\\w-])`).test(at));
     const html = came.length && !here.length ? "" : arrivedLine({ last: seen, ago: seen?.ago ?? null, came: here }), old = document.querySelector("[data-ai-here]");
     if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) document.querySelector(".ow-main")?.insertAdjacentHTML("afterbegin", html);
   };

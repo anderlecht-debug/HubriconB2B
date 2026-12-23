@@ -87,6 +87,9 @@ test("a warehouse hand and a salesperson see the same file only as far as their 
     assert.ok(!any.includes("What Hubris watches for"), role);
     assert.equal((await p.get("?ai=1")).status, 403, `${role} is not told what the owner's AI does`);
     if (role === "warehouse") assert.doesNotMatch(any, /\$\d/);
+    assert.ok(!any.includes("Nothing has come in"), `${role} is not told that nothing came in when something did`);
+    if (role === "warehouse") assert.match(any, /The files that come in are not open to your role/);
+    assert.ok(!any.includes("is-wait"), `${role}: a stage they are not shown is left off, not left empty`);
     const sent = await p.watch("MADE-UP-mine.csv", next);
     assert.ok(![200].includes(sent.status) || !sent.data.moved?.today, role);
   }
@@ -217,4 +220,21 @@ test("a business with nothing sent has no picture, and its first file is told as
   assert.equal(stage(r, "beside").first, true);
   assert.ok(stage(r, "map").kinds.every((k) => k.news === k.now), "everything on the map is new");
   assert.ok((await them.screen({ moved: r.data.moved.at })).includes("MADE-UP-first.csv"));
+});
+
+test("a list that can no longer be worked out is named and drawn as held, and one with an earlier version shows that", async () => {
+  const b = await appOf({ key: "ashgrove", day: 12 }), at = await listen(b, 0), base = at.url.slice(0, -1);
+  closing.push(at.server);
+  const { own } = await b.store.inputs(b.id), query = { table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: 30 }], group_by: [], measures: [], sort: [] };
+  const gone = { name: "Old reading", asked: "an old one", every: "day", reading: "gone_reading" };
+  const rows = [...own, gone, { ...gone, name: "Owed over a month", versions: [{ name: "Owed over a month", asked: "who owes us", every: "day", query, replaced_at: "2026-06-10T12:00:00.000Z" }] }];
+  await b.store.putInput(b.id, "own", { name: "Your own", rows, at: new Date().toISOString() });
+  const p = await signedIn("/", base), r = await p.watch("MADE-UP-invoices-this-week.csv", next), html = await p.screen({ moved: r.data.moved.at });
+  assert.match(html, new RegExp(`${rows.length - 1} of ${rows.length} were worked out on it`));
+  assert.match(html, /Old reading is held and shows nothing\. Owed over a month shows its earlier version\./);
+  assert.match(html, /Held, showing nothing/);
+  assert.match(await p.screen({ build: "Old reading" }), /It could not be worked out, so it is held and shows nothing/);
+  const back = await p.screen({ build: "Owed over a month" });
+  assert.match(back, /the version before it is showing/);
+  assert.match(back, /data-own-back/);
 });
