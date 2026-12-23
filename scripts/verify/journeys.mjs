@@ -1677,8 +1677,9 @@ await context.setOffline(true);
       for (const r of had.rows) if (r.when > back(end, 112) && r.qty) pace.set(r.code, (pace.get(r.code) ?? 0) + r.qty / 16);
       const items = [...new Map(had.bills.filter((b) => !b.credit && pace.has(b.code)).map((b) => [b.code, b])).values()], nos = [...new Set(had.bills.map((b) => b.bill))];
       await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.round(pace.get(b.code) * (i % 9 === 4 ? 0.4 : i % 3 ? 2.2 : 8)), counted: end, casePack: null, minOrder: null, quotedLead: null })) });
+      // one item is ordered again while an order of it is long overdue: the line in doubt
       await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: had.bills.filter((b) => !b.credit).map((b, i) => ({ line: i + 2, po: `N-${nos.indexOf(b.bill)}`, supplier: b.supplier, code: b.code, what: b.what, qty: b.qty, ordered: back(b.when, 9 + (nos.indexOf(b.bill) % 5)), received: b.when }))
-        .concat(items.flatMap((b, i) => (i % 9 === 4 || i % 3 === 0 ? [] : [{ line: 90000 + i, po: `N-L${b.supplier[0]}`, supplier: b.supplier, code: b.code, what: b.what, qty: Math.ceil(pace.get(b.code)), ordered: back(end, 4), received: null }])))
+        .concat(items.flatMap((b, i) => (i % 9 === 4 || i % 3 === 0 ? [] : [{ line: 90000 + i, po: i === 1 ? "N-SLOW" : `N-L${b.supplier[0]}`, supplier: b.supplier, code: b.code, what: b.what, qty: Math.ceil(pace.get(b.code)), ordered: back(end, i === 1 ? 70 : 4), received: null }])))
         // and one that never came, of an item nearly out: enough of it that nothing more is ordered
         .concat([{ line: 99999, po: "N-LOST", supplier: items[4].supplier, code: items[4].code, what: items[4].what, qty: Math.ceil(pace.get(items[4].code) * 20), ordered: back(end, 70), received: null }]) });
       await page.goto(`${url}/?again#home`, { waitUntil: "load" });
