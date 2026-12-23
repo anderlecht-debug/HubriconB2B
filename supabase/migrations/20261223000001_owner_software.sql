@@ -93,6 +93,15 @@ create table if not exists public.built_tried (
   seq bigint generated always as identity,
   primary key (client_id, kind, key)
 );
+-- What the software that could ever change things of a kind could see of money, for good: "costs:item.last_cost_usd". It decides who may open what shows
+-- the kind, so it stays when that software is taken out (lib/built/manifest.js).
+create table if not exists public.built_kinds (
+  client_id uuid not null references public.clients (id) on delete cascade,
+  kind text not null,
+  marks text[] not null,
+  seq bigint generated always as identity,
+  primary key (client_id, kind)
+);
 -- The next number of each kind Hubricon numbers. Taken in the same function as the save, so none is given twice.
 create table if not exists public.built_numbers (
   client_id uuid not null references public.clients (id) on delete cascade,
@@ -172,7 +181,7 @@ create table if not exists public.built_failures (
 do $$
 declare t text;
 begin
-  foreach t in array array['built_business', 'built_pieces', 'built_versions', 'built_entries', 'built_tried', 'built_numbers', 'built_saves',
+  foreach t in array array['built_business', 'built_pieces', 'built_versions', 'built_entries', 'built_tried', 'built_kinds', 'built_numbers', 'built_saves',
                            'built_changes', 'built_runs', 'built_held', 'built_sheets', 'built_failures'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
@@ -219,7 +228,7 @@ create or replace function public.built_name_taken(p_client uuid, p json) return
 $$;
 
 -- One save: everything it expected is looked at, and then all of it is written or none. p: { expect, puts, piece, version, save, tried, clear,
--- numbers }, as lib/built/store.js says it. -> { save: "s12" }, or { changed: what } and nothing was written.
+-- numbers, under, stamp, kinds }, as lib/built/store.js says it. -> { save: "s12" }, or { changed: what } and nothing was written.
 create or replace function public.built_commit(p_client uuid, p json) returns json language plpgsql set search_path = '' as $$
 declare
   b public.built_business; pc public.built_pieces; v_what text; v_n bigint; v_puts int;
@@ -227,6 +236,13 @@ declare
 begin
   insert into public.built_business (client_id) values (p_client) on conflict do nothing;
   select * into b from public.built_business where client_id = p_client for update;
+
+  -- every write waits its turn on that line, so what is looked at from here on stands until this is done
+  if b.stamp <> coalesce((p ->> 'stamp')::bigint, b.stamp) then return json_build_object('changed', 'stamp'); end if;
+  if (p -> 'under' -> 'on')::jsonb <> (select coalesce(jsonb_object_agg(id, on_version), '{}') from public.built_pieces where client_id = p_client and on_version is not null)
+     or (p -> 'under' -> 'draft')::jsonb <> (select coalesce(jsonb_object_agg(id, draft_version), '{}') from public.built_pieces where client_id = p_client and draft_version is not null) then
+    return json_build_object('changed', 'versions');
+  end if;
 
   select x.kind || '/' || x.key into v_what
     from rows from (json_to_recordset(p -> 'expect') as (kind text, key text, rev text)) with ordinality as x (kind, key, rev, n)
@@ -237,9 +253,9 @@ begin
   if v_what is not null then return json_build_object('changed', v_what); end if;
 
   select x.kind || '/' || x.property into v_what
-    from rows from (json_to_recordset(p -> 'numbers') as (kind text, property text, was bigint, next bigint)) with ordinality as x (kind, property, was, next, n)
+    from rows from (json_to_recordset(p -> 'numbers') as (kind text, property text, was bigint, next bigint, back boolean)) with ordinality as x (kind, property, was, next, back, n)
     left join public.built_numbers m on m.client_id = p_client and m.kind = x.kind and m.property = x.property
-   where m.next is distinct from x.was or x.next <= coalesce(x.was, 0)
+   where m.next is distinct from x.was or x.next <= case when x.back then 0 else coalesce(x.was, 0) end
    order by x.n limit 1;
   if v_what is not null then return json_build_object('changed', v_what); end if;
 
@@ -287,6 +303,9 @@ begin
       made_by = excluded.made_by, made_day = excluded.made_day, made_at = excluded.made_at, gone_at = excluded.gone_at, rev = excluded.rev, piece_id = excluded.piece_id;
   end if;
 
+  insert into public.built_kinds as k (client_id, kind, marks)
+  select p_client, x.kind, (select array_agg(distinct m order by m) from unnest(x.marks) as m) from json_to_recordset(p -> 'kinds') as x (kind text, marks text[])
+  on conflict (client_id, kind) do update set marks = (select array_agg(distinct m order by m) from unnest(k.marks || excluded.marks) as m);
   if p -> 'save' is not null then
     v_n := b.saves + 1;
     insert into public.built_saves (client_id, n, piece_id, version, person_id, by, at, what, of, sheet, tried)
@@ -319,6 +338,7 @@ declare b public.built_business; pc public.built_pieces; v_at timestamptz := (p 
 begin
   insert into public.built_business (client_id) values (p_client) on conflict do nothing;
   select * into b from public.built_business where client_id = p_client for update;
+  if b.stamp <> coalesce((p ->> 'stamp')::bigint, b.stamp) then return json_build_object('changed', 'stamp'); end if;
   if v_id is null then
     v_id := 'p' || (b.pieces + 1);
     insert into public.built_pieces (client_id, id, name, made_at, changed_at) values (p_client, v_id, p ->> 'name', v_at, v_at);
@@ -350,10 +370,12 @@ begin
   return json_build_object('stamp', (select b.stamp from public.built_business b where b.client_id = p_client), 'rows', coalesce(v_rows, '[]'::json));
 end $$;
 
--- What the software that saved things of these kinds, or of any (null), could see: costs, prices. Of what was taken out too, since its history can still be read.
+-- What the software that could change things of these kinds, or of any (null), could see: kept of the kind, and of each thing that was saved. Of what was
+-- taken out too, since its history can still be read.
 create or replace function public.built_marks(p_client uuid, p_kinds text[]) returns json language sql stable set search_path = '' as $$
   select json_build_object('rows', coalesce(json_agg(distinct jsonb_build_object('kind', e.kind, 'mark', m)), '[]'::json))
-    from public.built_entries e cross join lateral unnest(e.books) as m where e.client_id = p_client and (p_kinds is null or e.kind = any (p_kinds)) and e.books is not null;
+    from (select kind, books from public.built_entries where client_id = p_client and books is not null union all select kind, marks from public.built_kinds where client_id = p_client) as e (kind, books)
+         cross join lateral unnest(e.books) as m where p_kinds is null or e.kind = any (p_kinds);
 $$;
 
 -- A page of what was changed in the saves given, oldest first. p_kind, p_key: only those of one kind, or one thing. p_brief: which things, and not what they said.
@@ -404,7 +426,7 @@ end $$;
 create or replace function public.built_wipe(p_client uuid) returns void language plpgsql set search_path = '' as $$
 declare t text;
 begin
-  foreach t in array array['built_failures', 'built_sheets', 'built_held', 'built_runs', 'built_changes', 'built_saves', 'built_numbers', 'built_tried', 'built_entries',
+  foreach t in array array['built_failures', 'built_sheets', 'built_held', 'built_runs', 'built_changes', 'built_saves', 'built_numbers', 'built_kinds', 'built_tried', 'built_entries',
                            'built_versions', 'built_pieces', 'built_business'] loop
     execute format('delete from public.%I where client_id = $1', t) using p_client;
   end loop;
