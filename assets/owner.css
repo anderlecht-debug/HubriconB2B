@@ -2459,6 +2459,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 }
 @media (max-width: 760px) { .tp-m, .tp-r { padding-bottom: 72px; } }
 
+
 /* ── Build (lib/build_stage.js): their words and the pieces on the left, the software itself on the right ── */
 [data-tp="build"] .tp { grid-template-columns: 400px minmax(0, 1fr); }
 [data-tp="build"] .tp-l { display: flex; flex-direction: column; overflow: hidden; background: var(--paper-3); }
