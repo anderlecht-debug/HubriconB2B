@@ -66,7 +66,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     calls.push(now);
     if (call === "print" || call === "sheet") {
       if (trial) return answer(id, { ok: true });   // a check presses by itself: it finds out that this can be done, and nothing is done
-      const say = pressed(call, frame, press); if (say) return no(id, say, "press");
+      const say = await pressed(call, frame, press); if (over) return; if (say) return no(id, say, "press");
       if (call === "print") { printNow(arg); return answer(id, { ok: true }); }
       if (JSON.stringify(arg ?? null).length > FILE) return no(id, "That is more than one file holds. Save fewer lines at a time.");
       const { status, data: got } = await post({ do: "file", piece: data.piece, n: data.n, file: arg, ...(data.draft && as ? { as } : {}) }); if (over) return;
@@ -99,7 +99,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m.moves === true) { freed = heard; return; }
     if (m.pong !== undefined && m.pong === asking) return judged(m.took === true);
     if (typeof m.stepped === "boolean") return back(m.stepped);
-    if (m.paper?.press === true) { const say = trial ? null : pressed("print", frame, press); if (say) on.refused?.(say, "press"); else if (!trial) printNow(); return; }
+    if (m.paper?.press === true) { if (!trial) pressed("print", frame, press).then((say) => { if (over) return; if (say) on.refused?.(say, "press"); else printNow(); }); return; }
     if (m.paper !== undefined) return void (trial || hold(frame, data.name, m.paper));
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.tall === "number") return grow(m.tall);
