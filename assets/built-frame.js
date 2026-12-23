@@ -100,9 +100,13 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   }
   // The keys are the person's to move. While they type in something around the piece, nothing in it can take focus; a pointer over it, or Tab, lets it
   // again. And if it gets focus with neither a press in it nor a Tab into it, what had it before has it back
+  // For a few seconds after a press in it a browser lets the frame take the keys, inert or not. Handing a permission on, to this page itself, uses that
+  // press up, for every frame in the page: so it is done as somebody starts to write around the piece, before it could take one
+  const WORDS = "textarea, [contenteditable], input:not([type=file], [type=checkbox], [type=radio], [type=button], [type=submit])";
+  const spent = () => { if (navigator.userActivation?.isActive) try { window.postMessage(null, { targetOrigin: location.origin, delegate: "fullscreen" }); } catch { /* not in this browser: what had the keys has them back, below */ } };
   let had = null, tabbed = -Infinity, quiet = null; const loose = () => { clearTimeout(quiet); frame.inert = false; };
-  const typed = (e) => { if (e.key === "Tab") { tabbed = performance.now(); return loose(); } if (!document.activeElement?.matches("input, textarea, select, [contenteditable]")) return; clearTimeout(quiet); frame.inert = true; quiet = setTimeout(loose, 1500); };
-  const held = (e) => { if (e.target instanceof Element && e.target !== frame) had = e.target; };
+  const typed = (e) => { if (e.key === "Tab") { tabbed = performance.now(); return loose(); } if (!document.activeElement?.matches("input, textarea, select, [contenteditable]")) return; if (!frame.inert && e.key.length === 1 && document.activeElement.matches(WORDS)) spent(); clearTimeout(quiet); frame.inert = true; quiet = setTimeout(loose, 1500); };
+  const held = (e) => { if (!(e.target instanceof Element) || e.target === frame) return; had = e.target; if (had.matches(WORDS)) spent(); };
   const lost = () => {
     const was = had, at = performance.now(); if (document.activeElement !== frame || at - tabbed < 500 || !was?.isConnected) return;
     setTimeout(() => { if (!over && document.activeElement === frame && inIt < at - 500 && was.isConnected) was.focus({ preventScroll: true }); }, frame.inert ? 0 : 120);   // typing a moment ago, with the pointer elsewhere: no press of theirs is on its way

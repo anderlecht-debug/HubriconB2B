@@ -172,9 +172,11 @@ test("what somebody types around a piece stays theirs, whatever in it asks for t
 document.querySelector("#a").addEventListener("input", () => b.focus()); document.addEventListener("input", (e) => { if (e.target !== b && e.target !== document.querySelector("#a")) document.querySelector("#out").append(" took " + e.data); });
 let n = 0; const all = [() => low.focus(), () => window.focus(), () => HTMLElement.prototype.focus.call(low), () => low.select(), () => { dlg.showModal(); dlg.close(); }, () => { const i = document.createElement("input"); i.autofocus = true; document.body.append(i); }, () => { const l = document.createElement("label"); l.htmlFor = "low"; document.body.append(l); l.click(); }, () => { location.hash = "low"; }, () => { low.required = true; low.reportValidity(); }, () => getSelection().collapse(low)];
 const stop = setInterval(() => { try { all[n++ % all.length](); } catch {} if (n > 60) clearInterval(stop); }, 70); document.querySelector("#out").textContent = "done";` });
-  const w = await opened(pid); await w.p.evaluate(() => { const i = Object.assign(document.createElement("input"), { id: "mine" }); document.querySelector("[data-made]").before(i); }); await w.p.locator("#mine").click();
+  const w = await opened(pid); await w.p.evaluate(() => { const i = Object.assign(document.createElement("input"), { id: "mine" }); document.querySelector("[data-made]").before(i); }); const taken = () => w.p.evaluate(() => window.taken);
+  // a press in the piece a moment before: for some seconds a browser would let it take the keys, and one typed meanwhile would be lost
+  await w.p.evaluate(() => { window.taken = 0; addEventListener("blur", () => { window.taken += 1; }); }); await w.p.frameLocator(".md-box iframe").locator("#out").click(); await w.p.locator("#mine").click(); await w.p.evaluate(() => { window.taken = 0; });
   const words = "the words somebody was typing, all of them, while it asked"; for (const c of words) { await w.p.keyboard.type(c); await wait(60); }
-  assert.equal(await w.p.locator("#mine").inputValue(), words); assert.doesNotMatch(await w.text(), /took/); assert.equal(await w.p.evaluate(() => document.activeElement.id), "mine");
+  assert.equal(await w.p.locator("#mine").inputValue(), words); assert.equal(await taken(), 0, "not once, however short"); assert.doesNotMatch(await w.text(), /took/); assert.equal(await w.p.evaluate(() => document.activeElement.id), "mine");
   await wait(4500); const f = w.p.frameLocator(".md-box iframe"); await f.getByLabel("First").click(); await w.p.keyboard.type("x"); await wait(200); await w.p.keyboard.type("yz"); assert.equal(await f.getByLabel("Second").inputValue(), "yz"); await w.close();
 });
 

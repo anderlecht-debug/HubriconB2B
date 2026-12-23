@@ -109,7 +109,8 @@ What is the person's own stays theirs, whatever a piece does:
   writer's words, never under a heading of ours.
 - **How far down they are.** Code in the frame can't scroll the page. Where a browser would do it by itself, because code moved focus or went to a
   place in its own page, the page goes back to where they were.
-- **The keys.** Nothing in a piece takes focus while they type around it. If it gets it without a press or Tab, the page takes it back.
+- **The keys.** Nothing in a piece takes focus while they type around it. For a few seconds after a press in a piece Chrome would let it,
+  so the page uses that press up as they start to write (`spent` in `assets/built-frame.js`). If it gets focus all the same, the page takes it back.
 - **Back.** A place a piece makes in its own page (`#x`) is taken back at once, by the frame and not the page, so it can never move the person.
   One that makes more than 20 in two seconds is stopped. `hub.open` needs a press, and one press opens one thing.
 
