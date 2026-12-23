@@ -147,6 +147,8 @@ export const TOGETHER = [
       const foot = await page.locator("[data-bs-form] button[type=submit]").boundingBox(), past = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       check("with the strip about their AI over it, the box to say a change is still in sight and the page doesn't scroll", Boolean(foot) && foot.y + foot.height <= page.viewportSize().height && past <= 0, `${JSON.stringify(foot)}, ${past}px over`);
       await drawn();
+      const under = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      check("How it's built, with a long table in it, doesn't make the page scroll on into nothing", under <= 0, `${under}px over`);
       const argo = page.locator("[data-argo]");
       check("Argo's card says who did what and keeps the one before", /Your AI, with your yes/.test(await argo.innerText()) && /The version before/.test(await argo.innerText()), await argo.innerText());
       await shot("versions", { fullPage: true });

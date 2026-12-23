@@ -2411,7 +2411,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .tp.no-left { grid-template-columns: minmax(0, 1fr) minmax(400px, 34%); }
 .tp.no-right { grid-template-columns: 248px minmax(0, 1fr); }
 .tp.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
-.tp > * { min-width: 0; min-height: 0; overflow-y: auto; }
+/* relative: a label only a screen reader hears is held by the part it scrolls in, or it makes the whole page scroll on into nothing */
+.tp > * { position: relative; min-width: 0; min-height: 0; overflow-y: auto; }
 .tp-l, .tp-m { border-right: 1px solid var(--rule); }
 .tp-r { background: var(--paper); }
 .tp-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-4); background: var(--paper-3); border-bottom: 1px solid var(--rule); }
