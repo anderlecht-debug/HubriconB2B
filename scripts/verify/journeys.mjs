@@ -1369,7 +1369,16 @@ await context.setOffline(true);
       const said = await page.locator("[data-said]").first().innerText();
       check("it says stock count", said === "I read 2 lines of your stock count.", said);
       await shot("read");
+      // one from before it does not take its place until they say so
+      await page.locator("input[type=file]").first().setInputFiles({ name: "count-may.csv", mimeType: "text/csv", buffer: Buffer.from("Product Code,Product,On Hand,Count Date\nHX-1,Hex cap screw,90,2026-05-01\n") });
+      await page.getByRole("button", { name: "Keep the newer one" }).waitFor();
+      const older = await page.locator("[data-said]").first().innerText();
+      check("an older count is said to be older", older === "This count is from May 1, 2026. The one in use is newer, from June 1, 2026, so it stays and nothing changed.", older);
+      await shot("older");
+      await page.getByRole("button", { name: "Use the older one" }).click();
+      await page.waitForFunction(() => /I read 1 line of your stock count/.test(document.querySelector("[data-said]")?.textContent ?? ""));
     },
+    allow: [/422/],
   },
   {
     surface: "app", name: "next-file", says: "this week's sales and bills sent together: Today says what they changed, an invoice left out is voided on the owner's word, and the wrong file comes back out",

@@ -2644,6 +2644,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ob-offer .by-ai-w, .ow-stock .by-ai-w, .pg-b .by-ai-w, .td-dl + .by-ai-w { padding: 0; margin: var(--s-2) 0; }
 .ob-offer .by-ai-w { margin: 0; font-size: var(--t-12); line-height: inherit; }
 .ws-tool-main > .ow-note[data-worked] { margin: 0 0 var(--s-3); }
+/* what a file is asked about, on Today: in line with what is said over it, and two answers side by side */
+.tp .ow-pick { margin: 0; padding: var(--s-3) var(--s-4); }
+.ow-pick:has([name="older"]) { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .hb-l .hb-by { display: flex; align-items: center; gap: 6px; margin: -8px 0 var(--s-4); font-size: var(--t-12); color: var(--ink-2); }
 .hb-l .hb-line { margin-bottom: var(--s-3); line-height: var(--l-run); }
 .hb-ps { margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: 3px; }
