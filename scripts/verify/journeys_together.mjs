@@ -142,6 +142,10 @@ export const TOGETHER = [
       await shot("beside", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
+      await page.locator("[data-ai-here]").waitFor();
+      await page.waitForTimeout(200);
+      const foot = await page.locator("[data-bs-form] button[type=submit]").boundingBox(), over = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      check("with the strip about their AI over it, the box to say a change is still in sight and the page doesn't scroll", Boolean(foot) && foot.y + foot.height <= page.viewportSize().height && over <= 0, `${JSON.stringify(foot)}, ${over}px over`);
       await drawn();
       const argo = page.locator("[data-argo]");
       check("Argo's card says who did what and keeps the one before", /Your AI, with your yes/.test(await argo.innerText()) && /The version before/.test(await argo.innerText()), await argo.innerText());

@@ -2404,7 +2404,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* ── The three-part frame (lib/three_part.js): where am I, the things, the one I'm on. Edge to edge under the bar, each part
    scrolling by itself. No screen draws a frame of its own ── */
 .ow-app:has(.tp-w) .ow-main { max-width: none; padding: 0; }
-.tp-w { display: flex; flex-direction: column; height: calc(100dvh - 40px); background: var(--paper-3); }
+.ow-main:has(.tp-w) > .ah { margin: 0; border-width: 0 0 1px; border-radius: 0; }
+.tp-w { display: flex; flex-direction: column; height: calc(100dvh - 40px - var(--strip, 0px)); background: var(--paper-3); }
 .tp-line { flex: none; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-2) var(--s-4); background: var(--paper); border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
 .tp { flex: 1; min-height: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr) minmax(400px, 34%); }
 .tp.no-left { grid-template-columns: minmax(0, 1fr) minmax(400px, 34%); }
