@@ -187,7 +187,8 @@ test("Chrome looked up no address a piece named, in any of this", async () => {
   assert.ok(/leak-control\.invalid/.test(log), "the log holds what was looked up");
   const named = [...new Set([...log.matchAll(/leak-(?!control)[a-z-]+(?:\.invalid)?/g)].map((m) => m[0]))];
   // the one that gets a word out sends it to Hubricon's own frame address, which refuses it (middleware.js), and nobody else sees it
-  assert.deepEqual(named, ["leak-sends-itself-to-our-own-frame-s-address-with-something-in-it"]);
+  const ours = "leak-sends-itself-to-our-own-frame-s-address-with-something-in-it", lines = log.split("\n").filter((l) => named.some((n) => n !== ours && l.includes(n)));
+  assert.deepEqual(named, [ours], lines.slice(0, 8).map((l) => l.slice(0, 700)).join("\n"));
   const where = [...new Set([...log.matchAll(/"([^"]*?)leak-sends-itself-to-our-own/g)].map((m) => m[1].replace(url, "ours")))];
   assert.deepEqual(where.filter((w) => !/(^|\s)(ours)?\/built-frame\?$/.test(w)), [], "and only there");
 });
