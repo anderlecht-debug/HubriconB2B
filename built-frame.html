@@ -201,6 +201,7 @@
   /** What somebody at it would read: the piece, and the words Hubricon says over it when something is refused. */
   const onScreen = () => lower(tidy(`${D.body.innerText} ${refused.join(" ")}`));
   /** hub as checks.js has it. A save made by a check is one the piece knows nothing of, so it is told as after an undo, and draws it. */
+  const yes = (v) => (typeof v === "boolean" ? v : /^(yes|true|on)$/i.test(S(v)) ? true : /^(no|false|off)$/i.test(S(v)) ? false : null);
   const redraw = async () => { for (const fn of again) await fn(); await still(); };
   const checkHub = Object.freeze({ ...hub, async save(ops) { const got = await hub.save(ops); await redraw(); return got; } });
   const t = {
@@ -209,7 +210,7 @@
       const all = named(what, inside); if (all.length > 1 && all.includes(el)) throw new Error(`${all.length} things are called "${what}": ${all.slice(0, 4).map(whatIs).join("; ")}${all.length > 4 ? "; and more" : ""}. Say which with words beside it: t.press("${what}", "words on the same card or row")`);
       el.click(); await still();
     },
-    async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") el.checked = Boolean(value); else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(value) || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else el.value = S(value); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
+    async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") { const is = yes(value); if (is === null) throw new Error(`"${label}" is a box to tick: give it true or false, and not ${JSON.stringify(value)}`); el.checked = is; } else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(value) || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else { const to = value == null ? "" : S(value); el.value = to; if (to && !el.value) throw new Error(`"${label}" doesn't take ${JSON.stringify(value)}: it is a ${el.type === "date" ? 'day, written "2026-06-05"' : el.type === "datetime-local" ? 'day and a time, written "2026-06-05T14:30"' : `box for a ${el.type}`}`); } el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
     sees(words) { if (!onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
     not(words) { if (onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
     is(got, want, what = "value") { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)?.slice(0, 200)}, not ${JSON.stringify(want)?.slice(0, 200)}`); return true; },
