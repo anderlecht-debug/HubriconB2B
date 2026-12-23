@@ -5,7 +5,7 @@
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { hold, pressed, printNow, save } from "/assets/made-paper.js";
 
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 6000000, PING = 1000, QUIET = 5000;
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -38,12 +38,14 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   frame.setAttribute("referrerpolicy", "no-referrer");
   if (width) frame.style.width = `${width}px`;
 
-  function stop() { if (over) return; over = true; clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  /** The time where the business is: the server's when this opened, and what has passed since. A saved "now" is always the server's own. */
+  const nowThere = () => { const s = data.me.now, off = s.slice(16); return `${new Date(Date.parse(`${s.slice(0, 16)}Z`) + performance.now() - opened).toISOString().slice(0, 16)}${off}`; }, opened = performance.now();
   const answer = (id, m) => { if (!over) port.postMessage({ id, ...m }); };
   const no = (id, say, code) => { on.refused?.(say, code); answer(id, { no: { say, code } }); };
 
   async function asks({ id, call, arg }) {
-    if (call === "me") return answer(id, { ok: data.me });
+    if (call === "me") return answer(id, { ok: { ...data.me, now: nowThere() } });
     const now = performance.now(); while (calls.length && calls[0] < now - PER.ms) calls.shift();
     if (calls.length >= (trial ? PER.apart : PER.calls)) return no(id, `That is more than ${PER.calls} calls in 10 seconds. Ask for more in each read: one trip holds 12.`, "rate");
     calls.push(now);
@@ -76,11 +78,26 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m.ready === true) { up(true); return on.ready?.(); }
     if (m.paper !== undefined) return void (trial || hold(frame, data.name, m.paper));
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
+    if (typeof m.tall === "number") return grow(m.tall);
     if (typeof m.redrawn === "boolean") return on.redrawn?.(m.redrawn);
     if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500));
     const key = m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }
+  // as tall as what is in it, so nobody scrolls in two places. A piece that is as tall as its frame and a little more would grow for ever: it is let
+  // grow a few times on its own account, and then scrolls inside. A run apart has one size
+  let grown = 0, grewAt = 0;
+  function grow(px) {
+    if (trial || width) return; const now = performance.now(), to = Math.min(TALL, Math.max(0, px) + 2);
+    if (to > frame.clientHeight) { grown = now - grewAt < 400 ? grown + 1 : 0; grewAt = now; if (grown > 5) return; }
+    frame.style.height = `${to}px`; sight();
+  }
+  /** Which part of it is in sight, told each time that changes. */
+  function sight() {
+    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), top = Math.max(0, -r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+    port.postMessage({ view: { top: Math.round(top), height: Math.round(height) } });
+  }
+  addEventListener("scroll", sight, { passive: true }); addEventListener("resize", sight);
   // it is asked for a sign of life, and given time again whenever this page was out of sight, when a browser slows everything
   const awake = () => { heard = performance.now(); };
   document.addEventListener("visibilitychange", awake);
@@ -99,8 +116,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const c = new MessageChannel(); port = c.port1; port.onmessage = (e) => { if (!over) said(e.data); };
     heard = performance.now();
     // "*": the frame has no address of its own to name. It is the only thing the port is ever given to
-    frame.contentWindow.postMessage({ ...given, files: data.files, live: !trial }, "*", [c.port2]);
-    ticking = setInterval(tick, PING);
+    frame.contentWindow.postMessage({ ...given, today: data.me.today, files: data.files, live: !trial }, "*", [c.port2]);
+    ticking = setInterval(tick, PING); sight();
   });
   frame.src = FRAME; if (!trial) hold(frame, data.name, null);
   box.append(frame);

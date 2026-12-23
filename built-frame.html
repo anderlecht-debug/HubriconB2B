@@ -124,11 +124,22 @@
 
   // ── the checks written with the piece ──
   const checks = new Map();
-  const find = (what) => {
-    const all = [...D.querySelectorAll("button, [role=button], a, label, summary, [data-key], td, li, h1, h2, h3")].filter(shows), t = lower(tidy(what));
-    let hit = null; try { hit = D.querySelector(what); } catch { /* words, not a selector */ }
-    return hit ?? all.find((e) => lower(tidy(e.textContent) || labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)) === t) ?? all.filter((e) => lower(tidy(e.textContent)).includes(t)).sort((a, b) => a.textContent.length - b.textContent.length)[0] ?? null;
+  const sayOf = (el) => lower(tidy(el.textContent)) || lower(labelOf(el)), press = "button, [role=button], a, summary";
+  /** Everything on the screen that goes by these words, each once: the innermost of what only stands in one another. */
+  const named = (what, inside = null) => {
+    const w = lower(tidy(what)), near = inside && lower(tidy(inside)), over = [...D.querySelectorAll(".k-ask, .k-side")].at(-1);
+    const fits = (el) => { if (!near) return true; for (let x = el; x && x !== D.body; x = x.parentElement) if (x.matches("[data-key], tr, form, section, aside, header, .k-slot") && lower(tidy(x.textContent)).includes(near)) return true; return false; };
+    const all = [...D.querySelectorAll(`${press}, label, [data-key], td, li, h1, h2, h3`)].filter((e) => shows(e) && fits(e)), pick = (xs) => { const top = over ? xs.filter((e) => over.contains(e)) : []; const from = top.length ? top : xs; return from.filter((e) => !from.some((x) => x !== e && e.contains(x))); };
+    for (const same of [(e) => sayOf(e) === w, (e) => lower(labelOf(e)) === w]) { const hit = pick(all.filter(same)), can = hit.filter((e) => e.matches(press)); if (hit.length) return can.length ? can : hit; }
+    return pick(all.filter((e) => sayOf(e).includes(w))).sort((a, b) => a.textContent.length - b.textContent.length).slice(0, 1);
   };
+  const whatIs = (el) => {
+    if (el.closest("th")) return "the heading of a column, which sorts the table";
+    if (el.matches("[role=tab]")) return "a tab";
+    const row = el.closest("[data-key], tr"), of = row && tidy(row.querySelector(".k-card-t, .k-row, td")?.textContent).slice(0, 40);
+    return `${el.matches(press) ? "a button" : `words (${lower(el.localName)})`}${of && lower(of) !== sayOf(el) ? ` on "${of}"` : ""}`;
+  };
+  const find = (what, inside) => { let hit = null; try { hit = D.querySelector(what); } catch { /* words, not a selector */ } return hit ?? named(what, inside)[0] ?? null; };
   const field = (label) => { const t = lower(tidy(label)), all = [...D.querySelectorAll("input, select, textarea")].filter(shows); return all.find((e) => lower(labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)).startsWith(t)) ?? all.find((e) => e.name === label || e.id === label) ?? null; };
   /** What somebody at it would read: the piece, and the words Hubricon says over it when something is refused. */
   const onScreen = () => lower(tidy(`${D.body.innerText} ${refused.join(" ")}`));
@@ -136,7 +147,11 @@
   const redraw = async () => { for (const fn of again) await fn(); await still(); };
   const checkHub = Object.freeze({ ...hub, async save(ops) { const got = await hub.save(ops); await redraw(); return got; } });
   const t = {
-    async press(what) { const el = find(what); if (!el) throw new Error(`there is nothing to press called "${what}"`); el.click(); await still(); },
+    async press(what, inside) {
+      const el = find(what, inside); if (!el) throw new Error(`there is nothing to press called "${what}"${inside ? ` in "${inside}"` : ""}`);
+      const all = named(what, inside); if (all.length > 1 && all.includes(el)) throw new Error(`${all.length} things are called "${what}": ${all.slice(0, 4).map(whatIs).join("; ")}${all.length > 4 ? "; and more" : ""}. Say which with words beside it: t.press("${what}", "words on the same card or row")`);
+      el.click(); await still();
+    },
     async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") el.checked = Boolean(value); else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(value) || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else el.value = S(value); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
     sees(words) { if (!onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
     not(words) { if (onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
@@ -159,6 +174,8 @@
   async function told(m) {
     if (m.id) return settled(m);
     if (m.ping) return send({ pong: m.ping });
+    // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
+    if (m.view) { for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
     if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
     if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), errors: [...errors], refused: [...refused] }); }
     if (m.check) {
@@ -173,15 +190,16 @@
     if (e.source !== parentPage || !e.ports[0] || port) return;
     G.removeEventListener("message", first);
     port = e.ports[0];
-    const { tokens, kit, look, files, live } = e.data;
+    const { tokens, kit, look, today, files, live } = e.data;
     D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;
     D.querySelector("script")?.remove();
     put(G, "hub", Object.freeze(hub));
     port.onmessage = (m) => { told(m.data); };
-    run("kit.js", kit);
+    run("kit.js", `const TODAY = ${JSON.stringify(S(today))};${kit}`);
     const box = create.call(D, "div"); box.id = "piece"; box.innerHTML = files["index.html"]; D.body.prepend(...box.childNodes);
     new MutationObserver(() => { moved = performance.now(); }).observe(D.body, { childList: true, subtree: true, characterData: true });
     if (live) onPaper();
+    let tall = 0; new ResizeObserver(() => { const now = Math.ceil(D.body.getBoundingClientRect().height); if (now !== tall) send({ tall: (tall = now) }); }).observe(D.body);
     if (files["checks.js"]) run("checks.js", files["checks.js"]);
     run("app.js", files["app.js"]);
     send({ ready: true });

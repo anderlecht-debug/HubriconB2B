@@ -30,7 +30,7 @@ plans-and-constraints, release-channels].
 | Plan | One unit of change: install, upgrade, change config, uninstall | Keep a tool, move it to a new version, put an earlier version back, remove it |
 | Constraints | Preconditions a plan must pass: maintenance window, product dependencies, suppression window after a failure, artifacts present | The owner's yes (nothing changes in their business without it); what a tool depends on (the parts and the files it reads: a tool that reads open invoices waits for a receivables file); a quiet day after a failed change to the same tool |
 | Recall | A release failing health is rolled off every environment | A kept list whose latest version this release cannot work out shows the version before its last change, and says so; a list no version of which works out is held (no rows, one plain line), never dropped without a word. A shared-parts release that breaks waits for Hagen's yes to roll production back (`RULES.md`) |
-| Rollback plan | Puts an environment back as it was when a plan fails | Each kept list carries its earlier versions; "Put back the earlier version" in Built restores the one before its last change |
+| Rollback plan | Puts an environment back as it was when a plan fails | Each kept list carries its earlier versions; "Put back the earlier version" in Build restores the one before its last change |
 | Orchestration engine | Works out, all the time, which plans are safe to issue | Not yet. At a handful of businesses, Hubris and the owner make each change by hand through the steps above |
 
 ## What is delivered
@@ -41,7 +41,7 @@ Two kinds of thing reach a business, and Argo watches both:
   release a business runs is the commit its last run was on (`releaseOf` in `lib/agent.js`: Vercel's commit, GitHub's
   when the hourly job runs it, "local" elsewhere).
 - **What a business keeps.** Today that is its kept lists (`lib/own.js`: a recipe, a composed tool, a measure, a query, a shared reading), saved
-  per business in `hubris_inputs` kind `own` and changed only by the owner's press: by hand in Built, or their yes to what their own AI built
+  per business in `hubris_inputs` kind `own` and changed only by the owner's press: by hand in Build, or their yes to what their own AI built
   through Hermes (`keep_list`). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
 
 ## The pieces

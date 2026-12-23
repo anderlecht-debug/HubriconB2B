@@ -18,7 +18,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | Field | Holds |
 |---|---|
 | `name`, `does` | Its name, and what it does in one line |
-| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links }`. A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date` or `yes/no`. Every number needs a unit: `$` for money |
+| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links }`. A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit: `$` for money |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
@@ -27,6 +27,8 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `checks` | The names of the checks in `checks.js` |
 
 - A piece may change only kinds that pieces brought. Kinds read from the owner's files are never changed by one.
+- A `time` is a day and a clock time, kept as `2026-06-05T14:30-05:00`: the wall where the business is, and its offset on that day
+  (`lib/built/time.js`). "now" is the server's clock, never the browser's. A time the clocks skip is refused.
 - `renamed` on a property with choices, `{ "Done": "Finished" }`, moves what stands at the old step when the version is
   turned on, and moves it back when the version before is put back.
 
@@ -39,7 +41,7 @@ The server decides with the manifest it stored and the person's own seat, on eve
 |---|---|
 | `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file each property came from (`from.of`, `lib/built/sources.js`), and one name for all of them only where that is true. Says its last day. Each row also has its `key` and its name, `title` |
 | `hub.save([...])` | Adds, edits and removes, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
-| `hub.me()` | Name, role, whether they see prices and costs, and the day it is |
+| `hub.me()` | Name, role, whether they see prices and costs, the day and time it is, and the time zone |
 | `hub.changed(fn)` | Called after an undo, to read and draw again |
 | `hub.open(kind, key)` | The page opens a thing from the owner's files on their map. Only a kind it declares |
 
@@ -69,6 +71,12 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - Staff who need to work in something that holds prices get a second piece that doesn't read them.
 - Two pieces can still pass a price on: somebody who sees prices types one, in one piece, into words another piece shows to staff.
   Whichever of the two is turned on second says so first.
+
+### On the page
+
+The frame is as tall as what the piece draws, up to 12,000 px, and the page around it does the scrolling. The page tells the frame
+which part of it is in sight, and a side sheet or a question stands there. The piece is told the size of its own frame and nothing
+of the page. A piece whose height follows its own frame is stopped growing after five steps.
 
 ## 4. What is refused
 

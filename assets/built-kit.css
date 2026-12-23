@@ -76,7 +76,7 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-field.is-check { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); }
 .k-field.is-check input { order: -1; width: 18px; min-height: 18px; }
 .k-hint { color: var(--ink-3); font-size: var(--t-12); }
-.k-wrong { font-weight: 500; }
+.k-wrong { padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-red); background: var(--paper); font-weight: 500; }
 .k-wrong:empty { display: none; }
 .k-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 .k-bars { display: grid; gap: var(--s-2); }
@@ -96,9 +96,14 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s-4); }
 .k-figs dt, .k-figs p { color: var(--ink-3); font-size: var(--t-12); }
 .k-figs dd { font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.k-side { position: fixed; z-index: 5; inset: 0 0 0 auto; width: min(420px, 100%); overflow-y: auto; padding: var(--s-5); background: var(--paper-3); border-left: 1px solid var(--rule-2); }
+/* the frame is as tall as the piece, so these two stand in the part of it that is in sight (assets/built-frame.js says which) */
+.k-side { position: fixed; z-index: 5; top: var(--view-top, 0); right: 0; height: var(--view-height, 100%); width: min(420px, 100%); overflow-y: auto; padding: var(--s-5) var(--s-5) 0; background: var(--paper-3); border-left: 1px solid var(--rule-2); }
 .k-side header { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-4); }
+.k-side-in { padding-bottom: var(--s-5); }
 .k-side-in > * + * { margin-top: var(--s-4); }
-.k-ask { position: fixed; z-index: 6; inset: 0; display: grid; place-items: center; background: var(--scrim, var(--mark)); }
+/* the end of a form, and what is wrong with it, stay in sight however long the form is */
+.k-form-end { display: grid; gap: var(--s-3); }
+.k-side .k-form-end { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--s-5)) calc(-1 * var(--s-5)); padding: var(--s-3) var(--s-5); background: var(--paper-3); border-top: 1px solid var(--rule); }
+.k-ask { position: fixed; z-index: 6; top: var(--view-top, 0); left: 0; right: 0; height: var(--view-height, 100%); display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 24%, transparent); }
 .k-ask > div { width: min(380px, calc(100% - 2 * var(--s-5))); padding: var(--s-5); background: var(--paper-3); border-radius: 6px; }
 .k-ask .k-acts { padding-top: var(--s-4); }

@@ -16,6 +16,9 @@ async function sendWatched(page, name, text) {
 }
 const late = (days) => ({ table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: days }] });
 
+/** Opens one of Today's folders under "This week" (lib/owner_page.js todayFolders): yes, orders, work, ready, pages, since or month. */
+export const toFolder = (page, key) => page.locator(`[data-td-folder="card:${key}"]`).click();
+
 export const TOGETHER = [
   {
     surface: "app", name: "file-through", says: "an owner sends this week's invoices and watches the file go through, then opens the same picture again and follows one new thing on it back to its line",
@@ -47,14 +50,13 @@ export const TOGETHER = [
   },
   {
     surface: "app", name: "follow-back", says: "an owner follows one thing on Today back to the lines of their own file, and from there forward to what that file changed",
-    async go({ page, url, check, shot, phone }) {
+    async go({ page, url, check, shot }) {
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.waitForSelector(APP);
       await sendWatched(page, FILE, await nextFile(url, "invoices"));
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
       await page.locator("[data-td-row]").first().waitFor();
-      if (phone) await page.locator("[data-td-row]").first().click();   // on a phone the thing opens over the list
       await way.waitFor();
       await way.click();
       await page.locator("[data-wiring]").waitFor();
@@ -65,6 +67,7 @@ export const TOGETHER = [
       await shot("back", { fullPage: true });
       // a customer who came in on this week's file: back to its line there, and on to all that file changed
       await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await toFolder(page, "since");
       await page.locator("a", { hasText: PLANTED.customer }).first().click();
       await page.locator('a[href*="trail=1"]').first().click();
       await page.locator(".mv-lines tbody tr").first().waitFor();
@@ -118,8 +121,12 @@ export const TOGETHER = [
       await shot("arrives");
       await look.click();
       await built(NAME, "draft");
-      const words = await page.locator(APP).innerText();
-      check("the draft says who asked and in whose words, what it reads, what it shows today and what Argo checked", [/Your AI says you asked: “who owes us for over a month”/, /Your files/, /What it would show today/, /Argo\s+checks every change/, /Worked out on your own files: \d+ on it today/].every((r) => r.test(words)), words.slice(0, 900));
+      const words = await page.locator(APP).innerText(), rows = await page.locator("[data-bs-table] tbody tr:visible").count(), drawn = async () => page.locator('[data-bs-tab="map"]').click();
+      check("the draft says who asked and in whose words, what it reads, what it shows today and what Argo checked", [/who owes us for over a month/, /Your AI says you asked/, /Waiting for your yes/, /Your invoices/, /Argo\s+checks every change/, /Worked out on your own files: \d+ on it today/].every((r) => r.test(words)) && rows > 0, `${rows} rows. ${words.slice(0, 1500)}`);
+      check("beside the yes it says that turning it on sends nothing", (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", "not said");
+      await drawn();
+      check("and how it is built is drawn from their files", /Your files/i.test(await page.locator("#bs-p-map").innerText()), await page.locator("#bs-p-map").innerText());
+      await page.locator('[data-bs-tab="app"]').click();
       await shot("draft", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
@@ -135,10 +142,19 @@ export const TOGETHER = [
       await shot("beside", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
+      await page.locator("[data-ai-here]").waitFor();
+      await page.waitForTimeout(200);
+      const foot = await page.locator("[data-bs-form] button[type=submit]").boundingBox(), past = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      check("with the strip about their AI over it, the box to say a change is still in sight and the page doesn't scroll", Boolean(foot) && foot.y + foot.height <= page.viewportSize().height && past <= 0, `${JSON.stringify(foot)}, ${past}px over`);
+      await drawn();
+      const under = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      check("How it's built, with a long table in it, doesn't make the page scroll on into nothing", under <= 0, `${under}px over`);
       const argo = page.locator("[data-argo]");
       check("Argo's card says who did what and keeps the one before", /Your AI, with your yes/.test(await argo.innerText()) && /The version before/.test(await argo.innerText()), await argo.innerText());
       await shot("versions", { fullPage: true });
       await argo.locator("[data-own-back]").click();
+      await page.locator("[data-yours-said]", { hasText: "Put back" }).waitFor();
+      await drawn();
       await argo.getByText("Put back to the version before").first().waitFor();
       check("one press puts the earlier one back", (await store.inputs(id)).own.find((o) => o.name === NAME).query.where[1].value === 30, JSON.stringify((await store.inputs(id)).own.at(-1)).slice(0, 300));
       await shot("put-back", { fullPage: true });
@@ -153,15 +169,15 @@ export const TOGETHER = [
       await keep("Late payers", "who is late", 20);
       await (await arrive("Late payers")).click();
       await built("Late payers", "draft");
-      await page.getByRole("link", { name: "Change it first" }).click();
-      await page.locator("[data-shape-form]").waitFor();
-      await page.locator('[data-shape-form] [name="value"]').fill("35");
-      await page.locator('[data-shape-form] [name="value"]').blur();
-      await page.waitForFunction(() => { const s = document.querySelector("[data-shape-preview]"); return s && !s.hasAttribute("aria-busy"); });
+      // changed on the screen it arrived on, before the yes
+      const line = page.locator("[data-bs-knobs] input[type=range]").first(), days = await line.evaluate((e) => { const stops = e.dataset.stops?.split(",").map(Number); if (!stops) return 35; const at = stops.findIndex((v) => v > 20); return { at, v: stops[at] }; });
+      await line.fill(String(days.at ?? days));
+      const over = days.v ?? days;
+      await page.waitForFunction((d) => !document.querySelector("[data-bs][aria-busy=true]") && document.querySelector("[data-bs-line]").textContent.includes("with your change") && document.querySelector("[data-bs-knobs] output").textContent.includes(d), String(over));
       await shot("changed");
       await page.getByRole("button", { name: "Turn it on", exact: true }).click();
-      await page.getByText("Turned on: Late payers").first().waitFor();
-      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === 35 && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
+      await built("Late payers", "on");
+      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === over && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
 
       check("a list it made up from nothing is refused with what to fix", !(await ai.use("keep_list", { name: "Nonsense", asked: "x", query: { table: "secrets" } })).ok, "taken");
       await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "off" } }) }));
