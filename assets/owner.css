@@ -2397,3 +2397,63 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .ah li { flex-wrap: wrap; }
   .ah li b { flex: 1 1 60%; }
 }
+
+/* ── The three-part frame (lib/three_part.js): where am I, the things, the one I'm on. Edge to edge under the bar, each part
+   scrolling by itself. No screen draws a frame of its own ── */
+.ow-app:has(.tp-w) .ow-main { max-width: none; padding: 0; }
+.tp-w { display: flex; flex-direction: column; height: calc(100dvh - 40px); background: var(--paper-3); }
+.tp-line { flex: none; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-2) var(--s-4); background: var(--paper); border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
+.tp { flex: 1; min-height: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr) minmax(400px, 34%); }
+.tp.no-left { grid-template-columns: minmax(0, 1fr) minmax(400px, 34%); }
+.tp.no-right { grid-template-columns: 248px minmax(0, 1fr); }
+.tp.no-left.no-right { grid-template-columns: minmax(0, 1fr); }
+.tp > * { min-width: 0; min-height: 0; overflow-y: auto; }
+.tp-l, .tp-m { border-right: 1px solid var(--rule); }
+.tp-r { background: var(--paper); }
+.tp-h { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); min-height: 52px; padding: var(--s-2) var(--s-4); background: var(--paper-3); border-bottom: 1px solid var(--rule); }
+.tp-h h2 { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink); }
+.tp-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.tp-f { margin: 0; padding: var(--s-3); list-style: none; }
+.tp-f button { display: flex; justify-content: space-between; gap: var(--s-2); width: 100%; min-height: 36px; align-items: center; padding: 0 var(--s-3); border: 0; border-radius: 3px; background: none; color: var(--ink); font: var(--regular) var(--t-14) / var(--l-14) var(--font); text-align: left; cursor: pointer; }
+.tp-f button:hover { background: var(--paper); }
+.tp-f button[aria-current] { background: var(--ws-blue-wash); color: var(--blue-ink); font-weight: var(--strong); }
+.tp-f span { overflow-wrap: anywhere; }
+.tp-f b { font-weight: inherit; font-variant-numeric: tabular-nums; }
+.tp-f + .tp-f { border-top: 1px solid var(--rule); }
+.tp-k { margin: 0; padding: var(--s-3) var(--s-4); border: 0; border-top: 1px solid var(--rule); min-width: 0; }
+.tp-k legend { float: left; width: 100%; margin: 0 0 var(--s-2); padding: 0; font: var(--strong) var(--t-12) / var(--l-12) var(--font); color: var(--ink-3); }
+.tp-k label { clear: both; display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 40px; align-items: center; gap: var(--s-2); min-height: 32px; font-size: var(--t-14); cursor: pointer; }
+.tp-k b { font-weight: var(--regular); font-variant-numeric: tabular-nums; color: var(--ink-2); }
+.tp-k input, .tp-m input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
+.tp-k label > i { display: block; }
+.tp-k label > i > i { display: block; height: 10px; border-radius: 2px; background: var(--blue); }
+.tp-t { position: sticky; top: 0; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--s-1) var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper-3); border-bottom: 1px solid var(--rule); }
+.tp-t h2 { margin: 0; font: var(--strong) var(--t-20) / var(--l-20) var(--font); letter-spacing: 0; overflow-wrap: anywhere; outline: 0; }
+.ow-app .ow-main .tp-t h2 a.ow-named { color: var(--ink); font-weight: inherit; }
+.tp-t p { margin: 2px 0 0; font-size: var(--t-14); color: var(--ink-2); }
+.tp-back { display: none; grid-column: 1 / -1; justify-self: start; }
+.tp-p { margin: var(--s-3) var(--s-3) 0; background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; font-size: var(--t-14); }
+.tp-r > .tp-p:last-child { margin-bottom: var(--s-3); }
+.tp-p h3 { margin: 0; padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); font: var(--strong) var(--t-14) / var(--l-14) var(--font); }
+.tp-b { padding: var(--s-3) var(--s-4); }
+.tp-b.is-flush { padding: 0; }
+.tp-b p { margin: 0; }
+@media (max-width: 1180px) { .tp { grid-template-columns: 200px minmax(0, 1fr) minmax(340px, 36%); } .tp.no-left { grid-template-columns: minmax(0, 1fr) minmax(340px, 36%); } .tp.no-right { grid-template-columns: 200px minmax(0, 1fr); } }
+@media (max-width: 899px) {
+  .tp-w { height: auto; min-height: calc(100dvh - 44px); }
+  .tp, .tp.no-left, .tp.no-right { display: block; }
+  .tp > * { overflow: visible; }
+  .tp-l, .tp-m { border-right: 0; }
+  .tp:not(.is-open) > .tp-r, .tp.is-open > :is(.tp-l, .tp-m) { display: none; }
+  .tp-w:has(.tp.is-open) > .tp-line { display: none; }
+  .tp-r { min-height: calc(100dvh - 44px); }
+  .tp-back { display: inline-flex; align-items: center; }
+  .tp-l > .tp-h { display: none; }
+  .tp-f { display: flex; gap: var(--s-1); padding: var(--s-2) var(--s-3); overflow-x: auto; }
+  .tp-f li { flex: none; }
+  .tp-f button, .tp .ws-btn { min-height: 44px; }
+  .tp-f button { gap: var(--s-2); white-space: nowrap; }
+  .tp-k label { min-height: 44px; }
+  .tp-h, .tp-t { position: static; }
+}
+@media (max-width: 760px) { .tp-m, .tp-r { padding-bottom: 72px; } }
