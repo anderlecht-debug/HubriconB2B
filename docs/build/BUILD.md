@@ -52,7 +52,7 @@ Nothing on the screen is typed for the look of it.
 
 `traceOf` in `lib/build_trace.js` takes a row and lists the file lines behind it. The rule: every figure beside a line is
 the very figure in the sentence under them, or a part that adds up to one. A figure in the sentence the lines don't give is
-not claimed by one. Where nothing can be shown exactly there is no trace, and the rows have the whole width. A row that is itself a line of a file (an order, a payment) shows its own lines.
+not claimed by one. Where nothing can be shown exactly there is no trace, and the rows have the whole width. A row that is itself a line of a file (an order, a payment) shows its own lines. What is on hand is on no line of a file, so its trace is the count, what came in since and what went out, as `lib/stock.js` adds them up, and what they come to.
 `lib/build_trace.test.mjs` works every recipe of the book on both invented companies, adds the parts up again, finds each
 numbered line in the raw file, and fails when a figure differs. A list by month has no trace, because it is about no one thing.
 

@@ -30,6 +30,17 @@
       "destination": "/api/mcp?k=:key"
     }
   ],
+  "headers": [
+    {
+      "source": "/assets/manuals/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    }
+  ],
   "redirects": [
     {
       "source": "/portal",

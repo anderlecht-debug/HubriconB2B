@@ -127,6 +127,13 @@ The bench also puts a few asks for a board or a calendar to the same shops (`vie
 
 `node scripts/trial/gaps_bench.mjs` sets each gap Today raises beside what really happened in the invented companies. The
 figures and how each is judged are in `docs/build/GAPS.md`.
+`node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
+Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
+
+### This week's orders
+
+`node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
+asks whether each number is right in files as people keep them (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
 
 ### Gap by gap
 

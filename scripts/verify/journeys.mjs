@@ -3,7 +3,8 @@
  * at each width in WIDTHS (or `widths`). `go` is handed { page, url, world, shot, check, phone, context }:
  *   check(what, ok, saw)  one claim, in plain words, with what was seen when it is false
  *   shot(name)            a picture kept as evidence
- * An app journey can ask for its own company and day with `world` (appWorld in world.mjs).
+ * An app journey can ask for its own company and day with `world` (appWorld in world.mjs). A booking journey that needs
+ * Hagen's side too says `shared`: the funnel and the private page on one database (scripts/trial/teams.mjs).
  * Beside its own checks every journey fails on an uncaught error, an error in the console, a request to this machine
  * that failed, a broken picture, or a page wider than the screen.
  * Add a journey with the feature it proves. Never loosen a check to get one through: a failing check is a finding.
@@ -129,6 +130,119 @@ export const JOURNEYS = [
       check("the confirmation names the day", /Monday|Tuesday|Wednesday|Thursday|Friday/.test(await page.locator("main").innerText()), (await page.locator("main").innerText()).slice(0, 200));
       check("one confirmation email was written", world.mails.length === 1, `${world.mails.length}`);
       await shot("confirmed");
+    },
+  },
+  {
+    surface: "book", name: "no-room-yet", shared: true, says: "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
+    world: { now: () => new Date("2026-12-22T16:00:00Z"), access: async (r) => (/hagen=1/.test(r.headers.get("cookie") ?? "") ? "ok" : "signin") },
+    allow: [/\b422\b/],   // a pasted link that is not a room is turned down on purpose
+    async go({ page, world: w, check, shot, context }) {
+      const ROOM = "https://meet.google.com/new-room-now", words = (p = page) => p.locator("main:visible").innerText();
+      await page.clock.install({ time: new Date("2026-12-22T16:00:00Z") });
+      await bookOne(page, w.url);
+      const join = page.locator("#bk-join-a"), said = await join.innerText();
+      check("days ahead the way in says when it is for", /^Join on \w{3}, Dec \d+ at \d+:\d\d [AP]M$/.test(said), said);
+      check("the email says the same", w.mails[0].text.includes(`${said} CST: https://www.hubricon.com/join/`), w.mails[0].text.slice(0, 300));
+      await shot("confirmed");
+      // the link is the live site's; here the same address is on this machine
+      const at = w.url + new URL(await join.getAttribute("href")).pathname, [meet] = await w.sql("select id, starts_at from meets");
+      const press = async () => { const r = await page.request.get(at, { maxRedirects: 0 }); return [r.status(), r.headers().location ?? null]; };
+      check("the button is that demo's own address", at.endsWith(`/join/${meet.id}`), at);
+
+      const owner = await context.newPage(), left = [];
+      owner.on("request", (r) => { if (r.url().startsWith("https://meet.google.com/")) left.push(r.url()); });
+      await owner.goto(at, { waitUntil: "load" });
+      await owner.waitForFunction(() => document.querySelector("[data-said]")?.textContent);
+      const early = await words(owner), when = await page.locator("#bk-when").evaluate((el) => el.firstChild.textContent);
+      check("pressed early, it is the right place and says when", /You're in the right place/.test(early) && early.includes(when), early);
+      check("nothing of ours is on it", !/google|settings|admin|\$/i.test(early), early);
+      const see = async (name, p) => {
+        await p.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))).then(() => {}));   // the panel slides in: measured where it lands
+        const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        check(`${name} is no wider than the screen`, over <= 1, `${over}px too wide`);
+        await p.screenshot({ path: await shot.path(name) });
+      };
+      await see("early", owner);
+      const start = new Date(meet.starts_at).getTime();
+      w.setNow(start - 5 * 60e3);
+      await owner.reload({ waitUntil: "load" });
+      check("minutes before, it says to stay and how to reach us", /Your call starts soon/.test(await words(owner)) && /hagen\.simmons@hubricon\.com/.test(await words(owner)), await words(owner));
+      await see("soon", owner);
+      w.setNow(start + 4 * 60e3);
+      await owner.clock.runFor(9000);
+      await owner.waitForFunction(() => /Sorry to keep you waiting/.test(document.body.innerText));
+      check("once its time has come the page says so by itself", true);
+      await see("late", owner);
+      check("no owner was sent anywhere yet", left.length === 0, left.join(" "));
+
+      // Hagen's side: the day before, on the page he opens first
+      w.setNow("2026-12-22T16:05:00Z");
+      await context.addCookies([{ name: "hagen", value: "1", url: w.url }]);
+      await page.goto(`${w.url}/admin`, { waitUntil: "load" });
+      await page.waitForSelector("[data-room-ask]");
+      const ask = await page.locator("[data-room-ask]").innerText(), box = await page.locator("#cp-ask").boundingBox();
+      check("Today names the demo and says how to get a link", /Trinity Metal Works/.test(ask) && /New meeting/.test(ask) && /Create a meeting for later/.test(ask), ask);
+      check("the box is on the first screen", box.y + box.height <= page.viewportSize().height, JSON.stringify(box));
+      await shot("asked-today");
+      await page.goto(`${w.url}/admin#meet=${meet.id}`, { waitUntil: "load" });
+      await page.waitForSelector("[data-booked]");
+      check("the demo itself asks too, once", (await page.locator("[data-room-ask]").count()) === 1 && !/No shared Meet link/.test(await words()), await words());
+      await shot("asked-one");
+      await page.goto(`${w.url}/admin#demos`, { waitUntil: "load" });
+      await page.waitForSelector("[data-coming] tbody tr");
+      await shot("asked-demos");
+      await page.fill("#cp-ask", "https://zoom.us/j/123456");
+      await page.click("[data-room-ask-form] [type=submit]");
+      await page.waitForFunction(() => /isn't a Google Meet link/.test(document.querySelector("p[data-room-ask-said]")?.textContent ?? ""));
+      check("what he pasted is still there to mend", (await page.inputValue("#cp-ask")) === "https://zoom.us/j/123456", await page.inputValue("#cp-ask"));
+      check("and nothing was kept", (await press())[0] === 200, JSON.stringify(await press()));
+      await shot("refused");
+      await page.fill("#cp-ask", " meet.google.com/new-room-now?authuser=0 ");
+      await page.click("[data-room-ask-form] [type=submit]");
+      await page.waitForSelector("[data-coming] [data-join-call]");
+      check("the box is gone and it says what happened", !(await page.locator("[data-room-ask]").count()) && /Saved\./.test(await page.locator("[data-room-ask-said]").innerText()), await words());
+      check("one button goes into the room, with what lets the owner in", (await page.locator("[data-coming] [data-join-call]").getAttribute("href")) === ROOM && /signed in to the Google account that made the link/.test(await page.locator("[data-coming]").innerText()), await page.locator("[data-coming]").innerText());
+      const row = await page.locator("[data-coming] [data-join-call]").boundingBox();
+      check("that button is on the screen without sliding the table", row.x >= 0 && row.x + row.width <= page.viewportSize().width, JSON.stringify(row));
+      await shot("room-set");
+
+      check("the same press goes to the room", JSON.stringify(await press()) === JSON.stringify([302, ROOM]), JSON.stringify(await press()));
+      w.setNow(start + 5 * 60e3);
+      await owner.clock.runFor(9000);
+      for (let i = 0; i < 50 && !left.length; i++) await new Promise((ok) => setTimeout(ok, 100));
+      check("the owner still waiting was taken there by the page itself", left[0] === ROOM, left.join(" "));
+      await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
+      await page.waitForSelector("[data-try]");
+      check("Today asks for nothing now", !(await page.locator("[data-room-ask]").count()), "still asks");
+      await shot("today-after");
+    },
+  },
+  {
+    surface: "book", name: "join-page", shared: true, says: "the address to join a moved, cancelled, passed, unknown or failing call says which it is and what to do",
+    world: { now: () => new Date("2026-12-22T16:00:00Z") },
+    allow: [/\b404\b/, /\b503\b/],
+    async go({ page, world: w, check, shot }) {
+      const ID = "00000000-0000-4000-a000-000000000001", main = () => page.locator("main").innerText();
+      await w.sql("insert into meets (id, business, first_name, tz, starts_at, moved_at) values ($1, 'Bluff Gear', 'Rosa', 'America/New_York', '2026-12-23T20:00:00Z', '2026-12-22T15:00:00Z')", [ID]);
+      const open = async (name, heading, more, id = ID) => {
+        await page.goto(`${w.url}/join/${id}`, { waitUntil: "load" });
+        const text = await main();
+        check(`${name}: ${heading}`, text.includes(heading) && more.test(text), text);
+        check(`${name}: how to reach us`, /hagen\.simmons@hubricon\.com/.test(text), text);
+        await shot(name, { fullPage: true });
+      };
+      await open("moved", "Your call was moved.", /Wednesday, December 23 at 2:00 PM[\s\S]*Central Time/);
+      await w.sql("update meets set cancelled_at = '2026-12-22T15:30:00Z'");
+      await open("cancelled", "This call was cancelled.", /Book a new time/);
+      await w.sql("update meets set cancelled_at = null, starts_at = '2026-12-21T20:00:00Z'");
+      await open("passed", "This call's time has passed.", /Book a new time/);
+      await open("unknown", "We couldn't find your call.", /Book a call/, "00000000-0000-4000-a000-0000000000ff");
+      await w.sql("alter table meets rename to meets_away");
+      await open("failing", "Your call didn't load.", /The fault is ours, not your link[\s\S]*Try again/i);
+      await w.sql("alter table meets_away rename to meets");
+      await page.click("[data-again]");
+      await page.waitForFunction(() => /time has passed/.test(document.body.innerText));
+      check("Try again opens it once it answers", true);
     },
   },
   {
@@ -2716,7 +2830,7 @@ await context.setOffline(true);
       const sent = [];
       page.on("request", (r) => { if (r.method() === "POST") sent.push(r.postData()); });
       await page.goto(`${w.url}/admin#practice`);
-      await page.click('[data-step-by="1"]');
+      await page.click('[data-flow="problem"]');
       await page.check("[data-ok-to-text]");
       await page.click("[data-throw]");
       const box = await page.locator("[data-thrown]").boundingBox();
@@ -2730,11 +2844,95 @@ await context.setOffline(true);
       await page.click("text=End practice");
       await page.click('a[href="#caller"]');
       await page.waitForSelector("[data-call]");
-      check("the first real call starts at the first step, with no consent ticked", (await page.locator('[data-step="0"]').count()) === 1 && !(await page.isChecked("[data-ok-to-text]")), "practice carried over");
+      check("the first real call starts at the first step, with no consent ticked", (await page.locator('[data-flow-at="who"]').count()) === 1 && !(await page.isChecked("[data-ok-to-text]")), "practice carried over");
       await page.click('[data-outcome="no_answer"]');
       await page.waitForFunction(() => /DIALS\s*1/.test(document.querySelector(".cl-strip")?.textContent ?? ""));
       const [row] = await w.sql("select l.ok_to_text, a.objections from call_attempts a join call_leads l on l.id = a.lead_id");
       check("and saves no consent and no objection", row.ok_to_text === false && row.objections.length === 0, JSON.stringify(row));
+    },
+  },
+  {
+    surface: "admin", name: "five-step-call", says: "a call runs on the five steps, in the caller's own words, and the words are there on the next call",
+    world: { now: () => new Date("2026-12-22T16:00:00Z") },
+    async go({ page, world: w, check, shot, phone }) {
+      const STEPS = ["who", "intro", "problem", "deal", "demo"], at = () => page.locator("[data-flow-at]").getAttribute("data-flow-at");
+      const seen = async (sel) => { const b = await page.locator(sel).first().boundingBox(); return Boolean(b) && b.y >= 0 && b.y + b.height <= (phone ? 844 : 900); };
+      // practice: all five, the caller's own words, and a demo booked from inside the last step
+      await page.goto(`${w.url}/admin#practice`, { waitUntil: "load" });
+      await page.waitForSelector("[data-flow-at]");
+      check("the call opens on who they have", (await at()) === "who", await at());
+      for (const k of STEPS) {
+        await page.click(`.fl-bar [data-flow="${k}"]`);
+        check(`${k} is one tap away and the bar stays in sight`, (await at()) === k && (await seen(`.fl-bar [data-flow="${k}"]`)), await at());
+        check(`${k} is called a flow, not a line to read`, (await page.locator(".cl-script .cl-say").count()) === 0, "a line to read is on it");
+      }
+      await page.click('.fl-bar [data-flow="problem"]');
+      await page.fill("[data-own-words]", "What's still on the whiteboard out there?");
+      await shot("practice-problem");
+      const first = await page.locator(".cl-first").innerText();
+      await page.click('[data-outcome="meet_booked"]');
+      check("booking happens inside the last step", (await at()) === "demo" && (await page.locator('[data-flow-at="demo"] [data-meet-form]').count()) === 1, await at());
+      check("and the form is on the screen", await seen("[data-meet-form]"), "out of sight");
+      await shot("practice-booking");
+      await page.locator('[data-meet-form] [name="at"]').first().click();
+      await page.click("[data-booked-next]");
+      await page.waitForSelector("[data-flow-at]");
+      check("the next call is another owner, from the first step", (await at()) === "who" && (await page.locator(".cl-first").innerText()) !== first, await at());
+      await page.click('.fl-bar [data-flow="problem"]');
+      check("their words are there on the next call", (await page.inputValue("[data-own-words]")) === "What's still on the whiteboard out there?", await page.inputValue("[data-own-words]"));
+
+      // two reps on one phone, each on their own link
+      await page.goto(`${w.url}/admin#teams`);
+      await page.fill("#tm-lead", "Dana Cole");
+      await page.fill("#tm-names", "Ana Ruiz\nBo Li");
+      await page.click("[data-new-team] [type=submit]");
+      await page.waitForSelector("[data-rep]");
+      await page.setInputFiles("[data-makers]", { name: "TX.csv", mimeType: "text/csv", buffer: Buffer.from(inventedList("TX", 700)) });
+      await page.waitForFunction(() => /600 numbers/.test(document.querySelector("[data-team]")?.textContent ?? ""));
+      const links = await page.locator("[data-rep] a[href*='/team#']").evaluateAll((all) => all.map((a) => new URL(a.href).hash));
+      const open = async (hash) => { await page.goto("about:blank"); await page.goto(`${w.url}/team${hash}`, { waitUntil: "load" }); await page.waitForSelector("[data-flow-at]"); };
+      await open(links[0]);
+      check("the number to call is on the first screen", await seen(".tm-call"), "below the fold");
+      await shot("rep-first");
+      const STEP_SHOTS = { who: "rep-1", intro: "rep-2", problem: "rep-3", deal: "rep-4", demo: "rep-5" };
+      for (const k of STEPS) {
+        await page.click(`.fl-bar [data-flow="${k}"]`);
+        check(`the rep sees where they are on ${k}`, (await at()) === k && (await seen('.fl-bar [aria-current="step"]')) && (await seen("[data-flow-at] h3")), await at());
+        await shot(STEP_SHOTS[k]);
+      }
+      await page.click('.fl-bar [data-flow="intro"]');
+      await page.fill("[data-own-words]", "Hey, it's Ana with Hubricon.");
+      await page.click('[data-side="pushback"]');
+      await page.locator("[data-side-at] summary").first().click();
+      await shot("rep-pushback");
+      await page.click('[data-side=""]');
+      check("what they push back with leaves the step where it was", (await at()) === "intro" && (await page.inputValue("[data-own-words]")) === "Hey, it's Ana with Hubricon.", await at());
+      const called = await page.locator("[data-number]").getAttribute("data-number");
+      await page.click('[data-mark="meet_booked"]');
+      check("a demo is saved from the last step", (await at()) === "demo" && await page.locator('[data-meet-form] [name="at"]').evaluate((el) => el === document.activeElement), await at());
+      check("with its form on the screen", await seen("[data-meet-form]"), "out of sight");
+      const under = await page.evaluate(() => document.querySelector(".fl-bar").getBoundingClientRect().top - document.querySelector(".ow-top").getBoundingClientRect().bottom);
+      check("the five steps stop under the top bar", under >= -1, `${under}px`);
+      await shot("rep-booking");
+      await page.fill('[data-meet-form] [name="at"]', "2026-12-24T14:00");
+      await page.fill('[data-meet-form] [name="email"]', "rosa@bluffgear.example");
+      await page.click('.fl-bar [data-flow="deal"]');
+      await page.click('.fl-bar [data-flow="demo"]');
+      check("a time half typed is kept while they look back a step", (await page.inputValue('[data-meet-form] [name="at"]')) === "2026-12-24T14:00", await page.inputValue('[data-meet-form] [name="at"]'));
+      await page.click("[data-meet-form] [type=submit]");
+      await page.waitForFunction((id) => document.querySelector("[data-number]")?.dataset.number !== id, called);
+      check("the next number opens on the first step", (await at()) === "who", await at());
+      const [meet] = await w.sql("select count(*)::int as n from meets");
+      check("the demo is saved", meet.n === 1, JSON.stringify(meet));
+      await page.click('.fl-bar [data-flow="intro"]');
+      check("the rep's words are there on the next call", (await page.inputValue("[data-own-words]")) === "Hey, it's Ana with Hubricon.", await page.inputValue("[data-own-words]"));
+      await shot("rep-next-call");
+      await open(links[1]);
+      await page.click('.fl-bar [data-flow="intro"]');
+      check("another rep on the same phone never sees them", (await page.inputValue("[data-own-words]")) === "", await page.inputValue("[data-own-words]"));
+      await open(links[0]);
+      await page.click('.fl-bar [data-flow="intro"]');
+      check("and they are still there when the page is opened again", (await page.inputValue("[data-own-words]")) === "Hey, it's Ana with Hubricon.", await page.inputValue("[data-own-words]"));
     },
   },
   {

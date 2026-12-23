@@ -1729,6 +1729,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .gp-p p { margin: 0; }
 .gp-p b { font-weight: var(--strong); }
 .gp-q { color: var(--ink-2); }
+.gp-owed { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); line-height: 20px; }
 .gp-back { padding: 0; border: 0; background: none; color: var(--blue-ink); font: inherit; cursor: pointer; }
 .gp-back:hover { text-decoration: underline; }
 .gp-s .ws-btn { margin-top: var(--s-3); }
