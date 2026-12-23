@@ -15,7 +15,7 @@
   "use strict";
   const G = window, D = document, parentPage = G.parent;
   if (!G.trustedTypes || parentPage === G) return;   // without trusted types a written tag could reach the network: the page says so and runs nothing
-  const S = String, lower = (x) => S.prototype.toLowerCase.call(x), post = MessagePort.prototype.postMessage;
+  const S = String, lower = (x) => S.prototype.toLowerCase.call(x), post = MessagePort.prototype.postMessage, apply = Reflect.apply;
 
   // ── elements that load, move or nest something ──
   const NEVER = "script|iframe|frame|frameset|object|embed|applet|link|meta|base|portal|fencedframe|webview";
@@ -37,10 +37,46 @@
   for (const n of Object.getOwnPropertyNames(G)) if (/^(webkit)?(RTC|Payment|Presentation|Speech|XSLT|WebTransport|WebSocket|WebSocketStream|EventSource|XMLHttpRequest|SharedWorker|Worker$|BroadcastChannel|Notification|SharedStorage|NavigationPreload|ServiceWorker|Fence)/.test(n)) gone(G, n);
   gone(G, "DOMParser", "customElements", "speechSynthesis", "webkitSpeechRecognition", "navigation", "fetch", "fetchLater", "open", "print", "alert", "confirm", "prompt", "sharedStorage", "launchQueue", "documentPictureInPicture", "showOpenFilePicker", "showSaveFilePicker", "showDirectoryPicker");
   gone(Navigator.prototype, "sendBeacon", "serviceWorker", "share", "registerProtocolHandler", "credentials", "joinAdInterestGroup", "runAdAuction", "presentation", "mediaDevices", "getUserMedia", "webkitGetUserMedia", "requestMediaKeySystemAccess", "clipboard", "usb", "serial", "hid", "bluetooth", "xr", "gpu");
+  // a link goes nowhere, not to a place on this same page either: that would be one more step for Back to go through
+  G.addEventListener("click", (e) => { const a = e.composedPath().find((x) => x instanceof Element && local(x.localName) === "a" && (x.hasAttribute("href") || x.hasAttributeNS("http://www.w3.org/1999/xlink", "href"))); if (a) e.preventDefault(); }, true);
+
+  // ── what is the person's alone: a press, where they type, how far down the page they are, and what Back goes back to ──
+  // The page is told of each press and key a person really made in here (isTrusted can't be made up), for what may only follow one
+  for (const n of ["pointerdown", "keydown"]) G.addEventListener(n, (e) => { if (e.isTrusted && port) send({ pressed: true }); }, true);
+  // Focus moves within this frame, and never into it: a piece can't take the keys from what somebody is typing in around it. Nor can it move the page
+  const has = D.hasFocus;
+  for (const P of [G.HTMLElement, G.SVGElement, G.MathMLElement]) if (P?.prototype.focus) { const real = P.prototype.focus; put(P.prototype, "focus", function focus() { if (apply(has, D, [])) apply(real, this, [{ preventScroll: true }]); }); }
+  put(G, "focus", () => {}); put(G, "find", () => false);
+  /** Into sight within this frame: whatever scrolls in here does, and the page around it stays where it is. */
+  const rect = Element.prototype.getBoundingClientRect;
+  const into = function scrollIntoView() { const r = apply(rect, this, []); for (let p = this.parentElement; p && p !== D.body && p !== D.documentElement; p = p.parentElement) { const q = apply(rect, p, []); if (p.scrollHeight > p.clientHeight) p.scrollTop += r.top < q.top ? r.top - q.top : Math.max(0, r.bottom - q.bottom); if (p.scrollWidth > p.clientWidth) p.scrollLeft += r.left < q.left ? r.left - q.left : Math.max(0, r.right - q.right); }
+    const page = D.scrollingElement; if (page.scrollHeight > page.clientHeight) page.scrollTop += r.top < 0 ? r.top : Math.max(0, r.bottom - page.clientHeight); };
+  for (const n of ["scrollIntoView", "scrollIntoViewIfNeeded"]) if (n in Element.prototype) put(Element.prototype, n, into);
+  // The browser's own words on a box that isn't right would scroll to it: they are used where it is in sight, and are said over the piece where it isn't
+  let view = null;
+  for (const P of [HTMLFormElement, HTMLInputElement, HTMLSelectElement, HTMLTextAreaElement, HTMLButtonElement, HTMLFieldSetElement, HTMLOutputElement, HTMLObjectElement]) {
+    const real = P.prototype.reportValidity, ask = P.prototype.checkValidity;
+    put(P.prototype, "reportValidity", function reportValidity() {
+      if (apply(ask, this, [])) return true;
+      const bad = P === HTMLFormElement ? this.querySelector(":invalid:not(fieldset)") : this, r = bad && apply(rect, bad, []);
+      if (apply(has, D, []) && r && view && r.top >= view.top && r.bottom <= view.top + view.height) return apply(real, this, []);
+      if (bad && port) { bad.focus(); send({ refused: `${labelOf(bad) || "One box"}: ${bad.validationMessage}`.slice(0, 300) }); }
+      return false;
+    });
+  }
+  // A place on this page (#x) is a step in the page's history: Back would go through each of them. The page takes them back as they are made. What
+  // stands at the first one says so, and nothing of the piece's can write it
+  const mark = { hub: 1 }; try { apply(History.prototype.replaceState, history, [mark, ""]); } catch { /* it has no history of its own then */ }
+  const stateOf = Object.getOwnPropertyDescriptor(History.prototype, "state").get;
+  G.addEventListener("hashchange", (e) => { if (e.isTrusted && port && !apply(stateOf, history, [])?.hub) send({ stepped: true }); }, true);
+
   // the page's own back and forward are not the piece's to press
   for (const n of ["back", "forward", "go", "pushState", "replaceState"]) put(History.prototype, n, () => {});
-  // a link goes nowhere: only a place on this same page. The page around it would refuse it as well
-  G.addEventListener("click", (e) => { const a = e.composedPath().find((x) => x instanceof Element && local(x.localName) === "a" && (x.hasAttribute("href") || x.hasAttributeNS("http://www.w3.org/1999/xlink", "href"))); if (a && !/^#/.test(a.getAttribute("href") ?? "")) e.preventDefault(); }, true);
+
+  // What the code above and below stands on is as the browser made it, whatever the piece sets: it can't swap a part and be handed what is ours
+  const fixed = (o, keys) => { for (const k of keys) { const d = Object.getOwnPropertyDescriptor(o, k); if (d?.configurable) Object.defineProperty(o, k, { ...d, configurable: false, ...("value" in d ? { writable: false } : {}) }); } };
+  for (const o of [RegExp.prototype, String.prototype, Map.prototype, Set.prototype, Reflect, Event.prototype, EventTarget.prototype, MessageEvent.prototype, MessagePort.prototype]) fixed(o, Reflect.ownKeys(o).filter((k) => k !== "constructor"));
+  fixed(Function.prototype, ["call", "apply", "bind"]);
 
   // a sandboxed frame never sends a form, and never says it was asked to: a press or Enter reaches the piece's own handler from here
   const submitted = (form, submitter) => { if (!form.noValidate && !form.reportValidity()) return; form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: submitter ?? null })); };
@@ -50,7 +86,7 @@
 
   let port = null, n = 0, busy = 0, moved = performance.now();
   const waiting = new Map(), seen = new Map(), again = new Set(), errors = [], refused = [];
-  const send = (m) => post.call(port, m);
+  const send = (m) => apply(post, port, [m]);
   const call = (what, arg) => new Promise((ok, bad) => { const id = (n += 1); busy += 1; waiting.set(id, { ok, bad }); try { send({ id, call: what, arg }); } catch (err) { waiting.delete(id); busy -= 1; bad(new Error(`That can't be sent: ${err.message}`)); } });
   const settled = (m) => {
     const w = waiting.get(m.id); if (!w) return;
@@ -176,7 +212,7 @@
     if (m.id) return settled(m);
     if (m.ping) return send({ pong: m.ping });
     // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
-    if (m.view) { for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
+    if (m.view) { view = { top: +m.view.top || 0, height: +m.view.height || 0 }; for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
     if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
     if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), errors: [...errors], refused: [...refused] }); }
     if (m.check) {
@@ -186,10 +222,12 @@
       return send({ check: m.check, ok: said == null, said, errors: [...errors], refused: [...refused], drawn: outline(D.body).slice(0, 1500) });
     }
   }
-  G.addEventListener("message", function first(e) {
-    // once, and only from the page around it: a frame beside this one can post here too
+  // The port is taken once, and only from the page around this frame: a frame beside this one can post here too. No word sent to this window
+  // ever reaches the piece, from anywhere: what it has comes through hub
+  G.addEventListener("messageerror", (e) => e.stopImmediatePropagation(), true);
+  G.addEventListener("message", (e) => {
+    e.stopImmediatePropagation();
     if (e.source !== parentPage || !e.ports[0] || port) return;
-    G.removeEventListener("message", first);
     port = e.ports[0];
     const { tokens, kit, look, today, files, live } = e.data;
     D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;

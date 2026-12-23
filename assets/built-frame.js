@@ -5,7 +5,7 @@
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { hold, pressed, printNow, save } from "/assets/made-paper.js";
 
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000;
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -25,20 +25,20 @@ async function shellOf() {
 
 /**
  * One piece running in `box`. data: what { made: { do: "open" } } answered. post(body) -> { status, data }. apart: a run of a draft nobody works in,
- * for a check. What it saves goes with its own next calls, in trial, and is kept nowhere; empty: over nothing entered. on: { ready, error(words), refused(words), saved(answer), open(kind, key), hung(), left() }.
+ * for a check. What it saves goes with its own next calls, in trial, and is kept nowhere; empty: over nothing entered. on: { ready, error(words), refused(words), saved(answer), open(kind, key), hung(), left(), filled() }.
  */
 export async function runPiece({ box, data, post, as = null, apart = false, empty = false, width = null, on = {} }) {
   const trial = apart || empty ? [] : null;
   narrow();
   const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map();
-  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null;
+  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, steps = 0, stepped = 0;
   const ready = new Promise((r) => { up = r; });
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("title", data.name);
   frame.setAttribute("referrerpolicy", "no-referrer");
   if (width) frame.style.width = `${width}px`;
 
-  function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); keys(false); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
   /** The time where the business is: the server's when this opened, and what has passed since. A saved "now" is always the server's own. */
   const nowThere = () => { const s = data.me.now, off = s.slice(16); return `${new Date(Date.parse(`${s.slice(0, 16)}Z`) + performance.now() - opened).toISOString().slice(0, 16)}${off}`; }, opened = performance.now();
   const answer = (id, m) => { if (!over) port.postMessage({ id, ...m }); };
@@ -61,6 +61,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (call === "open") {
       const kind = String(arg?.kind ?? ""), key = String(arg?.key ?? "").slice(0, 300);
       if (!data.reads.includes(kind) || !key) return no(id, "Only a thing from the owner's files, of a kind this piece reads, can be opened.");
+      // one press in it opens one thing. By itself it opens nothing, or Back would only ever lead here
+      if (!trial) { if (performance.now() - press > PRESS) return no(id, "It tried to open something and nobody had pressed for it, so nothing was opened.", "press"); press = -Infinity; }
       on.open?.(kind, key); return answer(id, { ok: true });
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
@@ -76,6 +78,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m === null || typeof m !== "object") return;
     if (Number.isInteger(m.id) && ["read", "save", "history", "me", "open", "print", "sheet"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
+    if (m.pressed === true) { press = heard; return; }
+    if (m.stepped === true) return back();
     if (m.paper !== undefined) return void (trial || hold(frame, data.name, m.paper));
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.tall === "number") return grow(m.tall);
@@ -84,6 +88,22 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const key = m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }
+  /** A place in its own page is a step for Back to go through. Each is taken back as it is made, and a piece that goes on making them is stopped. */
+  function back() {
+    const here = location.href; steps += 1; stepped += 1; if (steps > 1) return;
+    setTimeout(() => { const n = steps; steps = 0; if (location.href === here) history.go(-Math.min(n, history.length - 1)); if (stepped > STEPS) setTimeout(() => { if (!over) { stop(); on.filled?.(); } }, 300); }, 0);
+    setTimeout(() => { stepped = 0; }, 2000);
+  }
+  // The keys are the person's to move. While they type in something around the piece, nothing in it can take focus; a pointer over it, or Tab, lets it
+  // again. And if it gets focus with neither a press in it nor a Tab into it, what had it before has it back
+  let had = null, tabbed = -Infinity, quiet = null; const loose = () => { clearTimeout(quiet); frame.inert = false; };
+  const typed = (e) => { if (e.key === "Tab") { tabbed = performance.now(); return loose(); } if (!document.activeElement?.matches("input, textarea, select, [contenteditable]")) return; clearTimeout(quiet); frame.inert = true; quiet = setTimeout(loose, 1500); };
+  const held = (e) => { if (e.target instanceof Element && e.target !== frame) had = e.target; };
+  const lost = () => {
+    const was = had, at = performance.now(); if (document.activeElement !== frame || at - tabbed < 500 || !was?.isConnected) return;
+    setTimeout(() => { if (!over && document.activeElement === frame && press < at - 500 && was.isConnected) was.focus({ preventScroll: true }); }, 120);
+  };
+  function keys(on) { if (trial) return; const f = on ? "addEventListener" : "removeEventListener"; document[f]("keydown", typed, true); document[f]("focusin", held, true); window[f]("blur", lost); box[f]("pointermove", loose); if (!on) loose(); }
   // as tall as what is in it, so nobody scrolls in two places. A piece that is as tall as its frame and a little more would grow for ever: it is let
   // grow a few times on its own account, and then scrolls inside. A run apart has one size
   let grown = 0, grewAt = 0;
@@ -92,9 +112,9 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (to > frame.clientHeight) { grown = now - grewAt < 400 ? grown + 1 : 0; grewAt = now; if (grown > 5) return; }
     frame.style.height = `${to}px`; sight();
   }
-  /** Which part of it is in sight, told each time that changes. */
+  /** Which part of it is in sight, told each time that changes. The line that says who wrote it (data-over) always stands over it. */
   function sight() {
-    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), top = Math.max(0, -r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(0, r.top));
+    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), edge = Math.max(0, box.parentElement?.querySelector("[data-over]")?.getBoundingClientRect().bottom ?? 0), top = Math.max(0, edge - r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(edge, r.top));
     port.postMessage({ view: { top: Math.round(top), height: Math.round(height) } });
   }
   addEventListener("scroll", sight, { passive: true }); addEventListener("resize", sight);
@@ -120,12 +140,14 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     ticking = setInterval(tick, PING); sight();
   });
   frame.src = FRAME; if (!trial) hold(frame, data.name, null);
-  box.append(frame);
+  box.append(frame); keys(true); if (!frame.isConnected) stop();
   const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
+  // taken off the page before it had loaded, it would never say it is up
+  const up_ = () => Promise.race([ready, wait(15000).then(() => false)]);
   let looks = 0;
   return { stop, ready, frame, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
-    async look() { return (await ready) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
-    async check(name) { return (await ready) ? ask(`check ${name}`, { check: name }, CHECK.one) : null; },
+    async look() { return (await up_()) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
+    async check(name) { return (await up_()) ? ask(`check ${name}`, { check: name }, CHECK.one) : null; },
     /** What Today would say of what this run holds, and on which day. */
     async today() { const { status, data: got } = await post({ do: "today", piece: data.piece, n: data.n, ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) }); return status === 200 ? got.today : []; } };
 }
@@ -139,7 +161,7 @@ const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: 
  * is not one that failed, and says so: ok is null.
  */
 export async function reportOf({ data, post, aside, width }) {
-  const until = performance.now() + CHECK.all, late = () => performance.now() > until, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
+  const until = performance.now() + CHECK.all, late = () => performance.now() > until || !aside.isConnected, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
   const first = await run(), seen = seenIn(await first.look()) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   const report = { n: data.n, width: Math.round(width), ...seen, ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
   for (const name of data.checks ?? []) {
@@ -154,5 +176,5 @@ export async function reportOf({ data, post, aside, width }) {
     if (got.status !== 200) { report.roles.push({ role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" }); continue; }
     const p = await run({ as }, got.data); report.roles.push({ role: as, prices: got.data.me.sees_prices === true, ...(seenIn(await p.look()) ?? { late: true }) }); p.stop();
   }
-  return report;
+  return aside.isConnected ? report : null;
 }

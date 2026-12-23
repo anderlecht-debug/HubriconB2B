@@ -74,7 +74,7 @@ step("a server that dies in the middle of a save leaves nothing of it, and holds
 });
 step("a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table", async () => {
   assert.equal(TABLES.length, 12); const id = await client("keys"), s = databaseBuilt(pg.db); await s.commit(id, saveOf(entry("k1"), {}, "x")); const them = await pg.connect(), denied = async (q, v) => { await them.query("savepoint a"); await assert.rejects(them.query(q, v), /permission denied/, q); await them.query("rollback to a"); };
-  const fns = await sql("select p.oid::regprocedure::text as f, p.proname as name, pronargs as n, prorettype = 'trigger'::regtype as trigger from pg_proc p where pronamespace = 'public'::regnamespace and proname like 'built\\_%'"); assert.equal(fns.length, 11);
+  const fns = await sql("select p.oid::regprocedure::text as f, p.proname as name, pronargs as n, prorettype = 'trigger'::regtype as trigger from pg_proc p where pronamespace = 'public'::regnamespace and proname like 'built\\_%'"); assert.equal(fns.length, 12);
   try { for (const role of ["anon", "authenticated"]) {
     await them.query(`begin; set local role ${role}`);
     for (const t of TABLES) for (const q of [`select * from public.${t}`, `insert into public.${t} (client_id) values ('${id}')`, `update public.${t} set client_id = client_id`, `delete from public.${t}`]) await denied(q);

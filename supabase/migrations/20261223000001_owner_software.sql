@@ -28,6 +28,7 @@ create table if not exists public.built_pieces (
   draft_version int,
   on_before int[] not null default '{}',
   hide_money text[],
+  let_in json,                              -- people it is closed to by itself, and the owner opened it to: { id, role, costs, prices, of, at }
   latest int not null default 0,
   rev int not null default 0,
   made_at timestamptz not null,
@@ -56,8 +57,9 @@ create table if not exists public.built_entries (
   name text not null,
   folded text,                              -- the name as names are compared (lib/trade_words.js, fold). Null once it is taken out, so its name is free
   "row" json not null,
-  books text[],
+  books text[],                             -- costs, prices: what the software that saved it could see, whatever a later version reads
   signed json,
+  brought text[],                           -- numbers of the owner's own, come in from their sheet
   rev int not null default 1,
   made_by text,
   made_day text,
@@ -78,8 +80,9 @@ create table if not exists public.built_tried (
   name text not null,
   folded text,
   "row" json not null,
-  books text[],
+  books text[],                             -- costs, prices: what the software that saved it could see, whatever a later version reads
   signed json,
+  brought text[],                           -- numbers of the owner's own, come in from their sheet
   rev bigint not null,
   base_rev int,
   piece_id text not null,
@@ -258,12 +261,12 @@ begin
       update public.built_entries e set folded = null
         from json_to_recordset(p -> 'puts') as x (kind text, key text, folded text, gone boolean)
        where e.client_id = p_client and e.kind = x.kind and e.key = x.key and (x.gone or e.folded is distinct from x.folded);
-      insert into public.built_entries as e (client_id, kind, key, name, folded, "row", books, signed, made_by, made_day, made_at, changed_at, gone_at)
-      select p_client, x.kind, x.key, x.name, case when not coalesce(x.gone, false) then x.folded end, x."row", x.books, x.signed, x.by, x.day, x.made_at, v_at, case when x.gone then v_at end
-        from rows from (json_to_recordset(p -> 'puts') as (kind text, key text, name text, folded text, "row" json, books text[], signed json, by text, day text, made_at timestamptz, gone boolean))
-          with ordinality as x (kind, key, name, folded, "row", books, signed, by, day, made_at, gone, n)
+      insert into public.built_entries as e (client_id, kind, key, name, folded, "row", books, signed, brought, made_by, made_day, made_at, changed_at, gone_at)
+      select p_client, x.kind, x.key, x.name, case when not coalesce(x.gone, false) then x.folded end, x."row", x.books, x.signed, x.brought, x.by, x.day, x.made_at, v_at, case when x.gone then v_at end
+        from rows from (json_to_recordset(p -> 'puts') as (kind text, key text, name text, folded text, "row" json, books text[], signed json, brought text[], by text, day text, made_at timestamptz, gone boolean))
+          with ordinality as x (kind, key, name, folded, "row", books, signed, brought, by, day, made_at, gone, n)
        order by x.n
-      on conflict (client_id, kind, key) do update set name = excluded.name, folded = excluded.folded, "row" = excluded."row", books = excluded.books, signed = excluded.signed,
+      on conflict (client_id, kind, key) do update set name = excluded.name, folded = excluded.folded, "row" = excluded."row", books = (select array_agg(distinct m order by m) from unnest(coalesce(e.books, '{}') || coalesce(excluded.books, '{}')) as m), signed = excluded.signed, brought = excluded.brought,
         made_by = excluded.made_by, made_day = excluded.made_day, made_at = excluded.made_at, changed_at = excluded.changed_at, gone_at = excluded.gone_at, rev = e.rev + 1;
     exception when unique_violation then
       v_what := public.built_name_taken(p_client, p);
@@ -274,13 +277,13 @@ begin
     select p_client, x.kind, x.property, x.next from json_to_recordset(p -> 'numbers') as x (kind text, property text, next bigint)
     on conflict (client_id, kind, property) do update set next = excluded.next;
   else
-    insert into public.built_tried as t (client_id, kind, key, name, folded, "row", books, signed, made_by, made_day, made_at, gone_at, rev, base_rev, piece_id)
-    select p_client, x.kind, x.key, x.name, x.folded, x."row", x.books, x.signed, x.by, x.day, x.made_at, case when x.gone then v_at end, b.trials + x.n,
+    insert into public.built_tried as t (client_id, kind, key, name, folded, "row", books, signed, brought, made_by, made_day, made_at, gone_at, rev, base_rev, piece_id)
+    select p_client, x.kind, x.key, x.name, x.folded, x."row", x.books, x.signed, x.brought, x.by, x.day, x.made_at, case when x.gone then v_at end, b.trials + x.n,
            (select e.rev from public.built_entries e where e.client_id = p_client and e.kind = x.kind and e.key = x.key and e.gone_at is null), v_tried
-      from rows from (json_to_recordset(p -> 'puts') as (kind text, key text, name text, folded text, "row" json, books text[], signed json, by text, day text, made_at timestamptz, gone boolean))
-        with ordinality as x (kind, key, name, folded, "row", books, signed, by, day, made_at, gone, n)
+      from rows from (json_to_recordset(p -> 'puts') as (kind text, key text, name text, folded text, "row" json, books text[], signed json, brought text[], by text, day text, made_at timestamptz, gone boolean))
+        with ordinality as x (kind, key, name, folded, "row", books, signed, brought, by, day, made_at, gone, n)
      order by x.n
-    on conflict (client_id, kind, key) do update set name = excluded.name, folded = excluded.folded, "row" = excluded."row", books = excluded.books, signed = excluded.signed,
+    on conflict (client_id, kind, key) do update set name = excluded.name, folded = excluded.folded, "row" = excluded."row", books = (select array_agg(distinct m order by m) from unnest(coalesce(t.books, '{}') || coalesce(excluded.books, '{}')) as m), signed = excluded.signed, brought = excluded.brought,
       made_by = excluded.made_by, made_day = excluded.made_day, made_at = excluded.made_at, gone_at = excluded.gone_at, rev = excluded.rev, piece_id = excluded.piece_id;
   end if;
 
@@ -299,7 +302,7 @@ begin
   delete from public.built_tried t using json_to_recordset(p -> 'clear') as x (kind text, key text) where t.client_id = p_client and t.kind = x.kind and t.key = x.key;
   if pc.id is not null then
     pc := json_populate_record(pc, p -> 'piece' -> 'set');
-    update public.built_pieces set name = pc.name, does = pc.does, on_version = pc.on_version, draft_version = pc.draft_version, on_before = pc.on_before, hide_money = pc.hide_money,
+    update public.built_pieces set name = pc.name, does = pc.does, on_version = pc.on_version, draft_version = pc.draft_version, on_before = pc.on_before, hide_money = pc.hide_money, let_in = pc.let_in,
       taken_out_at = pc.taken_out_at, rev = rev + 1 where client_id = p_client and id = p -> 'piece' ->> 'id';
   end if;
   if p -> 'version' is not null then
@@ -338,14 +341,20 @@ create or replace function public.built_page(p_client uuid, p_tried boolean, p_k
 declare v_rows json;
 begin
   if p_tried then
-    select json_agg(r) into v_rows from (select t.seq, t.kind, t.key, t.name, t."row", t.books, t.signed, t.rev, t.base_rev, t.piece_id, t.made_by, t.made_day, t.made_at, t.gone_at
+    select json_agg(r) into v_rows from (select t.seq, t.kind, t.key, t.name, t."row", t.books, t.signed, t.brought, t.rev, t.base_rev, t.piece_id, t.made_by, t.made_day, t.made_at, t.gone_at
       from public.built_tried t where t.client_id = p_client and (t.kind, t.key) > (p_kind, p_key) order by t.kind, t.key limit p_most) r;
   else
-    select json_agg(r) into v_rows from (select e.seq, e.kind, e.key, e.name, e."row", e.books, e.signed, e.rev, e.made_by, e.made_day, e.made_at
+    select json_agg(r) into v_rows from (select e.seq, e.kind, e.key, e.name, e."row", e.books, e.signed, e.brought, e.rev, e.made_by, e.made_day, e.made_at
       from public.built_entries e where e.client_id = p_client and e.kind = any (p_kinds) and e.gone_at is null and (e.kind, e.key) > (p_kind, p_key) order by e.kind, e.key limit p_most) r;
   end if;
   return json_build_object('stamp', (select b.stamp from public.built_business b where b.client_id = p_client), 'rows', coalesce(v_rows, '[]'::json));
 end $$;
+
+-- What the software that saved things of these kinds, or of any (null), could see: costs, prices. Of what was taken out too, since its history can still be read.
+create or replace function public.built_marks(p_client uuid, p_kinds text[]) returns json language sql stable set search_path = '' as $$
+  select json_build_object('rows', coalesce(json_agg(distinct jsonb_build_object('kind', e.kind, 'mark', m)), '[]'::json))
+    from public.built_entries e cross join lateral unnest(e.books) as m where e.client_id = p_client and (p_kinds is null or e.kind = any (p_kinds)) and e.books is not null;
+$$;
 
 -- A page of what was changed in the saves given, oldest first. p_kind, p_key: only those of one kind, or one thing. p_brief: which things, and not what they said.
 -- p_standing: of a save made while trying, only what still stands tried.
@@ -405,7 +414,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('built_signed_stays', 'built_name_taken', 'built_commit', 'built_add_version', 'built_page',
-             'built_changes_page', 'built_history', 'built_ask', 'built_hold', 'built_put_sheet', 'built_wipe') loop
+             'built_changes_page', 'built_history', 'built_ask', 'built_hold', 'built_put_sheet', 'built_marks', 'built_wipe') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
