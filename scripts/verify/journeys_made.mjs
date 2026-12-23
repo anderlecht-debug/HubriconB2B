@@ -10,6 +10,19 @@ import { STOP_FILES, dayBook, nextBook, stopBook } from "./stop_sheet.mjs";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/** Contracts and what is out at customers, with a reminder on each: nothing invented here is anybody's. */
+const REMIND_FILES = {
+  "manifest.json": JSON.stringify({ name: "Contracts and racks", does: "Keeps when each contract ends, and which racks are out.",
+    adds: [{ id: "lease", name: "Contract", plural: "Contracts", means: "a contract we signed", key: "lease", properties: { lease: { type: "text", means: "which one" }, ends: { type: "date", means: "its last day" }, handled: { type: "date", means: "the day it was dealt with" } } },
+      { id: "rack", name: "Rack", plural: "Racks", means: "racks sent out", key: "rack", links: { customer: "customer" }, properties: { rack: { type: "text", means: "which" }, customer: { type: "text", means: "who has them" }, pallets: { type: "number", unit: "pallets", means: "how many" } } }],
+    reads: { customer: ["account"] }, changes: ["lease", "rack"].map((kind) => ({ kind, may: ["add", "edit"], roles: ["office", "warehouse"] })), open_to: ["office", "warehouse"],
+    reminders: [{ kind: "lease", before: 60, date: "ends", done: "handled", says: "Call about {lease}", to: ["owner", "warehouse"] }, { kind: "rack", over: 40, sum: "pallets", by: "customer" }] }),
+  "index.html": "<main><div id=\"acts\" class=\"k-acts\"></div><div id=\"all\"></div></main>",
+  "app.js": `async function load() { const c = await hub.read({ kind: "lease", sort: "ends" }); kit.table("#all", { rows: c.rows, columns: [{ name: "Contract", of: "lease" }, { name: "Ends", of: "ends", type: "date" }, { name: "Dealt with", of: "handled", type: "date" }], empty: "No contracts yet." }); }
+document.querySelector("#acts").replaceChildren(kit.button("Add a contract", () => { const side = kit.open({ title: "A contract", fill: (el) => kit.form(el, { fields: [{ id: "lease", label: "Which one", required: true }, { id: "ends", label: "Its last day", type: "date" }], onSave: async (values) => { await hub.save([{ do: "add", kind: "lease", values }]); side.close(); await load(); } }) }); }, { main: true }));
+hub.changed(load); await load();`,
+};
+
 export const MADE = [
   {
     surface: "app", name: "own-software", says: "the owner's own Claude writes a delivery planner; it opens by itself, the owner tries it, turns it on, works in it, undoes, takes it out and puts it back, and the warehouse works in it too",
@@ -135,6 +148,37 @@ export const MADE = [
       await panel.locator(".md-acts .ws-btn-1").click();
       check("only what was said is kept: moved once, emptied, taken out, added", await until(async () => { const x = await text(); return /Jun\s11/.test(x) && !/Call Lou/.test(x) && !/Dock 2, ring first[^]*Dock 2, ring first/.test(x) && /Not agreed yet/.test(x); }), await text()); await both("kept");
       await page.locator(".md-said").getByRole("button", { name: "Take it back out" }).click(); check("and one press puts it all back as it was", await until(async () => /6 stops, 32 pieces/.test(await text()) && /Call Lou/.test(await text())), await text());
+    },
+  },
+  {
+    surface: "app", name: "own-software-reminders", says: "a reminder their Claude wrote: read before it goes on, with who hears it; then it waits on Today with nobody in the software, is marked done there, undone, and changed",
+    widths: ["desktop"],
+    async go({ page, url, world, check, shot }) {
+      const ai = assistant(await world.app.connect(url)), said = () => page.locator(".md-said").innerText(), frame = page.frameLocator(".md-box iframe"), ask = page.locator(".md-ask"), desk = () => page.locator("body").innerText();
+      const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const both = async (name) => { await shot(name); await page.setViewportSize({ width: 1280, height: 860 }); await wait(300); const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1); await shot(`${name}-1280`); await page.setViewportSize({ width: 1440, height: 900 }); check(`${name}: nothing runs off the side at 1280`, !wide, ""); };
+      const post = (made) => page.evaluate((m) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: m }) }).then((r) => r.json()), made);
+      await ai.start(); const wrote = await ai.use("software_write", { files: REMIND_FILES }); check("the software is written", wrote.ok, wrote.says);
+      await page.goto(`${url}/#business?piece=p1&draft=1`, { waitUntil: "load" }); await until(async () => /No contracts yet/.test(await frame.locator("body").innerText()));
+      const from = (await post({ do: "open", piece: "p1", draft: true })).reminders[0].first, plus = (n) => new Date(Date.parse(from) + n * 864e5).toISOString().slice(0, 10);
+      await post({ do: "save", piece: "p1", n: 1, ops: [["Dock 4 lease", plus(30)], ["Forklift service", plus(45)], ["Yard lease", plus(200)], ["Shed lease", null]].map(([lease, ends]) => ({ do: "add", kind: "lease", values: { lease, ends } })) });
+      await page.reload({ waitUntil: "load" }); await until(async () => /Dock 4 lease/.test(await frame.locator("body").innerText()));
+      check("a draft puts nothing on Today", !(await post({ do: "reminders" })).reminders?.on.length, "");
+      await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText(); await ask.locator(".md-remind").first().scrollIntoViewIfNeeded(); await both("reminds-ask");
+      for (const [what, re] of [["what each rule says, in our words", /60 days before the "ends" day of each contract\./], ["how many go the first morning", /2 to say on [^\n]*in one alert: Dock 4 lease and Forklift service/], ["the next", /Then Yard lease, /], ["the limit", /When the pallets on racks come to more than 40 pallets for one customer/], ["whose words they are", /Your Claude's words with it/], ["what has no day", /No "ends" day on 1 contract[^\n]*Shed lease/], ["when they go out", /once, in the morning/]]) check(`before it goes on it says ${what}`, re.test(words), words);
+      const you = ask.locator(".md-remind").nth(1).getByLabel("You"); await you.uncheck(); check("with nobody ticked it says so", await until(async () => /Nobody hears this one/.test(await ask.innerText())), await ask.innerText()); await you.check();
+      await ask.getByRole("button", { name: "Turn it on" }).click(); check("it is on", await until(async () => /is on/.test(await said())), await page.locator("[data-made]").innerText());
+      // Today, with the software closed
+      await page.goto(`${url}/#home`, { waitUntil: "load" }); await page.reload({ waitUntil: "load" }); const folder = page.getByRole("button", { name: /Contracts and racks/ }).first(); check("Today has a folder for it", await until(async () => folder.isVisible()), await desk()); await folder.click();
+      check("with what waits, the day, and what can't be reminded of", await until(async () => /Dock 4 lease/.test(await desk()) && /in 30 days/.test(await desk()) && /Shed lease/.test(await desk()) && /The words in quotes are your own Claude's/.test(await desk())), await desk()); await both("reminds-today");
+      await page.getByRole("button", { name: "Mark done" }).first().click(); check("Mark done is one press, and said", await until(async () => /Dock 4 lease is marked done/.test(await desk())), await desk()); await both("reminds-done");
+      await page.getByRole("button", { name: "Undo" }).first().click(); check("Undo brings it back", await until(async () => (await post({ do: "reminders" })).reminders.today[0].rows.length === 2), await desk());
+      // who hears it, changed later on its own page
+      await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); const box = page.locator(".md-reminds"); await box.locator("summary").first().click(); await box.locator(".md-remind").first().getByLabel("Office").check(); await both("reminds-page"); await box.getByRole("button", { name: "Save who hears" }).click();
+      check("who hears it is kept", await until(async () => (await post({ do: "open", piece: "p1" })).reminders[0].to.includes("office")), await page.locator("[data-made]").innerText());
+      // somebody it was chosen for, on their own Today
+      await page.goto(`${url}/as/warehouse`, { waitUntil: "load" }); check("the warehouse finds theirs on their Today, and not the owner's", await until(async () => /Dock 4 lease/.test(await desk())) && !/racks come to/.test(await desk()), await desk()); await both("reminds-warehouse");
+      await page.getByRole("button", { name: "Mark done" }).first().click(); check("and can mark it done", await until(async () => /marked done/.test(await desk())), await desk());
     },
   },
   {

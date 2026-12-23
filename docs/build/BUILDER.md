@@ -23,6 +23,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
 | `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. Checked and kept now; Today shows it from step 3 |
+| `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
 | `not` | What it doesn't do, in plain words |
 | `checks` | The names of the checks in `checks.js` |
 
@@ -156,7 +157,7 @@ turns software on.
 | `software_list`, `software_read` | What this business has, and the files of any version |
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list. Never a line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
-| `software_check` | Checks the files, then waits up to 45 seconds for the open Build screen to run that version |
+| `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. The runs
@@ -196,11 +197,12 @@ on with no policy, and is reached by the server only.
 
 | Table | Holds |
 |---|---|
-| `built_business` | One line a business: the line every write waits its turn on, the counts ids are made from, the stamp, and when a Build screen was last open |
-| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `rev`, when it was taken out |
+| `built_business` | One line a business: the line every write waits its turn on, the counts ids are made from, the stamp, when a Build screen was last open, and the last morning its reminders were looked at |
+| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `rev`, when it was taken out |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
 | `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `rev`. One index gives a name to one thing among those that stand |
 | `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev` |
+| `built_reminded` | What each reminder last said of each thing: the day it was due, the morning, and whether it went to the outbox |
 | `built_numbers` | The next number of each kind Hubricon numbers |
 | `built_saves`, `built_changes` | Who saved what, and both sides of each change: the history, and undo |
 | `built_runs`, `built_held`, `built_sheets`, `built_failures` | What a check found, files held to be mended (the last 20), sheets handed over, what went wrong (the last 500) |
@@ -276,3 +278,43 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   browser has to agree somebody just pressed. One of each gets through every 5 seconds. The press in our own list that opened it doesn't count. A key typed in
   the piece does, so a piece could open the print window while somebody types in it.
 - A run of the checks does neither, and says nothing is wrong.
+
+## 11. Reminders
+
+What the owner wants told with the software closed: "60 days before the contract ends", "every 90 days check the gauge", "more than 40 pallets out
+at one customer". The manifest declares the rule and the server works it out. Nothing of the piece's own code runs, and a rule can't loop or grow: it is
+one of three shapes, over one kind the piece keeps, and nothing else is taken.
+
+| Shape | Written as |
+|---|---|
+| Days before or after a date | `{ kind, before or after: 0 to 3650, date, done }` |
+| A repeat | `{ kind, every: { days, weeks or months }, date, done, next: "done" or "schedule" }`, at most 3,650 days, 520 weeks or 120 months |
+| Over a limit | `{ kind, over, sum or count: true, by }`. `by` is a link: a limit for each customer apart |
+
+Each may have `where` (conditions as in `today`), `to` (who hears it; the owner when left out) and `says` (120 characters of the writer's own words, with
+`{property}` in them). `lib/built/remind.js` has the rules and is pure; `lib/built/remind_run.js` runs them.
+
+- **Only software that is on, in the version that is on.** A draft never reminds. Turn it on shows each rule in our words, how many it would say the first
+  morning, the next days, who hears it and who can't, and the owner ticks who does. The same is on the page of a piece that is on.
+- **Days are the business's own**, by its time zone. **Months:** a month too short for the day has it on its last day, always counted from the start day.
+  From January 31, monthly: February 28, March 31, April 30. From February 29, yearly: February 28, and February 29 when there is one. Counted from the day it
+  was done, it goes from that day.
+- **Done** is a date the piece keeps, filled in by an ordinary save: Mark done on Today, or in the piece itself. Two people pressing at once count once.
+  It can be undone. `next: "schedule"` goes on from the schedule whenever it was done; `"done"` counts from that day.
+- **The morning.** The hourly job's step for morning notices looks at each business once a day, between 7:00 and 11:59 there. It claims the day and what it
+  will say in one database function, `built_remind`, then writes one event a person to the outbox, as the other morning notices do. Two passes at once say it
+  once, and one that stopped half way is finished by the next. A morning missed is made up at the next, once, with the real day. The hourly job's own times
+  and limits are as they were.
+- **One alert a person a morning**, however many there are: the count, and the first few. The outbox holds no name and no words. They are worked out as
+  it is sent, when the piece, the thing, the person, their role and their sight of money are all asked again. Nothing left to say is nothing sent.
+- **Who hears.** The owner as an alert or an email, anybody else by email only. Never somebody who can't open the piece, or may not see money that the rule,
+  its conditions or its words rest on: they get nothing, and not a vaguer line. Words of the writer's that name money at all reach only people who see both
+  costs and prices. The owner is told on Today when nobody hears one.
+- **No flood.** A rule turned on over hundreds of entries is one alert the first morning. A day that had
+  gone by before there was a rule isn't sent, unless the rule is for days after it and it was never marked done: Today says how many. A limit is said
+  when it is crossed, and again only after it has been back under at a morning's look. A new wording, filter or limit of a rule is not a new rule, so what was
+  said isn't said again.
+- **No more than is known.** It says the day and how far off it is, and never "overdue". A thing with no day, or one that can't be read as a day, is named on
+  Today, in one line for all of them: there is no reminder for it. The writer's words stand in quotes, said to be the owner's own Claude's. A name goes out as plain words with no address in it.
+- **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
+  under a floor, a rule over the owner's files, and texts.

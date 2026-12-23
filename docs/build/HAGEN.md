@@ -6,8 +6,8 @@ or a mock until it arrives.
 - [ ] The tables for the software an owner's own Claude writes (2026-12-23; `docs/build/BUILDER.md`). Built, tested on invented companies and off on
   the live site: no tool, no door, no screen. This is what turns it on. A production change, so it waits for your yes. Two steps, in this order,
   once it is on `main`: (1) in Supabase, SQL Editor, paste the whole of `supabase/migrations/20261223000002_owner_software.sql` and press Run. It only adds
-  twelve empty tables and their functions, only the server may read them, and running it twice does no harm. To see it took:
-  `select count(*) from pg_tables where schemaname = 'public' and tablename like 'built\_%'` says 12. (2) In Vercel, Production, set `OWNER_SOFTWARE` to
+  thirteen empty tables and their functions, only the server may read them, and running it twice does no harm. To see it took:
+  `select count(*) from pg_tables where schemaname = 'public' and tablename like 'built\_%'` says 13. (2) In Vercel, Production, set `OWNER_SOFTWARE` to
   `on` and redeploy. Your page's check of what is live then says "Software an owner's own AI writes" is on. Done the other way round it simply stays off until
   the tables are there. To switch it off again, take the setting away and redeploy: what was entered stays · unblocks the first client's Claude writing
   their software. Until then every owner's app is as it was
