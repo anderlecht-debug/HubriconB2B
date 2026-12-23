@@ -1142,13 +1142,32 @@ await context.setOffline(true);
       said = await press(() => page.locator("[data-td-day] button").click());
       check("the order says the day it is coming", /Coming [A-Z][a-z]{2} \d+/.test(said), said);
       await goto(at, "[data-room-body=business]");
-      check("its supplier's page has the day it is expected", /expected/i.test(await words()), (await words()).slice(0, 700));
+      check("its supplier's page has the day it is expected", /Coming [A-Z][a-z]{2} \d+/.test(await words()), (await words()).slice(0, 700));
+
+      await open("billed_twice");
+      check("billed twice opens on both bills, and a note asking for one to come off", (await page.locator(".td-paper").count()) === 2 && /pay it once/.test(await page.locator("[data-td-note]").inputValue()));
+      await shot("billed-twice");
+      said = await press(() => page.getByRole("button", { name: "One, I'll pay it once" }).click());
+      at = await page.locator("[data-td-pane] .td-q .ow-named").getAttribute("href");
+      check("it waits until it is put right", /Pay it once/.test(said) && /Back here/.test(said), said);
+      await goto(at, "[data-room-body=business]");
+      check("the bill to put right is on that supplier's page", /Bills to put right[\s\S]*Billed twice[\s\S]*Not yet/i.test(await words()), (await words()).slice(0, 900));
+
+      await open("far_off");
+      await shot("wrong-price");
+      await press(() => page.getByRole("button", { name: /I'll fix it$/ }).click());
+      at = await page.locator("[data-td-pane] .td-q .ow-named").getAttribute("href");
+      await goto(at, "[data-room-body=business]");
+      check("the invoice to put right is on that customer's page, with what it should be", /Invoices to put right[\s\S]*Wrong price[\s\S]*\$[\s\S]*Not yet/i.test(await words()), (await words()).slice(0, 900));
 
       await page.goto(`${url}/?end#home`, { waitUntil: "load" });
       await page.locator('[data-td-folder="waiting"]').click();
-      check("those who will come back to them wait in one place", (await page.locator("[data-td-of]").count()) === 3, String(await page.locator("[data-td-of]").count()));
+      check("those who will come back to them wait in one place", (await page.locator("[data-td-of]").count()) === 5, String(await page.locator("[data-td-of]").count()));
       await shot("waiting");
       if (!phone) check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await page.locator('[data-td-of^="billed_twice."] [data-td-row]').first().click();
+      said = await press(() => page.locator("[data-tp-right]").getByRole("button", { name: "Yes, it's put right" }).click());
+      check("put right, it is handled", /Put right/.test(said), said);
     },
   },
   {
