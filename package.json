@@ -14,6 +14,7 @@
     "part-asks": "node --env-file-if-exists=.env scripts/part-asks.mjs",
     "t": "node scripts/fast/t.mjs",
     "verify": "node scripts/verify/verify.mjs",
+    "verify:frame": "node --test scripts/verify/built_frame.mjs",
     "hunt": "node scripts/hunt/hunt.mjs"
   },
   "dependencies": {

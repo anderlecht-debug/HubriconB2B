@@ -29,7 +29,7 @@ const htmlIn = (dir) => (exists(dir || ".") ? readdirSync(new URL(dir || ".", ro
 /** Every page the site serves. */
 const SERVED = [...htmlIn(""), ...htmlIn("book")];
 /** A client's own pages and the team's tools: served, never linked from the public site (but Sign in), never indexed. */
-const PRIVATE = ["app.html", "admin.html", "team.html", "demo.html", "start.html"];
+const PRIVATE = ["app.html", "admin.html", "team.html", "demo.html", "start.html", "built-frame.html"];
 /** The public site: what a visitor can reach from the home page. */
 const PUBLIC = SERVED.filter((f) => !PRIVATE.includes(f));
 /** What else a visitor's browser is sent for those pages, or what their words are built from. */

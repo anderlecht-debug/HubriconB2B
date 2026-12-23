@@ -2918,7 +2918,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md { display: grid; gap: var(--s-3); }
 .md > :empty:not(.md-said) { display: none; }
 .md-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); flex-wrap: wrap; }
-.md-top h1 { margin: 0; font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; line-height: 1.25; }
+.md-top h1 { margin: 0; font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; line-height: var(--l-24); }
 .md-line { margin: 0; max-width: var(--measure); font-size: var(--t-14); color: var(--ink-2); }
 .md-acts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
 .md-acts a.ws-btn, .md-said a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }

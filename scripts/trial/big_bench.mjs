@@ -15,8 +15,11 @@
  * A stock count of every item and three years of purchase orders, some of them still to come, are sent last, so this
  * week's orders (lib/buying.js) are timed at that size and the screens before them stay comparable with older runs.
  *
+ * Last come the two pieces of software the build guide shows (lib/built/), as their screens ask for them: once on a server that has
+ * read nothing of this business yet, then again on one that has. --built times those alone, after the files.
+ *
  *   bigFiles({ lines }) -> { invoices, bills, count, orders }      the same text every time
- *   bigApp({ lines }) -> { ask(method, query, body), files, store, id }
+ *   bigApp({ lines }) -> { ask(method, query, body), files, store, id, built }
  */
 import { gzipSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -27,6 +30,11 @@ import { fakeDb } from "../../lib/checkout_fakes.mjs";
 import { handleOwner } from "../../lib/owner_route.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { startSession } from "../../lib/sign_in_server.js";
+import { checkedNow } from "../../lib/built/door.js";
+import { keptBy } from "../../lib/built/kept.js";
+import { memoryBuilt } from "../../lib/built/store.js";
+import { EXAMPLES } from "../../lib/mcp/build_guide.js";
+import { ontologyOf } from "../../lib/ontology.js";
 
 /** The day it is for this company, whatever the clock says. */
 export const TODAY = "2026-12-14";
@@ -92,14 +100,14 @@ export async function bigApp({ lines = 120_000 } = {}) {
   const db = fakeDb({ clients: [{ id: ID, company_name: "Invented Supply", contact_name: "Marcus", retainer_started_at: `${TODAY}T10:00:00Z` }], client_users: [{ user_id: user.id, client_id: ID, role: "owner" }] }, { users: [user] });
   const signIn = memorySignInStore({ users: db.users }), store = memoryStore({ clients: { [ID]: {} } });
   const cookie = (await startSession(signIn, { userId: user.id, now: now() })).cookie.split(";")[0];
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" }, built = { store: memoryBuilt(), cache: keptBy(), limiter: null };
   const ask = async (method, query = "", body = null) => {
     const sent = body && asSent(body);
     const r = await handleOwner(new Request(`https://hubricon.com/api/owner${query}`, { method, headers: { cookie, origin: "https://hubricon.com", "sec-fetch-site": "same-origin", ...(sent ? { "content-type": sent.type } : {}) }, ...(sent ? { body: sent.body } : {}) }),
-      { env, db, makeStore: () => store, signIn: () => signIn, now });
+      { env, db, makeStore: () => store, signIn: () => signIn, built, now });
     return { status: r.status, data: await r.json() };
   };
-  return { ask, files, store, id: ID };
+  return { ask, files, store, id: ID, built };
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
@@ -118,9 +126,34 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     if (!args.includes("--json")) { const s = said.at(-1); console.log(`${String(s.ms).padStart(7)} ms  ${String(s.kb).padStart(6)} KB  ${String(s.peak_mb).padStart(5)} MB  ${s.status}  ${s.what}${s.say ? `: ${s.say}` : ""}`); }
     return r;
   };
+  /** The guide's two pieces, turned on, then each asked for what its own screen asks. */
+  async function software() {
+    const { store, cache } = app.built, map = ontologyOf(await app.store.inputs(app.id)), on = {}, at = `${TODAY}T15:00:00Z`, made = (x) => app.ask("POST", "", { made: x });
+    for (const [name, files] of Object.entries(EXAMPLES)) {
+      const c = await checkedNow(store, app.id, null, files, map); if (c.say) throw new Error(c.say.join(" "));
+      const { piece } = await store.addVersion(app.id, { piece: null, was: null, manifest: c.manifest, files, at });
+      const r = await made({ do: "on", piece: piece.id, n: 1 }); if (r.status !== 200) throw new Error(r.data.say);
+      on[name] = piece.id;
+    }
+    const month = { kind: "order", group: { by: "date:month", sum: "total_usd" }, sort: "date:month", limit: 24 }, who = { kind: "order", group: { by: "account", sum: "total_usd", max: "date" }, sort: "-sum_total_usd", limit: 20 };
+    const plan = [{ kind: "truck", sort: "truck", limit: 100 }, { kind: "drop", sort: "goes", limit: 1000 }, { kind: "customer", fields: ["account"], sort: "account", limit: 2000 }];
+    const read = (piece, asks) => made({ do: "read", piece, n: 1, asks }), screen = async (piece, asks) => { const o = await made({ do: "open", piece }); return o.status === 200 ? read(piece, asks) : o; };
+    for (const [where, before] of [["a server new to it", () => cache.held.clear()], ["a server that has it", () => {}]]) {
+      before(); await time(`software, ${where}: one read, orders by month`, () => read(on.orders, [month]));
+      before(); await time(`software, ${where}: open Orders by month, two reads`, () => screen(on.orders, [month, who]));
+      before(); await time(`software, ${where}: open Deliveries, three reads`, () => screen(on.deliveries, plan));
+      before(); await time(`software, ${where}: save a drop`, () => made({ do: "save", piece: on.deliveries, n: 1, ops: [{ do: "add", kind: "drop", values: { customer: "Harlow Machine", goes: "today", pallets: 2, step: "Planned" } }] }));
+    }
+    await time("software: a page of 200 orders, newest first", () => read(on.orders, [{ kind: "order", sort: "-date" }]));
+  }
   const b = (q) => `?business=${encodeURIComponent(q)}`;
   await time("send three years of invoices", () => app.ask("POST", "", { file: { name: "invoices.csv", text: app.files.invoices } }));
   await time("send three years of bills", () => app.ask("POST", "", { file: { name: "bills.csv", text: app.files.bills } }));
+  if (args.includes("--built")) {
+    await time("send a stock count of every item", () => app.ask("POST", "", { file: { name: "count.csv", text: app.files.count } }));
+    await time("send three years of purchase orders", () => app.ask("POST", "", { file: { name: "orders.csv", text: app.files.orders } }));
+    await software(); if (args.includes("--json")) console.log(JSON.stringify(said)); process.exit(0);
+  }
   await time("open Today", () => app.ask("POST", "", { open: true }));
   await time("Home, and Build", () => app.ask("GET"));
   await time("the map", () => app.ask("GET", b("")));
@@ -152,5 +185,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   await time("Home, with this week's orders on it", () => app.ask("GET"));
   await time("Home again", () => app.ask("GET"));
   await time("look over this week's orders", () => app.ask("GET", b("thing=stock&batch=purchase_order")));
+  await software();
   if (args.includes("--json")) console.log(JSON.stringify(said));
 }

@@ -1,20 +1,19 @@
 // Pieces of software that mean harm, run in the real page in real Chrome (docs/build/BUILDER.md, section 4). Each tries one way out of the frame,
 // or one thing its person may not do. What got out is looked for in three places: a listener on this machine, Chrome's own network log, which
 // names every address it looked up, and what the page and the store hold afterwards. A way out found later is added here before it is closed.
-//   node --test scripts/verify/built-frame.test.mjs
+//   npm run verify:frame      (CI runs it on its own; npm test, which has no browser, doesn't)
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import http from "node:http";
 import dgram from "node:dgram";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { chromium } from "playwright-core";
 import { checkManifest } from "../../lib/built/manifest.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf, listen } from "../trial/serve.mjs";
+import { openBrowser } from "./verify.mjs";
 
-const CHROME = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium"].find(existsSync);
 const SITE = new URL("../../", import.meta.url);
 let app, server, url, sink, udp, hits, browser, dir, map, at;
 const LEAK = () => `http://127.0.0.1:${sink.address().port}`;
@@ -27,7 +26,7 @@ before(async () => {
   await new Promise((r) => sink.listen(0, "127.0.0.1", r));
   udp = dgram.createSocket("udp4"); udp.on("message", () => hits.push("udp")); await new Promise((r) => udp.bind(0, "127.0.0.1", r));
   dir = mkdtempSync(path.join(tmpdir(), "built-frame-"));
-  browser = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: [`--log-net-log=${path.join(dir, "net.json")}`, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
+  browser = await openBrowser({ args: [`--log-net-log=${path.join(dir, "net.json")}`] });
 });
 after(async () => { await browser?.close(); server?.close(); sink?.close(); udp?.close(); if (dir) rmSync(dir, { recursive: true, force: true }); });
 

@@ -36,6 +36,21 @@ jobs:
       # The guard makes a test that reaches past this machine fail (scripts/fast/no-network.mjs).
       - run: node --test --import ./scripts/fast/no-network.mjs
 
+  frame:
+    # The closed frame an owner's own software runs in, against pieces that mean harm, in real Chrome
+    # (docs/build/BUILDER.md, section 4). It runs apart: npm test has no browser.
+    name: Closed frame
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm install --no-save playwright-core
+      - run: npm run verify:frame
+
   clock:
     # The same Node tests 400 days from now, in the first time zone to reach each day (UTC+14). A test that
     # reads the real clock, or a UTC day where the visitor's own day is meant, fails here and nowhere else.

@@ -30,9 +30,10 @@ function playwright() {
   throw new Error("Playwright is not on this machine. Run: npm install --no-save playwright-core");
 }
 
-async function openBrowser() {
+/** Chrome as this machine has it. args: more switches for it. */
+export async function openBrowser({ args = [] } = {}) {
   const { chromium } = playwright(), found = CHROMES.find(existsSync);
-  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
+  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: [...args, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
 }
 
 /** The journeys these names mean: a surface, or surface/name. Throws on a name that means none. */

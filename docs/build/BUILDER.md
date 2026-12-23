@@ -139,4 +139,4 @@ On an invented company, held in memory. Nothing is sent, and no model is asked.
   `software_write` takes `--files <folder>` too, with the files as they are.
 - `#business?made=new` in the app opens the next piece written, `made=p1` that one, `made=all` lists them. software_check needs one of these
   open. `node scripts/trial/screen.mjs http://127.0.0.1:4267 made=new --shot screen.png` keeps one open with nobody at it.
-- `node --test scripts/verify/built-frame.test.mjs` runs the pieces that mean harm, in real Chrome (about 100 seconds).
+- `npm run verify:frame` runs the pieces that mean harm, in real Chrome (about 100 seconds).
