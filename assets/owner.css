@@ -2568,6 +2568,19 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-wf :is(input, select) { min-height: 32px; box-sizing: border-box; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 .hb-money { display: flex; align-items: center; gap: 4px; }
 .hb-money input { width: 104px; }
+.hb-wf .hb-warn[hidden] { display: none; }
+.hb-wf .hb-warn { flex-basis: 100%; color: #8f2310; font-weight: var(--strong); }
+.hb-line.is-guess { border-left: 3px solid #e0b88a; padding-left: var(--s-3); }
+.hb-also { margin: 0 0 var(--s-3); padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: 3px; }
+.hb-also li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); padding: var(--s-2) var(--s-3); }
+.hb-also small { display: block; color: var(--ink-2); font-size: var(--t-12); }
+.hb-not { margin: 0 0 var(--s-4); }
+.hb-not summary { width: fit-content; min-height: 32px; display: flex; align-items: center; color: var(--blue-ink); cursor: pointer; list-style: none; }
+.hb-not summary::-webkit-details-marker { display: none; }
+.hb-near { display: block; width: 100%; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); background: var(--paper-3); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.hb-near + .hb-near { border-top: 0; }
+.hb-near span { display: block; color: var(--ink-2); }
+.hb-missed { border-left: 3px solid #e0b88a; padding-left: var(--s-3); }
 .hb-wf p { flex: 1 1 240px; margin: 0; align-self: center; color: var(--ink-2); line-height: var(--l-run); }
 .hb-tb .is-here > * { background: var(--ws-blue-wash); }
 .hb-none, .hb-left, .hb-note, .hb-wait { margin: 0; padding: var(--s-4); }

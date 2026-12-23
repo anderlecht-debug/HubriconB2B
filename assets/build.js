@@ -7,7 +7,7 @@
  *        load(hash)        the screen of an address from the server, and the address becomes it: { status, html }
  *        taken(data, line) an answer that changed what is kept: the app draws it as it now stands and says so
  */
-import { lineSaid, passes, workForm } from "/lib/build_stage.js";
+import { lineSaid, passes, priceSaid, workForm } from "/lib/build_stage.js";
 
 const $ = (s, at = document) => at.querySelector(s);
 const FAIL = "That didn't go through. Try it again.";
@@ -37,13 +37,15 @@ export function mountBuild({ api, load, taken, showSignin }) {
   }
   /** What only this page knows: what was said and done since it opened, and whether the controls are folded out on a phone. */
   function dress() {
-    const box = $("[data-bs-talk]"), fold = $("[data-bs-fold]");
+    const box = $("[data-bs-talk]:not([data-own-talk])"), fold = $("[data-bs-fold]");
     if (fold) { fold.setAttribute("aria-expanded", String(open)); fold.textContent = open ? "Less" : "More"; }
     if (!box || talk.at !== stage()?.dataset.at) return;
-    for (const [mine, theirs] of talk.lines) {
+    box.dataset.ownTalk = "";
+    for (const [mine, theirs, missed] of talk.lines) {
       const a = document.createElement("p"), b = document.createElement("p");
       a.className = "hb-said"; a.textContent = mine; b.className = "hb-line"; b.textContent = theirs;
       box.append(a, b);
+      if (missed) { const c = document.createElement("p"); c.className = "hb-line hb-missed"; c.textContent = missed; box.append(c); }
     }
     if (talk.lines.length) box.scrollIntoView({ block: "nearest" });
   }
@@ -132,6 +134,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
       tr.after(line);
       work.setAttribute("aria-expanded", "true");
       const first = $("input, select, button", line);
+      warn(line, w); line.addEventListener("input", () => warn(line, w));
       first.focus(); first.select?.();
       return;
     }
@@ -139,6 +142,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     const back = at("[data-bs-unrow]");
     if (back) { const d = await send({ do: "unrow", id: back.dataset.bsUnrow }, back); if (d) { await ask(location.hash); said(d.said); } }
   });
+  const warn = (line, w) => { const p = $("[data-bs-price]", line), t = $("input[name=unit_price_usd]", line) ? priceSaid($("input[name=unit_price_usd]", line).value, w) : ""; p.textContent = t; p.hidden = !t; };
   function shut() { $(".hb-wr")?.remove(); $('[data-bs-work][aria-expanded="true"]')?.setAttribute("aria-expanded", "false"); }
   document.addEventListener("submit", async (e) => {
     const form = e.target.closest?.("[data-bs-row]");
@@ -171,8 +175,9 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (!await ask(hashOf(d.as))) return;
     const now = nowOn();
     if (talk.at !== stage().dataset.at) talk = { at: stage().dataset.at, lines: [] };
-    const line = [words, `${d.heard}${now !== was && !Number.isNaN(now) && !Number.isNaN(was) ? ` ${now} on it now, ${was} before.` : ""}`];
+    const line = [words, `${d.heard}${now !== was && !Number.isNaN(now) && !Number.isNaN(was) ? ` ${now} on it now, ${was} before.` : ""}`, d.missed ?? ""];
     talk.lines.push(line);
-    const box2 = $("[data-bs-talk]"); if (box2) { const n = talk.lines; talk.lines = [line]; dress(); talk.lines = n; }
+    const box2 = $("[data-bs-talk]"); if (box2) { delete box2.dataset.ownTalk; const n = talk.lines; talk.lines = [line]; dress(); talk.lines = n; }
   });
+  return { drawn: dress };
 }
