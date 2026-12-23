@@ -46,6 +46,7 @@ gaps disagree with this order, theirs win.
 - **A person has 2.9 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
   Of 9,404 lines in the runs [measured] [count], the reasons for a mark are these. An order marked in long after it was due, with a count in between: 592 [measured] [count].
   Last year's season: 358 [measured] [count]. An order that is overdue: 233 [measured] [count]. One due near the count: 174 [measured] [count]. A sale there twice: 17 [measured] [count].
+  The second sum (`lib/crude.js`): 1 [measured] [count].
   The first reason came with the stricter rules; before them it was 1.9 lines on a Monday [measured] [count]. These companies
   have no seasons in them, so the second is noise here. Another 139 say "About" [measured] [count].
   Presses did not change: 2 [measured] [count]. At 10 seconds a line that is 1.7 minutes before and 0.5 minutes now [inference, nobody was timed].

@@ -181,7 +181,22 @@ Today and in every kept list, and fails on one the files don't bear out: run it 
 ### This week's orders
 
 `node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
-asks whether each number is right in files as people keep them, how often it says so where it isn't; `--before` and `--easy` run the plainer shops its earlier limits were set on (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+asks whether each number is right in files as people keep them, how often it says so where it isn't; `--before` and `--easy` run the plainer shops its earlier limits were set on, and `--units` adds prices by the hundred, bills with no amount
+and suppliers who changed to boxes (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+
+`node scripts/trial/crude_bench.mjs` asks what the second sum (`lib/crude.js`) is worth on those shops. One mistake is put into
+the app's own reading of an item and none into the files. The figures are of 2026-12-23, on 1,000 shops [measured] [count], `--from 6200001`:
+
+| The app's reading of one item | Orders far wrong | Marked | Basis |
+|---|---|---|---|
+| Sales 12, 30 and 100 times too few | 1,266 | 96.0% to 97.9% | [measured: on invented shops] [count] |
+| Sales 4 times too few | 421 | 83.1% | [measured: on invented shops] [count] |
+| Sales 4 to 100 times too many | 1,441 | 97.6% to 98.8% | [measured: on invented shops] [count] |
+| What came and is on order 12 to 100 times too many | 872 | 92.8% to 98.6% | [measured: on invented shops] [count] |
+| What came and is on order 4 times too many | 282 | 62.1% | [measured: on invented shops] [count] |
+| What came and is on order 4 to 100 times too few | 1,158 | 72.6% to 75.2% | [measured: on invented shops] [count] |
+
+It marks 13 of 2,481 right orders that nothing else marks, 0.5% [measured: on invented shops] [count].
 
 ### Gap by gap
 
