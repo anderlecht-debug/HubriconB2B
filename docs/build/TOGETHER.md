@@ -60,7 +60,7 @@ used, what it reads, what it shows on their files today, what Argo checked, and 
 on, change it first, or leave it off. It is checked again at the yes. `describe` then tells their AI what they answered. The same list
 can't be asked again for 30 days after a no [sourced: lib/said_no.js, supabase/migrations/20261221000002_connector_proposals.sql] [count]. A list is
 known by what it is: what it reads, which things are on it, how each figure is worked out, what it shows and when. Another name,
-other words or other labels are still the same list. One that differs in what it is (over 30 days, not over 14) may be asked. A list
+other words or other labels are still the same list. One that differs in what it is (a later day past due, a board and not a table) may be asked. A list
 that could not have gone on is only cleared, so their AI may put it right and ask again.
 
 A yes carries which list its screen showed beside the draft (`over`, lib/argo.js versionOf), or that it showed none. Where a list of that
@@ -74,8 +74,8 @@ Everything the list holds (`lib/draft_parts.js`): how each figure is worked out,
 else is drawn on it; and the names and labels their AI wrote, said to be its words. "It only shows" is said only of a list with
 nothing to fill in or press.
 
-- **A figure that is typed in says so.** A calculation can be a number and nothing else, under any name: "overdue balance", 5,000
-  for every customer. `lib/typed_in.js` finds one by giving everything the formula reads other values and seeing whether the answer
+- **A figure that is typed in says so.** A calculation can be a number and nothing else, under any name: "overdue balance", the same
+  dollars for every customer. `lib/typed_in.js` finds one by giving everything the formula reads other values and seeing whether the answer
   moves. Argo's check says it is a thing to look at, and it stays marked "typed in, not from your files" on the list, on Today, in a
   download and on paper, with no line of a file beside it as its proof. A number that stands in where the files have none is marked
   too. One added to or taken off what the files say is said before the yes, and in the sum, but not marked on the list.
@@ -102,9 +102,9 @@ The press goes back from the version on that screen only, so two people pressing
 - `node --test scripts/trial/together.test.mjs lib/passage.test.mjs lib/ai_draft.test.mjs lib/draft_parts.test.mjs lib/typed_in.test.mjs lib/said_no.test.mjs`: the real route and the real connector,
   and the ways to break it (an empty file, the same one twice, a cut-off person, an AI that sends nonsense).
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
-  have moved is set beside what moved, counted from the lines themselves (about 20 seconds). Run it after a change to what a
+  have moved is set beside what moved, counted from the lines themselves. Run it after a change to what a
   file is said to do.
-- `npm run verify -- app/file-through app/follow-back app/first-file-watched app/ai-builds`.
+- `npm run verify -- app/file-through app/file-cut app/follow-back app/first-file-watched app/ai-builds`.
 
 ## Not covered
 

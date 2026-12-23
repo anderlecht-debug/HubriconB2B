@@ -46,6 +46,28 @@ export const TOGETHER = [
     },
   },
   {
+    surface: "app", name: "file-cut", says: "the connection drops after an owner's file was saved: the page asks before it says anything, and stands on what arrived; a file that never left is said to be missing",
+    async go({ page, url, check, shot }) {
+      const text = await nextFile(url, "invoices"), said = page.locator("[data-said]"), send = (name) => page.locator("input[data-upload]").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+      let arrives = true;
+      await page.route("**/api/owner", async (route) => { if (!/"file":/.test(route.request().postData() ?? "")) return route.continue(); if (arrives) await route.fetch(); return route.abort(); });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await page.evaluate(() => { window.__said = []; new MutationObserver(() => { const t = document.querySelector("[data-said]")?.textContent; if (t && window.__said.at(-1) !== t) window.__said.push(t); }).observe(document.body, { subtree: true, childList: true, characterData: true }); });
+      await send(FILE);
+      await page.locator('[data-passing] a[href*="moved="]').first().waitFor();
+      const heard = await page.evaluate(() => window.__said);
+      check("it says it is checking, then what was read, and never that it failed", heard.some((t) => /Checking whether your file arrived/.test(t)) && /^I read \d+ lines/.test(heard.at(-1)) && !heard.some((t) => /didn't go through|Send it again/.test(t)), heard.join(" | "));
+      check("the picture stands with the file's name", (await page.locator("[data-passing]").innerText()).includes(FILE), "no picture");
+      await shot("arrived");
+      arrives = false;
+      await send("MADE-UP-never-left.csv");
+      await said.getByText("can't find that file here").waitFor({ timeout: 60000 });
+      check("one that never left is said to be missing, with no picture of it", (await page.locator("[data-passing]").count()) === 0, "a picture");
+      await shot("missing");
+    },
+  },
+  {
     surface: "app", name: "follow-back", says: "an owner follows one thing on Today back to the lines of their own file, and from there forward to what that file changed",
     async go({ page, url, check, shot, phone }) {
       await page.goto(`${url}/#home`, { waitUntil: "load" });
