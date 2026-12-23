@@ -17,7 +17,8 @@ create table if not exists public.built_business (
   saves bigint not null default 0,
   held bigint not null default 0,
   sheets bigint not null default 0,
-  seen_at timestamptz                       -- when a Build screen was last open
+  seen_at timestamptz,                      -- when a Build screen was last open
+  reminded_day text                         -- the last morning its reminders were looked at, a day where the business is
 );
 create table if not exists public.built_pieces (
   client_id uuid not null references public.clients (id) on delete cascade,
@@ -33,6 +34,7 @@ create table if not exists public.built_pieces (
   rev int not null default 0,
   made_at timestamptz not null,
   changed_at timestamptz not null,
+  remind_to json,                           -- who hears each reminder, where the owner chose otherwise than its writer: { rule: ["owner", a role, a person's id] }
   taken_out_at timestamptz,
   seq bigint generated always as identity,
   primary key (client_id, id)
@@ -168,12 +170,24 @@ create table if not exists public.built_failures (
   by text,
   primary key (client_id, seq)
 );
+-- What a reminder was last told for: one line for each thing under each rule, so nothing is told twice and a morning cut short is finished later.
+create table if not exists public.built_reminded (
+  client_id uuid not null references public.clients (id) on delete cascade,
+  piece_id text not null,
+  rule text not null,                       -- what the rule looks at (lib/built/remind.js, rulesOf)
+  subject text not null,                    -- the thing's key, or for a total what it is a total for
+  due text not null,                        -- the day it was due, or "over"
+  said_day text not null,                   -- the morning it was found
+  sent boolean not null default false,
+  seq bigint generated always as identity,
+  primary key (client_id, piece_id, rule, subject)
+);
 
 do $$
 declare t text;
 begin
   foreach t in array array['built_business', 'built_pieces', 'built_versions', 'built_entries', 'built_tried', 'built_numbers', 'built_saves',
-                           'built_changes', 'built_runs', 'built_held', 'built_sheets', 'built_failures'] loop
+                           'built_changes', 'built_runs', 'built_held', 'built_sheets', 'built_failures', 'built_reminded'] loop
     execute format('alter table public.%I enable row level security', t);
     execute format('revoke all on public.%I from public, anon, authenticated', t);
     execute format('grant select, insert, update, delete on public.%I to service_role', t);
@@ -302,7 +316,7 @@ begin
   delete from public.built_tried t using json_to_recordset(p -> 'clear') as x (kind text, key text) where t.client_id = p_client and t.kind = x.kind and t.key = x.key;
   if pc.id is not null then
     pc := json_populate_record(pc, p -> 'piece' -> 'set');
-    update public.built_pieces set name = pc.name, does = pc.does, on_version = pc.on_version, draft_version = pc.draft_version, on_before = pc.on_before, hide_money = pc.hide_money, let_in = pc.let_in,
+    update public.built_pieces set name = pc.name, does = pc.does, on_version = pc.on_version, draft_version = pc.draft_version, on_before = pc.on_before, hide_money = pc.hide_money, let_in = pc.let_in, remind_to = pc.remind_to,
       taken_out_at = pc.taken_out_at, rev = rev + 1 where client_id = p_client and id = p -> 'piece' ->> 'id';
   end if;
   if p -> 'version' is not null then
@@ -400,11 +414,38 @@ begin
   insert into public.built_sheets (client_id, n, name, sheets, at, by) values (p_client, v, p_name, p_sheets, p_at, p_by);
   return v;
 end $$;
+-- Every business with software on whose live version has reminders, with the last morning looked at. The one function that takes no business: the hourly
+-- job asks it once for all of them, and it says nothing but which and when.
+create or replace function public.built_reminding() returns json language sql stable set search_path = '' as $$
+  select coalesce(json_agg(json_build_object('client', c.client_id, 'day', b.reminded_day, 'waiting', exists (select 1 from public.built_reminded r where r.client_id = c.client_id and not r.sent)) order by c.client_id), '[]'::json)
+    from (select distinct p.client_id from public.built_pieces p join public.built_versions v on v.client_id = p.client_id and v.piece_id = p.id and v.n = p.on_version
+           where p.taken_out_at is null and case when json_typeof(v.manifest -> 'reminders') = 'array' then json_array_length(v.manifest -> 'reminders') > 0 else false end) c
+    left join public.built_business b on b.client_id = c.client_id;
+$$;
+create or replace function public.built_reminded_of(p_client uuid, p_day text) returns json language sql stable set search_path = '' as $$
+  select json_build_object('day', (select b.reminded_day from public.built_business b where b.client_id = p_client),
+    'said', coalesce((select json_agg(json_build_array(r.piece_id, r.rule, r.subject, r.due, r.said_day, r.sent) order by r.seq) from public.built_reminded r where r.client_id = p_client and (p_day is null or r.said_day = p_day)), '[]'::json));
+$$;
+-- One morning's look, kept whole or not at all. p: { day, was, marks, clear }. False, and nothing written, when another pass had that morning first.
+create or replace function public.built_remind(p_client uuid, p json) returns boolean language plpgsql set search_path = '' as $$
+declare v_day text;
+begin
+  insert into public.built_business (client_id) values (p_client) on conflict do nothing;
+  select reminded_day into v_day from public.built_business where client_id = p_client for update;
+  if v_day is distinct from p ->> 'was' or p ->> 'day' <= v_day then return false; end if;
+  delete from public.built_reminded r using json_to_recordset(p -> 'clear') as x (piece text, rule text, subject text) where r.client_id = p_client and r.piece_id = x.piece and r.rule = x.rule and r.subject = x.subject;
+  insert into public.built_reminded (client_id, piece_id, rule, subject, due, said_day)
+  select p_client, x.piece, x.rule, x.subject, x.due, p ->> 'day'
+    from rows from (json_to_recordset(p -> 'marks') as (piece text, rule text, subject text, due text)) with ordinality as x (piece, rule, subject, due, n) order by x.n
+  on conflict (client_id, piece_id, rule, subject) do update set due = excluded.due, said_day = excluded.said_day, sent = false;
+  update public.built_business set reminded_day = p ->> 'day' where client_id = p_client;
+  return true;
+end $$;
 -- All of it gone, for one business.
 create or replace function public.built_wipe(p_client uuid) returns void language plpgsql set search_path = '' as $$
 declare t text;
 begin
-  foreach t in array array['built_failures', 'built_sheets', 'built_held', 'built_runs', 'built_changes', 'built_saves', 'built_numbers', 'built_tried', 'built_entries',
+  foreach t in array array['built_reminded', 'built_failures', 'built_sheets', 'built_held', 'built_runs', 'built_changes', 'built_saves', 'built_numbers', 'built_tried', 'built_entries',
                            'built_versions', 'built_pieces', 'built_business'] loop
     execute format('delete from public.%I where client_id = $1', t) using p_client;
   end loop;
@@ -414,7 +455,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('built_signed_stays', 'built_name_taken', 'built_commit', 'built_add_version', 'built_page',
-             'built_changes_page', 'built_history', 'built_ask', 'built_hold', 'built_put_sheet', 'built_marks', 'built_wipe') loop
+             'built_changes_page', 'built_history', 'built_ask', 'built_hold', 'built_put_sheet', 'built_marks', 'built_wipe', 'built_reminding', 'built_reminded_of', 'built_remind') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;

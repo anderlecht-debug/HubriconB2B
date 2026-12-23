@@ -153,6 +153,7 @@ def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_enter
          "gone_at": "2026-06-05" if i == 7 else None} for i in range(2500, 0, -1)] + [
         {"client_id": "c2", "seq": 9999, "kind": "job", "key": "x", "name": "Not yours", "row": {}}]
     db.store["built_changes"] = [{"client_id": "c1", "seq": 1, "save_n": 1, "kind": "job", "key": "k1", "after": {"row": {}}}]
+    db.store["built_reminded"] = [{"client_id": "c1", "seq": 1, "piece_id": "p1", "rule": "r", "subject": "k1", "due": "2026-06-05"}]
     z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
     assert z.read("software/job-board-p1/version-1/app.js") == b"// v1"
     assert z.read("software/job-board-p1/version-2/app.js") == b"// v2"
@@ -160,7 +161,7 @@ def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_enter
     assert len(entered) == 2501 and entered[0] == "_entered_at,_entered_by,_name,_signed,_taken_out_at,price"
     assert entered[1].endswith(",J-1,,,1")                             # in order, over the page of 1,000
     assert next(line for line in entered if ",J-7," in line).split(",")[4] == "2026-06-05"      # taken out, and still theirs
-    assert "tables/built_changes.csv" in z.namelist()
+    assert {"tables/built_changes.csv", "tables/built_reminded.csv"} <= set(z.namelist())
     assert not any(b"secret" in z.read(n) or b"Not yours" in z.read(n) for n in z.namelist())
     assert "1 piece(s) of your own software" in z.read("MANIFEST.txt").decode()
 

@@ -55,6 +55,7 @@ EXPORT_TABLES = (
 SOFTWARE_TABLES = {
     "built_pieces": "seq", "built_versions": "seq", "built_entries": "seq", "built_tried": "seq",
     "built_numbers": None, "built_saves": "n", "built_changes": "seq", "built_sheets": "n", "built_failures": "seq",
+    "built_reminded": "seq",
 }
 
 

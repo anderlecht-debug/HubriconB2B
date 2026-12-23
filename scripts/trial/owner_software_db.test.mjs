@@ -52,6 +52,12 @@ step("a hundred numbers asked for by eight servers at once: each is given once, 
     assert.deepEqual(given.sort((a, b) => a - b), Array.from({ length: 100 }, (_, i) => 1000 + i)); assert.deepEqual((await all[0].entries(id, ["job"])).map((e) => e.row.number).sort((a, b) => a - b), given);
   });
 });
+step("eight passes look at the same morning at once: one has it, for each business and each day", async () => {
+  const id = await client("mornings"); await servers(8, async (all) => {
+    for (let d = 1; d <= 9; d += 1) { const was = (await all[0].reminded(id)).day, got = await Promise.all(all.map((s, i) => s.remind(id, { day: `2026-06-0${d}`, was, marks: [{ piece: "p1", rule: "r", subject: `k${d}`, due: `by ${i}` }] }))); assert.equal(got.filter(Boolean).length, 1); }
+    const { said } = await all[3].reminded(id); assert.deepEqual(said.map((x) => x.subject), Array.from({ length: 9 }, (_, i) => `k${i + 1}`));
+  });
+});
 step("somebody reading while a thousand things change in one save sees all of it or none", async () => {
   const id = await client("half"); await servers(3, async ([writer, ...readers]) => {
     const keys = Array.from({ length: 1000 }, (_, i) => `k${i}`), change = (es, n) => ({ expect: es.map((e) => ({ kind: "job", key: e.key, rev: e.rev ?? null })), puts: es.map((e) => ({ ...e, row: { n } })), save: { piece: "p1", version: 1, person: "x", by: "x", at: AT, changes: es.map((e) => ({ kind: "job", key: e.key, before: null, after: { name: e.name, row: { n } } })) } });
@@ -73,8 +79,8 @@ step("a server that dies in the middle of a save leaves nothing of it, and holds
   assert.equal(JSON.stringify([await s.all(id), await s.stamp(id)]), before); assert.deepEqual(await s.commit(id, { ...saveOf(entry("k2"), {}, "x"), numbers: [{ at: "job/number", was: null, next: 5 }] }), { save: "s2" });
 });
 step("a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table", async () => {
-  assert.equal(TABLES.length, 12); const id = await client("keys"), s = databaseBuilt(pg.db); await s.commit(id, saveOf(entry("k1"), {}, "x")); const them = await pg.connect(), denied = async (q, v) => { await them.query("savepoint a"); await assert.rejects(them.query(q, v), /permission denied/, q); await them.query("rollback to a"); };
-  const fns = await sql("select p.oid::regprocedure::text as f, p.proname as name, pronargs as n, prorettype = 'trigger'::regtype as trigger from pg_proc p where pronamespace = 'public'::regnamespace and proname like 'built\\_%'"); assert.equal(fns.length, 12);
+  assert.equal(TABLES.length, 13); const id = await client("keys"), s = databaseBuilt(pg.db); await s.commit(id, saveOf(entry("k1"), {}, "x")); const them = await pg.connect(), denied = async (q, v) => { await them.query("savepoint a"); await assert.rejects(them.query(q, v), /permission denied/, q); await them.query("rollback to a"); };
+  const fns = await sql("select p.oid::regprocedure::text as f, p.proname as name, pronargs as n, prorettype = 'trigger'::regtype as trigger from pg_proc p where pronamespace = 'public'::regnamespace and proname like 'built\\_%'"); assert.equal(fns.length, 15);
   try { for (const role of ["anon", "authenticated"]) {
     await them.query(`begin; set local role ${role}`);
     for (const t of TABLES) for (const q of [`select * from public.${t}`, `insert into public.${t} (client_id) values ('${id}')`, `update public.${t} set client_id = client_id`, `delete from public.${t}`]) await denied(q);
@@ -87,7 +93,7 @@ step("a signed-in person's own key and the public one reach none of it: no table
 });
 step("a signed thing can't be changed by a hand in the table either, and a business that is deleted leaves nothing in any table", async () => {
   const ours = await client("leaves"), theirs = await client("stays"), s = databaseBuilt(pg.db), counts = async (id) => Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t, (await sql(`select count(*)::int as n from public.${t} where client_id = $1`, [id]))[0].n])));
-  for (const id of [ours, theirs]) { await s.addVersion(id, { manifest, files: { "app.js": "x" }, at: AT }); await s.commit(id, { ...saveOf(entry("k1", {}, { signed: { ok: { by: "Pat", id: "p", at: AT, locks: true } } }), { price: 1 }, "x"), numbers: [{ at: "job/number", was: null, next: 5 }] }); await s.commit(id, { tried: "p1", puts: [entry("t1")] }); await s.ask(id, "p1", 1, AT); await s.hold(id, "p1", {}); await s.putSheet(id, { name: "June", sheets: [], at: AT }); await s.failed(id, { piece: "p1", n: 1, at: AT, what: "error", said: "x" }); await s.seen(id, AT); }
+  for (const id of [ours, theirs]) { await s.addVersion(id, { manifest, files: { "app.js": "x" }, at: AT }); await s.commit(id, { ...saveOf(entry("k1", {}, { signed: { ok: { by: "Pat", id: "p", at: AT, locks: true } } }), { price: 1 }, "x"), numbers: [{ at: "job/number", was: null, next: 5 }] }); await s.commit(id, { tried: "p1", puts: [entry("t1")] }); await s.ask(id, "p1", 1, AT); await s.hold(id, "p1", {}); await s.putSheet(id, { name: "June", sheets: [], at: AT }); await s.failed(id, { piece: "p1", n: 1, at: AT, what: "error", said: "x" }); await s.seen(id, AT); await s.remind(id, { day: "2026-06-05", was: null, marks: [{ piece: "p1", rule: "r", subject: "k1", due: "2026-06-05" }] }); }
   for (const set of [`"row" = '{"price":2}'`, "name = 'other'", "gone_at = now()"]) await assert.rejects(sql(`update public.built_entries set ${set} where client_id = $1`, [ours]), /signed: job\/k1/);
   assert.ok(Object.values(await counts(ours)).every((n) => n > 0), JSON.stringify(await counts(ours))); const before = await counts(theirs);
   await sql("delete from public.clients where id = $1", [ours]); assert.deepEqual(await counts(ours), Object.fromEntries(TABLES.map((t) => [t, 0]))); assert.deepEqual(await counts(theirs), before);
