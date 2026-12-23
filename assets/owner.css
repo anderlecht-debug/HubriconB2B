@@ -2326,6 +2326,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mv-s.is-wait { color: var(--ink-3); }
 .mv-more { padding: 0 var(--s-5) var(--s-4) calc(220px + var(--s-5) + var(--s-4)); }
 .mv-more p { margin: var(--s-2) 0 0; color: var(--ink-2); line-height: var(--l-run); max-width: 90ch; }
+.mv-more .mv-n { display: flex; align-items: baseline; gap: var(--s-3); max-width: none; }
 .mv-l { margin: 0; padding: 0; list-style: none; }
 .mv-l li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .mv-t { width: 100%; border-collapse: collapse; }

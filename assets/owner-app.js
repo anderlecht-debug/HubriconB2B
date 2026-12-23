@@ -952,6 +952,18 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
+// is that column the invoice's number? Changed where the file's columns are shown (lib/passage_page.js)
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.(".mv-n [data-number-is]");
+  if (!b) return;
+  b.disabled = true;
+  const { status, data } = await api("POST", { number: { kind: b.dataset.kind, heading: b.dataset.heading, is: b.dataset.numberIs === "yes" } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; await loadBusiness(); draw(); const d = $('[data-stage="read"]'); if (d) d.open = true; } else b.disabled = false;
+  const said = $("[data-number-said]");
+  if (said) { said.hidden = false; said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again."); }
+});
+
 // "Since your last file": the invoices the newest file left out, said to be voided
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-file-gone]");

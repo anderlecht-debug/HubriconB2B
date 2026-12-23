@@ -151,6 +151,17 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
     take(r.data.live); at(k).said = r.data.said ?? r.data.say;
     draw(k);
   }
+  /** Is that column the invoice's number? Asked beside the connection whose files have it (lib/number_said.js). */
+  async function numberIs(button) {
+    const id = button.closest("[data-live-id]").dataset.liveId, kind = s.list?.find((c) => c.id === id)?.kind, k = KEYS.find((x) => WAYS[x].kind === kind) ?? "live";
+    button.disabled = true;
+    const r = await ask("POST", { number: { kind: button.dataset.kind, heading: button.dataset.heading, is: button.dataset.numberIs === "yes" } });
+    if (!r) return;
+    if (!r.data.live) { button.disabled = false; return say(k, r.data.say ?? "That didn't go through. Try it again."); }
+    take(r.data.live); at(k).said = r.data.said;
+    draw(k);
+    if (r.data.view) newView(r.data.view);
+  }
   /** To Intuit's own page, and only there. */
   async function booksGo(button) {
     button.disabled = true; say("books", "Opening QuickBooks.");
@@ -183,6 +194,7 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
     else if (hit("[data-db-open]")) opened("db", true, "#db-address");
     else if (hit("[data-db-close]")) opened("db", false, "[data-db-open]");
     else if (b) off(b);
+    else if (hit(".lv-one [data-number-is]")) numberIs(hit(".lv-one [data-number-is]"));
   });
   // a whole connection line, pasted into the first box, is put where each part of it goes, its password out of sight
   document.addEventListener("input", (e) => {

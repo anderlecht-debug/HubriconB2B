@@ -46,6 +46,9 @@ It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only 
   not having it, because an upload may be one customer's lines, or many files joined with gaps between them.
 - Lines with no number, on one day, for one customer and one product, read as a correction of each other when they come
   in two files. Two part-day files with no invoice numbers would be read wrongly, so an export needs its numbers.
+- A column that only may be the number (`Ref`, `No`) is judged over all the files and tables of a kind together. If one of its values comes
+  back on another day, the lines are read without a number and the question stands beside the connection, with its two answers. The
+  answer mends what was read before, with nothing read again (`lib/number_said.js`).
 - One stock count is held at a time. A second warehouse's count of the same day is said and left out.
 - Dates such as 05/11/2026 are read the way most of the connection's other files prove, and turned round if a later file
   proves it. An owner whose database keeps moments and not days gives their time zone (`timezone`).
