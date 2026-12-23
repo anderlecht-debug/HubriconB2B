@@ -217,10 +217,10 @@ export function shopOf(seed, { newer = true, wide = newer, units = false } = {})
       const mine = (xs) => xs.filter((x) => called(x) === item && x.qty != null);
       if (item.box) continue;
       if (v.yes(0.3)) {
-        const by = v.one([100, 100, 1000]), word = v.one([by === 100 ? "C" : "M", by === 100 ? "C" : "M", by === 100 ? "/100" : "/1000", null]), short = v.yes(0.35), onOrder = v.yes(0.5);
-        for (const x of mine(bills)) { x.unitCents *= by; if (short) x.qty /= by; if (word) x.unit = word; }
+        const by = v.one([100, 100, 1000]), word = v.one([by === 100 ? "C" : "M", by === 100 ? "C" : "M", by === 100 ? "/100" : "/1000", null]), short = v.yes(0.35), onOrder = v.yes(0.5), blank = word && v.yes(0.3);
+        for (const x of mine(bills)) { x.unitCents *= by; if (short) x.qty /= by; if (word) x.unit = word; if (blank) { x.cents = Math.round(x.qty * x.unitCents); x.worked = true; } }
         for (const x of mine(pos)) { if (short && onOrder) { x.qty /= by; for (const k of ["came", "got"]) if (x[k] != null) x[k] /= by; } if (word && (onOrder || !short)) x.unit = word; }
-        item.tags.add("by the hundred"); story.push(`${item.code} by the ${by}: ${JSON.stringify({ word, short, onOrder })}`);
+        item.tags.add("by the hundred"); story.push(`${item.code} by the ${by}: ${JSON.stringify({ word, short, onOrder, blank })}`);
       }
     }
   }
