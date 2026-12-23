@@ -10,7 +10,7 @@ const tick = (id, on, ...label) => { const box = h("input", { type: "checkbox", 
 /** A press that was refused is said where it was made, once. */
 const refuse = (el, words) => { el.querySelector("[role=alert]")?.remove(); el.append(h("p", { class: "md-warn", role: "alert" }, words ?? LOST)); };
 
-/** reminds: { el, picked() }, what it will remind of and who hears it (assets/made.js), where it has any. */
+/** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
 export function onBox({ data, post, done, close, reminds = null }) {
   const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
   const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true });
@@ -39,7 +39,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
       const lets = again.filter((a) => a.box.checked).map(({ p }) => ({ id: p.id, of: [...p.of, ...(off().includes(p.role) ? typed().map((id) => `role:${p.role}:${id}`) : [])] }));
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...(data.tried ? { keep: keep.checked } : {}), ...(reminds ? { remind_to: reminds.picked() } : {}) });
+      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...(data.tried ? { keep: keep.checked } : {}), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
       if (status !== 200) return refuse(el, d?.say); done(d);
     }, true), button("Not yet", close)));
   // whom it is closed to follows the ticks: money hidden from a role could be written into words that role reads
