@@ -16,6 +16,9 @@ async function sendWatched(page, name, text) {
 }
 const late = (days) => ({ table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: days }] });
 
+/** Opens one of Today's folders under "This week" (lib/owner_page.js todayFolders): yes, orders, work, ready, pages, since or month. */
+export const toFolder = (page, key) => page.locator(`[data-td-folder="card:${key}"]`).click();
+
 export const TOGETHER = [
   {
     surface: "app", name: "file-through", says: "an owner sends this week's invoices and watches the file go through, then opens the same picture again and follows one new thing on it back to its line",
@@ -65,6 +68,7 @@ export const TOGETHER = [
       await shot("back", { fullPage: true });
       // a customer who came in on this week's file: back to its line there, and on to all that file changed
       await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await toFolder(page, "since");
       await page.locator("a", { hasText: PLANTED.customer }).first().click();
       await page.locator('a[href*="trail=1"]').first().click();
       await page.locator(".mv-lines tbody tr").first().waitFor();

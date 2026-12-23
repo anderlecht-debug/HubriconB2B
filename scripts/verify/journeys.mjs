@@ -24,7 +24,7 @@ import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
-import { TOGETHER } from "./journeys_together.mjs";
+import { TOGETHER, toFolder } from "./journeys_together.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -1312,6 +1312,7 @@ await context.setOffline(true);
       const sent = [{ name: "this-week.csv", text: sales }, { name: "new-bills.csv", text: costs }].map((f) => ({ name: f.name, mimeType: "text/csv", buffer: Buffer.from(f.text) }));
       await page.locator("input[type=file]").first().setInputFiles(sent);
       await page.waitForFunction(() => /new-bills\.csv: I read/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      await toFolder(page, "since");
       const words = await page.locator("[data-since]").innerText();
       check("the new orders and the new customer", /2 new orders, \$/.test(words) && /1 customer ordered for the first time in your files/.test(words) && /Brand New Shop/.test(words), words);
       check("the cost that went up", /1 cost went up/.test(words) && /up 10/.test(words), words);
@@ -2231,14 +2232,13 @@ await context.setOffline(true);
   {
     surface: "app", name: "jobs-board", says: "the warehouse finishes a job on the jobs board and puts it back, a job is moved to another day on the calendar, and nobody without the right is offered a move",
     async go({ page, url, world, check, shot }) {
-      const { store, id } = world.app;
+      const { store, id } = world.app, who = (await store.inputs(id)).rows[0].who;
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForSelector(APP);
-      const kept = await page.evaluate(async (due) => {
-        const who = document.querySelector("[data-customers] a, .ws-table a").textContent.trim();
+      const kept = await page.evaluate(async ([due, who]) => {
         const post = (args) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ act: { name: "log_job", kind: "customer", key: who, args: { due, ...args } } }) }).then((r) => r.status);
         return [await post({ what: "Brackets, 40", price_usd: 5317.91 }), await post({ what: "Stair rail", price_usd: 1200 }), await post({ what: "Gate hinge", due: "2026-06-08" })];
-      }, "2026-06-15");
+      }, ["2026-06-15", who]);
       check("three jobs are logged", kept.every((s) => s === 200), kept.join(" "));
       const job = async (n) => (await store.inputs(id)).setup.entered.job[n];
       const says = (words) => page.waitForFunction((w) => document.querySelector(".bd-said-t")?.textContent.includes(w), words);
@@ -2281,16 +2281,18 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "staff", says: "someone the owner added lands on their own Today, opens the lists their role may see, and meets no figure hidden from it",
-    async go({ page, url, check, shot }) {
+    async go({ page, url, world, check, shot }) {
+      const { rows } = await world.app.store.inputs(world.app.id), spent = new Map();
+      for (const r of rows) spent.set(r.who, (spent.get(r.who) ?? 0) + r.cents);
+      const best = [...spent].sort((a, b) => b[1] - a[1])[0][0];
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForSelector(APP);
       // the owner logs a job and a quote for their biggest customer, and keeps one more list
-      const kept = await page.evaluate(async () => {
+      const kept = await page.evaluate(async (who) => {
         const post = (body) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.status);
-        const who = document.querySelector("[data-customers] a, .ws-table a").textContent.trim();
         return [await post({ act: { name: "log_job", kind: "customer", key: who, args: { what: "Brackets", due: "2026-06-01", price_usd: 5317.91 } } }),
           await post({ act: { name: "log_quote", kind: "customer", key: who, args: { what: "Spring order", date: "2026-06-10", total_usd: 9241.57 } } })];
-      });
+      }, best);
       check("the owner's job and quote are kept", kept.every((s) => s === 200), kept.join(" "));
       for (const [role, sees, jobs] of [["sales", true, false], ["office", true, true], ["warehouse", false, true]]) {
         await page.goto(`${url}/as/${role}`, { waitUntil: "load" });
@@ -2398,7 +2400,7 @@ await context.setOffline(true);
         check(`${hash}: every button and box is a thumb's size, and no box makes a phone zoom`, small.length === 0, small.slice(0, 6).join(" | "));
       }
       await page.evaluate(() => { location.hash = "home"; });
-      await page.waitForSelector(".ow-home");
+      await page.waitForSelector(".td");
       await shot("bar");
       await page.locator("[data-search-open]").click();
       await page.waitForFunction(() => document.activeElement?.matches("[data-business-search] input"));
@@ -2480,14 +2482,16 @@ await context.setOffline(true);
       await page.waitForFunction(() => /Tick at least one/.test(document.querySelector("[data-report-said]")?.textContent ?? ""));
       for (const name of ["Every machine", "Every customer"]) await page.getByLabel(name, { exact: true }).check();
       await pick("Wednesday");
-      await go("#home", ".ow-greeting");
+      await go("#home", ".td");
       check("on Monday, Today says nothing of a Wednesday report", (await page.locator("[data-report-ready]").count()) === 0, "it is there");
       await open("report=1", ".wp-set");
       await page.locator(".wp-set > summary").click();
       await pick("Monday");
       check("what was kept is said where the owner is looking", await page.locator("[data-report-said]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
       await shot("report");
-      await go("#home", "[data-report-ready]");
+      await go("#home", ".td");
+      await toFolder(page, "month");
+      await page.waitForSelector("[data-report-ready]");
       check("on Monday, Today has the Monday report, with its lists named", /Every machine/.test(await page.locator("[data-report-ready]").innerText()), await page.locator("[data-report-ready]").innerText());
       await shot("today");
       await page.locator("[data-report-ready]").getByRole("link", { name: "Open it" }).click();
@@ -2552,6 +2556,7 @@ await context.setOffline(true);
       await shot("office-waiting");
 
       await page.goto(`${url}/`, { waitUntil: "load" });
+      await toFolder(page, "work");
       await page.locator('[data-work-card="team"]').waitFor();
       const team = await page.locator('[data-work-card="team"]').innerText();
       check("the owner's Today says who has them, and the note", /Sam Invented: 3 \(1 waiting\)/.test(team) && /Promised for Friday/.test(team), team);
@@ -2799,6 +2804,7 @@ await context.setOffline(true);
       await form.locator("button[type=submit]").click();
       await said.filter({ hasText: /on Today/ }).waitFor();
       await page.goto(`${url}/`, { waitUntil: "load" });
+      await toFolder(page, "work");
       await page.locator("[data-rules-card]").scrollIntoViewIfNeeded();
       check("what a rule tells the owner is on Today", /new from the rules, this week/.test(await page.locator("[data-rules-card]").innerText()), await page.locator("[data-rules-card]").innerText());
       await shot("today");
@@ -2849,6 +2855,7 @@ await context.setOffline(true);
       const paid = [...late].filter((k) => last.get(k)?.paid && last.get(k).cents > 0), dollars = Math.round(paid.reduce((s, k) => s + last.get(k).cents, 0) / 100);
 
       await page.goto(`${url}/`, { waitUntil: "load" });
+      await toFolder(page, "month");
       const card = page.locator(".mo-card");
       await card.waitFor();
       check("Today says what June came to", new RegExp(`WHAT JUNE CAME TO[\\s\\S]*${paid.length} invoices`, "i").test(await card.innerText()), await card.innerText());
