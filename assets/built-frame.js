@@ -31,8 +31,8 @@ async function unwind(many) {
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, kit, look, paper] = await Promise.all(["/assets/hubricon.css", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/built-paper.js"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${kit}\n${paper}`, look });
+  const [css, kit, look, seen, paper] = await Promise.all(["/assets/hubricon.css", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/built-seen.js", "/assets/built-paper.js"].map(text));
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${kit}\n${seen}\n${paper}`, look });
 }
 
 /**
@@ -99,6 +99,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m.moves === true) { freed = heard; return; }
     if (m.pong !== undefined && m.pong === asking) return judged(m.took === true);
     if (typeof m.stepped === "boolean") return back(m.stepped);
+    if (m.paper?.press === true) { if (!trial) pressed("print", frame, press).then((say) => { if (over) return; if (say) on.refused?.(say, "press"); else printNow(); }); return; }
     if (m.paper !== undefined) return void (trial || hold(frame, data.name, m.paper));
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.tall === "number") return grow(m.tall);

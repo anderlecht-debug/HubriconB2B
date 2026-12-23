@@ -217,23 +217,32 @@
 
   /** The browser's own Print asks nobody and waits for nothing, so the page around this frame always holds what is drawn here, told again a moment after it changes. */
   function onPaper() {
-    const QUICK = 30;   // ms
-    let due = null, cost = 0, told = 0, had = null, first = 0, cold = 2;
+    const QUICK = 30, SOME = 150;   // ms
+    let due = null, behind = false, cost = 0, told = 0, had = null, first = 0, cold = 2;
     const drawn = () => { try { return G.paper.of(); } catch (err) { return { say: S(err?.message ?? err).slice(0, 300) }; } }, timed = (f) => { const t0 = performance.now(), got = f(); told = performance.now(); cost = told - t0; return got; };
     // while the page around it prints, the browser draws this frame nowhere, and tells it nothing: what it said before holds, and a change waits until it is drawn again
     const away = () => { const r = D.documentElement; return !r.getClientRects().length && getComputedStyle(r).display !== "none"; };
-    const tell = () => { if (away()) { due = setTimeout(tell, 100); return; } due = null; const tree = timed(drawn); had = cost < QUICK ? JSON.stringify(tree) : null; watch.takeRecords(); send({ paper: tree }); if (cost >= QUICK && cold > 0) { cold -= 1; setTimeout(() => { due ??= setTimeout(tell, 0); }, 500); } };   // the first time through is slow for any piece
+    const tell = () => { if (away()) { due = setTimeout(tell, 100); return; } due = null; behind = false; const tree = timed(drawn); had = cost < SOME ? JSON.stringify(tree) : null; watch.takeRecords(); send({ paper: tree }); if (cost >= QUICK && cold > 0) { cold -= 1; setTimeout(() => { due ??= setTimeout(tell, 0); }, 500); } };   // the first time through is slow for any piece
     // a change is said at once, so a page printed before it is described says it was still catching up. Where describing takes no time, that is at once too
     const later = () => {
-      const now = performance.now(); if (due && cost < QUICK) return; if (!due) { first = now; send({ paper: { late: true } }); }
+      const now = performance.now(); if (due && behind && cost < QUICK) return; if (!behind) { behind = true; first = now; send({ paper: { late: true } }); }
       // a long one waits until whoever is typing or dragging stops for a moment, and takes a tenth of the time at most
       const at = cost < QUICK ? Math.max(now + 15, told + 100 + cost * 10) : Math.min(Math.max(now + 150, told + cost * 10), first + 300 + cost * 10); clearTimeout(due); due = setTimeout(tell, Math.max(0, at - now));
     }, // where the page around it has scrolled to is written on the root, and is no change to the piece
-    watch = new MutationObserver((all) => { if (all.some((m) => m.target !== D.documentElement || m.attributeName !== "style")) later(); });
+    // a button is never on paper: one that goes grey while it works is looked over in a moment, and nothing is late for it
+    button = (x) => { for (let e = x.nodeType === 1 ? x : x.parentElement; e; e = e.parentElement) if (G.onScreen.forPressing(e)) return true; return false; },
+    watch = new MutationObserver((all) => {
+      const real = all.filter((m) => (m.target !== D.documentElement || m.attributeName !== "style") && !G.paper.mine(m)); if (!real.length) return;
+      if (real.every((m) => button(m.target))) due ??= setTimeout(tell, Math.max(500, cost * 10)); else later();
+    });
     // some changes tell nobody: a box filled by the piece's own code, a drawing drawn again. A piece that is quick to describe is looked over each second
-    setInterval(() => { if (due || D.hidden || had === null || away()) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
+    setInterval(() => { if (due || D.hidden || had === null || cost >= QUICK || away()) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
     watch.observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
-    for (const e of ["input", "change", "toggle", "transitionend", "animationend", "load", "resize"]) G.addEventListener(e, later, true);
+    // leaving a box somebody typed in says so once more, and printing makes them leave it: that is a change only if it changed something
+    G.addEventListener("change", () => { if (had === null) return later(); setTimeout(() => { if (due || away()) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) later(); }, 0); }, true);
+    // the browser's Print from the keyboard, pressed in here: the page around it is told how this stands now, and looks the paper over before it prints
+    G.addEventListener("keydown", (e) => { if (!e.isTrusted || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || lower(e.key) !== "p") return; e.preventDefault(); clearTimeout(due); tell(); send({ paper: { press: true } }); }, true);
+    for (const e of ["input", "toggle", "transitionend", "animationend", "load", "resize"]) G.addEventListener(e, later, true);
     later();
   }
 

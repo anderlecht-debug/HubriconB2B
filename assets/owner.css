@@ -3046,10 +3046,20 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mdp :is(tr, li, figure, svg, img, .mdp-keep, .mdp-sign, .mdp-box) { break-inside: avoid; }
 .mdp :is(h1, h2, h3, h4, h5, h6, caption) { break-after: avoid; }
 .mdp .mdp-n { white-space: nowrap; }
-.mdp p.mdp-late { margin-bottom: var(--s-4); padding: var(--s-2) var(--s-3); border: 2px solid black; font-weight: var(--strong); }
+.mdp .mdp-late { margin-bottom: var(--s-4); padding: var(--s-2) var(--s-3); border: 2px solid black; font-weight: var(--strong); }
 .mdp-sign { width: 3.4in; margin-top: 0.7in; padding-top: 4px; border-top: 1px solid black; }
 .mdp-box { display: inline-block; min-width: 1.2in; min-height: 1.6em; padding: 0 4px; border-bottom: 1px solid black; white-space: pre-wrap; }
 .mdp-tick { display: inline-block; width: 1.2em; height: 1.2em; border: 1px solid black; text-align: center; line-height: 1; }
+/* what the paper won't show as the screen does, asked before the print window */
+.md-paper { width: min(30rem, calc(100vw - 2 * var(--s-4))); }
+.md-paper ul { display: grid; gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; list-style: none; font-size: var(--t-14); line-height: var(--l-14); }
+.md-paper-acts { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-4); }
+/* a part set again as it stood on the screen: each word has its own place, and a page ends between two rows of them */
+.mdp .mdp-stage, .mdp .mdp-stage * { max-width: none; }
+.mdp .mdp-stage { width: auto; table-layout: fixed; margin: var(--s-2) 0; }
+.mdp .mdp-stage > * > tr > td { padding: 0; border: 0; }
+.mdp .mdp-stage .mdp-long { break-inside: auto; }
+.mdp .mdp-list { padding-left: 1.2em; }
 .mdp-bar { background: gray; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 @media print {
   body:has(> .mdp) { background: none; }
