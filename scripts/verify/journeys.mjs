@@ -1811,7 +1811,7 @@ await context.setOffline(true);
       const lines = page.locator("[data-shelf-says]:visible"), find = page.locator("[data-shelf-find]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await find.waitFor();
-      check("all 60 are there, a row each", (await page.locator('[data-built-row]:visible').count()) >= MAX_OWN && (await page.locator('[data-built-row][data-state="ready"]').count()) + MAX_OWN >= (await lines.count()), `${await lines.count()}`);
+      check("all 60 are there, a row each", (await page.locator('[data-built-row][data-state="on"]:visible').count()) === MAX_OWN, `${await lines.count()}`);
       check("the drawing holds eight, and says how many more are in the table", (await page.locator(".bw-c", { hasText: "What we built" }).locator(".bw-n").count()) === 8 && /52 more in the table under this/.test(await page.locator(".bw-left").innerText()), await page.locator(".bw").innerText());
       await shot("built");
       await find.fill("bought LATELY");

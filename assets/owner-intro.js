@@ -23,7 +23,9 @@ export function mountIntro({ api, view, room, draw }) {
   const here = new Set(), unsaved = new Set();   // done on this page; and of those, the ones the server has not taken yet
   try { now = sessionStorage.getItem(AT); } catch { /* private mode */ }
   const start = (key) => { now = key; begun = false; try { key ? sessionStorage.setItem(AT, key) : sessionStorage.removeItem(AT); } catch { /* private mode */ } };
-  const shown = () => (now && WHERE[now]?.test(location.hash) ? now : null);
+  // what they said opens on what was built from it: the line goes with them there once the job is done, to say what comes next
+  const followed = () => now === "gap" && /^#business\?(.*&)?build=/.test(location.hash) && Boolean(view()?.intro?.jobs.find((j) => j.key === "gap")?.done);
+  const shown = () => (now && (WHERE[now]?.test(location.hash) || followed()) ? now : null);
   const card = () => introCard(view()?.intro, { seat: view()?.seat });
 
   /** Only the introduction is drawn again, so nothing typed or open on the page is lost. */
