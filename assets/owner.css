@@ -3032,6 +3032,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-choice select { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
 .md-tick { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 .md-none { color: var(--ink-3); }
+.md-each { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-5); }
+.md-each .md-tick { margin-top: 0; }
 .md-wrote { display: block; color: var(--ink-2); white-space: pre-line; }
 .md-off td:not(:first-child) { color: var(--ink-3); text-decoration: line-through; }
 .md-off td .md-wrote, .md-off td .md-none { color: inherit; }
