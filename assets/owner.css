@@ -1354,6 +1354,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-built > .ws-actions:not(.ob-docs) { margin: var(--s-4) 0 0; padding: 0; }
 .ob a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .dc-desk { display: grid; grid-template-columns: minmax(0, 816px) minmax(240px, 300px); gap: var(--s-5); align-items: start; }
+.dc-desk > .dc-ai { grid-column: 1 / -1; padding: 0; }
 .dc-paper { background: var(--paper-3); border: 1px solid var(--rule); color: var(--ink); font-size: var(--t-14); line-height: var(--l-run); }
 .dc-frame { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .dc-frame > thead td, .dc-frame > tfoot td { height: 48px; padding: 0; }

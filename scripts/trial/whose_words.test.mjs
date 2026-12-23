@@ -3,6 +3,7 @@
 // be the owner's where nobody can tell any more.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { cleanInputs, cleanProposal } from "../../lib/ai_read_back.js";
 import { aiFields, cutSaid } from "../../lib/ai_words.js";
 import { ontologyOf } from "../../lib/ontology.js";
@@ -40,6 +41,8 @@ test("over a paper each thing their AI filled is named once, the amount and the 
   const q = await row(co, "quote"), { data } = await co.owner.screen(`thing=quote&key=${encodeURIComponent(q.quote)}&doc=quote`), line = over(data.html);
   for (const w of ["$48,000.00", "June 13, 2026", "“OK”"]) assert.equal(count(line, w), 1, `${w} in: ${line}`);
   assert.equal(count(data.html, "data-ai-on-paper"), 1);
+  // it stands over the paper and what is beside it: a cell of its own there squeezed the paper to the width of a column
+  assert.match(readFileSync(new URL("../../assets/owner.css", import.meta.url), "utf8"), /\.dc-desk > \.dc-ai \{ grid-column: 1 \/ -1;/);
 });
 
 test("a field the owner changes by hand is theirs from then on, and only that one", async () => {

@@ -40,6 +40,8 @@ const blockOf = (x) => { while (x.up && (!BLOCK.has(x.tag) || x.tag === "a")) x 
 
 const MARK = /From your AI\b|\byour AI('s| called| calls| says| wrote| gave| set| made)?\b|\btheir AI\b|\bthe owner's AI\b|\bthe assistant's\b/i;
 const THEIRS = /\b(you (typed|wrote|asked|said|told|named|called|entered|call)|your (own )?(words|note|typing|answer|name for))\b/i;
+/** The line under a text that says who wrote it, in a block of its own. */
+const UNDER = /^(you (typed|wrote|asked|said|told|entered)|your (own )?(words|note|answer))\b/i;
 /** What their AI is answered says "you" to the AI: there the owner's typing is what "the owner" wrote. */
 const OWNERS = /\bthe owner('s (own )?(words|note|typing|name for)| typed| wrote| named| called| entered)\b/i;
 /** Our mark beside a name, as one sign in the words read. */
@@ -117,8 +119,11 @@ export function faultsIn(way, said, { html = false, values = [], straight = fals
   if (html) {
     const { runs, told, all: words } = runsOf(all);
     all = words;
+    const read = runs.filter((r) => !r.aloud && r.box == null);
     for (const r of runs) {
       if (!has.test(r.words)) continue;
+      const under = read[read.indexOf(r) + 1];
+      if (read.includes(r) && under && UNDER.test(under.words)) out.push({ way, fault: "called theirs", word: r.words, at: `${near(r.words, 0)} | ${near(under.words, 0)}` });
       if (r.aloud) out.push(...inRun(`${way} [${r.aloud}]`, r.words, { planted }));
       // a box with their AI's words in it, to be changed: the form says whose they are
       else if (r.box != null) { if (!MARK.test(r.box)) out.push({ way: `${way} [box]`, fault: "unmarked", word: r.words, at: near(r.box, 0) }); }

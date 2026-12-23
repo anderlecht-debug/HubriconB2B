@@ -211,6 +211,13 @@ test("the net knows every text of the AI's by itself, whole, cut short and in a 
     if (p.length > 24 && !drawn(`<p>${p.slice(0, 18)}…</p>`, net).includes("…”")) missed.push(`${p.slice(0, 18)}…`);
   }
   assert.deepEqual(missed, []);
+  // long after, the proposals are gone: what is kept is enough by itself, the version before and a list turned off included
+  await owner.post({ build: { at: LISTS["a board"].name, do: "off" } });
+  const state = await S(), alone = aiPhrases([["inputs", { ...state, setup: { ...state.setup, proposals_kept: [] } }]], { ours: ourWords }), { own, turned_off, edits, entered } = { own: state.own, ...state.setup };
+  const flat = (x) => JSON.stringify(x ?? []).toLowerCase(), kept = flat([own, turned_off, edits, entered]), before = all.filter((p) => flat((own ?? []).map((o) => o.versions)).includes(p.toLowerCase()) && !flat((own ?? []).map(({ versions: _v, ...o }) => o)).includes(p.toLowerCase()));
+  assert.ok(before.length, "a text stands only in the version before");
+  assert.ok(all.some((p) => flat(turned_off).includes(p.toLowerCase()) && !flat([own, edits, entered]).includes(p.toLowerCase())), "and one only in a list turned off");
+  assert.deepEqual(all.filter((p) => kept.includes(p.toLowerCase()) && said(`It says ${p} here.`, alone) !== `It says “${p}” here.`), []);
 });
 
 test("no word their AI wrote came out unmarked, no figure of its without its working, and nothing broke", () => {
