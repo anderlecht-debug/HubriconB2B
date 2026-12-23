@@ -28,8 +28,13 @@ const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["Janua
 const date = (iso) => new Date(`${iso}T00:00:00Z`), plus = (iso, n) => new Date(date(iso).getTime() + n * 86400000).toISOString().slice(0, 10);
 const number = (n, places = null) => (n == null ? "" : Number(n).toLocaleString("en-US", places == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: places, maximumFractionDigits: places }));
 const money = (n) => (n == null ? "" : `${n < 0 ? "-" : ""}$${number(Math.abs(n), Number.isInteger(n) ? 0 : 2)}`);
-const day = (iso, long = false) => { if (!iso) return ""; const d = date(iso); return `${DAYS[d.getUTCDay()]} ${long ? MONTHS[d.getUTCMonth()] : MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}${long ? `, ${d.getUTCFullYear()}` : ""}`; };
-const said = (v, type) => (v == null || v === "" ? "" : type === "money" ? money(v) : type === "number" ? number(v) : type === "date" ? day(v) : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v));
+/** "Fri Jun 5", with the year whenever it isn't this one: the one way a day is said, here and on Today. Its spaces don't break over two lines. */
+const day = (iso) => { if (!iso) return ""; if (/^\d{4}-\d\d$/.test(iso)) return `${MONTHS[+iso.slice(5) - 1].slice(0, 3)}\u00a0${iso.slice(0, 4)}`; const d = date(iso.slice(0, 10)); return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}${iso.slice(0, 4) === TODAY.slice(0, 4) ? "" : `, ${d.getUTCFullYear()}`}`.replaceAll(" ", "\u00a0"); };
+/** "2:30 pm" of a time as kept; with its day before it when asked. */
+const time = (at, { day: too = false } = {}) => { const m = /T(\d\d):(\d\d)/.exec(at ?? ""); return m ? `${too ? `${day(at)}, ` : ""}${+m[1] % 12 || 12}:${m[2]}\u00a0${+m[1] < 12 ? "am" : "pm"}` : ""; };
+/** Hours from one time to another, whatever midnight or change of the clocks is between them. null when either isn't there. */
+const hours = (from, to) => (from && to ? Math.round((Date.parse(to) - Date.parse(from)) / 36000) / 100 : null);
+const said = (v, type) => (v == null || v === "" ? "" : type === "money" ? money(v) : type === "number" ? number(v) : type === "date" ? day(v) : type === "time" ? time(v, { day: v.slice(0, 10) !== TODAY }) : typeof v === "boolean" ? (v ? "Yes" : "No") : String(v));
 const button = (label, onPress, { main = false, quiet = false, off = false } = {}) => h("button", { type: "button", class: `k-btn${main ? " is-main" : ""}${quiet ? " is-quiet" : ""}`, disabled: off, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await onPress?.(e); } finally { b.disabled = off; } } }, label);
 const nothing = (words) => h("p", { class: "k-none" }, words ?? "Nothing here yet.");
 
@@ -69,7 +74,7 @@ function calendar(el, { rows, day: by, month, card, onOpen, onMove, onDay, today
   let held = null; const first = `${month.slice(0, 7)}-01`, start = plus(first, -date(first).getUTCDay()), next = plus(`${month.slice(0, 7)}-28`, 5).slice(0, 7), weeks = Math.ceil((date(`${next}-01`) - date(start)) / 604800000);
   at(el).replaceChildren(h("div", { class: "k-cal-h" }, h("h3", {}, `${MONTHS[+month.slice(5, 7) - 1]} ${month.slice(0, 4)}`), onMonth ? [button("Earlier", () => onMonth(plus(first, -1).slice(0, 7))), button("Later", () => onMonth(next))] : null),
     h("div", { class: "k-cal" }, DAYS.map((d) => h("div", { class: "k-plan-h" }, d)), Array.from({ length: weeks * 7 }, (_, i) => { const d = plus(start, i); return takes(h("div", { class: `k-slot${d.slice(0, 7) === first.slice(0, 7) ? "" : " is-out"}${d === today ? " is-today" : ""}` },
-      onDay ? h("button", { type: "button", class: "k-date", "aria-label": day(d, true), onClick: () => onDay(d) }, +d.slice(8)) : h("span", { class: "k-date" }, +d.slice(8)), rows.filter((r) => r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null }))), () => { if (held && onMove) guard(onMove)(held, d); held = null; }); })));
+      onDay ? h("button", { type: "button", class: "k-date", "aria-label": day(d), onClick: () => onDay(d) }, +d.slice(8)) : h("span", { class: "k-date" }, +d.slice(8)), rows.filter((r) => r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null }))), () => { if (held && onMove) guard(onMove)(held, d); held = null; }); })));
 }
 /** Rows and columns. columns: [{ name, of: "property" or (row) => value, type }]. Pressing a heading sorts by it. */
 function table(el, { rows, columns, onOpen, empty, most = 200 }) {
@@ -84,7 +89,7 @@ function table(el, { rows, columns, onOpen, empty, most = 200 }) {
   };
   draw();
 }
-/** Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "yes/no" | "pick", choices, options, value, required, hint }]. onSave gets { id: value }. */
+/** Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "time" | "yes/no" | "pick", choices, options, value, required, hint }]. onSave gets { id: value }. */
 function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = "Remove" }) {
   const box = at(el), wrong = h("p", { class: "k-wrong", role: "alert" }), boxes = new Map();   // by id here: a form's own list has names of its own, such as item
   const input = (f) => {
@@ -93,14 +98,14 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
     if (f.choices) i = h("select", common, f.required && f.value != null ? null : h("option", { value: "" }, f.required ? "Pick one" : "None"), f.choices.map((c) => { const [v, t] = Array.isArray(c) ? c : [c, c], o = h("option", { value: v }, t); o.selected = v === f.value; return o; }));
     else if (f.type === "long") i = h("textarea", { ...common, rows: 3, value: f.value ?? "" });
     else if (f.type === "yes/no") { i = h("input", { ...common, type: "checkbox", required: false }); i.checked = f.value === true; }
-    else i = h("input", { ...common, type: f.type === "date" ? "date" : "text", inputmode: ["number", "money"].includes(f.type) ? "decimal" : null, value: f.value ?? "", list: f.options ? `${id}-l` : null, autocomplete: "off" });
+    else i = h("input", { ...common, type: f.type === "date" ? "date" : f.type === "time" ? "datetime-local" : "text", inputmode: ["number", "money"].includes(f.type) ? "decimal" : null, value: f.type === "time" ? (f.value ?? "").slice(0, 16) : f.value ?? "", list: f.options ? `${id}-l` : null, autocomplete: "off" });
     boxes.set(f.id, i);
     return h("div", { class: `k-field${f.type === "yes/no" ? " is-check" : ""}` }, h("label", { for: id }, f.label), i, f.options ? h("datalist", { id: `${id}-l` }, f.options.slice(0, 2000).map((o) => h("option", { value: o }))) : null, f.hint ? h("p", { class: "k-hint" }, f.hint) : null);
   };
   const go = h("button", { type: "submit", class: "k-btn is-main" }, save), el2 = h("form", { class: "k-form", novalidate: true, onSubmit: async (e) => {
     e.preventDefault(); wrong.textContent = "";
     const out = {};
-    for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a day.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = v || null; }
+    for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a ${f.type === "time" ? "day and a time" : "day"}.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = f.type === "time" && v && v === f.value?.slice(0, 16) ? f.value : v || null; }
     go.disabled = true;
     try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
   } }, fields.map(input), h("div", { class: "k-form-end" }, wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : box.closest(".k-side") ? button("Cancel", () => box.closest(".k-side").querySelector("[data-close]").click()) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null)));
@@ -109,7 +114,7 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
 }
 /** Bars, or a line over time. rows: [{ x, y }] by the names given in x and y. */
 function chart(el, { rows, x, y, type = "bar", unit = "", says }) {
-  const box = at(el), data = rows.filter((r) => typeof r[y] === "number"), show = (v) => (unit === "$" ? money(v) : `${number(v)}${unit ? ` ${unit}` : ""}`), name = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? day(v) : /^\d{4}-\d\d$/.test(v) ? `${MONTHS[+v.slice(5) - 1].slice(0, 3)} ${v.slice(0, 4)}` : String(v ?? "Not said"));
+  const box = at(el), data = rows.filter((r) => typeof r[y] === "number"), show = (v) => (unit === "$" ? money(v) : `${number(v)}${unit ? ` ${unit}` : ""}`), name = (v) => (/^\d{4}-\d\d(-\d\d)?$/.test(v) ? day(v) : String(v ?? "Not said"));
   if (!data.length) return box.replaceChildren(nothing("Nothing to draw yet."));
   if (type === "bar") { const top = Math.max(...data.map((r) => Math.abs(r[y])), 1e-9); return box.replaceChildren(h("div", { class: "k-bars", role: "img", "aria-label": says ?? `${data.length} bars, the longest ${show(top)}` }, data.map((r) => h("div", { class: "k-bar" }, h("span", { class: "k-bar-n" }, name(r[x])), h("span", { class: "k-bar-t" }, h("i", { style: { width: `${Math.max(0.5, Math.abs(r[y]) / top * 100)}%` } })), h("span", { class: "k-bar-v" }, show(r[y])))))); }
   // round steps on the side, no more of them than read easily
@@ -147,4 +152,4 @@ const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div"
 /** The big figures over a screen: [{ says, value, type }], each with what it was worked out from. */
 const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }, list.map((f) => h("div", {}, h("dt", {}, f.says), h("dd", {}, said(f.value, f.type) || "Not said"), f.from ? h("p", {}, f.from) : null))));
 
-Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, tabs, figures, button, money, number, day, plus, nothing }), writable: false, configurable: false });
+Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });

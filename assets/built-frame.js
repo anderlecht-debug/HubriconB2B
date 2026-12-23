@@ -37,11 +37,13 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   if (width) frame.style.width = `${width}px`;
 
   function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  /** The time where the business is: the server's when this opened, and what has passed since. A saved "now" is always the server's own. */
+  const nowThere = () => { const s = data.me.now, off = s.slice(16); return `${new Date(Date.parse(`${s.slice(0, 16)}Z`) + performance.now() - opened).toISOString().slice(0, 16)}${off}`; }, opened = performance.now();
   const answer = (id, m) => { if (!over) port.postMessage({ id, ...m }); };
   const no = (id, say, code) => { on.refused?.(say, code); answer(id, { no: { say, code } }); };
 
   async function asks({ id, call, arg }) {
-    if (call === "me") return answer(id, { ok: data.me });
+    if (call === "me") return answer(id, { ok: { ...data.me, now: nowThere() } });
     const now = performance.now(); while (calls.length && calls[0] < now - PER.ms) calls.shift();
     if (calls.length >= (trial ? PER.apart : PER.calls)) return no(id, `That is more than ${PER.calls} calls in 10 seconds. Ask for more in each read: one trip holds 12.`, "rate");
     calls.push(now);
@@ -102,7 +104,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const c = new MessageChannel(); port = c.port1; port.onmessage = (e) => { if (!over) said(e.data); };
     heard = performance.now();
     // "*": the frame has no address of its own to name. It is the only thing the port is ever given to
-    frame.contentWindow.postMessage({ ...given, files: data.files }, "*", [c.port2]);
+    frame.contentWindow.postMessage({ ...given, today: data.me.today, files: data.files }, "*", [c.port2]);
     ticking = setInterval(tick, PING); sight();
   });
   frame.src = FRAME;

@@ -177,12 +177,12 @@
     if (e.source !== parentPage || !e.ports[0] || port) return;
     G.removeEventListener("message", first);
     port = e.ports[0];
-    const { tokens, kit, look, files } = e.data;
+    const { tokens, kit, look, today, files } = e.data;
     D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;
     D.querySelector("script")?.remove();
     put(G, "hub", Object.freeze(hub));
     port.onmessage = (m) => { told(m.data); };
-    run("kit.js", kit);
+    run("kit.js", `const TODAY = ${JSON.stringify(S(today))};${kit}`);
     const box = create.call(D, "div"); box.id = "piece"; box.innerHTML = files["index.html"]; D.body.prepend(...box.childNodes);
     new MutationObserver(() => { moved = performance.now(); }).observe(D.body, { childList: true, subtree: true, characterData: true });
     let tall = 0; new ResizeObserver(() => { const now = Math.ceil(D.body.getBoundingClientRect().height); if (now !== tall) send({ tall: (tall = now) }); }).observe(D.body);
