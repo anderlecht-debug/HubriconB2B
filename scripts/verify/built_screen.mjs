@@ -16,9 +16,9 @@ before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = 
 after(async () => { await browser?.close(); server?.close(); });
 
 /** The next version of a piece, or a new one, checked as software_write checks it. */
-async function write(manifest, files, pid = null) {
+async function write(manifest, files, pid = null, when = null) {
   const f = filesFor(manifest, files), c = await checkedNow(app.built, app.id, pid, f, map); assert.deepEqual(c.say ?? [], []);
-  const tried = await app.built.tried(app.id), { piece, version } = await app.built.addVersion(app.id, { moved: movedRows(tried, c.manifest).filter((e, i) => e !== tried[i]), piece: pid, manifest: c.manifest, files: f, at: new Date(Date.now() + (at += 1)).toISOString() });
+  const tried = await app.built.tried(app.id), { piece, version } = await app.built.addVersion(app.id, { moved: movedRows(tried, c.manifest).filter((e, i) => e !== tried[i]), piece: pid, manifest: c.manifest, files: f, at: when ?? new Date(Date.now() + (at += 1)).toISOString() });
   return { pid: piece.id, n: version.n };
 }
 /** Signed in as the owner, or as a role, with the piece on the screen. */
@@ -181,22 +181,22 @@ const rows = [...jobs]; const cols = [{ name: "Job", of: "job", wide: 2 }, { nam
 kit.table("#one", { rows, columns: cols, find: "Find a job", tone: (r) => r.late ? "late" : r.done ? "done" : null }); kit.table("#two", { rows: [{ key: "z", job: "A job whose name is a good deal longer than the others", hours: 1200, oven: "O" }], columns: cols });` }];
 
 test("the parts: something over several days, a day's total, a closed day, late in the warning colour, bars from one start, a search, tables that line up, and a sheet that covers nothing", async () => {
-  const { pid } = await write(...PARTS), s = await screen(pid, { width: 1280 }), shot = async (name) => { if (process.env.OUT) await s.p.screenshot({ path: `${process.env.OUT}/${name}.png`, fullPage: true }); };
+  const { pid } = await write(...PARTS), s = await screen(pid, { width: 1280 });
   await s.sees(/Tarts/); const words = await s.text(); assert.match(words, /Day 1 of 3/); assert.match(words, /Day 3 of 3/); assert.match(words, /Day 5 of 5/); assert.match(words, /Closed/); assert.equal(await s.frame.locator(".k-slot.is-shut .k-add").count(), 0);
   const red = await s.frame.locator("body").evaluate((b) => { b.style.setProperty("--x", "var(--ws-red)"); const x = b.ownerDocument.createElement("i"); x.style.color = "var(--ws-red)"; b.append(x); const c = getComputedStyle(x).color; x.remove(); return c; });
   assert.equal(await s.frame.locator(".k-card.is-late").first().evaluate((e) => getComputedStyle(e).borderLeftColor), red); assert.equal(await s.frame.locator(".k-plan-h .is-late").first().innerText(), "15 of 12 hours");
   const lefts = await s.frame.locator("#bars .k-bar-t").evaluateAll((x) => x.map((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.left)} ${Math.round(r.width)}`; })); assert.equal(new Set(lefts).size, 1, lefts.join());
   const [up, down] = await s.frame.locator("#under i").evaluateAll((x) => x.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right])); assert.ok(Math.abs(down[1] - up[0]) < 2, "one goes left of the start and one right");
   const at = (id) => s.frame.locator(`${id} th`).evaluateAll((x) => x.map((e) => Math.round(e.getBoundingClientRect().left))); assert.deepEqual(await at("#one"), await at("#two"));
-  await shot("parts"); await s.frame.getByLabel("Find a job").fill("oven 2 pi"); assert.equal(await s.frame.locator("#one tbody tr").count(), 1); await s.frame.getByLabel("Find a job").fill("zzz"); await s.sees(/Nothing here goes by that/); await s.frame.getByLabel("Find a job").fill("");
-  await s.frame.locator("#one").getByRole("button", { name: "Done" }).first().click(); await s.sees(/Is Loaves done/); await shot("parts-ask"); await s.frame.getByRole("button", { name: "Cancel" }).click();
-  await s.frame.getByRole("button", { name: "New job" }).click(); await s.sees(/Cancel/); await shot("parts-sheet");
+  await s.frame.getByLabel("Find a job").fill("oven 2 pi"); assert.equal(await s.frame.locator("#one tbody tr").count(), 1); await s.frame.getByLabel("Find a job").fill("zzz"); await s.sees(/Nothing here goes by that/); await s.frame.getByLabel("Find a job").fill("");
+  await s.frame.locator("#one").getByRole("button", { name: "Done" }).first().click(); await s.sees(/Is Loaves done/); await s.frame.getByRole("button", { name: "Cancel" }).click();
+  await s.frame.getByRole("button", { name: "New job" }).click(); await s.sees(/Cancel/);
   const side = await s.frame.locator(".k-side").evaluate((e) => e.getBoundingClientRect().left), over = await s.frame.locator("main button, .k-slot, .k-plan-h").evaluateAll((x, side) => x.filter((e) => e.getBoundingClientRect().right > side).length, side); assert.equal(over, 0, "nothing is under the sheet"); await s.close();
 });
 
 test("whose words and sums a piece is made of is said beside it, on or not, with the file each field comes from", async () => {
   const { pid, n } = await write(...PARTS), s = await screen(pid), by = s.p.locator(".md-by"); await s.sees(/Tarts/);
-  assert.match(await by.locator("summary").innerText(), /^Your own Claude wrote this, sums included\./); await by.locator("summary").click(); const words = await by.innerText(); assert.match(words, /Customers\s+account, from sales\.csv/i); assert.match(words, /last cost, from .*\.csv/); if (process.env.OUT) await s.p.screenshot({ path: `${process.env.OUT}/by.png` });
+  assert.match(await by.locator("summary").innerText(), /^Your own Claude wrote this, sums included\./); await by.locator("summary").click(); const words = await by.innerText(); assert.match(words, /Customers\s+account, from sales\.csv/i); assert.match(words, /last cost, from .*\.csv/);
   await s.close();
 });
 
@@ -225,4 +225,14 @@ test("a version that breaks once it is on says so and gives the last one back; a
   const reader = await write({ name: "How many", does: "Counts our trucks.", reads: { lorry_bad: ["truck"] }, open_to: [] }, { "index.html": "<main><p id=n></p></main>", "app.js": 'document.querySelector("#n").textContent = "Trucks: " + (await hub.read({ kind: "lorry_bad" })).total;' }), r = await screen(reader.pid);
   await r.sees(/Trucks: 0/); await turnOn(r); await s.p.locator("[data-made]").getByRole("button", { name: "Take it out" }).click(); assert.ok(await s.until(async () => /taken out/.test(await s.around())), await s.around());
   await r.p.reload(); assert.ok(await r.until(async () => /Something this reads is gone: .*What stands on it may be empty or wrong\./.test(await r.around())), await r.around()); await s.close(); await r.close();
+});
+
+test("a first version written the moment the screen says it is waiting opens there by itself", async () => {
+  // a business with nothing written yet, and the piece written by its server's own clock, which is not this machine's
+  const [was, on] = [app, await listen(app = await appOf({ key: "ashgrove" }), 0)];
+  try {
+    const s = await screen("new", { from: on.url.replace(/\/$/, "") }); assert.ok(await s.until(async () => /Waiting for your Claude to write it/.test(await s.around())));
+    const { since } = await s.p.evaluate(async () => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "look", piece: "new" } }) })).json());
+    await write(...trucks("lorry_new"), null, since); await s.sees(/Seen by owner/); await s.close();
+  } finally { app = was; on.server.close(); }
 });
