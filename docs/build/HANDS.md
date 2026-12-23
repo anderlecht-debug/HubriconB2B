@@ -5,7 +5,7 @@ Read this before touching `lib/today_*.js`, `lib/gap_work.js`, `lib/gap_answers.
 
 Until 2026-12-23 Today told an owner what was going on and left the doing to them. Hagen: "It's just all reading still."
 Now each row opens on the work, done as far as their own files allow, and what they decide is kept and used everywhere else.
-It is a desktop screen, checked at 1440 and 1280 pixels wide [count].
+It is a desktop screen: the software has no phone version.
 
 ## Three parts
 
