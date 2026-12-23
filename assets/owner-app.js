@@ -20,6 +20,7 @@ import { mountSignIn, passkeys, signOut } from "/assets/sign-in.js";
 import { hubrisState } from "/lib/hubris_state.js";
 import { mountLive } from "/assets/owner-live.js";
 import { sentSaid } from "/lib/paper_said.js";
+import { mountBuild } from "/assets/build.js";
 import { mountOwnKind } from "/assets/own-kind.js";
 import { mountOwnSheet } from "/assets/own-sheet.js";
 import { mountHalf } from "/assets/owner-half.js";
@@ -842,13 +843,13 @@ document.addEventListener("submit", async (e) => {
   const words = box.value.trim();
   if (!words) { box.focus(); return; }
   button.disabled = true;
-  button.textContent = "Reading it…";
+  button.textContent = "Building it…";
   const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
   if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); }
-  else { button.disabled = false; button.textContent = "Tell Hubris"; if (landOn(data.open)) return; }   // said before: what it became opens
+  else { button.disabled = false; button.textContent = "Build it"; if (landOn(data.open)) return; }   // said before: what it became opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -880,6 +881,22 @@ function arrive() {
   if (said) said.textContent = b.said;
   if (b?.on) $("[data-wiring]")?.classList.add("is-on-now");
 }
+// Build's own screen (assets/build.js): what is moved on it, turned on, turned off or said
+mountBuild({ api, showSignin,
+  async load(hash) {
+    if (location.hash !== hash) { history.replaceState(history.state, "", hash); shownAt = location.href; }
+    const { status, data } = await businessScreen();
+    if (status === 200 && view) view = { ...view, businessMap: data };
+    return { status, html: data?.html ?? "" };
+  },
+  async taken(data) {
+    if (data.view) view = data.view;
+    if (data.open && location.hash !== data.open) { history.replaceState(history.state, "", data.open); shownAt = location.href; }
+    if (businessNow() != null) await loadBusiness();
+    draw();
+    const said = $("[data-yours-said]");
+    if (said && data.said) said.textContent = data.said;
+  } });
 /** What was built from their words opens by itself (docs/build/BUILD.md), from Built; setup shows its own next step. */
 function landOn(address) {
   if (!address || roomNow() !== "built" || view.state === "setup") return false;
