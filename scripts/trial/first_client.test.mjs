@@ -19,6 +19,7 @@ import { morningPushes } from "../../lib/owner_mornings.js";
 import { deliverPushes } from "../../lib/owner_push.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { hashKey } from "../../lib/mcp/keys.js";
+import { liveBuilt } from "../../lib/built/live.js";
 
 const skip = noPostgres();
 const DAY = 86400000, START = Date.parse(`${SIGNUP}T15:00:00Z`), SITE = "https://www.hubricon.com";
@@ -119,6 +120,18 @@ step("the next week's file and the hourly pass reach every client, and alerts go
   const mornings = await morningPushes({ store, now: now() });
   assert.deepEqual(mornings.failed, []);
   await deliverPushes({ store, env: ENV, now: now(), fetchFn: resend });
+});
+
+step("software their own Claude writes is off, whatever the setting says, while the database has no tables for it: no tool, no door, no screen", async () => {
+  for (const env of [ENV, { ...ENV, OWNER_SOFTWARE: "off" }, { ...ENV, OWNER_SOFTWARE: "on" }]) {
+    const built = liveBuilt({ env, db: pg.db }), as = (path, body) => ask(path, body, (r) => handleOwner(r, { env, db: pg.db, built, makeStore: () => supabaseStore(pg.db), makeStripe: () => stripe, now }));
+    const r = await (await as("/api/owner", { mcp: { do: "key" } })).json(), rpc = async (method, params = {}) => (await (await handleMcp(new Request(r.mcp.link.replace("/mcp/", "/api/mcp?k="), { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), { env, makeDb: () => pg.db, built, now })).json());
+    const { tools } = (await rpc("tools/list")).result; assert.ok(tools.length > 5); assert.deepEqual(tools.map((t) => t.name).filter((n) => /software|build_guide/.test(n)), []);
+    for (const name of ["software_write", "software_list", "build_guide"]) { const x = await rpc("tools/call", { name, arguments: {} }); assert.ok(x.error || x.result.isError, name); }
+    for (const what of ["list", "open", "save", "on"]) { const x = await as("/api/owner", { made: { do: what, piece: "new" } }); assert.equal(x.status, 404); assert.deepEqual(await x.json(), { say: "This isn't switched on here yet." }); }
+    for (const piece of ["new", "all", "p1"]) { const x = await as(`/api/owner?business=${encodeURIComponent(`piece=${piece}`)}`); assert.equal(x.status, 200); assert.doesNotMatch(JSON.stringify(await x.json()), /data-made/); }
+  }
+  assert.deepEqual(await pg.sql("select tablename from pg_tables where schemaname = 'public' and tablename like 'built_%'"), []);
 });
 
 step("their own AI, with the key they made, reads the business, and what it builds is on their Today once they say yes", async () => {

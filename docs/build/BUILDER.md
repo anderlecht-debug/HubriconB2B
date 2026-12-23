@@ -148,6 +148,10 @@ files held to be mended, and whether a Build screen is open. **Nothing waits in 
 that share none. The one thing a server keeps is a copy of a business's files, by business, used only while the store says
 they haven't changed (`lib/built/kept.js`).
 
+**Off on the live site.** `lib/built/live.js` decides, by one setting: `OWNER_SOFTWARE`, in Vercel. Anything but `on` is off, and then the
+connector has no tool for it, the app has no door and no screen for it, and `/built-frame` answers 404. `on` turns it on only with a
+store over the database, which comes with the tables below; until then `on` is off too. The store in memory won't start on Vercel.
+
 ### The tables of step 3 (a design; no migration yet)
 
 Every table carries `client_id` first in its key, has row protection on, and is reached by the server only.
