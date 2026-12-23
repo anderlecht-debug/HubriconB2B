@@ -35,10 +35,10 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
     const at0 = (p) => (p === "left" ? ".hb-l" : `[data-tp="software"] [data-tp-${p}]`), parts = ["left", "middle", "right"], at = parts.map((p) => $(at0(p), was)?.scrollTop ?? 0), board = $(".sw-board", was)?.scrollLeft ?? 0, y = scrollY, up = $('[data-tp="software"] > .tp', was)?.classList.contains("is-open"), key = new URLSearchParams(view()).get("key"), on = document.activeElement?.id;
     const box = document.createElement("template"); box.innerHTML = next; const now = box.content.firstElementChild; if (!now) return;
     if ($(".tp-m.is-week", was)) { $(".tp-m", now)?.classList.add("is-week"); $("[data-sw-week]", now)?.setAttribute("aria-expanded", "true"); }
-    if (was.classList.contains("is-talk")) now.classList.add("is-talk");
+    if (was.classList.contains("is-talk")) { now.classList.add("is-talk"); const b = $("[data-bs-unfold]", now); if (b) { b.setAttribute("aria-expanded", "true"); b.textContent = "Done changing"; } }
     was.replaceWith(now); html(next);
     const same = new URLSearchParams(view()).get("key") === key;
-    parts.forEach((p, i) => { const el = $(at0(p), now); if (el && (p !== "right" || same)) el.scrollTop = at[i]; });
+    parts.forEach((p, i) => { const el = $(at0(p), now); if (el && (p !== "right" || same) && !(p === "middle" && $("[data-sw-five]", was) && !$("[data-sw-five]", now))) el.scrollTop = at[i]; });
     if ($(".sw-board", now)) $(".sw-board", now).scrollLeft = board;
     const tp = $('[data-tp="software"] > .tp', now);
     if (open === true && !up) { tp?.classList.remove("is-open"); openThing($('[data-tp="software"]', now)); }
