@@ -51,11 +51,12 @@ has, never what they meant, and real understanding is left to the owner's own AI
 - **Their own words**, as typed, in the box to change.
 - **Up to three lists or boards**, best first. Each has its name, one sentence of what it shows, how many it finds today with the
   first two names, and "Open this one". The sentence is made from the list's own rule (`lib/shows.js`), with the item, the amount and
-  the days it is set to. The same list says the same thing whatever was typed.
+  the days it is set to, in 25 words at most [sourced: lib/shows.js] [count]. The same list says the same thing whatever was typed. The rule to the letter, with every
+  limit, column and field, is under "How it's built".
 - **"None of these is it"**, just as plain: their own AI builds the whole of it, with their words carried over. Where no AI of theirs may
   be connected, their words are kept and it says so.
 
-With nothing near it says "I have nothing ready for that" and goes to the last part. A plain question (`how much xylene did we buy this
+With nothing near it says `Nothing ready-made fits. Your own AI can build it.`, and that button is the blue one. A plain question (`how much xylene did we buy this
 quarter`) gets the search box's answer, above the lists.
 
 No sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's
