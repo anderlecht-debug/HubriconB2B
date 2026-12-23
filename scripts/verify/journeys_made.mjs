@@ -65,7 +65,9 @@ export const MADE = [
       check("the newer one opens beside it", await until(async () => /Put in a drop/.test(await text())), await text());
       await press("Turn it on"); await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await until(async () => /is on/.test(await said()));
       check("on, with what was entered still there", await until(async () => /Put in a drop/.test(await text()) && /Blue truck/.test(await text())), await text());
-      await press("Put the last version back");
+      await press("Put the last version back"); const back = page.locator(".md-ask"); await back.waitFor();
+      check("what goes with it is said first, and nothing has changed yet", /Put the last version back\?/.test(await back.innerText()) && /What was entered is kept/.test(await back.innerText()) && /Put in a drop/.test(await text()), await back.innerText());
+      await back.getByRole("button", { name: "Put it back" }).click();
       check("the version before is back, with what was entered", await until(async () => /Plan a drop/.test(await text()) && /Blue truck/.test(await text())), await text());
       await press("Take it out");
       check("taken out", await until(async () => /is out/.test(await page.locator("[data-made]").innerText())), await page.locator("[data-made]").innerText()); await shot("out");
@@ -76,9 +78,9 @@ export const MADE = [
       await page.goto(`${url}/as/warehouse#business?piece=p1`, { waitUntil: "load" });
       check("the warehouse opens it, with nothing that is the owner's to press", await until(async () => /Blue truck/.test(await text())) && !(await page.locator(".md-top").innerText()).match(/Turn|Take|Put/), await page.locator(".md-top").innerText());
       await shot("warehouse");
-      check("and a draft is not theirs to open", (await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "read", piece: "p1", n: 2, asks: [{ kind: "truck" }] } }) }).then((r) => r.status))) === 404, "");
+      check("and a draft is not theirs to open", (await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "read", piece: "p1", n: 2, asks: [{ kind: "truck" }] } }) }).then(async (r) => [r.status, Object.keys(await r.json()).sort().join()]))).join(" ") === "409 code,say", "");
     },
-    allow: [/404 \/api\/owner/, /status of 404/],
+    allow: [/40[49] \/api\/owner/, /status of 40[49]/],
   },
   {
     surface: "app", name: "own-software-sheet", says: "the messy spreadsheet a dispatcher already keeps: put here first, the software written to fit it, brought into the draft, kept when it goes on, sent again without doubling, and taken back out",
