@@ -62,7 +62,7 @@ export function sheetBox({ post, data, kept, out }) {
       h("div", { class: "md-acts" }, button("Close", rest))), take);
     s.focus({ preventScroll: true }); s.scrollIntoView({ block: "nearest" });
     // words of a sheet that couldn't be read, and still stand beside an empty box
-    const mine = turn, { status, data: d } = await send({ do: "sheet_words" }), left = status === 200 ? listed("Still empty, with what your sheet said", d.words.map((w) => h("li", {}, h("b", {}, w.title), `, ${w.p}: "${w.words}"`)), null, "It couldn't be read, so it was kept as you wrote it. Fill the box in the software and it goes from here.") : null;
+    const mine = turn, { status, data: d } = await send({ do: "sheet_words" }), left = status === 200 ? listed("Still empty, with what your sheet said", d.words.map((w) => h("li", {}, h("b", {}, w.of ? `${w.title}, ${w.of}` : w.title), `, ${w.p}: "${w.words}"`)), null, "It couldn't be read, so it was kept as you wrote it. Fill the box in the software and it goes from here.") : null;
     if (left && mine === turn && s.isConnected) s.lastElementChild.before(left);
   }
 

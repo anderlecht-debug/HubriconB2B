@@ -46,7 +46,7 @@ The server decides with the manifest it stored and the person's own seat, on eve
 
 | Call | What it does |
 |---|---|
-| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file each property came from (`from.of`, `lib/built/sources.js`), and one name for all of them only where that is true. Says its last day. Each row also has its `key` and its name, `title` |
+| `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file each property came from (`from.of`, `lib/built/sources.js`), and one name for all of them only where that is true. Says its last day. Each row also has its `key` and its name, `title`, and `as_written`: the words a spreadsheet had in a box that stands empty or was half read, by property (section 9) |
 | `hub.save([...])` | Adds, edits, removes and sign-offs, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
 | `hub.history(kind, key)` | Who changed what, from the saves the server keeps, newest first: cut to the properties this piece reads and this person sees. A piece can't write it |
 | `hub.me()` | Name, role, whether they see prices and costs, the day and time it is, and the time zone |
@@ -180,12 +180,13 @@ turns software on.
 |---|---|
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
-| `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list. Never a line of one |
+| `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, and the headings over its lines where it is in sections. Never a line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
 | `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
-with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. The runs
+with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. A sheet that can't be
+read for a check is named and the rest of the check runs. The runs
 are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
 out of time is said to be that, never a fault. Everything a run drew or said, as any role, stands between two lines made up fresh for that
 answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run.
@@ -241,7 +242,7 @@ on with no policy, and is reached by the server only.
 | `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `rev`, when it was taken out |
 | `built_kinds` | For each kind, the marks that say whose sight it takes (section 3). Only ever added to |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
-| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `rev`. One index gives a name to one thing among those that stand |
+| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `wrote` (what a sheet said where a box is empty or half read, section 9), `rev`. One index gives a name to one thing among those that stand |
 | `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev` |
 | `built_reminded` | What each reminder last said of each thing: the day it was due, the morning, and whether it went to the outbox |
 | `built_numbers` | The next number of each kind Hubricon numbers |
@@ -290,7 +291,21 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   the owner ticks them. A hidden column is read and said, a hidden sheet isn't read and is said, and colored lines are named, since a color isn't read. A
   formula that shows an error or was never worked out, and one box drawn over several lines, leave the box empty; the owner can have the box said on each.
   Ditto marks are read as what stands above. Tabs under the same headings, a month on each, are read as one, and any of them can be picked alone.
-- **Every line is used, or left out and said.** The panel says how many lines there were, and names any it couldn't place.
+- **Every line is used, or left out and said.** One count, from one function (`countOf` in `lib/built/sheet_lines.js`), is what the panel, the sheet's page,
+  `software_sheets` and `software_check` all say, with what isn't in it: "The sheet has 23 lines. Not counted: the headings, 4 headings over other lines, 1 note."
+- **A sheet in sections.** A word alone over a run of lines is a heading, not an entry, and a foot note is a note (`sortLines`, the one reader). What it says is kept as a
+  column of its own, "The heading above each line", and "The heading over that one" where there are two levels. Either fills a property like any other column, for the owner and
+  in `sheet`. The owner can say a heading is an entry after all, or a line a heading.
+- **A line can be left out.** Every line has a tick before yes, and how many the owner left out is said. Lines with only a name, or that read like a note, have a tick each: likely
+  headings and notes start unticked, and a name among names starts ticked.
+- **What it can't read is kept beside the empty box** (`wrote` on an entry, `as_written` in `hub.read`): "every yr by March 1", "240 or up". It is said on the panel, listed under
+  "Still empty, with what your sheet said" until somebody fills the box, and gone once they do. "n/a" is kept the same way, so a piece can tell "doesn't apply" from "not filled in",
+  but isn't listed as something to put right. Struck through words, a formula's error and one box over several lines are said, and their words aren't kept.
+- **Half a value is read where it is plain, and said** (`lib/built/sheet_parts.js`): "Nov 2026" takes the first day of the month, or the last if the owner picks it. "12/16" takes the year
+  the sheet's other days have, and stays empty where it could be a month and a year. "2 cans" and "10M" are read as a number only on the owner's tick, for that column. The words are kept beside all of them.
+- **A column with no heading** is named by its place, "column 7" or "column G", in the panel and in `sheet`. A `sheet` line that fills nothing is refused with what the sheet has.
+  One heading may fill two properties, a day and a text: each reads it its own way.
+- **A sheet handed over is said to be waiting only on a piece it is for**, and only until its lines are in, whichever piece took them.
 - **The same sheet again never doubles.** A line is matched by the property that names each thing. With no such column the whole line is matched first,
   then its words and days where only one line and one thing here say them. What a line said last time is kept with the save, so a change somebody made here
   since isn't undone by an old sheet.
@@ -311,6 +326,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   signed is closed to a sheet: the rest still comes in, and which ones stayed is said. A number far past the others is asked about before it may lead the numbering.
 - **Take it back out** removes what it added and puts back what it changed or took out, and the numbering too when nothing has been numbered since. What was changed by hand since stays, and that is said.
 - **What its reminders would say is said before the sheet is kept** (`sheetReminds` in `lib/built/remind_run.js`): how many of its lines they would name the next morning, all in one alert.
+  A line with no day for a reminder to go by is said there too: "3 tasks can't warn you: no next due date on them."
   A line held by a question reminds nobody. Taking the sheet out takes its reminders along, and a later sheet that moves a day moves the reminder.
 - **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
 - At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.

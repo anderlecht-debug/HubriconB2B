@@ -73,7 +73,8 @@ def _write_software(z, tables: dict[str, list[dict]], manifest: list[str]) -> No
         kinds.setdefault(e["kind"], []).append({
             **(e.get("row") or {}), "_name": e["name"], "_entered_by": e.get("made_by"),
             "_entered_at": e.get("made_at"), "_taken_out_at": e.get("gone_at"),
-            "_signed": e.get("signed")})
+            "_signed": e.get("signed"),
+            **({"_as_written": e["wrote"]} if e.get("wrote") else {})})   # what their sheet said where a box is empty
     for kind, rows in sorted(kinds.items()):
         z.writestr(f"software/entered/{re.sub(r'[^A-Za-z0-9_-]', '_', kind)}.csv", _rows_to_csv(rows))
     if names:
