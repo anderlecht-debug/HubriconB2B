@@ -29,6 +29,12 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 - A piece may change only kinds that pieces brought. Kinds read from the owner's files are never changed by one.
 - A `time` is a day and a clock time, kept as `2026-06-05T14:30-05:00`: the wall where the business is, and its offset on that day
   (`lib/built/time.js`). "now" is the server's clock, never the browser's. A time the clocks skip is refused.
+- `numbered` on a text property, `{ from, before }`: the server gives each new one the next number. The counter only goes up, so none
+  is given twice, whatever is removed, undone or turned on, and two people adding at once get two numbers. A draft uses up none.
+- `signs` on a kind, `{ approved: { means, roles, locks } }`: who signed and when is written by the server, never sent. Signing says
+  what the person had in front of them, and is refused if it moved. `locks` closes the thing, or some properties of it, to everybody
+  and every piece until the sign-off is taken off, by whoever signed or the owner. What a signature closed stays as it was when it was
+  signed, whatever a later version says. A name that follows a rename still follows. One made while trying a draft is left off.
 - `renamed` on a property with choices, `{ "Done": "Finished" }`, moves what stands at the old step when the version is
   turned on, and moves it back when the version before is put back.
 
@@ -40,7 +46,8 @@ The server decides with the manifest it stored and the person's own seat, on eve
 | Call | What it does |
 |---|---|
 | `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file each property came from (`from.of`, `lib/built/sources.js`), and one name for all of them only where that is true. Says its last day. Each row also has its `key` and its name, `title` |
-| `hub.save([...])` | Adds, edits and removes, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
+| `hub.save([...])` | Adds, edits, removes and sign-offs, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
+| `hub.history(kind, key)` | Who changed what, from the saves the server keeps, newest first: cut to the properties this piece reads and this person sees. A piece can't write it |
 | `hub.me()` | Name, role, whether they see prices and costs, the day and time it is, and the time zone |
 | `hub.changed(fn)` | Called after an undo, to read and draw again |
 | `hub.print(what)` | The page puts the piece, or the part given, on letter paper (section 10). Only on a press |
@@ -99,6 +106,8 @@ network, pop-ups, downloads, forms or way to move the page around it. What it pr
 - **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
 - **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
   address early, payment requests, remote voices, frames within the frame, new script elements.
+- The page always says beside a piece that the owner's own Claude wrote it, sums included, and lists what it works with and the file
+  each field comes from. Nothing of ours around a piece speaks for what it adds up.
 - The page never acts on anything the frame says but the calls in section 3 and a description of what is on the screen, for paper. Turning on, taking out and putting back are presses
   outside the frame.
 
@@ -147,9 +156,11 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 |---|---|
 | `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], hide_money text[], rev, made_at, taken_out_at` |
 | `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
-| `built_entries` | `client_id, kind, key, name, row jsonb, books text[], rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
+| `built_entries` | `client_id, kind, key, name, row jsonb, books text[], signed jsonb, rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
 | `built_tried` | `client_id, kind, key, name, row jsonb, books text[], rev, base_rev, piece_id, made_at, gone_at`: entered while trying a draft, over the real entry whose `rev` was `base_rev` |
-| `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo), `sheet jsonb` (what each line of a spreadsheet said, or which save was taken back) |
+| `built_numbers` | `client_id, kind, property, next`: the counter. It only goes up, and is taken in the same function as the save |
+| `built_saves` | `client_id, id, piece_id, version, person_id, by, at, what, sheet jsonb`: `sheet` is what each line of a spreadsheet said, or which save was taken back |
+| `built_changes` | `client_id, save_id, kind, key, before jsonb, after jsonb, followed`; indexed by `kind, key`: the history, and undo |
 | `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
 | `built_sheets` | `client_id, id, name, sheets jsonb, at`: at most five handed over, 3,000,000 characters each, the oldest let go first |
 | `built_failures` | `client_id, piece_id, n, at, what, said` |
@@ -185,6 +196,8 @@ On an invented company, held in memory. Nothing is sent, and no model is asked.
   out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
 - **The same sheet again never doubles.** A line is matched by the property that names each thing, or with no such column by its words and days
   together. What a line said last time is kept with the save, so a change somebody made here since isn't undone by an old sheet.
+- **What Hubricon numbers, no sheet fills**, so a new job from a sheet gets the next number. What is signed is closed to a sheet too: the rest of the
+  sheet still comes in, and which ones stayed is said.
 - **Take it back out** removes what it added and puts back what it changed. What was changed by hand since stays, and that is said.
 - **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
 - At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.

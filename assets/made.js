@@ -7,6 +7,7 @@ import { handBox, sheetBox } from "/assets/made-sheet.js";
 const LOST = "The connection dropped. Try it again.", LOOK = 2000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
+const an = (x) => `${/^[aeiou]/i.test(x) ? "an" : "a"} ${x}`;
 const hash = (p) => `#business?${new URLSearchParams(p)}`;
 const flag = (id) => ({ key: `hub-made-${id}`, get() { try { return sessionStorage.getItem(this.key); } catch { return null; } }, set(v) { try { if (v) sessionStorage.setItem(this.key, v); else sessionStorage.removeItem(this.key); } catch { /* a private window */ } } });
 
@@ -41,6 +42,8 @@ export function mountMade({ api, signin }) {
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
       row("Can change", s.changes.length ? s.changes.map((c) => h("p", {}, `${list(c.who)} can ${list(c.may.map((d) => does[d]))} `, h("b", {}, c.name.toLowerCase()), c.only.length ? `, but only the ${list(c.only)}` : "", c.new ? "" : ", which another piece keeps", ".")) : h("p", {}, "Nothing. It only shows.")),
+      s.signs?.length ? row("Signs off", s.signs.map((x) => h("p", {}, `${list(x.who)} can sign ${an(x.name.toLowerCase())}: ${x.means.replace(/\.$/, "")}.${x.locks === true ? " After that nobody can change it until the sign-off is taken off." : x.locks ? ` After that nobody can change its ${list(x.locks)} until the sign-off is taken off.` : ""}`))) : null,
+      s.numbered?.length ? row("Numbers", s.numbered.map((x) => h("p", {}, `Each new ${x.name.toLowerCase()} gets ${an(x.of)}, from ${x.from} up. None is ever given twice.`))) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       s.not.length ? row("What it doesn't do", s.not.map((n) => h("p", {}, n))) : null),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? " Only people who see those can open this." : " Anyone who may not see them opens it without them."}`) : null,
@@ -55,6 +58,14 @@ export function mountMade({ api, signin }) {
       went(d.said, { piece: data.piece });
     }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
     parts.ask.replaceChildren(el); el.querySelector("button").focus(); el.scrollIntoView({ block: "nearest" });
+  }
+  /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
+  function by() {
+    const s = data.said; if (!s) return h("p", { class: "md-by" }, "Your company's own Claude wrote this, sums included.");
+    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what));
+    const files = (x) => { const m = new Map(); for (const p of x.of) m.set(p.from, [...(m.get(p.from) ?? []), p.name]); return [...m].map(([f, ps]) => h("p", {}, `${list(ps)}${f ? `, ${/^(entered|set) in/.test(f) ? "" : "from "}${f}` : ""}`)); };
+    return h("details", { class: "md-by" }, h("summary", {}, "Your own Claude wrote this, sums included. ", h("span", {}, "What it works with")), h("dl", {},
+      s.reads.map((x) => row(x.name, files(x))), s.keeps.map((x) => row(x.name, h("p", {}, `${list(x.of.map((p) => p.name))}, entered here`))), !s.reads.length && !s.keeps.length ? row("Reads", h("p", {}, "Nothing of yours.")) : null));
   }
   let after = null, act_ = null;
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
@@ -86,7 +97,7 @@ export function mountMade({ api, signin }) {
         !data.draft && can.back ? button("Put the last version back", act("back")) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", act("back")) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
-    data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
+    by(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? "Your Claude wrote a newer version. It waits for you to try it." : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;

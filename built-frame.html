@@ -64,11 +64,12 @@
     async save(ops) {
       const list = Array.isArray(ops) ? ops : [ops];
       // what each value was when this screen last read it, so a change somebody else made since is never written over
-      const full = list.map((o) => { if (o?.do !== "edit" || o.was) return o; const r = seen.get(o.kind)?.get(o.key); return r ? { ...o, was: Object.fromEntries(Object.keys(o.values ?? {}).filter((p) => p in r).map((p) => [p, r[p]])) } : o; });
+      const full = list.map((o) => { if (!["edit", "sign"].includes(o?.do) || o.was) return o; const r = seen.get(o.kind)?.get(o.key); if (o.do === "sign") { const { key, title, linked, ...was } = r ?? {}; return { ...o, was }; } return r ? { ...o, was: Object.fromEntries(Object.keys(o.values ?? {}).filter((p) => p in r).map((p) => [p, r[p]])) } : o; });
       const got = await call("save", full);
       for (const r of got.rows) remember(r.kind, [r]);
       return got;
     },
+    history: (kind, key = null) => call("history", { kind, key }),
     me: () => call("me"),
     open: (kind, key) => call("open", { kind, key }),
     /** On paper, or saved as a spreadsheet: made by the page around this frame, and only when somebody pressed for it. */

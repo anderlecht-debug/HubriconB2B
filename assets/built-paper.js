@@ -53,7 +53,7 @@
     if (t === "canvas" || t === "img") { let src = null; try { src = t === "canvas" ? el.toDataURL("image/png") : el.currentSrc || el.src; } catch { /* nothing drawn in it */ } return src?.startsWith("data:image/") ? { t: "img", src, w: el.clientWidth, says: el.getAttribute("alt") ?? "" } : null; }
     if (t === "button" && !el.matches(WORDS)) return null;
     if (t === "input" || t === "textarea" || t === "select") {
-      if (el.matches(".k-move") || /^(hidden|password|file|submit|button|reset|image)$/.test(el.type)) return null;
+      if (el.matches(".k-move") || /^(search|hidden|password|file|submit|button|reset|image)$/.test(el.type)) return null;
       if (/^(checkbox|radio)$/.test(el.type)) return { t: "tick", on: el.checked };
       return { t: "box", k: [t === "select" ? el.selectedOptions[0]?.textContent.trim() ?? "" : day(el.value)] };
     }

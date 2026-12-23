@@ -2925,6 +2925,14 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); flex-wrap: wrap; }
 .md-top h1 { margin: 0; font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; line-height: var(--l-24); }
 .md-line { margin: 0; max-width: var(--measure); font-size: var(--t-14); color: var(--ink-2); }
+.md-by { margin: 0; font-size: var(--t-14); color: var(--ink-3); }
+.md-by summary { width: fit-content; cursor: pointer; list-style: none; }
+.md-by summary::-webkit-details-marker { display: none; }
+.md-by summary span { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.md-by dl { display: grid; max-width: 860px; margin: var(--s-2) 0 0; }
+.md-by dl > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+.md-by dt { color: var(--ink-2); }
+.md-by dd, .md-by p { margin: 0; }
 .md-acts { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); }
 .md-acts a.ws-btn, .md-said a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .md-as { font-size: var(--t-14); color: var(--ink-2); }
