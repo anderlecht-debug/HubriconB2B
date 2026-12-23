@@ -93,10 +93,12 @@ export function mountDesk({ api, view, took, showSignin }) {
     if (status && status !== 409) ids.delete(key);
     done();
     if (status === 401) { showSignin(); return false; }
-    if (!soft && data?.view) took(data.view);
-    if (status !== 200) { if (data?.view) { if (soft) took(data.view); settle(view(), st, { phone: onPhone() }); paint(); } say(data?.say ?? FAIL); return false; }
+    // the whole of Today, or nothing: a piece of software answers with the view of its own page
+    const whole = data?.view?.rooms ? data.view : null;
+    if (!soft && whole) took(whole);
+    if (status !== 200) { if (whole) { if (soft) took(whole); settle(view(), st, { phone: onPhone() }); paint(); } say(data?.say ?? FAIL); return false; }
     soft?.(data.said, data.undo);
-    if (soft || !data.view) { const t = data.view ? { data } : await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
+    if (soft || !whole) { const next = whole ?? (await api("GET", null).catch(() => ({}))).data?.view; if (next) took(next); }
     settle(view(), st, { phone: onPhone() });
     paint(undefined, going.length ? "Keeping the next one." : data.said ?? "");
     if (onPhone() && !st.open) closeThing(frame());

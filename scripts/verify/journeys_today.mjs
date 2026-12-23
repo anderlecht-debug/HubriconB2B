@@ -19,7 +19,7 @@ const idsOf = (page, kind) => page.locator(`[data-td-of^="${kind}."]`).evaluateA
 const UNDER = () => {
   const out = [], seen = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === "none" || c.visibility === "hidden" || c.opacity === "0") return false; } return true; };
   const shut = (e) => e.closest(".sr-only, option, style, script, details:not([open]) > :not(summary)"), stuck = (e) => { for (let p = e; p; p = p.parentElement) if (["sticky", "fixed"].includes(getComputedStyle(p).position)) return true; return false; };
-  const clip = (e, b) => { let r = { l: b.left, t: b.top, r: b.right, b: b.bottom }; for (let p = e.parentElement; p; p = p.parentElement) { const c = getComputedStyle(p); if (/auto|scroll|hidden|clip/.test(c.overflowX + c.overflowY)) { const q = p.getBoundingClientRect(); r = { l: Math.max(r.l, q.left), t: Math.max(r.t, q.top), r: Math.min(r.r, q.right), b: Math.min(r.b, q.bottom) }; } } return r; };
+  const clip = (e, b) => { let r = { l: b.left, t: b.top, r: b.right, b: b.bottom }; for (let p = e; p; p = p.parentElement) { const c = getComputedStyle(p); if (/auto|scroll|hidden|clip/.test(c.overflowX + c.overflowY)) { const q = p.getBoundingClientRect(); r = { l: Math.max(r.l, q.left), t: Math.max(r.t, q.top), r: Math.min(r.r, q.right), b: Math.min(r.b, q.bottom) }; } } return r; };
   const buttons = [...document.querySelectorAll("button, a.ws-btn, select, input:not([type=hidden])")].filter((b) => b.offsetParent && seen(b) && !shut(b)).map((b) => [b, clip(b, b.getBoundingClientRect())]).filter(([, r]) => r.r - r.l > 4 && r.b - r.t > 4);
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
@@ -38,7 +38,7 @@ const UNDER = () => {
 /** Is each thing to press on the open row on the screen, with nothing over it? */
 const IN_SIGHT = () => {
   const p = document.querySelector("[data-tp-right]"), out = (e) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !(b.top >= 0 && b.bottom <= innerHeight && (e === t || e.contains(t))); };
-  return [...p.querySelectorAll("[data-td-mail], [data-td-foot] :is(button, summary)")].filter((b) => b.offsetParent && out(b)).map((b) => b.innerText.trim() || b.className);
+  return [...p.querySelectorAll("[data-td-mail], [data-td-foot] :is(button, summary)")].filter((b) => b.checkVisibility() && out(b)).map((b) => b.innerText.trim() || b.className);
 };
 
 export const TODAY = [
@@ -147,6 +147,8 @@ export const TODAY = [
           await openRow(page, id);
           const out = await page.evaluate(IN_SIGHT);
           check(`${at}, ${id.split(".")[0]}: what to press is in sight`, !out.length, out.join(", "));
+          const cut = await page.evaluate(() => [...document.querySelectorAll("[data-tp-right] *")].filter((e) => /auto|scroll|hidden/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && !e.matches("textarea, .sr-only")).map((e) => e.className));
+          check(`${at}, ${id.split(".")[0]}: nothing on it runs off its side`, !cut.length, cut.join(", "));
         }
         await clear("Today");
         await page.locator("[data-td-row]").first().click();
@@ -163,14 +165,14 @@ export const TODAY = [
       const move = async (name, days) => {
         await page.goto(`${url}/?m=${days}#business?${new URLSearchParams({ build: name })}`, { waitUntil: "load" });
         await page.locator('[data-build-state="on"]').waitFor();
-        await page.locator("#k-days").fill(String(days));
-        await page.waitForFunction((d) => document.querySelector("#k-days")?.value === d, String(days));
+        await page.locator("#k-late_by").fill(String(days));
+        await page.waitForFunction((d) => document.querySelector("#k-late_by")?.value === d, String(days));
         await page.getByRole("button", { name: "Turn on this version" }).click();
-        await page.locator(".hb-before").waitFor();
+        await page.locator(".hb-before:not([data-bs-clash])").waitFor();
       };
       const NAMED = "Over 60 days, call them";
-      await world.app.keep({ name: "Over 30 days past due", asked: "Over 30 days past due", recipe: "late_invoices", inputs: { days: 30 }, every: "day" });
-      await world.app.keep({ name: NAMED, asked: "who is over 60 days late", recipe: "late_invoices", inputs: { days: 60 }, every: "day" });
+      await world.app.keep({ name: "Over 30 days past due", asked: "Over 30 days past due", recipe: "late_invoices", inputs: { late_by: 30 }, every: "day" });
+      await world.app.keep({ name: NAMED, asked: "who is over 60 days late", recipe: "late_invoices", inputs: { late_by: 60 }, every: "day" });
       await move("Over 30 days past due", 45);
       check("ours follows the rule", (await own()).includes("Over 45 days past due") && !(await own()).includes("Over 30 days past due"), (await own()).join(", "));
       await shot("ours");

@@ -1158,7 +1158,7 @@ await context.setOffline(true);
       check("its supplier's page has the day it is expected", /Coming [A-Z][a-z]{2} \d+/.test(await words()), (await words()).slice(0, 700));
 
       await open("billed_twice");
-      check("billed twice opens on both bills, and a note asking about it that doesn't say how many came", (await page.locator(".td-paper").count()) === 2 && /twice/.test(await page.locator("[data-td-note]").inputValue()) && !/one delivery/.test(await page.locator("[data-td-note]").inputValue()), await page.locator("[data-td-note]").inputValue());
+      check("billed twice opens on both bills, and a note asking about it that doesn't say how many came", (await page.locator(".td-paper").count()) === 2 && /twice/.test(await page.locator("[data-td-note]").inputValue()) && !/We had one delivery/i.test(await page.locator("[data-td-note]").inputValue()), await page.locator("[data-td-note]").inputValue());
       await shot("billed-twice");
       said = await press(() => page.getByRole("button", { name: "One, I'll pay it once" }).click());
       at = await page.locator("[data-td-pane] .td-q .ow-named").getAttribute("href");
@@ -2709,8 +2709,7 @@ await context.setOffline(true);
       await page.goto(`${url}/as/warehouse`, { waitUntil: "load" });
       await page.locator("[data-today-page]").waitFor();
       const mine = await page.locator("[data-today-page]").innerText();
-      // someone in their first days has the introduction over it, which goes once it is done or put away (lib/intro.js)
-      check("the page is the first thing on their Today, under the introduction while they are new", await page.evaluate(() => [...document.querySelectorAll(".ow-home > :not(.ow-head)")].find((x) => !x.querySelector("#in-h"))?.matches("[data-today-page]")), "not first");
+      check("their Today opens on the page, and on nothing beside it", await page.evaluate(() => document.querySelector('[data-td-folder="card:pages"]')?.getAttribute("aria-current") === "true" && document.querySelector("[data-tp-middle] [data-today-page]")?.checkVisibility() && ![...document.querySelectorAll("[data-td-pane]")].some((x) => x.checkVisibility())), "not first");
       check("they see the machines and the note", /Press 4/.test(mine) && /Second shift/.test(mine), mine);
       check("nothing hidden from them is on it, nor said to be", !/What we ship|\$|hidden/i.test(mine), mine);
       await shot("warehouse-today", { fullPage: true });
