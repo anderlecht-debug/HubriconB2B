@@ -558,7 +558,7 @@ export const JOURNEYS = [
       await say("who is late paying");
       await near.waitFor();
       const two = await near.innerText();
-      check("words that could be two lists show both, each said by what it shows, and nothing is open", /Slow to pay\s+Customers that take over \d+ days to pay/.test(two) && /past their due day/.test(two) && (await built.count()) === 0 && !ABOUT_WORDS.test(two), two);
+      check("words that could be two lists show both, each said by what it shows, and nothing is open", /Slow to pay\s+Customers who take over \d+ days to pay/.test(two) && /past their due day/.test(two) && (await built.count()) === 0 && !ABOUT_WORDS.test(two), two);
       await shot("which-one");
       await openNear(page, "Slow to pay");
       await page.locator('[data-build="Slow to pay"]').waitFor();

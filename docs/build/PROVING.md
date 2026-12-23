@@ -122,12 +122,12 @@ scored right or wrong. The old scores stand beside the new, not against them.
 
 | Of the sentences we have an answer for | Among the three | First | Nothing shown | Old measure: right, wrong | Basis |
 |---|---|---|---|---|---|
-| A tester's, 78 of 98 | 54 | 47 | 7 | 79, 0 | [measured: on invented sentences] [count] |
+| A tester's, 78 of 98 | 54 | 48 | 7 | 79, 0 | [measured: on invented sentences] [count] |
 | The builder's own, 83 of 99 | 69 | 67 | 6 | 81, 0 | [measured: on invented sentences] [count] |
 | Once unseen, 106 of 118 | 81 | 71 | 4 | 54, 5 | [measured: on invented sentences] [count] |
 
 The old right also counted a limit said plainly and a plan for something bigger, and both of those answers are gone. Of the sentences that
-want a list and nothing else, the right one is among the three for 160 of 165 and first for 146. [measured: on invented sentences] [count]
+want a list and nothing else, the right one is among the three for 159 of 165 and first for 146. [measured: on invented sentences] [count]
 What is missed is nearly all asks for whole software. All three sets have been read and worked on since they were written, so none says how it hears a new
 sentence. Of the 48 sentences we have nothing for, 33 still show something near. [measured: on invented sentences] [count]
 The scores below are from the measure before.

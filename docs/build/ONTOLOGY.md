@@ -769,13 +769,16 @@ were set: how many were said within 16 weeks, and the days until half of those w
 
 | Planted stall | Regular | Uneven |
 |---|---|---|
-| A customer stops paying | 18 of 18, 21 days | 17 of 18, 36 days [measured: flow_bench] [count] |
-| A customer pays twice as late | 12 of 18, 22 days | 6 of 18, 37 days [measured: flow_bench] [count] |
+| A customer stops paying | 18 of 18, 19 days | 18 of 18, 35 days [measured: flow_bench] [count] |
+| A customer pays twice as late | 16 of 18, 22 days | 11 of 18, 34 days [measured: flow_bench] [count] |
 | A purchase order never comes | 18 of 18, 13 days | 18 of 18, 19 days [measured: flow_bench] [count] |
 | A supplier takes twice as long | 15 of 18, 22 days | 12 of 18, 46 days [measured: flow_bench] [count] |
 | Every customer pays a third later | 6 of 6, 51 days | 6 of 6, 61 days [measured: flow_bench] [count] |
-| Invoices named with no stall there, every 4 weeks | 0.5 | 1.0 [measured: flow_bench] [count] |
+| Invoices named with no stall there, every 4 weeks | 2.1 | 4.2 [measured: flow_bench] [count] |
 | Purchase orders named with no stall there, every 4 weeks | 0.0 | 0.1 [measured: flow_bench] [count] |
+
+Before customers too new to judge were held to their terms (2026-12-23) the invoices named with no stall were 0.5 and 1.4. [measured: flow_bench] [count]
+On seed 6001 they went from 17 to 66, nearly all of the new ones on customers with too few paid to have a usual, and every one at least 8 days past its due day. [measured] [count]
 
 ## Next action
 
