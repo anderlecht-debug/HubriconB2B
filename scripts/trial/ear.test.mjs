@@ -29,7 +29,9 @@ test("sentences it was never shown: most get the list that was meant, few get an
   const meant = count(rows.filter((r) => r.meant)), none = count(rows.filter((r) => !r.meant));
   assert.deepEqual([meant.said, none.said], [72, 28]);
   assert.ok(meant.right >= 45, `${meant.right} of 72 right`);
-  assert.ok(meant.another <= 7, `${meant.another} of 72 another thing`);
+  // a list the words did not mean is never claimed more than once here; a guess is called one and asked about (lib/owner_gaps.js closest)
+  assert.ok(rows.filter((r) => r.as === "another" && !r.guess).length <= 1, "claimed another thing");
+  assert.ok(meant.another <= 8, `${meant.another} of 72 another thing, guesses among them`);
   assert.ok(none.right >= 26, `${none.right} of 28 heard as nothing`);
 });
 

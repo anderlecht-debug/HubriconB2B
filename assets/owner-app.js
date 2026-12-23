@@ -789,7 +789,8 @@ document.addEventListener("click", async (e) => {
       if (status === 200 && name && $("[data-build]")?.dataset.build === name) $("[data-wiring]")?.classList.add("is-on-now");
     } else { keep.disabled = false; keep.textContent = label; }
     const said = $("[data-yours-said]");
-    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+    // where its question is asked on the page, the line under the box only says it was heard
+  if (said) said.textContent = status === 200 ? ($(".yr-last") ? "Heard, and kept in your words." : data.said) : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
   // an answer kept as a list (lib/ask.js): the question alone goes, and the server works the list out again
