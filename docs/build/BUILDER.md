@@ -96,8 +96,10 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   is money until they say no. `hide_money` always applies to something or says that it doesn't.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
   looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
-  books closes the piece to whoever may not see that field, like reading it would. It is a search of the text: a figure put together by the code
-  from smaller parts isn't found.
+  books closes the piece to whoever may not see that field, like reading it would. A cost counted in cents (4901), and one
+  rounded beside the thing or a unit ("about 49 a bale"), may be chance: the owner is asked, and nothing closes by itself. A bare 100 that multiplies or
+  divides is a percentage and a number followed by minutes, hours or days is a time. It is a search of the text. **Not found:** a figure put together from
+  parts, coded, or written out in words, and what an order or a color says about costs (best earners first).
 - **A price can't be copied into typed money by code.** A piece that reads a cost or price can't change money that somebody without sight of prices sees
   in another piece. That is refused at every write and at Turn it on, whichever came first.
 

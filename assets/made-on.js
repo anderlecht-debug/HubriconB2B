@@ -23,7 +23,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),
-      h("ul", {}, figs.map((f) => h("li", {}, quoted(f.words), f.same.length ? `, which is the ${f.same.join(" or the ")} of something in your books` : "", h("span", {}, f.line ? ` (${f.file}, line ${f.line})` : " (what it says of itself)")))), read.el) : null,
+      h("ul", {}, figs.map((f) => h("li", {}, quoted(f.words), f.same.length ? `, which is the ${f.same.join(" or the ")} of something in your books` : f.like ? `, which may be ${f.like} of something in your books` : "", h("span", {}, f.line ? ` (${f.file}, line ${f.line})` : " (what it says of itself)")))), read.el) : null,
     asks.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Is this money? Untick what isn't"), asks.map((a) => a.el)) : null,
     h("dl", {},
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
