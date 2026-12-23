@@ -571,7 +571,7 @@ A dated file (invoices, supplier bills, the bank statement) joins what the owner
 place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
 is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
 Where neither line has a number and the same item, for the same customer or supplier within a week, says another figure, nobody can
-tell a correction from a second order: the owner is asked before a line is kept, line by line, or once for them all where there are many.
+tell a correction from a second order: the owner is asked before a line is kept, about each line, with one press where the answer is the same for them all.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the
