@@ -85,9 +85,15 @@ network, pop-ups, downloads, forms or way to move the page around it.
 
 - **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
 - **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
-  allows a frame at `/built-frame` only. A frame that loads twice is stopped. No browser policy holds back what follows a `?` on
-  our own address, so that request still reaches our host. `middleware.js` refuses it with a 404 before any file is read and our code
+  allows a frame at `/built-frame` only. A frame that loads twice is stopped. What follows a `?` on our own address
+  isn't held back by that policy. The next line stops it in Chrome and Edge; in a browser without it, the request reaches our host,
+  `middleware.js` refuses it with a 404 before any file is read and our code
   keeps nothing of it. The host's own request log may still show the address.
+- **No early connection.** When a frame sends itself to an outside address, Chrome opens a connection there before the policy above
+  refuses it. No request went with it, but the host name could carry words out. `Connection-Allowlist: ()` on the frame's own answer
+  stops the browser connecting to anything at all. Measured on Chrome 159 on 2026-12-23, with a secret host name and a raw listener:
+  4 of 14 ways out reached the listener without it, none with it, and Chrome's own log held no name. Chrome and Edge have it from
+  version 152, and an older one is told to update. Safari and Firefox are not measured.
 - **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
 - **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
   address early, payment requests, remote voices, frames within the frame, new script elements.

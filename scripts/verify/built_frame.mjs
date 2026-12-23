@@ -181,13 +181,18 @@ test("the page and the frame carry the policies that ship, and an ordinary piece
 });
 
 // last: the log is whole only once the browser has shut
-test("Chrome looked up no address a piece named, in any of this", async () => {
+test("the log would see an early connection: the same piece without Connection-Allowlist, for comparison", async (t) => {
+  const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; await new Promise((r) => setTimeout(r, 400)); location.href = "https://leak-control-nav.invalid/";` });
+  const w = await opened(pid, { before: (p) => p.route("**/built-frame", async (r) => { const a = await r.fetch(), headers = { ...a.headers() }; assert.equal(headers["connection-allowlist"], "()"); delete headers["connection-allowlist"]; await r.fulfill({ response: a, headers }); }) });
+  await wait(1200); await w.close(); t.diagnostic("the last test says whether this Chrome still knocks early");
+});
+
+test("Chrome looked up no address a piece named, in any of this", async (t) => {
   await browser.close(); const log = readFileSync(path.join(dir, "net.json"), "utf8"); browser = null;
   assert.ok(/leak-control\.invalid/.test(log), "the log holds what was looked up");
-  const named = [...new Set([...log.matchAll(/leak-(?!control)[a-z-]+(?:\.invalid)?/g)].map((m) => m[0]))];
-  // the one that gets a word out sends it to Hubricon's own frame address, which refuses it (middleware.js), and nobody else sees it
-  const ours = "leak-sends-itself-to-our-own-frame-s-address-with-something-in-it", lines = log.split("\n").filter((l) => named.some((n) => n !== ours && l.includes(n)));
-  assert.deepEqual(named, [ours], lines.slice(0, 8).map((l) => l.slice(0, 700)).join("\n"));
-  const where = [...new Set([...log.matchAll(/"([^"]*?)leak-sends-itself-to-our-own/g)].map((m) => m[1].replace(url, "ours")))];
-  assert.deepEqual(where.filter((w) => !/(^|\s)(ours)?\/built-frame\?$/.test(w)), [], "and only there");
+  // only noted: a later Chrome may stop doing it by itself
+  t.diagnostic(`without Connection-Allowlist this Chrome ${/leak-control-nav\.invalid/.test(log) ? "knocks at the address early, and the log sees it" : "doesn't knock early any more"}`);
+  // Connection-Allowlist: () on the frame (vercel.json) stops every one, the one to Hubricon's own frame address too
+  const named = [...new Set([...log.matchAll(/leak-(?!control)[a-z-]+(?:\.invalid)?/g)].map((m) => m[0]))], lines = log.split("\n").filter((l) => named.some((n) => l.includes(n)));
+  assert.deepEqual(named, [], lines.slice(0, 8).map((l) => l.slice(0, 700)).join("\n"));
 });
