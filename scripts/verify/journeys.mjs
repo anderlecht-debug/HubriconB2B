@@ -25,6 +25,7 @@ import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
 import { BUILD } from "./journeys_build.mjs";
+import { TODAY } from "./journeys_today.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
@@ -1073,8 +1074,8 @@ await context.setOffline(true);
       check("the note is in the email link as it was typed", /^mailto:/.test(href) && href.includes('Thanks, "Marcus" & the counter.'), href.slice(-120));
       await context.setOffline(true);
       await page.getByRole("button", { name: "Paying this week" }).click();
-      await page.waitForFunction(() => [...document.querySelectorAll("[data-td-said]")].some((p) => /didn't go through/.test(p.textContent)));
-      check("with no connection it says so, and what was typed stays", (await note.inputValue()).includes("the counter."), await said.innerText());
+      await page.waitForFunction(() => [...document.querySelectorAll("[data-td-said]")].some((p) => /can't reach Hubricon/.test(p.textContent)));
+      check("with no connection it says it can't tell yet, and what was typed stays", (await note.inputValue()).includes("the counter."), await said.innerText());
       await context.setOffline(false);
       sent = kept();
       await page.getByRole("button", { name: "Paying this week" }).click();
@@ -1157,7 +1158,7 @@ await context.setOffline(true);
       check("its supplier's page has the day it is expected", /Coming [A-Z][a-z]{2} \d+/.test(await words()), (await words()).slice(0, 700));
 
       await open("billed_twice");
-      check("billed twice opens on both bills, and a note asking for one to come off", (await page.locator(".td-paper").count()) === 2 && /pay it once/.test(await page.locator("[data-td-note]").inputValue()));
+      check("billed twice opens on both bills, and a note asking about it that doesn't say how many came", (await page.locator(".td-paper").count()) === 2 && /twice/.test(await page.locator("[data-td-note]").inputValue()) && !/one delivery/.test(await page.locator("[data-td-note]").inputValue()), await page.locator("[data-td-note]").inputValue());
       await shot("billed-twice");
       said = await press(() => page.getByRole("button", { name: "One, I'll pay it once" }).click());
       at = await page.locator("[data-td-pane] .td-q .ow-named").getAttribute("href");
@@ -2355,11 +2356,19 @@ await context.setOffline(true);
         await page.goto(`${url}/as/${role}`, { waitUntil: "load" });
         await page.waitForSelector("[data-staff]");
         const words = await page.locator(APP).innerText(), money = /\$\s?\d/;
-        check(`${role}: their day is on it`, jobs ? /job is open/.test(words) && /Late/.test(words) : /quote waits/.test(words) && !/job is open/.test(words), words);
+        check(`${role}: their day is on it`, jobs ? /Job to finish, late/.test(words) : /Quote waiting/.test(words) && !/Job to finish/.test(words), words);
+        check(`${role}: the same three parts the owner works in, with the first row open`, (await page.locator('[data-tp="today"] [data-td-pane]:visible').count()) === 1, words);
         check(`${role}: ${sees ? "their lists are on it" : "not a dollar on it"}`, sees ? /Your lists/i.test(words) : !money.test(words), words);
         check(`${role}: no word of Build`, !/\bBuil[dt]\b/.test(words), words);
         await shot(role);
-        const lists = await page.$$eval('[data-staff] a[href*="tool="]', (as) => as.map((a) => a.getAttribute("href")));
+        const lists = [];
+        for (const f of await page.locator('[data-staff] [data-td-folder^="list:"]').all()) {
+          await f.click();
+          lists.push(await page.locator('[data-tp-middle] a[href*="tool="]').first().getAttribute("href"));
+          const at = await page.locator(APP).innerText();
+          check(`${role}: ${await f.innerText()} is worked here, with ${sees ? "no cost" : "no dollar"}`, (sees ? !/unit cost|last cost|left after cost|margin|costs you/i.test(at) : !money.test(at)) && !/\bBuil[dt]\b/.test(at), at);
+        }
+        if (lists.length) await shot(`${role}-worked`);
         check(`${role}: a list to open`, lists.length > 0, words);
         for (const [i, href] of lists.entries()) {
           await page.evaluate((h) => { location.hash = h; }, href);
@@ -3149,5 +3158,6 @@ await context.setOffline(true);
     },
   },
   ...BUILD,
+  ...TODAY,
   ...TOGETHER,
 ];
