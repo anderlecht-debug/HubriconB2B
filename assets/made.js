@@ -2,12 +2,12 @@
 // goes on, Undo, and what to do when it breaks. The piece runs in its closed frame (assets/built-frame.js). Every press here is the person's own:
 // nothing the piece says turns anything on, takes it out or undoes it.
 import { reportOf, runPiece } from "/assets/built-frame.js";
+import { backBox, onBox } from "/assets/made-on.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
 
 const LOST = "The connection dropped. Try it again.", LOOK = 2000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
-const an = (x) => `${/^[aeiou]/i.test(x) ? "an" : "a"} ${x}`;
 /** Words a piece's manifest gives about itself: always in quotes, never said as ours. */
 const quoted = (x) => `\u201c${String(x).replace(/[\u201c\u201d"]/g, "'").replace(/\.$/, "")}\u201d`;
 const hash = (p) => `#business?${new URLSearchParams(p)}`;
@@ -36,47 +36,27 @@ export function mountMade({ api, signin }) {
     plain("Your software", "Written by your own Claude, on your own business. What stands in quotes is its own description.", h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ piece: p.id }) }, p.name), h("span", {}, quoted(p.does)), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))));
   }
 
-  /** What it reads, what it can change, whom it is closed to and what is lost: asked for afresh, and read before the press that turns it on. */
+  /** What is new in it, what it reads and can change, whom it is closed to and what is lost: asked for afresh, and read before the press. */
   async function consent() {
     const mine = turn, got = await post({ do: "open", piece: data.piece, draft: true }); if (mine !== turn || !root()) return;
     if (got.status !== 200) return say(got.data?.say ?? LOST);
     if (got.data.n !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(); }
     data.said = got.data.said; data.tried = got.data.tried;
-    const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
-    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, picks = [], live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true });
-    const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), h("dl", {},
-      row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
-      row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
-      row("Can change", s.changes.length ? s.changes.map((c) => h("p", {}, `${list(c.who)} can ${list(c.may.map((d) => does[d]))} `, h("b", {}, c.name.toLowerCase()), c.only.length ? `, but only the ${list(c.only)}` : "", c.new ? "" : ", which another piece keeps", ".")) : h("p", {}, "Nothing. It only shows.")),
-      s.signs?.length ? row("Signs off", s.signs.map((x) => h("p", {}, `${list(x.who)} can sign ${an(x.name.toLowerCase())}. Your Claude describes that as ${quoted(x.means)}.${x.locks === true ? " After that nobody can change it until the sign-off is taken off." : x.locks ? ` After that nobody can change its ${list(x.locks)} until the sign-off is taken off.` : ""}`))) : null,
-      s.numbered?.length ? row("Numbers", s.numbered.map((x) => h("p", {}, `Each new ${x.name.toLowerCase()} gets ${an(x.of)}, from ${x.from} up. None is ever given twice.`))) : null,
-      row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
-      row("How your Claude describes it", [data.does, ...s.not].map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
-    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null,
-    s.typed ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Who sees the money typed into it (${list(s.typed.of)})?`), h("span", {}, "You"), s.typed.roles.map((r) => { const id = `md-m-${r.id}`, i = h("input", { type: "checkbox", id, value: r.id, checked: r.sees }); picks.push(i); return h("label", { for: id }, i, r.name); })) : null,
-    live, s.loses.map((x) => h("p", { class: "md-warn" }, x)),
-    data.tried ? h("label", { class: "md-keep" }, keep, data.tried === 1 ? "Keep the one thing you entered while trying it" : `Keep the ${data.tried} things you entered while trying it`) : null,
-    h("p", {}, "Your files are never changed. You can take it out again at any time."),
-    h("div", { class: "md-acts" }, button("Turn it on", async () => {
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(picks.length ? { hide_money: picks.filter((i) => !i.checked).map((i) => i.value) } : {}), ...(data.tried ? { keep: keep.checked } : {}) });
-      if (status !== 200) return el.append(h("p", { class: "md-warn", role: "alert" }, d?.say ?? LOST));
-      went(d.said, { piece: data.piece });
-    }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
-    // whom it is closed to follows the ticks: money hidden from a role could be written into words that role reads
-    const closed = () => {
-      const { people, apart, opened, closes, roles } = s.shut, off = picks.filter((i) => !i.checked).map((i) => i.value), by_ = people.filter((p) => !p.open && !p.typed), typed = s.changes.length ? off.flatMap((r) => roles[r] ?? []).filter((n) => !people.some((p) => p.name === n && (!p.typed || p.open))) : [], who = [...by_.map((p) => p.name), ...typed];
-      live.replaceChildren(...[...apart, typed.length ? `The ${list(s.typed.of)} typed into it ${s.typed.of.length === 1 ? "is" : "are"} hidden from ${list(typed)}, and it could write ${s.typed.of.length === 1 ? "it" : "them"} into a note they can read.` : "", who.length ? `So it stays closed to ${list(who)}. Once it is on, you can open it to ${who.length === 1 ? "them" : "any of them"} by name.` : "",
-        ...opened.map((x) => `${x} You opened it to ${people.filter((p) => p.open).length === 1 ? "them" : "these people"}.`), ...closes.map((c) => `Turning this on also closes ${c.name} to ${list(c.who)}. ${c.says.join(" ")}`)].filter(Boolean).map((x) => h("p", { class: "md-warn" }, x)));
-    };
-    for (const i of picks) i.addEventListener("change", closed); closed();
-    parts.ask.replaceChildren(el); el.querySelector("button").focus(); el.scrollIntoView({ block: "nearest" });
+    ask(onBox({ data, post, done: (d) => went(d.said, { piece: data.piece }), close: () => { parts.ask.replaceChildren(); parts.on?.focus(); } }));
   }
+  /** The version before: what that would change, read before the press, and the way forward again after it. One that was taken out comes back as it was. */
+  async function backAsk() {
+    const mine = turn, { status, data: d } = await post({ do: "back", piece: data.piece, look: true }); if (mine !== turn || !root()) return;
+    if (status !== 200) return say(d?.say ?? LOST); if (d.now == null) return act("back")();
+    ask(backBox({ look: d, piece: data.piece, post, done: (r) => went(r.said, { piece: data.piece }, h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Go to the later one")), close: () => parts.ask.replaceChildren() }));
+  }
+  const ask = (el) => { parts.ask.replaceChildren(el); el.querySelector(".md-acts button").focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
   function by() {
-    const s = data.said; if (!s) return h("p", { class: "md-by", "data-over": "" }, "Your company's own Claude wrote this, sums included.");
+    const s = data.said; if (!s) return h("p", { class: "md-by", "data-over": "" }, "Your company's own Claude wrote this, sums included. Never type a password or a card number into it.");
     const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what));
     const files = (x) => { const m = new Map(); for (const p of x.of) m.set(p.from, [...(m.get(p.from) ?? []), p.name]); return [...m].map(([f, ps]) => h("p", {}, `${list(ps)}${f ? `, ${/^(entered|set) in/.test(f) ? "" : "from "}${f}` : ""}`)); };
-    return h("details", { class: "md-by", "data-over": "" }, h("summary", {}, "Your own Claude wrote this, sums included. ", h("span", {}, "What it works with")), h("dl", {},
+    return h("details", { class: "md-by", "data-over": "" }, h("summary", {}, "Your own Claude wrote this, sums included. Never type a password or a card number into it. ", h("span", {}, "What it works with")), h("dl", {},
       s.reads.map((x) => row(x.name, files(x))), s.keeps.map((x) => row(x.name, h("p", {}, `${list(x.of.map((p) => p.name))}, entered here`))), !s.reads.length && !s.keeps.length ? row("Reads", h("p", {}, "Nothing of yours.")) : null));
   }
   /** On one that is on: whom it is closed to and why, and the owner's press that opens it to one of them, under the words that say what could happen. */
@@ -108,7 +88,7 @@ export function mountMade({ api, signin }) {
     if (mine !== turn || !root()) return;
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
-    if (got.data.out) { data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }) }; plain(data.name, "It is taken out. What was entered in it is kept, and comes back with it.", h("div", { class: "md-acts" }, data.can.back ? button("Put it back", act("back"), true) : null), parts.said); say(after); after = null; return look(); }
+    if (got.data.out) { data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }) }; plain(data.name, "It is taken out. What was entered in it is kept, and comes back with it.", h("div", { class: "md-acts" }, data.can.back ? button("Put it back", act("back"), true) : null, data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null), parts.said); say(after); after = null; return look(); }
     data = got.data; seen = as; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
     // a sheet they keep, brought in around the piece, with a way back: into the draft like anything else entered in it, or into the one that is on
@@ -120,8 +100,8 @@ export function mountMade({ api, signin }) {
         data.draft ? (parts.clear = button("Clear what I entered", act("clear"))) : null,
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
-        !data.draft && can.back ? button("Put the last version back", act("back")) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
-        data.draft && can.back && !data.on ? button("Put the last version back", act("back")) : null,
+        !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
+        data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     by(), shutBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
@@ -140,7 +120,7 @@ export function mountMade({ api, signin }) {
     const { status, data: d } = await post({ do: "today", piece: data.piece, n: data.n }).catch(() => ({ status: 0 })); if (status !== 200 || mine !== turn) return;
     parts.today.replaceChildren(h("h2", {}, "What it will say on Today, once it is on"), d.today.length ? h("ul", {}, d.today.slice(0, 6).map((x) => h("li", {}, h("b", {}, x.on), x.says)), d.more ? h("li", {}, `and ${d.more} more in the next 30 days`) : null) : h("p", {}, "Nothing in the next 30 days, from what is entered so far."));
   }
-  const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", act("back")) : null);
+  const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", backAsk) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }
   const failed = (what, said) => { post({ do: "failed", piece: data.piece, n: data.n, what, said }).catch(() => {}); };
   async function start(as = null) {
