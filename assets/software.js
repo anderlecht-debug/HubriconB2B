@@ -32,15 +32,16 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
   /** The screen as it now stands, with each part scrolled where it was and whoever was typing left there. */
   function put(next, { open = null, focus = null } = {}) {
     const was = root()?.closest("[data-room-body]"); if (!was) return;
-    const parts = ["left", "middle", "right"], at = parts.map((p) => $(`[data-tp-${p}]`, was)?.scrollTop ?? 0), board = $(".sw-board", was)?.scrollLeft ?? 0, y = scrollY, up = $(".tp", was)?.classList.contains("is-open"), key = new URLSearchParams(view()).get("key"), on = document.activeElement?.id;
+    const at0 = (p) => (p === "left" ? ".hb-l" : `[data-tp="software"] [data-tp-${p}]`), parts = ["left", "middle", "right"], at = parts.map((p) => $(at0(p), was)?.scrollTop ?? 0), board = $(".sw-board", was)?.scrollLeft ?? 0, y = scrollY, up = $('[data-tp="software"] > .tp', was)?.classList.contains("is-open"), key = new URLSearchParams(view()).get("key"), on = document.activeElement?.id;
     const box = document.createElement("template"); box.innerHTML = next; const now = box.content.firstElementChild; if (!now) return;
     if ($(".tp-m.is-week", was)) { $(".tp-m", now)?.classList.add("is-week"); $("[data-sw-week]", now)?.setAttribute("aria-expanded", "true"); }
+    if (was.classList.contains("is-talk")) now.classList.add("is-talk");
     was.replaceWith(now); html(next);
     const same = new URLSearchParams(view()).get("key") === key;
-    parts.forEach((p, i) => { const el = $(`[data-tp-${p}]`, now); if (el && (p !== "right" || same)) el.scrollTop = at[i]; });
+    parts.forEach((p, i) => { const el = $(at0(p), now); if (el && (p !== "right" || same)) el.scrollTop = at[i]; });
     if ($(".sw-board", now)) $(".sw-board", now).scrollLeft = board;
-    const tp = $(".tp", now);
-    if (open === true && !up) { tp?.classList.remove("is-open"); openThing(now); }
+    const tp = $('[data-tp="software"] > .tp', now);
+    if (open === true && !up) { tp?.classList.remove("is-open"); openThing($('[data-tp="software"]', now)); }
     else if (tp) { tp.classList.toggle("is-open", open ?? up); if (same) scrollTo({ top: y, behavior: "instant" }); }
     (focus ? $(focus, now) : on ? document.getElementById(on) : null)?.focus({ preventScroll: true });
   }
@@ -71,7 +72,7 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
       went();
       if (r.data.card) return r.data;
       if (r.data.open && r.data.open !== location.hash) history[body.do === "off" ? "pushState" : "replaceState"](null, "", r.data.open);
-      if (r.data.html) put(r.data.html, { open }); else if (body.do === "off") { const el = root().querySelector(".tp-w"); el.innerHTML = '<p class="ws-empty">It is out, and everything entered in it is kept.</p>'; }
+      if (r.data.html) put(r.data.html, { open }); else if (body.do === "off") { const el = root().querySelector(".hb-sw") ?? root().querySelector(".tp-w"); el.innerHTML = '<p class="ws-empty">It is out, and everything entered in it is kept.</p>'; }
       say(r.data.said, r.data.undo);
       return r.data;
     } finally { busy?.removeAttribute("aria-busy"); }
@@ -133,7 +134,7 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
   });
   document.addEventListener("click", (e) => {
     if (!e.target.closest?.("[data-software] [data-tp-back]")) return;
-    closeThing(root());
+    closeThing($('[data-tp="software"]'));
     // the address goes back to the list too, so opening it again opens the list
     const sp = new URLSearchParams(view()); for (const k of ["key", "place", "add"]) sp.delete(k);
     root().dataset.view = sp.toString(); if (!drafting()) history.replaceState(null, "", `#business?app=${encodeURIComponent(root().dataset.software)}${sp.size ? `&${sp}` : ""}`);
