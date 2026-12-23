@@ -143,8 +143,9 @@ section of `assets/enterprise.js`):
 The rules: the look is the product's own (the `--ws-*` tokens, 3px corners, hairlines, a near-black bar that says the
 company is invented, no window dots). **Nothing in a piece is typed.** `node scripts/platform-art/live.mjs` asks the
 product's own code and writes the HTML (`scripts/platform-art/drawn/live-*.html`); `product_pages.py` and
-`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails when a page shows what the product
-no longer gives. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
+`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails on any figure, day, name or row of a
+piece that is not what the product says today, and on a dollar figure, day or percent typed beside one. New words wait in
+`WAITS` (live.mjs) until Hagen has said yes to them, and what /argo does not show yet is named in the test. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
 pane's rows arriving, and nothing at all when they ask for less motion.
 
 The six films on /hubris were filmed again on the product as it is now (`scripts/broll/film-app.cjs`): a lighter dim
