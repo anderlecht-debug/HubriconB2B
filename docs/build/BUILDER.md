@@ -22,7 +22,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
-| `today` | `[{ kind, when, title, day }]`. Checked and kept now; Today shows it from step 3 |
+| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. Checked and kept now; Today shows it from step 3 |
 | `not` | What it doesn't do, in plain words |
 | `checks` | The names of the checks in `checks.js` |
 
