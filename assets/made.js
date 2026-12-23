@@ -70,7 +70,7 @@ export function mountMade({ api, signin }) {
     if (mine !== turn || !root()) return;
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
-    data = got.data; seen = as; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
+    data = got.data; seen = as; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
     shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. What you enter stays in it, through new versions too. Nobody else sees it until you turn it on." : data.does)),
       h("div", { class: "md-acts" },
@@ -82,7 +82,7 @@ export function mountMade({ api, signin }) {
         data.draft && can.back && !data.on ? button("Put the last version back", act("back")) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
-    parts.ask, parts.said, parts.box, parts.aside);
+    parts.ask, parts.said, parts.box, parts.today, parts.aside);
     say(after); after = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
@@ -92,6 +92,12 @@ export function mountMade({ api, signin }) {
 
   /** There is something to clear only once something was entered. */
   const cleared = () => { if (parts.clear) parts.clear.hidden = !data.tried; };
+  /** A draft with lines for Today: what they would say of what is entered in it now. */
+  async function today() {
+    const mine = turn; if (!data?.draft || !data.today || !data.said) return;
+    const { status, data: d } = await post({ do: "today", piece: data.piece, n: data.n }).catch(() => ({ status: 0 })); if (status !== 200 || mine !== turn) return;
+    parts.today.replaceChildren(h("h2", {}, "What it will say on Today"), d.today.length ? h("ul", {}, d.today.slice(0, 6).map((x) => h("li", {}, h("b", {}, x.on), x.says)), d.more ? h("li", {}, `and ${d.more} more in the next 30 days`) : null) : h("p", {}, "Nothing in the next 30 days, from what is entered so far."));
+  }
   const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", act("back")) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }
   const failed = (what, said) => { post({ do: "failed", piece: data.piece, n: data.n, what, said }).catch(() => {}); };
@@ -101,18 +107,18 @@ export function mountMade({ api, signin }) {
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       refused(words) { say(words); },
-      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
+      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
       left() { failed("left", "It tried to leave its frame."); running = null; stopped("It tried to open something outside Hubricon, so I stopped it."); },
       redrawn(did) { if (!did) { running?.stop(); start(as); } },
     } });
     if (mine !== turn) return p.stop();
-    held.set(key); running = Object.assign(p, { held });
+    held.set(key); running = Object.assign(p, { held }); today();
     // it has drawn and still answers after a moment: it can be started by itself next time
     setTimeout(() => { if (p.frame.isConnected) held.set(null); }, 7000);
   }
-  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; cleared(); } running?.changed(); } });
+  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; cleared(); today(); } running?.changed(); } });
 
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
   function look() { clearTimeout(timer); timer = setTimeout(looked, LOOK); }
@@ -137,8 +143,7 @@ export function mountMade({ api, signin }) {
     let aside = parts.aside; if (!aside?.isConnected) root().append((aside = parts.aside = h("div", { class: "md-aside", "aria-hidden": "true", inert: true })));
     const width = Math.round(root().clientWidth), got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return;
     // never the one on the screen: somebody may be halfway through something in it
-    const p = await runPiece({ box: aside, data: got.data, post, apart: true, width });
-    try { await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: await reportOf({ running: p, data: got.data, post, aside, width }) }); } finally { p.stop(); }
+    await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: await reportOf({ data: got.data, post, aside, width }) });
   }
 
   return { drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else if (running || timer) halt(); } };

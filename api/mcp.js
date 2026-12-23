@@ -14,7 +14,7 @@ import { handleMcp } from "../lib/mcp/routes.js";
  * WRITES: a list on the owner's Today, a draft for the owner, a change waiting for the owner's yes, the owner's words for a part). None sends to a buyer or a
  * supplier, charges, seals a call or changes the owner's books.
  */
-// software_check waits up to 25 seconds for the owner's open screen to answer (lib/mcp/software.js)
+// software_check waits up to 45 seconds for the owner's open screen to answer (lib/mcp/software.js)
 export const config = { maxDuration: 60 };
 
 const deps = () => ({

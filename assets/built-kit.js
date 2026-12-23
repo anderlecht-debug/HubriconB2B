@@ -1,10 +1,17 @@
 // The parts kit: what a piece of the owner's own software can draw with (docs/build/BUILDER.md; lib/mcp/build_guide.js says how each is
 // used). It runs inside the closed frame, before the piece's own code, and reaches nothing outside it. Text is always put in as text.
+/**
+ * A handler the piece gave, run for a press or a drop. Words it throws are for the person: they are said over the piece, alone, and the part goes
+ * back to how it was (back). A mistake in its code is said as that, with where it is, on the screen and to software_check.
+ */
+const isBug = (e) => !(e instanceof Error) || [TypeError, ReferenceError, RangeError, SyntaxError].some((c) => e instanceof c) || (typeof DOMException === "function" && e instanceof DOMException);
+const tell = (e) => { const x = typeof e === "string" ? new Error(e) : e; if (!isBug(x) && !x.code) x.code = "said"; Promise.reject(x); };
+const guard = (fn, back = null) => async (...given) => { try { return await fn(...given); } catch (e) { back?.(); tell(e); } };
 const h = (tag, props = {}, ...kids) => {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props ?? {})) {
     if (v == null || v === false) continue;
-    if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v);
+    if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), guard(v));
     else if (k === "class") el.className = v;
     else if (k === "style" && typeof v === "object") Object.assign(el.style, v);
     else if (k === "value") el.value = v;
@@ -36,7 +43,7 @@ function cardOf(row, what, { onOpen, moves = null, grab = null }) {
   return el;
 }
 const takes = (el, drop) => { el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("is-over"); }); el.addEventListener("dragleave", (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove("is-over"); }); el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("is-over"); drop(); }); return el; };
-const pick = (label, options, value, onPick) => h("select", { class: "k-move", "aria-label": label, onChange: (e) => onPick(e.target.value) }, options.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; const x = h("option", { value: v }, t); x.selected = v === value; return x; }));
+const pick = (label, options, value, onPick) => h("select", { class: "k-move", "aria-label": label, onChange: (e) => onPick(e.target.value, e.target) }, options.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; const x = h("option", { value: v }, t); x.selected = v === value; return x; }));
 
 /** Columns of cards, moved from one to the next by dragging or with the pick on each. */
 function board(el, { rows, step, steps, card, onMove, onOpen, empty }) {
@@ -44,14 +51,14 @@ function board(el, { rows, step, steps, card, onMove, onOpen, empty }) {
   at(el).replaceChildren(h("div", { class: "k-board" }, steps.map((name) => {
     const mine = rows.filter((r) => (r[step] ?? steps[0]) === name);
     return takes(h("section", { class: "k-col" }, h("h3", { class: "k-col-h" }, name, h("span", { class: "k-n" }, mine.length)), h("div", { class: "k-col-in" },
-      mine.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null, moves: onMove ? pick(`Move ${card(r)?.title ?? "this"} to`, steps, name, (to) => onMove(r, to)) : null })), mine.length ? null : h("p", { class: "k-col-0" }, empty ?? "Nothing here"))), () => { if (held && onMove && held[step] !== name) onMove(held, name); held = null; });
+      mine.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null, moves: onMove ? pick(`Move ${card(r)?.title ?? "this"} to`, steps, name, (to, box) => guard(onMove, () => { box.value = name; })(r, to)) : null })), mine.length ? null : h("p", { class: "k-col-0" }, empty ?? "Nothing here"))), () => { if (held && onMove && held[step] !== name) guard(onMove)(held, name); held = null; });
   })));
 }
 /** Rows of what does the work, days across: a truck, a press, a person. */
 function plan(el, { rows, lanes, lane, day: by, from, days = 5, card, onMove, onOpen, onAdd, today = null, none = "Not planned" }) {
   let held = null; const cols = Array.from({ length: days }, (_, i) => plus(from, i)), names = lanes.map((l) => (typeof l === "string" ? { name: l } : l));
   const cell = (l, d) => takes(h("div", { class: `k-slot${d === today ? " is-today" : ""}` }, rows.filter((r) => (r[lane] ?? "") === l && r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null })),
-    onAdd ? h("button", { type: "button", class: "k-add", "aria-label": `Add on ${l}, ${day(d)}`, onClick: () => onAdd({ lane: l, day: d }) }, "+") : null), () => { if (held && onMove) onMove(held, { lane: l, day: d }); held = null; });
+    onAdd ? h("button", { type: "button", class: "k-add", "aria-label": `Add on ${l}, ${day(d)}`, onClick: () => onAdd({ lane: l, day: d }) }, "+") : null), () => { if (held && onMove) guard(onMove)(held, { lane: l, day: d }); held = null; });
   const loose = rows.filter((r) => !r[lane] || !r[by] || !names.some((l) => l.name === r[lane]));
   at(el).replaceChildren(h("div", { class: "k-plan", style: { gridTemplateColumns: `minmax(120px, 0.8fr) repeat(${days}, minmax(0, 1fr))` } }, h("div", { class: "k-plan-h" }), cols.map((d) => h("div", { class: `k-plan-h${d === today ? " is-today" : ""}` }, day(d))),
     names.map((l) => [h("div", { class: "k-lane" }, h("b", {}, l.name), l.says ? h("span", {}, l.says) : null), cols.map((d) => cell(l.name, d))])),
@@ -62,7 +69,7 @@ function calendar(el, { rows, day: by, month, card, onOpen, onMove, onDay, today
   let held = null; const first = `${month.slice(0, 7)}-01`, start = plus(first, -date(first).getUTCDay()), next = plus(`${month.slice(0, 7)}-28`, 5).slice(0, 7), weeks = Math.ceil((date(`${next}-01`) - date(start)) / 604800000);
   at(el).replaceChildren(h("div", { class: "k-cal-h" }, h("h3", {}, `${MONTHS[+month.slice(5, 7) - 1]} ${month.slice(0, 4)}`), onMonth ? [button("Earlier", () => onMonth(plus(first, -1).slice(0, 7))), button("Later", () => onMonth(next))] : null),
     h("div", { class: "k-cal" }, DAYS.map((d) => h("div", { class: "k-plan-h" }, d)), Array.from({ length: weeks * 7 }, (_, i) => { const d = plus(start, i); return takes(h("div", { class: `k-slot${d.slice(0, 7) === first.slice(0, 7) ? "" : " is-out"}${d === today ? " is-today" : ""}` },
-      onDay ? h("button", { type: "button", class: "k-date", "aria-label": day(d, true), onClick: () => onDay(d) }, +d.slice(8)) : h("span", { class: "k-date" }, +d.slice(8)), rows.filter((r) => r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null }))), () => { if (held && onMove) onMove(held, d); held = null; }); })));
+      onDay ? h("button", { type: "button", class: "k-date", "aria-label": day(d, true), onClick: () => onDay(d) }, +d.slice(8)) : h("span", { class: "k-date" }, +d.slice(8)), rows.filter((r) => r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null }))), () => { if (held && onMove) guard(onMove)(held, d); held = null; }); })));
 }
 /** Rows and columns. columns: [{ name, of: "property" or (row) => value, type }]. Pressing a heading sorts by it. */
 function table(el, { rows, columns, onOpen, empty, most = 200 }) {
@@ -72,7 +79,7 @@ function table(el, { rows, columns, onOpen, empty, most = 200 }) {
     if (!rows.length) return box.replaceChildren(nothing(empty));
     const list = by == null ? rows : [...rows].sort((a, b) => { const [x, y] = [val(a, columns[by]), val(b, columns[by])]; if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1; const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "en", { numeric: true }); return down ? -c : c; });
     box.replaceChildren(h("div", { class: "k-table" }, h("table", {}, h("thead", {}, h("tr", {}, columns.map((c, i) => h("th", { class: num(c) ? "is-num" : null, "aria-sort": by === i ? (down ? "descending" : "ascending") : null }, h("button", { type: "button", onClick: () => { down = by === i ? !down : num(c); by = i; draw(); } }, c.name))))),
-      h("tbody", {}, list.slice(0, shown).map((r) => { const tr = h("tr", { "data-key": r.key, class: onOpen ? "is-press" : null }, columns.map((c, i) => { const v = val(r, c), in_ = v instanceof Node ? v : said(v, c.type); return h("td", { class: num(c) ? "is-num" : null }, i === 0 && onOpen ? h("button", { type: "button", class: "k-row", onClick: (e) => { e.stopPropagation(); onOpen(r); } }, in_ || "No name") : in_); })); if (onOpen) tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) onOpen(r); }); return tr; })))),
+      h("tbody", {}, list.slice(0, shown).map((r) => { const tr = h("tr", { "data-key": r.key, class: onOpen ? "is-press" : null }, columns.map((c, i) => { const v = val(r, c), in_ = v instanceof Node ? v : said(v, c.type); return h("td", { class: num(c) ? "is-num" : null }, i === 0 && onOpen ? h("button", { type: "button", class: "k-row", onClick: (e) => { e.stopPropagation(); onOpen(r); } }, in_ || "No name") : in_); })); if (onOpen) tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) guard(onOpen)(r); }); return tr; })))),
     rows.length > shown ? h("p", { class: "k-more" }, `Showing ${number(shown)} of ${number(rows.length)}. `, button("Show more", () => { shown += most; draw(); })) : "");
   };
   draw();
@@ -95,7 +102,7 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
     const out = {};
     for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a day.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = v || null; }
     go.disabled = true;
-    try { await onSave(out); } catch (err) { wrong.textContent = err.message; } finally { go.disabled = false; }
+    try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
   } }, fields.map(input), wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null));
   box.replaceChildren(el2);
   return el2;
@@ -121,7 +128,7 @@ const shut = (el, back, done) => { el.remove(); removeEventListener("keydown", b
 function open({ title, body, fill, onClose }) {
   document.querySelector(".k-side")?.remove();
   const inside = h("div", { class: "k-side-in" }), was = document.activeElement, el = h("aside", { class: "k-side", role: "dialog", "aria-label": title }, h("header", {}, h("h2", {}, title), h("button", { type: "button", class: "k-btn is-quiet", onClick: () => close() }, "Close")), inside);
-  const back = (e) => { if (e.key === "Escape") close(); }, close = () => { if (el.isConnected) shut(el, back, () => { focus(was); onClose?.(); }); };
+  const back = (e) => { if (e.key === "Escape") close(); }, close = () => { if (el.isConnected) shut(el, back, () => { focus(was); if (onClose) guard(onClose)(); }); };
   document.body.append(el); addEventListener("keydown", back);
   if (fill) fill(inside); else inside.append(...[body].flat().filter((x) => x != null));
   focus(inside.querySelector("input, select, textarea") ?? el.querySelector("button"));

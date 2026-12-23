@@ -34,6 +34,9 @@ async function load() { const { rows } = await hub.read({ kind: "${id}", sort: "
 document.querySelector("#go").replaceChildren(kit.button("Add a truck", async () => { const { total } = await hub.read({ kind: "${id}" }); await hub.save([{ do: "add", kind: "${id}", values: { truck: "Lorry " + (total + 1) } }]); await load(); }));
 hub.changed(load); await load();` }];
 
+/** What software_check is told: the open screen is asked, through the store, and its answer waited for. */
+async function ran(pid, n) { const turn = await app.built.ask(app.id, pid, n, new Date().toISOString()); for (const t = Date.now(); Date.now() - t < 45000; await wait(200)) { const r = await app.built.run(app.id, pid, n); if (r?.answered >= turn) return r.report; } assert.fail("the screen never answered"); }
+
 test("See it as, several times in a row with things entered: the draft is started every time", async () => {
   const { pid } = await write(...trucks("lorry_a")), s = await screen(pid);
   await s.sees(/Seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/);
@@ -59,4 +62,32 @@ test("what was entered in a draft is there after a new version, a reload and See
   await s.p.getByRole("button", { name: "Turn it on" }).click(); assert.match(await s.p.locator(".md-ask").innerText(), /Keep the one thing you entered while trying it/);
   await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\. 1 thing you entered is kept/.test(await s.said())), await s.said()); await s.sees(/Lorry 1/);
   await s.close();
+});
+
+const STEPS = [{ name: "Jobs", does: "Where each job is.", adds: [{ id: "paint_job", name: "Job", plural: "Jobs", means: "one job", properties: { job: { type: "text", means: "which" }, step: { type: "text", means: "where it is", choices: ["Cut", "Painted"] }, due: { type: "date", means: "the day it is due" } } }], changes: [{ kind: "paint_job", may: ["add", "edit", "remove"], roles: ["office"] }], open_to: ["office", "warehouse"], today: [{ kind: "paint_job", when: [{ property: "due", op: "=", value: "today" }], title: "{job} is due" }], checks: ["draws what it saves", "a rule in words", "a mistake in the code", "many calls", "too slow"] },
+  { "index.html": "<main><div id=go></div><div id=b></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "paint_job", sort: "job" });
+  kit.board("#b", { rows, step: "step", steps: ["Cut", "Painted"], card: (r) => ({ title: r.job }), onOpen: (r) => kit.open({ title: r.job, fill: (el) => kit.form(el, { fields: [{ id: "job", label: "Name", value: r.job }], onSave: async (v) => { if (v.job === "bug") return missing.thing; throw new Error("No renaming"); }, onRemove: async () => { throw new Error("It has been painted, so it stays"); } }) }),
+    onMove: async (r, to) => { if (r.job === "Stuck") throw new Error("Stuck has no paint yet"); if (r.job === "Broken") return r.nothing.here; await hub.save([{ do: "edit", kind: "paint_job", key: r.key, values: { step: to } }]); await load(); } }); }
+document.querySelector("#go").replaceChildren(kit.button("Add three", async () => { await hub.save(["Broken", "Fine", "Stuck"].map((job) => ({ do: "add", kind: "paint_job", values: { job, step: "Cut", due: "today" } }))); await load(); }));
+hub.changed(load); await load();`, "checks.js": `check("draws what it saves", async (t) => { await hub.save([{ do: "add", kind: "paint_job", values: { job: "From the check", step: "Cut", due: "+2" } }]); t.sees("From the check"); });
+check("a rule in words", async (t) => { await t.press("Add three"); await t.fill("Move Stuck to", "Painted"); t.sees("Stuck has no paint yet"); });
+check("a mistake in the code", async (t) => { await t.press("Add three"); await t.fill("Move Broken to", "Painted"); });
+check("many calls", async (t) => { for (let i = 0; i < 90; i += 1) await hub.read({ kind: "paint_job" }); });
+check("too slow", async (t) => { await new Promise((r) => setTimeout(r, 11000)); });` }];
+test("a rule thrown in a handler is said in its own words and the part goes back; a mistake in the code is said too, on the screen and to software_check", async () => {
+  const { pid, n } = await write(...STEPS), s = await screen(pid), move = (job) => s.frame.getByLabel(`Move ${job} to`), says = async (re) => assert.ok(await s.until(async () => re.test(await s.said())), await s.said());
+  await s.frame.getByRole("button", { name: "Add three" }).click(); await s.sees(/Stuck/); assert.ok(await s.until(async () => /What it will say on Today\s+Today\s*Broken is due/.test(await s.around())), await s.around());
+  await move("Stuck").selectOption("Painted"); await says(/^Stuck has no paint yet$/); assert.equal(await move("Stuck").inputValue(), "Cut");
+  await move("Broken").selectOption("Painted"); await says(/Its code stopped at something: .*app\.js line 3/); assert.equal(await move("Broken").inputValue(), "Cut");
+  await move("Fine").selectOption("Painted"); await says(/Kept in this draft/);
+  await s.frame.getByRole("button", { name: "Fine" }).click(); await s.frame.getByRole("button", { name: "Remove" }).click(); await says(/^It has been painted, so it stays$/);
+  await s.frame.getByRole("button", { name: "Save" }).click(); await s.sees(/No renaming/);
+  await s.frame.getByLabel("Name").fill("bug"); await s.frame.getByRole("button", { name: "Save" }).click(); await s.sees(/Something in this went wrong/); await says(/missing is not defined/);
+  const r = await ran(pid, n), of = (name) => r.checks.find((k) => k.name === name);
+  assert.equal(of("draws what it saves").ok, true, JSON.stringify(of("draws what it saves"))); assert.match(of("draws what it saves").drawn, /From the check/); assert.deepEqual(of("draws what it saves").today.map((x) => x.says), ["From the check is due"]);
+  assert.equal(of("a rule in words").ok, true); assert.deepEqual(of("a rule in words").refused, ["Stuck has no paint yet"]); assert.deepEqual(of("a rule in words").errors, []);
+  assert.match(of("a mistake in the code").errors.join(), /app\.js line 3/); assert.equal(of("many calls").ok, true, of("many calls").said);
+  assert.equal(of("too slow").ok, null); assert.match(of("too slow").said, /wasn't done after 10 seconds/);
+  assert.deepEqual(r.roles.map((x) => x.role), ["office", "warehouse"]); assert.match(r.roles[1].drawn ?? "late", /Fine|late/); assert.match(r.drawn, /Fine/); assert.equal(r.today.length, 3);
+  assert.equal((await app.built.tried(app.id)).filter((e) => e.kind === "paint_job").length, 3, "a check leaves nothing in the draft"); await s.close();
 });

@@ -100,11 +100,12 @@ turns software on.
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
-| `software_check` | Checks the files, then waits up to 25 seconds for the open Build screen to run that version |
+| `software_check` | Checks the files, then waits up to 45 seconds for the open Build screen to run that version |
 
-What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, and each
-written check. The checks run apart, on an empty copy. Where a role without prices may open it, it runs once as that role.
-With no screen open it says the piece has not been run.
+What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
+with the screen as it stood at the end, what every role in `open_to` would see, and what Today would say and on which day. The runs
+are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
+out of time is said to be that, never a fault. With no screen open it says the piece has not been run.
 
 ## 6. When it breaks
 

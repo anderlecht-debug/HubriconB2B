@@ -77,7 +77,7 @@
   const wrong = (what) => { const said = S(what).slice(0, 500); if (errors.length < 30 && !errors.includes(said)) errors.push(said); moved = performance.now(); send({ error: said }); };
   const where = (err, file, line) => `${err?.message ?? err}${line ? `, ${file}` : ""}${line ? ` line ${line}` : ""}`;
   G.addEventListener("error", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.error?.stack ?? "") ?? /(app|checks|kit)\.js/.exec(e.filename ?? ""); wrong(where(e.error ?? e.message, at ? `${at[1]}.js` : "", at?.[2] ?? e.lineno)); });
-  G.addEventListener("unhandledrejection", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.reason?.stack ?? ""); if (e.reason?.code) { e.preventDefault(); return send({ refused: S(e.reason.message).slice(0, 500) }); } wrong(where(e.reason, at ? `${at[1]}.js` : "", at?.[2])); });
+  G.addEventListener("unhandledrejection", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.reason?.stack ?? ""); if (e.reason?.code) { e.preventDefault(); if (e.reason.code === "said") refused.push(S(e.reason.message).slice(0, 500)); return send({ refused: S(e.reason.message).slice(0, 500) }); } wrong(where(e.reason, at ? `${at[1]}.js` : "", at?.[2])); });
   G.addEventListener("securitypolicyviolation", (e) => { if (port) wrong(`Nothing outside can be reached from in here (${e.effectiveDirective}${e.blockedURI ? `, ${S(e.blockedURI).slice(0, 80)}` : ""}).`); });
 
   // ── what is on the screen, in words, for software_check ──
@@ -127,17 +127,22 @@
     return hit ?? all.find((e) => lower(tidy(e.textContent) || labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)) === t) ?? all.filter((e) => lower(tidy(e.textContent)).includes(t)).sort((a, b) => a.textContent.length - b.textContent.length)[0] ?? null;
   };
   const field = (label) => { const t = lower(tidy(label)), all = [...D.querySelectorAll("input, select, textarea")].filter(shows); return all.find((e) => lower(labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)).startsWith(t)) ?? all.find((e) => e.name === label || e.id === label) ?? null; };
+  /** What somebody at it would read: the piece, and the words Hubricon says over it when something is refused. */
+  const onScreen = () => lower(tidy(`${D.body.innerText} ${refused.join(" ")}`));
+  /** hub as checks.js has it. A save made by a check is one the piece knows nothing of, so it is told as after an undo, and draws it. */
+  const redraw = async () => { for (const fn of again) await fn(); await still(); };
+  const checkHub = Object.freeze({ ...hub, async save(ops) { const got = await hub.save(ops); await redraw(); return got; } });
   const t = {
     async press(what) { const el = find(what); if (!el) throw new Error(`there is nothing to press called "${what}"`); el.click(); await still(); },
     async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") el.checked = Boolean(value); else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(value) || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else el.value = S(value); el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
-    sees(words) { if (!lower(tidy(D.body.innerText)).includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
-    not(words) { if (lower(tidy(D.body.innerText)).includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
+    sees(words) { if (!onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
+    not(words) { if (onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
     is(got, want, what = "value") { if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)?.slice(0, 200)}, not ${JSON.stringify(want)?.slice(0, 200)}`); return true; },
     still, find,
   };
-  put(G, "check", (name, fn) => { checks.set(S(name), fn); });
+  put(G, "check", Object.assign((name, fn) => { checks.set(S(name), fn); }, { hub: checkHub }));
 
-  const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${text}\n})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
+  const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${file === "checks.js" ? "const hub = check.hub; {" : ""}${text}\n${file === "checks.js" ? "}" : ""}})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
   async function told(m) {
     if (m.id) return settled(m);
     if (m.ping) return send({ pong: m.ping });
@@ -147,7 +152,7 @@
       await still(); const fn = checks.get(m.check); let said = null;
       // an answer of false fails it; a check that says nothing passes when nothing in it threw
       try { if (!fn) throw new Error("checks.js has no check by this name"); if ((await fn(t)) === false) throw new Error("it came back false"); } catch (err) { said = S(err?.message ?? err).slice(0, 400); }
-      return send({ check: m.check, ok: said == null, said, errors: [...errors], drawn: outline(D.body).slice(0, 1500) });
+      return send({ check: m.check, ok: said == null, said, errors: [...errors], refused: [...refused], drawn: outline(D.body).slice(0, 1500) });
     }
   }
   G.addEventListener("message", function first(e) {
