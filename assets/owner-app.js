@@ -13,6 +13,7 @@ import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
 import { dressToday, mountToday } from "/assets/owner-today.js";
+import { mountDesk } from "/assets/today-desk.js";
 import { mountBoard } from "/assets/board.js";
 import { mountWork } from "/assets/owner-work.js";
 import { WORDS } from "/lib/sign_in.js";
@@ -130,21 +131,12 @@ const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, r
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 mountToday();
+const desk = mountDesk({ api, view: () => view, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
 const half = mountHalf();   // an action's form, half filled (assets/owner-half.js)
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 let work = null;
-/** The open gap's detail sits beside the list on a desk, and under its own row on a phone, where beside is off the screen. */
-function placeGap(card = $("[data-gaps]")) {
-  if (!card) return;
-  const phone = matchMedia("(max-width: 899px)").matches, side = card.querySelector("[data-gap-panels]");
-  for (const p of card.querySelectorAll("[data-gap-panel]")) {
-    const home = phone ? card.querySelector(`[data-gap-row="${p.dataset.gapPanel}"]`).parentElement : side;
-    if (p.parentElement !== home) home.append(p);
-  }
-}
-
 let buildHere = null, actOpened = "";
 /** An address that names an action opens its form, ready to be typed in (lib/build_map.js planNow). */
 function openAct() {
@@ -162,18 +154,13 @@ function draw({ glide = false } = {}) {
   const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
-  const gapOpen = $('[data-gap-row][aria-expanded="true"]')?.dataset.gapId;   // the gap they were reading stays open
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), ...sizes() });
+  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
   if (mcpWasOpen) mcpShow();
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
-  // on a phone the list is read first: nothing is open until a row is tapped
-  const rowsNow = [...document.querySelectorAll("[data-gap-row]")], openNow = rowsNow.find((r) => r.dataset.gapId === gapOpen) ?? (matchMedia("(max-width: 899px)").matches ? null : rowsNow[0]);
-  for (const r of rowsNow) r.setAttribute("aria-expanded", String(r === openNow));
-  for (const p of document.querySelectorAll("[data-gap-panel]")) p.hidden = p.dataset.gapPanel !== openNow?.dataset.gapRow;
-  placeGap();
+  desk.drawn();
   if (held) work.put(held);
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
@@ -197,7 +184,7 @@ function draw({ glide = false } = {}) {
   if (fig && !camera) breathe(fig);
   leftAccount = null;
   // the changes since the owner last saw Home: remembered at once, so a refresh never plays them again
-  if (roomNow() === "home" && view.state !== "setup" && view.tree) {
+  if (fig && view.state !== "setup" && view.tree) {
     const events = eventsBetween(seenLoad(view), view);
     seenSave(view);
     camera?.play(stepsOf(events));
@@ -782,15 +769,6 @@ document.addEventListener("submit", (e) => {
 // ── Built (docs/build/OWN.md; ready on day one, docs/build/FDE.md): a list ready for the owner kept, and a list taken out ──
 document.addEventListener("click", async (e) => {
   // Keep: the request names the proposal by its key alone; the server works the list out again from the owner's own files
-  // Today's gaps (lib/gaps_card.js): a row opens its detail, beside the list on a desk and under the row on a phone
-  const gapRow = e.target.closest?.("[data-gap-row]");
-  if (gapRow) {
-    const card = gapRow.closest("[data-gaps]"), i = gapRow.dataset.gapRow, shut = gapRow.getAttribute("aria-expanded") === "true" && matchMedia("(max-width: 899px)").matches;
-    for (const b of card.querySelectorAll("[data-gap-row]")) b.setAttribute("aria-expanded", String(b === gapRow && !shut));
-    for (const p of card.querySelectorAll("[data-gap-panel]")) p.hidden = p.dataset.gapPanel !== i || shut;
-    placeGap(card);
-    return;
-  }
   const keep = e.target.closest?.("[data-own-keep]");
   if (keep) {
     const label = keep.textContent;
