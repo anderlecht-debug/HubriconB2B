@@ -54,7 +54,13 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - `open_to`, checked at every open and every call, because a person's role can change.
 - **A piece that reads any cost or price and may save anything opens only for people who see them.** A piece that reads
   prices and saves nothing may be opened to staff, with the prices left out. Refused in the manifest check, at Turn it on and
-  at every call. Money in a kind the piece adds counts as a price.
+  at every call.
+- **Money typed into a piece is not a price from the books.** In what a piece keeps, a number whose unit is money is money, and
+  nothing else is: no word in a name or a note makes it so. The roles the piece is open to see it. On the Turn it on screen the
+  owner can say which of them don't (`hide_money` on the piece), and every read, sort and sum holds to that.
+- **A price can't be copied into such money by code.** A piece that reads a cost or price can't change money that somebody
+  without sight of prices sees in another piece. That is refused at every write and at Turn it on, whichever came first. What was
+  saved while a piece could read one carries that mark (`books` on the entry), so a later version doesn't show it either.
 - Staff who need to work in something that holds prices get a second piece that doesn't read them.
 - Two pieces can still pass a price on: somebody who sees prices types one, in one piece, into words another piece shows to staff.
   Whichever of the two is turned on second says so first.
@@ -116,9 +122,9 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 
 | Table | Columns |
 |---|---|
-| `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], rev, made_at, taken_out_at` |
+| `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], hide_money text[], rev, made_at, taken_out_at` |
 | `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
-| `built_entries` | `client_id, kind, key, name, row jsonb, rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
+| `built_entries` | `client_id, kind, key, name, row jsonb, books text[], rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
 | `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo) |
 | `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
 | `built_failures` | `client_id, piece_id, n, at, what, said` |

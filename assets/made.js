@@ -35,7 +35,7 @@ export function mountMade({ api, signin }) {
   /** What it reads, what it can change and who can open it: read before the press that turns it on. */
   function consent() {
     const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
-    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" };
+    const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, picks = [];
     const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), h("dl", {},
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
@@ -43,10 +43,11 @@ export function mountMade({ api, signin }) {
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       s.not.length ? row("What it doesn't do", s.not.map((n) => h("p", {}, n))) : null),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? " Only people who see those can open this." : " Anyone who may not see them opens it without them."}`) : null,
+    s.typed ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Who sees the money typed into it (${list(s.typed.of)})?`), h("span", {}, "You"), s.typed.roles.map((r) => { const id = `md-m-${r.id}`, i = h("input", { type: "checkbox", id, value: r.id, checked: r.sees }); picks.push(i); return h("label", { for: id }, i, r.name); })) : null,
     s.pairs.map((p) => h("p", { class: "md-warn" }, `${p.sees} shows prices and can write into something ${p.shown} shows. A person working in ${p.sees} could type a price where ${list(p.who)} would read it.`)),
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n });
+      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(picks.length ? { hide_money: picks.filter((i) => !i.checked).map((i) => i.value) } : {}) });
       if (status !== 200) return el.append(h("p", { class: "md-warn", role: "alert" }, d?.say ?? LOST));
       went(d.said, { piece: data.piece });
     }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
