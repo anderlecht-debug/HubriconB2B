@@ -42,7 +42,7 @@ export function mountDesk({ api, view, took, showSignin }) {
   }
 
   /** One press, kept. The row stays open with what was done on it and Undo, and its place in the folders is the new one. */
-  async function press(body, { keep = true } = {}) {
+  async function press(body, { keep = true, soft = null } = {}) {
     if (busy) return;
     busy = true;
     const f = frame(), all = [...f.querySelectorAll("[data-tp-right] button, [data-td-done]")].filter((b) => !b.disabled && !b.matches("[data-tp-back]"));
@@ -52,14 +52,20 @@ export function mountDesk({ api, view, took, showSignin }) {
     busy = false;
     for (const b of all) b.disabled = false;
     if (status === 401) return showSignin();
-    if (data?.view) took(data.view);
+    if (!soft && data?.view) took(data.view);
     if (status !== 200) { say(data?.say ?? FAIL); return false; }
-    if (!data.view) { const t = await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
+    soft?.(data.said, data.undo);
+    if (soft || !data.view) { const t = await api("GET", null).catch(() => ({})); if (t.data?.view) took(t.data.view); }
     if (!keep) st.open = null;
     settle(view(), st, { phone: onPhone() });
     paint(undefined, data.said ?? "");
     if (onPhone() && !st.open) closeThing(frame());
     return true;
+  }
+  /** A step in a piece of software of theirs (lib/software_door.js), or that step taken back. */
+  async function step(r, body) {
+    const back = Boolean(r.done), ok = await press({ software: { ...body.software, today: view().calendar } }, { soft: (said, undo) => { if (back) delete st.did[r.id]; else st.did[r.id] = { row: r, said, undo: undo ? { software: undo } : null }; } });
+    return ok;
   }
   const at = (r, more) => ({ press: { ...r.press, ...more } });
 
@@ -77,7 +83,9 @@ export function mountDesk({ api, view, took, showSignin }) {
     if (t.closest("[data-td-tick]")) return;
     const press1 = t.closest("[data-td-press]");
     if (press1) return void press(at(row(), JSON.parse(press1.dataset.tdPress)));
-    if (t.closest("[data-td-undo]")) { const r = row(); return void press(r.done.undo ?? at(r, { do: "undo" })); }
+    const act = t.closest("[data-td-act]");
+    if (act) { const r = row(); return void step(r, r.acts[Number(act.dataset.tdAct)].body); }
+    if (t.closest("[data-td-undo]")) { const r = row(); if (r.pane === "app") return void step(r, r.done.undo); return void press(r.done.undo ?? at(r, { do: "undo" })); }
     if (t.closest("[data-td-use]")) {
       const r = row(), prices = r.work.items.map((p) => ({ key: p.key, price: st.prices[r.id]?.[p.key] ?? startOf(p) }));
       if (await press(at(r, { do: "price", prices }))) delete st.prices[r.id];
