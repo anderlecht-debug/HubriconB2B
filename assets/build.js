@@ -7,13 +7,13 @@
  *        load(hash)        the screen of an address from the server, and the address becomes it: { status, html }
  *        taken(data, line) an answer that changed what is kept: the app draws it as it now stands and says so
  */
-import { lineSaid, passes } from "/lib/build_stage.js";
+import { lineSaid, passes, workForm } from "/lib/build_stage.js";
 
 const $ = (s, at = document) => at.querySelector(s);
 const FAIL = "That didn't go through. Try it again.";
 
 export function mountBuild({ api, load, taken, showSignin }) {
-  let asked = 0, held = false, late = null;
+  let asked = 0, held = false, late = null, open = false, talk = { at: null, lines: [] };
   const stage = () => $("[data-bs][data-at]"), said = (t) => { const p = $("[data-yours-said]"); if (p) p.textContent = t; };
   const tries = () => { try { return JSON.parse(stage()?.dataset.as || "{}"); } catch { return {}; } };
   const tabNow = () => $('[data-bs-tab][aria-selected="true"]')?.dataset.bsTab ?? "app";
@@ -29,11 +29,26 @@ export function mountBuild({ api, load, taken, showSignin }) {
     const where = !old.contains(on) ? null : on.id ? `#${CSS.escape(on.id)}` : on.dataset.knob ? `[data-knob="${on.dataset.knob}"]:checked` : null;
     const caret = words && on === words ? words.selectionStart : 0, typed = words?.value ?? "", y = scrollY;
     old.replaceWith(next);
+    dress();
     if (typed && $("textarea", next)) $("textarea", next).value = typed;
     for (const [s, top, left] of at) { const el = $(s, next); if (el) { el.scrollTop = top; el.scrollLeft = left; } }
     if (where) { const el = $(where, next); el?.focus({ preventScroll: true }); if (el?.matches("textarea")) el.setSelectionRange(caret, caret); }
     if (scrollY !== y) scrollTo({ top: y, behavior: "instant" });
   }
+  /** What only this page knows: what was said and done since it opened, and whether the controls are folded out on a phone. */
+  function dress() {
+    const box = $("[data-bs-talk]"), fold = $("[data-bs-fold]");
+    if (fold) { fold.setAttribute("aria-expanded", String(open)); fold.textContent = open ? "Less" : "More"; }
+    if (!box || talk.at !== stage()?.dataset.at) return;
+    for (const [mine, theirs] of talk.lines) {
+      const a = document.createElement("p"), b = document.createElement("p");
+      a.className = "hb-said"; a.textContent = mine; b.className = "hb-line"; b.textContent = theirs;
+      box.append(a, b);
+    }
+    if (talk.lines.length) box.scrollIntoView({ block: "nearest" });
+  }
+  const nowOn = () => Number(($("[data-bs-live]")?.textContent ?? "").replace(/\D/g, "") || NaN);
+
   /** Asked again with what is now tried; the newest answer wins, and one that comes while a thumb is held waits for it. */
   async function ask(hash) {
     const mine = ++asked;
@@ -58,6 +73,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (table?.dataset.whole !== "1") return;
     const lines = [...document.querySelectorAll("[data-bs-knobs] input[type=range][data-op]")].map((x) => ({ id: x.dataset.knob, op: x.dataset.op, line: "flip" in x.dataset ? -valueOf(x) : valueOf(x) }));
     let n = 0;
+    shut();
     for (const row of table.tBodies[0].rows) { const k = JSON.parse(row.dataset.k || "{}"), on = lines.every((l) => !Object.hasOwn(k, l.id) || passes(k[l.id], l.op, l.line)); row.hidden = !on; n += on; }
     const none = $("[data-bs-none]"), live = $("[data-bs-live]");
     if (none) none.hidden = n > 0;
@@ -101,17 +117,44 @@ export function mountBuild({ api, load, taken, showSignin }) {
     }
     const off = at("button[data-knob]");
     if (off) return void move(off.dataset.knob, off.dataset.v);
-    if (at("[data-bs-undo]")) { stage().dataset.as = ""; return void ask(hashOf({})); }
-    for (const [attr, what] of PRESS) { const b = at(`[${attr}]`); if (b) { const d = await send(what(b), b); if (d) taken(d); return; } }
-    // a row dealt with, and the same press takes it back
-    const row = at("[data-bs-done]");
-    if (!row) return;
-    const tr = row.closest("tr");
-    row.disabled = true;
-    const { status, data } = await api("POST", { work: { list: $("[data-build]").dataset.build, rows: [{ kind: tr.dataset.kind, key: tr.dataset.key, at: row.dataset.workAt }], set: { state: row.dataset.bsDone } } });
-    if (status === 401) return showSignin();
-    if (status !== 200) { row.disabled = false; return said(data.say ?? FAIL); }
-    await ask(location.hash);
+    if (at("[data-bs-fold]")) { open = !open; return dress(); }
+    if (at("[data-bs-undo]")) { talk.lines = []; stage().dataset.as = ""; return void ask(hashOf({})); }
+    for (const [attr, what] of PRESS) { const b = at(`[${attr}]`); if (b) { const d = await send(what(b), b); if (d) { talk.lines = []; taken(d); } return; } }
+    // the work on a row: its boxes open under it, one row at a time
+    const work = at("[data-bs-work]");
+    if (work) {
+      const open = work.getAttribute("aria-expanded") === "true";
+      shut();
+      if (open) return;
+      const tr = work.closest("tr"), w = JSON.parse(work.dataset.bsWork), line = document.createElement("tr");
+      line.className = "hb-wr";
+      line.innerHTML = `<td colspan="${tr.cells.length}">${workForm(w, $("th", tr).textContent)}</td>`;
+      tr.after(line);
+      work.setAttribute("aria-expanded", "true");
+      const first = $("input, select, button", line);
+      first.focus(); first.select?.();
+      return;
+    }
+    if (at("[data-bs-shut]")) { const b = $('[data-bs-work][aria-expanded="true"]'); shut(); return b?.focus(); }
+    const back = at("[data-bs-unrow]");
+    if (back) { const d = await send({ do: "unrow", id: back.dataset.bsUnrow }, back); if (d) { await ask(location.hash); said(d.said); } }
+  });
+  function shut() { $(".hb-wr")?.remove(); $('[data-bs-work][aria-expanded="true"]')?.setAttribute("aria-expanded", "false"); }
+  document.addEventListener("submit", async (e) => {
+    const form = e.target.closest?.("[data-bs-row]");
+    if (!form) return;
+    e.preventDefault();
+    const tr = form.closest("tr").previousElementSibling, line = $("[data-bs-row-said]", form), args = Object.fromEntries(new FormData(form));
+    // tried before it is on: it shows on the row as it would, and says it isn't kept
+    if ($("[data-build]").dataset.buildState !== "on" || $("[data-bs-on]")) {
+      const v = $("select", form)?.selectedOptions[0].text ?? Object.values(args)[0] ?? "", who = $(".hb-who > span", tr);
+      $(".hb-did", who)?.remove();
+      who.insertAdjacentHTML("beforeend", '<b class="hb-did"></b>');
+      $(".hb-did", who).textContent = `${v ? `${$(".hb-money", form) ? "$" : ""}${v}. ` : ""}Not kept yet. Turn it on first.`;
+      return shut();
+    }
+    const d = await send({ do: "row", list: $("[data-build]").dataset.build, kind: tr.dataset.kind, key: tr.dataset.key, args }, $("button[type=submit]", form), line);
+    if (d) { await ask(location.hash); said(d.said); }
   });
   document.addEventListener("submit", async (e) => {
     const form = e.target.closest?.("[data-bs-form]");
@@ -122,9 +165,14 @@ export function mountBuild({ api, load, taken, showSignin }) {
     const d = await send({ do: "say", at: stage().dataset.at, as: tries(), words }, $("button[type=submit]", form), $("[data-bs-said]", form));
     if (!d) return;
     box.value = "";
-    if (d.press) return void $(`[data-bs-${d.press}]`)?.click();
-    if (d.view) taken(d); else if (d.as) await ask(hashOf(d.as));
-    const line = $("[data-bs-said]");
-    if (line) line.textContent = d.heard ?? "";
+    if (d.press) { const b = $(`[data-bs-${d.press}]`) ?? (d.press === "undo" ? $("[data-own-back]") : null); return b ? b.click() : void ($("[data-bs-said]").textContent = { undo: "Nothing has been changed yet.", on: "It's on already.", off: "It isn't on yet." }[d.press]); }
+    if (d.view) return taken(d);
+    const was = nowOn();
+    if (!await ask(hashOf(d.as))) return;
+    const now = nowOn();
+    if (talk.at !== stage().dataset.at) talk = { at: stage().dataset.at, lines: [] };
+    const line = [words, `${d.heard}${now !== was && !Number.isNaN(now) && !Number.isNaN(was) ? ` ${now} on it now, ${was} before.` : ""}`];
+    talk.lines.push(line);
+    const box2 = $("[data-bs-talk]"); if (box2) { const n = talk.lines; talk.lines = [line]; dress(); talk.lines = n; }
   });
 }
