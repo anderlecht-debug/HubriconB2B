@@ -27,6 +27,8 @@ import { mountGetOut } from "/assets/get-out.js";
 import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
+import { mountSoftware } from "/assets/software.js";
+import { mountThreePart } from "/assets/three-part.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
@@ -133,7 +135,7 @@ const half = mountHalf();   // an action's form, half filled (assets/owner-half.
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
-let work = null;
+let work = null, software = null;
 /** The open gap's detail sits beside the list on a desk, and under its own row on a phone, where beside is off the screen. */
 function placeGap(card = $("[data-gaps]")) {
   if (!card) return;
@@ -174,6 +176,7 @@ function draw({ glide = false } = {}) {
   // a grid opens on its latest months: the older ones are a scroll to the left
   for (const g of document.querySelectorAll(".ws-scroll:has(> .ws-pivot)")) g.scrollLeft = g.scrollWidth;
   pages?.drawn();
+  software?.drawn();
   aiHere?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
@@ -1222,6 +1225,11 @@ mountShape({ post: (body) => api("POST", body), signin: () => showSignin(),
 // many tools in Built: found by a word, and put in the owner's own groups (lib/shelf.js)
 mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
   async drawn(next, words) { view = next; if (businessNow() != null) await loadBusiness(); draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
+// a piece of software of their own: tried, turned on, worked in, changed (lib/software_door.js)
+mountThreePart();
+software = mountSoftware({ api, today, signin: () => showSignin(), address: businessNow, went: () => { todayMoved = true; },
+  async fresh() { const { status, data } = await api("GET"); if (status === 200) { view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
+  html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html } }; } });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
