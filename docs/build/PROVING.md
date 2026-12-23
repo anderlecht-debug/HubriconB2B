@@ -74,17 +74,21 @@ be heard. That is the ear's own test, next.
 
 ### The ear
 
-What Hubris takes a sentence to mean is learned, with no AI service, from about 1,200 invented sentences in [measured] [count]
+What Hubris takes a sentence to mean is learned, with no AI service, from about 2,200 invented sentences in [measured] [count]
 `data/ear.json` (`lib/ear.js`). `node scripts/trial/ear.mjs` puts 100 other sentences to it, through the path a gap said [measured] [count]
 in the app takes. An agent that had seen neither the ear nor its lessons wrote them, in the voices of 15 invented [measured] [count]
 people. They are never moved into the lessons, and a test fails if one is.
 
-| Sentences the ear was never taught | The rules before | The ear now | Basis |
-|---|---|---|---|
-| Asking for something Hubris builds: the right list | 2 of 72 | 46 of 72 | [measured: on invented sentences] [count] |
-| The same: another list | 14 of 72 | 5 of 72 | [measured: on invented sentences] [count] |
-| The same: nothing | 56 of 72 | 21 of 72 | [measured: on invented sentences] [count] |
-| Asking for something no part serves: rightly nothing | 25 of 28 | 26 of 28 | [measured: on invented sentences] [count] |
+| Sentences the ear was never taught | The rules first | Before 2026-12-22 | Now | Basis |
+|---|---|---|---|---|
+| Asking for something Hubris builds: the right list | 2 of 72 | 46 of 72 | 45 of 72 | [measured: on invented sentences] [count] |
+| The same: another list | 14 of 72 | 4 of 72 | 8 of 72 | [measured: on invented sentences] [count] |
+| Of those, claimed and not asked back as a guess | not counted | 2 | 1 | [measured: on invented sentences] [count] |
+| The same: nothing | 56 of 72 | 22 of 72 | 19 of 72 | [measured: on invented sentences] [count] |
+| Asking for something no part serves: rightly nothing | 25 of 28 | 26 of 28 | 26 of 28 | [measured: on invented sentences] [count] |
+
+Since 2026-12-22 a reading that is not sure is shown as a guess with the closest choices beside it, never as the answer.
+Two of the 72 were seen while that was built, and nothing was taught from them. [measured] [count]
 
 The lessons and the test sentences were written by the same AI model, so this says how the ear does on sentences like
 them. Owners' own words replace them once owners agree to it. [inference]
@@ -115,10 +119,10 @@ So the words of an owner who talks that way are the AI builder's to read (`lib/a
 
 | `roundabout`: lists said to be sure enough that nothing asks again (2026-12-22) | Before | Now | Basis |
 |---|---|---|---|
-| Said to be sure | 10 | 4 | [measured: on invented sentences] [count] |
-| Of those, not what was asked | 9 | 3 | [measured: on invented sentences] [count] |
+| Said to be sure | 10 | 3 | [measured: on invented sentences] [count] |
+| Of those, not what was asked | 9 | 2 | [measured: on invented sentences] [count] |
 
-A word the list does not use now makes the reader unsure, and the list's own line names the word. The 3 left come from the ear, [measured: on invented sentences] [count]
+A word the list does not use now makes the reader unsure, and the list's own line names the word. The 2 left come from the ear, [measured: on invented sentences] [count]
 which hears a shared list (late payers, stock running low) in a sentence about the shop's own things. The list is shown with the line it is drawn at before the owner turns it on.
 
 The bench also puts a few asks for a board or a calendar to the same shops (`views`). They were written beside the reader, so they show only that nothing was lost.
