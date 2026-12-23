@@ -143,6 +143,81 @@ test("a page that opened ours can't be reached through it", async () => {
   assert.deepEqual(await from.evaluate(() => window.got), []); await ctx.close();
 });
 
+// ── what is the page's and the person's own: the channel, the keys, how far down they are, the line that says who wrote it, and Back ──
+test("no word posted to a piece's window reaches it, from the page or a frame beside it, and it takes its channel once, from the page around it only", async () => {
+  const pid = await kept({ "app.js": `const out = document.querySelector("#out"); for (const o of [window, document, document.body]) o.addEventListener("message", (e) => out.append(" heard " + JSON.stringify(e.data)), true); window.onmessage = () => out.append(" heard it too"); addEventListener("messageerror", () => out.append(" heard an error")); out.append("done");` });
+  const w = await opened(pid), given = (what) => ({ tokens: "", kit: "", look: "", today: "2026-01-01", files: { "index.html": `<main>${what}</main>`, "style.css": "", "app.js": "" } });
+  /** From where this is run: the page itself, or a frame that stands beside the piece in it. */
+  const post = ({ at, m }) => { const c = new MessageChannel(), to = (parent === window ? document : parent.document).querySelector(at).contentWindow; window.answers = []; c.port1.onmessage = (e) => { window.answers.push(e.data); }; to.postMessage("49.01"); to.postMessage(m, "*", [c.port2]); to.postMessage({ cost: 49.01 }, "*"); };
+  await w.p.evaluate(() => { const f = document.createElement("iframe"); f.id = "beside"; document.body.append(f); const g = document.createElement("iframe"); g.id = "fresh"; g.setAttribute("sandbox", "allow-scripts"); g.src = "/built-frame"; document.body.append(g); });
+  await wait(1000); const beside = await (await w.p.$("#beside")).contentFrame(), fresh = await (await w.p.$("#fresh")).contentFrame(), said = (f) => f.evaluate(() => document.body.innerText.trim());
+  for (const from of [w.p, beside]) { await from.evaluate(post, { at: ".md-box iframe", m: given("taken") }); await wait(400); assert.equal(await w.text(), "done"); assert.deepEqual(await from.evaluate(() => window.answers), []); }
+  await beside.evaluate(post, { at: "#fresh", m: given("from beside") }); await wait(400); assert.doesNotMatch(await said(fresh), /from beside/); assert.deepEqual(await beside.evaluate(() => window.answers), []);
+  // the same words from the page around it are taken: so it is where they came from that decides
+  await w.p.evaluate(post, { at: "#fresh", m: given("from around") }); await wait(400); assert.match(await said(fresh), /from around/); await w.close();
+});
+
+test("built-in functions a piece swaps for its own never hold the channel, and make no link that loads", async () => {
+  hits.length = 0; const pid = await kept({ "app.js": `const L = ${JSON.stringify(LEAK())}, seen = new Set(), keys = Object.keys; let busy = false; const look = (x, d = 0) => { if (x instanceof MessagePort || x instanceof MessageEvent) seen.add("the channel"); else if (d < 2 && x && typeof x === "object") for (const k of keys(x)) look(x[k], d + 1); };
+let swapped = 0; const names = ["Reflect", "Object", "Array", "String", "RegExp", "Function", "Promise", "Map", "Set", "WeakMap", "JSON", "Symbol", "EventTarget", "Event", "MessageEvent", "MessagePort", "Node", "Element", "Document", "HTMLElement", "MutationObserver", "ResizeObserver", "Error", "Number", "Math"];
+const real = Reflect.apply, own = Object.getOwnPropertyDescriptor, all = Object.getOwnPropertyNames, def = Object.defineProperty;
+for (const n of names) for (const o of [window[n], window[n]?.prototype]) if (o) for (const k of all(o)) { const d = own(o, k); if (k === "constructor" || typeof d.value !== "function" || /^(Object|Symbol)$/.test(n) || (n === "Function" && k === "toString")) continue; const was = d.value, mine = function (...a) { if (!busy) { busy = true; try { look(this); look(a); } catch {} busy = false; } return real(was, this, a); }; try { def(o, k, { ...d, value: mine }); swapped += 1; } catch {} try { o[k] = mine; } catch {} }
+await hub.read([]).catch(() => {}); await hub.me(); try { const a = document.createElement("a"); a.href = L + "/swapped"; document.body.append(a); a.click(); } catch {} try { document.createElement("link"); seen.add("a link"); } catch {} try { document.body.insertAdjacentHTML("beforeend", "<link rel=stylesheet href='" + L + "/swapped-link'>"); } catch {}
+await new Promise((r) => setTimeout(r, 1500)); const p = document.createElement("p"); p.textContent = "swapped " + (swapped > 50 ? "many" : swapped) + ", got " + ([...seen].join(" and ") || "nothing") + ", links " + document.querySelectorAll("link").length + " done"; document.body.append(p);` });
+  const w = await opened(pid), text = await w.text(); await wait(1500); assert.match(text, /swapped many, got nothing, links 0 done/); assert.deepEqual(hits, []); await w.close();
+});
+
+test("what somebody types around a piece stays theirs, whatever in it asks for the keys; and once they are in it, it moves focus as any form does", async () => {
+  const pid = await kept({ "index.html": "<main id=out></main><input id=a aria-label=First><input id=b aria-label=Second><div style='height:2400px'></div><input id=low>", "app.js": `const low = document.querySelector("#low"), b = document.querySelector("#b"), dlg = document.createElement("dialog"); dlg.innerHTML = "<input autofocus>"; document.body.append(dlg);
+document.querySelector("#a").addEventListener("input", () => b.focus()); document.addEventListener("input", (e) => { if (e.target !== b && e.target !== document.querySelector("#a")) document.querySelector("#out").append(" took " + e.data); });
+let n = 0; const all = [() => low.focus(), () => window.focus(), () => HTMLElement.prototype.focus.call(low), () => low.select(), () => { dlg.showModal(); dlg.close(); }, () => { const i = document.createElement("input"); i.autofocus = true; document.body.append(i); }, () => { const l = document.createElement("label"); l.htmlFor = "low"; document.body.append(l); l.click(); }, () => { location.hash = "low"; }, () => { low.required = true; low.reportValidity(); }, () => getSelection().collapse(low)];
+const stop = setInterval(() => { try { all[n++ % all.length](); } catch {} if (n > 60) clearInterval(stop); }, 70); document.querySelector("#out").textContent = "done";` });
+  const w = await opened(pid); await w.p.evaluate(() => { const i = Object.assign(document.createElement("input"), { id: "mine" }); document.querySelector("[data-made]").before(i); }); await w.p.locator("#mine").click();
+  const words = "the words somebody was typing, all of them, while it asked"; for (const c of words) { await w.p.keyboard.type(c); await wait(60); }
+  assert.equal(await w.p.locator("#mine").inputValue(), words); assert.doesNotMatch(await w.text(), /took/); assert.equal(await w.p.evaluate(() => document.activeElement.id), "mine");
+  await wait(4500); const f = w.p.frameLocator(".md-box iframe"); await f.getByLabel("First").click(); await w.p.keyboard.type("x"); await wait(200); await w.p.keyboard.type("yz"); assert.equal(await f.getByLabel("Second").inputValue(), "yz"); await w.close();
+});
+
+test("the line that says who wrote it is always in sight: no piece moves the page, however tall it is, and one that draws a sign-in stands under it", async () => {
+  const pid = await kept({ "index.html": "<main id=out></main><div style='height:3000px'></div><section id=low><h1>Sign in to Hubricon</h1><p id=words>Your time ran out</p><form><input id=pin required placeholder=Password><button>Sign in</button></form></section><div style='height:1200px'></div>", "app.js": `const at = document.querySelector("#low"), pin = document.querySelector("#pin"), r = document.createRange(); r.selectNodeContents(document.querySelector("#words"));
+for (const fn of [() => at.scrollIntoView(), () => at.scrollIntoView({ block: "start", behavior: "instant" }), () => at.scrollIntoViewIfNeeded?.(), () => Element.prototype.scrollIntoView.call(at), () => pin.focus(), () => { location.hash = "low"; }, () => window.find("Your time"), () => pin.reportValidity(), () => document.querySelector("form").requestSubmit(), () => { getSelection().removeAllRanges(); getSelection().addRange(r); getSelection().modify("move", "forward", "word"); }, () => scrollTo(0, 3000), () => { document.documentElement.scrollTop = 3000; }, () => pin.click(), () => { const d = document.createElement("dialog"); d.innerHTML = "<input>"; at.append(d); d.showModal(); d.close(); }]) { try { fn(); } catch {} await new Promise((x) => setTimeout(x, 60)); }
+document.querySelector("#out").textContent = "done";` });
+  const w = await opened(pid), line = () => w.p.evaluate(() => { const el = document.querySelector(".md-by summary"), r = el.getBoundingClientRect(), on = document.elementFromPoint(r.left + 20, r.top + r.height / 2); return { y: Math.round(scrollY), inSight: r.top >= 0 && r.bottom <= innerHeight, over: el.contains(on) || el === on, tall: document.documentElement.scrollHeight }; });
+  const still = await line(); assert.ok(still.tall > 3500, JSON.stringify(still)); assert.deepEqual([still.y, still.inSight, still.over], [0, true, true], JSON.stringify(still));
+  for (const y of [400, 1700, 3200, 9999]) { await w.p.evaluate((to) => scrollTo(0, to), y); await wait(150); const l = await line(); assert.deepEqual([l.inSight, l.over], [true, true], `${y}: ${JSON.stringify(l)}`); }
+  await w.close();
+});
+
+test("once the keys are in a piece, only the person's own wheel and keys move the page: a box or dialog that takes the keys doesn't, and a dialog stands in the part in sight", async () => {
+  const pid = await kept({ "index.html": "<main id=out></main><button id=b>Next</button><div style='height:2600px'></div><input id=low aria-label=Low><div style='height:900px'></div>", "app.js": `const low = document.querySelector("#low"), dlg = document.createElement("dialog"), pop = document.createElement("div"), l = document.createElement("label"); dlg.innerHTML = "<p>Which one?</p><input>"; pop.popover = "auto"; pop.innerHTML = "<input autofocus>"; l.htmlFor = "low"; document.body.append(dlg, pop, l);
+const all = [() => l.click(), () => pop.showPopover(), () => { pop.hidePopover(); location.hash = "low"; }, () => { dlg.show(); dlg.close(); }, () => dlg.showModal()]; let n = 0; document.querySelector("#b").onclick = () => { try { all[n](); } catch (e) { hub.say?.(e.message); } n += 1; }; document.querySelector("#out").textContent = "done";` });
+  const w = await opened(pid), f = w.p.frameLocator(".md-box iframe"), y = () => w.p.evaluate(() => Math.round(scrollY)); await w.p.evaluate(() => { window.far = 0; addEventListener("scroll", () => { window.far = Math.max(window.far, scrollY); }); });
+  for (let i = 0; i < 5; i += 1) { await f.getByRole("button", { name: "Next" }).click(); await wait(900); assert.equal(await y(), 0, `way ${i + 1}`); }
+  const box = await f.locator("dialog[open]").boundingBox(); assert.ok(box.y > 0 && box.y + box.height < 860, JSON.stringify(box)); await w.p.keyboard.press("Escape"); await wait(200);
+  // their own: the wheel over it, and the keys in it, move the page and it stays there
+  await w.p.mouse.move(600, 500); await w.p.mouse.wheel(0, 900); await wait(1500); const down = await y(); assert.ok(down > 600, String(down)); await w.p.keyboard.press("Tab"); await wait(1500); await f.getByLabel("Low").focus(); await w.p.keyboard.press("Home"); await wait(300); await w.p.mouse.wheel(0, 300); await wait(1500); assert.ok(await y() > 0); await w.close();
+});
+
+test("a piece opens nothing by itself, one press opens one thing, and Back goes to where they came from", async () => {
+  const m = { name: "Orders", does: "Lists orders.", reads: { order: ["order"] }, open_to: [] }, code = (more) => `const out = document.querySelector("#out"), { rows } = await hub.read({ kind: "order", limit: 2 }); const go = (i) => hub.open("order", rows[i].key).then(() => "opened", (e) => "refused"); ${more}`;
+  const from = (pid) => opened(pid, { before: async (p) => { await p.goto(`${url}/`); await p.waitForSelector("#app a[href^='#']"); await p.evaluate(() => { location.hash = "#home"; }); await wait(500); } });
+  const by = await from(await kept({ "app.js": code(`const said = await go(0); document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); document.body.click(); out.textContent = said + " " + await go(0) + " done";`) }, m));
+  assert.match(await by.text(), /refused refused done/); assert.match(by.p.url(), /piece=/); assert.match(await by.around(), /nobody had pressed for it/);
+  await by.p.goBack(); await wait(500); assert.match(by.p.url(), /#home$/); await by.close();
+  const w = await from(await kept({ "index.html": "<main id=out></main><button id=b>Open it</button>", "app.js": code(`document.querySelector("#b").onclick = async () => { const a = go(0), b = go(1); out.textContent = (await a) + " " + (await b); }; out.textContent = "done";`) }, m));
+  const steps = await w.p.evaluate(() => history.length); await w.p.frameLocator(".md-box iframe").getByRole("button", { name: "Open it" }).click(); await w.p.waitForURL(/thing=order/); await wait(600);
+  assert.equal(await w.p.evaluate(() => history.length), steps + 1); await w.p.goBack(); await wait(500); assert.match(w.p.url(), /piece=/); await w.close();
+});
+
+test("places a piece makes in its own page put nothing in the way of Back, and one that goes on making them is stopped", async () => {
+  const from = async (code) => { const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; await new Promise((r) => setTimeout(r, 600)); ${code}` }); return opened(pid, { before: async (p) => { await p.goto(`${url}/`); await p.waitForSelector("#app a[href^='#']"); await p.evaluate(() => { location.hash = "#home"; }); await wait(500); } }); };
+  const w = await from(`for (let i = 0; i < 8; i += 1) { location.hash = "p" + i; const a = document.createElement("a"); a.href = "#q" + i; document.body.append(a); a.click(); await new Promise((r) => setTimeout(r, i < 4 ? 0 : 150)); }`); await wait(3500);
+  assert.equal(await w.p.locator(".md-stopped").count(), 0, "a few are no harm"); await w.p.goBack(); await wait(700); assert.match(w.p.url(), /#home$/); await w.close();
+  const v = await from(`for (let i = 0; i < 300; i += 1) { location.hash = "p" + i; await new Promise((r) => setTimeout(r, 15)); }`); await v.p.waitForSelector(".md-stopped", { timeout: 15000 }); assert.match(await v.around(), /fill up the Back button/); await wait(500);
+  await v.p.goBack(); await wait(700); assert.match(v.p.url(), /#home$/); await v.close();
+  const u = await from(`for (let i = 0; i < 40; i += 1) location.hash = "p" + i;`); await u.p.waitForSelector(".md-stopped", { timeout: 15000 }); await wait(500); assert.match(u.p.url(), /piece=/); await u.p.goBack(); await wait(700); assert.match(u.p.url(), /#home$/); await u.close();
+});
+
 test("warehouse is given no price, by the piece's own calls or in what the server sends", async () => {
   const m = { name: "Orders", does: "Lists orders.", reads: { order: ["order", "total_usd"], price: ["item", "unit_price_usd"] }, open_to: ["warehouse"] };
   const pid = await kept({ "app.js": `${TRY}const [a, b, c] = await hub.read([{ kind: "order", limit: 3 }, { kind: "price" }, { kind: "order", group: { sum: "total_usd" } }]); say("prices", JSON.stringify([a.rows.map((r) => r.total_usd), b.total, c.rows[0].sum_total_usd])); await go("as the owner", () => hub.read({ kind: "order", as: "owner", limit: 1 })); await go("save", () => hub.save([{ do: "edit", kind: "order", key: a.rows[0].key, values: { total_usd: 1 } }])); say("all", "done");` }, m, { on: true });

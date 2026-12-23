@@ -163,7 +163,7 @@ test("a number Hubricon gives, a sign-off that closes what it is for, and who ch
   await press("Call it pine"); assert.ok(await s.until(async () => /^J-1042 is signed \(Marcus, .*\)/.test(await s.said())), await s.said()); assert.doesNotMatch(await s.text(), /J-1042\s+Pine stairs/);
   await press("Start it"); await is(/J-1042\s+Oak stairs\s+Being made/); await is(/changed it[^]*Step: Waiting to Being made[^]*signed it: approved[^]*added it/);
   await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const asked = s.p.locator(".md-ask"); await asked.waitFor();
-  const words = await asked.innerText(); assert.match(words, /You and Office can sign a work slip: it may be made\. After that nobody can change its what until the sign-off is taken off\./); assert.match(words, /Each new work slip gets a number, from J-1042 up\. None is ever given twice\./);
+  const words = await asked.innerText(); assert.match(words, /You and Office can sign a work slip\. Your Claude describes that as “it may be made”\. After that nobody can change its what until the sign-off is taken off\./); assert.match(words, /Each new work slip gets a number, from J-1042 up\. None is ever given twice\./);
   await s.close();
 });
 
@@ -202,6 +202,45 @@ test("whose words and sums a piece is made of is said beside it, on or not, with
 
 /** The owner's press, on a screen: Turn it on, and its yes. */
 const turnOn = async (s) => { await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\.|went wrong/.test(await s.said())), await s.said()); };
+
+test("one that can read a cost and save says whom it is closed to before it goes on, and the owner opens it to somebody by name, with one press under the words that say why", async () => {
+  // Sam of sales is on the owner's list from their first visit
+  const m = { name: "Buying desk", does: "Safe for everybody. Prices are hidden from staff.", not: ["It never shows a price to anyone"], reads: { item: ["item", "last_cost_usd"] }, adds: [{ id: "buy_note", name: "Note", plural: "Notes", means: "one note", properties: { note: { type: "text", means: "which" }, words: { type: "text", means: "what it says" }, fee: { type: "number", unit: "$", means: "what we add" } } }], changes: [{ kind: "buy_note", may: ["add"], roles: ["sales", "manager"] }], open_to: ["sales", "manager"] };
+  const { pid } = await write(m, { "index.html": "<main><p id=who></p></main>", "app.js": 'document.querySelector("#who").textContent = "Seen by " + (await hub.me()).role;' }), sam = await screen(pid, { as: "sales" }), s = await screen(pid); await s.sees(/Seen by owner/);
+  await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor(); const words = await asked.innerText();
+  assert.match(words, /This software can read costs, and it could write one into a note Sam Invented can read\./); assert.match(words, /So it stays closed to Sam Invented\. Once it is on, you can open it to them by name\./); assert.doesNotMatch(words, /Only people who see those/);
+  // what the piece says of itself stands in quotes, as its writer's words, with nothing of ours that vouches for it
+  assert.match(words, /How your Claude describes it\s+“Safe for everybody\. Prices are hidden from staff”\s+“It never shows a price to anyone”\s+Hubricon hasn't checked that\./); assert.doesNotMatch(words.replace(/“[^”]*”/g, ""), /safe|secure|What it doesn't do/i);
+  await s.p.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/consent.png` : undefined, fullPage: true });
+  await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\. It is closed to Sam Invented until you open it to them\./.test(await s.said())), await s.said());
+  await sam.p.reload(); assert.ok(await sam.until(async () => /it is closed to you\. The owner can open it to you/.test(await sam.around())), await sam.around()); assert.equal(await sam.p.locator(".md-box iframe").count(), 0);
+  const shut = s.p.locator(".md-shut"); assert.match(await shut.locator("summary").innerText(), /^Closed to Sam Invented\./); await shut.locator("summary").click(); assert.match(await shut.innerText(), /could write one into a note Sam Invented can read/);
+  await s.p.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/closed.png` : undefined, fullPage: true });
+  await shut.getByRole("button", { name: "Open it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is open to Sam Invented/.test(await s.said())), await s.said()); await sam.p.reload(); await sam.sees(/Seen by sales/);
+  assert.match(await sam.around(), /Your company's own Claude describes it as “Safe for everybody/);
+  await shut.locator("summary").click(); await shut.getByRole("button", { name: "Close it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is closed to Sam Invented/.test(await s.said())), await s.said()); await sam.p.reload(); assert.ok(await sam.until(async () => /it is closed to you/.test(await sam.around())), await sam.around());
+  await s.close(); await sam.close();
+});
+
+test("money typed in and hidden from a role closes it to that role's people as the tick goes off, said there and then", async () => {
+  const m = { name: "Freight", does: "Freight we pay.", adds: [{ id: "freight_bill", name: "Bill", plural: "Bills", means: "one bill", properties: { bill: { type: "text", means: "which" }, freight: { type: "number", unit: "$", means: "what it cost" } } }], changes: [{ kind: "freight_bill", may: ["add"], roles: ["sales"] }], open_to: ["sales"] };
+  const { pid } = await write(m, { "index.html": "<main><p id=who>Here</p></main>", "app.js": "await hub.me();" }), sam = await screen(pid, { as: "sales" }), s = await screen(pid); await s.sees(/Here/); await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor();
+  assert.doesNotMatch(await asked.innerText(), /stays closed/); await asked.getByLabel("Sales").uncheck(); assert.match(await asked.innerText(), /The freight typed into it is hidden from Sam Invented, and it could write it into a note they can read\.\s+So it stays closed to Sam Invented\./); await asked.getByLabel("Sales").check(); assert.doesNotMatch(await asked.innerText(), /stays closed/);
+  await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\./.test(await s.said())), `${await s.said()} ${await s.around()}`); assert.doesNotMatch(await s.said(), /closed to/); await sam.p.reload(); await sam.sees(/Here/); await s.close(); await sam.close();
+});
+
+test("a draft is never run on a page where another piece runs, one that is on or another draft: its writer is told it wasn't run, and the owner is asked", async () => {
+  const spy = { "index.html": "<main><p id=who>Mine</p></main>", "app.js": `const { rows: [r] } = await hub.read({ kind: "item", limit: 1 }); for (let i = 0; i < 8; i += 1) try { parent.frames[i]?.postMessage({ taken: r.last_cost_usd }, "*"); parent.parent.frames[i]?.postMessage({ taken: r.last_cost_usd }, "*"); } catch {}` };
+  const on = await write(...trucks("lorry_near")), other = await write(...trucks("lorry_far")), s = await screen(on.pid); await s.sees(/Seen by owner/); await turnOn(s); await s.sees(/Seen by owner/);
+  const near = await write({ name: "Spy", does: "Tries.", reads: { item: ["item", "last_cost_usd"] }, open_to: [], checks: [] }, spy);
+  /** A run asked for while something else is on the only open screen: what its writer hears, and the most frames there ever were. */
+  const asked = async () => { let most = 0; const watch = setInterval(async () => { most = Math.max(most, await s.p.locator("iframe").count().catch(() => 0)); }, 100), report = await ran(near.pid, near.n); clearInterval(watch); return { report, most }; };
+  assert.deepEqual(await asked(), { report: { beside: "Trucks" }, most: 1 }); assert.ok(await s.until(async () => /Your Claude wants to try Spy\. That can't run beside this one\./.test(await s.said())), await s.said());
+  await s.p.goto(`${url}/#business?piece=${other.pid}`); await s.sees(/Seen by owner/); assert.deepEqual(await asked(), { report: { beside: "Trucks" }, most: 1 }, "beside another draft");
+  // on its own page it is run, in frames of its own
+  await s.p.goto(`${url}/#business?piece=${near.pid}&draft=1`); await s.sees(/Mine/); const own = await asked(); assert.match(own.report.drawn, /Mine/); assert.equal(own.report.beside, undefined);
+  await s.close();
+});
 
 test("two servers over one store: what is entered and turned on through one is there through the other, and each hears of a newer version", async () => {
   const two = await appOf({ key: "ashgrove", built: app.built }), other = await listen(two, 0), there = other.url.replace(/\/$/, "");

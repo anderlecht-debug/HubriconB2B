@@ -68,24 +68,50 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 ### Who may open it
 
 - `open_to`, checked at every open and every call, because a person's role can change.
-- **A piece that reads any cost or price and may save anything opens only for people who see them.** A piece that reads
-  prices and saves nothing may be opened to staff, with the prices left out. Refused in the manifest check, at Turn it on and
-  at every call.
+- **A piece that can read money and can also save is closed by itself to every person who may not see that money.** So is one that
+  only shows what such a piece writes: reading money carries on through pieces, words included, however many stand between
+  (`shapeOf` in `lib/built/manifest.js`, `carries` and `words`). Money typed in and hidden from a role counts too.
+  - It is judged by the people on the owner's list and what each of them sees, not by what their role usually sees, and asked
+    again at every open and every call. So a change to somebody's sight holds from their next press.
+  - The server refuses them. The page only says so.
+  - **The owner opens it to somebody by name**, in one press, under the words that say what could happen: "This software can read
+    costs, and it could write one into a note Sam can read." That is kept on the piece (`let_in`) for the role and sight that
+    person had and for the money they were told of. When any of those is no longer so, it is closed again.
+  - The same words stand on the Turn it on screen, with whom another piece closes to because of this one. Nothing there says or
+    suggests that a piece is safe.
+- **What was entered while a piece could read money keeps that** (`books` on the entry): `costs` and `prices` hide the money on it,
+  and `words:costs` and the like keep a later version closed. A mark is never lost, not even when a save is undone.
+- A piece that saves nothing may be opened to anyone, with the money left out. Staff who need to work in something that holds prices get
+  a second piece that doesn't read them.
 - **Money typed into a piece is not a price from the books.** In what a piece keeps, a number whose unit is money is money, and
-  nothing else is: no word in a name or a note makes it so. The roles the piece is open to see it. On the Turn it on screen the
-  owner can say which of them don't (`hide_money` on the piece), and every read, sort and sum holds to that.
+  nothing else is. The roles the piece is open to see it. On the Turn it on screen the owner can say which of them don't
+  (`hide_money` on the piece): every read, sort and sum holds to that, and the piece closes to them.
 - **A price can't be copied into such money by code.** A piece that reads a cost or price can't change money that somebody
-  without sight of prices sees in another piece. That is refused at every write and at Turn it on, whichever came first. What was
-  saved while a piece could read one carries that mark (`books` on the entry), so a later version doesn't show it either.
-- Staff who need to work in something that holds prices get a second piece that doesn't read them.
-- Two pieces can still pass a price on: somebody who sees prices types one, in one piece, into words another piece shows to staff.
-  Whichever of the two is turned on second says so first.
+  without sight of prices sees in another piece. That is refused at every write and at Turn it on, whichever came first.
+
+### What was signed
+
+What is signed keeps its content and its meaning. A draft that changes a signed value, renames a choice under a signature, or changes
+what the sign-off means or a unit it stands on, can't go on over it, and what was changed while trying is left out. The Turn it on screen
+says so before the press. It also says when a version stops numbering something, or stops keeping a kind that holds signed things
+(`strays` and `losesOf` in `lib/built/check.js`).
 
 ### On the page
 
 The frame is as tall as what the piece draws, up to 12,000 px, and the page around it does the scrolling. The page tells the frame
 which part of it is in sight, and a side sheet or a question stands there. The piece is told the size of its own frame and nothing
 of the page. A piece whose height follows its own frame is stopped growing after five steps.
+
+What is the person's own stays theirs, whatever a piece does:
+
+- **The line that says who wrote it is always in sight.** It stands at the top of the window however far down they are, and a sign-in that a
+  piece draws stands under it. What a piece says of itself (its line, what it doesn't do, what a sign-off means) is in quotes, as its
+  writer's words, never under a heading of ours.
+- **How far down they are.** Code in the frame can't scroll the page. Where a browser would do it by itself, because code moved focus or went to a
+  place in its own page, the page goes back to where they were.
+- **The keys.** Nothing in a piece takes focus while they type around it. If it gets it without a press or Tab, the page takes it back.
+- **Back.** A place a piece makes in its own page (`#x`) is taken back at once, by the frame and not the page, so it can never move the person.
+  One that makes more than 20 in two seconds is stopped. `hub.open` needs a press, and one press opens one thing.
 
 ## 4. What is refused
 
@@ -108,6 +134,9 @@ network, pop-ups, downloads, forms or way to move the page around it. What it pr
   address early, payment requests, remote voices, frames within the frame, new script elements.
 - The page always says beside a piece that the owner's own Claude wrote it, sums included, and lists what it works with and the file
   each field comes from. Nothing of ours around a piece speaks for what it adds up.
+- **The frame takes its channel once, and only from the page around it.** No message posted to its window reaches the piece, from anywhere.
+- **A draft is never run on a page where something else runs**, one that is on or another draft. The writer is told it wasn't run, and
+  the owner is offered to open it.
 - The page never acts on anything the frame says but the calls in section 3 and a description of what is on the screen, for paper. Turning on, taking out and putting back are presses
   outside the frame.
 
@@ -131,7 +160,8 @@ turns software on.
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. The runs
 are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
-out of time is said to be that, never a fault. With no screen open it says the piece has not been run.
+out of time is said to be that, never a fault. Everything a run drew or said, as any role, stands between two lines made up fresh for that
+answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run.
 
 ## 6. When it breaks
 
@@ -166,9 +196,9 @@ on with no policy, and is reached by the server only.
 | Table | Holds |
 |---|---|
 | `built_business` | One line a business: the line every write waits its turn on, the counts ids are made from, the stamp, and when a Build screen was last open |
-| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `rev`, when it was taken out |
+| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `rev`, when it was taken out |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
-| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `rev`. One index gives a name to one thing among those that stand |
+| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `rev`. One index gives a name to one thing among those that stand |
 | `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev` |
 | `built_numbers` | The next number of each kind Hubricon numbers |
 | `built_saves`, `built_changes` | Who saved what, and both sides of each change: the history, and undo |

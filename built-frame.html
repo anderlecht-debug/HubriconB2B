@@ -42,10 +42,22 @@
 
   // ── what is the person's alone: a press, where they type, how far down the page they are, and what Back goes back to ──
   // The page is told of each press and key a person really made in here (isTrusted can't be made up), for what may only follow one
-  for (const n of ["pointerdown", "keydown"]) G.addEventListener(n, (e) => { if (e.isTrusted && port) send({ pressed: true }); }, true);
+  for (const n of ["pointerdown", "keydown"]) G.addEventListener(n, (e) => { if (e.isTrusted && port) send({ pressed: true, pointer: n === "pointerdown" }); }, true);
+  // and of each wheel, key and drag, which may move the page. A scroll that follows none of them and comes with focus moved by code is the piece's (took), and is put back
+  let took = -1e9, down = null, calm = false;
+  for (const n of ["pointerdown", "keydown"]) G.addEventListener(n, (e) => { if (e.isTrusted) down = { at: performance.now(), el: e.target, tab: e.key === "Tab" }; }, true);
+  G.addEventListener("focusin", (e) => { const now = performance.now(), own = down && now - down.at < 60 && (down.tab || e.target === down.el || e.target.contains(down.el)); if (!own && !calm) took = now; }, true);
+  let told_ = -1e9; for (const n of ["wheel", "keydown", "touchmove", "pointermove"]) G.addEventListener(n, (e) => { const now = e.timeStamp; if (e.isTrusted && port && (n !== "pointermove" || e.buttons) && (n !== "keydown" || /^(Arrow|Page|Home$|End$|Tab$)/.test(e.key) || e.target.matches?.("input, select, textarea, [contenteditable]") || (e.key === " " && !e.target.closest?.("button, summary, a"))) && now - told_ > 80) { told_ = now; send({ moves: true }); } }, { capture: true, passive: true });
   // Focus moves within this frame, and never into it: a piece can't take the keys from what somebody is typing in around it. Nor can it move the page
   const has = D.hasFocus;
-  for (const P of [G.HTMLElement, G.SVGElement, G.MathMLElement]) if (P?.prototype.focus) { const real = P.prototype.focus; put(P.prototype, "focus", function focus() { if (apply(has, D, [])) apply(real, this, [{ preventScroll: true }]); }); }
+  for (const P of [G.HTMLElement, G.SVGElement, G.MathMLElement]) if (P?.prototype.focus) { const real = P.prototype.focus; put(P.prototype, "focus", function focus() { if (!apply(has, D, [])) return; const was = calm; calm = true; try { apply(real, this, [{ preventScroll: true }]); } finally { calm = was; } }); }   // calm: this one can't scroll
+  for (const P of [HTMLInputElement, HTMLTextAreaElement]) { const real = P.prototype.select; put(P.prototype, "select", function select() { if (apply(has, D, [])) apply(real, this, []); }); }   // it takes the keys too
+  // What opens would take the keys for the box in it, and a label for its own: while they aren't in here, neither can. A press in here a moment ago
+  // lets the browser hand them over, so the page around it can't be the only one that says no
+  const still_ = (el, fn) => { const was = el.inert; el.inert = true; try { return fn(); } finally { el.inert = was; } };
+  for (const [P, names] of [[G.HTMLDialogElement, ["show", "showModal"]], [HTMLElement, ["showPopover", "togglePopover"]]]) for (const n of names) if (P && n in P.prototype) { const real = P.prototype[n]; put(P.prototype, n, function (...a) { return apply(has, D, []) ? apply(real, this, a) : still_(this, () => apply(real, this, a)); }); }
+  G.addEventListener("beforetoggle", (e) => { const el = e.target; if (e.newState !== "open" || apply(has, D, []) || el.inert) return; el.inert = true; setTimeout(() => { el.inert = false; }, 0); }, true);
+  G.addEventListener("click", (e) => { if (e.isTrusted || apply(has, D, [])) return; const l = e.composedPath().find((x) => x instanceof HTMLLabelElement); if (l && l.control && !e.composedPath().includes(l.control)) { e.preventDefault(); l.control.click(); } }, true);
   put(G, "focus", () => {}); put(G, "find", () => false);
   /** Into sight within this frame: whatever scrolls in here does, and the page around it stays where it is. */
   const rect = Element.prototype.getBoundingClientRect;
@@ -64,11 +76,12 @@
       return false;
     });
   }
-  // A place on this page (#x) is a step in the page's history: Back would go through each of them. The page takes them back as they are made. What
-  // stands at the first one says so, and nothing of the piece's can write it
-  const mark = { hub: 1 }; try { apply(History.prototype.replaceState, history, [mark, ""]); } catch { /* it has no history of its own then */ }
+  // A place on this page (#x) is a step in the page's history: Back would go through each of them. Each is taken back as it is made, until the first
+  // one, which says so, and nothing of the piece's can write it. It is asked from here, never from the page around this frame: from there it could
+  // come before the step itself was known, and take the person off the page. From here it can't: the sandbox lets this frame move nothing but itself
+  const goTo = History.prototype.go, mark = { hub: 1 }; try { apply(History.prototype.replaceState, history, [mark, ""]); } catch { /* it has no history of its own then */ }
   const stateOf = Object.getOwnPropertyDescriptor(History.prototype, "state").get;
-  G.addEventListener("hashchange", (e) => { if (e.isTrusted && port && !apply(stateOf, history, [])?.hub) send({ stepped: true }); }, true);
+  G.addEventListener("hashchange", (e) => { if (!e.isTrusted || !port) return; const home = Boolean(apply(stateOf, history, [])?.hub); if (!home) apply(goTo, history, [-1]); send({ stepped: !home }); }, true);
 
   // the page's own back and forward are not the piece's to press
   for (const n of ["back", "forward", "go", "pushState", "replaceState"]) put(History.prototype, n, () => {});
@@ -220,7 +233,8 @@
   const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${file === "checks.js" ? "const hub = check.hub; {" : ""}${text}\n${file === "checks.js" ? "}" : ""}})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
   async function told(m) {
     if (m.id) return settled(m);
-    if (m.ping) return send({ pong: m.ping });
+    if (m.quit) { for (let i = Math.min(setTimeout(() => {}, 0), 100000); i > 0; i -= 1) clearTimeout(i); return; }   // it is being taken down: nothing it had waiting starts again
+    if (m.ping) return send({ pong: m.ping, took: performance.timeOrigin + took > (+m.at || 0) - 500 });
     // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
     if (m.view) { view = { top: +m.view.top || 0, height: +m.view.height || 0 }; for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
     if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
