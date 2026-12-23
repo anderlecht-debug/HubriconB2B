@@ -1,0 +1,169 @@
+/**
+ * Hubris, Poneglyph, Argo and Hermes seen working as one (docs/build/TOGETHER.md): journeys of the signed-in app, in the shape
+ * journeys.mjs says. One of them drives the real connector over its own protocol, with the key made in the app.
+ */
+import { assistant } from "../trial/connector.mjs";
+import { PLANTED } from "../trial/next_files.mjs";
+
+const APP = ".ow-app[data-room]", FILE = "MADE-UP-invoices-this-week.csv";
+const nextFile = async (url, kind) => (await fetch(`${url}/files/next-${kind}.csv`)).text();
+/** Sends a file the way an owner does, and keeps the order the stages were drawn in. */
+async function sendWatched(page, name, text) {
+  await page.evaluate(() => { window.__stages = []; new MutationObserver(() => { const at = document.querySelector("[data-passing]")?.className.match(/at-(\w+)/)?.[1]; if (at && window.__stages.at(-1) !== at) window.__stages.push(at); }).observe(document.body, { subtree: true, childList: true }); });
+  await page.locator("input[data-upload]").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+  await page.locator('[data-passing] a[href*="moved="]').first().waitFor();
+  return page.evaluate(() => window.__stages);
+}
+const late = (days) => ({ table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: days }] });
+
+export const TOGETHER = [
+  {
+    surface: "app", name: "file-through", says: "an owner sends this week's invoices and watches the file go through, then opens the same picture again and follows one new thing on it back to its line",
+    async go({ page, url, check, shot }) {
+      const text = await nextFile(url, "invoices");
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      const stages = await sendWatched(page, FILE, text), card = page.locator("[data-passing]");
+      check("each stage was drawn in the order the work was done", ["read", "beside", "joined", "map", "lists", "today"].every((s, i, all) => stages.indexOf(s) > (i ? stages.indexOf(all[i - 1]) : -1)), stages.join(" "));
+      const words = await card.innerText();
+      check("it says what was read, what was left out of the count and what is new", /lines read of/.test(words) && /\d+ new/.test(words) && /you had already, counted once/.test(words), words);
+      check("each system is named with its job", ["Hubris\\s+reads", "Poneglyph\\s+maps", "Argo\\s+checks"].every((w) => new RegExp(w).test(words)), words);
+      await shot("sent");
+      await card.locator('a[href*="moved="]').first().click();
+      await page.locator(".ob-moved").waitFor();
+      const stands = page.locator(".ob-moved"), stage = (name) => stands.locator("details.mv-s", { has: page.locator(".mv-k", { hasText: name }) });
+      check("the picture stands on its own address, with the file's name", /moved=/.test(page.url()) && (await stands.innerText()).includes(FILE), page.url());
+      await shot("stands", { fullPage: true });
+      await stage("Read").locator("summary").click();
+      check("the first stage opens to what was left out and why", /no date/.test(await stage("Read").innerText()), await stage("Read").innerText());
+      await stage("Laid on your map").locator("summary").click();
+      const made = stage("Laid on your map").getByRole("link", { name: PLANTED.customer });
+      check("the customer they never had is named on the map stage", (await made.count()) > 0, await stage("Laid on your map").innerText());
+      await shot("opened", { fullPage: true });
+      await page.reload({ waitUntil: "load" });
+      await stands.waitFor();
+      check("it is there after a reload", (await stands.innerText()).includes(FILE), "gone");
+    },
+  },
+  {
+    surface: "app", name: "follow-back", says: "an owner follows one thing on Today back to the lines of their own file, and from there forward to what that file changed",
+    async go({ page, url, check, shot, phone }) {
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await sendWatched(page, FILE, await nextFile(url, "invoices"));
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
+      await page.locator("[data-gap-row]").first().waitFor();
+      if (phone) await page.locator("[data-gap-row]").first().click();   // on a phone what is behind a line opens under it
+      await way.waitFor();
+      await way.click();
+      await page.locator("[data-wiring]").waitFor();
+      const words = await page.locator(APP).innerText();
+      check("it is drawn from their files to Today", /Your files/.test(words) && /Needs you/.test(words) && /What Hubris watches for/.test(words), words.slice(0, 400));
+      const lines = await page.locator(".mv-lines tbody tr").allInnerTexts();
+      check("and stands on numbered lines of a file they sent", lines.length > 0 && lines.some((l) => /\.csv/.test(l) && /\d/.test(l)), lines.slice(0, 2).join(" | "));
+      await shot("back", { fullPage: true });
+      // a customer who came in on this week's file: back to its line there, and on to all that file changed
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator("a", { hasText: PLANTED.customer }).first().click();
+      await page.locator('a[href*="trail=1"]').first().click();
+      await page.locator(".mv-lines tbody tr").first().waitFor();
+      check("the new customer stands on a line of this week's file", (await page.locator(".mv-lines tbody").innerText()).includes(FILE), await page.locator(".mv-lines").innerText());
+      await page.locator('a[href*="moved="]').first().click();
+      await page.locator(".ob-moved").waitFor();
+      check("and that file is one press on, with what it changed", (await page.locator(".ob-moved").innerText()).includes(FILE), page.url());
+      await shot("forward");
+    },
+  },
+  {
+    surface: "app", name: "first-file-watched", says: "a new client sends their first file and sees it read, joined and laid on a map that was empty",
+    world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      await page.goto(url, { waitUntil: "load" });
+      await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      const stages = await sendWatched(page, "MADE-UP-first.csv", await (await fetch(`${url}/files/invoices.csv`)).text()), words = await page.locator("[data-passing]").innerText();
+      check("every stage was reached", stages.at(-1) === "today" && stages.includes("map"), stages.join(" "));
+      check("nothing is called changed on a first file", !/updated|came on|went off/.test(words), words);
+      const card = await page.locator("[data-passing]").boundingBox(), next = page.locator(".ow-setup-grid"), wide = (await page.locator(".ow-setup").boundingBox()).width;
+      check("it is as wide as the page, over what was found in the file", card.width > wide * 0.95 && card.y < (await next.boundingBox()).y, `${Math.round(card.width)} of ${Math.round(wide)}`);
+      await shot("first", { fullPage: true });
+      await page.reload({ waitUntil: "load" });
+      await page.getByRole("link", { name: "See how MADE-UP-first.csv went through" }).click();
+      await page.locator(".ob-moved .mv-s").first().waitFor();
+      check("and it opens again before setup is over", (await page.locator(".ob-moved").innerText()).includes("MADE-UP-first.csv"), page.url());
+      await shot("again", { fullPage: true });
+    },
+  },
+  {
+    surface: "app", name: "ai-builds", says: "the owner's own AI, over the real connector, builds a list while they watch: it arrives as a draft, they turn it on, change it, put it back and say no, and their AI is told each time",
+    allow: [/^40[19] \/api\/owner$/],
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, lists = async () => ((await store.inputs(id)).own ?? []).map((o) => o.name), NAME = "Owed over a month";
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      check("an owner with no AI connected is shown no strip about one", (await page.locator("[data-ai-here]").count()) === 0, "shown");
+      const link = await page.evaluate(async () => (await (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "key" } }) })).json()).mcp.link);
+      const ai = assistant(link), told = async () => (await ai.use("describe")).says, had = await lists();
+      await ai.start();
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(APP);
+      const keep = (name, asked, days) => ai.use("keep_list", { name, asked, query: late(days) });
+      const arrive = async (name) => { const at = page.locator("[data-ai-here] li", { hasText: name }).locator("a"); await at.waitFor(); return at; };
+      const draft = page.locator("[data-build]"), built = async (name, state) => { await page.waitForFunction(([n, s]) => { const b = document.querySelector("[data-build]"); return b?.dataset.build === n && b.dataset.buildState === s; }, [name, state]); };
+
+      check("it tries the list on their files first", (await ai.use("try_list", { name: NAME, asked: "who owes us for over a month", query: late(30) })).ok, "refused");
+      check("and proposes it", /Waiting for the owner's yes/.test((await keep(NAME, "who owes us for over a month", 30)).says), "not proposed");
+      const look = await arrive(NAME);
+      check("nothing is on because their AI asked", (await lists()).join() === had.join(), (await lists()).join());
+      await shot("arrives");
+      await look.click();
+      await built(NAME, "draft");
+      const words = await page.locator(APP).innerText();
+      check("the draft says who asked and in whose words, what it reads, what it shows today and what Argo checked", [/Your AI says you asked: “who owes us for over a month”/, /Your files/, /What it would show today/, /Argo\s+checks every change/, /Worked out on your own files: \d+ on it today/].every((r) => r.test(words)), words.slice(0, 900));
+      await shot("draft", { fullPage: true });
+      await page.locator('[data-proposal-yes="1"]').click();
+      await built(NAME, "on");
+      check("the owner's yes turns it on", (await lists()).join() === [...had, NAME].join(), (await lists()).join());
+      check("their AI is told", /Owed over a month \(keep_list.*turned it on/.test(await told()), (await told()).slice(0, 600));
+
+      await keep(NAME, "make it two weeks", 14);
+      await (await arrive(NAME)).click();
+      await built(NAME, "draft");
+      check("a new version is set beside the one they have", /The one you have[\s\S]*over 30[\s\S]*This one[\s\S]*over 14/.test(await page.locator("[data-argo-checks]").innerText()), await page.locator("[data-argo-checks]").innerText());
+      await shot("beside", { fullPage: true });
+      await page.locator('[data-proposal-yes="1"]').click();
+      await built(NAME, "on");
+      const argo = page.locator("[data-argo]");
+      check("Argo's card says who did what and keeps the one before", /Your AI, with your yes/.test(await argo.innerText()) && /The version before/.test(await argo.innerText()), await argo.innerText());
+      await shot("versions", { fullPage: true });
+      await argo.locator("[data-own-back]").click();
+      await argo.getByText("Put back to the version before").first().waitFor();
+      check("one press puts the earlier one back", (await store.inputs(id)).own.find((o) => o.name === NAME).query.where[1].value === 30, JSON.stringify((await store.inputs(id)).own.at(-1)).slice(0, 300));
+      await shot("put-back", { fullPage: true });
+
+      await keep("Owed ten days", "who is ten days late", 10);
+      await (await arrive("Owed ten days")).click();
+      await built("Owed ten days", "draft");
+      await page.locator('[data-proposal-yes="0"]').click();
+      await page.waitForFunction(() => location.hash === "#built");
+      check("a no leaves it off, and their AI is told", !(await lists()).includes("Owed ten days") && /Owed ten days \(keep_list.*said no/.test(await told()), (await lists()).join());
+
+      await keep("Late payers", "who is late", 20);
+      await (await arrive("Late payers")).click();
+      await built("Late payers", "draft");
+      await page.getByRole("link", { name: "Change it first" }).click();
+      await page.locator("[data-shape-form]").waitFor();
+      await page.locator('[data-shape-form] [name="value"]').fill("35");
+      await page.locator('[data-shape-form] [name="value"]').blur();
+      await page.waitForFunction(() => { const s = document.querySelector("[data-shape-preview]"); return s && !s.hasAttribute("aria-busy"); });
+      await shot("changed");
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Late payers").first().waitFor();
+      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === 35 && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
+
+      check("a list it made up from nothing is refused with what to fix", !(await ai.use("keep_list", { name: "Nonsense", asked: "x", query: { table: "secrets" } })).ok, "taken");
+      await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "off" } }) }));
+      check("its key turned off, it is cut off at once", await ai.use("describe").then(() => false, () => true), "still in");
+    },
+  },
+];

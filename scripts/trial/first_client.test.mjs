@@ -121,7 +121,7 @@ step("the next week's file and the hourly pass reach every client, and alerts go
   await deliverPushes({ store, env: ENV, now: now(), fetchFn: resend });
 });
 
-step("their own AI, with the key they made, reads the business and keeps a list on their Today", async () => {
+step("their own AI, with the key they made, reads the business, and what it builds is on their Today once they say yes", async () => {
   const r = await owner({ mcp: { do: "key" } });
   assert.equal(r.status, 200, r.say);
   const tool = async (name, args = {}) => {
@@ -135,23 +135,21 @@ step("their own AI, with the key they made, reads the business and keeps a list 
   assert.match(await tool("describe"), new RegExp(ASHGROVE.business));
   await tool("map");
   await tool("keep_list", { name: "Biggest accounts", asked: "Who are my biggest accounts?", query: { table: "accounts", sort: [{ by: "spend_usd", dir: "desc" }], limit: 5 } });
-  assert.deepEqual((await owner()).view.yours.lists.map((l) => l.name), ["Suppliers that went up", "Biggest accounts"]);
-  // the owner keeps a list in the app in the moment their AI drops another: on the real database, both hold
+  const names = async () => (await owner()).view.yours.lists.map((l) => l.name), waits = async () => (await pg.sql("select id, change from public.mcp_changes where status = 'waiting' order by created_at"));
   const lists = async () => (await pg.sql("select rows from public.hubris_inputs where kind = 'own'"))[0].rows.map((o) => o.name);
-  const rpc = pg.db.rpc;
-  let app = null;
-  pg.db.rpc = async (fn, args) => {
-    if (fn === "mcp_own_swap" && !app) {
-      const store = supabaseStore(pg.db), [client] = await store.clients(), { own } = await store.inputs(client);
-      app = store.putInput(client, "own", { name: "Your own", at: now().toISOString(), rows: [...own, { name: "Kept in the app", reading: "lapsed", every: "day", asked: "made up" }] });
-      await app;
-    }
-    return rpc(fn, args);
-  };
+  assert.deepEqual(await names(), ["Suppliers that went up"], "nothing their AI builds is on by itself");
+  const [first] = await waits(), yes = await owner({ proposal: { id: first.id, yes: true } });
+  assert.equal(yes.status, 200, yes.say);
+  assert.deepEqual(await names(), ["Suppliers that went up", "Biggest accounts"]);
+  assert.match(await tool("describe"), /Biggest accounts.*turned it on/);
+  // two answers in the same moment, one taking a list out and one turning another on: on the real database, both hold
   await tool("drop_list", { name: "Biggest accounts" });
-  pg.db.rpc = rpc;
-  assert.deepEqual(await lists(), ["Suppliers that went up", "Kept in the app"]);
-  // two saves worked out from one read, on two connections: the second waits for the first, then writes nothing
+  await tool("keep_list", { name: "Smallest accounts", asked: "Who are my smallest accounts?", query: { table: "accounts", sort: [{ by: "spend_usd", dir: "asc" }], limit: 5 } });
+  const both = await Promise.all((await waits()).map((w) => owner({ proposal: { id: w.id, yes: true } })));
+  assert.deepEqual(both.map((r) => r.status), [200, 200]);
+  assert.deepEqual([await lists(), await waits()], [["Suppliers that went up", "Smallest accounts"], []]);
+  const rpc = pg.db.rpc;
+  // the database's own guard, which no tool of theirs calls any more: two saves worked out from one read, the second waits for the first, then writes nothing
   const { inputs } = (await rpc("mcp_hubris", { p_token_hash: hashKey(r.mcp.link.split("/mcp/")[1]) })).data, own = inputs.find((i) => i.kind === "own");
   const [one, two] = [await pg.connect(), await pg.connect()];
   const swap = (c, rows) => c.query("select public.mcp_own_swap($1, $2, $3) as r", [hashKey(r.mcp.link.split("/mcp/")[1]), JSON.stringify(rows), own.updated_at]).then((x) => x.rows[0].r);
@@ -162,7 +160,7 @@ step("their own AI, with the key they made, reads the business and keeps a list 
     await one.query("commit");
     assert.deepEqual(await second, { changed: true });
   } finally { await one.end(); await two.end(); }
-  assert.deepEqual(await lists(), ["Suppliers that went up", "Kept in the app", "From one"]);
+  assert.deepEqual(await lists(), ["Suppliers that went up", "Smallest accounts", "From one"]);
   await tool("draft", { kind: "note", to: (await pg.sql("select rows from public.hubris_inputs where kind = 'invoices'"))[0].rows[0].who, words: "A made-up note." });
   await tool("ask_for_a_part", { words: "A made-up part" });
 });

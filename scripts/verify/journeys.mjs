@@ -23,6 +23,7 @@ import { PAPERS, paperFile } from "../trial/papers.mjs";
 import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
+import { TOGETHER } from "./journeys_together.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
@@ -1764,8 +1765,7 @@ await context.setOffline(true);
       page.on("dialog", (d) => d.accept());
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.locator('[data-built-row="Who owes us"] th a').click();
-      await page.locator(".bw-more summary").click();
-      await page.locator('[data-own-back="Who owes us"]').click();
+      await page.locator('[data-argo] [data-own-back="Who owes us"]').click();
       await page.getByText("Put back: Who owes us").waitFor();
       check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
       // through two links: what each supplier's items sold for
@@ -2829,4 +2829,5 @@ await context.setOffline(true);
       await shot("heard");
     },
   },
+  ...TOGETHER,
 ];
