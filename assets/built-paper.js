@@ -2,13 +2,14 @@
 // after the kit and before the piece. It only describes what is drawn, as plain words and sizes: the page around the frame (assets/made-paper.js)
 // builds the sheet of paper from that, and takes none of this on trust. What isn't shown on the screen isn't put on paper.
 (() => {
-  const NS = "http://www.w3.org/2000/svg", MOST = 60000, NEVER = new Set(["script", "style", "template", "noscript", "datalist", "option", "audio", "video", "source", "track", "title", "desc", "defs", "metadata", "dialog"]);
+  const NS = "http://www.w3.org/2000/svg", MOST = 60000, NEVER = new Set(["script", "style", "template", "noscript", "datalist", "option", "audio", "video", "source", "track", "title", "desc", "defs", "metadata"]);
+  // part of a table only while it is laid out as one: a row that is a flex box or a grid isn't
+  const GRID = { table: "table", caption: "table-caption", thead: "table-header-group", tbody: "table-row-group", tfoot: "table-footer-group", tr: "table-row", th: "table-cell", td: "table-cell" };
+  const LINE = new Set(["b", "strong", "em", "i", "small", "span", "sup", "sub"]);
   const KEEP = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
-  const SHAPES = new Set(["svg", "g", "path", "rect", "line", "polyline", "polygon", "circle", "ellipse", "text", "tspan"]), WHERE = ["viewBox", "width", "height", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry", "d", "points", "transform", "text-anchor"];
-  const px = (v) => Math.round((parseFloat(v) || 0) * 10) / 10, seen = (c) => { const m = /^rgba?\(([^)]+)\)$/.exec(c), p = m?.[1].split(/[,/ ]+/).filter(Boolean); return !m || p.length < 4 || Number(p[3]) > 0.1; };
-  // a button that is the name of a row, a card or a column is words on paper; any other is only for pressing
-  const WORDS = ".k-card-t, .k-row, .k-date, th button";
-  let n = 0, counted = null;
+  const DRAWN = { path: ["d"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "x2", "y1", "y2"], circle: ["cx", "cy", "r"], ellipse: ["cx", "cy", "rx", "ry"], polyline: ["points"], polygon: ["points"] };
+  const px = (v) => Math.round((parseFloat(v) || 0) * 10) / 10, { seen, unseen, masked } = window.onScreen;
+  let n = 0, counted = null, here = null;   // here: what is on the screen, by assets/built-seen.js, while one thing is described
 
   // ── words the look adds: ::before, ::after and ::marker, which stand on the screen and in no element ──
   const LETTERS = (x) => { let s = ""; for (; x > 0; x = Math.floor((x - 1) / 26)) s = String.fromCharCode(97 + ((x - 1) % 26)) + s; return s; }, ROMAN = (x) => { let s = ""; for (const [v, r] of [[1000, "m"], [900, "cm"], [500, "d"], [400, "cd"], [100, "c"], [90, "xc"], [50, "l"], [40, "xl"], [10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]]) for (; x >= v; x -= v) s += r; return s; };
@@ -41,35 +42,16 @@
     }
     return out;
   }
-  const ink = (c) => c.webkitTextFillColor || c.color;
-  /** Something drawn stands between the words and the colour behind them: a picture, a colour of another element, or one the look adds. */
-  function onSomething(el, over) {
-    const r = document.createRange(); r.selectNodeContents(el); const box = [...r.getClientRects()].find((b) => b.width && b.height); if (!box) return true;
-    const x = box.left + box.width / 2, y = box.top + box.height / 2, stack = document.elementsFromPoint(x, y), from = stack.findIndex((e) => e === el || e.contains(el)); if (from < 0) return true;
-    const drawn = (c) => c.backgroundImage !== "none" || (seen(c.backgroundColor) && c.backgroundColor !== over);
-    for (const e of stack.slice(from)) { const c = getComputedStyle(e); if (/^(img|canvas|video|svg|image|rect|path|circle|ellipse|polygon)$/.test(e.localName) || c.backgroundImage !== "none") return true; if (seen(c.backgroundColor)) { if (c.backgroundColor !== over) return true; break; } }
-    for (let e = el; e; e = e.parentElement) {
-      for (const w of ["::before", "::after"]) { const c = getComputedStyle(e, w); if (c.content !== "none" && c.content !== "normal" && c.display !== "none" && drawn(c)) return true; }
-      for (const s of e.children) if (s !== el && !s.contains(el)) { const c = getComputedStyle(s); if (c.pointerEvents === "none" && drawn(c)) { const b = s.getBoundingClientRect(); if (b.left <= x && b.right >= x && b.top <= y && b.bottom >= y) return true; } }
-      if (seen(getComputedStyle(e).backgroundColor)) break;
-    }
-    return false;
-  }
-  /** Words nobody at the screen can read: see-through, too small, or the very colour they stand on. own: null where that is a picture or a shade. */
-  const unseen = (el, c, own) => {
-    if (parseFloat(c.fontSize) < 4 || /^-\d{3,}/.test(c.textIndent)) return true;
-    if (!seen(ink(c))) return !/text/.test(c.webkitBackgroundClip || c.backgroundClip || "") && c.textShadow === "none";
-    return ink(c) === own && !onSomething(el, own);
-  };
-  const masked = (s, c) => (c.webkitTextSecurity && c.webkitTextSecurity !== "none" ? s.replace(/\S/g, "\u2022") : s);
   /** What the look adds before or after an element, as an element of its own; true where all it adds is a line through it. */
   function added(el, where, own) {
     const c = getComputedStyle(el, where); if (/^(none|normal)$/.test(c.content) || c.display === "none" || c.visibility !== "visible" || Number(c.opacity) < 0.1) return null;
+    if (!window.onScreen.shows(el)) return null;
     const words = written(c.content, el, where), out = /absolute|fixed/.test(c.position), high = px(c.height) + px(c.borderTopWidth) + px(c.borderBottomWidth);
     if (!words.trim()) { const all = el.getBoundingClientRect(), mid = px(c.top) + high / 2; return out && high > 0 && high <= 4 && px(c.width) >= el.clientWidth * 0.6 && mid > all.height * 0.25 && mid < all.height * 0.75 && (px(c.borderTopWidth) || px(c.borderBottomWidth) || c.backgroundImage !== "none" || seen(c.backgroundColor)) ? true : null; }
     const bg = c.backgroundImage !== "none" ? null : seen(c.backgroundColor) ? c.backgroundColor : own; if (unseen(el, c, bg)) return null;
     count(); const far = out || !/^inline/.test(c.display), s = styleOf(el, c, null); delete s.span; delete s.line;
-    return { t: far && !out ? "div" : "span", s, k: [out && where === "::after" ? ` ${words}` : out ? `${words} ` : words].map((w) => masked(w, c)) };
+    const w = [out && where === "::after" ? ` ${words}` : out ? `${words} ` : words].map((x) => masked(x, c))[0], e = here && { i: (here.last += 1), p: window.onScreen.beside(el, w, c, where !== "::after"), z: px(c.fontSize), about: true, ...(s.heavy ? { b: true } : {}) }; if (e) here.list.push(e);
+    return { t: far && !out ? "div" : "span", s, k: [w], ...(e ? { i: [e.i] } : {}) };
   }
 
   const styleOf = (el, c, up) => {
@@ -82,6 +64,7 @@
     const span = /span (\d+)/.exec(`${c.gridColumnStart} ${c.gridColumnEnd}`), line = [c.gridColumnStart, c.gridColumnEnd].map(Number); if (/grid/.test(up ?? "")) { if (span) s.span = +span[1]; else if (line.every((x) => Number.isInteger(x) && x)) s.line = line; }
     if (/flex|grid/.test(up ?? "") && Number(c.order)) s.order = Number(c.order);
     if (/line-through/.test(c.textDecorationLine)) s.struck = true;
+    if (/mono|courier|consolas/i.test(c.fontFamily)) s.mono = true;
     s.size = px(c.fontSize); s.heavy = Number(c.fontWeight) >= 600; if (c.fontStyle === "italic") s.slant = true;
     if (/^(right|center|end)$/.test(c.textAlign)) s.side = c.textAlign === "end" ? "right" : c.textAlign;
     if (/^pre/.test(c.whiteSpace)) s.lines = true;
@@ -101,58 +84,101 @@
   const count = () => { n += 1; if (n > MOST) throw new Error("That is too much to print at once. Print fewer at a time."); };
   const day = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? kit.day(v, true) : /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) ? kit.time(v, { day: true }) : v);
 
+  /**
+   * A drawing, as the browser has worked it out: each shape by itself with where it ended up, whatever groups, sizes and looks put it there, and each
+   * run of words where it stands. A drawing's own words can hold HTML: that is words too.
+   */
   function shapes(el) {
-    count(); const t = el.localName; if (!SHAPES.has(t)) return null;
-    const c = getComputedStyle(el); if (c.display === "none" || c.visibility === "hidden" || Number(c.opacity) === 0) return null;
-    const a = {}; for (const k of WHERE) { const v = el.getAttribute(k); if (v != null) a[k] = v; }
-    return { t, a, fill: c.fill !== "none" && seen(c.fill), stroke: c.stroke !== "none" && seen(c.stroke) ? px(c.strokeWidth) || 1 : 0, ...(t === "text" ? { size: px(c.fontSize) } : {}), k: [...el.childNodes].map((x) => (x.nodeType === 3 ? (/^(text|tspan)$/.test(t) ? x.data : null) : x.nodeType === 1 ? shapes(x) : null)).filter(Boolean) };
+    count(); const r = el.getBoundingClientRect(), w = r.width, h = r.height; if (!w || !h) return null;
+    const out = [], ids = [], home = window.onScreen.boxOf(el), back = el.getScreenCTM() && new DOMMatrix([1, 0, 0, 1, -r.left, -r.top]);
+    const go = (x) => {
+      if (x.localName !== "svg" && !(x instanceof SVGGraphicsElement)) return; const c = getComputedStyle(x); if (c.display === "none" || Number(c.opacity) < 0.05) return;
+      if (!DRAWN[x.localName]) { for (const y of x.children) go(y); return; }
+      if (c.visibility !== "visible") return; const fill = c.fill !== "none" && seen(c.fill) && Number(c.fillOpacity) > 0.05, stroke = c.stroke !== "none" && seen(c.stroke) ? px(c.strokeWidth) || 1 : 0; if (!fill && !stroke) return;
+      count(); const m = x.getScreenCTM(); if (!m) return; const at = back.multiply(m), a = { transform: `matrix(${[at.a, at.b, at.c, at.d, at.e, at.f].map((v) => +v.toFixed(4)).join(",")})` };
+      for (const k of DRAWN[x.localName]) { const v = k === "d" ? /^path\("(.*)"\)$/.exec(c.d ?? "")?.[1] ?? x.getAttribute("d") : k === "points" ? x.getAttribute(k) : /^[-\d.]+px$/.test(c[k] ?? "") ? String(parseFloat(c[k])) : String(x[k]?.baseVal?.value ?? 0); if (v != null) a[k] = v; }
+      out.push({ t: x.localName, a, fill, stroke: stroke && Math.max(0.3, stroke) }); ids.push(null);
+    };
+    if (back) go(el);
+    const words = (x) => { for (const y of x.childNodes) { if (y.nodeType === 1) { words(y); const i = here.ids.get(y); if (i && !here.list.find((e) => e.i === i)?.lost) { here.used.add(i); out.push({ t: "word", k: [y.localName === "input" ? y.value : ""] }); ids.push(i); } continue; } const i = y.nodeType === 3 && here.ids.get(y); if (i) { count(); here.used.add(i); out.push({ t: "word", k: [masked(y.data.replace(/\s+/g, " ").trim(), getComputedStyle(y.parentElement))] }); ids.push(i); } } };
+    words(el);
+    return out.length ? { t: "svg", box: [w, h].map(px), r: home, k: out, i: ids } : null;
   }
-  /** One element as { t: tag, s: its look, k: [what is in it] }, a string for words, or null for what isn't printed. bg: the colour behind it. */
-  function walk(el, bg, up) {
+  /**
+   * One element as { t: tag, s: its look, k: [what is in it] }, a string for words, or null for what isn't printed. bg: the colour behind it. i: beside k,
+   * which word of the list of what is on the screen each is; r: where the element stands. Words that list doesn't have are not on the screen, and stay off.
+   */
+  function walk(el, bg, up, inTable = false) {
     count(); const t = el.localName;
-    if (NEVER.has(t) || el.matches(".k-ask, .k-no-paper")) return null;
+    if (NEVER.has(t) || el.matches(".k-ask, .k-no-paper") || (el !== here.root && el.matches(":modal, :popover-open"))) return null;
     const c = getComputedStyle(el); if (hidden(el, c)) return null;
-    if (el.hasAttribute("data-sign")) return { t: "sign", k: [String(el.getAttribute("data-sign") || el.textContent).trim()] };
-    if (t === "svg") return shapes(el);
-    if (t === "canvas" || t === "img") { let src = null; try { src = t === "canvas" ? el.toDataURL("image/png") : el.currentSrc || el.src; } catch { /* nothing drawn in it */ } return src?.startsWith("data:image/") ? { t: "img", src, w: el.clientWidth, says: el.getAttribute("alt") ?? "" } : null; }
-    if (t === "button" && !el.matches(WORDS)) return null;
+    const leaf = (x) => { const i = here.ids.get(el); if (i) { here.used.add(i); return { ...x, i: [i] }; } return null; };
+    if (el.hasAttribute("data-sign")) return leaf({ t: "sign", k: [String(el.getAttribute("data-sign") || el.textContent).trim()] });
+    if (t === "svg") return keptBy(el, shapes(el));
+    if (t === "canvas" || t === "img") { let src = null; try { src = t === "canvas" ? el.toDataURL("image/png") : el.currentSrc || el.src; } catch { /* nothing drawn in it */ } return src?.startsWith("data:image/") ? leaf({ t: "img", src, w: el.clientWidth, says: el.getAttribute("alt") ?? "" }) : null; }
+    if (window.onScreen.forPressing(el)) return null;
     if (t === "input" || t === "textarea" || t === "select") {
-      if (el.matches(".k-move") || /^(search|hidden|password|file|submit|button|reset|image)$/.test(el.type)) return null;
-      if (/^(checkbox|radio)$/.test(el.type)) return { t: "tick", on: el.checked };
-      return { t: "box", k: [t === "select" ? el.selectedOptions[0]?.textContent.trim() ?? "" : day(el.value)] };
+      if (/^(checkbox|radio)$/.test(el.type)) return leaf({ t: "tick", on: el.checked });
+      return leaf({ t: "box", k: [t === "select" ? [...el.selectedOptions].map((o) => o.textContent.trim()).join(", ") : day(el.value)] });
     }
     // what stands behind the words: a picture or a shade is no one colour, and hides none
-    const own = c.backgroundImage !== "none" ? null : seen(c.backgroundColor) ? c.backgroundColor : bg, k = []; let dim = null;
-    // rows a long table hasn't drawn yet are drawn for the moment it takes to read them: paper leaves none out
-    const more = el._rest?.() ?? []; if (more.length) el.append(...more);
-    try { for (const x of t === "slot" ? el.assignedNodes() : (el.shadowRoot ?? el).childNodes) { if (x.nodeType === 3) { if (x.data.trim() ? !(dim ??= unseen(el, c, own)) : x.data) { count(); k.push(masked(x.data, c)); } } else if (x.nodeType === 1) { const got = walk(x, own, c.display); if (got) k.push(got); } } } finally { for (const x of more) x.remove(); }
-    const front = added(el, "::before", own), back = added(el, "::after", own); if (front?.k) k.unshift(front); if (back?.k) k.push(back);
-    const tag = t === "button" ? (/^inline/.test(c.display) ? "span" : "div") : KEEP.has(t) ? t : /^inline/.test(c.display) ? "span" : "div", s = styleOf(el, c, up), at = {};
+    const own = c.backgroundImage !== "none" ? null : seen(c.backgroundColor) ? c.backgroundColor : bg, k = [], ids = [], put = (x, i = null) => { k.push(x); ids.push(i); }, real = here.tables.has(el);
+    for (const x of t === "slot" ? (el.assignedNodes().length ? el.assignedNodes() : el.childNodes) : (el.shadowRoot ?? el).childNodes) {
+      if (x.nodeType === 1) { const got = walk(x, own, c.display, inTable || real); if (got) put(got); continue; }
+      if (x.nodeType !== 3 || !x.data) continue;
+      if (!x.data.trim()) { count(); put(x.data); continue; }
+      const i = here.ids.get(x); if (i) { count(); here.used.add(i); put(masked(x.data, c), i); }
+    }
+    const front = added(el, "::before", own), back = added(el, "::after", own); if (front?.k) { k.unshift(front); ids.unshift(null); } if (back?.k) put(back);
+    const tag = t === "button" ? (/^inline/.test(c.display) ? "span" : "div") : KEEP.has(t) && !(GRID[t] && GRID[t] !== c.display) && !(LINE.has(t) && !/^(inline|contents)/.test(c.display)) ? t : /^inline/.test(c.display) ? "span" : "div", s = styleOf(el, c, up), at = {};
     if (front === true || back === true) s.struck = true;
-    if (c.display === "list-item") { const m = written(getComputedStyle(el, "::marker").content, el, "::marker"), kind = c.listStyleType; if (m || /^"/.test(kind)) { k.unshift(m || written(kind, el, "::marker")); s.mark = "none"; } else s.mark = c.listStyleImage !== "none" ? "disc" : kind; if (el.hasAttribute("value")) at.value = el.value; }
+    if (c.display === "list-item") { const m = written(getComputedStyle(el, "::marker").content, el, "::marker"), kind = c.listStyleType; if (m || /^"/.test(kind)) { k.unshift(m || written(kind, el, "::marker")); ids.unshift(null); s.mark = "none"; } else s.mark = c.listStyleImage !== "none" ? "disc" : kind; if (el.hasAttribute("value")) at.value = el.value; }
     if (/^t[hd]$/.test(tag)) { if (el.colSpan > 1) at.across = el.colSpan; if (el.rowSpan > 1) at.down = el.rowSpan; }
     if (tag === "ol" && el.start !== 1) at.start = el.start;
+    if (own !== bg) at.shade = true;
     // a bar in a chart: a colour and a length, with nothing written in it
     if (!k.length && own !== bg && el.clientHeight && el.clientHeight <= 40 && el.parentElement?.clientWidth) at.bar = [Math.min(100, (el.offsetWidth / el.parentElement.clientWidth) * 100), el.clientHeight];
     if (t === "article" || (s.rule?.filter(Boolean).length >= 3 && el.offsetHeight < 500)) at.keep = true;
-    return { t: tag, s, ...at, k };
+    // somebody chose its place, and didn't leave that to what comes before it
+    if (/absolute|fixed/.test(c.position) || px(c.marginLeft) >= 20 || px(c.paddingLeft) >= 60 || (c.position === "relative" && (px(c.left) || px(c.top))) || (c.transform !== "none" && !/^matrix\((?:1, 0, 0, 1, 0, 0)\)$/.test(c.transform)) || (c.translate && c.translate !== "none") || (/grid/.test(up ?? "") && /^-?\d+$/.test(c.gridColumnStart)) || c.float !== "none") at.put = true;
+    if (!inTable && c.display !== "contents") at.r = window.onScreen.boxOf(el);
+    // the first and the last row of a table: where its columns stand, for what is laid under it or over it
+    if (real) { const rows = [...el.rows].filter((x) => x.getClientRects().length); if (rows.length) at.edge = [rows[0], rows.at(-1)].map((x) => [...x.cells].map((y) => window.onScreen.boxOf(y))); at.real = true; }
+    return keptBy(el, { t: tag, s, ...at, k, ...(ids.some(Boolean) ? { i: ids } : {}) });
+  }
+  /** Words on the screen that the description came past without: each goes with the nearest thing that is described, by name, for the page to put right. */
+  const keptBy = (el, node) => { if (node) here.nodes.set(el, node); return node; };
+  function leftOver() {
+    const at = new Map([...here.ids].map(([x, i]) => [i, x]));
+    for (const e of here.list) if (!here.used.has(e.i) && !e.about) { let x = at.get(e.i); x = x.nodeType === 3 ? x.parentElement : x; while (x && !here.nodes.has(x)) x = x.assignedSlot ?? x.parentElement ?? x.getRootNode().host ?? null; const node = here.nodes.get(x); if (node) (node.more ??= []).push(e.i); }
   }
   const list = (what) => (Array.isArray(what) || what instanceof NodeList || what instanceof HTMLCollection ? [...what] : [what]).flatMap((x) => { if (typeof x !== "string") return [x]; const all = [...document.querySelectorAll(x)]; if (!all.length) throw new Error(`There is nothing at "${x}" to print.`); return all; });
 
   /** what: an element, a selector or several, each a page of its own; none: what is marked data-page, or the whole piece. -> { pages: [tree] } */
   function of(what = null) {
     n = 0; counted = null;
-    const marked = what == null ? [...document.querySelectorAll("[data-page]")].filter((e) => !e.parentElement?.closest("[data-page]") && !hidden(e, getComputedStyle(e))) : [], els = what == null ? (marked.length ? marked : [document.body]) : list(what);
-    const pages = els.map((el) => {
+    const marked = what == null ? [...document.querySelectorAll("[data-page]")].filter((e) => !e.parentElement?.closest("[data-page]") && !hidden(e, getComputedStyle(e))) : [], up = [...document.querySelectorAll(":modal, :popover-open")].filter((e) => !e.matches(".k-ask, .k-no-paper") && !e.closest("[data-page]")).reverse(),
+      // what has come up in front of the piece is what they are looking at: it is the first page, and the rest comes after it
+      els = what == null ? (marked.length ? [...up, ...marked] : [...up, document.body]) : list(what);
+    const all = [], one = (el) => {
+      const got = window.onScreen.look(el); here = { ...got, root: el, last: all.length + got.list.length, used: new Set(), nodes: new Map() };
+      if (all.length) { const by = all.length; for (const e of got.list) e.i += by; for (const [k, i] of here.ids) here.ids.set(k, i + by); }
+      try { const tree = walk(el, "rgb(255, 255, 255)", null); leftOver(); return tree; } finally { window.onScreen.settle(); for (const e of here.list) { if (here.used.has(e.i)) delete e.w; all[e.i - 1] = e; } here = null; }
+    };
+    // rows a long table hasn't drawn yet are drawn for the moment it takes to read them: paper leaves none out
+    const drawn = []; for (const el of els) if (el instanceof Element) for (const x of [el, ...el.querySelectorAll("*")]) if (x._rest) { const more = x._rest(); x.append(...more); drawn.push(...more); }
+    try { const pages = els.map((el) => {
       if (!(el instanceof Element)) throw new Error("hub.print takes an element, a selector or a list of them.");
-      if (el.isConnected) return walk(el, "rgb(255, 255, 255)", null);
+      if (el.isConnected) return one(el);
       // made for paper and never on the screen: laid out as wide as the paper, read, and taken away again before anything is drawn
       const stage = document.createElement("div"); stage.style.cssText = "position:absolute;top:0;left:0;width:700px"; stage.append(el); document.body.append(stage);
-      try { return walk(el, "rgb(255, 255, 255)", null); } finally { stage.remove(); el.remove(); }
+      try { return one(el); } finally { stage.remove(); el.remove(); }
     }).filter(Boolean);
     if (!pages.length) throw new Error("There is nothing shown there to print.");
-    const whole = els[0] === document.body; if (whole) delete pages[0].s.pad;   // the paper has edges of its own
-    return { pages, whole };
+    const whole = els.at(-1) === document.body; if (whole && pages.at(-1).s) delete pages.at(-1).s.pad;   // the paper has edges of its own
+    // the words in tables need no place of their own: only that they are there
+    return { pages, whole, seen: all.filter((e) => e && !(e.t && !e.p && !e.w)), cells: all.filter((e) => e?.t && !e.p && !e.w).map((e) => e.i) };
+    } finally { for (const x of drawn) x.remove(); }
   }
 
   const cap = (s) => { const t = String(s).replace(/_/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };

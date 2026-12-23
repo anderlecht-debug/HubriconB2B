@@ -1,9 +1,12 @@
 // Paper and files for a piece of the owner's own software (docs/build/BUILDER.md, section 10), made by the page around its closed frame. The frame says
 // what is drawn (assets/built-paper.js); here it is built again from nothing but words, sizes and a short list of tags, so nothing the piece says can
 // be markup, an address or code out here. The browser's own Print and hub.print both print this and nothing of Hubricon's. A frame can't press for a
-// person: whether somebody pressed is asked of the browser, on this side.
+// person: whether somebody pressed is asked of the browser, on this side. Before it is printed the paper is held against the screen it came from
+// (assets/made-check.js), what came apart is set again, and what can't be is said at the top of the paper and before the print window.
+import { checker, inWords, seenIn } from "/assets/made-check.js";
+
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
-const SHAPES = new Set(["svg", "g", "path", "rect", "line", "polyline", "polygon", "circle", "ellipse", "text", "tspan"]), NUMBERS = /^[-+\d.,\s%eE]{1,60000}$/, PLACES = { d: /^[-+\d.,\sMmLlHhVvCcSsQqTtAaZzeE]{1,60000}$/, transform: /^(?:(?:translate|rotate|scale|matrix|skewX|skewY)\([-+\d.,\seE]+\)\s*){1,8}$/, "text-anchor": /^(start|middle|end)$/ }, WHERE = ["viewBox", "width", "height", "x", "y", "x1", "x2", "y1", "y2", "cx", "cy", "r", "rx", "ry", "points"];
+const NUMBERS = /^[-+\d.,\s%eE]{1,60000}$/, SHAPES = { path: ["d"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "x2", "y1", "y2"], circle: ["cx", "cy", "r"], ellipse: ["cx", "cy", "rx", "ry"], polyline: ["points"], polygon: ["points"] }, PLACES = { d: /^[-+\d.,\sMmLlHhVvCcSsQqTtAaZzeE]{1,60000}$/, transform: /^matrix\([-+\d.,\seE]+\)$/ };
 const ALIGN = /^(normal|start|end|center|stretch|baseline|flex-start|flex-end|space-between|space-around|space-evenly|left|right)$/, PICTURE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
 const MOST = 70000, DEEP = 120, WIDE = 8, WINDOW = 5000;
 const PAPER = { page: "7.3in", wide: "9.8in", least: 0.5 }, LATE = "This was still catching up with a change when it was printed, so it may be out of date. Close this and print it again.";
@@ -17,13 +20,14 @@ function look(el, s) {
     set("display", s.show); set("gap", `${num(s.gap?.[0], 0, 40)}px ${num(s.gap?.[1], 0, 40)}px`);
     if (ALIGN.test(s.items)) set("align-items", s.items); if (ALIGN.test(s.spread)) set("justify-content", s.spread);
     if (s.show === "flex") { if (s.back === true) set("flex-direction", s.down === true ? "column-reverse" : "row-reverse"); else if (s.down === true) set("flex-direction", "column"); if (s.wrap === true) set("flex-wrap", "wrap"); }
-    const cols = list(s.cols, 40).map((x) => num(x, 0, 10000)); if (cols.length) set("grid-template-columns", cols.map((x) => `minmax(min-content, ${Math.max(x, 1)}fr)`).join(" "));
+    const cols = list(s.cols, 400).map((x) => num(x, 0, 10000)); if (cols.length) set("grid-template-columns", cols.map((x) => `minmax(min-content, ${Math.max(x, 1)}fr)`).join(" "));
   } else if (s.show === "inline-block") set("display", "inline-block");
   if (Number.isInteger(s.order)) set("order", String(num(s.order, -1000, 1000)));
   if (s.struck === true) set("text-decoration", "line-through"); if (typeof s.mark === "string" && MARKS.test(s.mark)) set("list-style-type", s.mark);
   if (s.grow) set("flex", `${num(s.grow, 0, 100)} 1 0`);
-  if (Number.isInteger(s.span)) set("grid-column", `span ${num(s.span, 1, 40)}`); else if (list(s.line).length === 2 && s.line.every(Number.isInteger)) set("grid-column", `${num(s.line[0], -40, 40)} / ${num(s.line[1], -40, 40)}`);
+  if (Number.isInteger(s.span)) set("grid-column", `span ${num(s.span, 1, 400)}`); else if (list(s.line).length === 2 && s.line.every(Number.isInteger)) set("grid-column", `${num(s.line[0], -400, 400)} / ${num(s.line[1], -400, 400)}`);
   if (s.size) set("font-size", `${num(s.size, 11, 40)}px`);
+  if (s.mono === true) set("font-family", "monospace");
   set("font-weight", s.heavy === true ? "600" : "400"); if (s.slant === true) set("font-style", "italic");
   if (s.side === "right" || s.side === "center") set("text-align", s.side); if (s.lines === true) set("white-space", "pre-wrap"); if (s.caps === "uppercase" || s.caps === "capitalize") set("text-transform", s.caps);
   if (Array.isArray(s.pad)) set("padding", s.pad.slice(0, 4).map((x) => `${num(x, 0, 40)}px`).join(" ")); if (Array.isArray(s.out)) set("margin", `${num(s.out[0], 0, 60)}px 0 ${num(s.out[1], 0, 60)}px`);
@@ -47,34 +51,44 @@ export function words(text) {
   }
   run += text.slice(at); const whole = numbers === 1 && nodes.length === 1 && !run.trim(); flush(); return { nodes, whole };
 }
-/** The frame's words for a page, as elements of ours. Anything not on the lists above is left out, whatever it says it is. */
-export function built(tree) {
-  let n = 0;
-  const shape = (x, deep) => {
-    if (typeof x === "string") return document.createTextNode(x);
-    n += 1; if (!x || typeof x !== "object" || !SHAPES.has(x.t) || deep > DEEP || n > MOST) return null;
-    const el = document.createElementNS("http://www.w3.org/2000/svg", x.t), a = x.a && typeof x.a === "object" ? x.a : {};
-    for (const k of [...WHERE, ...Object.keys(PLACES)]) if (typeof a[k] === "string" && (PLACES[k] ?? NUMBERS).test(a[k])) el.setAttribute(k, a[k]);
-    el.style.fill = x.fill === true ? (x.t === "text" || x.t === "tspan" ? "#000" : "#666") : "none"; if (x.stroke) { el.style.stroke = "#444"; el.style.strokeWidth = String(num(x.stroke, 0, 6)); }
-    if (x.size) el.style.fontSize = `${num(x.size, 6, 40)}px`;
-    el.append(...list(x.k, MOST).map((y) => shape(y, deep + 1)).filter(Boolean)); return el;
+/** The frame's words for a page, as elements of ours. Anything not on the lists above is left out, whatever it says it is. on: which element or words each became. */
+export function built(tree, on = { words: new Map(), nodes: new Map() }) {
+  let n = 0; const NS = "http://www.w3.org/2000/svg", seen = seenIn(tree), mark = (id, x) => { if (Number.isInteger(id)) on.words.set(id, x); };
+  // a drawing: its shapes where the browser had put them, and its words where they stood, as long as they were
+  const drawing = (x) => {
+    const [w, h] = [num(x.box?.[0], 1, 20000), num(x.box?.[1], 1, 20000)], el = document.createElementNS(NS, "svg"), home = Array.isArray(x.r) ? x.r : [0, 0]; el.setAttribute("viewBox", `0 0 ${w} ${h}`); el.setAttribute("width", w); el.setAttribute("height", h);
+    list(x.k, MOST).forEach((y, i) => {
+      n += 1; if (!y || typeof y !== "object" || n > MOST) return;
+      if (y.t === "word") {
+        const id = list(x.i, MOST)[i], e = seen.get(id); if (!e?.p) return; const t = document.createElementNS(NS, "text"), at = [e.p.x - num(home[0], -1e6, 1e6), e.p.y - num(home[1], -1e6, 1e6)], turned = Math.abs(e.a) > 2, z = num(e.z, 1, 200); t.textContent = String(list(y.k)[0] ?? "").slice(0, 4000); t.style.fontSize = `${z}px`; t.style.fill = "#000"; t.style.fontWeight = e.b ? "600" : "400";
+        if (turned) { const mid = [at[0] + e.p.w / 2, at[1] + e.p.h / 2]; t.setAttribute("x", mid[0]); t.setAttribute("y", mid[1] + z * 0.35); t.style.textAnchor = "middle"; t.setAttribute("transform", `rotate(${e.a} ${mid[0]} ${mid[1]})`); } else { t.setAttribute("x", at[0]); t.setAttribute("y", at[1] + e.p.h / 2 + z * 0.35); if (e.p.w > 1) { t.setAttribute("textLength", e.p.w); t.setAttribute("lengthAdjust", "spacingAndGlyphs"); } }
+        mark(id, t); el.append(t); return;
+      }
+      if (!Object.hasOwn(SHAPES, y.t)) return; const s = document.createElementNS(NS, y.t), a = y.a && typeof y.a === "object" ? y.a : {};
+      for (const k of [...SHAPES[y.t], "transform"]) if (typeof a[k] === "string" && (PLACES[k] ?? NUMBERS).test(a[k])) s.setAttribute(k, a[k]);
+      s.style.fill = y.fill === true ? "#bbb" : "none"; if (y.stroke) { s.style.stroke = "#444"; s.style.strokeWidth = String(num(y.stroke, 0, 20)); } el.append(s);
+    });
+    // words are read over whatever is drawn, so they come last
+    el.append(...el.querySelectorAll("text"));
+    return el;
   };
   const make = (x, deep) => {
     n += 1; if (!x || typeof x !== "object" || deep > DEEP || n > MOST) return null;
     const div = (c, ...kids) => { const e = document.createElement("div"); e.className = c; e.append(...kids); return e; };
-    if (x.t === "svg") return shape(x, deep);
-    if (x.t === "sign") return div("mdp-sign", String(list(x.k)[0] ?? "").slice(0, 200));
-    if (x.t === "tick") { const e = document.createElement("span"); e.className = "mdp-tick"; e.textContent = x.on === true ? "x" : ""; return e; }
-    if (x.t === "box") return div("mdp-box", String(list(x.k)[0] ?? ""));
-    if (x.t === "img") { if (typeof x.src !== "string" || x.src.length > 4_000_000 || !PICTURE.test(x.src)) return null; const e = document.createElement("img"); e.src = x.src; e.alt = String(x.says ?? "").slice(0, 300); if (x.w) e.style.width = `${num(x.w, 1, 700)}px`; return e; }
+    const kept = (e) => { if (e) { on.nodes.set(x, e); if (["sign", "tick", "box", "img"].includes(x.t)) mark(list(x.i)[0], e); } return e; };
+    if (x.t === "svg") return kept(drawing(x));
+    if (x.t === "sign") return kept(div("mdp-sign", String(list(x.k)[0] ?? "").slice(0, 200)));
+    if (x.t === "tick") { const e = document.createElement("span"); e.className = "mdp-tick"; e.textContent = x.on === true ? "x" : ""; return kept(e); }
+    if (x.t === "box") return kept(div("mdp-box", String(list(x.k)[0] ?? "")));
+    if (x.t === "img") { if (typeof x.src !== "string" || x.src.length > 4_000_000 || !PICTURE.test(x.src)) return null; const e = document.createElement("img"); e.src = x.src; e.alt = String(x.says ?? "").slice(0, 300); if (x.w) e.style.width = `${num(x.w, 1, 700)}px`; return kept(e); }
     if (!TAGS.has(x.t)) return null;
-    const el = document.createElement(x.t); look(el, x.s);
+    const el = kept(document.createElement(x.t)), ids = list(x.i, MOST); look(el, x.s);
     if (Number.isInteger(x.value) && x.t === "li") el.value = x.value;
     if (Number.isInteger(x.across)) el.colSpan = num(x.across, 1, 60); if (Number.isInteger(x.down)) el.rowSpan = num(x.down, 1, 500); if (Number.isInteger(x.start)) el.start = x.start;
     if (x.keep === true) el.classList.add("mdp-keep");
     if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     const kids = list(x.k, MOST);
-    for (const y of kids) { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); continue; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); } else el.append(...w.nodes); }
+    kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
     // an amount in parts, its sign in one element and its figure in another, is one amount
     if (kids.length > 1 && kids.length < 5) { const t = el.textContent.trim(); if (t.length <= LONG && /\d/.test(t) && !/\s/.test(t)) el.classList.add("mdp-n"); }
     return el;
@@ -94,33 +108,55 @@ function inParts(table, room) {
 }
 /** Each page as it will lie on paper: upright, on its side where it is too wide for that, and smaller where it is too wide for that. Nothing runs off it. */
 function fit(out) {
-  const over = (p) => p.scrollWidth - p.clientWidth > 1, lay = (p, w, z = 1) => { p.style.width = `calc(${w} / ${z})`; };
-  out.classList.add("is-laid");
+  const over = (p) => p.scrollWidth - p.clientWidth > 1, lay = (p, w, z = 1) => { p.style.width = `calc(${w} / ${z})`; p.dataset.z = String(z); };
   for (const p of out.children) {
-    if (!p.classList.contains("is-wide")) { lay(p, PAPER.page); if (!over(p)) { p.style.width = ""; continue; } p.classList.add("is-wide"); }
+    if (!p.classList.contains("is-wide")) { lay(p, PAPER.page); if (!over(p)) continue; p.classList.add("is-wide"); }
     lay(p, PAPER.wide); const room = p.clientWidth; let z = 1;
     if (over(p)) z = room / p.scrollWidth;
-    if (z < PAPER.least) { for (const t of p.querySelectorAll("table")) if (!t.querySelector("table") && t.offsetWidth > room) inParts(t, room / 0.75); z = Math.min(1, room / p.scrollWidth); }
+    if (z < PAPER.least) { for (const t of p.querySelectorAll("table:not(.mdp-stage)")) if (!t.querySelector("table") && !t.closest(".mdp-stage") && t.offsetWidth > room) inParts(t, room / 0.75); z = Math.min(1, room / p.scrollWidth); }
     // smaller type breaks its lines elsewhere, so it is looked at once more
     for (let i = 0; z < 1 && i < 4; i += 1) { lay(p, PAPER.wide, z); if (!over(p)) break; z = Math.max(0.2, z * (p.clientWidth / p.scrollWidth)); }
-    p.style.width = ""; if (z < 1) p.style.zoom = String(Math.floor(z * 1000) / 1000);
   }
-  out.classList.remove("is-laid");
+}
+const ROOM = 1880;   // px: the widest a part can stand on its side at half its size
+/** tree -> { tree, out: the paper, say: what isn't on it as it is on the screen, in words }. Laid out, held against the screen, and set again where it came apart. */
+let made = null;
+function prepare(tree, name) {
+  if (made && made.tree === tree) return made;
+  const on = { words: new Map(), nodes: new Map() }, out = built(tree, on); if (!out) return null;
+  // on the screen its name stands over the frame, so a whole piece takes it along; what a piece made to be a page says its own
+  if (tree.whole === true) { const h = document.createElement("h1"); h.textContent = name; (on.nodes.get(tree.pages.at(-1))?.closest(".mdp-page") ?? out.firstElementChild)?.prepend(h); }
+  out.classList.add("is-laid"); document.body.append(out); let say = [];
+  try {
+    fit(out);
+    if (Array.isArray(tree.seen)) {
+      const seen = seenIn(tree), all = list(tree.pages, 2000).filter((p) => on.nodes.has(p)), mine = new Map(), pageOf = new Map();
+      const walk = (x, p, deep) => { if (!x || typeof x !== "object" || deep > DEEP) return; for (const i of [...list(x.i, MOST), ...list(x.more, MOST)]) if (Number.isInteger(i)) pageOf.set(i, p); for (const y of list(x.k, MOST)) walk(y, p, deep + 1); }; for (const p of all) walk(p, p, 0);
+      for (const id of list(tree.cells, MOST)) if (Number.isInteger(id) && !seen.has(id)) seen.set(id, { i: id, p: null, t: true, l: [], w: null, k: null, a: 0, z: 1 });
+      for (const [id, e] of seen) { const p = pageOf.get(id) ?? all[0]; (mine.get(p) ?? mine.set(p, new Map()).get(p)).set(id, e); }
+      const checks = all.map((p) => checker(p, mine.get(p) ?? new Map(), on)); let found = null;
+      for (let i = 0; i < 5; i += 1) { found = checks.map((c) => ({ check: c, ...c.look() })); if (i === 4 || !found.some((f) => f.bad.length || f.gone.length) || !found.map((f) => f.check.mend(f, ROOM)).some(Boolean)) break; fit(out); }
+      say = inWords(found);
+    }
+    for (const p of out.children) { const z = Number(p.dataset.z); p.style.width = ""; delete p.dataset.z; if (z < 1) p.style.zoom = String(Math.floor(z * 1000) / 1000); if (z < 0.35) say.push(`${tree.whole === true || !p.querySelector("h1, h2") ? "This" : `"${p.querySelector("h1, h2").textContent.slice(0, 80)}"`} is so wide that it comes out very small on paper.`); }
+  } catch { say = ["Hubricon couldn't compare this paper with the screen. Look it over before you use it."]; for (const p of out.children) p.style.width = ""; }
+  finally { out.remove(); out.classList.remove("is-laid"); }
+  return (made = { tree, out, say });
 }
 
 let now = null, once = null, title = null;
 /** The piece on the screen: its paper as it last said it stood. frame: it holds only while that is there. */
 export const hold = (frame, name, tree) => { const mine = now?.frame === frame ? now : null; now = tree?.late === true ? { frame, name, tree: mine?.tree ?? null, late: true } : { frame, name, tree: tree ?? mine?.tree ?? null, late: tree ? false : mine?.late ?? false }; };
 const clear = () => { document.querySelectorAll("body > .mdp").forEach((e) => e.remove()); if (title != null) { document.title = title; title = null; } };
+const note = (...kids) => { const p = document.createElement("div"); p.className = "mdp-late"; for (const k of kids) { const l = document.createElement("p"); l.textContent = k; p.append(l); } return p; };
 addEventListener("beforeprint", () => {
   clear(); if (!now?.frame.isConnected) return;
-  const tree = once ?? now.tree, say = !tree ? "This hadn't finished opening. Close this and print it again." : typeof tree.say === "string" ? tree.say : null, out = (say ? null : built(tree)) ?? built({ pages: [{ t: "p", k: [say ?? "That is too much to print at once. Print fewer at a time."] }] });
+  const tree = once ?? now.tree, say = !tree ? "This hadn't finished opening. Close this and print it again." : typeof tree.say === "string" ? tree.say : null, got = say ? null : prepare(tree, now.name);
+  const out = got?.out ?? built({ pages: [{ t: "p", k: [say ?? "That is too much to print at once. Print fewer at a time."] }] }); out.querySelectorAll(".mdp-late").forEach((e) => e.remove());
   // the name a saved copy is offered under
   title = document.title; document.title = now.name;
-  // on the screen its name stands over the frame, so a whole piece takes it along; what a piece made to be a page says its own
-  const late = !once && !say && now.late; if (late) { const p = document.createElement("p"); p.className = "mdp-late"; p.textContent = LATE; out.querySelector(".mdp-page")?.prepend(p); }
-  if (tree?.whole === true) { const h = document.createElement("h1"); h.textContent = now.name; out.querySelector(".mdp-page")?.prepend(h); }
-  document.body.append(out); fit(out);
+  const top = [...(!once && !say && now.late ? [LATE] : []), ...(got?.say ?? [])]; if (top.length) out.querySelector(".mdp-page")?.prepend(note(...top));
+  document.body.append(out);
 });
 addEventListener("afterprint", () => { once = null; clear(); });
 
@@ -134,7 +170,23 @@ export function pressed(kind, frame, last) {
   if (at - used[kind] < WINDOW) return "One at a time. Press it again in a moment.";
   used[kind] = at; return null;
 }
-export function printNow(tree) { once = tree && typeof tree === "object" ? tree : null; print(); }
+const make = (t, props, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };
+/** What won't be on the paper as it is on the screen, said while there is still time to do something else. -> whether to print all the same */
+const asked = (say) => new Promise((done) => {
+  document.querySelector("dialog.md-paper")?.close(); let yes = false; const was = document.activeElement;
+  const close = () => dialog.close(), dialog = make("dialog", { className: "bd-dialog ow-app md-paper" }, make("h2", { className: "ws-details-t", id: "md-paper-t", textContent: "The paper won't match the screen" }), make("ul", {}, ...say.map((s) => make("li", { textContent: s }))),
+    make("div", { className: "md-paper-acts" }, make("button", { type: "button", className: "ws-btn", textContent: "Don't print", onclick: close }), make("button", { type: "button", className: "ws-btn ws-btn-1", textContent: "Print it anyway", onclick: () => { yes = true; close(); } })));
+  dialog.setAttribute("aria-labelledby", "md-paper-t"); dialog.addEventListener("close", () => { dialog.remove(); was?.focus?.({ preventScroll: true }); done(yes); }); document.body.append(dialog); dialog.showModal();
+});
+/** What the check says of what is about to be printed: none where there is nothing to say, or nothing to print yet. */
+const doubts = (tree) => (tree && typeof tree.say !== "string" && now?.frame.isConnected ? prepare(tree, now.name)?.say ?? [] : []);
+/** tree: something the piece made to be printed; none: the piece as it stands. */
+export async function printNow(tree = null) {
+  const mine = tree && typeof tree === "object" ? tree : null, say = doubts(mine ?? now?.tree); if (say.length && !(await asked(say))) { used.print = -WINDOW; return; }
+  once = mine; print();
+}
+// the browser's own Print, from the keyboard, waits for the same question. From its menu it asks nobody: there the words stand on the paper alone
+addEventListener("keydown", (e) => { if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== "p" || !now?.frame.isConnected) return; if (doubts(now.tree).length) { e.preventDefault(); printNow(); } }, true);
 /** The file the server made, saved under its name. */
 export function save({ name, file }) {
   const bytes = Uint8Array.from(atob(file), (c) => c.charCodeAt(0)), url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" })), a = Object.assign(document.createElement("a"), { href: url, download: name });
