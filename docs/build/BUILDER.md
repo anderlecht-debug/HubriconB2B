@@ -284,6 +284,11 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **The same sheet again never doubles.** A line is matched by the property that names each thing. With no such column the whole line is matched first,
   then its words and days where only one line and one thing here say them. What a line said last time is kept with the save, so a change somebody made here
   since isn't undone by an old sheet.
+- **What somebody removed here stays removed.** A line of the sheet for one that was removed by hand is listed by itself, with who removed it and when, and is
+  added again only with a tick. One that a sheet took out, or that went with a sheet taken back out, is new when it comes again.
+- **A column whose heading isn't found is said.** What stands here keeps what it has, and those lines are called the same "in the columns that were found".
+- **The look shows what is kept.** A figure stands there to its last decimal. How many boxes hold only "-" or "n/a" under a figure or a day is said, by line. So is
+  how many days have passed already, to the owner, where a reminder before or after that day reads them.
 - **Numbers a spreadsheet program spoiled are asked about** (`lib/built/sheet_keys.js`): 00417 kept as 417, 3-4 as 4-Mar, a long one as 1.23E+10, and 1040
   beside J-1040. "Is this the same number, written another way?" A changed line whose own number is blank is asked about too.
 - **A sheet of the same shape and mostly the same lines is the same list**, whatever the file is called: what differs in it is asked about, line by line.
@@ -310,12 +315,17 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   set again with each word where it stood. Too wide for one sheet, it comes in parts that each repeat the names of the rows. Too small to read, it is a
   list that names the row and the column of each thing. What still isn't as on the screen is said at the top of the paper and before the print window, by
   the heading it stands under. The browser's own menu asks nobody: there it is said on the paper only.
+- **Then every word on the paper is counted against the screen**, repeats too, and pages with nothing on them are looked for. Paper that says a line twice,
+  loses one, or comes out with empty pages is laid out plainly instead, with nothing set again. What is still wrong is said before the print window.
+- **A row stands again at the top of each page only where the piece says it is a heading**: `th`, `thead`, `role="columnheader"`, or a `header` outside the
+  lines of the list, with no title and no figure in it. Any other first row, bold or not, is printed once. A list without one has no headings on its second page.
 - **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a
   canvas, a shape drawn with `use`, and which of two things that already stood over each other was meant to be read.
-- **What prints** is what `hub.print` was given, else what is marked `data-page`, else the whole piece under its name. Only what is shown: a hidden
+- **What prints** is what `hub.print` was given, else what is marked `data-page`, else the whole piece under its name. Where parts are marked, `software_check`
+  names the figures and totals on the screen that stand in none of them, since no paper will have them. Only what is shown: a hidden
   column isn't on paper, and a price this person may not see never reached the frame. A `kit.table` prints every row, those behind "Show more" too.
   Words the look adds (`::before`, `::after`, list markers, counters) are printed, and what is struck out is struck out.
-- **Letter paper, black on white**, white words on a dark bar too. Rows aren't cut across a page and headings repeat. A table of more than eight columns
+- **Letter paper, black on white**, white words on a dark bar too. Rows aren't cut across a page. A table of more than eight columns
   turns the sheet on its side. A number, a day or an amount is never broken in two: what is too wide is turned on its side, then made smaller, down to half,
   and past that the table is printed in parts with its first column on each.
   `data-sign` is a line to sign on.
