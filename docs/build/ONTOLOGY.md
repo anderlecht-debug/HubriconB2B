@@ -150,6 +150,9 @@ view shows, and a kind with two days needs one of them named, so what is not pla
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
+- the files' last day itself, which `lib/last_day.js` works out for all of `lib/`: the latest day on the lines, except that
+  one dated after tomorrow does not move it. Such an invoice stays a sale and stays owed, is never late, and is left out
+  of the last four weeks, the last year and every trend until its day comes. The owner is told of it while they get started
 - a day counted from the files' last day, or from today for what the business enters by hand (`dayOf(kind)`), in any
   condition: "90 days ago", "today", "in 14 days", [measured] [count]
   or a day of the calendar that moves on with it, "start of this month", "end of next week";
@@ -518,7 +521,9 @@ Every list on the messy report now reads as it does on clean files. What changed
    suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
    line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
    product name where its Memo/Description column holds the rest.
-2. `lib/bill_import.js`: bills, one supplier however typed. `lib/photo_import.js`: the photo copy. Both moved out of
+2. `lib/bill_import.js`: bills, one supplier however typed, each unit cost to the part of a cent the file gives
+   (`lib/unit_cost.js`). A cost kept only to the cent where the line's amount shows it had more says `cost_rounded` on
+   its bill, and no rise is read from it. `lib/photo_import.js`: the photo copy. Both moved out of
    the importer so /start's first screen stays inside its budget of bytes.
 3. `lib/resolve.js`: a bill line with no code joined to its item when its words and sizes are the same ("One item under
    two names", below); a closer call, and a name one letter from a commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies

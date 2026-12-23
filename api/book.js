@@ -1,16 +1,17 @@
 import { createClient } from "@supabase/supabase-js";
-import { handleBook, handleJoin } from "../lib/book.js";
+import { handleBook } from "../lib/book.js";
 import { bookMail, bookingConfig } from "../lib/book_mail.js";
 import { supabaseCaller } from "../lib/caller_data.js";
 import { roomOf, supabaseClosers } from "../lib/closers.js";
 import { deliverToHagenQuietly, supabaseFounderStore } from "../lib/founder_push.js";
+import { handleJoin } from "../lib/join.js";
 import { meetSecret, meetToken, readMeetToken } from "../lib/meet_token.js";
 import { clientIp } from "../lib/ratelimit.js";
 
-/** /join/<demo>: the address an owner is sent, to the room of whoever runs it (lib/closers.js roomOf); else to /book. */
+/** /join/<demo>: the address an owner is sent, to the room of whoever runs it (lib/closers.js roomOf); without one, a page that says so and waits with them (lib/join.js). */
 export async function GET(request) {
   const url = process.env.SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return handleJoin(request, { room: url && key ? (id) => roomOf(supabaseClosers(createClient(url, key, { auth: { persistSession: false } })), id) : null });
+  return handleJoin(request, { contact: bookingConfig().contact_email, room: url && key ? (id) => roomOf(supabaseClosers(createClient(url, key, { auth: { persistSession: false } })), id) : null });
 }
 
 /**

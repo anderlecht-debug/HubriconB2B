@@ -12,7 +12,10 @@
  * browser sends them, then each screen an owner opens is asked for, over a store that writes and reads its rows as JSON,
  * as the database does. What is not here: the network, and the database's own time.
  *
- *   bigFiles({ lines }) -> { invoices, bills }      the same text every time
+ * A stock count of every item and three years of purchase orders, some of them still to come, are sent last, so this
+ * week's orders (lib/buying.js) are timed at that size and the screens before them stay comparable with older runs.
+ *
+ *   bigFiles({ lines }) -> { invoices, bills, count, orders }      the same text every time
  *   bigApp({ lines }) -> { ask(method, query, body), files, store, id }
  */
 import { gzipSync } from "node:zlib";
@@ -66,7 +69,15 @@ export function bigFiles({ lines = 120_000 } = {}) {
       bills.push([`B${no}`, iso(FROM + day * DAY), maker, it.code, q(it.name), qty, usd(cost), usd(cost * qty)].join(","));
     }
   }
-  return { invoices: `${out.join("\n")}\n`, bills: `${bills.join("\n")}\n` };
+  // drawn apart, so the two files above stay as they were
+  const d = dice(20261215), took = new Map(MAKERS.map((m) => [m, 5 + Math.floor(d() * 16)])), sheet = ["Item Code,Item Description,Supplier,On Hand,Count Date"], orders = ["PO No,Supplier,Item Code,Item Description,Qty,Order Date,Received Date"];
+  for (const it of items) sheet.push([it.code, q(it.name), it.maker, Math.floor(d() ** 2 * 120), iso(FROM + (DAYS - 4) * DAY)].join(","));
+  for (const line of bills.slice(1)) {
+    const [, no, on, maker, rest] = /^(B\d+),([^,]+),([^,]+),(.*)$/.exec(line), at = Date.parse(`${on}T12:00:00Z`) - (took.get(maker) + Math.floor(d() * 3)) * DAY, [, code, name, qty] = /^([^,]+),(".*"|[^,]*),(\d+),/.exec(rest);
+    if (d() < 0.9) orders.push([no.replace("B", "PO"), maker, code, name, qty, iso(at), d() < 0.85 ? on : ""].join(","));
+  }
+  for (let no = 1; no <= 40; no++) { const maker = pick(MAKERS), its = items.filter((x) => x.maker === maker), at = FROM + (DAYS - Math.floor(d() * 12)) * DAY; for (let i = 0; i < 8; i++) { const it = its[Math.floor(d() ** 2 * its.length)]; orders.push([`PO9${100 + no}`, maker, it.code, q(it.name), 20 + Math.floor(d() * 200), iso(at), ""].join(",")); } }
+  return { invoices: `${out.join("\n")}\n`, bills: `${bills.join("\n")}\n`, count: `${sheet.join("\n")}\n`, orders: `${orders.join("\n")}\n` };
 }
 
 const ID = "big";
@@ -136,5 +147,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   await time("fill in many customers", () => app.ask("GET", b("thing=customer&sheet=1")));
   const newer = app.files.invoices.split("\n"), week = [newer[0], ...newer.slice(-800)].join("\n");
   await time("send this week's invoices", () => app.ask("POST", "", { file: { name: "week.csv", text: week } }));
+  await time("send a stock count of every item", () => app.ask("POST", "", { file: { name: "count.csv", text: app.files.count } }));
+  await time("send three years of purchase orders", () => app.ask("POST", "", { file: { name: "orders.csv", text: app.files.orders } }));
+  await time("Home, with this week's orders on it", () => app.ask("GET"));
+  await time("Home again", () => app.ask("GET"));
+  await time("look over this week's orders", () => app.ask("GET", b("thing=stock&batch=purchase_order")));
   if (args.includes("--json")) console.log(JSON.stringify(said));
 }

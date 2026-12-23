@@ -2,6 +2,9 @@
 // kept on this device so the page opens again from the bare address, and sent in a header, never in an address. A call
 // marked shows the next number at once while it saves; one that did not save waits here and goes with the next.
 import { closerPage } from "/lib/closers_page.js";
+import { FLOW } from "/lib/caller.js";
+import { keptSaid } from "/lib/flow_page.js";
+import { keepWords, wordsOf } from "/lib/flow_words.js";
 import { dialerCsv, morningNote } from "/lib/team.js";
 import { inOrder, leadPage, openRows, repPage } from "/lib/team_page.js";
 
@@ -10,7 +13,10 @@ const $ = (s, el = document) => el.querySelector(s);
 const KEY = "hubricon_team_link", CLOSER_KEY = "hubricon_closer_link", app = $("#app");
 const kept = { get: () => { try { return localStorage.getItem(KEY); } catch { return null; } }, set: (v, key = KEY) => { try { localStorage.setItem(key, v); } catch { /* private mode */ } } };
 let link = "", view = null, unsaved = [];
-let ui = { id: null, panel: null, said: "" };
+// what the page holds for the call in progress: the step, what is open beside it, and the demo typed so far
+const fresh = (over = {}) => ({ id: null, panel: null, step: 0, side: null, meet: {}, said: "", ...over });
+let ui = fresh(), words = {}, wordsKept = true;   // words: this rep's own, for each step (lib/flow_words.js)
+const store = () => { try { return localStorage; } catch { return null; } };
 
 async function api(query = "", body = null) {
   try {
@@ -20,9 +26,8 @@ async function api(query = "", body = null) {
 }
 const isLead = () => Boolean(view?.lead), isCloser = () => Boolean(view?.closer);
 function draw(keep = true) {
-  const note = keep ? $("[data-note]")?.value ?? "" : "", script = Boolean($("[data-script]")?.open), at = $("[data-list] .tm-list")?.scrollTop ?? 0;
-  app.innerHTML = isCloser() ? closerPage(view.closer, { said: ui.said, roomSaid: ui.roomSaid }) : isLead() ? leadPage(view.lead, ui) : repPage(view.rep, { ...ui, now: new Date(), note });
-  if (script && $("[data-script]")) $("[data-script]").open = true;
+  const note = keep ? $("[data-note]")?.value ?? "" : "", at = $("[data-list] .tm-list")?.scrollTop ?? 0;
+  app.innerHTML = isCloser() ? closerPage(view.closer, { said: ui.said, roomSaid: ui.roomSaid }) : isLead() ? leadPage(view.lead, ui) : repPage(view.rep, { ...ui, words, kept: wordsKept, now: new Date(), note });
   const list = $("[data-list] .tm-list");
   if (list) list.scrollTop = at;
 }
@@ -36,7 +41,7 @@ async function open() {
   if (status !== 200) return closed(data.say ?? "This page didn't open. Try again in a minute.");
   kept.set(link);
   if (data.closer) kept.set(link, CLOSER_KEY);
-  view = data; ui = { id: null, panel: null, said: "" };
+  view = data; ui = fresh(); words = view.rep ? wordsOf(store(), view.rep.id) : {}; wordsKept = true;
   draw(false);
 }
 addEventListener("hashchange", open);
@@ -76,7 +81,7 @@ async function mark(outcome, extra = {}) {
   } else unsaved.push(call);
   if (outcome === "dnc") view.rep.numbers = view.rep.numbers.filter((x) => x !== n);
   else Object.assign(n, { outcome, callAt: outcome === "callback" ? extra.callbackAt : null });
-  ui = { id: null, panel: null, said: outcome === "meet_booked" ? `The demo with ${n.business} is saved, with your name on it.` : outcome === "dnc" ? `${n.business} won't be called again.` : "" };
+  ui = fresh({ said: outcome === "meet_booked" ? `The demo with ${n.business} is saved, with your name on it.` : outcome === "dnc" ? `${n.business} won't be called again.` : "" });
   draw(false);
   if (matchMedia("(max-width: 1000px)").matches) scrollTo({ top: 0 });
   send();
@@ -115,11 +120,14 @@ document.addEventListener("click", async (e) => {
     }
     return;
   }
-  if (has("open")) { ui = { id: b.dataset.open, panel: null, said: "" }; draw(false); if (matchMedia("(max-width: 1000px)").matches) scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (has("open")) { ui = fresh({ id: b.dataset.open }); draw(false); if (matchMedia("(max-width: 1000px)").matches) scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (has("flow")) return go(FLOW.findIndex((x) => x.key === b.dataset.flow));
+  if (has("side")) { ui = { ...ui, side: b.dataset.side || null }; draw(); $("[data-side-at] h3, [data-flow-at] h3")?.focus({ preventScroll: true }); return inView(); }
   if (has("cancel")) { ui.panel = null; return draw(); }
   if (has("mark")) {
     const k = b.dataset.mark;
-    if (["callback", "meet_booked", "dnc"].includes(k) && !has("sure")) { ui = { ...ui, id: ui.id ?? inOrder(view.rep.numbers, new Date())[0]?.id, panel: k }; draw(); $(".tm-ask input")?.focus(); return; }
+    if (k === "meet_booked") { go(FLOW.length - 1); const form = $("[data-meet-form]"); $("input", form)?.focus({ preventScroll: true }); form?.scrollIntoView({ block: "center", behavior: "instant" }); return; }
+    if (["callback", "dnc"].includes(k) && !has("sure")) { ui = { ...ui, id: ui.id ?? inOrder(view.rep.numbers, new Date())[0]?.id, panel: k }; draw(); $(".tm-ask input")?.focus(); return; }
     return mark(k);
   }
   if (has("file")) {
@@ -127,6 +135,22 @@ document.addEventListener("click", async (e) => {
     await api("", { filed: true });
     say("Your numbers are in your downloads.");
   }
+});
+/** One of the five. On a phone the step is brought to the top of the screen; on a desk only when it is out of sight. */
+function go(step) {
+  ui = { ...ui, id: ui.id ?? $("[data-number]")?.dataset.number ?? null, step, side: null, panel: null };
+  draw();
+  $(`[data-flow="${FLOW[step].key}"]`)?.focus({ preventScroll: true });
+  inView();
+}
+const inView = () => { const el = $(".fl"), top = el?.getBoundingClientRect().top ?? 0; if (el && (innerWidth <= 760 || top < 0 || top > innerHeight * 0.6)) el.scrollIntoView({ block: "start", behavior: "instant" }); };
+document.addEventListener("input", (e) => {
+  const own = e.target.matches?.("[data-own-words]") ? e.target.dataset.ownWords : null;
+  if (own) {
+    words = { ...words, [own]: e.target.value };
+    const kept = keepWords(store(), view.rep.id, own, e.target.value);
+    if (kept !== wordsKept) { wordsKept = kept; $("[data-words-kept]").textContent = keptSaid(kept); }
+  } else if (e.target.closest?.("[data-meet-form]")) ui.meet = { ...ui.meet, [e.target.name]: e.target.value };
 });
 async function change(body, done) {
   const { status, data } = await api("", body);
@@ -154,7 +178,7 @@ document.addEventListener("submit", async (e) => {
 });
 
 // a page left open: a new day's list by itself, and the lead's figures as the calls come in; never under someone typing
-const typing = () => ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || Boolean($("textarea")?.value) || Boolean(view?.closer && $("#cp-room") && $("#cp-room").value !== (view.closer.room ?? ""));
+const typing = () => ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName) || Boolean($("[data-add-form] textarea")?.value) || Boolean(view?.closer && $("#cp-room") && $("#cp-room").value !== (view.closer.room ?? ""));
 let changes = 0;   // a refresh asked for before something was saved is not drawn over it
 async function again() {
   if (document.visibilityState !== "visible" || !view || typing() || ui.panel || unsaved.length) return;

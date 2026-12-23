@@ -13,8 +13,8 @@ The price only sounds big next to nothing. By the time you say it, the owner has
 ## Five minutes before
 
 - Open your own page, from the private link Hagen sent you. Every demo that's yours is on it, with the time in their zone and in yours.
-- The first time, paste your own Google Meet link on that page. In Google Meet: **New meeting**, then **Create a meeting for later**. The owner's link leads to it by itself, and you let them in when they arrive.
-- Read the setter's note there: the owner's words, their number, how often, who else decides.
+- The first time, paste your own Google Meet link on that page. In Google Meet: **New meeting**, then **Create a meeting for later**. The owner's link leads to it by itself. Press **Join the call** on your page, signed in to the Google account that made the link, and let them in when they arrive.
+- Read the setter's note there: the owner's words, who else decides, and their number if they gave one. Setters don't press for a number, so expect to ask.
 - Press **Open the demo**. Their name is on it already, and so is their file if they sent one. For a demo that isn't on your page, use `hubricon.com/demo?for=Their Business&first=Name`.
 - Click the demo window and press **P** for your presenter, in the same browser. Put it on your other screen. Press **Start over** if you rehearsed.
 - Press **F** for full screen. Close other tabs, turn notifications off.
@@ -32,6 +32,8 @@ If the other person who decides is not on the call, ask before you start:
 > **Say:** When you spoke to [setter], you said [their words]. Did they get that right?
 
 *Let them fix it or add to it. Then ask the presenter's questions, and type the answers in so they appear on the owner's screen. When they name something they do by hand, go one level down with the anchor that fits. Use the one the setter heard first. Two is plenty.*
+
+*Hubris doesn't put jobs on machines or plan a schedule. On the next two, ask and listen, and say plainly that it isn't built if they ask for it.*
 
 ### Late jobs and rush fees
 
@@ -238,3 +240,7 @@ The objection that decided it:
 - **Guaranteed, risk-free, free trial, money back.** None of them is the offer.
 - **That something is already built for them.** It gets built after they start.
 - **That it will email their customers or change their prices by itself.** It does neither.
+
+## Next action
+
+- Open your page, paste your Google Meet link, and rehearse one demo.

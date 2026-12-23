@@ -1,0 +1,245 @@
+/**
+ * This week's orders (lib/buying.js) set beside the right answer, in small shops made at random (docs/build/PROVING.md).
+ * Every shop has a true story first: what was sold, what came in on what day, what was counted, what was sent back. The
+ * files are then written from it the way people keep them: orders marked in or not, bills early or late, an order that
+ * came in part, an invoice typed twice, a price put right, a line dated next year, two spellings of a code, an order with
+ * only a name. The right order is worked out here from the true story, by the rule in docs/build/DOCUMENTS.md, and reads
+ * nothing from lib/stock.js or lib/came.js.
+ *
+ *   node scripts/trial/counts_bench.mjs [--shops 2000] [--from 1]   about 20 seconds; writes .cache/trial/counts_bench.json
+ *   node scripts/trial/counts_bench.mjs --shop 41                    one shop: every item that differs, and its story
+ *
+ * A shop is exact when every quantity is the right one, to the unit. Else each item that differs either says a reason to
+ * look at it (the count, the bill, the credit, the name, the weeks it goes by), or it does not. Only a reason of that kind
+ * counts: "runs out soon" or "the price rose" on a wrong line does not. The shops wrong with nothing said are the ones
+ * that matter. How often a right line is marked is said too, since a mark on everything tells nobody anything.
+ */
+import path from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { seatOf } from "../../lib/access.js";
+import { buyingOf, weekOf } from "../../lib/buying.js";
+import { withMade } from "../../lib/made_orders.js";
+import { ontologyOf } from "../../lib/ontology.js";
+import { mapFor } from "../../lib/owner_business.js";
+
+const here = fileURLToPath(import.meta.url), DAY = 864e5, END = Date.parse("2026-05-29T00:00:00Z");
+/** Days are numbers from the last invoice's: 0 is Friday May 29, 2026. */
+const iso = (d) => new Date(END + d * DAY).toISOString().slice(0, 10), workday = (d) => ![0, 6].includes(new Date(END + d * DAY).getUTCDay());
+const sum = (xs) => xs.reduce((a, b) => a + b, 0), middle = (xs) => { const s = [...xs].sort((a, b) => a - b), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
+const NAMES = ["Hex nuts 3/8", "Hex nuts 1/2", "Shop towels", "Cable ties 8 in", "Cable ties 11 in", "Brass elbow", "Safety gloves large", "Safety gloves medium", "Packing tape clear", "Wood screws #8", "Paint roller", "Hose clamp"];
+const WHO = ["Fenwick Steel", "Harlow Machine", "Tern Joinery", "Oxbow Foods", "Pell & Daughters"], SUPPLIERS = ["NORDEN SUPPLY", "ASHBY TRADE", "KESTREL WHOLESALE"];
+
+function random(seed) {
+  let a = seed * 2654435761 >>> 0;
+  const u = () => { a = a + 0x6D2B79F5 >>> 0; let t = Math.imul(a ^ a >>> 15, a | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  for (let i = 0; i < 5; i++) u();
+  const int = (lo, hi) => lo + Math.floor(u() * (hi - lo + 1));
+  return { u, int, one: (xs) => xs[int(0, xs.length - 1)], yes: (p) => u() < p };
+}
+
+/** One shop: what really happened, and the files its owner keeps of it. */
+export function shopOf(seed) {
+  const r = random(seed), { int, one, yes } = r, today = one([0, 1, 2, 3, 3, 4, 6, 10]), long = yes(0.12), start = long ? -480 : yes(0.15) ? -int(30, 90) : -int(112, 170);
+  const marks = one([1, 1, 0.5, 0]), jitter = yes(0.5), hasPos = yes(0.88), names = [...NAMES].sort(() => r.u() - 0.5), rows = [], bills = [], pos = [], sheet = [], made = [], story = [];
+  let line = 1, number = 1000;
+  const suppliers = SUPPLIERS.slice(0, int(1, 3)).map((name) => ({ name, lead: int(4, 21), every: int(9, 26), orders: [] }));
+  const items = Array.from({ length: int(2, 6) }, (_, i) => {
+    const cost = int(100, 2000), item = { code: `${one(["A", "B", "HX"])}-${10 + i}${one(["", "B", " X"])}`, what: names[i], supplier: one(suppliers), cost, price: Math.round(cost * 1.6), often: one([1, 0.7, 0.4, 0.15]), size: int(5, 40), sales: [], came: [], coming: [], tags: new Set() };
+    item.pace = item.often * item.size * 5 / 7;
+    if (!long && start <= -112 && yes(0.18)) { item.launch = -int(6, 75); item.tags.add("new"); }
+    else if (!long && start <= -112 && item.often >= 0.4 && yes(0.12)) { const from = -int(50, 100); item.closed = [from, from + int(28, 45)]; item.tags.add("gap"); }
+    if (long && item.often >= 0.4 && yes(0.3)) { item.season = one([0.3, 2.5]); item.tags.add("season"); }
+    return item;
+  });
+  const tell = (item, tag, says) => { item.tags.add(tag); story.push(`${item.code} ${tag}: ${says}`); };
+  /** The code or name as somebody typed it. */
+  const typed = (item, where, name = 0.06) => {
+    if (yes(name)) { const other = item.what.split(" "), way = int(0, 2), what = way === 0 ? item.what : way === 1 ? item.what.toUpperCase() : [...other.slice(1), other[0]].join(" "); tell(item, "name", `${where} says only "${what}"`); return { code: null, what }; }
+    if (yes(0.08)) { const code = one([item.code.toLowerCase(), item.code.replace("-", ""), item.code.replace("-", " "), ` ${item.code} `.trim().replace(/\s/g, "")]); tell(item, "code", `${where} says ${code}`); return { code, what: item.what }; }
+    return { code: item.code, what: item.what };
+  };
+
+  // what sold, a customer's day on one invoice
+  const papers = new Map();
+  for (const item of items) for (let d = item.launch ?? start; d <= 0; d++) {
+    if (!workday(d) || !yes(item.often) || (item.closed && d >= item.closed[0] && d <= item.closed[1])) continue;
+    const seasonal = item.season && d > -364 && d <= -364 + 42 ? item.season : 1, qty = Math.max(1, Math.round(int(1, 2 * item.size - 1) * seasonal));
+    item.sales.push({ day: d, qty });
+    const who = one(WHO), k = `${d}|${who}`;
+    if (!papers.has(k)) papers.set(k, `I${++number}`);
+    rows.push({ line: ++line, invoice: papers.get(k), when: iso(d), who, code: item.code, what: item.what, qty, unitCents: item.price, cents: qty * item.price });
+  }
+  // the shop is open every weekday, and its last invoice is on day 0
+  for (const d of [start, 0]) rows.push({ line: ++line, invoice: `I${++number}`, when: iso(d), who: WHO[0], code: "FRT", what: "Freight", qty: null, unitCents: null, cents: 2500 });
+
+  // what was ordered and what came
+  const billed = (item, day, qty, more = {}) => { if (day <= today) bills.push({ line: ++line, bill: more.bill ?? `B${++number}`, when: iso(day), supplier: item.supplier.name, ...typed(item, "a bill", 0.03), qty, unitCents: item.cost, cents: qty * item.cost, credit: false, ...more }); };
+  for (const s of suppliers) {
+    const own = items.filter((i) => i.supplier === s);
+    if (!own.length) continue;
+    for (let d = Math.max(start, -160) + int(0, s.every); d <= today; d += Math.max(4, s.every + int(-4, 4))) {
+      const lines = own.filter((i) => (i.launch ?? -999) - s.lead <= d && yes(0.75));
+      if (!lines.length) continue;
+      const lead = Math.max(1, Math.round(s.lead * (jitter ? 0.75 + 0.5 * r.u() : 1))), part = yes(0.12) ? int(4, 14) : 0, ours = hasPos && d >= today - 24 && yes(0.12), mark = !ours && yes(marks), lost = !ours && !mark && yes(0.03) && d + s.lead + 9 <= today;
+      const days = part ? [d + lead, d + lead + part] : [d + lead], done = days.at(-1) <= today && !lost, late = hasPos && yes(0.12) ? int(-3, 6) : 0, unbilled = hasPos && mark && yes(0.06), po = `PO-${++number}`;
+      const order = { day: d, received: mark && done ? days.at(-1) : null, ours };
+      s.orders.push(order);
+      const kept = [];
+      for (const item of lines) {
+        const qty = Math.max(2, Math.round(item.pace * s.every * (0.7 + 0.6 * r.u()))), first = part ? Math.max(1, Math.floor(qty * (0.3 + 0.4 * r.u()))) : qty, short = !part && mark && done && !unbilled && yes(0.05) ? int(1, Math.max(1, qty >> 2)) : 0;
+        const comes = part ? [first, qty - first] : [qty - short];
+        comes.forEach((q, i) => {
+          if (lost || !(q > 0)) return;
+          if (days[i] <= today) item.came.push({ day: days[i], qty: q }); else item.coming.push(q);
+          if (days[i] <= today && !(unbilled && done)) billed(item, Math.max(d + 1, days[i] + late), q);
+        });
+        if (part && days[0] > today - 60) tell(item, "part", `${po} of ${iso(d)}, ${qty}: ${comes.join(" and ")} on ${days.map(iso).join(" and ")}`);
+        if (late && days[0] > today - 60) tell(item, "bill day", `${po} of ${iso(d)} came ${days.map(iso).join(" and ")}, billed ${late} days off`);
+        if (lost && d > today - 90) tell(item, "lost", `${po} of ${iso(d)}, ${qty}, never came`);
+        if (short) tell(item, "short", `${po} of ${iso(d)}: ${qty} asked, ${comes[0]} came`);
+        kept.push({ item, qty });
+      }
+      if (ours) {
+        made.push({ n: made.length + 1, run: `r${made.length}`, po, supplier: s.name, day: iso(d), since: iso(Math.min(d, 0)), lead_days: s.lead, lines: kept.map(({ item, qty }) => ({ code: item.code, item: item.what, what: item.what, qty })) });
+        for (const { item, qty } of kept) tell(item, "ours", `${po} of ${iso(d)}, ${qty}, due ${iso(d + lead)}`);
+        if (yes(0.4)) for (const { item, qty } of kept) pos.push({ line: ++line, po: `T-${number}`, supplier: s.name, code: item.code, what: item.what, qty, ordered: iso(d), received: null });
+      } else for (const { item, qty } of kept) pos.push({ line: ++line, po, supplier: s.name, ...typed(item, po, 0.08), qty, ordered: iso(d), received: order.received == null ? null : iso(order.received) });
+    }
+    // bought without an order
+    for (const item of own) if (yes(0.15)) { const day = int(-40, today), qty = Math.max(1, Math.round(item.pace * 7)); item.came.push({ day, qty }); billed(item, day, qty); tell(item, "no order", `${qty} on ${iso(day)}`); }
+  }
+
+  // what was counted, at the end of a day
+  const day = yes(0.3) ? int(1, Math.max(1, today)) : -int(0, 40), counted = Math.min(day, today);
+  for (const item of items) {
+    item.counted = counted; item.count = Math.round(item.pace * int(0, 45));
+    // nothing leaves a shelf that is not on it: what sold after the count was there, or had come by then
+    let left = item.count, least = 0;
+    for (const x of [...item.came.map((c) => [c.day, 0, c.qty]), ...item.sales.map((v) => [v.day, 1, -v.qty])].filter((x) => x[0] > counted).sort((a, b) => a[0] - b[0] || a[1] - b[1])) least = Math.min(least, left += x[2]);
+    item.count -= least;
+    const base = { supplier: item.supplier.name, casePack: yes(0.2) ? one([6, 12, 24]) : null, minOrder: yes(0.1) ? 50 : null, quotedLead: item.supplier.lead };
+    Object.assign(item, { casePack: base.casePack, minOrder: base.minOrder });
+    const put = (d, onHand, more = {}) => sheet.push({ line: ++line, code: item.code, what: item.what, onHand, counted: iso(d), ...base, ...more });
+    if (yes(0.15)) { put(counted - int(5, 30), int(0, 300)); item.tags.add("older count"); }
+    if (item.count > 3 && yes(0.2)) { const a = int(1, item.count - 1); put(counted, a); put(counted, item.count - a, yes(0.3) ? { code: item.code.toLowerCase() } : {}); tell(item, "two shelves", `${a} and ${item.count - a}`); }
+    else put(counted, item.count, yes(0.1) ? { code: item.code.replace("-", "") } : {});
+  }
+
+  // what went wrong or came back
+  const back = (item, d, qty) => { rows.push({ line: ++line, invoice: `C${++number}`, when: iso(d), who: one(WHO), code: item.code, what: item.what, qty: -qty, unitCents: item.price, cents: -qty * item.price }); };
+  for (const item of items) {
+    const mine = rows.filter((x) => x.what === item.what && x.when > iso(-45));
+    if (mine.length && yes(0.1)) { const x = one(mine), n = Math.max(1, x.qty >> 1), d = Math.min(0, Math.round((Date.parse(x.when) - END) / DAY) + int(1, 6)); back(item, d, n); item.sales.push({ day: d, qty: -n }); tell(item, "return", `${n} on ${iso(d)}`); }
+    if (mine.length && yes(0.1)) { const x = one(mine); rows.push({ line: ++line, invoice: `C${++number}`, when: x.when, who: x.who, code: item.code, what: item.what, qty: -x.qty, unitCents: Math.round(item.price * 0.1), cents: -x.qty * Math.round(item.price * 0.1) }); tell(item, "price put right", `on ${x.qty} sold`); }
+    if (mine.length && yes(0.12)) { const x = one(mine), later = int(0, 3), d = Math.min(0, Math.round((Date.parse(x.when) - END) / DAY) + later); for (const y of rows.filter((y) => y.invoice === x.invoice && y.when === x.when)) rows.push({ ...y, line: ++line, when: iso(d) }); tell(item, "invoice twice", `${x.invoice}, ${x.qty}, on ${x.when} and ${iso(d)}`); }
+    if (mine.length && yes(0.06)) { const x = one(mine), d = Math.min(0, Math.round((Date.parse(x.when) - END) / DAY) + int(0, 1)), real = yes(0.5); rows.push({ ...x, line: ++line, invoice: `I${++number}`, when: iso(d) }); if (real) item.sales.push({ day: d, qty: x.qty }); tell(item, real ? "same order again" : "invoice twice, new number", `${x.qty} on ${x.when} and ${iso(d)}`); }
+    const bought = bills.filter((b) => b.what?.toLowerCase() === item.what.toLowerCase() && b.when > iso(-45));
+    if (bought.length && yes(0.12)) { const b = one(bought), d = Math.min(today, Math.round((Date.parse(b.when) - END) / DAY) + int(0, 4)); bills.push({ ...b, line: ++line, when: iso(d) }); tell(item, "bill twice", `${b.bill}, ${b.qty}, on ${b.when} and ${iso(d)}`); }
+    if (bought.length && yes(0.18)) {
+      const b = one(bought), d = Math.min(today, Math.round((Date.parse(b.when) - END) / DAY) + int(1, 12)), kind = one(["goods", "money", "money", "no quantity", "unsure"]), n = Math.max(1, b.qty >> 1);
+      const each = kind === "goods" ? item.cost : kind === "unsure" ? Math.round(item.cost * 0.6) : Math.round(item.cost * 0.15), went = kind === "goods" || (kind === "unsure" && yes(0.5));
+      bills.push({ ...b, line: ++line, bill: `C${++number}`, when: iso(d), qty: kind === "no quantity" ? null : -n, unitCents: each, cents: -n * each, credit: true });
+      if (went) item.came.push({ day: d - (yes(0.3) ? int(1, 8) : 0), qty: -n });
+      tell(item, `credit, ${kind}`, `${n} on ${iso(d)}, ${went ? "sent back" : "only money"}`);
+    }
+    for (const [file, list, key] of [["invoice", rows, "when"], ["bill", bills, "when"], ["order", pos, "ordered"], ["count", sheet, "counted"]]) if (yes(0.025)) {
+      const all = list.filter((x) => x.what === item.what && x[key] > iso(-60) && !x.credit && x.cents !== 0 && !(x.qty < 0));
+      if (all.length) { const x = one(all), was = x[key]; x[key] = `2027${was.slice(4)}`; tell(item, "next year", `the ${file} of ${was} says 2027`); }
+    }
+  }
+  const setup = { business: "Invented Supply", ...(made.length ? { paperwork: { orders: made } } : {}) }, by = (k) => (a, b) => (a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : a.line - b.line);
+  return { seed, items, suppliers, story, start, today, hasPos, inputs: { rows: rows.sort(by("when")), bills: bills.sort(by("when")), pos: hasPos ? pos.sort(by("ordered")) : null, sheet, setup, files: {}, today: iso(today) } };
+}
+
+/** How many of one item to order today, from what really happened (docs/build/DOCUMENTS.md, "This week's orders"), and the sums under it. */
+export function rightOrder(item, shop) {
+  const { today } = shop, s = item.supplier, window = Math.min(112, 1 - shop.start), sold = item.sales.filter((x) => x.day > -window).sort((a, b) => a.day - b.day);
+  // the days it was there to be sold: from its first sale where it is new, and without the weeks there was none
+  const plusOnes = sold.filter((x) => x.qty > 0), first = plusOnes[0]?.day;
+  if (first === undefined) return { qty: 0 };
+  let days = item.launch ? 1 - first : window;
+  if (item.closed) { const before = item.sales.filter((x) => x.qty > 0 && x.day < item.closed[0]).at(-1)?.day, after = plusOnes.find((x) => x.day > item.closed[1])?.day ?? 1; days -= after - Math.max(1 - window, (before ?? -window) + 1); }
+  days = Math.max(days, Math.min(14, window));
+  let pace = sum(sold.map((x) => x.qty)) / days;
+  const perDay = new Map();
+  for (const x of sold) perDay.set(x.day, (perDay.get(x.day) ?? 0) + x.qty);
+  let spread = Math.sqrt((sum([...perDay.values()].map((q) => (q - pace) ** 2)) + (days - Math.min(days, perDay.size)) * pace ** 2) / (days - 1));
+  if (item.season) { pace *= item.season; spread *= item.season; }
+  if (!(pace > 0)) return { qty: 0, pace };
+  // how long they take, over the last 12 marked in, else what they quote
+  const known = shop.hasPos ? s.orders.filter((o) => o.received != null).sort((a, b) => a.received - b.received) : [], took = known.slice(-12).map((o) => o.received - o.day), measured = took.length >= 3, avg = sum(took) / took.length;
+  const lead = measured ? middle(took) : s.lead, off = measured ? Math.sqrt(sum(took.map((t) => (t - avg) ** 2)) / (took.length - 1)) : 0, ordered = [...new Set(known.map((o) => o.day))].sort((a, b) => a - b), apart = ordered.slice(1).map((d, i) => d - ordered[i]);
+  const had = s.orders.some((o) => (shop.hasPos || o.ours) && today - o.day < 6), look = had ? 0 : 7, next = Math.max(apart.length >= 2 ? middle(apart) : 7, look), since = Math.min(14, Math.max(0, today - Math.max(0, item.counted)));
+  const safety = (t) => 1.645 * Math.sqrt(t * spread ** 2 + pace ** 2 * off ** 2), level = (t) => pace * t + safety(t);
+  const hand = item.count + sum(item.came.filter((x) => x.day > item.counted).map((x) => x.qty)) - sum(item.sales.filter((x) => x.day > item.counted).map((x) => x.qty)), have = hand + (shop.hasPos ? sum(item.coming) : 0);
+  const sums = { hand, have, pace, days, lead, off, look, next, since };
+  if (have > level(lead + since + look)) return { qty: 0, ...sums };
+  const need = Math.max(0, level(lead + since + next) - have), pack = item.casePack ?? 1;
+  return { qty: Math.max(Math.ceil((need - 1e-9) / pack) * pack, item.minOrder ?? 0), ...sums };
+}
+
+/** The reasons that say the number itself may be wrong. The others on a line are about when, what price or how big. */
+const REASONS = new Set(["count", "new", "once", "back", "quiet", "season", "faster", "count_twice", "credit", "part", "billed", "open", "twice", "name", "ahead", "pace_short", "maybe_in"]);
+
+/** What the app says of every item of a shop: { qty, mark } by code. */
+export function saidOf(shop) {
+  const inputs = withMade(shop.inputs), whole = ontologyOf(inputs), ont = mapFor(whole, seatOf({ role: "owner" })), b = buyingOf(inputs, { ont, whole, today: whole.day }), out = new Map();
+  const rows = new Map(b.suppliers.flatMap((g) => g.rows).map((x) => [x.key, x]));
+  for (const item of shop.items) {
+    const key = (ont.get("item", item.code) ?? ont.get("item", item.what))?._key, row = b.state === "count" ? null : rows.get(key), marks = [];
+    for (const o of row?.odd ?? []) if (REASONS.has(o.id)) marks.push(o.says);
+    if (row?.late?.length) marks.push("an order counted on its way is overdue");
+    for (const x of [...b.late, ...b.watch]) if (x.key === key) marks.push(x.says ?? `${x.po} is overdue`);
+    if (b.none.some((x) => x.key === key)) marks.push("no supplier known");
+    if ([...b.uncounted, ...b.unread].includes(item.what)) marks.push("not on the count");
+    if (b.noLead.some((x) => x.supplier === item.supplier.name)) marks.push("no time to arrive known");
+    const words = (x) => x.toLowerCase().split(/\W+/).filter(Boolean).sort().join(" ");
+    for (const u of b.unmatched) if (words(u.what) === words(item.what)) marks.push(`${u.po} matches nothing`);
+    // a line of it dated after today is listed by name, whether or not the item has any other
+    if (b.ahead.some((x) => words(x.what ?? "") === words(item.what))) marks.push("a line of it is dated after today");
+    out.set(item.code, { qty: row?.order_qty ?? 0, mark: marks });
+  }
+  return out;
+}
+
+export function judge(shop) {
+  const said = saidOf(shop);
+  return shop.items.map((item) => { const right = rightOrder(item, shop).qty, got = said.get(item.code); return { code: item.code, right, got: got.qty, mark: got.mark, tags: [...item.tags] }; });
+}
+export function run({ shops = 2000, from = 1 } = {}) {
+  const t = { shops: 0, exact: 0, marked: 0, silent: 0, items: 0, items_marked: 0, items_silent: 0, right: 0, right_marked: 0, plain: 0, plain_marked: 0, silent_shops: [], by: {} };
+  for (let seed = from; seed < from + shops; seed++) {
+    const all = judge(shopOf(seed)), wrong = all.filter((x) => x.got !== x.right), silent = wrong.filter((x) => !x.mark.length);
+    t.shops++; t[silent.length ? "silent" : wrong.length ? "marked" : "exact"]++;
+    t.items += all.length; t.items_marked += wrong.length - silent.length; t.items_silent += silent.length;
+    for (const x of all) if (x.got === x.right) { t.right++; if (x.mark.length) t.right_marked++; if (!x.tags.length) { t.plain++; if (x.mark.length) t.plain_marked++; } }
+    for (const x of silent) { t.silent_shops.push({ seed, ...x }); for (const tag of x.tags.length ? x.tags : ["nothing odd"]) t.by[tag] = (t.by[tag] ?? 0) + 1; }
+  }
+  return t;
+}
+
+if (process.argv[1] === here) {
+  const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : Number(process.argv[i + 1]); }, one = arg("--shop", null);
+  if (one != null) {
+    const shop = shopOf(one);
+    console.log(`Shop ${one}: today ${iso(shop.today)}, counted ${iso(shop.items[0].counted)}, files from ${iso(shop.start)}${shop.hasPos ? "" : ", no purchase orders kept"}`);
+    const whole = ontologyOf(withMade(shop.inputs)), read = weekOf(whole.read, { asOf: whole.asOf, today: whole.day }).products, r1 = (x) => (x == null ? "-" : Math.round(x * 100) / 100);
+    for (const item of shop.items) {
+      const t = rightOrder(item, shop), p = read.find((x) => x.code === item.code) ?? {};
+      console.log(`${item.code}: on hand ${r1(t.hand)} / ${r1(p.onHand)}, with what is coming ${r1(t.have)} / ${r1(p.onHand + p.onOrder)}, a day ${r1(t.pace)} / ${r1(p.perDay)} over ${t.days} / ${p.paceDays}, takes ${r1(t.lead)} / ${r1(p.leadDays)}, every ${t.next} / ${p.reviewDays}   (right / said)`);
+    }
+    for (const x of judge(shop)) console.log(`${x.got === x.right ? "right" : x.mark.length ? "MARKED" : "SILENT"}  ${x.code}: right ${x.right}, said ${x.got}  [${x.tags.join(", ")}]  ${x.mark.join(" | ")}`);
+    console.log(shop.story.join("\n"));
+  } else {
+    const began = Date.now(), t = run({ shops: arg("--shops", 2000), from: arg("--from", 1) }), pct = (a, b) => `${(100 * a / Math.max(1, b)).toFixed(1)}%`;
+    console.log(`${t.shops} invented shops, ${t.items} items, ${((Date.now() - began) / 1000).toFixed(0)} s`);
+    console.log(`  exact, every item to the unit      ${t.exact}  ${pct(t.exact, t.shops)}`);
+    console.log(`  wrong somewhere, and marked Check  ${t.marked}  ${pct(t.marked, t.shops)}`);
+    console.log(`  wrong and nothing said             ${t.silent}  ${pct(t.silent, t.shops)}`);
+    console.log(`  items: ${t.right} right, ${t.items_marked} wrong and marked, ${t.items_silent} wrong with nothing said, ${t.silent_shops.filter((x) => Math.abs(x.got - x.right) < 0.1 * Math.max(x.got, x.right)).length} of them by less than a tenth`);
+    console.log(`  marked though right: ${pct(t.right_marked, t.right)} of right items; ${pct(t.plain_marked, t.plain)} of those with nothing odd in their files`);
+    if (t.items_silent) { console.log(`  what is in the files of those: ${Object.entries(t.by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}`); console.log(`  shops: ${t.silent_shops.slice(0, 40).map((x) => `${x.seed} (${x.code} ${x.right}/${x.got})`).join(", ")}`); }
+    const out = path.join(path.dirname(here), "..", "..", ".cache", "trial"); mkdirSync(out, { recursive: true }); writeFileSync(path.join(out, "counts_bench.json"), JSON.stringify(t, null, 1));
+  }
+}

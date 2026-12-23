@@ -47,8 +47,9 @@ calendar (only for a trade marked `serve` in `data/booking.json`; `min_annual_re
 
 Still to set, by hand, before a visitor's booking is complete without anyone stepping in:
 
-1. **The call link.** `operator_state.caller.meetLink` is empty in production (hubricon.com/admin, Calls, Settings). Until it is set, the
-   confirmation says the link to join will be emailed before the call, and someone has to send it.
+1. **The call link.** One Google Meet link, kept in `operator_state.caller.meetLink`. While a demo coming up has none, hubricon.com/admin
+   asks for it on Today and under Demos, and pasting it there opens every demo already booked. Until then an owner who presses
+   their link gets a page that says when their call is and waits with them (`lib/join.js`).
 2. **Vercel's variables.** `RESEND_API_KEY`, `FOUNDER_EMAIL` and `CHECKOUT_TOKEN_SECRET` must be there (the last signs
    the reschedule and cancel links; without it the page and the emails say "reply to this email").
    `BOOKING_CRON_SECRET` only matters for the no-show mark and a faster reminders pass.

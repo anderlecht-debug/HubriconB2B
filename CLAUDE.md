@@ -112,6 +112,9 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   `node scripts/trial/buying_bench.mjs` orders for the invented companies once a week for 26 weeks, as their owners did and
   as the app says, and sets what was sold short and what stood on the shelf side by side (about 20 seconds): run it after a
   change to `lib/stock.js` or `lib/buying.js`.
+  `node scripts/trial/counts_bench.mjs` makes 2,000 small shops at random with what goes wrong in real files (repeats, credits,
+  part deliveries, stray dates, two spellings) and counts the orders that are wrong with nothing said (about 30 seconds):
+  run it after a change to `lib/came.js`, `lib/stock.js`, `lib/buying.js` or `lib/made_orders.js`.
   `node scripts/trial/big_bench.mjs` sends an invented wholesaler's 120,000 invoice lines through the signed-in product
   and times each screen (about a minute): run it after a change to what a screen reads. `--lines 20000 --keep <folder>` before
   and after a change made only for speed, then `diff -r`, shows every answer is the same.

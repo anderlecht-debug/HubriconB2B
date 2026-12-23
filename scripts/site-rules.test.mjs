@@ -33,7 +33,7 @@ const PRIVATE = ["app.html", "admin.html", "team.html", "demo.html", "start.html
 /** The public site: what a visitor can reach from the home page. */
 const PUBLIC = SERVED.filter((f) => !PRIVATE.includes(f));
 /** What else a visitor's browser is sent for those pages, or what their words are built from. */
-const PUBLIC_SOURCE = ["assets/site.js", "assets/book.js", "assets/enterprise.js", "assets/home.css", "assets/enterprise.css", "assets/book.css", "robots.txt", "sitemap.xml", "favicon.svg", "data/proof.json", "data/booking.json", "lib/book_mail.js"].filter(exists);
+const PUBLIC_SOURCE = ["assets/site.js", "assets/book.js", "assets/enterprise.js", "assets/home.css", "assets/enterprise.css", "assets/book.css", "robots.txt", "sitemap.xml", "favicon.svg", "data/proof.json", "data/booking.json", "lib/book_mail.js", "lib/join.js", "assets/join.js"].filter(exists);
 
 const decode = (s) => s.replace(/&#39;|&rsquo;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&nbsp;/g, " ").replace(/&mdash;/g, "—").replace(/&ndash;/g, "–").replace(/&#8212;/g, "—").replace(/&#8211;/g, "–");
 /** What a file says to a visitor: a page whole, its tags and comments included (anyone can read the source); a

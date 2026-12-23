@@ -52,7 +52,7 @@ async function runOne(browser, journey, widthName, out) {
   const began = Date.now();
   let world, context;
   try {
-    world = journey.surface === "app" ? await appWorld(journey.world) : journey.surface === "admin" ? await teamsWorld(journey.world) : await siteWorld();
+    world = journey.surface === "app" ? await appWorld(journey.world) : journey.surface === "admin" || journey.shared ? await teamsWorld(journey.world) : await siteWorld();
     context = await browser.newContext({ viewport: size, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1, timezoneId: "America/Chicago", serviceWorkers: "block" });
     context.setDefaultTimeout(20000);   // long enough for a machine that is also running the tests
     const trouble = new Set(), allowed = (t) => (journey.allow ?? []).some((re) => re.test(t));

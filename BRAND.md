@@ -67,8 +67,9 @@ is about `/app` and Hagen's own page; it adds to v15 and takes out its four figu
 - **Settings gives the address** where it says to write to us, and every row there has its icon.
 - **Hagen's own page follows the same rules.** Today opens on what needs them; the day's totals are the last row of the
   table they total. No step is numbered: one is ticked, one is next. A link is blue and underlined when pointed at.
-- **On the calling screen only the words to say are large,** because they are read aloud. The name, the number and the
-  labels are working type.
+- **On the calling screen what the step has to do is the largest reading,** because it is glanced at mid-call. Nothing there
+  is a line to read out, and the five steps are a bar that stays in sight: the one place in the signed-in product with a
+  fixed order, shown by name and not by number.
 
 ## v16, 2026-12-22: the hiring band is a word, not a picture
 
