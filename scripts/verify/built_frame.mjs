@@ -354,6 +354,16 @@ test("a minus, a dollar sign or a word the look adds is on paper, white on a sha
   await w.frame().evaluate(() => { const b = document.createElement("button"); b.textContent = "Part"; b.onclick = () => hub.print("#bend"); document.body.append(b); }); await w.frame().getByRole("button", { name: "Part" }).click(); await wait(300); assert.match(await onPaper(w.p), /^\s*6\. bend\s*$/); await w.close();
 });
 
+test("a press the browser tells this page of a moment later than the frame does still prints and saves; one it never tells of does neither", async () => {
+  const pid = await kept({ "app.js": `${TRY}out.append(kit.button("Print it", () => go("print", () => hub.print())), kit.button("Save it", () => go("save", () => hub.sheet([{ key: "a", item: "Bolt" }])))); say("all", "done");` }, { name: "Two buttons", does: "Prints and saves." });
+  // the browser's own word of a press, held back by so many milliseconds
+  const w = await opened(pid, { before: async (p) => { await counted(p); await p.addInitScript(() => { const real = navigator.userActivation; let since = null; window.late = 0; Object.defineProperty(navigator, "userActivation", { get: () => ({ get isActive() { if (!real.isActive) return false; since ??= performance.now(); return performance.now() - since >= window.late; } }) }); window.again = (ms) => { window.late = ms; since = null; }; }); } });
+  const until = async (re) => { for (let i = 0; i < 50; i += 1) { if (re.test(await w.text())) return true; await wait(100); } return false; };
+  await w.p.evaluate(() => again(200)); await w.frame().getByRole("button", { name: "Print it" }).click(); assert.ok(await until(/print: /)); assert.equal(await w.p.evaluate(() => window.asked), 1, await w.text());
+  await w.p.evaluate(() => again(200)); await w.frame().getByRole("button", { name: "Save it" }).click(); assert.ok(await until(/save: /)); await wait(500); assert.equal(w.p.saved.length, 1, await w.text());
+  await wait(5200); await w.p.evaluate(() => again(1e9)); await w.frame().getByRole("button", { name: "Print it" }).click(); assert.ok(await until(/nobody had pressed/), await w.text()); assert.equal(await w.p.evaluate(() => window.asked), 1); await w.close();
+});
+
 test("no number, day or amount is broken in two on paper, whatever the columns, and nothing runs off it", async () => {
   const names = ["Order", "Customer", "Part", "Qty", "Price", "Total", "Cost", "Margin", "Due", "Status"], made = (cols, word) => `const N = ${JSON.stringify(cols)}, rows = Array.from({ length: 24 }, (_, i) => Object.fromEntries(N.map((n, c) => [n, c === 0 ? "SO-" + (10480 + i) : { Customer: "Kettle Brothers Brewing", Part: ${JSON.stringify(word)}, Due: "2026-06-2" + (i % 9), Status: "In progress" }[n] ?? (9876543 - i * 37) * 1.12]))); const type = (n) => ({ Due: "date", Order: "text", Customer: "text", Part: "text", Status: "text" }[n] ?? "money"); kit.table("#out", { rows, columns: N.map((n) => ({ name: n, of: n, type: type(n) })) }); document.body.append(" done");`;
   for (const [cols, word] of [[names, "Bronze flange bushing 3/4 x 1"], [names, "W".repeat(180)], [["Order", "Part", ...Array.from({ length: 20 }, (_, i) => `M${i}`)], "Bushing"], [["Order", "Part", ...Array.from({ length: 34 }, (_, i) => `M${i}`)], "Bushing"]]) {

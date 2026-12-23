@@ -129,8 +129,10 @@ const used = { print: -WINDOW, sheet: -WINDOW }, NO = { print: "It tried to prin
  * A person's press inside the piece is good for one of each, and no longer than a browser counts it: asked for in a loop, the rest get nowhere. The press
  * that opened the piece was made in our own list, and is none of its presses. last: when the frame last told of one. -> words when it isn't
  */
-export function pressed(kind, frame, last) {
-  const at = performance.now(); if (!navigator.userActivation?.isActive || at - last > WINDOW || document.activeElement !== frame) return NO[kind];
+export async function pressed(kind, frame, last) {
+  // the frame's own word of a press can be here a moment before the browser's: then the browser's is waited for, and without it nothing is done
+  const told = () => navigator.userActivation?.isActive && document.activeElement === frame; for (let i = 0; i < 25 && !told() && performance.now() - last < 1000; i += 1) await new Promise((r) => setTimeout(r, 20));
+  const at = performance.now(); if (!told() || at - last > WINDOW) return NO[kind];
   if (at - used[kind] < WINDOW) return "One at a time. Press it again in a moment.";
   used[kind] = at; return null;
 }
