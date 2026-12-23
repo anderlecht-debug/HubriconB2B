@@ -1364,6 +1364,71 @@ await context.setOffline(true);
     },
   },
   {
+    surface: "app", name: "this-week", says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
+    async go({ page, url, world, phone, check, shot }) {
+      const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), DAY = 86400000;
+      const back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector("[data-buying=count]");
+      check("with no stock count it asks for that one thing", /Send a stock count/.test(await page.locator("[data-buying] .ws-btn-1").innerText()));
+      await page.locator("[data-buying]").scrollIntoViewIfNeeded();
+      await shot("no-count");
+      await page.getByRole("link", { name: "See what sold" }).click();
+      await page.waitForSelector("form[data-paperwork]");
+      check("and still shows what sold since each was last bought, with no number made up", (await page.locator('[data-l="Sold since"]').count()) > 0 && (await page.$$eval("[data-pw-row] [name=qty]", (xs) => xs.every((x) => x.value === ""))));
+      await shot("known", { fullPage: true });
+      // the count is made the day the files end, of every item bought: most about two weeks with last week's order on its way, some eight weeks, a few nearly out with nothing coming. Orders took 9 to 13 days
+      const pace = new Map();
+      for (const r of had.rows) if (r.when > back(end, 112) && r.qty) pace.set(r.code, (pace.get(r.code) ?? 0) + r.qty / 16);
+      const items = [...new Map(had.bills.filter((b) => !b.credit && pace.has(b.code)).map((b) => [b.code, b])).values()], nos = [...new Set(had.bills.map((b) => b.bill))];
+      await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.round(pace.get(b.code) * (i % 9 === 4 ? 0.4 : i % 3 ? 2.2 : 8)), counted: end, casePack: null, minOrder: null, quotedLead: null })) });
+      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: had.bills.filter((b) => !b.credit).map((b, i) => ({ line: i + 2, po: `N-${nos.indexOf(b.bill)}`, supplier: b.supplier, code: b.code, what: b.what, qty: b.qty, ordered: back(b.when, 9 + (nos.indexOf(b.bill) % 5)), received: b.when }))
+        .concat(items.flatMap((b, i) => (i % 9 === 4 || i % 3 === 0 ? [] : [{ line: 90000 + i, po: `N-L${b.supplier[0]}`, supplier: b.supplier, code: b.code, what: b.what, qty: Math.ceil(pace.get(b.code)), ordered: back(end, 4), received: null }])))
+        // and one that never came, of an item nearly out: enough of it that nothing more is ordered
+        .concat([{ line: 99999, po: "N-LOST", supplier: items[4].supplier, code: items[4].code, what: items[4].what, qty: Math.ceil(pace.get(items[4].code) * 20), ordered: back(end, 70), received: null }]) });
+      await page.goto(`${url}/?again#home`, { waitUntil: "load" });
+      await page.waitForSelector("[data-buying=orders]");
+      const card = page.locator("[data-buying]"), said = await card.innerText();
+      check("Today opens on the gaps and this week's orders come right after, with no dollars on them", !/\$/.test(said) && await card.evaluate((c) => { const [a, b] = [...document.querySelectorAll(".ow-home > .ws-card, .ow-home > .ow-ready")].filter((x) => !x.matches("[data-intro]")); return a.matches("[data-gaps]") && b === c; }), said.slice(0, 200));
+      check("an order that never came is a gap once, and the orders say what still rests on it", /N-LOST from .* never came/.test(await page.locator("[data-gaps]").innerText()) && /1 item is left off because an order that is overdue still counts/.test(said) && !/N-LOST/.test(said), said);
+      await shot("today");
+      if (phone) { await card.scrollIntoViewIfNeeded(); await shot("card"); }
+      await card.locator(".ws-btn-1").click();
+      await page.waitForSelector("form[data-paperwork]");
+      const again = page.locator(".mk-late li", { hasText: "N-LOST" });
+      check("and names it beside a way to order it again", (await again.count()) === 1 && /batch=purchase_order/.test(await again.locator("a").getAttribute("href")), await page.locator(".mk-left").allInnerTexts().then((x) => x.join(" ")));
+      const orders = await page.locator("[data-pw-order]").count(), rows = await page.locator("[data-pw-row]").count(), odd = await page.locator("[data-pw-row][data-odd]").count();
+      check("one press opens every order, each number filled in", new RegExp(`Look over the ${orders} orders`).test(said) && said.includes(`${rows} items from ${orders} suppliers`) && await page.$$eval("[data-pw-row] [name=qty]", (xs) => xs.length > 0 && xs.every((x) => Number(x.value) > 0)), `${orders} orders, ${rows} lines`);
+      check("only the odd lines are marked, each with its reason", odd > 0 && odd < rows / 2 && (await page.$$eval("[data-odd] .by-why", (xs) => xs.every((x) => x.textContent.length > 20))), `${odd} of ${rows}`);
+      check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      await shot("orders", { fullPage: true });
+      await page.locator("[data-pw-show=odd]").click();
+      check("one press shows only those", (await page.locator("[data-pw-row]:visible").count()) === odd);
+      await shot("to-check");
+      await page.locator("[data-pw-show=all]").click();
+      const first = page.locator("[data-pw-row]").first(), was = Number(await first.locator("[name=qty]").inputValue());
+      await first.locator("[name=qty]").fill(String(was + 7));
+      await page.locator("[data-pw-make]").click();
+      await page.waitForSelector(".by-each");
+      check("a page for each supplier, with the number changed", (await page.locator(".dc-paper").count()) === orders && (await page.locator(".dc-paper").first().innerText()).includes((was + 7).toLocaleString("en-US")));
+      await page.evaluate(() => { window.said = []; window.print = () => { window.said.push(document.title); }; Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async (t) => { window.copied = t; } } }); });
+      await page.locator("[data-doc-one='1']").click();
+      await page.emulateMedia({ media: "print" });
+      check("one order prints or saves alone, under its own number", (await page.locator(".dc-paper:visible").count()) === 1 && /^Purchase order /.test(await page.evaluate(() => window.said[0])));
+      await page.emulateMedia({ media: null });
+      await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+      await page.locator("[data-pw-copy]").nth(1).click();
+      const words = await page.evaluate(() => window.copied), second = await page.locator(".by-each li p").nth(1).innerText();
+      check("one order copies alone, as words", words.includes(second.split(" ").slice(1).join(" ")) && /Quantity/.test(words), words.slice(0, 160));
+      await shot("made", phone ? {} : { fullPage: true });
+      await page.goto(`${url}/?done#home`, { waitUntil: "load" });
+      await page.waitForSelector("[data-buying]");
+      check("and Today says they were made", /This week's \d+ orders? (was|were) made|Already made this week/.test(await page.locator("[data-buying]").innerText()), await page.locator("[data-buying]").innerText());
+      await page.locator("[data-buying]").scrollIntoViewIfNeeded();
+      await shot("done");
+    },
+  },
+  {
     surface: "app", name: "paperwork", says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {

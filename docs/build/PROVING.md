@@ -130,6 +130,11 @@ figures and how each is judged are in `docs/build/GAPS.md`.
 `node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
 Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
 
+### This week's orders
+
+`node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
+asks whether each number is right in files as people keep them (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+
 ### Gap by gap
 
 "True" is the share of the rows Today shows that are true in the world. "Holds" is the share of what is true that

@@ -54,7 +54,7 @@ export function companyOf(trade) {
 }
 
 /** What a week in progress leaves in the files: the last purchase order not received yet, a bill line with no code. */
-const unfinished = ({ pos, bills }) => ({ pos: pos.map((p, i) => (i === pos.length - 1 ? { ...p, received: null } : p)), bills: bills.map((b, i) => (i === bills.length - 1 ? { ...b, code: null } : b)) });
+const unfinished = ({ pos, bills }) => ({ pos: pos.map((p, i) => (i === pos.length - 1 ? { ...p, qty: 2 * p.qty, received: null } : p)), bills: bills.map((b, i) => (i === bills.length - 1 ? { ...b, code: null } : b)) });
 
 /** A kind of thing one business has and others do not (setup.kinds), so the check covers those too. */
 const MOLD = { name: "Mold", means: "Each mold: whose it is and what it makes.",

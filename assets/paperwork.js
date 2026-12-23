@@ -35,6 +35,8 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     if (el) { el.setAttribute("aria-invalid", "true"); el.focus(); }
   };
 
+  const tell = (words) => { const said = document.querySelector("[data-business-said]"); if (said) { said.textContent = words; said.tabIndex = -1; said.focus(); } };
+
   // the screen is drawn whole by the server, so the button's words are set when it appears
   new MutationObserver(() => { const f = document.querySelector("form[data-paperwork]:not([data-ready])"); if (f) { f.dataset.ready = "1"; count(f); } }).observe(document.body, { childList: true, subtree: true });
 
@@ -62,8 +64,8 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     e.preventDefault();
     if (busy) return;
     const doc = f.dataset.paperwork, note = f.elements.note.value, from = f.elements.from?.value, val = (el, name) => el.querySelector(`[name=${name}]`)?.value ?? "";
-    const ask = doc === "purchase_order" ? { do: "make", doc, from, ship: f.elements.ship.value, note, orders: [...f.querySelectorAll("[data-pw-order]")].map((c) => ({ supplier: c.dataset.pwOrder, po: val(c, "po"),
-      lines: ticked(c).map((r) => ({ key: r.dataset.pwRow, qty: val(r, "qty"), each: val(r, "each"), on_order: r.dataset.onOrder })) })).filter((o) => o.lines.length) }
+    const ask = doc === "purchase_order" ? { do: "make", doc, mode: f.dataset.mode, at: location.hash.replace(/^#business\??/, ""), from, ship: f.elements.ship.value, note, orders: [...f.querySelectorAll("[data-pw-order]")].map((c) => ({ supplier: c.dataset.pwOrder, po: val(c, "po"),
+      lines: ticked(c).map((r) => ({ key: r.dataset.pwRow, qty: val(r, "qty"), each: val(r, "each"), on_order: r.dataset.onOrder, worked: r.dataset.worked })) })).filter((o) => o.lines.length) }
       : { do: "make", doc, kind: f.dataset.kind, from, note, keys: ticked(f).map((r) => r.dataset.pwRow) };
     const here = location.hash;
     busy = true; count(f); say(f, "");
@@ -72,9 +74,25 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     if (status === 401) return signin();
     if (status === 200 && data.go) { if (location.hash === here) location.hash = data.go.slice(1); return; }
     if (!f.isConnected) return;
+    // the files changed while this was open: the screen again as it is now, with what changed said on it
+    if (data?.stale && data.html) { drawn(data.html); return tell(data.say); }
     count(f);
     const box = data?.at?.key != null ? rows(f).find((r) => r.dataset.pwRow === data.at.key)?.querySelector("[name=qty]") : data?.at?.supplier != null ? [...f.querySelectorAll("[data-pw-order]")].find((c) => c.dataset.pwOrder === data.at.supplier)?.querySelector("[name=po]") : null;
     say(f, data?.say ?? (status ? "That didn't go through. Try again in a minute." : doc === "purchase_order" ? LOST : LOST_PAGES), box ?? null);
+  });
+
+  // only the lines to check, or all of them: what is out of sight is still ticked and still ordered
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest?.("[data-pw-show]"), f = b && form(b);
+    if (!f) return;
+    f.toggleAttribute("data-only-odd", b.dataset.pwShow === "odd");
+    for (const x of f.querySelectorAll("[data-pw-show]")) x.setAttribute("aria-pressed", String(x === b));
+  });
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("[data-pw-copy]");
+    if (!b) return;
+    const said = document.querySelector("[data-pw-copied]");
+    try { await navigator.clipboard.writeText(b.dataset.pwCopy); said.textContent = "Copied. Paste it into an email to them."; } catch { said.textContent = "Select the order on the page and copy it."; }
   });
 
   document.addEventListener("click", async (e) => {
@@ -85,7 +103,6 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     if (status === 401) return signin();
     if (status === 200 && data.html) drawn(data.html);
     else b.disabled = false;
-    const said = document.querySelector("[data-business-said]");
-    if (said) { said.textContent = data?.said ?? data?.say ?? "That didn't go through. Try it again."; said.tabIndex = -1; said.focus(); }
+    tell(data?.said ?? data?.say ?? "That didn't go through. Try it again.");
   });
 }

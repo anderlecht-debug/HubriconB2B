@@ -1102,11 +1102,15 @@ document.addEventListener("click", (e) => {
 });
 // a document (lib/document_page.js): printed under its own name, so the saved PDF carries it and not the tab's
 document.addEventListener("click", (e) => {
-  if (!e.target.closest?.("[data-doc-print]")) return;
+  const one = e.target.closest?.("[data-doc-one]");
+  if (!one && !e.target.closest?.("[data-doc-print]")) return;
   const paper = $("[data-doc]"), tab = document.title;
   if (!paper) return;
-  addEventListener("afterprint", () => { document.title = tab; }, { once: true });
-  document.title = paper.dataset.doc;
+  // one of several prints alone, under its own number
+  const only = one && paper.querySelectorAll(".dc-paper")[one.dataset.docOne];
+  only?.setAttribute("data-only", "");
+  addEventListener("afterprint", () => { document.title = tab; only?.removeAttribute("data-only"); }, { once: true });
+  document.title = only ? `Purchase order ${one.closest("li").querySelector("b").textContent}` : paper.dataset.doc;
   print();
 });
 // the document's words, handed to the phone's own share sheet with what was typed in its boxes; a line left empty is left off, a figure the document needs shows as a blank
