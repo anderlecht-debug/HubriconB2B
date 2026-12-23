@@ -195,6 +195,21 @@
     } finally { for (const x of drawn) x.remove(); }
   }
 
+  /**
+   * Where only parts of a piece are marked to be printed: the figures and totals on the screen that stand in none of them, each with the words beside
+   * it, for whoever wrote the piece. A box to type in and a button are not figures of the piece.
+   */
+  function apart() {
+    const marked = [...document.querySelectorAll("[data-page]")].filter((e) => !hidden(e, getComputedStyle(e))); if (!marked.length) return [];
+    const got = window.onScreen.look(document.body); window.onScreen.settle(); const by = new Map(got.list.map((e) => [e.i, e])), out = new Set(), tidy = (e) => e.innerText?.replace(/\s+/g, " ").trim() ?? "";
+    for (const [node, i] of got.ids) {
+      const e = by.get(i); if (node.nodeType !== 3 || !e || e.lost || node.parentElement.closest("[data-page]") || !/\d|\btotals?\b/i.test(node.data)) continue;
+      let el = node.parentElement; while (el.parentElement && el.parentElement !== document.body && !el.parentElement.querySelector("[data-page]") && (/^(inline|contents)/.test(getComputedStyle(el).display) || !/\p{L}{2}/u.test(tidy(el))) && tidy(el.parentElement).length <= 120) el = el.parentElement;
+      out.add(tidy(el).slice(0, 160)); if (out.size >= 20) break;
+    }
+    return [...out].filter(Boolean);
+  }
+
   const cap = (s) => { const t = String(s).replace(/_/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
   /** rows: what hub.read gave, or its rows. columns as kit.table takes them; none: every property the rows have. */
   function sheet(rows, { name = null, columns = null } = {}) {
@@ -203,5 +218,5 @@
     const plain = (v) => (v == null ? null : v instanceof Node ? v.textContent.trim() : ["number", "boolean", "string"].includes(typeof v) ? v : Array.isArray(v) ? v.join(", ") : null);
     return { name: name == null ? null : String(name), columns: cols.map((c) => ({ name: String(c.name ?? c.of ?? ""), of: typeof c.of === "string" ? c.of : null, type: c.type == null ? null : String(c.type) })), rows: all.map((r) => cols.map((c) => plain(typeof c.of === "function" ? c.of(r) : r?.[c.of]))) };
   }
-  Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet, mine }), writable: false, configurable: false });
+  Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet, mine, apart }), writable: false, configurable: false });
 })();

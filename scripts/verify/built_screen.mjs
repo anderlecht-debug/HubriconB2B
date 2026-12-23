@@ -64,6 +64,12 @@ test("what was entered in a draft is there after a new version, a reload and See
   await s.close();
 });
 
+test("software_check names the figures and totals on the screen that stand in no part marked to be printed", async () => {
+  const drops = (n, more = "") => `<section data-page><h2>Truck ${n}</h2><p>Stop 1: 14 pallets</p></section>${more}`, at = async (html) => { const { pid, n } = await write({ name: "Drops", does: "Shows the day." }, { "index.html": `<main>${html}</main>`, "app.js": "// nothing" }), s = await screen(pid); await s.sees(/Stop 1|nothing marked/); const r = await ran(pid, n); await s.close(); return r.unprinted; };
+  assert.deepEqual(await at(`<h1>Drops for the day</h1><label>Day <input value="2026-07-13"></label><button>Print 2 pages</button>${drops(1)}${drops(2)}<div style="display:flex;gap:9px"><span>All pallets</span><b>28</b></div><p>Total <b>$1,240.50</b></p><p hidden>Total 9</p>`), ["All pallets 28", "Total $1,240.50"]);
+  assert.deepEqual(await at(drops(1, "<p>Call the yard first.</p>")), []); assert.deepEqual(await at("<h1>nothing marked</h1><p>Total 14</p>"), []);
+});
+
 const STEPS = [{ name: "Jobs", does: "Where each job is.", adds: [{ id: "paint_job", name: "Job", plural: "Jobs", means: "one job", properties: { job: { type: "text", means: "which" }, step: { type: "text", means: "where it is", choices: ["Cut", "Painted"] }, due: { type: "date", means: "the day it is due" } } }], changes: [{ kind: "paint_job", may: ["add", "edit", "remove"], roles: ["office"] }], open_to: ["office", "warehouse"], today: [{ kind: "paint_job", when: [{ property: "due", op: "=", value: "today" }], title: "{job} is due" }], checks: ["draws what it saves", "a rule in words", "a mistake in the code", "many calls", "too slow"] },
   { "index.html": "<main><div id=go></div><div id=b></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "paint_job", sort: "job" });
   kit.board("#b", { rows, step: "step", steps: ["Cut", "Painted"], card: (r) => ({ title: r.job }), onOpen: (r) => kit.open({ title: r.job, fill: (el) => kit.form(el, { fields: [{ id: "job", label: "Name", value: r.job }], onSave: async (v) => { if (v.job === "bug") return missing.thing; throw new Error("No renaming"); }, onRemove: async () => { throw new Error("It has been painted, so it stays"); } }) }),
