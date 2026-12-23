@@ -46,6 +46,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const got = run(arg("--file") ?? undefined), n = (s, g) => got.filter((x) => x.score === s && (!g || x.ask.group === g)).length;
   for (const x of got) if (all || x.score !== "right") console.log(`${x.score === "wrong" ? "WRONG" : x.score.padEnd(5)} ${x.sure?.toFixed(2) ?? "  - "}  "${x.ask.words}"${x.wrong.length ? `\n              ${x.wrong.join("; ")}` : ""}`);
   for (const g of new Set(got.map((x) => x.ask.group))) console.log(`${g}: ${n("right", g)} right, ${n("wrong", g)} wrong, ${n("asked", g)} asked for more, of ${got.filter((x) => x.ask.group === g).length}`);
-  console.log(`all: ${n("right")} right, ${n("wrong")} wrong (each offered as sure), ${n("asked")} asked for more, of ${got.length}`);
+  console.log(`all: ${n("right")} right, ${n("wrong")} wrong (each offered as sure), ${n("asked")} asked for more, of ${got.length}. ${got.filter((x) => x.score === "right" && x.ask.of && x.sure >= SURE).length} of ${got.filter((x) => x.ask.of).length} for software opened with no question about what they meant`);
   if (process.argv.includes("--check") && (n("right") < FLOOR.right || n("wrong") > FLOOR.confident)) { console.error(`under the floor: ${FLOOR.right} right and at most ${FLOOR.confident} confident wrong`); process.exit(1); }
 }
