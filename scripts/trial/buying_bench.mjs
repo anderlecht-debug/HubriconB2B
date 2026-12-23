@@ -47,7 +47,7 @@ export function runShelf(world, shelf, policy) {
   // the shelf holds what the supplier's wait takes as well, less what is already on its way
   for (const i of items) hand.set(i.code, Math.max(0, hand.get(i.code) + Math.ceil((pace.get(i.code) ?? 0) * (6 + 18 * world.u("buy", "lead", i.supplier))) - pos.filter((p) => p.code === i.code && p.came >= 0).reduce((t, p) => t + p.qty, 0)));
   const count = new Map(hand), sales = world.invoices.filter((v) => v.day < 0).flatMap((v) => v.lines.map((l) => ({ no: v.no, day: v.day, who: v.who, code: l.code, qty: l.qty, unit: l.unit })));
-  const t = { asked: 0, short: 0, worth: 0, lost: 0, orders: 0, lines: 0, odd: 0, shelfDays: 0, end: 0, reads: [], looks: [], abouts: [], facts: [] };
+  const t = { said: [], asked: 0, short: 0, worth: 0, lost: 0, orders: 0, lines: 0, odd: 0, shelfDays: 0, end: 0, reads: [], looks: [], abouts: [], facts: [] };
   const arrive = (d) => { for (const p of pos) if (p.came === d) hand.set(p.code, (hand.get(p.code) ?? 0) + p.qty); };
   for (let d = 0; d < LAST; d++) {
     arrive(d);
@@ -93,7 +93,15 @@ export function filesOn(d, { sales, pos, count, info, world }) {
 }
 /** What the app says that Monday, every line taken as it stands. week false: what it said before it looked a week ahead. */
 export const app = (week) => (d, state) => {
-  const read = filesOn(d, state), today = dateOf(d), asOf = read.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), s = week ? weekOf(read, { asOf, today }) : stockOf(read, { asOf }), low = s.products.filter((p) => p.orderQty > 0);
+  const read = filesOn(d, state), today = dateOf(d), asOf = read.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), said = state.t.said, work = () => (week ? weekOf({ ...read, setup: { ...read.setup, edits: said } }, { asOf, today }) : stockOf(read, { asOf }));
+  let s = work();
+  // how many are in one box is asked once an item: these companies buy by the unit they sell, so the owner answers 1, and again where it is asked once more
+  for (let twice = 0; week && twice < 2; twice++) {
+    const open = s.products.filter((p) => p.check?.blank && p.check.id === "unit"); if (!open.length) break;
+    for (const p of open) said.push({ kind: "item", key: p.code, property: "box_of", value: 1, ...(said.some((e) => e.key === p.code) ? { again: true } : {}) });
+    s = work();
+  }
+  const low = s.products.filter((p) => p.orderQty > 0);
   const lines = (xs, code) => xs.filter((x) => x.code === code);
   for (const p of low) {
     const { check, about, facts } = lineOf(p, p.orderQty, { asOf, today, sales: lines(s.rows, p.code), bills: lines(read.bills, p.code), ordered: lines(read.pos, p.code).map((x) => x.qty) });
@@ -115,8 +123,10 @@ export function screenOn(world, shelf) {
   let got = null;
   runShelf(world, shelf, (d, state) => {
     if (d) return [];
-    const inputs = { ...filesOn(d, state), files: {}, today: dateOf(d) }, began = performance.now(), ont = ontologyOf(inputs), b = buyingOf(inputs, { ont, today: dateOf(d) });
-    got = { ms: performance.now() - began, lines: new Map(b.suppliers.flatMap((g) => g.rows.map((r) => [r.code, r.order_qty]))), alone: new Map(app(true)(d, state).map((x) => [x.code, x.qty])) };
+    // asked first, so what the owner answers is on both
+    const alone = new Map(app(true)(d, state).map((x) => [x.code, x.qty])), read = filesOn(d, state);
+    const inputs = { ...read, setup: { ...read.setup, edits: state.t.said }, files: {}, today: dateOf(d) }, began = performance.now(), ont = ontologyOf(inputs), b = buyingOf(inputs, { ont, today: dateOf(d) });
+    got = { ms: performance.now() - began, lines: new Map(b.suppliers.flatMap((g) => g.rows.map((r) => [r.code, r.order_qty]))), alone };
     return [];
   });
   return got;
@@ -140,6 +150,8 @@ function main() {
   const ms = Object.values(COMPANIES).map((company) => screenOn(new World(company, { seed: seeds[0] }).advanceTo(LAST), 2).ms);
   console.log(`\na Monday, from Today to every order made: 2 presses before and 2 now. Lines a person has to judge: ${was.toFixed(1)} before, none pointed at; ${now.toFixed(1)} of ${of.toFixed(1)} now`);
   console.log(`  at ${A_LINE} seconds a line [inference], ${((was * A_LINE) / 60).toFixed(1)} minutes before and ${((now * A_LINE) / 60).toFixed(1)} now. Working every order out took the computer ${Math.round(Math.max(...ms))} ms at most`);
+  const boxes = all.reduce((t, r) => t + new Set(r.week.said.map((e) => e.key)).size, 0), again = all.reduce((t, r) => t + r.week.said.length, 0) - boxes;
+  console.log(`how many are in one box was asked ${(boxes / all.length).toFixed(1)} times a run, once an item, and ${(again / all.length).toFixed(1)} times once more. The owner answers 1`);
   const why = (of) => { const by = new Map(); for (const r of all) for (const id of r.week[of]) by.set(id, (by.get(id) ?? 0) + 1); return [...by].sort((a, b) => b[1] - a[1]).map(([id, k]) => `${id} ${k}`).join(", "); };
   console.log(`why a number is to be checked: ${why("looks")}. Said quietly as "about": ${why("abouts") || "none"}. Only said beside it: ${why("facts")}. Of ${all.reduce((s, r) => s + r.week.lines, 0).toLocaleString("en-US")} lines`);
   const wrong = (k) => all.reduce(([a, b], r) => [a + r.week.wrong[k][0], b + r.week.wrong[k][1]], [0, 0]), [a, b] = wrong("pointed"), [c, e] = wrong("rest");

@@ -1734,8 +1734,10 @@ await context.setOffline(true);
       for (const r of had.rows) if (r.when > back(end, 112) && r.qty > 0) sold.set(r.code, (sold.get(r.code) ?? 0) + r.qty / 16);
       const items = [...new Map(had.bills.filter((b) => !b.credit && sold.has(b.code)).map((b) => [b.code, b])).values()].slice(0, 6), [open, twice] = items;
       await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
-      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [{ line: 2, po: "N-77", supplier: open.supplier, code: open.code, what: open.what, qty: null, ordered: back(end, 2), received: null }] });
-      // under a week's worth of it on one invoice twice
+      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [{ line: 2, po: "N-77", supplier: open.supplier, code: open.code, what: open.what, qty: null, ordered: back(end, 2), received: null },
+        // another item's newest order went to someone the count doesn't name
+        { line: 3, po: "N-78", supplier: "NORVANE SUPPLY", code: twice.code, what: twice.what, qty: Math.ceil(sold.get(twice.code)), ordered: back(end, 2), received: null }] });
+      // and under a week's worth of it on one invoice twice, which would change its order by too little to be worth a word
       const own = had.rows.filter((r) => r.code === twice.code && r.when > back(end, 100) && r.qty > 0).sort((a, b) => a.qty - b.qty)[0], some = Math.max(2, Math.round(sold.get(twice.code) * 0.8)), one = { ...own, line: 900001, qty: some, cents: some * own.unitCents };
       const rows = [...had.rows, one, { ...one, line: 900002 }];
       await store.putInput(id, "invoices", { name: "sales.csv", at, rows });
@@ -1757,9 +1759,9 @@ await context.setOffline(true);
       await days.first().waitFor({ state: "detached" });
       check("the answer clears the question", (await days.count()) === 0 && !/How many days after the goods/.test(await page.locator("body").innerText()));
       const about = page.locator("[data-pw-row]", { hasText: twice.what }).locator(".by-about");
-      check("a small doubt is a quiet word, its reason closed until pressed", (await about.count()) === 1 && !(await about.locator("p").isVisible()));
+      check("what is seldom put right by looking is a quiet word, its reason closed until pressed", (await about.count()) === 1 && !(await about.locator("p").isVisible()));
       await about.locator("summary").click();
-      check("one press gives the reason", /twice/.test(await about.locator("p").innerText()), await about.innerText());
+      check("one press gives the reason, and not the one too small to change the order", /your newest order for it, of .*, went to NORVANE SUPPLY/.test(await about.locator("p").innerText()) && !/twice/.test(await about.locator("p").innerText()), await about.innerText());
       await shot("no-number", { fullPage: true });
       await none.locator("a").click();
       await page.getByRole("heading", { name: "Purchase orders" }).waitFor();
