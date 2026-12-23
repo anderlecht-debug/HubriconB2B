@@ -85,11 +85,11 @@ test("a new client's first file of each kind is said to have moved only what was
     await check(co, "MADE-UP-count.csv", count(await co.inputs(), 5));
     // the next of a kind takes the last one's place, and says which one: never "the first of its kind" a second time
     const orders2 = await check(co, "MADE-UP-orders-2.csv", po(await co.inputs(), 3).replace(",10,\n", ",11,2026-06-09\n"));
-    assert.equal(orders2.beside, "It takes the place of MADE-UP-orders.csv: 2 lines that one didn't have, 1 line of it gone.");
-    const count2 = await check(co, "MADE-UP-count-2.csv", count(await co.inputs(), 6).replace(",20,", ",3,"));
-    assert.equal(count2.beside, "It takes the place of MADE-UP-count.csv: 2 lines that one didn't have, 1 line of it gone.");
+    assert.equal(orders2.beside, "It takes the place of MADE-UP-orders.csv: 1 changed, 1 new.");
+    const count2 = await check(co, "MADE-UP-count-2.csv", count(await co.inputs(), 6).replace(",20,", ",3,").replaceAll("2026-06-10", "2026-06-17"));
+    assert.equal(count2.beside, "It takes the place of MADE-UP-count.csv: 1 changed, 1 new.");
     const unpaid2 = await check(co, "MADE-UP-unpaid-2.csv", owed(await co.inputs(), 2).replace("ZZ9", "ZZ10"));
-    assert.equal(unpaid2.beside, "It takes the place of MADE-UP-unpaid.csv: 1 line that one didn't have, 1 line of it gone.");
+    assert.equal(unpaid2.beside, "It takes the place of MADE-UP-unpaid.csv: 1 new, 1 not in this one.");
     await check(co, "MADE-UP-bills-next.csv", await co.file("next-bills.csv"));
   } finally { co.stop(); }
 });

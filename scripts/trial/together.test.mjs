@@ -397,3 +397,14 @@ test("storage that fails just after the lines are saved: the owner is told the l
   assert.equal(r.status, 500);
   assert.match(r.data.say, /^All [\d,]+ lines of your file are saved, so there is no need to send it again\./);
 });
+
+test("a stock count from before the one in use does not take its place, unless the owner says it is the right one", async () => {
+  const { w, at } = await another(), days = { new: "2026-06-04", old: "2026-05-28" }, count = (day, n) => `Item Code,Description,On Hand,Count Date\nMU-1,Made-up dowel,${n},${day}\n`, held = () => w.store.inputsOf[w.id].stock_count.rows.map((r) => [r.onHand, r.counted]);
+  assert.equal((await at.post({ file: { name: "MADE-UP-count.csv", text: count(days.new, 9) } })).status, 200);
+  const old = { name: "MADE-UP-count-old.csv", text: count(days.old, 40) }, r = await at.post({ file: old });
+  assert.equal(r.status, 422);
+  assert.equal(r.data.say, "This count is from May 28, 2026. The one in use is newer, from June 4, 2026, so it stays and nothing changed.");
+  assert.deepEqual([held(), r.data.pick.older], [[[9, days.new]], true]);
+  assert.equal((await at.post({ file: { ...old, picks: { older: "yes" } } })).status, 200);
+  assert.deepEqual(held(), [[40, days.old]]);
+});
