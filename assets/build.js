@@ -76,7 +76,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     const lines = [...document.querySelectorAll("[data-bs-knobs] input[type=range][data-op]")].map((x) => ({ id: x.dataset.knob, op: x.dataset.op, line: "flip" in x.dataset ? -valueOf(x) : valueOf(x) }));
     let n = 0;
     shut();
-    for (const row of table.tBodies[0].rows) { const k = JSON.parse(row.dataset.k || "{}"), on = lines.every((l) => !Object.hasOwn(k, l.id) || passes(k[l.id], l.op, l.line)); row.hidden = !on; n += on; }
+    for (const row of table.tBodies[0].rows) { const k = JSON.parse(row.dataset.k || "{}"), on = lines.every((l) => !Object.hasOwn(k, l.id) || passes(k[l.id], l.op, l.line, l.id)); row.hidden = !on; n += on; }
     const none = $("[data-bs-none]"), live = $("[data-bs-live]");
     if (none) none.hidden = n > 0;
     if (live) live.textContent = `${n.toLocaleString("en-US")} now`;
