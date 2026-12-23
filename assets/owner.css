@@ -2521,6 +2521,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-t :is(td, th):first-child { width: 100%; text-align: left; white-space: normal; }
 .td-t.is-tick td:first-child { width: 32px; padding-right: 0; }
 .td-t.is-tick td:nth-child(2) { width: 100%; padding-left: var(--s-2); text-align: left; }
+.td-t.is-tick td:nth-child(n+3) { padding-left: 0; }
 .td-t.is-tick input { width: 16px; height: 16px; margin: 0; accent-color: var(--blue); }
 .td-t thead th { font: var(--strong) var(--t-12) / var(--l-12) var(--font); color: var(--ink-3); }
 .td-t em { font-style: normal; color: var(--ink-3); }
