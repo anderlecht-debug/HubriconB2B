@@ -237,6 +237,9 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
 - **It fills the kinds the piece adds**, through the bridge's own save, so every rule of `hub.save` holds: types, choices, unique names, who may change
   what. `sheet` on a kind says which heading fills what. Without it the headings are matched by their words. The owner can change either.
+- **One table is read.** The separate tables on a sheet are found before any heading is matched (`lib/built/sheet_tables.js`): side by side, one under
+  another, a title over each. The one that fits best is read, the others are named with their lines, and the owner can pick. A heading never comes from
+  another table. Headings and page names that come round again are left out and said.
 - **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
   out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
 - **What stands in the sheet and is no value is said, by line** (`marks`, from `lib/formats.js`). A hidden line and one struck through aren't kept until
@@ -247,13 +250,17 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **The same sheet again never doubles.** A line is matched by the property that names each thing. With no such column the whole line is matched first,
   then its words and days where only one line and one thing here say them. What a line said last time is kept with the save, so a change somebody made here
   since isn't undone by an old sheet.
+- **Numbers a spreadsheet program spoiled are asked about** (`lib/built/sheet_keys.js`): 00417 kept as 417, 3-4 as 4-Mar, a long one as 1.23E+10, and 1040
+  beside J-1040. "Is this the same number, written another way?" A changed line whose own number is blank is asked about too.
+- **A sheet of the same shape and mostly the same lines is the same list**, whatever the file is called: what differs in it is asked about, line by line.
+  Where no line is exactly as it was (next week's sheet), the lines come in as new, how many are close to one here is said, and one tick asks about each.
 - **What can't be told is asked.** A new line beside one that is gone and differs in one thing is asked about: "Is this the same one, changed?" Until
   they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed, each with a tick to do the same here.
 - **Money somebody isn't shown** is dropped from the kind before a sheet is read for them, so no change, count or right guess gives it away.
 - **Numbers.** The owner's own job numbers fill a numbered property as they are (`sheet` may name their heading), blank ones get the next, and the next is past the highest. A number
   another thing ever had is left out and said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
-  signed is closed to a sheet: the rest still comes in, and which ones stayed is said.
-- **Take it back out** removes what it added and puts back what it changed or took out. What was changed by hand since stays, and that is said.
+  signed is closed to a sheet: the rest still comes in, and which ones stayed is said. A number far past the others is asked about before it may lead the numbering.
+- **Take it back out** removes what it added and puts back what it changed or took out, and the numbering too when nothing has been numbered since. What was changed by hand since stays, and that is said.
 - **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
 - At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.
 
@@ -263,6 +270,14 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   and a short list of tags (`assets/built-paper.js`). It says at once that something changed, and a moment later what is drawn now: printed in between,
   the paper says it was still catching up. The page builds the sheet from that (`assets/made-paper.js`) when a print starts and takes it away
   after. Nothing the piece says is read as markup, an address or code. Hubricon's own bar and buttons are never on it.
+- **The paper is held against the screen before it is printed.** `assets/built-seen.js` goes through the piece by itself and lists every piece of text an eye would
+  see and where it stands: not what is folded, covered, clipped or slid out, and all of a list that rolls. Once the paper is laid out,
+  `assets/made-check.js` looks for each one on it: there, once, over nothing else, in the same row and under the same heading. A part that comes apart is
+  set again with each word where it stood. Too wide for one sheet, it comes in parts that each repeat the names of the rows. Too small to read, it is a
+  list that names the row and the column of each thing. What still isn't as on the screen is said at the top of the paper and before the print window, by
+  the heading it stands under. The browser's own menu asks nobody: there it is said on the paper only.
+- **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a
+  canvas, a shape drawn with `use`, and which of two things that already stood over each other was meant to be read.
 - **What prints** is what `hub.print` was given, else what is marked `data-page`, else the whole piece under its name. Only what is shown: a hidden
   column isn't on paper, and a price this person may not see never reached the frame. A `kit.table` prints every row, those behind "Show more" too.
   Words the look adds (`::before`, `::after`, list markers, counters) are printed, and what is struck out is struck out.

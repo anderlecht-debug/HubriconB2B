@@ -86,6 +86,7 @@ export function built(tree, on = { words: new Map(), nodes: new Map() }) {
     if (Number.isInteger(x.value) && x.t === "li") el.value = x.value;
     if (Number.isInteger(x.across)) el.colSpan = num(x.across, 1, 60); if (Number.isInteger(x.down)) el.rowSpan = num(x.down, 1, 500); if (Number.isInteger(x.start)) el.start = x.start;
     if (x.keep === true) el.classList.add("mdp-keep");
+    if (x.long) el.style.width = `${num(x.long, 20, 700)}px`;
     if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     const kids = list(x.k, MOST);
     kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
@@ -118,7 +119,7 @@ function fit(out) {
     for (let i = 0; z < 1 && i < 4; i += 1) { lay(p, PAPER.wide, z); if (!over(p)) break; z = Math.max(0.2, z * (p.clientWidth / p.scrollWidth)); }
   }
 }
-const ROOM = 1880;   // px: the widest a part can stand on its side at half its size
+const ROOM = 1400;   // px: the widest a part stands on its side at two thirds of its size
 /** tree -> { tree, out: the paper, say: what isn't on it as it is on the screen, in words }. Laid out, held against the screen, and set again where it came apart. */
 let made = null;
 function prepare(tree, name) {

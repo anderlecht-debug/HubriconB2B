@@ -16,7 +16,7 @@ export function checker(tree, seen, on) {
   // ── the page as the frame told it ──
   const info = new Map(), at = new Map(), order = [];   // at: id -> { node, text, k }
   (function go(x, up, deep) {
-    if (!x || typeof x !== "object" || info.has(x) || deep > 120) return; const me = { up, deep, n: order.length, r: Array.isArray(x.r) ? rect(x.r) : null, rigid: x.t === "svg" || x.real === true, set: false, units: 0 }; info.set(x, me); order.push(x);
+    if (!x || typeof x !== "object" || info.has(x) || deep > 120) return; const me = { up, deep, n: order.length, r: Array.isArray(x.r) ? rect(x.r) : null, rigid: x.t === "svg" || x.real === true, set: null, units: 0 }; info.set(x, me); order.push(x);
     const ids = list(x.i, 70000); list(x.k, 70000).forEach((y, k) => { if (Number.isInteger(ids[k])) at.set(ids[k], { node: x, k, text: typeof y === "string" ? y : Array.isArray(y?.k) ? String(y.k[0] ?? "") : "" }); if (typeof y === "object") go(y, x, deep + 1); });
   })(tree, null, 0);
   // a tick, a box to write in or a picture is itself the thing: no words in it are looked at apart
@@ -37,7 +37,8 @@ export function checker(tree, seen, on) {
     u.top = top; u.put = put; const r = top && info.get(top).r; if (r?.w && r.h) u.box = r;
   }
   const cells = []; for (const u of units) if (u.whole?.real === true) list(u.whole.edge, 2).forEach((row, k) => list(row, 400).forEach((p, i) => cells.push({ node: u.whole, top: u.whole, table: u.whole, last: k === 1, cell: i, box: rect(p) })));
-  const placeOf = (u) => { let r = null; if (u.table) { const t = on.nodes.get(u.table), rows = t?.rows; r = rows?.[u.last ? rows.length - 1 : 0]?.cells[u.cell]?.getBoundingClientRect(); } else if (u.top || u.whole) r = on.nodes.get(u.top)?.getBoundingClientRect(); if (!shown(r) && u.id) r = spot(u.id); return shown(r) ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
+  const placeOf = (u) => { let r = null; if (u.table) { const t = on.nodes.get(u.table), rows = t?.rows; r = rows?.[u.last ? rows.length - 1 : 0]?.cells[u.cell]?.getBoundingClientRect(); } else if (u.top || u.whole) r = on.nodes.get(u.top)?.getBoundingClientRect(); // a bar that lost its length is as wide as the paper: then it is its words that stand somewhere
+    if (u.id && (!shown(r) || r.width > u.box.w * 1.3 + 20)) r = spot(u.id); return shown(r) ? { x: r.left, y: r.top, w: r.width, h: r.height } : null; };
 
   // ── what each stands under, and what it stands beside, on the screen ──
   const claims = [];
@@ -68,21 +69,29 @@ export function checker(tree, seen, on) {
       const n = info.get(c.in).n; for (const k of oa !== ob ? [`${n} ${c.up} ${oa}`] : [`${n} ${c.up} a${info.get(c.A)?.n}`, `${n} ${c.up} b${info.get(c.B)?.n}`]) (groups.get(k) ?? groups.set(k, []).get(k)).push(c);
     }
     for (const g of groups.values()) if (new Set(g.map((c) => c.a)).size > 1 && new Set(g.map((c) => c.b)).size > 1 && g.filter((c) => c.lined).length >= g.length * 0.8) for (const c of g) if (c.lined) c.counts = true;
+    // every heading in the row its own stands in, those with nothing under them too
+    const rows = new Map(), rowOf = (x) => rows.get(x) ?? rows.set(x, uppers.filter((u) => u.node === x || under(u.node, x))).get(x);
+    for (const c of claims) if (c.up && c.counts) c.peers = rowOf(info.get(c.A)?.units > 1 ? c.A : c.in).filter((o) => o !== c.a && downOf(o.box, c.a.box) > Math.min(o.box.h, c.a.box.h) * 0.5 && Math.abs(o.box.x - c.b.box.x) < 400);
     return true;
   }
+
+
+  const under = (x, top) => { for (; x; x = info.get(x).up) if (x === top) return true; return false; };
   const counted = claim();
 
   // ── the paper beside it ──
-  const inSet = (x) => chain(x).find((y) => info.get(y).set);
+  const inSet = (x) => { const y = chain(x).findLast((z) => info.get(z).set); return y ? info.get(y).set : null; };
   /** What of the screen isn't so on the paper: { gone: [id], bad: [{ in, from, to }] } */
   function look() {
     const gone = [], bad = [];
     for (const [id, e] of seen) if (!e.about && (e.lost || !shown(spot(id))) && !(e.k === "tick" && spot(id)) && belongs(id)) gone.push(id);
     const places = new Map(), place = (u) => { if (!places.has(u)) places.set(u, placeOf(u)); return places.get(u); };
     for (const c of claims) {
-      if (!c.counts || inSet(c.in)) continue; const a = place(c.a), b = place(c.b); if (!a || !b) continue; const less = (k) => Math.min(a[k], b[k]);
+      const done = inSet(c.a.node); if (!c.counts || inSet(c.in) || (done && done === inSet(c.b.node))) continue; const a = place(c.a), b = place(c.b); if (!a || !b) continue; const less = (k) => Math.min(a[k], b[k]);
       const was = c.up ? acrossOf(c.a.box, c.b.box) / Math.max(1, Math.min(c.a.box.w, c.b.box.w)) : 1;
-      if (c.up ? foot(a) <= b.y + less("h") * 0.5 && acrossOf(a, b) >= less("w") * Math.min(0.5, was * 0.7) - 0.5 : right(a) <= b.x + less("w") * 0.4 && downOf(a, b) >= less("h") * 0.4) continue;
+      // one that lined up with its heading still does, and it reaches under no heading it wasn't under
+      const off = (p, q) => Math.min(Math.abs(p.x - q.x), Math.abs(right(p) - right(q)), Math.abs(p.x + p.w / 2 - q.x - q.w / 2)), more = c.up && c.peers?.some((o) => { const p = acrossOf(o.box, c.b.box) < acrossOf(c.a.box, c.b.box) && place(o); return p && acrossOf(p, b) > (acrossOf(o.box, c.b.box) > 0 ? acrossOf(a, b) + 2 : 3); });
+      if (c.up ? !more && (off(c.a.box, c.b.box) > 16 || off(a, b) <= 28) && foot(a) <= b.y + less("h") * 0.5 && acrossOf(a, b) >= less("w") * Math.min(0.5, was * 0.7) - 0.5 : right(a) <= b.x + less("w") * 0.4 && downOf(a, b) >= less("h") * 0.4) continue;
       bad.push({ in: c.in, from: c.A, to: c.B, why: c.up ? "under" : "beside", name: called(c.b.id ?? null, c.b.node) });
     }
     // words over words, where the screen had none
@@ -99,7 +108,6 @@ export function checker(tree, seen, on) {
   const homeOf = (id) => at.get(id)?.node ?? order.find((x) => list(x.more).includes(id)) ?? tree;
 
   // ── set again, as it stood ──
-  const under = (x, top) => { for (; x; x = info.get(x).up) if (x === top) return true; return false; };
   /** Everything in some of a thing's children, each with its own place. */
   function parts(top, kids) {
     const inIt = (x) => (kids ? kids.some((k) => under(x, k)) : under(x, top)), atoms = [], boxes = [], direct = (id) => { const x = at.get(id); return x && x.node === top; };
@@ -129,7 +137,7 @@ export function checker(tree, seen, on) {
     const out = []; for (const a of [...atoms].sort((p, q) => p.y - q.y)) { const last = out.at(-1); if (last && a.y < last.foot - 2) { last.atoms.push(a); last.foot = Math.max(last.foot, foot(a)); } else out.push({ y: a.y, foot: foot(a), atoms: [a] }); }
     return out.flatMap((b) => { if (b.foot - b.y <= PAGE || b.atoms.length < 2) return [b]; const cut = []; for (const a of b.atoms) { const last = cut.at(-1); if (last && a.y < last.y + PAGE) { last.atoms.push(a); last.foot = Math.max(last.foot, foot(a)); } else cut.push({ y: a.y, foot: foot(a), atoms: [a], cut: true }); } return cut; });
   }
-  function drawn({ atoms, boxes }, words = null) {
+  function drawn({ atoms, boxes }, words = null, first = new Set()) {
     const x0 = Math.min(...atoms.map((a) => a.x), ...boxes.map((a) => a.x)), x1 = Math.max(...atoms.map(right), ...boxes.map(right)), all = bands(atoms), t = document.createElement("table"), body = document.createElement("tbody"), wide = Math.ceil(x1 - x0) + 2; t.className = "mdp-stage"; t.style.width = `${wide}px`;
     if (words) { const c = document.createElement("caption"); c.textContent = words; t.append(c); }
     const top = Math.min(all[0].y, ...boxes.map((b) => b.y)), end = Math.max(all.at(-1).foot, ...boxes.map(foot)), rows = all.map((b, i) => ({ ...b, y: i ? b.y : top, next: all[i + 1]?.y ?? end }));
@@ -138,7 +146,7 @@ export function checker(tree, seen, on) {
       const high = Math.max(b.foot - b.y, Math.min(b.next - b.y, b.foot - b.y + 60)), in_ = div(`position:relative;width:${wide}px;min-height:${high}px`), td = document.createElement("td"), tr = document.createElement("tr");
       for (const x of boxes) { const a = Math.max(x.y, b.y), z = Math.min(foot(x), b.y + high); if (z - a < 1 && !(x.h < 2)) continue; const e = div(`position:absolute;left:${x.x - x0}px;top:${a - b.y}px;width:${x.w}px;height:${Math.max(1, z - a)}px;${x.full ? "background:gray;print-color-adjust:exact;-webkit-print-color-adjust:exact;" : ""}`); if (x.rule) x.rule.forEach((w, k) => { if (w && (k % 2 || (k === 0 ? a === x.y : z >= foot(x) - 0.5))) e.style[["borderTop", "borderRight", "borderBottom", "borderLeft"][k]] = `${w}px solid #999`; }); in_.append(e); }
       // a table by itself may go over the end of a page, between its own rows
-      const lone = b.atoms.length === 1 && b.atoms[0].table; for (const a of b.atoms) { const e = atomOf(a, x0, b.y); if (a.table) { e.style.position = "relative"; e.style.top = "0"; } in_.append(e); for (const id of a.ids ?? []) { const had = on.words.get(id); if (!a.keep) on.words.set(id, had instanceof Element && had.dataset.set === t.dataset.set && had.isConnected ? had : e); } }
+      const lone = b.atoms.length === 1 && b.atoms[0].table; for (const a of b.atoms) { const e = atomOf(a, x0, b.y); if (a.table) { e.style.position = "relative"; e.style.top = "0"; } in_.append(e); for (const id of a.ids ?? []) if (!a.keep && !first.has(id)) { first.add(id); on.words.set(id, e); } }
       if (lone) tr.className = "mdp-long"; td.append(in_); tr.append(td); (i === 0 && head ? head : body).append(tr);
     });
     if (head) t.append(head); t.append(body); return t;
@@ -152,24 +160,30 @@ export function checker(tree, seen, on) {
     return cuts.slice(0, -1).map((a, i) => { const b = cuts[i + 1], move = i && again ? a - x0 - wide - 12 : 0, mine = p.atoms.filter((q) => q.x >= a - 0.5 && q.x < b - 0.5).map((q) => ({ ...q, x: q.x - move })); return { atoms: i && again ? [...names.map((q) => ({ ...q })), ...mine] : mine, boxes: p.boxes.filter((q) => over(q.x, right(q), a, b) > 1).map((q) => ({ ...q, x: Math.max(q.x, a) - move, w: Math.min(right(q), b) - Math.max(q.x, a) })) }; });
   }
   /** Each thing with the names of its column and its row: "Press 2, Wed: Job 312". */
-  function listed(top) {
-    const ul = document.createElement("ul"), mine = units.filter((u) => u.id && under(u.node, top)), up = new Map(), left = new Map(), first = Math.min(...mine.map((u) => u.box.y)), side = Math.min(...mine.map((u) => u.box.x)); ul.className = "mdp-list";
+  function listed(top, kids) {
+    const ul = document.createElement("ul"), mine = units.filter((u) => u.id && (kids ? kids.some((k) => under(u.node, k)) : under(u.node, top))), up = new Map(), left = new Map(), first = Math.min(...mine.map((u) => u.box.y)), side = Math.min(...mine.map((u) => u.box.x)); ul.className = "mdp-list";
     for (const c of claims) (c.up ? up : left).set(c.b, [...((c.up ? up : left).get(c.b) ?? []), c.a]);
     const name = (u) => u.item.text.replace(/\s+/g, " ").trim(), lead = (m, u, ok) => { const seen_ = new Set(); let go = [u], out = []; while (go.length && seen_.size < 500) { const next = []; for (const x of go) for (const a of m.get(x) ?? []) if (!seen_.has(a) && a.id && under(a.node, top)) { seen_.add(a); if (ok(a)) out.push(a); else next.push(a); } if (out.length) return out; go = next; } return out; };
     const isTop = (u) => u.box.y < first + 6, isSide = (u) => u.box.x < side + 6;
     for (const u of mine) { const li = document.createElement("li"), names = isTop(u) || isSide(u) ? [] : [...lead(left, u, isSide), ...((h) => (h.length > 1 ? [h[0], h.at(-1)] : h))(lead(up, u, isTop).sort((a, b) => a.box.x - b.box.x))].map(name); if (isTop(u) || isSide(u)) continue; const b = document.createElement("span"); b.textContent = name(u); li.append(names.length ? `${names.slice(0, 1).join("")}${names.length > 1 ? `, ${names.slice(1).join(" to ")}` : ""}: ` : "", b); ul.append(li); on.words.set(u.id, b); }
-    const said = document.createElement("p"); said.textContent = `Too wide for paper, so it is a list here. Across the top it has ${mine.filter(isTop).map((u) => { const b = u; return name(b); }).filter(Boolean).join(", ").slice(0, 600)}. Down the side it has ${mine.filter((u) => isSide(u) && !isTop(u)).map(name).join(", ").slice(0, 600) || "nothing"}.`; for (const u of mine) if (isTop(u) || isSide(u)) on.words.set(u.id, said);
+    const said = document.createElement("p"); said.textContent = `Too small to read on paper, so it is a list here. Across the top it has ${mine.filter(isTop).map(name).filter(Boolean).join(", ").slice(0, 600)}. Down the side it has ${mine.filter((u) => isSide(u) && !isTop(u)).map(name).join(", ").slice(0, 600) || "nothing"}.`; for (const u of mine) if (isTop(u) || isSide(u)) on.words.set(u.id, said);
     return [said, ul];
   }
-  /** room: how wide a page is at its smallest type. */
+  /** room: how wide a part may stand, before a page makes it smaller to fit. */
   function set(top, kids, room) {
-    const home = on.nodes.get(top); if (!home) return false; const p = parts(top, kids); if (!p.atoms.length) return false;
-    const small = Math.min(...p.atoms.filter((a) => a.words).map((a) => a.z), 99), pieces = split(p, room), wide = Math.max(...p.atoms.map(right)) - Math.min(...p.atoms.map((a) => a.x));
-    const spare = pieces ? pieces.map((x, i) => drawn(x, pieces.length > 1 ? `Part ${i + 1} of ${pieces.length}` : null)) : (room / 2 / wide) * small < SMALL && !p.atoms.some((a) => a.rigid) ? listed(top) : [drawn(p)];
+    const home = on.nodes.get(top), me = info.get(top); if (!home) return false;
+    // a part of it was set again before: the two are one part now
+    if (kids && me.was) { const all = list(top.k, 70000).filter((x) => typeof x === "object"), n = [...kids, ...me.was.kids].map((x) => all.indexOf(x)); kids = all.slice(Math.min(...n), Math.max(...n) + 1); }
+    const p = parts(top, kids); if (!p.atoms.length) return false;
+    const sizes = p.atoms.filter((a) => a.words).map((a) => a.z).sort((a, b) => a - b), pieces = split(p, room), wide = (x) => Math.max(...x.atoms.map(right)) - Math.min(...x.atoms.map((a) => a.x)), once = new Set();
+    const small = (sizes[sizes.length >> 1] ?? 14) * Math.min(1, 941 / Math.max(...(pieces ?? [p]).map(wide))) < SMALL;
+    const spare = small && sizes.length > 3 && !p.atoms.some((a) => a.rigid) ? listed(top, kids) : (pieces ?? [p]).map((x, i, all) => drawn(x, all.length > 1 ? `Part ${i + 1} of ${all.length}` : null, once));
     if (pieces?.length > 1) spare.slice(1).forEach((t) => t.classList.add("mdp-next"));
-    const els = kids?.map((k) => on.nodes.get(k)).filter((e) => e?.isConnected);
-    if (els?.length) { els[0].before(...spare); for (const e of els) e.remove(); for (const k of kids) for (const x of order) if (under(x, k)) info.get(x).set = true; } else { for (const k of ["display", "padding", "border", "gridTemplateColumns", "textIndent", "whiteSpace"]) home.style[k] = ""; home.style.display = "block"; home.style.whiteSpace = "normal"; home.replaceChildren(...spare); }
-    if (!els?.length || els.length !== spare.length) info.get(top).part = true; if (!els?.length) info.get(top).set = true;
+    if (kids) {
+      const old = [...(me.was?.els ?? []), ...kids.map((k) => on.nodes.get(k))].filter((e) => e?.parentNode === home); if (!old.length) return false;
+      const first = [...home.childNodes].find((e) => old.includes(e)); first.before(...spare); for (const e of old) e.remove();
+      for (const x of order) if (kids.some((k) => under(x, k))) info.get(x).set = top; me.was = { kids, els: spare };
+    } else { for (const k of ["display", "padding", "border", "gridTemplateColumns", "textIndent"]) home.style[k] = ""; home.style.display = "block"; home.style.whiteSpace = "normal"; home.replaceChildren(...spare); me.set = top; }
     // the words as long as they were on the screen, whatever letters they were in there
     const runs = spare.flatMap((x) => [...x.querySelectorAll("span[data-w]")]), size = () => runs.map((e) => e.getBoundingClientRect().width);
     size().forEach((was, i) => { const e = runs[i], w = Number(e.dataset.w); if (was > w * 1.15 && w) e.style.fontSize = `${parseFloat(e.style.fontSize) * Math.max(0.5, w / was)}px`; });
@@ -193,7 +207,10 @@ export function checker(tree, seen, on) {
   // ── in words ──
   const textOf = (x) => { let s = ""; const go = (y) => { if (typeof y === "string") s += y; else list(y?.k).forEach(go); }; go(x); return s.replace(/\s+/g, " ").trim(); };
   /** The part of the page something is in, by the heading that stands over it. */
-  function called(id, node = homeOf(id)) { const n = info.get(node).n; for (let i = n; i >= 0; i -= 1) if (/^(h[1-6]|caption)$/.test(order[i].t)) { const t = textOf(order[i]); if (t) return t.slice(0, 80); } return null; }
+  function called(id, node = homeOf(id)) {
+    const heads = order.filter((x) => /^(h[1-6]|caption)$/.test(x.t) && textOf(x)), y = seen.get(id)?.p?.y ?? info.get(node).r?.y, over = heads.filter((x) => info.get(x).r && y != null && info.get(x).r.y <= y + 2).sort((a, b) => info.get(b).r.y - info.get(a).r.y)[0];
+    const x = over ?? heads.findLast((h) => info.get(h).n <= info.get(node).n); return x ? textOf(x).slice(0, 80) : null;
+  }
   return { look, mend, called, counted, seen, text: (id) => at.get(id)?.text || seen.get(id)?.w || "" };
 }
 

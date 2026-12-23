@@ -111,7 +111,8 @@
       if (t === "svg") for (const u of el.querySelectorAll("use")) { const to = u.href?.baseVal?.startsWith("#") && document.getElementById(u.href.baseVal.slice(1)), w = to?.textContent.trim(); if (w) { const e = note(u, w.replace(/\s+/g, " "), u.getBoundingClientRect(), h, c, { svg: true }); e.lost = true; } }
       // in a table each word stands in its box, and the box in its row: nothing in it is measured unless something could cut the table off
       const whole = (x) => { const r = x.getBoundingClientRect(), k = h.clip; return r.left >= k[0] && r.top >= k[1] && r.right <= k[2] && r.bottom <= k[3] ? "whole" : "cut"; }, real = table || (realTable(el) && (tables.add(el), whole(el))), behind = c.backgroundImage !== "none" ? null : seen(c.backgroundColor) ? c.backgroundColor : own; let dim = null;
-      for (const x of t === "slot" ? (el.assignedNodes().length ? el.assignedNodes() : el.childNodes) : (el.shadowRoot ?? el).childNodes) {
+      const folded = t === "details" && !el.open ? el.querySelector(":scope > summary") : null;
+      for (const x of folded ? [folded] : t === "details" && !el.open ? [] : t === "slot" ? (el.assignedNodes().length ? el.assignedNodes() : el.childNodes) : (el.shadowRoot ?? el).childNodes) {
         if (x.nodeType === 1) { go(x, behind, real, line); continue; }
         if (x.nodeType !== 3 || !x.data.trim() || !shown) continue;
         if (svg && !el.closest("text")) continue;
@@ -127,10 +128,12 @@
     const spun = (el) => { const m = el.getScreenCTM?.(), g = el.closest("text")?.getAttribute("rotate"); return m ? { turn: Math.atan2(m.b, m.a) * 180 / Math.PI + (parseFloat(g) || 0), big: Math.hypot(m.a, m.b) } : {}; };
     go(root, seen(base.backgroundColor) ? base.backgroundColor : "rgb(255, 255, 255)", false, false);
     // something drawn in front of it: looked at only where a thing that is lifted out of its place stands over words that aren't its own
-    if (lifted.length) { const at = new Map([...ids].map(([node, i]) => [i, node])), gone = new Set();
+    if (lifted.length) { const at = new Map([...ids].map(([node, i]) => [i, node])), gone = new Set(), up = document.querySelector(":modal") !== null && !root.matches(":modal");
       for (const [top, r] of lifted) { if (getComputedStyle(top).position === "fixed" || top.matches(":modal, :popover-open")) continue;
         for (const e of list) { if (!e.p || gone.has(e.i)) continue; const node = at.get(e.i), el = node.nodeType === 3 ? node.parentElement : node; if (!el || top.contains(el) || !(r.left < e.p[0] + e.p[2] && r.right > e.p[0] && r.top < e.p[1] + e.p[3] && r.bottom > e.p[1])) continue; const b = node.nodeType === 3 ? (() => { const q = document.createRange(); q.selectNodeContents(node); return q.getClientRects()[0]; })() : el.getBoundingClientRect(); if (!b) continue;
-          const under = [0.1, 0.5, 0.9].every((k) => { const stack = document.elementsFromPoint(b.left + b.width * k, b.top + b.height / 2), mine = stack.findIndex((x) => x === el || el.contains(x)); return stack.includes(top) && (mine < 0 || stack.findIndex((x) => x === top || top.contains(x)) < mine); }); if (under) gone.add(e.i); } }
+          // while a pop-up has the page, nothing behind it answers to a point: then what comes later and covers the whole of it is over it
+          const deaf = up || top.matches("[inert], [inert] *") || getComputedStyle(top).pointerEvents === "none", all = r.left <= b.left + 1 && r.right >= b.right - 1 && r.top <= b.top + 1 && r.bottom >= b.bottom - 1, z = (x) => { for (; x; x = above(x)) { const v = getComputedStyle(x).zIndex; if (v !== "auto") return +v; } return 0; };
+          const under = deaf ? all && z(top) >= z(el) && Boolean(el.compareDocumentPosition(top) & 4) : [0.1, 0.5, 0.9].every((k) => { const stack = document.elementsFromPoint(b.left + b.width * k, b.top + b.height / 2), mine = stack.findIndex((x) => x === el || (el.contains(x) && !top.contains(x) && !x.contains(top))); return stack.includes(top) && (mine < 0 || stack.findIndex((x) => x === top || top.contains(x)) < mine); }); if (under) gone.add(e.i); } }
       for (const [node, i] of [...ids]) if (gone.has(i)) ids.delete(node); for (let i = list.length - 1; i >= 0; i -= 1) if (gone.has(list[i].i)) list.splice(i, 1);
     }
     return { ids, list, tables };

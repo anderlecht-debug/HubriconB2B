@@ -1,0 +1,101 @@
+// The paper of a piece held against its screen, in the real page in real Chrome (docs/build/BUILDER.md, section 10). Each piece here lays its words out
+// in a way that paper would lose, and what stands on the paper is measured: which heading a thing is under, which row it is in, and that it is there
+// once. A way of laying out that is found to come apart is added here before it is mended. Invented shops.
+//   npm run verify:frame
+import { after, before, test } from "node:test";
+import assert from "node:assert/strict";
+import { checkManifest } from "../../lib/built/manifest.js";
+import { ontologyOf } from "../../lib/ontology.js";
+import { appOf, listen } from "../trial/serve.mjs";
+import { openBrowser } from "./verify.mjs";
+
+let app, server, url, browser, map, at = 0;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, ""); map = ontologyOf(await app.store.inputs(app.id)); browser = await openBrowser({ args: [] }); });
+after(async () => { await browser?.close(); server?.closeAllConnections?.(); server?.close(); });
+
+/** A piece open on the screen, with the browser's print window counted and not shown: what would be on paper when it opened is kept in window.printed. */
+async function piece({ html, css = "", js = "" }) {
+  const manifest = { name: "Shop floor", does: "Shows the floor." }, m = checkManifest(manifest, { map });
+  const { piece: made } = await app.built.addVersion(app.id, { piece: null, manifest: m.manifest, files: { "manifest.json": JSON.stringify(manifest), "index.html": `<main>${html}</main>`, "style.css": css, "app.js": `${js}\ndocument.body.append("done");` }, at: new Date(Date.now() + (at += 1)).toISOString() });
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), p = await ctx.newPage(); await p.addInitScript(() => { window.asked = 0; window.print = () => { window.asked += 1; dispatchEvent(new Event("beforeprint")); window.printed = document.querySelector("body > .mdp")?.textContent; dispatchEvent(new Event("afterprint")); }; });
+  await p.goto(`${url}/#business?piece=${made.id}`); let f = null; for (let i = 0; i < 150 && !(f = p.frames().find((x) => x.url().endsWith("/built-frame") && x.parentFrame())); i += 1) await wait(100);
+  await f.waitForFunction(() => document.body.innerText.includes("done"), null, { timeout: 15000 }); await wait(700); return { p, f, close: () => ctx.close() };
+}
+/** Every run of words on the paper and where it stands, on a sheet as wide as the paper's own. */
+const paper = (p) => p.evaluate(() => {
+  dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); out.style.cssText = "display:block;position:absolute;top:0;left:0";
+  for (const q of out.children) q.style.width = `calc(${q.classList.contains("is-wide") ? "9.8in" : "7.3in"} / ${Number(q.style.zoom || 1)})`;
+  const all = [], w = document.createTreeWalker(out, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode, r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(); const home = t.parentElement.closest(":not(.mdp-n)"), last = all.at(-1); if (!t.data.trim() || !b.width) continue; if (last?.home === home && (t.parentElement !== home || t.previousSibling?.className === "mdp-n")) { last.t = `${last.t} ${t.data.trim()}`; last.r = b.right; last.b = Math.max(last.b, b.bottom); } else all.push({ home, t: t.data.replace(/\s+/g, " ").trim(), x: b.left, y: b.top, r: b.right, b: b.bottom }); }
+  const got = { all, text: all.map((x) => x.t).join(" "), said: [...out.querySelectorAll(".mdp-late p")].map((e) => e.textContent), pages: out.children.length, wide: Math.max(...[...out.children].map((q) => q.scrollWidth - q.clientWidth)) };
+  for (const x of all) delete x.home; dispatchEvent(new Event("afterprint")); return got;
+});
+const one = (got, t) => { const all = got.all.filter((x) => x.t === t); assert.equal(all.length, 1, `"${t}" is on the paper ${all.length} times: ${got.text.slice(0, 400)}`); return all[0]; };
+/** Under this heading and no other of them, and in this row. */
+function stands(got, thing, under, heads, beside = null) {
+  const x = one(got, thing), over = heads.map((h) => ({ h, ...one(got, h) })).sort((a, b) => a.x - b.x), mine = over.filter((h) => x.x >= h.x - 14).at(-1);
+  assert.equal(mine?.h, under, `${thing} stands under ${mine?.h}, not ${under}`); assert.ok(x.y >= mine.b - 6, `${thing} isn't below ${under}`);
+  if (beside) { const row = one(got, beside); assert.ok(Math.min(x.b, row.b) - Math.max(x.y, row.y) > 5, `${thing} isn't in the row of ${beside}`); }
+}
+
+const DAYS = ["Mon", "Tue", "Wed", "Thu"], GRID = "display:grid;grid-template-columns:120px repeat(4,90px);grid-auto-rows:26px";
+test("a job stands under the same day and beside the same press on paper, whatever put it there on the screen", async () => {
+  const kinds = {
+    "a place in a grid": { html: `<h2>Week</h2><div style="${GRID}">${DAYS.map((d, i) => `<b style="grid-column:${i + 2};grid-row:1">${d}</b>`).join("")}<b style="grid-column:1;grid-row:2">Press 1</b><b style="grid-column:1;grid-row:3">Press 2</b><span style="grid-area:3 / 4">Job 12</span><span style="grid-column:2;grid-row:2">Job 11</span></div>`, at: [["Job 12", "Wed", "Press 2"], ["Job 11", "Mon", "Press 1"]] },
+    "a named part of a grid": { html: `<h2>Week</h2><div style="display:grid;grid-template:'a b c d' 30px 'e . . f' 30px / 100px 100px 100px 100px">${DAYS.map((d, i) => `<b style="grid-area:${"abcd"[i]}">${d}</b>`).join("")}<span style="grid-area:f">Job 12</span><span style="grid-area:e">Job 11</span></div>`, at: [["Job 12", "Thu", "Job 11"], ["Job 11", "Mon"]] },
+    "a place of its own": { html: `<h2>Week</h2><div style="position:relative;height:120px">${DAYS.map((d, i) => `<b style="position:absolute;left:${100 + i * 120}px">${d}</b>`).join("")}<b style="position:absolute;top:40px">Press 1</b><b style="position:absolute;top:80px">Press 2</b><i style="position:absolute;top:80px;left:340px;width:110px;background:#cde">Job 12</i><i style="position:absolute;top:40px;left:460px">Job 11</i></div>`, at: [["Job 12", "Wed", "Press 2"], ["Job 11", "Thu", "Press 1"]] },
+    "boxes as wide as each other": { css: ".r{display:flex}.r>*{flex:none;width:110px}", html: `<h2>Week</h2><div class=r><b></b>${DAYS.map((d) => `<b>${d}</b>`).join("")}</div><div class=r><b>Press 1</b><span></span><span></span><span></span><span>Job 11</span></div><div class=r><b>Press 2</b><span></span><span>Job 12</span></div>`, at: [["Job 12", "Tue", "Press 2"], ["Job 11", "Thu", "Press 1"]] },
+    "boxes in a line that breaks": { css: ".g{width:500px;font-size:0}.g>*{display:inline-block;width:100px;height:24px;font-size:14px}", html: `<h2>Week</h2><div class=g><b></b>${DAYS.map((d) => `<b>${d}</b>`).join("")}<b>Press 1</b><span></span><span>Job 11</span><span></span><span></span><b>Press 2</b><span></span><span></span><span></span><span>Job 12</span></div>`, at: [["Job 12", "Thu", "Press 2"], ["Job 11", "Tue", "Press 1"]] },
+    "a bar moved along": { css: ".h{display:grid;grid-template-columns:repeat(4,160px)}", html: `<h2>Week</h2><div class=h>${DAYS.map((d) => `<b>${d}</b>`).join("")}</div><div style="margin-left:320px;width:150px;background:#dfe">Job 12</div><div style="transform:translateX(480px);width:100px;background:#dfe">Job 11</div>`, at: [["Job 12", "Wed"], ["Job 11", "Thu"]] },
+    "headings in a table of their own": { css: "table{table-layout:fixed;border-collapse:collapse}td,th{text-align:left}", html: `<h2>Week</h2><table style="width:760px"><tr><th style="width:360px">Press</th>${DAYS.map((d) => `<th style="width:100px">${d}</th>`).join("")}</tr></table><div style="height:60px;overflow-y:auto;width:775px"><table style="width:760px">${[["Press 1", "", "Job 11", "", ""], ["Press 2", "", "", "", "Job 12"], ["Press 3", "", "", "", ""], ["Press 4", "", "", "", ""]].map((r) => `<tr>${r.map((c, i) => `<td style="width:${i ? 100 : 360}px">${c}</td>`).join("")}</tr>`).join("")}</table></div>`, at: [["Job 12", "Thu", "Press 2"], ["Job 11", "Tue", "Press 1"]] },
+    "cards under a row of names": { css: ".r{display:flex;gap:10px;align-items:flex-start}.r>*{width:180px;box-sizing:border-box}.r>div{background:#eee;padding:8px}p{margin:0 0 6px;padding:6px;border:1px solid #999}", html: `<h2>Week</h2><div class=r>${DAYS.map((d) => `<b>${d}</b>`).join("")}</div><div class=r><div><p>Job 11</p></div><div></div><div></div><div><p>Job 12</p></div></div>`, at: [["Job 12", "Thu"], ["Job 11", "Mon"]] },
+  };
+  for (const [how, x] of Object.entries(kinds)) { const w = await piece(x), got = await paper(w.p); await w.close(); assert.deepEqual(got.said, [], how); for (const [job, day, press] of x.at) try { stands(got, job, day, DAYS, press); } catch (e) { throw new Error(`${how}: ${e.message}`); } }
+});
+
+test("what is on the screen is on the paper once: a list that rolls, every choice picked, a pop-up first, the words of a drawing; and nothing folded, covered or slid out of sight", async () => {
+  const w = await piece({ css: ".roll{height:80px;overflow:auto}.view{width:200px;overflow:hidden}.view>div{display:flex;width:600px;transform:translateX(-200px)}.view section{flex:none;width:200px}.under{position:relative}.under>div{position:absolute;inset:0;background:white}",
+    html: `<h2>Yard</h2><div class=roll id=l></div><select multiple><option selected>Matte</option><option>Gloss</option><option selected>Clear</option></select><div class=view><div><section>Slide one</section><section>Slide two</section><section>Slide three</section></div></div><p style="clip-path:inset(100%)">Clipped off</p><details><summary>More</summary>Folded away</details><div class=under>Painted over<div>In front</div></div><svg width=400 height=120><text x=10 y=20><tspan x=10>Alder</tspan><tspan x=10 dy=18>19 open</tspan></text><foreignObject x=200 y=10 width=150 height=40><div xmlns="http://www.w3.org/1999/xhtml">Limit 85</div></foreignObject><g transform="translate(200 60)"><rect width=30 height=40 fill="#357"></rect><text y=-4>41 bales</text></g></svg><dialog id=d><h2>Slip 9001</h2><p>Pads 14</p></dialog>`,
+    js: `for (let i = 1; i <= 40; i += 1) { const p = document.createElement("p"); p.textContent = "Order " + i + " of 40"; document.querySelector("#l").append(p); } document.querySelector("#l").scrollTop = 900; document.querySelector("#d").showModal();` });
+  const got = await paper(w.p); await w.close(); assert.deepEqual(got.said, []);
+  for (let i = 1; i <= 40; i += 1) assert.equal(got.text.split(`Order ${i} of 40`).length, 2, `Order ${i}`); for (const t of ["Matte, Clear", "Slide two", "In front", "Alder", "19 open", "Limit 85", "41 bales", "Slip 9001", "Pads 14"]) assert.equal(got.text.split(t).length, 2, `${t}: ${got.text.slice(-500)}`);
+  assert.doesNotMatch(got.text, /Slide one|Slide three|Clipped off|Folded away|Painted over|Gloss/); assert.ok(got.pages === 2 && got.text.indexOf("Slip 9001") < got.text.indexOf("Yard"), "the pop-up is the first page");
+  const [a, b, c, d] = ["Alder", "19 open", "Limit 85", "41 bales"].map((t) => one(got, t)); assert.ok(b.y > a.y + 10, "one label under the other"); assert.ok(c.x > a.x + 150 && d.x > a.x + 150 && d.y > c.y + 10, "each where it was drawn");
+});
+
+test("one too wide for paper comes in parts that each name their rows, and one too small to read is a list that names the row and the day of each job", async () => {
+  const lay = (n, step, size, up = 0) => `<h2>Year</h2><div style="overflow:auto"><div style="position:relative;height:120px;width:${200 + n * step}px;font-size:${size}px;white-space:nowrap">${Array.from({ length: n }, (_, i) => `<b style="position:absolute;left:${100 + i * step}px">${up ? "" : "Wk "}${i + 1}.</b>`).join("")}<b style="position:absolute;top:40px">Mill 1</b><b style="position:absolute;top:80px">Mill 2</b><i style="position:absolute;top:40px;left:${100 + 4 * step}px">Run 7</i><i style="position:absolute;top:80px;left:${100 + (n - 2) * step}px">Run 8</i></div></div>`;
+  const w = await piece({ html: lay(52, 82, 12) }), got = await paper(w.p); await w.close(); assert.deepEqual(got.said, []); assert.ok(got.wide <= 1, `off the edge by ${got.wide}`);
+  for (const [run, week, mill] of [["Run 7", "Wk 5.", "Mill 1"], ["Run 8", "Wk 51.", "Mill 2"]]) { const r = one(got, run), h = one(got, week), rows = got.all.filter((x) => x.t === mill); assert.ok(Math.abs(r.x - h.x) < 8 && r.y > h.y, `${run} isn't under ${week}`); assert.ok(rows.length > 1 && rows.some((x) => Math.abs(x.y - r.y) < 6), `${run} isn't beside ${mill}`); }
+  const s = await piece({ html: lay(90, 12, 5, 1) }), small = await paper(s.p); await s.close(); assert.match(small.text, /Mill 1, 5\.: Run 7/); assert.match(small.text, /Mill 2, 89\.: Run 8/); assert.match(small.text, /Too small to read on paper, so it is a list here/);
+});
+
+test("what can't be on the paper is said before the print window, from a button in the piece and from the keyboard in it or around it, and at the top of the paper", async () => {
+  const w = await piece({ html: `<h2>Bays</h2><button id=b>Print the plan</button><input id=q><svg width=300 height=80><defs><g id=g><text x=8 y=24>Bay of 40</text></g></defs><use href="#g" x=10 y=10></use></svg>`, js: `document.querySelector("#b").onclick = () => hub.print().catch((e) => document.body.append(e.message));` }), { p, f } = w, box = p.getByRole("dialog"), asked = () => p.evaluate(() => window.asked);
+  const says = async () => { await box.waitFor({ timeout: 8000 }).catch(async () => assert.fail(`no question came up; the piece says ${await f.evaluate(() => document.body.innerText)}, asked ${await asked()}`)); assert.match(await box.innerText(), /"Bay of 40" under "Bays" is on the screen and not on the paper/); assert.equal(await asked(), 0); };
+  await f.locator("#b").click(); await says(); await box.getByRole("button", { name: "Don't print" }).click(); await box.waitFor({ state: "detached" }); assert.equal(await asked(), 0);
+  await f.locator("#q").click(); await p.keyboard.press("Control+p"); await says(); await p.keyboard.press("Escape"); await box.waitFor({ state: "detached" }); assert.equal(await asked(), 0);
+  await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press("Meta+p"); await says(); await box.getByRole("button", { name: "Print it anyway" }).click(); await wait(300); assert.equal(await asked(), 1); assert.match(await p.evaluate(() => window.printed), /^"Bay of 40" under "Bays" is on the screen and not on the paper/); await w.close();
+  // one with nothing to say of asks nothing: the keys go to the browser, and from inside the piece straight to the print window
+  const plain = await piece({ html: `<h2>Bays</h2><input id=q>` }); await plain.f.locator("#q").click(); await plain.p.keyboard.press("Control+p"); await wait(400); assert.equal(await plain.p.evaluate(() => window.asked), 1); assert.equal(await plain.p.getByRole("dialog").count(), 0); await plain.close();
+});
+
+test("a piece that lies about where its words stand gets out nothing but words, and holds nothing up", async () => {
+  const w = await piece({ html: "<h2>Bays</h2>" }), got = await w.p.evaluate(async () => {
+    const { hold } = await import("/assets/made-paper.js"), bad = `<img src=x onerror="window.taken=1">`, big = 1e308, f = document.querySelector(".md-box iframe"), loop = { t: "div", k: ["a"], i: [1] }; loop.k.push(loop); const all = [], t0 = performance.now();
+    for (const [seen, tree] of [
+      [[{ i: 1, w: bad, p: [0, 0, big, big], z: big, l: [[bad, [NaN, "x", {}, null]]] }, { i: 2, w: bad, p: [bad, 0, -5, 9] }, { i: "x" }, null, 7, { i: 1e9, w: bad, p: [0, 0, 9, 9], k: bad }], { t: "div", k: ["a", { t: "p", k: [bad], i: [2], r: [big, -big, NaN, 0], put: true }], i: [1], r: "x", more: [2, 1e9, bad], edge: bad, real: true }],
+      [Array.from({ length: 5000 }, (_, i) => ({ i: i + 1, p: [i % 7, i % 5, 500, 500], z: 9 })), { t: "div", k: Array.from({ length: 5000 }, (_, i) => ({ t: "span", k: ["w" + i], i: [i + 1], put: true, r: [i % 7, i % 5, 500, 500] })) }],
+      [[{ i: 1, p: [0, 0, 5, 5] }], loop], [{ length: 1e9 }, { t: "svg", box: [big, bad], r: [bad], k: [{ t: "word", k: [bad] }, { t: "path", a: { d: bad, transform: "url(x)" } }, { t: "script" }], i: [1] }], "x", null].map((x) => (Array.isArray(x) ? x : [x, { t: "p", k: ["ok"] }]))) {
+      hold(f, "Bad", { pages: [tree], seen, cells: seen }); dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); all.push([out.querySelectorAll("img, script, iframe, a, link").length, /url\(/.test(out.outerHTML)]); dispatchEvent(new Event("afterprint"));
+    }
+    return { all, taken: window.taken ?? null, ms: performance.now() - t0 };
+  }); await w.close();
+  assert.ok(got.all.length === 6 && got.all.every(([n, u]) => n === 0 && !u), JSON.stringify(got.all)); assert.equal(got.taken, null); assert.ok(got.ms < 20000, `${Math.round(got.ms)} ms`);
+});
+
+test("a long piece printed the moment after a change says it was still catching up, and leaving a box somebody typed in is no change", async () => {
+  const w = await piece({ html: `<button id=b>Go</button><p>Total <b id=t>100</b></p><div id=l></div>`, js: `for (let i = 0; i < 4000; i += 1) { const p = document.createElement("p"); p.textContent = "line " + i; document.querySelector("#l").append(p); } document.querySelector("#b").onclick = () => { document.querySelector("#t").textContent = "999"; };` });
+  await wait(2500); await w.f.locator("#b").click(); const now = await paper(w.p); assert.ok(/still catching up/.test(now.said.join()) || /Total 999/.test(now.text), now.text.slice(0, 200)); await wait(4000); const then = await paper(w.p); assert.deepEqual(then.said, []); assert.match(then.text, /Total 999/); await w.close();
+  const box = await piece({ html: `<input id=q value=10><input id=t readonly value=45>`, js: `document.querySelector("#q").oninput = (e) => { document.querySelector("#t").value = e.target.value * 4.5; };` }); await box.f.locator("#q").fill("20"); await wait(1500); await box.f.locator("#q").evaluate((e) => e.blur()); await wait(30); const got = await paper(box.p); assert.deepEqual(got.said, []); assert.match(got.text, /20 90/); await box.close();
+});
