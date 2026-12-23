@@ -147,3 +147,19 @@ test("what the owner did by hand since the last file is never said to be the nex
     assert.deepEqual(rows.map((l) => [l.name, l.n, l.on, l.off, l.changed ?? 0]), [["Made-up shops", 1, 0, 0, 0], ["Quotes open", 1, 0, 0, 0]]);
   } finally { co.stop(); }
 });
+
+test("lines dated ahead are said, with their days, and whether they count yet is what the map does with them", async () => {
+  const co = await company("corvale", true), { today = "2026-06-13" } = await co.inputs(), on = (n) => new Date(Date.parse(today) + n * 86400000).toISOString().slice(0, 10);
+  const line = (sent) => stagesOf(sent.kept, {}).find((x) => x.name === "Laid on your map").line, sold = async () => ontologyOf(await co.inputs()).things("customer").reduce((n, c) => n + Math.round(c.spend_usd * 100), 0);
+  const sales = (...days) => ["Customer,Invoice No,Invoice Date,Product Code,Product,Qty,Unit Price,Amount", ...days.map((d, i) => `MADE-UP Shop,${d}${i},${d},Z-1,Made-up peg,1,5,5`)].join("\n");
+  const orders = (...days) => ["PO Number,Supplier,Item Code,Description,Qty,Order Date,Received Date", ...days.map((d, i) => `Q${i},MADE-UP Supply,Z-1,Made-up peg,4,${d},`)].join("\n");
+  try {
+    assert.doesNotMatch(line(await co.send("MADE-UP-a.csv", sales(on(-9), on(-8)))), /ahead/);
+    assert.match(line(await co.send("MADE-UP-b.csv", sales(on(-7), on(200)))), / 1 line is dated ahead \(\w{3} \d+, 20\d\d\)\. It is on your map and in its totals already\.$/);
+    assert.match(line(await co.send("MADE-UP-c.csv", sales(on(210), on(220), on(230)))), / 3 lines are dated ahead \(\w{3} \d+, 20\d\d to \w{3} \d+, 20\d\d\)\. They are on your map and in its totals already\.$/);
+    assert.equal(await sold(), 7 * 500);
+    assert.match(line(await co.send("MADE-UP-p.csv", orders(on(-3), on(40)))), / 1 line is dated ahead \(.+\)\. It isn't counted until its day comes\.$/);
+    const held = await co.inputs(), then = (day) => ontologyOf({ ...held, today: day }).things("purchase_order").length;
+    assert.deepEqual([then(on(0)), then(on(40))], [1, 2]);
+  } finally { co.stop(); }
+});

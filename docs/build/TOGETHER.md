@@ -22,7 +22,7 @@ has done it, with its own count and the time it took. Nothing is slowed down, an
 | Read | Lines and columns read, and what was left out, with why |
 | Set beside what you had | How many are new, already here, or changed. A stock count, purchase orders or what customers owe: which file it takes the place of |
 | Names joined | Which were found to be one, and which are asked about |
-| Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before |
+| Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before. Lines dated after today are said, with their days and whether they count yet: a sale or a bill counts at once, an order or a stock count on its day |
 | Your software worked out again | On each list, how many came on, went off, or stayed with another amount, counted from just before the file, so what the owner did by hand is not put on it. Any held |
 | On Today | What needs them now, and what is new because of this file |
 
