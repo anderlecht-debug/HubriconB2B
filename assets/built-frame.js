@@ -31,8 +31,8 @@ async function unwind(many) {
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, kit, look, seen, paper] = await Promise.all(["/assets/hubricon.css", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/built-seen.js", "/assets/built-paper.js"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${kit}\n${seen}\n${paper}`, look });
+  const [css, amount, kit, look, seen, paper] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/built-seen.js", "/assets/built-paper.js"].map(text));
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${seen}\n${paper}`, look });
 }
 
 /**

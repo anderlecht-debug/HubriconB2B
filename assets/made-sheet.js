@@ -2,13 +2,12 @@
 // outside the piece's closed frame. The server answers with what would be kept, line by line (lib/built/sheet.js), and nothing is kept until they
 // press the button that says how many. The same panel stands on the page where new software opens, to put a sheet there for their Claude to fit to.
 import { readBook } from "/assets/own-sheet.js";
+import { dollars, keptSaid } from "/lib/built/amount.js";
 
 const LOST = "That didn't go through. Check your connection and try again.", UNSURE = "The connection dropped, so there is no telling if that went through. Open this page again and look before you try it again.", LISTED = 12;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const n = (x) => x.toLocaleString("en-US"), MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], daySaid = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}, ${iso.slice(0, 4)}`;
-// a figure as it is kept, to its last decimal: a price of 0.0375 is no $0.04
-const places_ = (v) => { const [, d = "", e = "0"] = /^-?\d+(?:\.(\d+))?(?:e([-+]\d+))?$/.exec(String(v)) ?? []; return Math.min(20, Math.max(0, d.length - Number(e))); }, figure = (v, least = 0) => { const d = places_(v); return Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d ? Math.max(least, d) : 0, maximumFractionDigits: d ? Math.max(least, d) : 0 }); };
-const val = (v, f) => (v == null ? "" : typeof v === "boolean" ? (v ? "Yes" : "No") : f?.type === "date" ? daySaid(v) : f?.type === "time" ? `${daySaid(v.slice(0, 10))}, ${+v.slice(11, 13) % 12 || 12}:${v.slice(14, 16)} ${+v.slice(11, 13) < 12 ? "am" : "pm"}` : typeof v === "number" ? `${v < 0 ? "-" : ""}${f?.unit === "$" ? `$${figure(v, 2)}` : figure(v)}` : String(v));
+const val = (v, f) => (v == null ? "" : typeof v === "boolean" ? (v ? "Yes" : "No") : f?.type === "date" ? daySaid(v) : f?.type === "time" ? `${daySaid(v.slice(0, 10))}, ${+v.slice(11, 13) % 12 || 12}:${v.slice(14, 16)} ${+v.slice(11, 13) < 12 ? "am" : "pm"}` : typeof v === "number" ? (f?.unit === "$" ? dollars(v) : keptSaid(v)) : String(v));
 const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
 
 /** Choose, drop or paste. onSheet(name, sheets), once the file is open; tell(words): what is said beside it. */

@@ -216,7 +216,9 @@
     const all = Array.isArray(rows) ? rows : rows?.rows; if (!Array.isArray(all)) throw new Error("hub.sheet takes the rows hub.read gave.");
     const cols = (columns ?? [...new Set(all.slice(0, 200).flatMap((r) => Object.keys(r ?? {})))].filter((k) => !["key", "title"].includes(k)).map((k) => ({ name: cap(k), of: k }))).map((c) => (typeof c === "string" ? { name: cap(c), of: c } : c));
     const plain = (v) => (v == null ? null : v instanceof Node ? v.textContent.trim() : ["number", "boolean", "string"].includes(typeof v) ? v : Array.isArray(v) ? v.join(", ") : null);
-    return { name: name == null ? null : String(name), columns: cols.map((c) => ({ name: String(c.name ?? c.of ?? ""), of: typeof c.of === "string" ? c.of : null, type: c.type == null ? null : String(c.type) })), rows: all.map((r) => cols.map((c) => plain(typeof c.of === "function" ? c.of(r) : r?.[c.of]))) };
+    // money the piece worked out is to the cent in the file, as it is on the screen; a price as kept stays as it is
+    const cell = (v, c) => (typeof v === "number" && c.type === "money" ? window.kept.toCent(v) : v);
+    return { name: name == null ? null : String(name), columns: cols.map((c) => ({ name: String(c.name ?? c.of ?? ""), of: typeof c.of === "string" ? c.of : null, type: c.type == null ? null : String(c.type) })), rows: all.map((r) => cols.map((c) => cell(plain(typeof c.of === "function" ? c.of(r) : r?.[c.of]), c))) };
   }
   Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet, mine, apart }), writable: false, configurable: false });
 })();

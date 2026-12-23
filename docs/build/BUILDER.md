@@ -57,6 +57,9 @@ The server decides with the manifest it stored and the person's own seat, on eve
 
 Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters a call, 60 calls in 10 seconds.
 
+- **A figure is said one way everywhere** (`lib/built/amount.js`): on the screen, on paper, in the spreadsheet, on Today and in reminders. What is kept is
+  said as it is kept, to its last decimal ($0.0375), with two at least unless it is whole. What the piece adds up or works out is to the cent. The frame
+  knows which is which: it holds the figures `hub` gave. A mean is as fine as the finest figure in it. `kit.money(n, 4)` asks for four decimals.
 - **Undo** is offered by the page around the piece, for the last save. The code can't touch it.
 - **While it is a draft**, what the owner enters is kept beside what the business really entered, never in it (`lib/built/tried.js`).
   Only a draft of theirs reads it. It outlives a new version, a reload and "See it as". What a new version has no field for is kept,

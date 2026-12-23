@@ -26,8 +26,14 @@ const at = (el) => { const e = typeof el === "string" ? document.querySelector(e
 const focus = (el) => { if (navigator.userActivation?.isActive !== false) el?.focus?.({ preventScroll: true }); };
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const date = (iso) => new Date(`${iso}T00:00:00Z`), plus = (iso, n) => new Date(date(iso).getTime() + n * 86400000).toISOString().slice(0, 10);
-const number = (n, places = null) => (n == null ? "" : Number(n).toLocaleString("en-US", places == null ? { maximumFractionDigits: 2 } : { minimumFractionDigits: places, maximumFractionDigits: places }));
-const money = (n) => (n == null ? "" : `${n < 0 ? "-" : ""}$${number(Math.abs(n), Number.isInteger(n) ? 0 : 2)}`);
+/**
+ * Figures that came to this screen as they are kept, or were typed into a form here: said in full (lib/built/amount.js, whose text stands before this).
+ * Any other was worked out by the piece, and is said to two decimals unless it asks for more. Only the ones with more than two are held.
+ */
+const inFull = new Set(), full = (n) => inFull.has(Number(n));
+const hold = (x) => { if (typeof x === "number") { if (!Number.isInteger(x) && placesOf(x) > 2) inFull.add(x); } else if (x && typeof x === "object") for (const v of Object.values(x)) hold(v); };
+const number = (n, places = null) => (n == null ? "" : places == null ? (full(n) ? keptSaid : workedSaid)(n) : Number(n).toLocaleString("en-US", { minimumFractionDigits: places, maximumFractionDigits: places }));
+const money = (n, places = null) => (n == null ? "" : places == null ? dollars(Number(n), { kept: full(n) }) : `${n < 0 ? "-" : ""}$${number(Math.abs(n), places)}`);
 /** "Fri Jun 5", with the year whenever it isn't this one: the one way a day is said, here and on Today. Its spaces don't break over two lines. */
 const day = (iso) => { if (!iso) return ""; if (/^\d{4}-\d\d$/.test(iso)) return `${MONTHS[+iso.slice(5) - 1].slice(0, 3)}\u00a0${iso.slice(0, 4)}`; const d = date(iso.slice(0, 10)); return `${DAYS[d.getUTCDay()]} ${MONTHS[d.getUTCMonth()].slice(0, 3)} ${d.getUTCDate()}${iso.slice(0, 4) === TODAY.slice(0, 4) ? "" : `, ${d.getUTCFullYear()}`}`.replaceAll(" ", "\u00a0"); };
 /** "2:30 pm" of a time as kept; with its day before it when asked. */
@@ -126,7 +132,7 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
     const out = {};
     for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a ${f.type === "time" ? "day and a time" : "day"}.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = f.type === "time" && v && v === f.value?.slice(0, 16) ? f.value : v || null; }
     go.disabled = true;
-    try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
+    hold(out); try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
   } }, fields.map(input), h("div", { class: "k-form-end" }, wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : box.closest(".k-side") ? button("Cancel", () => box.closest(".k-side").querySelector("[data-close]").click()) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null)));
   box.replaceChildren(el2);
   return el2;
@@ -176,4 +182,6 @@ const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div"
 /** The big figures over a screen: [{ says, value, type }], each with what it was worked out from. */
 const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }, list.map((f) => h("div", {}, h("dt", {}, f.says), h("dd", {}, said(f.value, f.type) || "Not said"), f.from ? h("p", {}, f.from) : null))));
 
+// for the frame around the piece (built-frame.html) and its spreadsheet (built-paper.js): what came as kept, and any other figure to the cent
+Object.defineProperty(window, "kept", { value: Object.freeze({ hold, toCent: (n) => (full(n) ? n : worked(n)) }), writable: false, configurable: false });
 Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, history, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });
