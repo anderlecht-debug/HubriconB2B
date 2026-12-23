@@ -120,7 +120,7 @@ What the owner's own AI reads through Hermes is logged apart (`mcp_log`), by too
 | Roles, hidden costs and prices on the map, the log, Your people | Built: `lib/access.js`, `lib/people.js`. On `main` since 2026-12-22 (#323) |
 | `supabase/migrations/20261221000002_people_and_access.sql` | Applied to production on 2026-12-21 with Hagen's yes |
 | Two people changing something in the same moment | Built: a save goes through only on the copy it was worked out from, and is worked out again when another got there first (`carefulStore` in `lib/agent_store.js`). The owner's own AI saves no list since 2026-12-22: what it builds waits for their yes, and the yes goes through the same save (`docs/build/TOGETHER.md`). The function it used, `supabase/migrations/20261222000004_mcp_own_swap.sql`, was applied to production on 2026-12-22 with Hagen's yes |
-| Building a tool, copying one, and the groups in Built | The owner, and a manager who sees costs and prices: `shapeAnswer` and `groupAnswer` refuse anyone else, before and after the screen is drawn. A list with an "or" is hidden from a role that may not see any one thing it reads (`cutTool`) |
+| Building a tool, copying one, and the groups in Build | The owner, and a manager who sees costs and prices: `shapeAnswer` and `groupAnswer` refuse anyone else, before and after the screen is drawn. A list with an "or" is hidden from a role that may not see any one thing it reads (`cutTool`) |
 | Staff's own Today, and the owner's lists as each role may see them | Built: `lib/staff_today.js`, `lib/staff_page.js`, `lib/access_lists.js`. Each list opened is logged by its name |
 
 `lib/access.test.mjs` opens every screen of an invented business as each role and looks for any figure it may not see.

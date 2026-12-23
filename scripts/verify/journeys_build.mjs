@@ -108,7 +108,7 @@ export const BUILD = [
         await sayGap(page, url, words);
         await page.waitForFunction(() => /[?&](?:app|build)=/.test(location.hash));
         await page.locator(".is-soft, [data-build]").first().waitFor();
-        const right = page.locator(".tp-m"), seen = await right.innerText();
+        const right = page.locator(".tp-m").first(), seen = await right.innerText();
         check(`${name}: what they said is on it`, (await page.locator(".hb-top").innerText()).includes(words), await page.locator(".hb-top").innerText());
         check(`${name}: it opens as software with quotes on it to try`, (await page.locator("[data-sw-on]").count()) === 1 && (await right.locator(".sw-card:visible, tbody tr:visible").count()) > 0 && !/nothing on it|no quotes yet/i.test(seen), seen.slice(0, 300));
         await shot(name);

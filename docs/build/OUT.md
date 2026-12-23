@@ -37,7 +37,7 @@ than nine comes as several tables, one under another, each starting with what na
 
 ## The weekly report (`lib/weekly_report.js`, `lib/report_page.js`)
 
-Built has a "Weekly report" card. The owner ticks lists, picks a morning, and it is kept in `setup.report`
+Build has a "Weekly report" card. The owner ticks lists, picks a morning, and it is kept in `setup.report`
 (`{ lists, day, at }`; Monday first). That morning:
 
 - Today shows it first after what needs an answer, with a link to it.

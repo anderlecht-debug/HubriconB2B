@@ -163,15 +163,15 @@ export const TOGETHER = [
       await keep("Late payers", "who is late", 20);
       await (await arrive("Late payers")).click();
       await built("Late payers", "draft");
-      await page.getByRole("link", { name: "Change it first" }).click();
-      await page.locator("[data-shape-form]").waitFor();
-      await page.locator('[data-shape-form] [name="value"]').fill("35");
-      await page.locator('[data-shape-form] [name="value"]').blur();
-      await page.waitForFunction(() => { const s = document.querySelector("[data-shape-preview]"); return s && !s.hasAttribute("aria-busy"); });
+      // changed on the screen it arrived on, before the yes
+      const line = page.locator("[data-bs-knobs] input[type=range]").first(), days = await line.evaluate((e) => { const stops = e.dataset.stops?.split(",").map(Number); if (!stops) return 35; const at = stops.findIndex((v) => v > 20); return { at, v: stops[at] }; });
+      await line.fill(String(days.at ?? days));
+      const over = days.v ?? days;
+      await page.waitForFunction((d) => !document.querySelector("[data-bs][aria-busy=true]") && document.querySelector("[data-bs-line]").textContent.includes("with your change") && document.querySelector("[data-bs-knobs] output").textContent.includes(d), String(over));
       await shot("changed");
       await page.getByRole("button", { name: "Turn it on", exact: true }).click();
-      await page.getByText("Turned on: Late payers").first().waitFor();
-      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === 35 && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
+      await built("Late payers", "on");
+      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === over && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
 
       check("a list it made up from nothing is refused with what to fix", !(await ai.use("keep_list", { name: "Nonsense", asked: "x", query: { table: "secrets" } })).ok, "taken");
       await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "off" } }) }));

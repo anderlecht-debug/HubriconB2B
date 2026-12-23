@@ -140,7 +140,7 @@ one. On a list the owner keeps, each card still to do says who has it, and opens
 
 A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
 yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board
-with what each column comes to. "Turn it on" makes one a list in Built, and Today then shows what is on it, less a job that is done
+with what each column comes to. "Turn it on" makes one a list in Build, and Today then shows what is on it, less a job that is done
 or a quote that is decided.
 
 An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a
@@ -231,7 +231,7 @@ finds nothing, Hubris reads the words once with the AI, inside the business's mo
 A plain question in the search box ("what does Calloway owe", "how much did we sell in October", "who buys gloves",
 "invoice 43517") gets its answer above what the search finds: the figures, how the question was read, the file it came
 from, the lines behind it with each name opening its page, and, where the answer is a list worth keeping, one tap that
-keeps it in Built. No AI service is called. The request to keep one carries the question alone; the list is worked out
+keeps it in Build. No AI service is called. The request to keep one carries the question alone; the list is worked out
 again on the server.
 
 - **Reading.** Trade words become a few ideas (sell, owe, late, price), periods become dates, and names are matched to
@@ -331,7 +331,7 @@ names the book leaves out, that is the next step here, inside the business's mon
 
 ## In the owner app (`lib/owner_business.js`)
 
-The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Built. A
+The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Build. A
 built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 

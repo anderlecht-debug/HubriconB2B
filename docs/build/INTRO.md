@@ -13,7 +13,7 @@ doing anyway, and has used every part of the app they need by the end. One job i
 | Job | They do | They now know | Done when |
 |---|---|---|---|
 | See why a name is on your list | Open a name on one of their lists, today's by name | Every name opens, and shows what it stands on | A name on a list has opened |
-| Say the next thing you do by hand | Say one, in Built | This is how anything new gets built | Hubris has heard it |
+| Say the next thing you do by hand | Say one, in Build | This is how anything new gets built | Hubris has heard it |
 | Look up a customer | Search, their biggest customer suggested | One box searches the whole business | A search brought something back |
 | Write down something only you know | A note on that customer | What they say is kept and comes back | The note is kept |
 
