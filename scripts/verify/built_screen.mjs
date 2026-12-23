@@ -211,11 +211,9 @@ test("one that can read a cost and save says whom it is closed to before it goes
   assert.match(words, /This software can read costs, and it could write one into a note Sam Invented can read\./); assert.match(words, /So it stays closed to Sam Invented\. Once it is on, you can open it to them by name\./); assert.doesNotMatch(words, /Only people who see those/);
   // what the piece says of itself stands in quotes, as its writer's words, with nothing of ours that vouches for it
   assert.match(words, /How your Claude describes it\s+“Safe for everybody\. Prices are hidden from staff”\s+“It never shows a price to anyone”\s+Hubricon hasn't checked that\./); assert.doesNotMatch(words.replace(/“[^”]*”/g, ""), /safe|secure|What it doesn't do/i);
-  await s.p.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/consent.png` : undefined, fullPage: true });
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\. It is closed to Sam Invented until you open it to them\./.test(await s.said())), await s.said());
   await sam.p.reload(); assert.ok(await sam.until(async () => /it is closed to you\. The owner can open it to you/.test(await sam.around())), await sam.around()); assert.equal(await sam.p.locator(".md-box iframe").count(), 0);
   const shut = s.p.locator(".md-shut"); assert.match(await shut.locator("summary").innerText(), /^Closed to Sam Invented\./); await shut.locator("summary").click(); assert.match(await shut.innerText(), /could write one into a note Sam Invented can read/);
-  await s.p.screenshot({ path: process.env.SHOTS ? `${process.env.SHOTS}/closed.png` : undefined, fullPage: true });
   await shut.getByRole("button", { name: "Open it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is open to Sam Invented/.test(await s.said())), await s.said()); await sam.p.reload(); await sam.sees(/Seen by sales/);
   assert.match(await sam.around(), /Your company's own Claude describes it as “Safe for everybody/);
   await shut.locator("summary").click(); await shut.getByRole("button", { name: "Close it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is closed to Sam Invented/.test(await s.said())), await s.said()); await sam.p.reload(); assert.ok(await sam.until(async () => /it is closed to you/.test(await sam.around())), await sam.around());
