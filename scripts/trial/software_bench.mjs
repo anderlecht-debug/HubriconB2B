@@ -18,7 +18,7 @@ import { tryDraft } from "../../lib/software.js";
 import { softwareScreen } from "../../lib/software_page.js";
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i < 0 ? null : process.argv[i + 1]; }, all = process.argv.includes("--all");
-export const FLOOR = { right: 60, confident: 1 }, SURE = 0.6, DAY = "2026-12-22";
+export const FLOOR = { right: 72, confident: 1 }, SURE = 0.6, DAY = "2026-12-22";
 const names = ["Alder Pumps", "Birch Valves", "Cedar Tool", "Dover Foods"];
 export const company = { rows: names.flatMap((who, i) => [1, 2, 3].map((j) => ({ line: i * 3 + j + 1, who, when: `2026-12-${String(8 + i * 3 + j).padStart(2, "0")}`, invoice: String(1000 + i * 3 + j), what: `Part ${j}`, code: `P${j}`, qty: 5 * j, unitCents: 900, cents: 4500 * j }))), bills: [], files: { invoices: "MADE-UP.csv" }, setup: {}, own: [], today: DAY };
 const fold = (s) => String(s ?? "").toLowerCase().replace(/[_-]+/g, " ").trim(), plain = (s) => fold(s).replace(/ies$/, "y").replace(/(?<!s)s$/, "");

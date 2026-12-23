@@ -146,6 +146,7 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
     if (f.matches("[data-sw-add]")) { const r = await press({ do: "add", values: boxes(f) }, { tell, busy: b, open: true }); if (r?.no?.field) f.querySelector(`[name="${r.no.field}"]`)?.focus(); return; }
     if (f.matches("[data-sw-place]")) return press({ do: "add", of: f.dataset.swPlace, values: { [f.dataset.keyname]: f.querySelector("input").value } }, { tell, busy: b });
     if (f.matches("[data-sw-form]")) { const body = JSON.parse(f.dataset.swForm), i = f.querySelector("input"); if (i.value.trim()) { body.values[i.name] = i.value.trim(); body.was[i.name] = null; } return press(body, { busy: b }); }
+    if (f.matches("[data-sw-rate]")) { const v = Number(f.querySelector("input").value.replace(/[$,\s]/g, "")); return v > 0 ? press({ do: "change", words: `$${v} an hour` }, { busy: b }) : f.querySelector("input").focus(); }
     if (f.matches("[data-sw-more]")) { const by = f.querySelector("input").value; return press({ do: "set", key: f.dataset.key, values: {}, more: { p: f.dataset.swMore, by } }, { busy: b }); }
     if (f.matches("[data-sw-five]")) {
       const rows = [...f.querySelectorAll("[data-sw-line]")], full = rows.filter((r) => Object.keys(boxes(r)).length), r = await press({ do: "rows", lines: full.map(boxes) }, { tell, busy: b });
