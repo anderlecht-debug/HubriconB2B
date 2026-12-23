@@ -4,6 +4,8 @@
  */
 import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { assistant } from "../trial/connector.mjs";
+import { readFile } from "../../lib/formats.js";
+import { pdfPages } from "./pdf_text.mjs";
 import { STOP_FILES, stopBook } from "./stop_sheet.mjs";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -109,6 +111,38 @@ export const MADE = [
       check("lines pasted with no headings are read too", await until(async () => /2 stops to add|Which column is which/.test(await panel.innerText())), await panel.innerText()); await both("pasted");
       await page.goto(`${url}/as/warehouse#business?piece=p1`, { waitUntil: "load" }); await until(async () => /No stops yet/.test(await text()));
       check("somebody who may not add has no button for it", !/spreadsheet/i.test(await page.locator(".md-top").innerText()), await page.locator(".md-top").innerText());
+    },
+  },
+  {
+    surface: "app", name: "own-software-paper", says: "a 40-line stop sheet prints whole on letter paper from its own button and from the browser's Print, with none of Hubricon's screen on it, and is saved as a spreadsheet",
+    widths: ["desktop"],
+    async go({ page, url, world, check, shot }) {
+      const ai = assistant(await world.app.connect(url)), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText(), panel = page.locator(".md-sheet");
+      const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const lots = Array.from({ length: 40 }, (_, i) => `lot ${i + 1}`), lost = (pages) => { const all = pages.map((p) => p.text).join(" "); return lots.filter((l) => !new RegExp(`${l}\\b`).test(all)); };
+      const paper = async () => pdfPages(await page.pdf({ preferCSSPageSize: true })), OURS = /Turn it on|Take it out|Bring in a spreadsheet|Ashgrove|Ask a question|Your business|Add a stop|Save as/;
+      // Chrome run by a script shows no print window: that it was asked for is counted, and what it would print is taken as a PDF
+      await page.addInitScript(() => { window.asked = 0; window.print = () => { window.asked += 1; }; });
+      await ai.start(); await ai.use("software_write", { files: STOP_FILES });
+      await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); await until(async () => /No stops yet/.test(await text()));
+      await page.locator(".md-top").getByRole("button", { name: "Bring in a spreadsheet" }).click(); await panel.locator("input[type=file]").setInputFiles({ name: "Stops.xlsx", mimeType: "application/zip", buffer: Buffer.from(stopBook()) });
+      await panel.getByRole("button", { name: "Add 40 stops" }).click(); await until(async () => /40 stops,/.test(await text())); await wait(1200);
+      const own = await paper(), words = own.map((p) => p.text).join(" ");
+      check("the browser's own Print has all 40 lines", lost(own).length === 0, lost(own).join(", "));
+      check("on letter paper, with the headings on every page and the piece's name at the top", own.length > 1 && own.every((p) => p.width === 612 && p.height === 792 && /Customer Day What Pieces/.test(p.text)) && /^Stop sheet/.test(own[0].text), JSON.stringify(own.map((p) => [p.width, p.height, p.text.slice(0, 80)])));
+      check("and nothing of Hubricon's screen", !OURS.test(words), words.slice(0, 300));
+      await frame.getByRole("button", { name: "Print the stop sheet" }).click();
+      check("its own button asks the browser to print, once", await until(() => page.evaluate(() => window.asked === 1)), "");
+      const made = await paper(), said = made.map((p) => p.text).join(" ");
+      check("the page it made has all 40 lines", lost(made).length === 0, lost(made).join(", "));
+      check("its own heading, the headings on every page and a place to sign", /^Stops for the driver/.test(made[0].text) && made.every((p) => /Customer Day What Pieces/.test(p.text)) && /Driver$/.test(said) && !OURS.test(said), said.slice(-200));
+      check("the screen is as it was", /40 stops,/.test(await text()) && !(await page.locator(".pp").count()) && !/Stops for the driver/.test(await text()), await text());
+      const after = await paper(); check("the browser's Print is the whole piece again", /^Stop sheet/.test(after[0].text) && lost(after).length === 0, after[0].text.slice(0, 100));
+      const [file] = await Promise.all([page.waitForEvent("download"), frame.getByRole("button", { name: "Save as a spreadsheet" }).click()]), chunks = []; for await (const c of await file.createReadStream()) chunks.push(c);
+      const { sheets } = await readFile(new Uint8Array(Buffer.concat(chunks)), { apart: true });
+      check("the spreadsheet is named for what it is", /^Ashgrove.*Stops \d{4}-\d\d-\d\d\.xlsx$/.test(file.suggestedFilename()), file.suggestedFilename());
+      check("and holds every line", lots.every((l) => new RegExp(`${l}["\\s,]`).test(sheets[0].text)), sheets[0].text.slice(0, 400));
+      await page.setViewportSize({ width: 1280, height: 860 }); await wait(500); await shot("screen-1280"); await page.setViewportSize({ width: 1440, height: 900 }); await wait(500); await shot("screen");
     },
   },
 ];

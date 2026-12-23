@@ -71,6 +71,9 @@
     },
     me: () => call("me"),
     open: (kind, key) => call("open", { kind, key }),
+    /** On paper, or saved as a spreadsheet: made by the page around this frame, and only when somebody pressed for it. */
+    print: async (what) => call("print", G.paper.of(what)),
+    sheet: async (rows, more) => call("sheet", G.paper.sheet(rows, more)),
     /** Told when what is kept changed outside this code: an undo, or somebody else's save. Read again and draw. */
     changed(fn) { again.add(fn); },
   };
@@ -142,6 +145,16 @@
   };
   put(G, "check", Object.assign((name, fn) => { checks.set(S(name), fn); }, { hub: checkHub }));
 
+  /** The browser's own Print asks nobody and waits for nothing, so the page around this frame always holds what is drawn here, told again a moment after it changes. */
+  function onPaper() {
+    let due = null, cost = 0;
+    const tell = () => { due = null; const t0 = performance.now(); let tree; try { tree = G.paper.of(); } catch (err) { tree = { say: S(err?.message ?? err).slice(0, 300) }; } watch.takeRecords(); send({ paper: tree }); cost = performance.now() - t0; };
+    const later = () => { due ??= setTimeout(tell, Math.max(300, cost * 10)); }, watch = new MutationObserver(later);
+    watch.observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
+    for (const e of ["input", "change", "toggle"]) G.addEventListener(e, later, true);
+    later();
+  }
+
   const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${file === "checks.js" ? "const hub = check.hub; {" : ""}${text}\n${file === "checks.js" ? "}" : ""}})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
   async function told(m) {
     if (m.id) return settled(m);
@@ -160,7 +173,7 @@
     if (e.source !== parentPage || !e.ports[0] || port) return;
     G.removeEventListener("message", first);
     port = e.ports[0];
-    const { tokens, kit, look, files } = e.data;
+    const { tokens, kit, look, files, live } = e.data;
     D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;
     D.querySelector("script")?.remove();
     put(G, "hub", Object.freeze(hub));
@@ -168,6 +181,7 @@
     run("kit.js", kit);
     const box = create.call(D, "div"); box.id = "piece"; box.innerHTML = files["index.html"]; D.body.prepend(...box.childNodes);
     new MutationObserver(() => { moved = performance.now(); }).observe(D.body, { childList: true, subtree: true, characterData: true });
+    if (live) onPaper();
     if (files["checks.js"]) run("checks.js", files["checks.js"]);
     run("app.js", files["app.js"]);
     send({ ready: true });

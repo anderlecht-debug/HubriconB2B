@@ -78,9 +78,11 @@ function table(el, { rows, columns, onOpen, empty, most = 200 }) {
   const draw = () => {
     if (!rows.length) return box.replaceChildren(nothing(empty));
     const list = by == null ? rows : [...rows].sort((a, b) => { const [x, y] = [val(a, columns[by]), val(b, columns[by])]; if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1; const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "en", { numeric: true }); return down ? -c : c; });
+    const line = (r) => { const tr = h("tr", { "data-key": r.key, class: onOpen ? "is-press" : null }, columns.map((c, i) => { const v = val(r, c), in_ = v instanceof Node ? v : said(v, c.type); return h("td", { class: num(c) ? "is-num" : null }, i === 0 && onOpen ? h("button", { type: "button", class: "k-row", onClick: (e) => { e.stopPropagation(); onOpen(r); } }, in_ || "No name") : in_); })); if (onOpen) tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) guard(onOpen)(r); }); return tr; };
     box.replaceChildren(h("div", { class: "k-table" }, h("table", {}, h("thead", {}, h("tr", {}, columns.map((c, i) => h("th", { class: num(c) ? "is-num" : null, "aria-sort": by === i ? (down ? "descending" : "ascending") : null }, h("button", { type: "button", onClick: () => { down = by === i ? !down : num(c); by = i; draw(); } }, c.name))))),
-      h("tbody", {}, list.slice(0, shown).map((r) => { const tr = h("tr", { "data-key": r.key, class: onOpen ? "is-press" : null }, columns.map((c, i) => { const v = val(r, c), in_ = v instanceof Node ? v : said(v, c.type); return h("td", { class: num(c) ? "is-num" : null }, i === 0 && onOpen ? h("button", { type: "button", class: "k-row", onClick: (e) => { e.stopPropagation(); onOpen(r); } }, in_ || "No name") : in_); })); if (onOpen) tr.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) guard(onOpen)(r); }); return tr; })))),
-    rows.length > shown ? h("p", { class: "k-more" }, `Showing ${number(shown)} of ${number(rows.length)}. `, button("Show more", () => { shown += most; draw(); })) : "");
+      h("tbody", {}, list.slice(0, shown).map(line)))),
+    rows.length > shown ? h("p", { class: "k-more k-no-paper" }, `Showing ${number(shown)} of ${number(rows.length)}. `, button("Show more", () => { shown += most; draw(); })) : "");
+    if (rows.length > shown) box.querySelector("tbody")._rest = () => list.slice(shown).map(line);   // for paper, which leaves none out (assets/built-paper.js)
   };
   draw();
 }

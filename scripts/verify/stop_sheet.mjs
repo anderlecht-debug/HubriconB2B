@@ -30,13 +30,19 @@ export const STOP_FILES = {
   "index.html": '<main>\n  <header class="k-top"><p class="k-quiet" id="sum"></p><div class="k-acts" id="acts"></div></header>\n  <div id="list"></div>\n</main>',
   "style.css": "#list { max-width: 1100px; }",
   "app.js": `const me = await hub.me();
+const COLUMNS = [{ name: "Customer", of: "customer" }, { name: "Day", of: "goes", type: "date" }, { name: "What", of: "brings" }, { name: "Pieces", of: "pieces", type: "number" }, { name: "Note", of: "note" }];
 let stops = [];
 async function load() { stops = (await hub.read({ kind: "stop", sort: "stop", limit: 2000 })).rows; draw(); }
 function draw() {
   document.querySelector("#sum").textContent = stops.length ? stops.length + " stops, " + kit.number(stops.reduce((n, s) => n + (s.pieces ?? 0), 0)) + " pieces" : "No stops yet";
-  document.querySelector("#acts").replaceChildren(kit.button("Add a stop", add));
+  document.querySelector("#acts").replaceChildren(kit.button("Print the stop sheet", driver), kit.button("Save as a spreadsheet", () => hub.sheet(stops, { name: "Stops", columns: COLUMNS })), kit.button("Add a stop", add));
   if (!stops.length) return document.querySelector("#list").replaceChildren(kit.nothing("No stops yet. Bring in the sheet you keep, or add the first one."));
-  kit.table("#list", { rows: stops, columns: [{ name: "Customer", of: "customer" }, { name: "Day", of: "goes", type: "date" }, { name: "What", of: "brings" }, { name: "Pieces", of: "pieces", type: "number" }, { name: "Note", of: "note" }] });
+  kit.table("#list", { rows: stops, columns: COLUMNS });
+}
+function driver() {
+  const page = kit.h("section", {}, kit.h("h1", {}, "Stops for the driver"), kit.h("p", {}, stops.length + " stops, printed " + kit.day(me.today, true)), kit.h("div", { class: "rows" }), kit.h("p", { "data-sign": "Driver" }));
+  kit.table(page.querySelector(".rows"), { rows: stops, columns: COLUMNS });
+  return hub.print(page);
 }
 function add() {
   const side = kit.open({ title: "A stop", fill: (el) => kit.form(el, { fields: [{ id: "customer", label: "Customer", required: true }, { id: "goes", label: "Day", type: "date", value: me.today }, { id: "pieces", label: "Pieces", type: "number" }],

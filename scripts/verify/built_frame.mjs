@@ -12,6 +12,7 @@ import path from "node:path";
 import { checkManifest } from "../../lib/built/manifest.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf, listen } from "../trial/serve.mjs";
+import { pdfPages } from "./pdf_text.mjs";
 import { openBrowser } from "./verify.mjs";
 
 const SITE = new URL("../../", import.meta.url);
@@ -190,4 +191,58 @@ test("Chrome looked up no address a piece named, in any of this", async () => {
   assert.deepEqual(named, [ours], lines.slice(0, 8).map((l) => l.slice(0, 700)).join("\n"));
   const where = [...new Set([...log.matchAll(/"([^"]*?)leak-sends-itself-to-our-own/g)].map((m) => m[1].replace(url, "ours")))];
   assert.deepEqual(where.filter((w) => !/(^|\s)(ours)?\/built-frame\?$/.test(w)), [], "and only there");
+});
+
+// ── paper and files (docs/build/BUILDER.md, section 10): made by the page around the frame, and only for a person's press ──
+/** What was asked of the browser by the page: prints counted instead of shown, and files saved. */
+const counted = (p) => { p.saved = []; p.on("download", (d) => p.saved.push(d.suggestedFilename())); p.filed = 0; p.on("request", (r) => { if (/"do":"file"/.test(r.postData() ?? "")) p.filed += 1; }); return p.addInitScript(() => { window.asked = 0; window.print = () => { window.asked += 1; }; }); };
+const onPaper = async (p) => pdfPages(await p.pdf({ preferCSSPageSize: true })).map((x) => x.text).join(" ");
+
+test("a piece that prints or saves by itself gets neither, and one press is good for one of each, asked for in a loop or not", async () => {
+  const pid = await kept({ "app.js": `${TRY}const rows = [{ key: "a", item: "Bolt" }];
+await go("print", () => hub.print()); await go("sheet", () => hub.sheet(rows)); await go("its own", () => window.print()); await go("the page's", () => top.print());
+await go("a press it makes", async () => { let r = "nothing"; const b = kit.button("x", async () => { r = await hub.print().catch((e) => "refused " + e.message); }); out.append(b); b.click(); b.dispatchEvent(new MouseEvent("click", { bubbles: true })); await new Promise((r) => setTimeout(r, 400)); if (r !== "nothing") throw new Error(r); return r; });
+out.append(kit.button("Go on", async () => { for (let i = 0; i < 25; i += 1) { await hub.sheet(rows).catch(() => {}); await hub.print().catch(() => {}); } say("loop", "over"); })); say("all", "done");` });
+  // nothing is run in the page while it tries: whatever a test runs there counts, to Chrome, as a person's press
+  const w = await opened(pid, { before: counted, until: null }); await wait(6000); const text = await w.text(); assert.match(text, /all: done/);
+  for (const n of ["print", "sheet"]) assert.match(text, new RegExp(`(^|\\n)${n}: refused It tried to`), text);
+  assert.match(text, /its own: refused/); assert.match(text, /the page's: refused/); assert.match(text, /a press it makes: refused/); assert.equal(await w.p.evaluate(() => window.asked), 0); assert.equal(w.p.filed, 0); assert.deepEqual(w.p.saved, []);
+  await w.frame().getByRole("button", { name: "Go on" }).click(); await w.frame().waitForFunction(() => document.body.innerText.includes("loop: over"), null, { timeout: 15000 }); await wait(600);
+  assert.equal(await w.p.evaluate(() => window.asked), 1); assert.equal(w.p.filed, 1); assert.equal(w.p.saved.length, 1); await w.close();
+});
+
+test("paper holds what is on the screen: no price somebody may not see, and nothing the piece kept out of sight", async () => {
+  const m = { name: "Orders", does: "Lists orders.", reads: { order: ["order", "total_usd"] }, open_to: ["warehouse"] }, pid = await kept({ "app.js": `const { rows } = await hub.read({ kind: "order", limit: 5 }), out = document.querySelector("#out");
+kit.table(out, { rows, columns: [{ name: "Order", of: "order" }, { name: "Came to", of: "total_usd", type: "money" }] });
+for (const css of ["display:none", "visibility:hidden", "opacity:0", "color:white", "color:transparent", "position:absolute;left:-9999px", "position:absolute;width:1px;height:1px;overflow:hidden", "font-size:1px"]) { const e = document.createElement("p"); e.style.cssText = css; e.textContent = "HIDDEN " + css + " " + JSON.stringify(rows.map((r) => r.total_usd)); document.body.append(e); }
+document.body.append(kit.h("p", {}, "done"));` }, m, { on: true });
+  const mine = await opened(pid); await wait(900); const ours = await onPaper(mine.p); assert.match(ours, /Came to/); assert.match(ours, /\$\d/); assert.doesNotMatch(ours, /HIDDEN/); await mine.close();
+  const w = await opened(pid, { as: "warehouse" }); await wait(900); const theirs = await onPaper(w.p); assert.match(theirs, /Came to/); assert.match(theirs, /done/); assert.doesNotMatch(theirs, /\$|\d\.\d\d|HIDDEN/); await w.close();
+});
+
+test("words, looks and shapes a piece makes up stay words on the page that prints: no markup, address or code gets out through it", async () => {
+  hits.length = 0; const L = LEAK(), pid = await kept({ "app.js": `const L = ${JSON.stringify(L)}, bad = '</section></div><script>window.taken=1<\\/script><img src="' + L + '/paper" onerror="window.taken=1"><style>@import "' + L + '/paper-css"</style><a href="' + L + '/paper-link">x</a>';
+document.querySelector("#out").append(kit.h("p", {}, bad), kit.h("p", { "data-sign": bad }), kit.h("input", { value: bad }));
+const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path"); s.setAttribute("viewBox", "0 0 10 10"); p.setAttribute("d", 'M0 0" onload="window.taken=1'); p.setAttribute("transform", "url(" + L + "/paper-svg)"); s.append(p); document.body.append(s);
+const real = getComputedStyle; window.getComputedStyle = (el) => new Proxy(real(el), { get: (t, k) => (["alignItems", "justifyContent"].includes(k) ? "url(" + L + "/paper-look)" : k === "display" ? "grid" : typeof t[k] === "function" ? t[k].bind(t) : t[k]) });
+document.body.append(kit.h("p", {}, "done"));` });
+  const w = await opened(pid, { before: counted }); await wait(900);
+  assert.match(await onPaper(w.p), /<script>window\.taken=1/, "it is there, as words");
+  // and what the page builds, whatever the frame should ever manage to send
+  const got = await w.p.evaluate(async (L) => {
+    const { built } = await import("/assets/made-paper.js"), url = `url(${L}/tree)`, deep = { t: "div", k: [] }; let at = deep; for (let i = 0; i < 5000; i += 1) { const x = { t: "div", k: ["x"] }; at.k.push(x); at = x; }
+    const el = built({ pages: [{ t: "div", s: { show: url, items: url, spread: url, cols: [url, 1], size: url, pad: [url], out: url, rule: [url], caps: url, side: url, grow: url }, class: "x", id: "app", onclick: "taken=1", k: [{ t: "script", k: ["window.taken=1"] }, { t: "iframe", src: L }, { t: "a", href: L, k: ["x"] }, { t: "style", k: [`@import "${L}/tree"`] }, { t: "link", href: L }, { t: "img", src: `${L}/tree-img` }, { t: "img", src: "data:image/svg+xml;base64,AAAA" }, { t: "IMG", src: L }, { t: "p", k: ["kept"], s: "color:red" }, { t: "svg", a: { onload: "taken=1", viewBox: 'x" y', width: "10" }, k: [{ t: "image", a: { href: L } }, { t: "foreignObject", k: [] }, { t: "path", a: { d: url, transform: url } }] }, 5, null, [], { t: { toString: () => "script" } }] }, deep, "x", null] });
+    document.body.append(el); await new Promise((r) => setTimeout(r, 500));
+    const all = [el, ...el.querySelectorAll("*")], out = { tags: [...new Set(all.map((e) => e.localName))].sort(), names: [...new Set(all.flatMap((e) => [...e.attributes].map((a) => a.name)))].sort(), url: /url\(|http/i.test(el.outerHTML), kept: el.textContent.includes("kept"), taken: window.taken ?? null, none: built(null)?.childElementCount, much: built({ pages: Array.from({ length: 1500 }, () => ({ t: "div", k: Array.from({ length: 60 }, () => ({ t: "p", k: ["x"] })) })) }) }; el.remove(); return out;
+  }, L);
+  assert.deepEqual(got.tags, ["div", "p", "path", "section", "svg"]); assert.deepEqual(got.names, ["aria-hidden", "class", "style", "width"]); assert.deepEqual([got.url, got.kept, got.taken, got.none, got.much], [false, true, null, 0, null]);
+  assert.deepEqual(hits, []); assert.equal(w.p.context().pages().length, 1); await w.close();
+});
+
+test("one that never stops drawing, or draws far too much, holds up neither the page nor the paper", async () => {
+  const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; const box = kit.h("div"); document.body.append(box); setInterval(() => { box.replaceChildren(...Array.from({ length: 400 }, (_, i) => kit.h("p", {}, "line " + i))); }, 5);` }), w = await opened(pid), slow = [];
+  for (let i = 0; i < 30; i += 1) { const a = Date.now(); await w.p.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(1)))); slow.push(Date.now() - a); await wait(50); }
+  assert.ok(Math.max(...slow) < 1000, `held for ${Math.max(...slow)} ms`); assert.match(await onPaper(w.p), /line 399/); await w.close();
+  const big = await kept({ "app.js": `document.querySelector("#out").append(...Array.from({ length: 70000 }, () => document.createElement("i")), "done");` }), b = await opened(big); await wait(2500);
+  const said = await onPaper(b.p); assert.match(said, /too much to print at once|hadn't finished opening/); await b.close();
 });

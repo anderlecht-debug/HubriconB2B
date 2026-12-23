@@ -1,9 +1,11 @@
 // The page's side of the closed frame a piece of the owner's own software runs in (docs/build/BUILDER.md, sections 3, 4 and 6; the frame's side
-// is built-frame.html). The frame can ask four things over one channel: read, save, me, open. Everything else it says is ignored. What it asks is
+// is built-frame.html). The frame can ask six things over one channel: read, save, me, open, print, sheet. Everything else it says is ignored. What it asks is
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, PING = 1000, QUIET = 5000;
+import { hold, pressed, printNow, save } from "/assets/made-paper.js";
+
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 6000000, PING = 1000, QUIET = 5000;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -17,8 +19,8 @@ function narrow() {
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, kit, look] = await Promise.all(["/assets/hubricon.css", "/assets/built-kit.js", "/assets/built-kit.css"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit, look });
+  const [css, kit, look, paper] = await Promise.all(["/assets/hubricon.css", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/built-paper.js"].map(text));
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${kit}\n${paper}`, look });
 }
 
 /**
@@ -45,6 +47,15 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const now = performance.now(); while (calls.length && calls[0] < now - PER.ms) calls.shift();
     if (calls.length >= (trial ? PER.apart : PER.calls)) return no(id, `That is more than ${PER.calls} calls in 10 seconds. Ask for more in each read: one trip holds 12.`, "rate");
     calls.push(now);
+    if (call === "print" || call === "sheet") {
+      if (trial) return answer(id, { ok: true });   // a check presses by itself: it finds out that this can be done, and nothing is done
+      const say = pressed(call); if (say) return no(id, say, "press");
+      if (call === "print") { printNow(arg); return answer(id, { ok: true }); }
+      if (JSON.stringify(arg ?? null).length > FILE) return no(id, "That is more than one file holds. Save fewer lines at a time.");
+      const { status, data: got } = await post({ do: "file", piece: data.piece, n: data.n, file: arg, ...(data.draft && as ? { as } : {}) }); if (over) return;
+      if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
+      save(got); return answer(id, { ok: true });
+    }
     if (call === "open") {
       const kind = String(arg?.kind ?? ""), key = String(arg?.key ?? "").slice(0, 300);
       if (!data.reads.includes(kind) || !key) return no(id, "Only a thing from the owner's files, of a kind this piece reads, can be opened.");
@@ -61,8 +72,9 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   function said(m) {
     heard = performance.now();
     if (m === null || typeof m !== "object") return;
-    if (Number.isInteger(m.id) && ["read", "save", "me", "open"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
+    if (Number.isInteger(m.id) && ["read", "save", "me", "open", "print", "sheet"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
+    if (m.paper !== undefined) return void (trial || hold(frame, data.name, m.paper));
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.redrawn === "boolean") return on.redrawn?.(m.redrawn);
     if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500));
@@ -87,10 +99,10 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const c = new MessageChannel(); port = c.port1; port.onmessage = (e) => { if (!over) said(e.data); };
     heard = performance.now();
     // "*": the frame has no address of its own to name. It is the only thing the port is ever given to
-    frame.contentWindow.postMessage({ ...given, files: data.files }, "*", [c.port2]);
+    frame.contentWindow.postMessage({ ...given, files: data.files, live: !trial }, "*", [c.port2]);
     ticking = setInterval(tick, PING);
   });
-  frame.src = FRAME;
+  frame.src = FRAME; if (!trial) hold(frame, data.name, null);
   box.append(frame);
   const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
   let looks = 0;
