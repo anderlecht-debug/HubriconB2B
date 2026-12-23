@@ -121,8 +121,12 @@ export const TOGETHER = [
       await shot("arrives");
       await look.click();
       await built(NAME, "draft");
-      const words = await page.locator(APP).innerText();
-      check("the draft says who asked and in whose words, what it reads, what it shows today and what Argo checked", [/Your AI says you asked: “who owes us for over a month”/, /Your files/, /What it would show today/, /Argo\s+checks every change/, /Worked out on your own files: \d+ on it today/].every((r) => r.test(words)), words.slice(0, 900));
+      const words = await page.locator(APP).innerText(), rows = await page.locator("[data-bs-table] tbody tr:visible").count(), drawn = async () => page.locator('[data-bs-tab="map"]').click();
+      check("the draft says who asked and in whose words, what it reads, what it shows today and what Argo checked", [/who owes us for over a month/, /Your AI says you asked/, /Waiting for your yes/, /Your invoices/, /Argo\s+checks every change/, /Worked out on your own files: \d+ on it today/].every((r) => r.test(words)) && rows > 0, `${rows} rows. ${words.slice(0, 1500)}`);
+      check("beside the yes it says that turning it on sends nothing", (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", "not said");
+      await drawn();
+      check("and how it is built is drawn from their files", /Your files/i.test(await page.locator("#bs-p-map").innerText()), await page.locator("#bs-p-map").innerText());
+      await page.locator('[data-bs-tab="app"]').click();
       await shot("draft", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
@@ -138,10 +142,13 @@ export const TOGETHER = [
       await shot("beside", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
+      await drawn();
       const argo = page.locator("[data-argo]");
       check("Argo's card says who did what and keeps the one before", /Your AI, with your yes/.test(await argo.innerText()) && /The version before/.test(await argo.innerText()), await argo.innerText());
       await shot("versions", { fullPage: true });
       await argo.locator("[data-own-back]").click();
+      await page.locator("[data-yours-said]", { hasText: "Put back" }).waitFor();
+      await drawn();
       await argo.getByText("Put back to the version before").first().waitFor();
       check("one press puts the earlier one back", (await store.inputs(id)).own.find((o) => o.name === NAME).query.where[1].value === 30, JSON.stringify((await store.inputs(id)).own.at(-1)).slice(0, 300));
       await shot("put-back", { fullPage: true });

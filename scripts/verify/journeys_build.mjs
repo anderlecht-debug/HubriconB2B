@@ -4,7 +4,7 @@
  *
  * Desktop only: Hagen, 2026-12-22, "scrap the phone version. This should be desktop only."
  */
-const APP = ".ow-app[data-room]", DESKTOP = ["desktop"];
+const APP = ".ow-app[data-room]";
 const open = async (page, url, hash) => { await page.goto(`${url}/#${hash}`, { waitUntil: "load" }); await page.waitForSelector(APP); };
 const sayGap = async (page, url, words) => { await open(page, url, "built"); await page.locator("[data-gap-words]").fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); };
 /** A control moved, and the server's answer to it on the screen. */
