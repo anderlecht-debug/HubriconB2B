@@ -89,7 +89,7 @@ export const MADE = [
       await page.getByRole("button", { name: "Look at it" }).click();
       check("it says how many it would add, and that nothing is kept yet", await until(async () => /40 stops to add/.test(await panel.innerText()) && /Nothing is kept until you say so/.test(await panel.innerText())), await panel.innerText());
       const seen = await panel.innerText(); await both("look");
-      for (const [what, re] of [["the day that can't be read", /"when ready"/], ["the count that can't be read", /"a few"/], ["the name nearly on the map", /"Corbin Machne"[^\n]*\n?[^]*Corbin Machine/], ["the total", /[Tt]otal/], ["the second table", /truck/i]]) check(`it says ${what}`, re.test(seen), seen.slice(-1500));
+      for (const [what, re] of [["the day that can't be read", /"when ready"/], ["the count that can't be read", /"a few"/], ["the name nearly on the map", /"Corbin Machne"[^\n]*\n?[^]*Corbin Machine/], ["the total", /[Tt]otal/], ["the second table", /truck/i], ["the column with no heading, in its own words", /"Dock 4, ring first"/]]) check(`it says ${what}`, re.test(seen), seen.slice(-1500));
       check("nothing runs off the side", !(await wide()));
       await panel.getByLabel("Use the nearest name on my map for these").check(); await until(async () => !/Corbin Machne/.test(await panel.locator(".ws-table").first().innerText()));
       await panel.getByRole("button", { name: "Add 40 stops" }).click();
