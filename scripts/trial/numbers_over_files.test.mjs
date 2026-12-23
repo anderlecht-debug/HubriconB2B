@@ -47,7 +47,7 @@ for (const [heading, called, what] of [["Ref", "their customer number", (k, i) =
       assert.equal(owedOf(is), sent.filter((x) => !x.paid).reduce((t, x) => t + x.usd, 0), `week ${k}: what is owed`);
     }
     assert.equal(co.asked.length, 1, "asked once, for good");
-    assert.match(co.asked[0].say, new RegExp(`under ${heading}, ${what(0, 0)} stands on more than one day, with what you sent before`));
+    assert.match(co.asked[0].say, new RegExp(`under ${heading}, ${what(0, 0)} stands on more than one day, counting what you sent before`));
     assert.ok((await co.inputs()).rows.every((r) => r.invoice == null), "the answer is put to the first file's lines too");
   });
 }

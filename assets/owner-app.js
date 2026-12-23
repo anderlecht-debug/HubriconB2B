@@ -965,6 +965,7 @@ document.addEventListener("click", async (e) => {
   if (status === 200) { view = data.view; await loadBusiness(); draw(); const d = $('[data-stage="read"]'); if (d) d.open = true; } else b.disabled = false;
   const said = $("[data-number-said]");
   if (said) { said.hidden = false; said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again."); }
+  if (status === 200) $(".mv-n [data-number-is]")?.focus({ preventScroll: true });
 });
 
 // "Since your last file": the invoices the newest file left out, said to be voided
