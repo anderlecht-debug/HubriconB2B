@@ -72,7 +72,7 @@ function query(run, table) {
     // a word inside a JSON column too, as PostgREST writes it: payload->>meet
     in(c, list) { const [col, key] = c.split("->>"), left = key ? `${id(col)}->>'${id(key).slice(1, -1)}'` : id(c); where.push(list.length ? `${left} in (${list.map(put).join(", ")})` : "false"); return q; },
     is(c, v) { if (v !== null) throw new TypeError("is() takes null here"); where.push(`${id(c)} is null`); return q; },
-    not(c, op, v) { if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) here"); where.push(`${id(c)} is not null`); return q; },
+    not(c, op, v) { if (op === "in" && /^\([^()'"]+\)$/.test(v)) { where.push(`${id(c)} not in (${v.slice(1, -1).split(",").map(put).join(", ")})`); return q; } if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) or (column, in, \"(a,b)\") here"); where.push(`${id(c)} is not null`); return q; },
     order(c, { ascending = true } = {}) { order += `${order ? "," : " order by"} ${id(c)} ${ascending ? "asc" : "desc"}`; return q; },
     limit(n) { limit = ` limit ${Number(n)}`; return q; },
     range(from, to) { limit = ` limit ${Number(to) - Number(from) + 1} offset ${Number(from)}`; return q; },
