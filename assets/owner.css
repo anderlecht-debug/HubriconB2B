@@ -2568,6 +2568,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-wf :is(input, select) { min-height: 32px; box-sizing: border-box; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 .hb-money { display: flex; align-items: center; gap: 4px; }
 .hb-money input { width: 104px; }
+.hb-wf .hb-warn[hidden] { display: none; }
+.hb-wf .hb-warn { flex-basis: 100%; color: #8f2310; font-weight: var(--strong); }
+.hb-missed { border-left: 3px solid #e0b88a; padding-left: var(--s-3); }
 .hb-wf p { flex: 1 1 240px; margin: 0; align-self: center; color: var(--ink-2); line-height: var(--l-run); }
 .hb-tb .is-here > * { background: var(--ws-blue-wash); }
 .hb-none, .hb-left, .hb-note, .hb-wait { margin: 0; padding: var(--s-4); }
