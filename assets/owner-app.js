@@ -8,6 +8,7 @@
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
 import { ROLES } from "/lib/access.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
+import { filledIn } from "/lib/blanks.js";
 import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
@@ -1079,7 +1080,7 @@ document.addEventListener("click", async (e) => {
   if (status === 200 && data.open && buildNow()?.startsWith("ai:")) { if (data.view) view = data.view; bring = { said: data.said, on: true }; location.hash = data.open; answeredAt = performance.now(); return; }
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled, moreGaps: data.view.moreGaps } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, ...Object.fromEntries(["gaps", "restGaps", "unpaidMore", "moreGaps", "handled", "away", "lists", "stale"].map((k) => [k, data.view[k]])) } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
     const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
@@ -1193,9 +1194,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-doc-share]");
   if (!b) return;
   const typed = [...document.querySelectorAll("[data-doc] [data-doc-slot]")].map((s) => s.textContent.trim());
-  const text = b.dataset.docShare.split("\n").filter((l) => { const at = l.match(/\{\{slot (\d+)\}\}$/); return !at || typed[at[1]]; })
-    .map((l) => l.replace(/\{\{(?:slot|gap) (\d+)\}\}/g, (_, i) => typed[i] || "____")).join("\n");
-  try { await navigator.share({ title: document.querySelector("[data-doc]").dataset.doc, text }); } catch { /* they closed the sheet */ }
+  try { await navigator.share({ title: document.querySelector("[data-doc]").dataset.doc, text: filledIn(b.dataset.docShare, typed) }); } catch { /* they closed the sheet */ }
 });
 // a blank emptied again shows its hint, and is left off the printed page
 document.addEventListener("input", (e) => {
