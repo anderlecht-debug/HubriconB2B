@@ -183,6 +183,27 @@ test("a number we can't place is asked about before a line is kept, and a correc
   } finally { co.stop(); }
 });
 
+test("a rep's initials under Ref, and a bill put right with no number on it, are asked about and never miscount", async () => {
+  const co = await company("corvale", true), cookie = (await co.app.fetch(new Request("http://127.0.0.1/"))).headers.get("set-cookie").split(";")[0];
+  const post = async (body) => { const r = await co.app.fetch(new Request("http://127.0.0.1/api/owner", { method: "POST", headers: { cookie, origin: "http://127.0.0.1", "content-type": "application/json" }, body: JSON.stringify(body) })); return { status: r.status, data: await r.json() }; };
+  try {
+    const file = { name: "MADE-UP-ref.csv", text: ["Customer,Ref,Invoice Date,Product,Qty,Amount", ...[1, 2, 3].map((m) => `MADE-UP Mill,KM,2026-0${m}-03,Made-up peg,1,${m}00`)].join("\n") }, asked = await post({ file });
+    assert.equal(asked.status, 422);
+    assert.match(asked.data.say, /under Ref, KM stands on 3 different days/);
+    assert.deepEqual([asked.data.pick.headings, asked.data.pick.also], [["Ref"], { invoice: "" }]);
+    assert.equal((await post({ file: { ...file, picks: { numbers: "yes" } } })).status, 200);
+    assert.equal(ontologyOf(await co.inputs()).things("order").length, 3, "three orders, not one");
+    const bill = (c) => ({ name: "MADE-UP-bill.csv", text: `Vendor,Date,Description,Total\nMADE-UP Plover,2026-05-25,Made-up foam,${c}\nMADE-UP Keller,2026-05-26,Made-up pin,350.00\n` }), sum = async () => (await co.inputs()).bills.reduce((t, r) => t + r.cents, 0);
+    assert.equal((await post({ file: bill("450.00") })).status, 200);
+    const again = await post({ file: bill("500.00") });
+    assert.equal(again.status, 422);
+    assert.deepEqual(again.data.pick.fixes.map((f) => [f.line, /you had \$450\.00 on May 25, 2026\. This file says \$500\.00\./.test(f.said)]), [[2, true]]);
+    assert.equal(await sum(), 80000, "nothing is kept until they say");
+    assert.equal((await post({ file: { ...bill("500.00"), picks: { fix_2: "yes" } } })).status, 200);
+    assert.equal(await sum(), 85000);
+  } finally { co.stop(); }
+});
+
 test("a bare name with a Co and an Inc on the map is counted as neither, and asked about", async () => {
   const co = await company("corvale", true), sheet = (...ls) => ["Customer,Invoice No,Invoice Date,Product Code,Product,Qty,Unit Price,Amount", ...ls.map((w, i) => `"${w}",${w.length}${i},2026-06-0${i + 1},Z-1,Made-up peg,1,5,5`)].join("\n");
   try {

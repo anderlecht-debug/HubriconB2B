@@ -379,14 +379,16 @@ const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;"
  */
 function askColumns(name, text, pick, notes = []) {
   const at = saidAt();
-  if (!at || !(pick?.missing?.length || pick?.dates || pick?.older || pick?.numbers)) return;
+  if (!at || !(pick?.missing?.length || pick?.dates || pick?.older || pick?.numbers || pick?.fixes)) return;
   const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
   const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
     [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
   const form = document.createElement("form");
   form.className = "ow-pick";
   const dates = pick.dates ? `<label class="ob-in"><span class="ob-in-l">Which day is ${escHtml(pick.dates.said)}?</span><select name="dates" required><option value="">Choose a day</option><option value="month">${escHtml(pick.dates.month)}</option><option value="day">${escHtml(pick.dates.day)}</option></select></label>` : "";
-  form.innerHTML = dates + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, pick.numbers && ["invoice", "bill", "po"].includes(k) ? "None of them" : "Leave it out")).join("") + (pick.numbers ? '<input type="hidden" name="numbers" value="yes">' : "")
+  // a line with no number that may correct one they sent before (lib/file_history.js)
+  const fixes = (pick.fixes ?? []).map((f) => `<label class="ob-in"><span class="ob-in-l">${escHtml(f.said)}</span><select name="fix_${escHtml(f.line)}" required><option value="">Choose one</option><option value="yes">The new one replaces the old one</option><option value="no">They are two, count both</option></select></label>`).join("");
+  form.innerHTML = dates + fixes + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, pick.numbers && ["invoice", "bill", "po"].includes(k) ? "None of them" : "Leave it out")).join("") + (pick.numbers ? '<input type="hidden" name="numbers" value="yes">' : "")
     // an older stock count: the newer one is in use unless they say this one is right
     + (pick.older ? '<input type="hidden" name="older" value="yes"><button type="submit" class="ws-btn">Use the older one</button> <button type="button" class="ws-btn ws-btn-1" data-pick-drop>Keep the newer one</button>'
       : `<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>`);

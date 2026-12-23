@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -19,7 +19,7 @@ has done it, with its own count and the time it took. Nothing is slowed down, an
 
 | Stage | What it says |
 |---|---|
-| Read | Lines and columns read, what was left out, with why, and each column nobody reads, by name. A column that looks like the number of a bill, an order or an invoice is asked about before a line is kept, and never called unused |
+| Read | Lines and columns read, what was left out, with why, and each column nobody reads, by name. A column that looks like the number of a bill, an order or an invoice is asked about before a line is kept, and never called unused. A heading only suggests: `Ref`, `No` or `Number` is taken for the number when its values behave like one (figures in them, one value never on two days or for two customers, no phone number, date or item code). If not, it is asked about with what was seen, `KM stands on 6 different days` (`lib/doc_number.js`, one rule for invoices, bills and orders). Suppliers number their own bills, so on bills a few shared numbers are no sign. A vendor's invoice number is the bill's number on bills, and somebody else's on invoices |
 | Set beside what you had | How many are new, already here, or changed. A stock count, purchase orders or what customers owe: which file it takes the place of, and how many are changed, new or not in this one, item by item. The day of the count is not a change. A count from before the one in use is not taken unless the owner says it is the right one, and in one with both older and newer days each item stands on its own newest. "As it was" is said only of the columns that are read |
 | Names joined | Which were found to be one, and which are asked about. A bare name where both a Co and an Inc are held is asked about, picked for neither, and left out of the counts until it is answered |
 | Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before. Lines dated after today are said, with their days and whether they count yet: a sale or a bill counts at once, an order or a stock count on its day |
