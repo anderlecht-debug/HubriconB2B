@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { cleanInputs, cleanLine, cleanProposal, exactIn, namesKnown } from "../../lib/ai_read_back.js";
 import { aiFields, cutSaid, plainWords } from "../../lib/ai_words.js";
+import { filesMark } from "../../lib/files_mark.js";
 import { workOut } from "../../lib/own.js";
 import { orderRows } from "../../lib/paperwork.js";
 import { ontologyOf } from "../../lib/ontology.js";
@@ -153,4 +154,23 @@ test("cut to a length, a quote stays shut; six lists are drawn and the rest are 
   assert.equal(cutSaid("short", 40), "short");
   const rows = Array.from({ length: 8 }, (_, i) => ({ name: `List ${i}`, state: "shows", n: i, reads: [], on: 0, off: 0, names: [] }));
   assert.deepEqual(wayOf({ kind: "invoices", name: "a.csv", lists: { of: 8, rows } }).builds.slice(6).map((b) => b.name), ["2 more lists"]);
+});
+
+test("a list whose one unpaid order was paid since can be turned on, and tried again it is the newest trial that stands", async () => {
+  const co = await company(), head = "Customer,Invoice No,Invoice Date,Due Date,Paid Date,Product,Amount", at = (paid) => `${head}\nMade-Up Mill,MU-1,2026-05-01,2026-05-10,${paid},Made-up peg,800.00\n`;
+  assert.equal((await co.owner.post({ file: { name: "MADE-UP-one.csv", text: at("") } })).status, 200);
+  const list = (name) => co.use("keep_list", { name, asked: "what they owe us", tool: { name, of: "order", where: [{ property: "account", op: "=", value: "Made-Up Mill" }, { property: "left_usd", op: ">", value: 0 }], blocks: [{ id: "rows", block: "table", show: ["account", "order", "left_usd"], limit: 50 }] } });
+  for (const name of ["Theirs", "Again"]) assert.ok((await list(name)).ok);
+  const kept = (name) => co.app.store.proposed.filter((p) => p.change.target.key === name), [p] = kept("Theirs");
+  assert.deepEqual([p.change.args.tried.found, p.change.args.tried.files], [1, filesMark(await co.inputs())], "the connector and the app see the same files");
+  assert.equal((await co.owner.post({ file: { name: "MADE-UP-two.csv", text: at("2026-05-22") } })).status, 200);
+  assert.match((await co.owner.screen("")).data.html, /Nothing on it today\. Your files changed since your AI tried it, when it found 1\./);
+  const r = await list("Again");
+  assert.match(r.says, /^## Waiting for the owner's yes/);
+  assert.match((await list("Again")).says, /^## Already waiting/, "the same trial once more is no new one");
+  assert.deepEqual(kept("Again").map((x) => x.change.args.tried.found), [1, 0]);
+  assert.equal(((await co.owner.screen("")).data.html.match(/<b>[^<]*Again[^<]*<\/b>/g) ?? []).length, 1, "shown once");
+  for (const name of ["Theirs", "Again"]) { const said = await co.answer(kept(name).at(-1), true); assert.equal(said.status, 200, said.data.say); }
+  assert.ok(kept("Again").every((x) => x.status === "kept"), "its answer is the older one's too");
+  assert.ok((await co.inputs()).own.every((o) => !("tried" in o)));
 });

@@ -110,7 +110,9 @@ Of 98 honest lists, 14 were turned away [measured: independent test, 2026-12-23]
   typed by the owner, and the paper made from it is warned over. Its words stay as they were typed, quote marks too.
 - **A value that has to match their files is kept as the files write it** (`namesKnown`, `lib/ai_read_back.js`): `Harlan’s` and `Harlan's` find the
   same customer. The connector's door keeps those values beside the proposal, so it reads back the same.
-- **A list whose trial found rows and which finds none now is held.** It says how many its AI found, can't be turned on, and is never shown as empty.
+- **A list whose trial found rows and which finds none now, on the same files, is held.** It says how many its AI found, can't be turned on, and is never shown as empty.
+  Where their files have changed since (`lib/files_mark.js`), the one unpaid invoice was paid: it says nothing is on it today and can be turned on.
+  Their AI trying it again leaves a new proposal, which stands for the older ones of its name.
 - **A second one of the same is asked about.** If the owner logged the AI's quote by hand meanwhile, the card asks whether this is a second one before a yes.
 - **When the owner changes one step of a sum, only that step becomes theirs.** The sums built on it keep their working.
 - **Argo says only what it checked:** that every figure is worked out from their files, with how shown beside each. No tick says a figure is right.
