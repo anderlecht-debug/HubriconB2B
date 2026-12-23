@@ -122,7 +122,7 @@ export function shopOf(seed, { newer = true, wide = newer } = {}) {
         const comes = part ? [first, qty - first] : [qty - short];
         comes.forEach((q, i) => {
           if (lost || !(q > 0)) return;
-          if (days[i] <= today) item.came.push({ day: days[i], qty: q }); else { item.coming.push(q); if (ours) (item.made ??= []).push(q); }
+          if (days[i] <= today) item.came.push({ day: days[i], qty: q, by: s }); else { item.coming.push(q); if (ours) (item.made ??= []).push(q); }
           if (days[i] > today || (unbilled && done)) return;
           if (s.bills === "at once") return billed(item, Math.max(d + 1, days[i] + late), q, { from: s });
           if (s.bills === "late") billed(item, days[i] + extra.int(15, 30), q, { from: s });
@@ -147,7 +147,7 @@ export function shopOf(seed, { newer = true, wide = newer } = {}) {
     if (s.bills === "monthly") for (const x of s.owed) billed(x.item, x.on, x.q, { from: s, bill: `M${s.name[0]}${x.on}` });
     else for (const [on, xs] of Map.groupBy(s.owed, (x) => x.on)) for (const [item, ys] of Map.groupBy(xs, (x) => x.item)) billed(item, on, sum(ys.map((y) => y.q)), { from: s, bill: `M${s.name[0]}${on}` });
     // bought without an order
-    for (const item of own) if (yes(0.15)) { const day = int(-40, today), qty = boxed(item, Math.max(1, Math.round(item.pace * 7))); if (!from(item, day)) continue; item.came.push({ day, qty }); billed(item, day, qty, { from: s }); tell(item, "no order", `${qty} on ${iso(day)}`); }
+    for (const item of own) if (yes(0.15)) { const day = int(-40, today), qty = boxed(item, Math.max(1, Math.round(item.pace * 7))); if (!from(item, day)) continue; item.came.push({ day, qty, by: s }); billed(item, day, qty, { from: s }); tell(item, "no order", `${qty} on ${iso(day)}`); }
   }
 
   // what was counted, at the end of a day
@@ -209,6 +209,12 @@ export function shopOf(seed, { newer = true, wide = newer } = {}) {
   return { seed, items, suppliers, story, start, today, hasPos: hasPos && pos.length > 0, inputs: { rows: rows.sort(by("when")), bills: bills.sort(by("when")), pos: hasPos ? pos.sort(by("ordered")) : null, sheet, setup, files: {}, today: iso(today) } };
 }
 
+/**
+ * The days that say how often they are ordered from: every order placed, marked in or not. Where no orders are kept, the days
+ * their goods came, which is as near as the files go; and where all of a month is on one bill nothing says, so it is a week.
+ */
+const orderedOn = (s, shop) => (shop.hasPos ? s.orders.map((o) => o.day) : ["monthly", "one line a month"].includes(s.bills) ? [] : shop.items.flatMap((i) => i.came.filter((c) => c.by === s && c.day <= shop.today).map((c) => c.day)));
+
 /** How many of one item to order today, from what really happened (docs/build/DOCUMENTS.md, "This week's orders"), and the sums under it. */
 export function rightOrder(item, shop) {
   const { today } = shop, s = item.last ?? item.supplier, window = Math.min(112, 1 - shop.start), sold = item.sales.filter((x) => x.day > -window).sort((a, b) => a.day - b.day);
@@ -224,7 +230,7 @@ export function rightOrder(item, shop) {
   let spread = Math.sqrt((sum([...perDay.values()].map((q) => (q - pace) ** 2)) + (days - Math.min(days, perDay.size)) * pace ** 2) / (days - 1));
   // how long they take, over the last 12 marked in, else what they quote
   const known = shop.hasPos ? s.orders.filter((o) => o.received != null).sort((a, b) => a.received - b.received) : [], took = known.slice(-12).map((o) => o.received - o.day), measured = took.length >= 3, avg = sum(took) / took.length;
-  const lead = measured ? middle(took) : s.lead, off = measured ? Math.sqrt(sum(took.map((t) => (t - avg) ** 2)) / (took.length - 1)) : 0, ordered = [...new Set([...known, ...(shop.hasPos ? s.orders.filter((o) => o.said) : [])].map((o) => o.day))].sort((a, b) => a - b), apart = ordered.slice(1).map((d, i) => d - ordered[i]);
+  const lead = measured ? middle(took) : s.lead, off = measured ? Math.sqrt(sum(took.map((t) => (t - avg) ** 2)) / (took.length - 1)) : 0, ordered = [...new Set(orderedOn(s, shop))].sort((a, b) => a - b), apart = ordered.slice(1).map((d, i) => d - ordered[i]);
   const had = s.orders.some((o) => (shop.hasPos || o.ours) && today - o.day < 6), look = had ? 0 : 7, next = Math.max(apart.length >= 2 ? middle(apart) : 7, look), since = Math.min(14, Math.max(0, today - Math.max(0, item.counted)));
   // last year's weeks as they went, over the days this order has to last, beside the 16 before them
   if (item.season) {
