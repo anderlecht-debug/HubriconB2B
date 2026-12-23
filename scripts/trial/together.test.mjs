@@ -23,6 +23,8 @@ async function signedIn(door = "/", base = origin) {
   };
   return { get, post, watch, screen: async (p) => (await get(`?business=${encodeURIComponent(new URLSearchParams(p))}`)).data.html ?? "" };
 }
+/** The words on a screen, as they are read. */
+const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
 const owner = await signedIn(), next = await (await fetch(`${origin}/files/next-invoices.csv`)).text(), stage = (r, k) => r.seen.find((x) => x.stage === k);
 
 test("a file is told stage by stage as it goes through, and what is told is what was planted in it", async () => {
@@ -109,7 +111,9 @@ test("a list their AI builds arrives as a draft: nothing is on until the owner s
   const [w] = await waits();
   assert.deepEqual([w.name, w.what, w.list], ["Owed over a month", "A list to look at", true]);
   const draft = await owner.screen({ build: `ai:${w.id}` });
-  for (const x of ["Waiting for your yes", "Your AI says you asked: “who owes us for over a month”", "data-argo-checks", "What it would show today", "Turn it on", "Change it first", "No, leave it off", "days past due over 30"]) assert.ok(draft.includes(x), x);
+  for (const x of ["Waiting for your yes", "Your AI says you asked: who owes us for over a month", "Nothing of it is on until you say so", "Turn it on", "Say what to change", "No, leave it off", "Late by more than 30 days"]) assert.ok(text(draft).includes(x), x);
+  assert.match(draft, /data-argo-checks/);
+  assert.ok((draft.match(/<tr data-row=/g) ?? []).length > 0, "what it would show today, a row each");
   assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Build");
   const yes = await owner.post({ proposal: { id: w.id, yes: true, today: true } });
   assert.equal(yes.status, 200, yes.data.say);
