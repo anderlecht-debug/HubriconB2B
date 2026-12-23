@@ -78,14 +78,18 @@ nothing to fill in or press.
   dollars for every customer. `lib/typed_in.js` finds one by giving everything the formula reads other values and seeing whether the answer
   moves. Argo's check says it is a thing to look at, and it stays marked "typed in, not from your files" on the list, on Today, in a
   download and on paper, with no line of a file beside it as its proof. A number that stands in where the files have none is marked
-  too. So is one worked out with a typed number, whether it was added, taken off, multiplied or divided by. The mark goes wherever the figure goes, and the sum itself is in words before the yes. Of our own recipes only
-  `margin_fell` and `ordering_less` hold a number, and they are named in the code. The same sums sent by an owner's AI are marked.
+  too. So is one worked out with a typed number, whether it was added, taken off, multiplied or divided by. The mark
+  goes wherever the figure goes, and the sum itself is in words before the yes. Of our own recipes only `margin_fell` and
+  `ordering_less` hold a number, and they are named in the code. The same sums sent by an owner's AI are marked.
 - **A figure is what it is called** (`lib/called.js`). The files hold what is overdue, owed, on hand, paid. One called by such a name and
   not worked out from it is refused at the connector, which tells their AI why, what to work it out from, and what to call it
   instead. One already waiting is not drawn. Where the owner gives the name by hand, a sentence under the list says it.
 - **No name or label passes for ours** (`lib/ai_words.js`). One that names Hubricon or one of the four systems, carries a phone
   number or a web address, or mixes two alphabets is refused at the connector, and checked again before it is shown. A customer of
   theirs called Argo Supply is still Argo Supply. A character that can't be seen is taken out of every word.
+- **No name or label says a figure of its own.** Dollars, or a named customer said to owe, are refused there. A name may still say
+  the number its own list looks for.
+- **Their AI's reason is held to the same.** It may not speak for us or press for a yes. One already waiting is drawn with its reason left out.
 
 An owner with no AI connected sees none of this, and nothing says it is missing.
 
