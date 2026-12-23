@@ -200,13 +200,15 @@ export function rightOrder(item, shop) {
   return { qty: Math.max(Math.ceil((need - 1e-9) / pack) * pack, item.minOrder ?? 0), ...sums };
 }
 
-/** What the app says of every item of a shop: { qty, mark, line, short } by code. line: it is on an order; short: all that is said is that the file is too short to show a season. */
+/** What the app says of every item of a shop: { qty, mark, line, short } by code. qty: null where it gives no number and says what is missing; line: it is on an order; short: all that is said is that the file is too short to show a season. */
 export function saidOf(shop) {
   const inputs = withMade(shop.inputs), whole = ontologyOf(inputs), ont = mapFor(whole, seatOf({ role: "owner" })), b = buyingOf(inputs, { ont, whole, today: whole.day }), out = new Map();
   const rows = new Map(b.suppliers.flatMap((g) => g.rows).map((x) => [x.key, x]));
   for (const item of shop.items) {
     const key = (ont.get("item", item.code) ?? ont.get("item", item.what))?._key, row = b.state === "count" ? null : rows.get(key), marks = [];
     if (row?.check) marks.push(row.check.says);
+    const ask = b.ask.find((x) => x.key === key);
+    if (ask) marks.push(ask.says);
     for (const x of b.out) if (x.key === key && x.check) marks.push(x.check.says);
     if (b.season.items.some((x) => x.key === key)) marks.push("last year it sold otherwise in the weeks ahead");
     if (row?.late?.length) marks.push("an order counted on its way is overdue");
@@ -218,7 +220,7 @@ export function saidOf(shop) {
     for (const u of b.unmatched) if (words(u.what) === words(item.what)) marks.push(`${u.po} matches nothing`);
     // a line of it dated after today is listed by name, whether or not the item has any other
     if (b.ahead.some((x) => words(x.what ?? "") === words(item.what))) marks.push("a line of it is dated after today");
-    out.set(item.code, { qty: row?.order_qty ?? 0, mark: marks, line: Boolean(row), check: Boolean(row?.check), short: Boolean(b.season.from) });
+    out.set(item.code, { qty: ask ? null : row?.order_qty ?? 0, mark: marks, line: Boolean(row), check: Boolean(row?.check), short: Boolean(b.season.from) });
   }
   return out;
 }
@@ -230,12 +232,13 @@ export function judge(shop) {
 /** Off by this share or more is a wrong order; under it, a few units. */
 const FAR = 0.1;
 export function run({ shops = 2000, from = 1 } = {}) {
-  const t = { shops: 0, exact: 0, marked: 0, silent: 0, items: 0, items_marked: 0, items_silent: 0, items_far: 0, far: 0, lines: 0, lines_check: 0, lines_check_wrong: 0, lines_wrong: 0, right: 0, right_marked: 0, plain: 0, plain_marked: 0, silent_shops: [], by: {} };
+  const t = { shops: 0, exact: 0, marked: 0, silent: 0, items: 0, items_marked: 0, items_silent: 0, items_far: 0, items_open: 0, far: 0, lines: 0, lines_check: 0, lines_check_wrong: 0, lines_wrong: 0, right: 0, right_marked: 0, plain: 0, plain_marked: 0, silent_shops: [], by: {} };
   for (let seed = from; seed < from + shops; seed++) {
-    const all = judge(shopOf(seed)), wrong = all.filter((x) => x.got !== x.right), silent = wrong.filter((x) => !x.mark.length), far = silent.filter((x) => Math.abs(x.got - x.right) >= FAR * Math.max(x.got, x.right));
+    const all = judge(shopOf(seed)), wrong = all.filter((x) => x.got !== x.right && x.got !== null), silent = wrong.filter((x) => !x.mark.length), far = silent.filter((x) => Math.abs(x.got - x.right) >= FAR * Math.max(x.got, x.right));
     t.items_far += far.length; if (far.length) t.far++;
     for (const x of all) if (x.line) { const off = x.got !== x.right; t.lines++; if (x.check) t.lines_check++; if (off) t.lines_wrong++; if (off && x.check) t.lines_check_wrong++; }
-    t.shops++; t[silent.length ? "silent" : wrong.length ? "marked" : "exact"]++;
+    const open = all.length - all.filter((x) => x.got !== null).length;
+    t.shops++; t[silent.length ? "silent" : wrong.length || open ? "marked" : "exact"]++; t.items_open += open;
     t.items += all.length; t.items_marked += wrong.length - silent.length; t.items_silent += silent.length;
     for (const x of all) if (x.got === x.right) { t.right++; if (x.mark.length) t.right_marked++; if (!x.tags.length) { t.plain++; if (x.mark.length) t.plain_marked++; } }
     for (const x of far) { t.silent_shops.push({ seed, ...x }); for (const tag of x.tags.length ? x.tags : ["nothing odd"]) t.by[tag] = (t.by[tag] ?? 0) + 1; }
@@ -253,7 +256,7 @@ if (process.argv[1] === here) {
       const t = rightOrder(item, shop), p = read.find((x) => x.code === item.code) ?? {};
       console.log(`${item.code}: on hand ${r1(t.hand)} / ${r1(p.onHand)}, with what is coming ${r1(t.have)} / ${r1(p.onHand + p.onOrder)}, a day ${r1(t.pace)} / ${r1(p.perDay)} over ${t.days} / ${p.paceDays}, takes ${r1(t.lead)} / ${r1(p.leadDays)}, every ${t.next} / ${p.reviewDays}   (right / said)`);
     }
-    for (const x of judge(shop)) console.log(`${x.got === x.right ? "right" : x.mark.length ? "MARKED" : "SILENT"}  ${x.code}: right ${x.right}, said ${x.got}  [${x.tags.join(", ")}]  ${x.mark.join(" | ")}`);
+    for (const x of judge(shop)) console.log(`${x.got === x.right ? "right" : x.mark.length ? "MARKED" : "SILENT"}  ${x.code}: right ${x.right}, said ${x.got ?? "no number"}  [${x.tags.join(", ")}]  ${x.mark.join(" | ")}`);
     console.log(shop.story.join("\n"));
   } else {
     const began = Date.now(), t = run({ shops: arg("--shops", 2000), from: arg("--from", 1) }), pct = (a, b) => `${(100 * a / Math.max(1, b)).toFixed(1)}%`;
@@ -262,7 +265,7 @@ if (process.argv[1] === here) {
     console.log(`  wrong somewhere, and said so       ${t.marked}  ${pct(t.marked, t.shops)}`);
     console.log(`  wrong and nothing said             ${t.silent}  ${pct(t.silent, t.shops)}`);
     console.log(`    of those, off by a tenth or more ${t.far}  ${pct(t.far, t.shops)}`);
-    console.log(`  items: ${t.right} right, ${t.items_marked} wrong and said, ${t.items_silent} wrong with nothing said, ${t.items_far} of them by a tenth or more, ${t.silent_shops.filter((x) => x.short && x.tags.includes("season")).length} of those a season in a file too short to show it, which the card says of all of them`);
+    console.log(`  items: ${t.right} right, ${t.items_marked} wrong and said, ${t.items_open} given no number and told what is missing, ${t.items_silent} wrong with nothing said, ${t.items_far} of them by a tenth or more, ${t.silent_shops.filter((x) => x.short && x.tags.includes("season")).length} of those a season in a file too short to show it, which the card says of all of them`);
     console.log(`  Check the number: on ${t.lines_check} of ${t.lines} lines ordered, ${pct(t.lines_check, t.lines)}. Wrong: ${pct(t.lines_check_wrong, t.lines_check)} of the lines with it, ${pct(t.lines_wrong - t.lines_check_wrong, t.lines - t.lines_check)} of the lines without`);
     console.log(`  marked though right: ${pct(t.right_marked, t.right)} of right items; ${pct(t.plain_marked, t.plain)} of those with nothing odd in their files`);
     if (t.items_far) { console.log(`  what is in the files of those: ${Object.entries(t.by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}`); console.log(`  shops: ${t.silent_shops.slice(0, 40).map((x) => `${x.seed} (${x.code} ${x.right}/${x.got})`).join(", ")}`); }
