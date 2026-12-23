@@ -2376,6 +2376,13 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .mv-s > summary, div.mv-s { grid-template-columns: 136px minmax(0, 1fr) auto; padding-inline: var(--s-4); gap: var(--s-3); }
   .mv-more { padding: 0 var(--s-4) var(--s-4); }
 }
+/* Today at 1280: the lists say the most, so theirs is the widest column, and a heading has room for one more line */
+@container mv (min-width: 521px) and (max-width: 620px) {
+  .bw { grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr) 12px minmax(0, 1.4fr) 12px minmax(0, 1fr); padding-inline: var(--s-3); }
+  .bw .bw-n { padding: 0 6px; }
+  .bw:has(.mv-by) h3 { height: 74px; }
+  .bw:has(.mv-by) > .bw-l { margin-top: 86px; }
+}
 @media (max-width: 900px) { .mv-lines { padding-inline: var(--s-4); } .mv-lines .mv-t td:last-child { text-align: left; } }
 
 /* What waits for their yes, what Argo checked and the version before (docs/build/TOGETHER.md; lib/argo_page.js, lib/ai_here.js) */
