@@ -189,7 +189,8 @@ test("the parts: something over several days, a day's total, a closed day, late 
   const [up, down] = await s.frame.locator("#under i").evaluateAll((x) => x.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right])); assert.ok(Math.abs(down[1] - up[0]) < 2, "one goes left of the start and one right");
   const at = (id) => s.frame.locator(`${id} th`).evaluateAll((x) => x.map((e) => Math.round(e.getBoundingClientRect().left))); assert.deepEqual(await at("#one"), await at("#two"));
   await s.frame.getByLabel("Find a job").fill("oven 2 pi"); assert.equal(await s.frame.locator("#one tbody tr").count(), 1); await s.frame.getByLabel("Find a job").fill("zzz"); await s.sees(/Nothing here goes by that/); await s.frame.getByLabel("Find a job").fill("");
-  await s.frame.locator("#one").getByRole("button", { name: "Done" }).first().click(); await s.sees(/Is Loaves done/); await s.frame.getByRole("button", { name: "Cancel" }).click();
+  // the page moves down to it first, and stands: a press in the very moment of the move goes to where the frame was, which no hand can do
+  const done = s.frame.locator("#one").getByRole("button", { name: "Done" }).first(); await done.scrollIntoViewIfNeeded(); await wait(300); await done.click(); await s.sees(/Is Loaves done/); await s.frame.getByRole("button", { name: "Cancel" }).click();
   await s.frame.getByRole("button", { name: "New job" }).click(); await s.sees(/Cancel/);
   const side = await s.frame.locator(".k-side").evaluate((e) => e.getBoundingClientRect().left), over = await s.frame.locator("main button, .k-slot, .k-plan-h").evaluateAll((x, side) => x.filter((e) => e.getBoundingClientRect().right > side).length, side); assert.equal(over, 0, "nothing is under the sheet"); await s.close();
 });
