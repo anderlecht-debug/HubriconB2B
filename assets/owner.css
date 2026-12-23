@@ -2671,6 +2671,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-tabs [role="tab"][aria-selected="true"] { border-bottom-color: var(--ws-blue); color: var(--ws-blue-ink); }
 .hb-do { display: flex; align-items: center; gap: var(--s-2); }
 .hb-do .ws-btn { min-height: 32px; }
+.hb-safe { margin: 0; font-size: var(--t-12); color: var(--ink-2); white-space: nowrap; }
 .hb .hb-on { min-height: 32px; padding: 0 14px; border: 1px solid var(--ws-green); border-radius: 3px; background: var(--ws-green); color: var(--paper-3); font: inherit; cursor: pointer; }
 .hb-on:hover { filter: brightness(0.92); }
 .hb-on:disabled { opacity: 0.6; }
