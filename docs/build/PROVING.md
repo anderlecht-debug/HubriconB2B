@@ -74,23 +74,56 @@ be heard. That is the ear's own test, next.
 
 ### The ear
 
-What Hubris takes a sentence to mean is learned, with no AI service, from about 1,200 invented sentences in [measured] [count]
+What Hubris takes a sentence to mean is learned, with no AI service, from about 2,200 invented sentences in [measured] [count]
 `data/ear.json` (`lib/ear.js`). `node scripts/trial/ear.mjs` puts 100 other sentences to it, through the path a gap said [measured] [count]
 in the app takes. An agent that had seen neither the ear nor its lessons wrote them, in the voices of 15 invented [measured] [count]
 people. They are never moved into the lessons, and a test fails if one is.
 
-| Sentences the ear was never taught | The rules before | The ear now | Basis |
-|---|---|---|---|
-| Asking for something Hubris builds: the right list | 2 of 72 | 46 of 72 | [measured: on invented sentences] [count] |
-| The same: another list | 14 of 72 | 5 of 72 | [measured: on invented sentences] [count] |
-| The same: nothing | 56 of 72 | 21 of 72 | [measured: on invented sentences] [count] |
-| Asking for something no part serves: rightly nothing | 25 of 28 | 26 of 28 | [measured: on invented sentences] [count] |
+| Sentences the ear was never taught | The rules first | Before 2026-12-22 | Now | Basis |
+|---|---|---|---|---|
+| Asking for something Hubris builds: the right list | 2 of 72 | 46 of 72 | 45 of 72 | [measured: on invented sentences] [count] |
+| The same: another list | 14 of 72 | 4 of 72 | 8 of 72 | [measured: on invented sentences] [count] |
+| Of those, claimed and not asked back as a guess | not counted | 2 | 1 | [measured: on invented sentences] [count] |
+| The same: nothing | 56 of 72 | 22 of 72 | 19 of 72 | [measured: on invented sentences] [count] |
+| Asking for something no part serves: rightly nothing | 25 of 28 | 26 of 28 | 26 of 28 | [measured: on invented sentences] [count] |
+
+Since 2026-12-22 a reading that is not sure is shown as a guess with the closest choices beside it, never as the answer.
+Two of the 72 were seen while that was built, and nothing was taught from them. [measured] [count]
 
 The lessons and the test sentences were written by the same AI model, so this says how the ear does on sentences like
 them. Owners' own words replace them once owners agree to it. [inference]
 
 A number said out loud is in the list (`lib/figures_said.js`): days, a percent, how many to show, a
 weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure, and an unsure ear asks the AI builder once Hagen turns it on.
+
+### Hears the gap
+
+`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer [measured]
+beside the right one: a list, a piece of
+software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong and unsure are never
+added up: wrong is another answer claimed as the one, unsure claims nothing. No AI is asked.
+
+This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
+One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]
+
+| Sentences never seen | Before: right / wrong / unsure | Now: right / wrong / unsure | Basis |
+|---|---|---|---|
+| All 119 | 46 / 27 / 46 | 55 / 16 / 48 | [measured: on invented sentences] [count] |
+| 76 that want a list | 36 / 11 / 29 | 38 / 9 / 29 | [measured: on invented sentences] [count] |
+| 31 that want a piece of software | 5 / 13 / 13 | 9 / 6 / 16 | [measured: on invented sentences] [count] |
+| 8 that want a limit said | 3 / 2 / 3 | 7 / 0 / 1 | [measured: on invented sentences] [count] |
+| 4 that ask for nothing | 2 / 1 / 1 | 1 / 1 / 2 | [measured: on invented sentences] [count] |
+| Unsure, with the right one among the choices | 15 of 46 | 33 of 48 | [measured: on invented sentences] [count] |
+| 15 with two or three asks: every one found | 3 | 5 | [measured: on invented sentences] [count] |
+| 8 with a condition no list draws: said to be left out | 0 | 4 | [measured: on invented sentences] [count] |
+
+So of ten sentences it has never seen, it still claims a wrong answer for more than one. [inference: from the table] Its misses have been read since and one
+cause fixed (an item named is not yet who quit buying it), which takes wrong to 12 and shows only what was fixed. [measured: on invented sentences] [count]
+
+The other two sets were in view while the reader was built, so they show only that nothing is lost: a tester's 98 went from [measured] [count]
+51 / 22 / 25 to 80 / 0 / 18, and the builder's own 99 from 55 / 14 / 30 to 79 / 0 / 20. [measured: on invented sentences] [count]
+The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
+A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
 
 ### Their own kinds
 
@@ -115,10 +148,10 @@ So the words of an owner who talks that way are the AI builder's to read (`lib/a
 
 | `roundabout`: lists said to be sure enough that nothing asks again (2026-12-22) | Before | Now | Basis |
 |---|---|---|---|
-| Said to be sure | 10 | 4 | [measured: on invented sentences] [count] |
-| Of those, not what was asked | 9 | 3 | [measured: on invented sentences] [count] |
+| Said to be sure | 10 | 3 | [measured: on invented sentences] [count] |
+| Of those, not what was asked | 9 | 2 | [measured: on invented sentences] [count] |
 
-A word the list does not use now makes the reader unsure, and the list's own line names the word. The 3 left come from the ear, [measured: on invented sentences] [count]
+A word the list does not use now makes the reader unsure, and the list's own line names the word. The 2 left come from the ear, [measured: on invented sentences] [count]
 which hears a shared list (late payers, stock running low) in a sentence about the shop's own things. The list is shown with the line it is drawn at before the owner turns it on.
 
 The bench also puts a few asks for a board or a calendar to the same shops (`views`). They were written beside the reader, so they show only that nothing was lost.
@@ -152,7 +185,7 @@ Ashgrove Industrial Supply, the wholesaler:
 | Month three | What is about to run out | The app; it waits for a stock count | | | [measured] |
 | Month four | Which machine shops aren't buying inserts from me | The app | 91% | 78% | [measured] |
 | Month five | My twenty biggest accounts this quarter, up or down | The app | 100% | 100% | [measured] |
-| Month six | Which quotes turned into orders | The app; it waits for a quote logged on a customer's page | | | [measured] |
+| Month six | Which quotes turned into orders | The app: software to keep each quote in, since 2026-12-22, and the list once one is logged | | | [measured] |
 
 Corvale Coatings, the maker:
 
@@ -187,9 +220,9 @@ the app, and the owner turning it on puts it on Today. On the first run the prod
    builds for "who hasn't ordered lately" shows ten rows, the longest gone first, and most of them are not news. The one
    for spending half as much names more of the accounts that leave within four weeks, and most of its rows are accounts
    that are fine. No part does both. [measured: the watches table `gaps.mjs` prints]
-3. **Four of the 17 lists are right and empty until the owner gives a fact.** A stock count, a stock count of materials, [measured] [count]
-   what each product is made of, and quotes. Each says which, and where to give it. The last two are entered by hand in
-   Your business; no file is read for them yet.
+3. **Three of the 17 lists are right and empty until the owner gives a fact.** A stock count, a stock count of materials, [measured] [count]
+   and what each product is made of. Each says which, and where to give it. The last is entered by hand in Your business. A fourth, [measured] [count]
+   quotes, is never offered empty since 2026-12-22: until one is logged, the answer is software to keep them in.
 4. **"Prices left behind" cannot tell a price left on purpose from one forgotten** until the owner enters the agreed
    ones. Every row it shows is true in the first sense [measured: on the invented companies].
 
@@ -241,7 +274,7 @@ materials running short. Every list opens as a full screen with its filters (`li
 |---|---|---|
 | We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
 | The owner tells us their gaps in their own words | **Holds on invented owners.** A gap can be said any day in the signed-in app and is kept as said. The right list comes back for all 17 of these sentences, which it was built with in view, and for 50 of 72 it was never shown | [measured] [count] |
-| We build each gap into their business, with nothing ready-made | **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 4 of them empty until the owner gives a fact.** Nothing was written for one company | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 3 of them empty until the owner gives a fact, and quotes answered with software to keep them in.** Nothing was written for one company | [measured] [count] |
 | Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report the past due and slow to pay lists are empty and name the export they need | [measured: seed 101] [count] |
 | Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. The parts for these 17 gaps were built once, for everyone | [measured] [count] |
 

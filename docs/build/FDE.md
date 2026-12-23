@@ -272,7 +272,7 @@ typed on the call and nothing after it. So the Built tab opens with the box they
 | Piece | What it does | Where |
 |---|---|---|
 | The gaps | In Built's one table, with the lists. The call's three answers are marked "on the call", and each gap said in the app has its day. A gap a list was made from is that list's row, with the owner's words under the name, **Ready to turn on** until they do and **Running** after. One nothing is built from yet has a row of its own in their words, **Not built yet**, with what would move it. Only the owner turning it on makes a gap built: a list the owner has not looked at is never called running, because the ear can still take the words for another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/built_table.js`, `assets/owner.css` |
-| Tell Hubris | A box at the top of Built: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same ear that reads the call's answers reads them; where it and the owner's files make a list, it is ready to turn on, outside the limit of three proposals. The answer carries `open`, the address of what was built or of the plan, and the browser goes there; with neither, it says the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
+| Tell Hubris | A box at the top of Built: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same ear that reads the call's answers reads them; where it is sure and the owner's files make a list, it is ready to turn on, outside the limit of three proposals; where it is not sure, the closest choices are offered to pick from. The answer carries `open`, the address of what was built or of the plan, and the browser goes there; with neither, it says the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
 | Turn it on | A list made from a gap is turned on as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
 | Set it up first | Where a gap asks which of a thing the map has none of yet ("which machines need a service"), it says so and links to the screen where the owner sets that kind up, its name filled in. So does a gap whose list the ear is unsure of ("which machines are down? I walk the floor" alone reads as stock running low). A thing their invoices already sell is never offered. Once it is on the map and filled, the same gap is read again | `lib/owner_gaps.js` (`missing`), `lib/own_kind_lists.js` notOnMap, `lib/own_kind.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
@@ -282,14 +282,24 @@ typed on the call and nothing after it. So the Built tab opens with the box they
 Nothing here sends. A list kept from a gap is kept as any list is, and counts toward nothing.
 
 **The ear (2026-12-21).** What a sentence asks for is learned, not matched: `lib/ear.js` weighs its words, its pairs of
-words and what the word rules heard against about 1,200 invented sentences in `data/ear.json`, each under the list it [measured] [count]
+words and what the word rules heard against about 2,200 invented sentences in `data/ear.json`, each under what it [measured] [count]
 means or under none. It uses no AI service and no customer's words, and gives the same answer every time. Then three
 things of the owner's own settle what the words leave open (`lib/own_propose.js`): an item, a customer or a supplier
 they name, and a material they buy and never sell. The numbers they say are put in the list and in its name (`lib/figures_said.js`), on the side of the line they said:
 "in under ten days" is never shown as "over ten days", and where no part draws that side no list is offered.
 What comes out is one of the recipe book's lists, a reading, a measure or a query. On 72 sentences it was never taught [measured] [count]
-it makes the list meant for 46, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
-Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs`.
+it makes the list meant for 45, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
+Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs` and `node scripts/trial/said_bench.mjs`.
+
+**Four answers (2026-12-22).** Before it is settled which list a sentence means, it is settled what kind of answer it wants
+(`lib/own_propose.js` readingsOf). To know something from files they already send is a list. To keep track of something,
+plan it or run it is a piece of software, and so is a thing named with the steps it moves through (`lib/takes.js` namesSteps). A list of what
+only gets in by hand, such as quotes, is never chosen while none is in, since it would come up empty. For software
+the words are handed over to what composes one (`compose`, `lib/owner_gaps.js`). What
+Hubris never does (send, write into their accounting, take their customers' orders) or cannot see in their files is said in one plain
+line (`lib/takes.js` LIMITS). Anything else is not sure: the closest choices are offered and nothing is called built. The app and the
+owner's own AI go through the same choice, and a test holds them to one answer. A sentence that asks for two or three things
+gets each. A condition no list draws is named as left out, never dropped in silence.
 
 **What only one business has (2026-12-22).** No lesson can teach the ear a press or a bee yard, because each business names
 its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` reads those sentences against that one
