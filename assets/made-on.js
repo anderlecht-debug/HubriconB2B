@@ -17,8 +17,10 @@ export function onBox({ data, post, done, close, reminds = null }) {
   const roles = (s.typed?.roles ?? []).map((r) => ({ ...tick(`md-m-${r.id}`, r.sees, r.name), id: r.id })), asks = (s.ask ?? []).map((x) => ({ ...tick(`md-a-${x.id}`, x.money, `${x.of}: ${x.name}, counted in ${x.unit}`), id: x.id }));
   const again = s.shut.people.filter((p) => p.lost && !p.open).map((p) => ({ ...tick(`md-l-${p.id}`, false, `Open it to ${p.name} again. They could see the ${list(p.fields)} from it`), p })), figs = s.figures ?? [], read = tick("md-figures", false, `I have read ${figs.length === 1 ? "it" : "them"}. Everybody who opens it may see ${figs.length === 1 ? "it" : "them"}`);
   const who = s.typed ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Who sees the money typed into it (${list(s.typed.of)})?`), h("span", {}, "You"), roles.map((r) => r.el)) : null;
+  /** Those a tick taken off would close it to, for nothing but that money: they open it with that left out, unless the owner says not. */
+  const apart_ = s.typed && s.changes.length ? s.shut.staff.filter((p) => !s.shut.people.some((x) => x.id === p.id && (!x.typed || x.open || x.lost))).map((p) => ({ ...tick(`md-w-${p.id}`, true, p.name), p })) : [], without = apart_.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Who can still open it, with that left out?"), apart_.map((a) => a.el)) : null;
   /** What is typed in and still counts as money, and the roles it is hidden from, as the ticks stand. */
-  const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
+  const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
   const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`),
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
@@ -34,22 +36,23 @@ export function onBox({ data, post, done, close, reminds = null }) {
       reminds ? row("Reminds", reminds.el) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       row("How your Claude describes it", [data.does, ...s.not].map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
-    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, live, s.loses.map(warn),
+    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, live, s.loses.map(warn),
     data.tried ? h("label", { class: "md-keep" }, keep, data.tried === 1 ? "Keep the one thing you entered while trying it" : `Keep the ${data.tried} things you entered while trying it`) : null,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
-      const lets = again.filter((a) => a.box.checked).map(({ p }) => ({ id: p.id, of: [...p.of, ...(off().includes(p.role) ? typed().map((id) => `role:${p.role}:${id}`) : [])] }));
+      const lets = again.filter((a) => a.box.checked).map(({ p }) => ({ id: p.id, of: [...p.of, ...(off().includes(p.role) ? marks(p.role) : [])] })).concat(apart_.filter((a) => off().includes(a.p.role) && a.box.checked).map(({ p }) => ({ id: p.id, of: [...(s.shut.people.find((x) => x.id === p.id)?.of ?? []), ...marks(p.role)] })));
       const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...(data.tried ? { keep: keep.checked } : {}), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
       if (status !== 200) return refuse(el, d?.say); done(d);
     }, true), button("Not yet", close)));
   // whom it is closed to follows the ticks: money hidden from a role could be written into words that role reads
   const closed = () => {
     const { people, apart, opened, closes, roles: names } = s.shut, left = typed(), one = left.length === 1, let_ = new Set(again.filter((a) => a.box.checked).map((a) => a.p.name)), by = people.filter((p) => !p.open && !p.typed && !let_.has(p.name)), hid = s.changes.length ? off().flatMap((r) => names[r] ?? []).filter((n) => !let_.has(n) && !people.some((p) => p.name === n && (!p.typed || p.open))) : [], all = [...by.map((p) => p.name), ...hid];
-    if (who) who.hidden = !left.length;
-    live.replaceChildren(...[...apart, hid.length ? `${cap(left.length === s.typed.ids.length ? s.typed.says : `the ${list(left.map((id) => s.typed.of[s.typed.ids.indexOf(id)]))}`)} typed into it ${one ? "is" : "are"} hidden from ${list(hid)}, and it could write ${one ? "it" : "them"} into a note they can read.` : "", all.length ? `So it stays closed to ${list(all)}. Once it is on, you can open it to ${all.length === 1 ? "them" : "any of them"} by name.` : "",
+    if (who) who.hidden = !left.length; for (const a of apart_) a.el.hidden = !off().includes(a.p.role); if (without) without.hidden = apart_.every((a) => a.el.hidden);
+    const opens = apart_.filter((a) => !a.el.hidden && a.box.checked).map((a) => a.p.name), shut = all.filter((n) => !opens.includes(n)); if (s.typed) reminds?.hides(off());
+    live.replaceChildren(...[...apart, hid.length ? `${cap(left.length === s.typed.ids.length ? s.typed.says : `the ${list(left.map((id) => s.typed.of[s.typed.ids.indexOf(id)]))}`)} typed into it ${one ? "is" : "are"} hidden from ${list(hid)}, and it could write ${one ? "it" : "them"} into a note they can read.` : "", opens.length ? `${list(opens)} can open it with ${one ? "that" : "those"} left out.` : "", shut.length ? `So it stays closed to ${list(shut)}. Once it is on, you can open it to ${shut.length === 1 ? "them" : "any of them"} by name.` : "",
       ...opened.map((x) => `${x} You opened it to ${people.filter((p) => p.open).length === 1 ? "them" : "these people"}.`), ...closes.map((c) => `Turning this on also closes ${c.name} to ${list(c.who)}. ${c.says.join(" ")}`)].filter(Boolean).map(warn));
   };
-  for (const t of [...roles, ...asks, ...again]) t.box.addEventListener("change", closed); closed();
+  for (const t of [...roles, ...asks, ...again, ...apart_]) t.box.addEventListener("change", closed); closed();
   return el;
 }
 
