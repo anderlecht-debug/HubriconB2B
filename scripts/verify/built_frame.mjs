@@ -362,6 +362,16 @@ test("printed the moment after a change, paper has the change or says it was sti
   await big.p.mouse.wheel(0, 600); await wait(60); assert.doesNotMatch(await onPaper(big.p), late); await big.close();
 });
 
+test("a browser hides the piece while it prints: the next print is still the whole piece, with no word that it was late", async () => {
+  const w = await opened(await kept({ "app.js": `document.querySelector("#out").append(kit.h("p", { id: "tot" }, "Total 100"));` })), show = (on) => w.p.evaluate((o) => { document.querySelector(".md-box iframe").style.display = o ? "" : "none"; }, on); await wait(2500);
+  await show(false); await wait(1600); let said = await onPaper(w.p); assert.match(said, /Total 100/); assert.doesNotMatch(said, /nothing shown|catching up/);
+  await show(true); said = await onPaper(w.p); assert.match(said, /Total 100/); assert.doesNotMatch(said, /nothing shown|catching up/);
+  await wait(400); assert.doesNotMatch(await onPaper(w.p), /catching up/);
+  // what changes meanwhile is on the next one, or it says it was behind
+  await show(false); await w.frame().evaluate(() => { document.querySelector("#tot").textContent = "Total 207"; }); await wait(300); said = await onPaper(w.p); assert.match(said, /Total 207|catching up/);
+  await show(true); await wait(600); said = await onPaper(w.p); assert.match(said, /Total 207/); assert.doesNotMatch(said, /catching up/); await w.close();
+});
+
 // last: the log is whole only once the browser has shut
 test("the log would see an early connection: the same piece without Connection-Allowlist, for comparison", async (t) => {
   const pid = await kept({ "app.js": `document.querySelector("#out").textContent = "done"; await new Promise((r) => setTimeout(r, 400)); location.href = "https://leak-control-nav.invalid/";` });

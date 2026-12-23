@@ -215,7 +215,9 @@
     const QUICK = 30;   // ms
     let due = null, cost = 0, told = 0, had = null, first = 0, cold = 2;
     const drawn = () => { try { return G.paper.of(); } catch (err) { return { say: S(err?.message ?? err).slice(0, 300) }; } }, timed = (f) => { const t0 = performance.now(), got = f(); told = performance.now(); cost = told - t0; return got; };
-    const tell = () => { due = null; const tree = timed(drawn); had = cost < QUICK ? JSON.stringify(tree) : null; watch.takeRecords(); send({ paper: tree }); if (cost >= QUICK && cold > 0) { cold -= 1; setTimeout(() => { due ??= setTimeout(tell, 0); }, 500); } };   // the first time through is slow for any piece
+    // while the page around it prints, the browser draws this frame nowhere, and tells it nothing: what it said before holds, and a change waits until it is drawn again
+    const away = () => { const r = D.documentElement; return !r.getClientRects().length && getComputedStyle(r).display !== "none"; };
+    const tell = () => { if (away()) { due = setTimeout(tell, 100); return; } due = null; const tree = timed(drawn); had = cost < QUICK ? JSON.stringify(tree) : null; watch.takeRecords(); send({ paper: tree }); if (cost >= QUICK && cold > 0) { cold -= 1; setTimeout(() => { due ??= setTimeout(tell, 0); }, 500); } };   // the first time through is slow for any piece
     // a change is said at once, so a page printed before it is described says it was still catching up. Where describing takes no time, that is at once too
     const later = () => {
       const now = performance.now(); if (due && cost < QUICK) return; if (!due) { first = now; send({ paper: { late: true } }); }
@@ -224,7 +226,7 @@
     }, // where the page around it has scrolled to is written on the root, and is no change to the piece
     watch = new MutationObserver((all) => { if (all.some((m) => m.target !== D.documentElement || m.attributeName !== "style")) later(); });
     // some changes tell nobody: a box filled by the piece's own code, a drawing drawn again. A piece that is quick to describe is looked over each second
-    setInterval(() => { if (due || D.hidden || had === null) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
+    setInterval(() => { if (due || D.hidden || had === null || away()) return; const now = timed(() => JSON.stringify(drawn())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
     watch.observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
     for (const e of ["input", "change", "toggle", "transitionend", "animationend", "load", "resize"]) G.addEventListener(e, later, true);
     later();
