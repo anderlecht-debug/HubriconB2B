@@ -29,7 +29,7 @@ here is a customer's result. Every company, owner and sentence is invented.
   behind, who really pays slowly. What a list shows is set beside it.
 - **It can be looked at live** (`serve.mjs`). `node scripts/trial/serve.mjs ashgrove` prints one address on this
   machine. Opening it signs the browser in as the invented owner, on the real page and the real route, from the
-  trial's own store: tabs switch, a gap typed in Built opens what was built from it, and "Turn it on" puts it on Today. Nothing
+  trial's own store: tabs switch, a gap typed in Build opens what was built from it, and "Turn it on" puts it on Today. Nothing
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
 - **The first client, on the real database's shape** (`first_client.test.mjs`, `pg_db.mjs`). The other rounds keep
@@ -95,6 +95,21 @@ them. Owners' own words replace them once owners agree to it. [inference]
 
 A number said out loud is in the list (`lib/figures_said.js`): days, a percent, how many to show, a
 weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure, and an unsure ear asks the AI builder once Hagen turns it on.
+
+### Says what to change
+
+`node scripts/trial/change_bench.mjs` [measured] puts 60 ordinary change sentences and, with `--unseen`, 30 more [measured] [count] ("over ten percent, every Friday") to a list on the
+invented wholesaler's files, through the reader the page uses, and holds the list that comes out against the one a person would have made by
+hand. A sentence nothing can be done with is right only when it is refused in a plain line. Run it after a change to `lib/change_said.js` or
+`lib/knobs.js`.
+
+All of it is measured on invented sentences, written by the agent that wrote the reader. The first run is the honest number: after it, the
+rules were tuned on the same sentences.
+
+| Sentences | First run | After tuning | Basis |
+|---|---|---|---|
+| The 60 [count] | 50 of 60 | 60 of 60 | [measured] [count] |
+| 30 more, written after the rules [count] | 21 of 30 | 30 of 30 | [measured] [count] |
 
 ### Hears the gap
 
@@ -234,7 +249,7 @@ the app, and the owner turning it on puts it on Today. On the first run the prod
 
 ## Built since the first run
 
-**Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Built tab). The owner types what their software leaves
+**Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Build tab). The owner types what their software leaves
 them doing by hand and presses Tell Hubris. The gap is kept in their words beside the three answers of the call, and
 each is a row of Built's one table. Not built yet: kept as said. Ready to turn on: a list was made from the words and its
 own screen opened. Running: the owner turned that list on and it is on Today (`docs/build/BUILD.md`). Nothing in it uses an AI or sends, and saying a gap seals nothing.

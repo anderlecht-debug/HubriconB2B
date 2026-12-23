@@ -68,7 +68,7 @@ running). Without it, `node scripts/admin-still.mjs` draws Hagen's rooms and the
 ## 3. Take a picture of every screen
 
 Put them in `.cache/screens/before/<side>/<screen>-<width>.png`, which git ignores. Every screen at desktop width
-(`1440px`) and at phone width (`390px`), whole page. Wait for the page to settle before each one. Write one small script that opens each screen
+(`1440px`), whole page; the public site, booking and the join page at phone width (`390px`) too. Wait for the page to settle before each one. Write one small script that opens each screen
 and saves it, so the same pictures can be taken again after the changes.
 
 **The quick start:** `npm run verify -- app` and `npm run verify -- admin` already walk most screens and leave their

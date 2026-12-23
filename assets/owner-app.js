@@ -532,7 +532,8 @@ addEventListener("hashchange", async () => {
     const outs = [...document.querySelectorAll(".ob-docs, .dc-side")];
     for (const el of outs) el.inert = true;
     const status = await loadBusiness();
-    if (status === 401 || status === PASSED) return;
+    // two moves close together both ask for the last address: drawn twice, the form the first one opened would shut
+    if (status === 401 || status === PASSED || move !== moves) return;
     if (lost(status)) { for (const el of outs) el.inert = false; return stayed(); }
   }
   if (todayMoved && ["home", "built"].includes(roomNow())) await freshToday();

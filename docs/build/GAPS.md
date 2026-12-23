@@ -5,14 +5,13 @@ The map "kind of points towards gaps in their business and then we solve it" (Ha
 "Find the gaps within that itself. And plug them" (Hagen, 2026-12-22).
 "if it is a more complex solution, then it will tell them exactly what needs to happen. What it would do, and what it takes to get there." (Hagen, 2026-12-22)
 
-Read this before touching `lib/map_gaps.js`, `lib/gaps_card.js` or `lib/takes.js`.
+Read this before touching `lib/map_gaps.js` or `lib/takes.js`.
 
 ## The path
 
 files → importers → the map (`lib/ontology.js`) → gaps (`lib/map_gaps.js`) → what to do today → a list that keeps it closed
 
-Today opens on the gaps: a table on the left (what is going on, do this, at stake), and the open one beside it. On a
-phone the detail opens under its row. Each gap stands on one thing on the map and links to the others it touches.
+Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.md`. Each gap stands on one thing on the map and links to the others it touches.
 
 | Kind | Read from | The list it offers |
 |---|---|---|
@@ -43,12 +42,13 @@ phone the detail opens under its row. Each gap stands on one thing on the map an
   bill at a higher one, never the new price on a year's units. An old price is one a bill had, never an average. A price
   that stood still is said of one item, by name, with that item's own percent and money. What others pay leaves out the
   customer it is set against. An item goes by its whole name where another has the same first words. An estimate says it is one.
-- **What the owner decides is kept.** "I've handled this" puts a gap away for 28 days of the calendar [inference], and it
+- **What the owner decides is kept.** One marked handled is away for 28 days of the calendar [inference], one answered until
+  its own day (`docs/build/HANDS.md`), and it
   comes back at once when anything in it has changed since: another late invoice, a further rise, or the same order late again against a new date. Another small
   reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
   `gap_handled` with what was at stake.
 - **Days are counted to the real day.** An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
-- **What to order is not a gap.** This week's orders stand right after the gaps (`docs/build/DOCUMENTS.md`). An order that never
+- **What to order is not a gap.** This week's orders have their own folder on Today (`docs/build/DOCUMENTS.md`). An order that never
   came is said once, here, with what to do; the orders say only which items still rest on it.
 - **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu
   (`docs/foundation/COMPANY.md`, "Not the offer").

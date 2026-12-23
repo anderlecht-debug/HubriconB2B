@@ -6,7 +6,7 @@ open on a screen on the wall.
 
 ## What people get
 
-- **Made in Built**, under "Pages", or from "Put it on a page" on any kept list. A name and up to eight parts, in any
+- **Made in Build**, under "Pages", or from "Put it on a page" on any kept list. A name and up to eight parts, in any
   order, each half the page or the whole of it: a list's big numbers, its chart, its first rows, or a short note. The
   page is drawn beside the boxes on every change and nothing is kept until they say so. A part taken off can be put back
   where it was; a page taken out can be put back from Built.
@@ -26,7 +26,7 @@ open on a screen on the wall.
 - **Any kept list can be a part**: a tool on the map, on the business's own kinds too, a measure, a reading or a query.
   One with no big numbers of its own shows how many are on it now.
 - **A list renamed keeps its place**, because `made_at` stays with a list through a change of name. A new list given the
-  old name does not take it. A list taken out is said on the form and in Built, shows nothing on the page, and fills its
+  old name does not take it. A list taken out is said on the form and in Build, shows nothing on the page, and fills its
   part again if it is put back.
 - **The wall fits its screen.** Each part takes the largest type its box holds. Where rows would fall under about a
   fiftieth of the screen's height, the last ones give way and the count says how many of them are shown. On a
@@ -49,7 +49,7 @@ The limits, Claude's choice, to change when a client needs it:
 ## Proof
 
 - `lib/pages.test.mjs`: the rules above, and the whole way through the route, on an invented business.
-- `npm run verify -- app/pages`, at computer and phone width: made from three kept tools, given to the warehouse, and
+- `npm run verify -- app/pages`: made from three kept tools, given to the warehouse, and
   left open on a full-size wall screen with the connection cut and brought back.
 
 ## Next action
