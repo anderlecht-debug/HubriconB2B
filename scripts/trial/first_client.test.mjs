@@ -20,6 +20,7 @@ import { deliverPushes } from "../../lib/owner_push.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { hashKey } from "../../lib/mcp/keys.js";
 import { NO_TABLES, liveBuilt } from "../../lib/built/live.js";
+import { reminderPushes, reminderWords } from "../../lib/built/remind_run.js";
 import { DELIVERIES, filesFor } from "../../lib/built/sample.mjs";
 
 const skip = noPostgres();
@@ -221,8 +222,17 @@ step("a card that fails, then pays, then a cancel", async () => {
   assert.equal((await owner()).status, 200, "their work stays open to them");
   assert.equal(await event("invoice.paid", invoice({ status: "paid", amount_paid: 250000 })), null);
   assert.equal(await status(), "active");
+  // software of theirs that reminds them each morning: it does while they are a client
+  const { built, tool, made } = await software("on"), store = supabaseStore(pg.db), look = () => reminderPushes({ store, built, now: now() }), sent = async () => { const had = mails.length; await deliverPushes({ store, env: { ...ENV, RESEND_API_KEY: "invented", TEST_MODE: "off" }, now: now(), fetchFn: resend, reminder: (e) => reminderWords({ store, built, event: e, now: now() }) }); return mails.slice(had).filter((m) => /reminder/.test(m.subject)); };
+  const wrote = await tool("software_write", { files: filesFor({ name: "Pump checks", does: "Keeps when each pump is looked at.", adds: [{ id: "pump", name: "Pump", plural: "Pumps", means: "one of our pumps", key: "pump", properties: { pump: { type: "text", means: "which one" }, since: { type: "date", means: "the day it came" } } }], reads: {}, changes: [{ kind: "pump", may: ["add"], roles: [] }], open_to: [], reminders: [{ kind: "pump", every: { days: 1 }, date: "since" }], checks: [] }) }); assert.ok(wrote.ok, wrote.says);
+  const piece = /piece (p\d+)/.exec(wrote.says)[1]; await made({ do: "on", piece, n: 1 }); await made({ do: "save", piece, n: 1, ops: [{ do: "add", kind: "pump", values: { pump: "Pump 1", since: "-3" } }] });
+  day += 1; assert.deepEqual(await look(), { told: 1, left: 0, failed: [] }); assert.equal((await sent()).length, 1); day += 1; assert.equal((await look()).told, 1, "and the next morning, written and not sent yet");
+  const later = day; day -= 2;   // their sign-in lasts to the day it was, and the cancel is theirs to press
   const gone = await owner({ plan: { do: "cancel", why: "Trying it out" } });
+  day = later;
   assert.equal(gone.status, 200, gone.say);
   assert.equal(await event("customer.subscription.deleted", { id: "sub_new1" }), null);
   assert.equal(await status(), "churned");
+  assert.deepEqual(await sent(), [], "what was written before the cancel doesn't go out after it"); for (let i = 0; i < 3; i += 1) { day += 1; assert.deepEqual(await look(), { told: 0, left: 0, failed: [] }); assert.deepEqual(await sent(), []); }
+  await pg.sql("update public.clients set status = 'active'"); day += 1; assert.equal((await look()).told, 1, "and a client who comes back is reminded again");
 });
