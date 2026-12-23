@@ -2602,6 +2602,11 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-soft-h h2 { min-width: 0; font-size: var(--t-16); }
 .hb-soft-h .hb-tag { margin-left: 0; }
 .hb-soft-h .hb-do { margin-left: auto; }
+.hb-soft-t { display: flex; gap: var(--s-4); align-self: stretch; margin-left: var(--s-4); }
+.hb-soft-t [role="tab"] { padding: 0 1px; border: 0; border-block: 3px solid transparent; background: none; color: var(--ink); font: inherit; cursor: pointer; white-space: nowrap; }
+.hb-soft-t [role="tab"][aria-selected="true"] { border-bottom-color: var(--ws-blue); color: var(--ws-blue-ink); }
+.hb-sw[hidden] { display: none; }
+.is-soft .hb-pane { flex: 1; min-height: 0; overflow: auto; }
 .hb-sw { flex: 1; min-height: 0; }
 .hb-sw > .tp-w { height: 100%; }
 .hb-sw > .tp-w > .tp { grid-template-columns: minmax(0, 1fr) 336px; }
@@ -2630,7 +2635,10 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-ps li { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: var(--s-2) var(--s-3); }
 .hb-ps li + li { border-top: 1px solid var(--rule); }
 .hb-ps .ic-tile { flex: none; }
-.hb-pn { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+/* a button too long to stand beside its name goes under it */
+.hb-ps li { flex-wrap: wrap; }
+.hb-pn { flex: 1 1 110px; min-width: min-content; }
+.hb-ps li > :is(a, label, button) { max-width: 100%; }
 .hb-ps b { flex: none; max-width: 45%; font-size: var(--t-12); text-align: right; color: var(--ws-green); }
 .hb-ps .is-open b { color: var(--ink-2); }
 .hb-ps :is(.ow-save, .ow-yes) { flex: none; min-height: 32px; }
@@ -2896,5 +2904,5 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .hb-sw > .tp-w { height: auto; min-height: 0; }
   .is-soft [data-tp="build"] > .tp > .tp-m { overflow: visible; }
   .is-soft.is-on:not(.is-talk) [data-tp="build"] > .tp > .tp-l { display: none; }
-  .hb-soft-h { flex-wrap: wrap; }
+  .hb-soft-h { flex-wrap: wrap; } .hb-soft-t { order: 3; flex: 1 0 100%; margin: 0; } .hb-soft-t [role="tab"] { min-height: 44px; }
 }

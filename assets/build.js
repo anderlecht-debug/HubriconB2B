@@ -121,6 +121,16 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (off) return void move(off.dataset.knob, off.dataset.v);
     const talkNow = at("[data-bs-unfold]");
     if (talkNow) { const on = $(".is-soft").classList.toggle("is-talk"); talkNow.setAttribute("aria-expanded", String(on)); talkNow.textContent = on ? "Done changing" : "Change it"; if (on) $("#sw-change")?.focus(); return; }
+    // a box on a whole piece's drawing shows its rows under it; one of its screens opens on the other tab (assets/software.js)
+    const node = at(".is-soft .hb-map a.bw-n");
+    if (node) {
+      e.preventDefault();
+      if (node.dataset.swGo != null) return show("app");
+      const id = decodeURIComponent(node.hash.replace("#box:", ""));
+      for (const b of document.querySelectorAll("[data-soft-box]")) b.hidden = b.dataset.softBox !== id;
+      for (const a of document.querySelectorAll(".is-soft .hb-map .bw-n")) { a.classList.toggle("is-here", a === node); if (a === node) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }
+      return;
+    }
     // the part of their sentence it left out, asked for as a change to it
     const part = at("[data-bs-part]");
     if (part) { const box = $("[data-bs-words]"); if (box) { box.value = part.dataset.bsPart; box.form.requestSubmit(); } return; }

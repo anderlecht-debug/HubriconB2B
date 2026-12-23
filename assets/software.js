@@ -30,13 +30,16 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
     if (back) { const b = Object.assign(document.createElement("button"), { type: "button", className: "ws-btn", textContent: "Undo" }); b.dataset.swUndo = ""; el.append(" ", b); }
   }
   /** The screen as it now stands, with each part scrolled where it was and whoever was typing left there. */
-  function put(next, { open = null, focus = null } = {}) {
+  function put(next, { open = null, focus = null, went = false } = {}) {
     const was = root()?.closest("[data-room-body]"); if (!was) return;
     const at0 = (p) => (p === "left" ? ".hb-l" : `[data-tp="software"] [data-tp-${p}]`), parts = ["left", "middle", "right"], at = parts.map((p) => $(at0(p), was)?.scrollTop ?? 0), board = $(".sw-board", was)?.scrollLeft ?? 0, y = scrollY, up = $('[data-tp="software"] > .tp', was)?.classList.contains("is-open"), key = new URLSearchParams(view()).get("key"), on = document.activeElement?.id;
     const box = document.createElement("template"); box.innerHTML = next; const now = box.content.firstElementChild; if (!now) return;
     if ($(".tp-m.is-week", was)) { $(".tp-m", now)?.classList.add("is-week"); $("[data-sw-week]", now)?.setAttribute("aria-expanded", "true"); }
     if (was.classList.contains("is-talk")) { now.classList.add("is-talk"); const b = $("[data-bs-unfold]", now); if (b) { b.setAttribute("aria-expanded", "true"); b.textContent = "Done changing"; } }
+    // somebody on "How it's built" stays there while they change it
+    const map = $('[data-bs-tab="map"][aria-selected="true"]', was) && !went;
     was.replaceWith(now); html(next);
+    if (map) $('[data-bs-tab="map"]', now)?.click();
     const same = new URLSearchParams(view()).get("key") === key;
     parts.forEach((p, i) => { const el = $(at0(p), now); if (el && (p !== "right" || same) && !(p === "middle" && $("[data-sw-five]", was) && !$("[data-sw-five]", now))) el.scrollTop = at[i]; });
     if ($(".sw-board", now)) $(".sw-board", now).scrollLeft = board;
@@ -51,7 +54,7 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
   async function go(query, from) {
     const mine = ++turn, thing = /(^|&)(key|place|add)=/.test(query), frame = root();
     from?.closest(".sw-card, .sw-stop, tr, li")?.classList.add("is-open");
-    if (drafting()) { const r = await api("POST", { software: { do: "look", ...draftNow(), view: query, today: today() } }); if (mine !== turn || settled(r)) return; if (!r.data.html) return say(r.data.say ?? LOST, null, true); return put(r.data.html, { open: thing }); }
+    if (drafting()) { const r = await api("POST", { software: { do: "look", ...draftNow(), view: query, today: today() } }); if (mine !== turn || settled(r)) return; if (!r.data.html) return say(r.data.say ?? LOST, null, true); return put(r.data.html, { open: thing, went: true }); }
     const at = `app=${encodeURIComponent(frame.dataset.software)}${query ? `&${query}` : ""}`, r = await api("GET", null, `?business=${encodeURIComponent(at)}&today=${today()}`);
     if (mine !== turn || settled(r)) return;
     if (r.status !== 200) return say("That didn't open. Check your connection and try again.", null, true);
@@ -115,7 +118,7 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
   // ── what is pressed ──
   const of = (el) => el.closest("[data-of]"), boxes = (form) => Object.fromEntries([...form.querySelectorAll("[name]")].filter((x) => x.value.trim()).map((x) => [x.name, x.value]));
   document.addEventListener("click", async (e) => {
-    const at = e.target.closest?.("[data-software]"), b = e.target.closest?.("button");
+    const at = e.target.closest?.("[data-software]"), b = e.target.closest?.("button, a[data-sw-go]");
     if (!at || !b) return;
     if (b.dataset.swGo != null) return go(b.dataset.swGo, b);
     if (b.dataset.sw) return press(JSON.parse(b.dataset.sw), { busy: b, open: JSON.parse(b.dataset.sw).do === "gone" ? false : null });
