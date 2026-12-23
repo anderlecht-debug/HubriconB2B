@@ -57,7 +57,7 @@ create table if not exists public.built_entries (
   name text not null,
   folded text,                              -- the name as names are compared (lib/trade_words.js, fold). Null once it is taken out, so its name is free
   "row" json not null,
-  books text[],                             -- costs, prices: what the software that saved it could see, whatever a later version reads
+  books text[],                             -- costs, prices: which of them the software that saved it could read, so a figure in it stays hidden
   signed json,
   brought text[],                           -- numbers of the owner's own, come in from their sheet
   rev int not null default 1,
@@ -80,7 +80,7 @@ create table if not exists public.built_tried (
   name text not null,
   folded text,
   "row" json not null,
-  books text[],                             -- costs, prices: what the software that saved it could see, whatever a later version reads
+  books text[],                             -- the same, and everything the draft could have told by what it did (lib/built/manifest.js marksOf)
   signed json,
   brought text[],                           -- numbers of the owner's own, come in from their sheet
   rev bigint not null,
@@ -370,14 +370,6 @@ begin
   return json_build_object('stamp', (select b.stamp from public.built_business b where b.client_id = p_client), 'rows', coalesce(v_rows, '[]'::json));
 end $$;
 
--- What the software that could change things of these kinds, or of any (null), could see: kept of the kind, and of each thing that was saved. Of what was
--- taken out too, since its history can still be read.
-create or replace function public.built_marks(p_client uuid, p_kinds text[]) returns json language sql stable set search_path = '' as $$
-  select json_build_object('rows', coalesce(json_agg(distinct jsonb_build_object('kind', e.kind, 'mark', m)), '[]'::json))
-    from (select kind, books from public.built_entries where client_id = p_client and books is not null union all select kind, marks from public.built_kinds where client_id = p_client) as e (kind, books)
-         cross join lateral unnest(e.books) as m where p_kinds is null or e.kind = any (p_kinds);
-$$;
-
 -- A page of what was changed in the saves given, oldest first. p_kind, p_key: only those of one kind, or one thing. p_brief: which things, and not what they said.
 -- p_standing: of a save made while trying, only what still stands tried.
 create or replace function public.built_changes_page(p_client uuid, p_saves bigint[], p_kind text, p_key text, p_brief boolean, p_standing boolean, p_after_save bigint, p_after_ord int, p_most int)
@@ -436,7 +428,7 @@ do $$
 declare f regprocedure;
 begin
   for f in select p.oid::regprocedure from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname in ('built_signed_stays', 'built_name_taken', 'built_commit', 'built_add_version', 'built_page',
-             'built_changes_page', 'built_history', 'built_ask', 'built_hold', 'built_put_sheet', 'built_marks', 'built_wipe') loop
+             'built_changes_page', 'built_history', 'built_ask', 'built_hold', 'built_put_sheet', 'built_wipe') loop
     execute format('revoke execute on function %s from public, anon, authenticated', f);
     execute format('grant execute on function %s to service_role', f);
   end loop;
