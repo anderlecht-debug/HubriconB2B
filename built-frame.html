@@ -81,7 +81,12 @@
   // come before the step itself was known, and take the person off the page. From here it can't: the sandbox lets this frame move nothing but itself
   const goTo = History.prototype.go, mark = { hub: 1 }; try { apply(History.prototype.replaceState, history, [mark, ""]); } catch { /* it has no history of its own then */ }
   const stateOf = Object.getOwnPropertyDescriptor(History.prototype, "state").get;
-  G.addEventListener("hashchange", (e) => { if (!e.isTrusted || !port) return; const home = Boolean(apply(stateOf, history, [])?.hub); if (!home) apply(goTo, history, [-1]); send({ stepped: !home }); }, true);
+  // One step back at a time, and the next once that one has come: one asked for too many would still be on its way when the person goes somewhere else
+  const atHome = () => Boolean(apply(stateOf, history, [])?.hub); let going = null;
+  function goHome() { if (atHome()) { going = null; return; } const was = location.href, from = performance.now(), look = () => { if (location.href === was && performance.now() - from < 250) going = setTimeout(look, 4); else goHome(); }; apply(goTo, history, [-1]); going = setTimeout(look, 4); }
+  /** Nothing the piece had waiting starts again; what takes it home does. */
+  const settle_ = () => { for (let i = Math.min(setTimeout(() => {}, 0), 100000); i > 0; i -= 1) clearTimeout(i); goHome(); };
+  G.addEventListener("hashchange", (e) => { if (!e.isTrusted || !port) return; const home = atHome(); if (!home && going === null) goHome(); send({ stepped: !home }); }, true);
 
   // the page's own back and forward are not the piece's to press
   for (const n of ["back", "forward", "go", "pushState", "replaceState"]) put(History.prototype, n, () => {});
@@ -235,7 +240,9 @@
   const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${file === "checks.js" ? "const hub = check.hub; {" : ""}${text}\n${file === "checks.js" ? "}" : ""}})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
   async function told(m) {
     if (m.id) return settled(m);
-    if (m.quit) { for (let i = Math.min(setTimeout(() => {}, 0), 100000); i > 0; i -= 1) clearTimeout(i); return; }   // it is being taken down: nothing it had waiting starts again
+    if (m.quit) return settle_();   // it is being taken down
+    // it is about to be taken away for what was opened: home is said once every place it made is taken back
+    if (m.home) { settle_(); const calm = (n) => { if (atHome() && n >= 2) return send({ home: true }); setTimeout(() => calm(atHome() ? n + 1 : 0), 20); }; return calm(0); }
     if (m.ping) return send({ pong: m.ping, took: performance.timeOrigin + took > (+m.at || 0) - 500 });
     // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
     if (m.view) { view = { top: +m.view.top || 0, height: +m.view.height || 0 }; for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }

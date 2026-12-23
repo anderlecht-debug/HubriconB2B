@@ -18,7 +18,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | Field | Holds |
 |---|---|
 | `name`, `does` | Its name, and what it does in one line |
-| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links, sheet }`. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit: `$` for money |
+| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links, sheet }`. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
@@ -69,26 +69,37 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 ### Who may open it
 
 - `open_to`, checked at every open and every call, because a person's role can change.
-- **A piece that can read money and can also save is closed by itself to every person who may not see that money.** So is one that
-  only shows what such a piece writes: reading money carries on through pieces, words included, however many stand between
-  (`shapeOf` in `lib/built/manifest.js`, `carries` and `words`). Money typed in and hidden from a role counts too.
-  - It is judged by the people on the owner's list and what each of them sees, not by what their role usually sees, and asked
-    again at every open and every call. So a change to somebody's sight holds from their next press.
-  - The server refuses them. The page only says so.
-  - **The owner opens it to somebody by name**, in one press, under the words that say what could happen: "This software can read
-    costs, and it could write one into a note Sam can read." That is kept on the piece (`let_in`) for the role and sight that
-    person had and for the money they were told of. When any of those is no longer so, it is closed again.
-  - The same words stand on the Turn it on screen, with whom another piece closes to because of this one. Nothing there says or
-    suggests that a piece is safe.
-- **What was entered while a piece could read money keeps that** (`books` on the entry): `costs` and `prices` hide the money on it,
-  and `words:costs` and the like keep a later version closed. A mark is never lost, not even when a save is undone.
-- A piece that saves nothing may be opened to anyone, with the money left out. Staff who need to work in something that holds prices get
-  a second piece that doesn't read them.
-- **Money typed into a piece is not a price from the books.** In what a piece keeps, a number whose unit is money is money, and
-  nothing else is. The roles the piece is open to see it. On the Turn it on screen the owner can say which of them don't
-  (`hide_money` on the piece): every read, sort and sum holds to that, and the piece closes to them.
-- **A price can't be copied into such money by code.** A piece that reads a cost or price can't change money that somebody
-  without sight of prices sees in another piece. That is refused at every write and at Turn it on, whichever came first.
+- **A piece that can read money and may change anything is closed by itself to every person who may not see that money.** The rule is about
+  the kind of thing and not the entry. Once such a version is on, every kind it may change in any way (add, edit, remove, sign, number, order,
+  bring in) is closed to that person, with every piece that shows it, however many stand between. A list can tell somebody a figure by which
+  lines are left in it, so removing counts like writing (`shapeOf` in `lib/built/manifest.js`).
+  - **It stays so after the piece is taken out, changed or put back.** The marks are kept on the kind (`built_kinds`) and never taken off.
+  - A mark names the field and the sight it takes: `costs:item.last_cost_usd`, or `role:warehouse:rental.fee` for money typed in and hidden
+    from a role.
+  - It is judged by the people on the owner's list and what each of them sees, not by what their role usually sees, and asked again at every
+    open and every call. The server refuses them. The page only says so.
+- **The owner opens it to somebody by name**, in one press, under the words that say what could happen: "This software can read costs, and it could
+  write one into a note Sam can read." That is kept on the piece (`let_in`) for exactly the fields named then, and for the role and sight that
+  person had.
+  - A version that reads another money field closes it to them again. Turn it on says so before the press, by name, with a tick that opens it.
+  - **When somebody's role or sight changes, every opening they had ends for good** (`endOpenings` in `lib/built/door.js`). Giving the role back
+    doesn't bring one back.
+  - Turn it on also names the other pieces that close because of this one. Nothing there says or suggests that a piece is safe.
+- A piece that changes nothing may be opened to anyone, with the money left out. Staff who need to work beside something that holds prices get a
+  second piece on kinds of its own. The one with the prices may read those kinds, and not change them.
+- **What was entered while a piece could read money keeps that** (`books` on the entry): the money on it is hidden like the costs or prices it could be. A
+  mark is never lost, not even when a save is undone.
+- **Money typed into a piece is not a price from the books.** The roles the piece is open to see it. On the Turn it on screen the owner says which of
+  them don't (`hide_money` on the piece): every read, sort and sum holds to that, and the piece closes to them.
+- **What counts as money** is read from the unit: a currency by sign, code or name (`$`, `¢`, `MXN`, `pesos`, `bucks`), alone or per something.
+  Where nobody could tell (a wage counted in pieces, a percent of margin), the owner is asked on the Turn it on screen, "Is this money?", and it
+  is money until they say no. `hide_money` always applies to something or says that it doesn't.
+- **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
+  looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
+  books closes the piece to whoever may not see that field, like reading it would. It is a search of the text: a figure put together by the code
+  from smaller parts isn't found.
+- **A price can't be copied into typed money by code.** A piece that reads a cost or price can't change money that somebody without sight of prices sees
+  in another piece. That is refused at every write and at Turn it on, whichever came first.
 
 ### What was signed
 
@@ -105,15 +116,16 @@ of the page. A piece whose height follows its own frame is stopped growing after
 
 What is the person's own stays theirs, whatever a piece does:
 
-- **The line that says who wrote it is always in sight.** It stands at the top of the window however far down they are, and a sign-in that a
-  piece draws stands under it. What a piece says of itself (its line, what it doesn't do, what a sign-off means) is in quotes, as its
+- **The line that says who wrote it is always in sight.** It stands under our own top bar, never over it, however far down they are, and says never to
+  type a password or a card number into a piece. What a piece says of itself (its line, what it doesn't do, what a sign-off means) is in quotes, as its
   writer's words, never under a heading of ours.
 - **How far down they are.** Code in the frame can't scroll the page. Where a browser would do it by itself, because code moved focus or went to a
   place in its own page, the page goes back to where they were.
 - **The keys.** Nothing in a piece takes focus while they type around it. For a few seconds after a press in a piece Chrome would let it,
   so the page uses that press up as they start to write (`spent` in `assets/built-frame.js`). If it gets focus all the same, the page takes it back.
 - **Back.** A place a piece makes in its own page (`#x`) is taken back at once, by the frame and not the page, so it can never move the person.
-  One that makes more than 20 in two seconds is stopped. `hub.open` needs a press, and one press opens one thing.
+  One that makes more than 20 in two seconds is stopped. `hub.open` needs a press, and one press opens one thing. Whatever a piece does in
+  one press, at most one step is left for Back: the page takes the others out before it opens anything.
 
 ## 4. What is refused
 
@@ -137,6 +149,9 @@ network, pop-ups, downloads, forms or way to move the page around it. What it pr
 - The page always says beside a piece that the owner's own Claude wrote it, sums included, and lists what it works with and the file
   each field comes from. Nothing of ours around a piece speaks for what it adds up.
 - **The frame takes its channel once, and only from the page around it.** No message posted to its window reaches the piece, from anywhere.
+- **A look-alike** (`lib/built/posing.js`). A box or words for a password, a passcode or a card, and Hubricon in a name, a heading or the words of the
+  code, are refused at write in plain words, look-alike letters included. One made of drawn shapes can't be recognised: the line that says who
+  wrote it is what stands against that.
 - **A draft is never run on a page where something else runs**, one that is on or another draft. The writer is told it wasn't run, and
   the owner is offered to open it.
 - The page never acts on anything the frame says but the calls in section 3 and a description of what is on the screen, for paper. Turning on, taking out and putting back are presses
@@ -165,7 +180,20 @@ are apart from the open screen, and their calls don't count against it. A check 
 out of time is said to be that, never a fault. Everything a run drew or said, as any role, stands between two lines made up fresh for that
 answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run.
 
-## 6. When it breaks
+**With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
+`lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Build
+while the welcome is still up.
+
+## 6. Turning it on, putting it back, and when it breaks
+
+- **Turn it on begins with what is new since the last one**, in words (`lib/built/news.js`): who can open it, what it reads and changes, each property
+  and choice. Then who loses it, the figures in the code, and what may be money.
+- **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
+  have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
+  is the way forward again, unless a newer one already waits.
+- **A save and a turn at the same moment.** Every save names the version it was made under. If that is no longer the one on, it is refused in the same
+  database transaction, and nothing is left at a step that is gone (`lib/built/turns.test.mjs`).
+- **Our words never show a property's id** (`lib/built/words.js`, `called` in `lib/built/manifest.js`).
 
 - The page asks the frame for a sign of life. One that stops answering is taken off the screen, said plainly, with the
   version before offered. An error is said under the piece. Each is kept through the store, for our private page later.
@@ -199,6 +227,7 @@ on with no policy, and is reached by the server only.
 |---|---|
 | `built_business` | One line a business: the line every write waits its turn on, the counts ids are made from, the stamp, when a Build screen was last open, and the last morning its reminders were looked at |
 | `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `rev`, when it was taken out |
+| `built_kinds` | For each kind, the marks that say whose sight it takes (section 3). Only ever added to |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
 | `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `rev`. One index gives a name to one thing among those that stand |
 | `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev` |
@@ -226,7 +255,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   that browser in as the owner; `/as/warehouse#business?piece=p1` signs one in as a role.
 - `node scripts/trial/mcp.mjs <link>` lists the tools. `node scripts/trial/mcp.mjs <link> <tool> args.json` calls one.
   `software_write` takes `--files <folder>` too, with the files as they are.
-- `#business?piece=new` in the app opens the next piece written, `piece=p1` that one, `piece=all` lists them. software_check needs one of these
+- `#business?piece=new` in the app opens the next piece written, `piece=p1` that one, `piece=all` lists them, as Build does. software_check needs one of these
   open. `node scripts/trial/screen.mjs http://127.0.0.1:4267 piece=new --shot screen.png` keeps one open with nobody at it.
 - `npm run verify:frame` runs the pieces that mean harm, in real Chrome (about 100 seconds).
 

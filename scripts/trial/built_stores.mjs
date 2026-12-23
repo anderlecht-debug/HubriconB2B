@@ -4,7 +4,8 @@
  * scripts/trial/built_on_postgres.test.mjs does.
  *
  *   newStore()                an empty store, of whichever sort is asked for; .open() is another server on it
- *   over(pg)                  the same over a database from openTestDatabase(): { newStore, idFor(store, id) }
+ *   another(store)            another server on it with a connection of its own, as two of ours have
+ *   over(pg)                  the same over a database from openTestDatabase(): { newStore, another, idFor(store, id) }
  *   capped(db, most)          a db that hands over 1,000 lines at most and doesn't say so, as the live one does
  */
 import { randomUUID } from "node:crypto";
@@ -25,9 +26,12 @@ export function over(pg, { db = capped(pg.db) } = {}) {
     const s = Object.fromEntries(Object.entries(store).map(([k, fn]) => [k, k === "open" ? () => wrap(store.open(), known) : k === "reminding" ? async () => { const mine = new Map(await Promise.all([...known].map(async ([name, id]) => [await id, name]))); return (await fn()).filter((x) => mine.has(x.client)).map((x) => ({ ...x, client: mine.get(x.client) })); } : async (id, ...rest) => fn(await idFor(id), ...rest)]));
     ids.set(s, idFor); return s;
   };
-  return { newStore: () => wrap(databaseBuilt(db), new Map()), idFor: (s, id) => ids.get(s)(id) };
+  const known = new WeakMap(); let second = null;
+  const newStore = () => { const ours = new Map(), s = wrap(databaseBuilt(db), ours); known.set(s, ours); return s; };
+  return { newStore, async another(s) { const c = await (second ??= pg.server()); return wrap(databaseBuilt(capped(c.db)), known.get(s)); }, end: async () => { await (await second)?.end(); }, idFor: (s, id) => ids.get(s)(id) };
 }
 
 const pg = process.env.BUILT_STORE === "postgres" ? await openTestDatabase() : null, made = pg && over(pg);
-if (pg) after(() => pg.close());
+if (pg) after(async () => { await made.end(); await pg.close(); });
 export const newStore = () => (made ? made.newStore() : memoryBuilt());
+export const another = async (s) => (made ? made.another(s) : s.open());

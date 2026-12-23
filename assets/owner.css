@@ -2928,8 +2928,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); flex-wrap: wrap; }
 .md-top h1 { margin: 0; font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; line-height: var(--l-24); }
 .md-line { margin: 0; max-width: var(--measure); font-size: var(--t-14); color: var(--ink-2); }
-/* whose software this is stands over it always, however far down the page somebody is, and whatever is drawn in it */
-.md-by { position: sticky; top: 0; z-index: 4; margin: 0; padding: var(--s-2) 0; max-height: 70dvh; overflow-y: auto; background: var(--paper); box-shadow: 0 1px 0 var(--rule); font-size: var(--t-14); color: var(--ink-2); }
+/* whose software this is stands over it always, however far down the page somebody is, and whatever is drawn in it: under our own bar, never on it */
+.md-by { position: sticky; top: 40px; z-index: 3; margin: 0; padding: var(--s-2) 0; max-height: 70dvh; overflow-y: auto; background: var(--paper); box-shadow: 0 1px 0 var(--rule); font-size: var(--t-14); color: var(--ink-2); }
 .md-shut { font-size: var(--t-14); color: var(--ink-2); }
 .md-shut > * { margin: var(--s-2) 0 0; max-width: var(--measure); }
 .md-by summary, .md-shut summary { width: fit-content; cursor: pointer; list-style: none; }
@@ -2975,6 +2975,11 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-remind details { width: 100%; }
 .md-remind details label { margin: var(--s-1) var(--s-4) 0 0; }
 .md-remind summary { width: fit-content; cursor: pointer; }
+.md-news h3 { margin: 0 0 var(--s-1); font-size: var(--t-14); font-weight: var(--strong); }
+.md-news ul { margin: 0; padding-left: var(--s-4); }
+.md-news li span { color: var(--ink-3); }
+.md-news label { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+.md-pick[hidden] { display: none; }
 .md-sheets { display: grid; gap: var(--s-3); }
 .md-sheets:empty { display: none; }
 .md-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: 6px; background: var(--paper-3); font-size: var(--t-14); }

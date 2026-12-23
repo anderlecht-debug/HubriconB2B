@@ -26,7 +26,7 @@ export function connectorDb({ db, store, id, business, now }) {
       return [{ client_id: id, company_name: business, status: "active", key_id: "invented" }];
     },
     async mcp_hubris() {
-      const c = store.inputsOf[id] ?? {}, held = await store.inputs(id);
+      const c = store.inputsOf[id] ?? {}, held = c.setup ? await store.inputs(id).catch(() => ({})) : {};   // as the database answers it: with no file in, an empty list
       const inputs = KINDS.filter((k) => c[k]).map((kind) => ({ kind, name: c[kind].name ?? null, rows: c[kind].rows, updated_at: c[kind].at ?? null }));
       if (c.setup) inputs.push({ kind: "setup", name: null, rows: c.setup, updated_at: held.setupAt ?? null });
       return structuredClone({ client_id: id, inputs, orders: [] });

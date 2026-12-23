@@ -77,7 +77,7 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 let view = null;
 // #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Build)
 const accountNow = () => { if (!location.hash.startsWith("#account=")) return null; const n = location.hash.slice(9).replace(/\+/g, " "); try { return decodeURIComponent(n); } catch { return n; } };
-const WAS = { yours: "built", record: "built" };
+const WAS = { yours: "built", record: "built", build: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
 const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
 /**
@@ -115,7 +115,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|piece)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|piece)=/.test(businessNow() ?? ""), early: /^(moved|thing|piece)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on

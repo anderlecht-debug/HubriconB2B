@@ -15,6 +15,18 @@ function narrow() {
   const m = Object.assign(document.createElement("meta"), { httpEquiv: "Content-Security-Policy", content: `frame-src ${location.origin}${FRAME}` });
   m.dataset.builtFrame = ""; document.head.append(m);
 }
+const tops = () => window.navigation?.entries?.().length ?? 0;
+/**
+ * Places a piece made in its own page stay in the way of Back when its frame goes before it took them back. The page goes to where the person was before
+ * this screen and straight here again, which lands on the first step of it: nobody sees that, and nothing here hears of it. Opened by its own link there
+ * is nowhere before it, so it goes back by as many as were made. many: how many, where nothing took any of them back; else null.
+ */
+async function unwind(many) {
+  const nav = window.navigation, here = nav?.currentEntry, was = here ? nav.entries()[here.index - 1] : null, hush = (e) => e.stopImmediatePropagation(), y = scrollY;
+  for (const e of ["popstate", "hashchange"]) addEventListener(e, hush, true);
+  try { if (was?.sameDocument) { await nav.traverseTo(was.key).finished; await nav.traverseTo(here.key).finished; } else if (many > 0) history.go(-many); await wait(150); } catch { /* the person went somewhere else meanwhile */ }
+  finally { for (const e of ["popstate", "hashchange"]) removeEventListener(e, hush, true); } if (scrollY !== y) scrollTo({ top: y, behavior: "instant" });
+}
 /** What every frame is given: the house's own colours, sizes and type from hubricon.css, and the parts kit. */
 async function shellOf() {
   if (shell) return shell;
@@ -31,7 +43,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   const trial = apart || empty ? [] : null;
   narrow();
   const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map();
-  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, inIt = -Infinity, stepped = 0;
+  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, inIt = -Infinity, stepped = 0, taken = false;
+  const began = history.length, topped = tops();
   const ready = new Promise((r) => { up = r; });
   frame.setAttribute("sandbox", "allow-scripts");
   frame.setAttribute("title", data.name);
@@ -39,6 +52,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   if (width) frame.style.width = `${width}px`;
 
   function stop() { if (over) return; over = true; removeEventListener("scroll", sight); removeEventListener("resize", sight); keys(false); hands(false); clearInterval(ticking); port?.close(); frame.remove(); up(false); for (const r of asked.values()) r(null); asked.clear(); }
+  /** Gone, and whatever it left in the way of Back with it. Fifty steps is all a browser holds: from there on a new one shows in nothing, so it is always looked at. */
+  const gone = async () => { const was = !over && !trial; stop(); if (was && (history.length !== began || tops() !== topped || began >= 50)) await unwind(taken ? null : history.length - began); };
   /** The time where the business is: the server's when this opened, and what has passed since. A saved "now" is always the server's own. */
   const nowThere = () => { const s = data.me.now, off = s.slice(16); return `${new Date(Date.parse(`${s.slice(0, 16)}Z`) + performance.now() - opened).toISOString().slice(0, 16)}${off}`; }, opened = performance.now();
   const answer = (id, m) => { if (!over) port.postMessage({ id, ...m }); };
@@ -63,6 +78,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
       if (!data.reads.includes(kind) || !key) return no(id, "Only a thing from the owner's files, of a kind this piece reads, can be opened.");
       // one press in it opens one thing. By itself it opens nothing, or Back would only ever lead here
       if (!trial) { if (performance.now() - press > PRESS) return no(id, "It tried to open something and nobody had pressed for it, so nothing was opened.", "press"); press = -Infinity; }
+      // the places it made in its own page go first: a frame that is taken away can't take them back any more
+      if (!trial) { const home = await ask("home", { home: true }, QUIET - 1000); if (over) return; if (!home) { await gone(); return on.filled?.(); } }
       on.open?.(kind, key); return answer(id, { ok: true });
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
@@ -87,13 +104,14 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (typeof m.tall === "number") return grow(m.tall);
     if (typeof m.redrawn === "boolean") return on.redrawn?.(m.redrawn);
     if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500));
-    const key = m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
+    const key = m.home === true ? "home" : m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }
   /** A place in its own page is a step for Back to go through. The frame takes each back as it is made, and a piece that goes on making them is stopped, once those it made are gone. */
   function back(on_) {
+    taken = true;
     if (on_) { took = performance.now(); if (settle !== null && !theirs()) undo(); }
-    const end = () => { if (!over) { stop(); on.filled?.(); } };
+    const end = () => { if (!over) { gone(); on.filled?.(); } };
     if (stepped > STEPS) { if (!on_) end(); return; } if (!on_) return;
     stepped += 1; if (stepped > STEPS) { port.postMessage({ quit: true }); return void setTimeout(end, 3000); }
     if (stepped === 1) setTimeout(() => { if (stepped <= STEPS) stepped = 0; }, 2000);
@@ -144,13 +162,13 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     const now = performance.now(); if (now - last > PING * 3) heard = now; last = now;   // this page itself was held up: that is not the piece's silence
     if (!frame.isConnected) { document.removeEventListener("visibilitychange", awake); return stop(); }
     if (document.hidden) return;
-    if (now - heard > QUIET) { document.removeEventListener("visibilitychange", awake); stop(); return on.hung?.(); }
+    if (now - heard > QUIET) { document.removeEventListener("visibilitychange", awake); gone(); return on.hung?.(); }
     port?.postMessage({ ping: (pings += 1) });
   }
   frame.addEventListener("load", () => {
     loads += 1;
     // it loads once. A second time it has tried to go somewhere else, or to start itself again without us
-    if (loads > 1) { stop(); return on.left?.(); }
+    if (loads > 1) { gone(); return on.left?.(); }
     const c = new MessageChannel(); port = c.port1; port.onmessage = (e) => { if (!over) said(e.data); };
     heard = performance.now();
     // "*": the frame has no address of its own to name. It is the only thing the port is ever given to
