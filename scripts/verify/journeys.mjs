@@ -342,58 +342,107 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "gap", says: "an owner says a gap in their own words, a list is ready, they keep it, and it is still there after a reload",
-    async go({ page, url, check, shot }) {
-      const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?";
+    surface: "app", name: "gap", says: "an owner says a gap in their own words and lands on what was built from it: the drawing of what it stands on and what it found; they turn it on there, and it is on after a reload and on Today",
+    async go({ page, url, check, shot, phone }) {
+      const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?", name = "Suppliers that went up";
+      const at = page.locator(`[data-build="${name}"]`), boxes = (label) => page.locator(".bw-c", { hasText: label }).locator(".bw-n");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
       await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
-      const keep = page.locator('[data-own-keep^="g:"]');
-      await keep.waitFor();
-      check("their own words are on the page", (await page.locator(APP).innerText()).includes("Norden put fasteners up again"), "not shown");
-      await shot("ready");
-      await keep.click();
-      await page.waitForSelector('[data-own-drop="Suppliers that went up"]');
+      await at.waitFor();
+      check("its address names it, and it is ready, not on", new URLSearchParams(page.url().split("?")[1]).get("build") === name && (await at.getAttribute("data-build-state")) === "ready", page.url());
+      check("their own words are on it", (await at.innerText()).includes("Norden put fasteners up again"), "not shown");
+      check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Your business").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("[data-wiring]").innerText());
+      check("no box claims a day it does not show on yet", !/Running/.test(await at.innerText()), await at.innerText());
+      const trace = page.locator("[data-trace]"), so = await trace.locator(".bw-so").innerText(), figures = (await trace.locator("tbody .is-n").allInnerTexts()).filter(Boolean);
+      check("one of them is followed back to lines of their files, in the figures its sentence says", figures.length >= 2 && figures.some((f) => so.includes(f)) && /line \d|lines/.test(await trace.locator(".bw-src").first().innerText()), `${figures.join(" ")} | ${so}`);
+      if (phone) {
+        await page.locator("[data-jump]").click();
+        await page.waitForFunction(() => { const r = document.querySelector("[data-found]").getBoundingClientRect(); return r.top >= -4 && r.top < innerHeight / 2; });
+        await page.evaluate(() => scrollTo(0, 0));
+      }
+      await page.waitForTimeout(900);   // its lines are drawn in as it opens
+      await shot("ready", { fullPage: true });
+      const other = page.locator(".bw-follow").first(), link = await other.getAttribute("href");
+      await other.click();
+      await page.waitForFunction((h) => location.hash === h && document.querySelector(".is-here"), link);
+      await page.waitForFunction((was) => document.querySelector("[data-trace] .bw-so")?.textContent !== was, so);
+      check("another one picked is followed instead", (await page.locator(".is-here .bw-who").innerText()).trim().endsWith((await trace.locator(".bw-on").innerText()).trim()), await trace.innerText());
+      await page.locator(".bw-acts [data-own-keep]").click();
+      await page.waitForFunction(() => document.querySelector("[data-build]")?.dataset.buildState === "on");
+      check("turned on, the same screen says so and when it shows", /^Turned on: Suppliers that went up\. It shows on Today/.test(await page.locator("[data-yours-said]").innerText()) && /Running/.test(await at.innerText()), await page.locator("[data-yours-said]").innerText());
       await page.reload({ waitUntil: "load" });
-      await page.waitForSelector("[data-gap-words]");
-      check("the list is still built after a reload", (await page.locator('[data-own-drop="Suppliers that went up"]').count()) === 1, "gone");
+      await at.waitFor();
+      check("it is still on after a reload", (await at.getAttribute("data-build-state")) === "on", await at.getAttribute("data-build-state"));
+      await shot("on", { fullPage: true });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const row = page.locator(`[data-built-row="${name}"]`);
+      await row.waitFor();
+      check("Built has it on a row of its own, with their words, running", (await row.getAttribute("data-state")) === "on" && (await row.innerText()).includes("Norden put fasteners up again"), await row.innerText());
+      await shot("built", { fullPage: true });
+      await row.locator("th a").click();
+      await at.waitFor();
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator("[data-own]").waitFor();
+      check("Today shows it on its day", /Suppliers that went up/.test(await page.locator("[data-own]").innerText()), await page.locator("[data-own]").innerText());
+      await page.locator("[data-own]").scrollIntoViewIfNeeded();
+      await shot("today");
+    },
+  },
+  {
+    surface: "app", name: "build-waits", says: "a list that waits on a file is drawn with that file's box open, says which file, and offers the button that sends it",
+    async go({ page, url, world, check, shot }) {
+      await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
+      await page.goto(`${url}/#business?build=Running+low`, { waitUntil: "load" });
+      const at = page.locator('[data-build="Running low"]');
+      await at.waitFor();
+      check("it says it waits, and nothing is claimed for it", (await at.getAttribute("data-build-state")) === "waits" && (await page.locator("[data-found]").count()) === 0, await at.innerText());
+      check("the file it waits on is the open box", /stock/i.test(await page.locator(".bw-c", { hasText: "Your files" }).locator(".bw-n.is-open").innerText()), await page.locator("[data-wiring]").innerText());
+      check("the button sends that file", (await at.locator("[data-upload]").count()) === 1 && /stock count/i.test(await at.locator(".yr-need").innerText()), await at.innerText());
+      await page.waitForTimeout(300);
+      await shot("waits", { fullPage: true });
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const row = page.locator('[data-built-row="Running low"]');
+      await row.waitFor();
+      check("its row in Built has the same button", (await row.getAttribute("data-state")) === "waits" && (await row.locator("[data-upload]").count()) === 1, await row.innerText());
       await shot("built");
     },
   },
   {
     surface: "app", name: "gap-meant", says: "an owner starts from an example about their own business, then says something Hubris isn't sure of, picks what they meant, and says another one a different way",
     async go({ page, url, check, shot }) {
-      const send = async () => {
+      const say = async (words) => {
+        if (words) await page.fill("[data-gap-words]", words);
         await page.click("[data-gap-form] button[type=submit]");
-        await page.waitForFunction(() => document.querySelector("[data-gap-said]")?.textContent);
-      };
+      }, back = async () => { await page.goto(`${url}/#built`, { waitUntil: "load" }); await page.waitForSelector("[data-gap-words]"); }, built = page.locator("[data-build]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
-      const box = await page.locator("[data-gap-words]").boundingBox(), rail = await page.locator(".yr-gaps").boundingBox();
-      check("the box they say it in is above their gaps", box.y < rail.y, `${box.y} against ${rail.y}`);
+      const box = await page.locator("[data-gap-words]").boundingBox(), table = await page.locator(".bt-all").boundingBox();
+      check("the box they say it in is above everything built", box.y < table.y, `${box.y} against ${table.y}`);
       await page.locator("[data-gap-try]").first().click();
       check("an example goes in the box, to be sent by them", (await page.inputValue("[data-gap-words]")).length > 10, await page.inputValue("[data-gap-words]"));
-      await send();
-      await page.locator('[data-own-p^="g:"]').first().waitFor();
-      await page.fill("[data-gap-words]", "who do I need to talk to about money");
-      await send();
+      await say();
+      await built.waitFor();
+      await back();
+      await say("who do I need to talk to about money");
       await page.locator(".yr-ask [data-gap-mean]").first().waitFor();
       check("it says it isn't sure", /not sure what you meant/.test(await page.locator(".yr-ask").innerText()), await page.locator(".yr-ask").innerText());
       await shot("asked");
       const name = await page.locator(".yr-ask [data-gap-mean] b").first().innerText();
       await page.locator(".yr-ask [data-gap-mean]").first().click();
-      await page.waitForFunction(() => /^Got it\./.test(document.querySelector("[data-gap-said]")?.textContent ?? ""));
-      check("what they picked stands beside their own words", (await page.locator(".yr-gap", { hasText: "who do I need to talk to about money" }).textContent()).includes(name), name);
-      await page.fill("[data-gap-words]", "my guys never get the packing right");
-      await send();
+      await built.waitFor();
+      check("what they picked opens, with their own words on it", (await built.getAttribute("data-build")) === name && (await built.innerText()).includes("who do I need to talk to about money"), await built.innerText());
+      await shot("picked");
+      await back();
+      await say("my guys never get the packing right");
       await page.locator(".yr-ask [data-gap-again]").click();
       check("their words are back in the box to change", (await page.inputValue("[data-gap-words]")) === "my guys never get the packing right", await page.inputValue("[data-gap-words]"));
-      await page.fill("[data-gap-words]", "which items sell slowest");
-      await send();
-      await page.locator('[data-own-p^="g:"]', { hasText: "Slowest sellers" }).waitFor();
-      check("the first way of saying it is gone", !(await page.locator(".yr-gaps").innerText()).includes("packing"), "both kept");
-      await shot("picked");
+      await say("which items sell slowest");
+      await page.locator('[data-build="Slowest sellers"]').waitFor();
+      await back();
+      check("the first way of saying it is gone", !(await page.locator(".bt-all").innerText()).includes("packing"), "both kept");
+      check("each thing they said is a row of the one table", (await page.locator(".bt-all").innerText()).includes("which items sell slowest"), await page.locator(".bt-all").innerText());
     },
   },
   {
@@ -660,7 +709,8 @@ await context.setOffline(true);
       await page.getByText("10 machines added").waitFor();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.reload({ waitUntil: "load" });
-      await page.locator('[data-own-keep^="g:"]').first().waitFor();
+      await page.locator('[data-built-row][data-state="ready"]', { hasText: "I walk the floor to find out" }).locator("th a").click();
+      await page.locator('[data-build-state="ready"]').waitFor();
       check("nothing is left to set up", await go.count() === 0, "still offered");
       check("the list they asked for is ready", /Press 1\b/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 300));
       await shot("ready");
@@ -892,39 +942,59 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "gap-built", says: "a gap on Today is plugged: one tap builds its list, the gap stays open and says so, the list opens with the gap on it, and it is still there after a reload",
+    surface: "app", name: "gap-built", says: "a gap on Today opens what we would build for it, already worked out; turned on there, the gap on Today says so, and it is still there after a reload",
     async go({ page, url, check, shot }) {
+      const name = "Cost went up more than price", gap = () => page.locator("[data-gap-row]").filter({ hasText: "your prices didn't" }).first(), panel = page.locator("[data-gap-panel]:visible");
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.waitForSelector("[data-gaps]");
-      const row = page.locator("[data-gap-row]").filter({ hasText: "your prices didn't" }).first(), title = await row.locator(".gp-w").innerText();
-      await row.click();
-      const panel = page.locator("[data-gap-panel]:visible");
-      await panel.getByRole("button", { name: "Build this" }).click();
-      await page.waitForFunction(() => /^Kept: /.test(document.querySelector("[data-first-said]")?.textContent ?? ""));
-      check("the gap they were on is still open, and says they keep it", (await panel.innerText()).includes("You keep this one") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
-      await shot("built");
-      await panel.getByRole("link", { name: "Cost went up more than price" }).click();
+      const title = await gap().locator(".gp-w").innerText();
+      await gap().click();
+      await panel.getByRole("link", { name: "Build this" }).click();
+      const at = page.locator(`[data-build="${name}"]`);
+      await at.waitFor();
+      check("it opens on its own screen, found on their files and not on yet", (await at.getAttribute("data-build-state")) === "ready" && (await page.locator(".bw-now li").count()) > 0, await at.innerText());
+      await shot("ready");
+      await page.locator(".bw-acts [data-own-keep]").click();
+      await page.waitForFunction(() => document.querySelector("[data-build]")?.dataset.buildState === "on");
+      check("it says it is on", (await page.locator("[data-yours-said]").innerText()).startsWith(`Turned on: ${name}.`), await page.locator("[data-yours-said]").innerText());
+      await shot("on");
+      await page.locator(".bw-all a", { hasText: "Work through them" }).click();
       await page.waitForFunction(() => /tool=/.test(location.hash));
       await page.waitForSelector("[data-room-body=business] table");
       check("the list opens with something on it", await page.locator("[data-room-body=business] tbody tr").count() > 0);
-      await shot("list");
-      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.reload({ waitUntil: "load" });
-      await page.locator('[data-own-drop="Cost went up more than price"]').waitFor({ state: "attached" });
+      await page.waitForSelector("[data-gaps]");
+      await gap().click();
+      check("the gap is still open, and says they have this one on", (await panel.innerText()).includes("You have this one on") && (await panel.locator("h3").innerText()) === title, await panel.innerText());
+      await shot("today");
     },
   },
   {
-    surface: "app", name: "gap-plan", says: "an ask bigger than a list is told what it would do, what it takes from each side, and where to start",
+    surface: "app", name: "gap-plan", says: "an ask bigger than a list opens its plan: what it would do, what is already in and what is missing, what each side brings, and where to start; then they say it another way",
     async go({ page, url, check, shot }) {
+      const words = "I need to schedule jobs on my machines so we stop missing due dates";
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.waitForSelector("[data-gap-words]");
-      await page.fill("[data-gap-words]", "I need to schedule jobs on my machines so we stop missing due dates");
+      await page.fill("[data-gap-words]", words);
       await page.click("[data-gap-form] button[type=submit]");
-      const plan = page.locator('[data-plan="schedule"]');
+      const plan = page.locator('[data-plan="schedule"]'), all = page.locator("[data-room-body=business]");
       await plan.waitFor();
-      const said = await plan.innerText();
-      check("it says what it would do, what it takes and where to start", ["What it would do", "From you", "From us", "You can start today"].every((w) => said.includes(w)), said);
-      await shot("plan");
+      const said = await all.innerText();
+      check("it says it is not built, what it takes from each side and where to start", ["Not built yet", "What it takes from you", "What it takes from us"].every((w) => said.toLowerCase().includes(w.toLowerCase())) && said.includes(words) && (await all.locator(".bw-need .ws-btn-1").count()) === 1, said);
+      check("what is missing is an open box, and nothing is said to run", (await page.locator(".bw-n.is-open").count()) >= 1 && !/Running/.test(said), said);
+      await page.waitForTimeout(900);
+      await shot("plan", { fullPage: true });
+      const at = page.url();
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      const row = page.locator('[data-built-row][data-state="plan"]', { hasText: words });
+      await row.waitFor();
+      await shot("built");
+      await row.locator("th a").click();
+      await plan.waitFor();
+      check("its row in Built opens the same plan", page.url() === at, `${page.url()} and ${at}`);
+      await page.getByRole("button", { name: "Say it another way" }).click();
+      await page.waitForFunction((w) => document.querySelector("[data-gap-words]")?.value === w, words);
     },
   },
   {
@@ -1662,8 +1732,8 @@ await context.setOffline(true);
       await page.locator('[name="every"]').selectOption("1");
       await settled();
       await shot("made", { fullPage: true });
-      await page.getByRole("button", { name: "Keep it", exact: true }).click();
-      await page.getByText("Kept: Who owes us. It shows on Today every Monday.").waitFor();
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Who owes us. It shows on Today every Monday.").waitFor();
       check("it opens as the tool it was shown as", (await app.locator(".ws-figure-v").first().innerText()) === figure && (await app.locator(".ws-tool-t").innerText()) === "Who owes us", await app.innerText());
       await shot("kept");
       // changed: one condition more, a column off, then put back
@@ -1693,6 +1763,8 @@ await context.setOffline(true);
       check("the change is kept, with the version before behind it", kept.every === 0 && kept.versions.length === 1 && kept.versions[0].every === 1, JSON.stringify(kept).slice(0, 300));
       page.on("dialog", (d) => d.accept());
       await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await page.locator('[data-built-row="Who owes us"] th a').click();
+      await page.locator(".bw-more summary").click();
       await page.locator('[data-own-back="Who owes us"]').click();
       await page.getByText("Put back: Who owes us").waitFor();
       check("put back, it is as it was", (await lists()).find((o) => o.name === "Who owes us").every === 1, "not put back");
@@ -1720,13 +1792,13 @@ await context.setOffline(true);
       await page.locator('[name="name"]').first().fill("Slowest to pay");
       await settled();
       await shot("from");
-      await page.getByRole("button", { name: "Keep it", exact: true }).click();
-      await page.getByText("Kept: Slowest to pay.").waitFor();
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Slowest to pay.").waitFor();
       await page.getByRole("link", { name: "Copy it" }).click();
       await page.locator("[data-shape-form][data-from]").waitFor();
       check("a copy has a name of its own", (await page.locator('[name="name"]').first().inputValue()) === "Slowest to pay copy", await page.locator('[name="name"]').first().inputValue());
-      await page.getByRole("button", { name: "Keep it", exact: true }).click();
-      await page.getByText("Kept: Slowest to pay copy.").waitFor();
+      await page.getByRole("button", { name: "Turn it on", exact: true }).click();
+      await page.getByText("Turned on: Slowest to pay copy.").waitFor();
       check("both are kept", (await lists()).filter((o) => o.name.startsWith("Slowest to pay") && o.recipe === "slow_payers").length === 2, (await lists()).map((o) => o.name).join(", "));
     },
   },
@@ -1739,18 +1811,22 @@ await context.setOffline(true);
       const lines = page.locator("[data-shelf-says]:visible"), find = page.locator("[data-shelf-find]");
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await find.waitFor();
-      check("all 60 are there, a line each", (await lines.count()) === MAX_OWN, `${await lines.count()}`);
+      check("all 60 are there, a row each", (await page.locator('[data-built-row][data-state="on"]:visible').count()) === MAX_OWN, `${await lines.count()}`);
+      check("the drawing holds eight, and says how many more are in the table", (await page.locator(".bw-c", { hasText: "What we built" }).locator(".bw-n").count()) === 8 && /52 more in the table under this/.test(await page.locator(".bw-left").innerText()), await page.locator(".bw").innerText());
       await shot("built");
       await find.fill("bought LATELY");
       check("a word finds one", (await lines.count()) === 1 && /1 found/.test(await page.locator("[data-shelf-none]").innerText()), `${await lines.count()}`);
-      await lines.first().locator("summary").click();
-      await lines.first().locator('[name="group"]').fill("money coming in");
       await shot("found");
-      await lines.first().getByRole("button", { name: "Put it there" }).click();
+      await lines.first().locator("th a").click();
+      await page.locator(".bw-more summary").click();
+      await page.locator('.bw-group [name="group"]').fill("money coming in");
+      await page.getByRole("button", { name: "Put it there" }).click();
       await page.getByText("Who bought lately is in Money coming in.").waitFor();
-      check("it is in the group already there", (await store.inputs(id)).own[13].group === "Money coming in" && (await lines.count()) === 1, "not grouped");
+      check("it is in the group already there", (await store.inputs(id)).own[13].group === "Money coming in", "not grouped");
+      await page.goto(`${url}/#built`, { waitUntil: "load" });
+      await find.waitFor();
       await find.fill("zebra");
-      check("a word none of them says is said", /None of your tools say that/.test(await page.locator("[data-shelf-none]").innerText()), "nothing said");
+      check("a word none of them says is said", /Nothing here says that/.test(await page.locator("[data-shelf-none]").innerText()), "nothing said");
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.locator("[data-own]").waitFor();
       check("Today shows eight in full and a way to the rest", (await page.locator("[data-own] [data-own-i]").count()) === 8 && /52 more lists today/.test(await page.locator(".ow-own-more summary").innerText()), "not eight");
@@ -1910,7 +1986,7 @@ await context.setOffline(true);
 
       // a view kept is a list like any other
       await page.click("[data-own-keep]");
-      await page.waitForFunction(() => /Kept: Machines by next service/.test(document.querySelector("[data-yours-said]")?.textContent ?? ""));
+      await page.waitForFunction(() => /Turned on: Machines by next service/.test(document.querySelector("[data-yours-said]")?.textContent ?? ""));
       check("kept, it is one of the owner's lists", (await store.inputs(id)).own.some((o) => o.name === "Machines by next service"), "not kept");
       await page.goto(`${url}/#business?tool=Machines+by+next+service`, { waitUntil: "load" });
       await page.waitForSelector("[data-calendar]");
@@ -2019,6 +2095,14 @@ await context.setOffline(true);
           const seen = await page.locator(APP).innerText();
           check(`${role}: ${href} shows ${sees ? "no cost" : "no dollar"}`, sees ? !/unit cost|last cost|left after cost|margin/i.test(seen) : !money.test(seen), seen);
           if (!i) await shot(`${role}-list`);
+          await page.click("text=Back to Today");
+          await page.waitForSelector("[data-staff]");
+          // how the same list is built, by its address: what it stands on, cut to what they may see, and nothing to change it by
+          await page.evaluate((h) => { location.hash = h; }, href.replace("tool=", "build="));
+          await page.locator("[data-wiring]").waitFor();
+          const built = await page.locator(APP).innerText();
+          check(`${role}: how it is built shows ${sees ? "no cost" : "no dollar"}, not the owner's words, and no button that changes it`, (sees ? !/unit cost|last cost|left after cost|margin|supplier bill/i.test(built) : !money.test(built)) && !/You said|You asked/.test(built) && !(await page.locator("[data-own-keep], [data-own-drop], .bw-acts").count()), built);
+          if (!i) await shot(`${role}-build`, { fullPage: true });
           await page.click("text=Back to Today");
           await page.waitForSelector("[data-staff]");
         }
