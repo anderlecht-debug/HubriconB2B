@@ -28,14 +28,14 @@ gaps disagree with this order, theirs win.
 
 ## What the buying test showed
 
-[measured on invented companies, `node scripts/trial/buying_bench.mjs`, 2026-12-22: two companies, three runs each, 26 weeks. How much stood on the shelf the first day and how long suppliers take are invented for the test.]
+[measured on invented companies, `node scripts/trial/buying_bench.mjs`, 2026-12-23: two companies, three runs each, 26 weeks. How much stood on the shelf the first day and how long suppliers take are invented for the test.]
 
 | Company, spare stock on the first day | Lines sold short: the owner, the app | Average on the shelf: the owner, the app |
 |---|---|---|
-| Wholesaler, 1 week | 10.2%, 1.5% | $40,319, $82,264 |
-| Wholesaler, 2 weeks | 3.4%, 1.1% | $68,482, $84,909 |
-| Wholesaler, 4 weeks | 0.6%, 0.9% | $135,395, $91,903 |
-| Maker, 1 week | 13.2%, 3.2% | $40,059, $71,360 |
+| Wholesaler, 1 week | 10.2%, 1.5% | $40,319, $82,297 |
+| Wholesaler, 2 weeks | 3.4%, 1.1% | $68,482, $84,941 |
+| Wholesaler, 4 weeks | 0.6%, 0.9% | $135,395, $91,927 |
+| Maker, 1 week | 13.2%, 3.2% | $40,059, $71,326 |
 | Maker, 2 weeks | 2.4%, 1.3% | $60,257, $75,762 |
 | Maker, 4 weeks | 0.0%, 1.3% | $119,585, $83,008 |
 
@@ -43,12 +43,12 @@ gaps disagree with this order, theirs win.
   It is not better on both at once.
 - **Before, ordering once a week from the app was worse than the owner.** The app's low list was made for someone who
   looks every day, and sold 7.7% to 18.5% of lines short [measured]. Orders now last until next week's would arrive.
-- **A person has 2.7 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
-  It was 0.7 until 2026-12-22 [measured] [count]. A line now also says when last year's season, a sale there twice or an order due near the
-  count could change it (`docs/build/DOCUMENTS.md`). These companies have no seasons in them, so that reason is noise here.
-  Presses did not change: 2. At 10 seconds a line [inference, nobody was timed] that is 1.7 minutes before and 0.5 now.
-- **The lines pointed at for their sales are the riskier ones, and most are still fine.** The pace was wrong by half or
-  more in 19.3% of them, against 3.0% of the rest [measured].
+- **A person has 1.9 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
+  Of 9,404 lines in the runs [measured] [count], 473 are marked for last year's season, 247 for an order that is overdue, 170 for one due near the count and 17
+  for a sale there twice. These companies have no seasons in them, so the first reason is noise here. Another 139 say "About" [measured] [count].
+  Presses did not change: 2. At 10 seconds a line [inference, nobody was timed] that is 1.7 minutes before and 0.3 now.
+- **The lines pointed at for their sales are a little riskier, and most are fine.** The pace was wrong by half or
+  more in 6.1% of them, against 3.3% of the rest [measured].
 - Files with mistakes in them are `scripts/trial/counts_bench.mjs`'s (`docs/build/DOCUMENTS.md`).
 - Not in the test: a wrong count, stock lost or broken, packs and smallest orders, and an owner changing a number.
 

@@ -133,7 +133,7 @@ Today and in every kept list, and fails on one the files don't bear out: run it 
 ### This week's orders
 
 `node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
-asks whether each number is right in files as people keep them, how often it says so where it isn't (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+asks whether each number is right in files as people keep them, how often it says so where it isn't; `--easy` runs the plainer shops its first limit was set on (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
 
 ### Gap by gap
 

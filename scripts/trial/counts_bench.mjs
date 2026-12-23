@@ -8,6 +8,7 @@
  * nothing from lib/stock.js or lib/came.js.
  *
  *   node scripts/trial/counts_bench.mjs [--shops 2000] [--from 1]   about 20 seconds; writes .cache/trial/counts_bench.json
+ *   node scripts/trial/counts_bench.mjs --easy                       the shops without what was added on 2026-12-22
  *   node scripts/trial/counts_bench.mjs --shop 41                    one shop: every item that differs, and its story
  *
  * A shop is exact when every quantity is the right one, to the unit. Else each item that differs either says so by name
@@ -40,13 +41,15 @@ function random(seed) {
   return { u, int, one: (xs) => xs[int(0, xs.length - 1)], yes: (p) => u() < p };
 }
 
-/** One shop: what really happened, and the files its owner keeps of it. */
-export function shopOf(seed) {
+/** How many suppliers send the bill with the goods. */
+const AT_ONCE = 0.75;
+/** One shop: what really happened, and the files its owner keeps of it. newer: false leaves out what was added on 2026-12-22, for the shops the limit of 2 in 300 was set on. */
+export function shopOf(seed, { newer = true } = {}) {
   // the second stream is for what was added on 2026-12-22, so the shops from before then keep their stories
-  const r = random(seed), extra = random(seed + 5e6), { int, one, yes } = r, today = one([0, 1, 2, 3, 3, 4, 6, 10]), long = yes(0.12), start = long ? -480 : yes(0.15) ? -int(30, 90) : -int(112, 170);
+  const r = random(seed), extra = newer ? random(seed + 5e6) : { yes: (p) => p === AT_ONCE }, { int, one, yes } = r, today = one([0, 1, 2, 3, 3, 4, 6, 10]), long = yes(0.12), start = long ? -480 : yes(0.15) ? -int(30, 90) : -int(112, 170);
   const marks = one([1, 1, 0.5, 0]), jitter = yes(0.5), hasPos = yes(0.88), names = [...NAMES].sort(() => r.u() - 0.5), rows = [], bills = [], pos = [], sheet = [], made = [], story = [];
   let line = 1, number = 1000;
-  const suppliers = SUPPLIERS.slice(0, int(1, 3)).map((name) => ({ name, lead: int(4, 21), every: int(9, 26), orders: [], bills: extra.yes(0.75) ? "at once" : extra.one(["late", "monthly", "monthly", "one line a month"]), owed: [] }));
+  const suppliers = SUPPLIERS.slice(0, int(1, 3)).map((name) => ({ name, lead: int(4, 21), every: int(9, 26), orders: [], bills: extra.yes(AT_ONCE) ? "at once" : extra.one(["late", "monthly", "monthly", "one line a month"]), owed: [] }));
   const items = Array.from({ length: int(2, 6) }, (_, i) => {
     const cost = int(100, 2000), item = { code: `${one(["A", "B", "HX"])}-${10 + i}${one(["", "B", " X"])}`, what: names[i], supplier: one(suppliers), cost, price: Math.round(cost * 1.6), often: one([1, 0.7, 0.4, 0.15]), size: int(5, 40), sales: [], came: [], coming: [], tags: new Set() };
     item.pace = item.often * item.size * 5 / 7;
@@ -207,6 +210,7 @@ export function saidOf(shop) {
   for (const item of shop.items) {
     const key = (ont.get("item", item.code) ?? ont.get("item", item.what))?._key, row = b.state === "count" ? null : rows.get(key), marks = [];
     if (row?.check) marks.push(row.check.says);
+    if (row?.about) marks.push(row.about.says);
     const ask = b.ask.find((x) => x.key === key);
     if (ask) marks.push(ask.says);
     for (const x of b.out) if (x.key === key && x.check) marks.push(x.check.says);
@@ -220,27 +224,27 @@ export function saidOf(shop) {
     for (const u of b.unmatched) if (words(u.what) === words(item.what)) marks.push(`${u.po} matches nothing`);
     // a line of it dated after today is listed by name, whether or not the item has any other
     if (b.ahead.some((x) => words(x.what ?? "") === words(item.what))) marks.push("a line of it is dated after today");
-    out.set(item.code, { qty: ask ? null : row?.order_qty ?? 0, mark: marks, line: Boolean(row), check: Boolean(row?.check), short: Boolean(b.season.from) });
+    out.set(item.code, { qty: ask ? null : row?.order_qty ?? 0, mark: marks, line: Boolean(row), check: Boolean(row?.check), about: Boolean(row?.about), short: Boolean(b.season.from) });
   }
   return out;
 }
 
 export function judge(shop) {
   const said = saidOf(shop);
-  return shop.items.map((item) => { const right = rightOrder(item, shop).qty, got = said.get(item.code); return { code: item.code, right, got: got.qty, mark: got.mark, line: got.line, check: got.check, short: got.short, tags: [...item.tags] }; });
+  return shop.items.map((item) => { const right = rightOrder(item, shop).qty, got = said.get(item.code); return { code: item.code, right, got: got.qty, mark: got.mark, line: got.line, check: got.check, about: got.about, short: got.short, tags: [...item.tags] }; });
 }
 /** Off by this share or more is a wrong order; under it, a few units. */
 const FAR = 0.1;
-export function run({ shops = 2000, from = 1 } = {}) {
-  const t = { shops: 0, exact: 0, marked: 0, silent: 0, items: 0, items_marked: 0, items_silent: 0, items_far: 0, items_open: 0, far: 0, lines: 0, lines_check: 0, lines_check_wrong: 0, lines_wrong: 0, right: 0, right_marked: 0, plain: 0, plain_marked: 0, silent_shops: [], by: {} };
+export function run({ shops = 2000, from = 1, newer = true } = {}) {
+  const t = { shops: 0, exact: 0, marked: 0, silent: 0, items: 0, items_marked: 0, items_silent: 0, items_far: 0, items_open: 0, far: 0, lines: 0, lines_check: 0, lines_about: 0, lines_about_wrong: 0, lines_check_wrong: 0, lines_wrong: 0, right: 0, right_marked: 0, plain: 0, plain_marked: 0, silent_shops: [], by: {} };
   for (let seed = from; seed < from + shops; seed++) {
-    const all = judge(shopOf(seed)), wrong = all.filter((x) => x.got !== x.right && x.got !== null), silent = wrong.filter((x) => !x.mark.length), far = silent.filter((x) => Math.abs(x.got - x.right) >= FAR * Math.max(x.got, x.right));
+    const all = judge(shopOf(seed, { newer })), wrong = all.filter((x) => x.got !== x.right && x.got !== null), silent = wrong.filter((x) => !x.mark.length), far = silent.filter((x) => Math.abs(x.got - x.right) >= FAR * Math.max(x.got, x.right));
     t.items_far += far.length; if (far.length) t.far++;
-    for (const x of all) if (x.line) { const off = x.got !== x.right; t.lines++; if (x.check) t.lines_check++; if (off) t.lines_wrong++; if (off && x.check) t.lines_check_wrong++; }
+    for (const x of all) if (x.line) { const off = x.got !== x.right; t.lines++; if (x.check) t.lines_check++; if (x.about) { t.lines_about++; if (off) t.lines_about_wrong++; } if (off) t.lines_wrong++; if (off && x.check) t.lines_check_wrong++; }
     const open = all.length - all.filter((x) => x.got !== null).length;
     t.shops++; t[silent.length ? "silent" : wrong.length || open ? "marked" : "exact"]++; t.items_open += open;
     t.items += all.length; t.items_marked += wrong.length - silent.length; t.items_silent += silent.length;
-    for (const x of all) if (x.got === x.right) { t.right++; if (x.mark.length) t.right_marked++; if (!x.tags.length) { t.plain++; if (x.mark.length) t.plain_marked++; } }
+    for (const x of all) if (x.got === x.right) { const asks = x.mark.length > Number(x.about); t.right++; if (asks) t.right_marked++; if (!x.tags.length) { t.plain++; if (asks) t.plain_marked++; } }
     for (const x of far) { t.silent_shops.push({ seed, ...x }); for (const tag of x.tags.length ? x.tags : ["nothing odd"]) t.by[tag] = (t.by[tag] ?? 0) + 1; }
   }
   return t;
@@ -249,7 +253,7 @@ export function run({ shops = 2000, from = 1 } = {}) {
 if (process.argv[1] === here) {
   const arg = (k, d) => { const i = process.argv.indexOf(k); return i < 0 ? d : Number(process.argv[i + 1]); }, one = arg("--shop", null);
   if (one != null) {
-    const shop = shopOf(one);
+    const shop = shopOf(one, { newer: !process.argv.includes("--easy") });
     console.log(`Shop ${one}: today ${iso(shop.today)}, counted ${iso(shop.items[0].counted)}, files from ${iso(shop.start)}${shop.hasPos ? "" : ", no purchase orders kept"}`);
     const whole = ontologyOf(withMade(shop.inputs)), read = weekOf(whole.read, { asOf: whole.asOf, today: whole.day }).products, r1 = (x) => (x == null ? "-" : Math.round(x * 100) / 100);
     for (const item of shop.items) {
@@ -259,7 +263,7 @@ if (process.argv[1] === here) {
     for (const x of judge(shop)) console.log(`${x.got === x.right ? "right" : x.mark.length ? "MARKED" : "SILENT"}  ${x.code}: right ${x.right}, said ${x.got ?? "no number"}  [${x.tags.join(", ")}]  ${x.mark.join(" | ")}`);
     console.log(shop.story.join("\n"));
   } else {
-    const began = Date.now(), t = run({ shops: arg("--shops", 2000), from: arg("--from", 1) }), pct = (a, b) => `${(100 * a / Math.max(1, b)).toFixed(1)}%`;
+    const began = Date.now(), t = run({ shops: arg("--shops", 2000), from: arg("--from", 1), newer: !process.argv.includes("--easy") }), pct = (a, b) => `${(100 * a / Math.max(1, b)).toFixed(1)}%`;
     console.log(`${t.shops} invented shops, ${t.items} items, ${((Date.now() - began) / 1000).toFixed(0)} s`);
     console.log(`  exact, every item to the unit      ${t.exact}  ${pct(t.exact, t.shops)}`);
     console.log(`  wrong somewhere, and said so       ${t.marked}  ${pct(t.marked, t.shops)}`);
@@ -267,6 +271,7 @@ if (process.argv[1] === here) {
     console.log(`    of those, off by a tenth or more ${t.far}  ${pct(t.far, t.shops)}`);
     console.log(`  items: ${t.right} right, ${t.items_marked} wrong and said, ${t.items_open} given no number and told what is missing, ${t.items_silent} wrong with nothing said, ${t.items_far} of them by a tenth or more, ${t.silent_shops.filter((x) => x.short && x.tags.includes("season")).length} of those a season in a file too short to show it, which the card says of all of them`);
     console.log(`  Check the number: on ${t.lines_check} of ${t.lines} lines ordered, ${pct(t.lines_check, t.lines)}. Wrong: ${pct(t.lines_check_wrong, t.lines_check)} of the lines with it, ${pct(t.lines_wrong - t.lines_check_wrong, t.lines - t.lines_check)} of the lines without`);
+    console.log(`  About, said quietly: on ${t.lines_about} of ${t.lines} lines, ${pct(t.lines_about, t.lines)}. Wrong: ${pct(t.lines_about_wrong, t.lines_about)} of them, and ${pct(t.lines_wrong - t.lines_check_wrong - t.lines_about_wrong, t.lines - t.lines_check - t.lines_about)} of the lines with neither`);
     console.log(`  marked though right: ${pct(t.right_marked, t.right)} of right items; ${pct(t.plain_marked, t.plain)} of those with nothing odd in their files`);
     if (t.items_far) { console.log(`  what is in the files of those: ${Object.entries(t.by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(", ")}`); console.log(`  shops: ${t.silent_shops.slice(0, 40).map((x) => `${x.seed} (${x.code} ${x.right}/${x.got})`).join(", ")}`); }
     const out = path.join(path.dirname(here), "..", "..", ".cache", "trial"); mkdirSync(out, { recursive: true }); writeFileSync(path.join(out, "counts_bench.json"), JSON.stringify(t, null, 1));
