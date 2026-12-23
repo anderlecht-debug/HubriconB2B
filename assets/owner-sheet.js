@@ -40,6 +40,8 @@ export function mountSheet({ root, api, showSignin, redraw }) {
 
   function show() {
     const el = sheet();
+    const here = Boolean(undo) && undo.at === location.hash;
+    offer(el, here);
     if (!el) return;
     const kind = el.dataset.sheet, all = mine(kind), bad = new Map(wrong.map((w) => [id(w.key, w.property), w.say]));
     for (const b of boxes(el)) {
@@ -54,9 +56,21 @@ export function mountSheet({ root, api, showSignin, redraw }) {
     save.disabled = busy || !all.size;
     save.textContent = busy ? "Saving" : all.size ? `Save ${words(all.size)}` : "Save";
     el.querySelector("[data-forget]").hidden = !all.size;
-    el.querySelector("[data-undo]").hidden = undo?.kind !== kind || Boolean(all.size);
+    el.querySelector("[data-undo]").hidden = !(here || undo?.kind === kind) || Boolean(all.size);
     el.querySelector("[data-sheet-said]").textContent = said;
     showAway(el, all, bad);
+  }
+  /** The last question answered, its sheet is gone from the screen: what was saved can still be put back, in the line above. */
+  function offer(el, here) {
+    const was = root.querySelector("[data-sheet-after]"), at = root.querySelector("[data-business-said]");
+    if (el || !here || !at) { was?.remove(); return; }
+    const p = was ?? Object.assign(document.createElement("p"), { className: "bs-save" });
+    if (!was) {
+      p.dataset.sheetAfter = "";
+      const b = Object.assign(document.createElement("button"), { type: "button", className: "ws-btn", textContent: "Put them back" }), s = document.createElement("span");
+      b.dataset.undo = ""; s.setAttribute("role", "status"); p.append(b, s); at.after(p);
+    }
+    p.querySelector("button").disabled = busy; p.querySelector("span").textContent = said;
   }
   function take(b) {
     const all = mine(sheet().dataset.sheet), k = id(b.dataset.key, b.dataset.prop);
@@ -74,7 +88,8 @@ export function mountSheet({ root, api, showSignin, redraw }) {
    */
   function refill() {
     const el = sheet();
-    if (!el || el.dataset.ready) return;
+    if (!el) { if (undo?.at === location.hash && !root.querySelector("[data-sheet-after]")) show(); return; }
+    if (el.dataset.ready) return;
     el.dataset.ready = "1";
     if (where !== location.hash) { where = location.hash; if (!wrong.length) said = ""; }
     const all = mine(el.dataset.sheet), told = new Set(wrong.map((w) => id(w.key, w.property)));
@@ -165,9 +180,9 @@ export function mountSheet({ root, api, showSignin, redraw }) {
     show();
   });
   root.addEventListener("click", async (e) => {
-    const el = sheet();
-    if (!el || busy) return;
-    const kind = el.dataset.sheet;
+    const el = sheet(), back = undo && e.target.closest("[data-undo]");
+    if (busy || !(el || back)) return;
+    const kind = el?.dataset.sheet;
     const one = e.target.closest("[data-drop-one]");
     if (one) {
       const k = one.dataset.dropOne;
@@ -181,10 +196,10 @@ export function mountSheet({ root, api, showSignin, redraw }) {
     } else if (e.target.closest("[data-save]")) {
       const ok = await send({ kind, changes: [...mine(kind).values()] });
       if (!ok) return;
-      undo = ok.undo;
+      undo = { ...ok.undo, at: location.hash };
       await again(); show();
-    } else if (e.target.closest("[data-undo]") && undo) {
-      const ok = await send(undo);
+    } else if (back) {
+      const { at: _at, ...asked } = undo, ok = await send(asked);
       if (!ok) return;
       undo = null; said = "Put back as it was.";
       await again(); show();
