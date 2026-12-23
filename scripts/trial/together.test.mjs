@@ -342,8 +342,10 @@ async function another() {
 
 test("a yes and a no at the same instant leave one answer: the list, its row and what their AI is told all say it", async () => {
   const { w, at, asks, stands } = await another();
+  // each call waits its turn, and then runs whole: a wait inside a save that looks and then writes would be a storage no real one is
+  const whole = { ...w.store };
   let gap = 0;
-  for (const k of ["inputs", "putInput", "swapInput", "proposals", "moveProposal"]) { const f = w.store[k]; w.store[k] = async function (...x) { await new Promise((r) => setTimeout(r, (gap = (gap * 7 + 3) % 11))); return f.apply(this, x); }; }
+  for (const k of ["inputs", "putInput", "swapInput", "proposals", "moveProposal"]) w.store[k] = async (...x) => { await new Promise((r) => setTimeout(r, (gap = (gap * 7 + 3) % 11))); return whole[k](...x); };
   for (let i = 0; i < 5; i++) {
     const id = asks(), rs = await Promise.all([true, false].map((yes) => at.post({ proposal: { id, yes, over: "" } }))), is = stands(id);
     assert.equal(rs.filter((r) => r.status === 200).length, 1, JSON.stringify(rs.map((r) => [r.status, r.data.said ?? r.data.say])));
