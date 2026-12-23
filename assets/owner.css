@@ -2787,10 +2787,11 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ck p { margin: 0; font-size: inherit; line-height: var(--l-run); overflow-wrap: anywhere; }
 .ck-said mark { background: none; color: inherit; border-bottom: 2px solid var(--ws-orange); }
 .ck .ck-n { color: var(--ink-2); }
-.ck-left { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; line-height: var(--l-run); }
+.ck-left, .ck-took { display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; line-height: var(--l-run); }
 .ck-left li { border-left: 3px solid var(--ws-orange); padding-left: var(--s-3); overflow-wrap: anywhere; }
 .ck-more { display: grid; gap: var(--s-3); padding: var(--s-4) 0; }
 .yr-near-b small { color: var(--ink-3); font-size: var(--t-12); }
+.hb-took { color: var(--ink-2); }
 .hb-missed { border-left: 3px solid var(--ws-orange); padding-left: var(--s-3); }
 .hb-wf p { flex: 1 1 240px; margin: 0; align-self: center; color: var(--ink-2); line-height: var(--l-run); }
 .hb-tb .is-here > * { background: var(--ws-blue-wash); }

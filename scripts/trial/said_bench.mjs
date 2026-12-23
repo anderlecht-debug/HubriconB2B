@@ -5,7 +5,7 @@
  *
  *   right   the list, the piece of software or the limit the sentence asks for; or, where nothing we have answers it, nothing claimed.
  *           A list or a board counts here when it is held up beside their words, which is all that happens before their press
- *   wrong   another list or kind of answer, held up as the one
+ *   wrong   another list or kind of answer, held up as the one; or any whose "I took … to mean …" says something its list doesn't do (misTold)
  *   none    nothing held up where we have the right one: told it can't be made from those words yet, or only that they were kept
  *   unsure  asked back, nothing claimed (offered: the right one was among the choices)
  *
@@ -44,6 +44,12 @@ export function idOf(own) {
   return RECIPE[own.recipe] ?? READING[own.reading] ?? MEASURE[own.measure] ?? NAMED.find(([re]) => re.test(own.name))?.[1] ?? own.name;
 }
 
+/** Less is not stopped, stopped is not less, still is neither, a regular is not any customer, and slow to pay is not gone. Written apart from lib/taken.js, which it judges. */
+const LESS = /\b(?:less|fewer|smaller|slow\w* down|cut\w* back)\b/i, GONE = /\b(?:stopp\w*|quit\w*|quiet|silent|gone|any ?more)\b/i;
+export const notAlike = ({ said, as }) => (LESS.test(said) && /no order|none of it|not sold|stopped|quiet/i.test(as)) || (GONE.test(said) && /below|under their usual|biggest|days to pay/i.test(as)) || /\b(?:regulars?|loyal)\b/i.test(said.replace(/one of their regular items/i, "")) || (/\bstill (?:buy|order)/i.test(said) && /no order|none of it/i.test(as));
+/** Each phrase told back as words the list does not say, or as the thing it is not. */
+export const misTold = (took = [], shows = "") => took.filter((t) => !shows.toLowerCase().includes(t.as.toLowerCase()) || notAlike(t));
+
 let files = null;
 const inputsAt = (at) => (files ??= { a: withQuote(inputsOf(COMPANIES.ashgrove)), c: withQuote(inputsOf(COMPANIES.corvale)) })[at];
 /** What one sentence is answered with: the first answer, whatever else it says it heard, the choices offered, and what it says it left out. */
@@ -55,7 +61,7 @@ export function answered(words, at) {
   const near = (g.closest ?? [...(g.guess ? [{ key: null }] : []), ...(g.near ?? [])]);
   const choices = kind === "unsure" ? [...(listed ? [listed] : []), ...near.map((n) => (n.key == null ? null : INTENTS.some((i) => i.key === n.key) ? view({ means: n.key }).lists[0]?.id : n.kind ?? n.key)).filter(Boolean)] : [];
   const also = Array.isArray(g.also) ? g.also.map((x) => (x.kind === "list" ? { kind: "list", id: lists.find((l) => l.key === x.key)?.id ?? null } : { kind: x.kind, id: null })) : lists.filter((x) => x.key !== "g:g").map((x) => ({ kind: "list", id: x.id }));
-  return { main, also, choices, left: g.left ?? [], name: g.name };
+  return { main, also, choices, left: g.left ?? [], name: g.name, told: [g.check, ...(Array.isArray(g.also) ? g.also : []), ...(g.closest ?? [])].flatMap((x) => misTold(x?.took, x?.shows)) };
 }
 /** Whether an answer is a right one for one thing asked. */
 function fits(a, ids, kinds) {
@@ -67,7 +73,7 @@ function fits(a, ids, kinds) {
 export function score(set) {
   return set.map((s) => {
     const a = answered(s.words, s.at), k = s.asks.findIndex((ids, i) => fits(a.main, ids, s.kinds[i])), all = [a.main, ...a.also];
-    const as = a.main.kind === "unsure" ? (s.kinds.some((x) => x.includes("unsure")) ? "right" : "unsure") : k >= 0 ? "right" : a.main.kind ? "wrong" : "none";
+    const as = a.told.length ? "wrong" : a.main.kind === "unsure" ? (s.kinds.some((x) => x.includes("unsure")) ? "right" : "unsure") : k >= 0 ? "right" : a.main.kind ? "wrong" : "none";
     const offered = a.main.kind === "unsure" && s.asks.some((ids, i) => a.choices.some((c) => ids.includes(c) || (c === "software" && s.kinds[i].includes("software"))));
     const found = s.asks.filter((ids, i) => all.some((x) => x.kind && x.kind !== "unsure" && fits(x, ids, s.kinds[i]))).length;
     const extra = a.also.filter((x) => !s.asks.some((ids, i) => fits(x, ids, s.kinds[i]))).length;

@@ -10,15 +10,14 @@ import { gapsView } from "../../lib/owner_gaps.js";
 import { SURE_ENOUGH } from "../../lib/own_propose.js";
 import { COMPANIES } from "./companies.mjs";
 import { inputsOf } from "./ear.mjs";
-import { counts, score, setsOf } from "./said_bench.mjs";
+import { counts, misTold, score, setsOf } from "./said_bench.mjs";
 
 const sets = setsOf(), flat = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 /**
  * The most each set may get wrong, the fewest right, and the most told no where we have the list: raise a floor when it is passed, never
- * lower one. Lowered once, on purpose, on 2026-12-23 (right was 78, 78 and 54): a list whose sentence lacks the main thing they
- * asked for is no longer held up at all, so some right ones are not offered either (lib/covers.js cantBe). `none` holds what that costs.
+ * lower one. A phrase taken for something its list doesn't do counts as wrong too (misTold).
  */
-const HOLD = { tester: { wrong: 0, right: 67, none: 22 }, own: { wrong: 0, right: 66, none: 26 }, held: { wrong: 7, right: 42, none: 44 } };
+const HOLD = { tester: { wrong: 0, right: 79, none: 3 }, own: { wrong: 0, right: 81, none: 1 }, held: { wrong: 5, right: 54, none: 9 } };
 
 for (const [name, hold] of Object.entries(HOLD)) test(`${name}: nothing it did not mean is held up, and no more are told no than were`, () => {
   const rows = score(sets[name]), c = counts(rows);
@@ -40,4 +39,30 @@ test("the app and the owner's own AI get the same answer to the same words", () 
     if (g.kind === "list" && !g.waits) assert.deepEqual([p.name, p.guess ?? false, p.sure >= SURE_ENOUGH], [g.name, false, true], words);
     else assert.ok(!p || g.waits || (p.guess && p.sure < SURE_ENOUGH), `${words}: the app says ${g.kind}, the connector would build ${p?.name}`);
   }
+});
+
+/**
+ * 40 asks as owners talk, written before the code that lets different words through (scripts/trial/whole_asks.json, `want`): ok, we have the list;
+ * wide, we have it and it shows more than they asked; two, it could as well be either of two; no, nothing we have shows it.
+ */
+test("of 40 asks written first, a list we have is offered, one nothing shows is never held up, and one wider than asked says so", () => {
+  const f = inputsOf(COMPANIES.ashgrove), asks = JSON.parse(readFileSync(new URL("./whole_asks.json", import.meta.url), "utf8")).filter((a) => a.want), got = { offered: 0, refused: [], held: [], narrow: [], both: 0 };
+  assert.equal(asks.length, 40);
+  for (const { words, want } of asks) {
+    const [g] = gapsView({ ...f, gaps: [{ id: "g", words, at: f.asOf }] }).gaps, lists = (g.closest ?? []).filter((x) => x.kind === "list");
+    if (want === "no") { if (g.check) got.held.push(words); if (lists.length) got.held.push(`${words}: ${lists.map((x) => x.name)}`); continue; }
+    if (g.check || lists.length) got.offered++; else got.refused.push(words);
+    if (want === "wide" && g.check && !g.check.wide) got.narrow.push(words);
+    if (want === "two" && !g.check && lists.length > 1) got.both++;
+    assert.deepEqual([g.check, ...lists].flatMap((x) => misTold(x?.took, x?.shows)), [], words);
+  }
+  assert.deepEqual(got.held, []); assert.deepEqual(got.narrow, []);
+  assert.deepEqual(got.refused, ["where am i making the least money", "what should i be worried about with my money"]);
+  assert.ok(got.both >= 3, `${got.both}`);
+});
+
+test("a no says what comes nearest, and never the opposite", () => {
+  const f = inputsOf(COMPANIES.ashgrove), of = (words) => gapsView({ ...f, gaps: [{ id: "g", words, at: f.asOf }] }).gaps[0];
+  assert.equal(of("customers buying more on fridays than mondays").nearest.name, "Spending more");
+  for (const words of ["suppliers who dropped their prices", "customers who pay on time every time", "whos buying less welding wire then they used to", "customers still ordering like clockwork"]) { const g = of(words); assert.ok(g.stop, words); assert.equal(g.nearest ?? null, null, words); }
 });

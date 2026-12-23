@@ -44,21 +44,26 @@ we can make shows what they asked for, `open` is null and they stay in Build, to
 
 ## Nothing opens before their press
 
-A list that is not the one they asked for, offered as if it were, costs more trust than a question. Groups of like words are
-guesses, and every round of them let a new sentence through. So nothing made from typed words opens as finished
+A list that is not the one they asked for, offered as if it were, costs more trust than a question. So does a no to an owner whose
+list we have, only because they said it another way. So nothing made from typed words opens as finished
 (`lib/covers.js`, `checkScreen` in `lib/build_stage.js`). First, side by side:
 
 - **You said:** their own words, with the ones it doesn't cover underlined.
 - **What I'd open:** in one sentence, exactly what this list or board shows, read off the list itself, with its columns and its day.
-  A stretch or an amount read another way is said here too: "I count “a month” as" so many days.
-- **What it doesn't cover:** every phrase with a word in it that carries meaning and isn't in that sentence, itself or by its own
-  word form. No like words count. Listing too much is fine, missing one is not.
+  A stretch or an amount read another way is said here too, as in `I count “a month” as more than 30 days`.
+- **How I read your words**, in two parts. *What I took it to mean:* each thing they said another way, beside the list's own words for
+  it, as in `I took “behind on their bills” to mean invoices past their due day` (`lib/taken.js`). Like words may find the list, and every
+  use of one is shown here. Less and stopped are never alike, nor are a customer and a regular. *What this leaves out:* every other
+  phrase with a word that carries meaning and isn't in that sentence. Listing too much is fine, missing one is not. Where a second
+  condition is left out ("and", "but", "only"), it says the list shows more than they asked for.
 
 Then two buttons, "Yes, open it" and "That's not it". The press is kept with the sentence it was given for (`setup.opened`), so a
-list that has come to show something else is held up again. What it doesn't cover stays on the draft after it opens.
+list that has come to show something else is held up again. Both parts stay on the draft after it opens.
 
-- **It reverses the ask, or leaves out its point** (a comparison, an opposite, the thing to be counted): it is offered nowhere, not
-  even as near. They are told it can't be made from words here yet, with the part that is missing, and that their own AI can build it.
+- **The words contradict it:** an opposite, a comparison we don't make, a count or an amount the list doesn't give, or another thing
+  being listed. Then it is a no: the part that is missing, what comes nearest and that it isn't what they asked (never the opposite of
+  it), and that their own AI can build it. Words that are only different are never a no.
+- **It could be either of two lists** ("who is slipping"): both are shown with their sentences, and they choose.
 - **The second thing in one sentence** is said with what it shows and what it leaves out, and held up on its own.
 - **What they said on the call** is held up the same way. What they wished for is an ask and held to all of this; what gets in
   their way is a description, so a list for it is never dropped, only held up.
@@ -66,8 +71,8 @@ list that has come to show something else is held up again. What it doesn't cove
 - **The asks we wrote ourselves** (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
 - **A company they name** is no kind of thing to keep, so no board is called after one.
 
-`lib/covers.test.mjs` puts every ask tried so far through the app, 156 of them, and fails if one opens before a press or [sourced: scripts/trial/whole_asks.json] [count]
-if a word that means something is neither in the sentence nor in the part left out (`docs/build/PROVING.md`).
+`lib/covers.test.mjs` puts every ask tried so far through the app, 196 of them, and fails if one opens before a press or [sourced: scripts/trial/whole_asks.json] [count]
+if a word that means something is neither in the sentence, nor told back as what it was taken to mean, nor in the part left out (`docs/build/PROVING.md`).
 
 ## A name follows its rule
 

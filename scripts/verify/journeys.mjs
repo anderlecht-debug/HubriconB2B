@@ -472,7 +472,7 @@ export const JOURNEYS = [
       // held up beside their words before any of it opens (lib/covers.js)
       await page.locator("[data-check-screen]").waitFor();
       const held = await page.locator(".ck").innerText();
-      check("what they said, what it shows and what it leaves out stand side by side, and nothing is open", held.includes(words) && /What I'd open: Suppliers that went up/.test(held) && /What it doesn't cover[\s\S]*“Norden put fasteners up again”/.test(held) && (await page.locator("[data-build], [data-bs-table], [data-bs-on]").count()) === 0 && !/Here it is|working|ready/i.test(await page.locator(".tp-l").first().innerText()), held);
+      check("what they said, what it shows and what it leaves out stand side by side, and nothing is open", held.includes(words) && /What I'd open: Suppliers that went up/.test(held) && /This leaves out:[\s\S]*“Norden put fasteners up again”/.test(held) && (await page.locator("[data-build], [data-bs-table], [data-bs-on]").count()) === 0 && !/Here it is|working|ready/i.test(await page.locator(".tp-l").first().innerText()), held);
       check("two buttons: yes, and that's not it", (await page.locator(".ck .ow-row").first().locator("button").allInnerTexts()).join("|") === "Yes, open it|That's not it", (await page.locator(".ck .ow-row").first().innerText()));
       const cols = await page.locator(".ck-3 > div").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: e.scrollWidth - e.clientWidth }; }));
       check("the three are side by side, none of them cut", cols.length === 3 && cols.every((c, i) => c.y === cols[0].y && c.w <= 0 && (!i || c.x > cols[i - 1].x)), JSON.stringify(cols));
@@ -484,7 +484,7 @@ export const JOURNEYS = [
       check("it says it is being tried, on rows of their own, and that turning it on sends nothing", /Trying it on your numbers/.test(await at.innerText()) && (await at.locator("[data-bs-table] tbody tr:visible").count()) > 1 && (await page.locator(".hb-safe").innerText()) === "Turning it on sends nothing.", await at.innerText());
       await shot("ready");
       const said = await page.locator(".tp-l").first().innerText();
-      check("what it leaves out stays on it, and nothing claims to run yet", /It doesn't cover “Norden put fasteners up again”/.test(said) && !/Running|\bOn, every/.test(await at.innerText()), said);
+      check("what it leaves out stays on it, and nothing claims to run yet", /It leaves out “Norden put fasteners up again”/.test(said) && !/Running|\bOn, every/.test(await at.innerText()), said);
       await page.locator('[data-bs-tab="map"]').click();
       check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Your business").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("#bs-p-map").innerText());
       await boxes("What we built").first().click();
@@ -555,19 +555,32 @@ export const JOURNEYS = [
       await say();
       await built.waitFor();
       await back();
-      // held up, and it isn't what they meant: put away, nothing opened, their words kept
+      // two lists it could as well be: both with what they show, neither put first, and the one they press is held up
       await say("who is late paying");
+      await page.locator(".yr-last [data-gap-mean]").nth(1).waitFor();
+      const two = await page.locator(".yr-last").innerText();
+      check("words that mean two lists as readily show both, each with what it shows, and ask which", /It could be either of these\. Which did you mean\?/.test(two) && /Slow to pay\s+Customers that take over \d+ days to pay/.test(two) && /past their due day/.test(two) && (await built.count()) === 0, two);
+      await shot("which-one");
+      await page.locator('.yr-last [data-gap-mean="pay"]').click();
       await page.locator("[data-check-screen]").waitFor();
+      const picked = await page.locator(".ck").innerText();
+      check("the one they pick is held up beside their words like any other", /What I'd open: Slow to pay/.test(picked) && /I took “late paying” to mean take over \d+ days to pay/.test(picked) && (await built.count()) === 0, picked);
+      await back();
+      // held up, and it isn't what they meant: put away, nothing opened, their words kept
+      await say("who is behind on their bills");
+      await page.locator("[data-check-screen]").waitFor();
+      const read = await page.locator(".ck").innerText();
+      check("what their words were taken to mean is said in the list's own words", /I took “behind on their bills” to mean invoices past their due day/.test(read) && /Nothing you said is left out\./.test(read), read);
       await shot("held-up");
       await page.locator("[data-gap-not]").click();
       await page.getByText("Not that, then. Your words are kept.").waitFor();
-      check("that's not it: nothing opened, and their words are kept", (await built.count()) === 0 && (await page.locator(".yr-last").innerText()).includes("who is late paying") && (await page.locator("[data-gap-open]").count()) === 0, await page.locator(".yr-last").innerText());
+      check("that's not it: nothing opened, and their words are kept", (await built.count()) === 0 && (await page.locator(".yr-last").innerText()).includes("who is behind on their bills") && (await page.locator("[data-gap-open]").count()) === 0, await page.locator(".yr-last").innerText());
       await shot("not-it");
       const less = "whos buying less welding wire then they used to";
       await say(less);
       await page.locator(".yr-last [data-stop]").waitFor();
       const no = await page.locator(".yr-last").innerText();
-      check("one nothing here shows is said so, with the part that is missing, and no list is offered as if it were near", /I can't make that from words here yet\. The nearest I have doesn't show this part: “/.test(no) && (await page.locator(".yr-last [data-gap-open], .yr-last a[href*=\"build=\"]").count()) === 0, no);
+      check("one nothing here shows is said so, with the part that is missing, and no list is offered as if it were near", /I can't make that from words here yet\. What I have doesn't show this part: “/.test(no) && (await page.locator(".yr-last [data-gap-open], .yr-last a[href*=\"build=\"]").count()) === 0, no);
       for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
         await page.setViewportSize(size);
         await page.waitForTimeout(500);   // a new width draws the page again, once, 150 ms after it (assets/owner-app.js)
@@ -840,7 +853,7 @@ await context.setOffline(true);
       await page.click("[data-gap-form] button[type=submit]");
       const soft = page.locator(".is-soft"), app = page.locator("#bs-p-app");
       await page.locator("[data-check-screen]").waitFor();
-      check("held up first, it says it starts empty and what it leaves out", /It starts empty: nothing in it comes from your files\.[\s\S]*What it doesn't cover[\s\S]*“I walk the floor to find out”/.test(await page.locator(".ck").innerText()) && (await soft.count()) === 0, await page.locator(".ck").innerText());
+      check("held up first, it says it starts empty and what it leaves out", /It starts empty: nothing in it comes from your files\.[\s\S]*This leaves out:[\s\S]*“I walk the floor to find out”/.test(await page.locator(".ck").innerText()) && (await soft.count()) === 0, await page.locator(".ck").innerText());
       await shot("held-up");
       await page.locator("[data-gap-open]").click();
       await soft.waitFor();

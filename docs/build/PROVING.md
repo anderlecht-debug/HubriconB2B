@@ -116,18 +116,18 @@ rules were tuned on the same sentences.
 `node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer [measured]
 beside the right one: a list, a piece of
 software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong, unsure and not offered are never
-added up: wrong is another answer held up as the one, unsure claims nothing, and not offered is a no, or no answer, where we have the right list. No AI is asked.
+added up: wrong is another answer held up as the one, or an "I took … to mean …" that misstates its list, unsure claims nothing, and not offered is a no, or no answer, where we have the right list. No AI is asked.
 
-Since 2026-12-23 a list or board is only held up beside their words, and one that lacks the main thing they asked for is not offered.
-That took wrong answers down and right ones with them:
+Since 2026-12-23 a list or board is only held up beside their words. The first rule that day refused every list that lacked the main
+thing they said, which took right answers down with the wrong ones. The rule now refuses only what the words contradict, and says what the rest was taken to mean:
 
-| The three sets, before and since the rule | Right | Wrong | Not offered though we have it | Basis |
+| The three sets: before, the strict rule, now | Right | Wrong | Not offered though we have it | Basis |
 |---|---|---|---|---|
-| A tester's 98 | 80, now 67 | 0, now 0 | not counted before, now 22 | [measured: on invented sentences] [count] |
-| The builder's own 99 | 79, now 66 | 0, now 0 | not counted before, now 26 | [measured: on invented sentences] [count] |
-| The 118 once unseen | 54, now 42 | 12, now 7 | not counted before, now 44 | [measured: on invented sentences] [count] |
+| A tester's 98 | 80, 67, now 79 | 0, 0, now 0 | not counted, 22, now 3 | [measured: on invented sentences] [count] |
+| The builder's own 99 | 79, 66, now 81 | 0, 0, now 0 | not counted, 26, now 1 | [measured: on invented sentences] [count] |
+| The 118 once unseen | 54, 42, now 54 | 12, 7, now 5 | not counted, 44, now 9 | [measured: on invented sentences] [count] |
 
-Of the 163 that want a list we have, 103 were given it before the rule and 58 have it held up now. [measured: on invented sentences] [count] The scores below are from the day before the rule.
+Of the 163 that want a list we have, 103 were given it before, 58 had it held up under the strict rule and 101 have it held up now. [measured: on invented sentences] [count] The scores below are from the day before either rule.
 
 This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
 One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]
@@ -153,9 +153,9 @@ A test holds the wrong ones where they are, and holds the app and the owner's ow
 
 ### Nothing opens before their press
 
-`node --test lib/covers.test.mjs` puts 156 asks to the gap box as the app does (`docs/build/BUILD.md`). [sourced: scripts/trial/whole_asks.json] [count]
-It fails if a list or a board opens before a press, or if a word that means something is neither in the sentence beside their words nor
-in the part said to be left out. It reads the words with a reader of its own, not the product's.
+`node --test lib/covers.test.mjs` puts 196 asks to the gap box as the app does (`docs/build/BUILD.md`). [sourced: scripts/trial/whole_asks.json] [count]
+It fails if a list or a board opens before a press, or if a word that means something is neither in the sentence beside their words, nor
+told back as what it was taken to mean, nor in the part said to be left out. It reads the words with a reader of its own, not the product's.
 
 | Asks | Opened before a press | Basis |
 |---|---|---|
@@ -163,6 +163,7 @@ in the part said to be left out. It reads the words with a reader of its own, no
 | A tester's 17 | 0 | [measured: on invented sentences] [count] |
 | 24 written after it | 0 | [measured: on invented sentences] [count] |
 | A tester's 75 new ones, four opened wrong in silence before | 0 | [measured: on invented sentences] [count] |
+| 40 written before like words were let through | 0 | [measured: on invented sentences] [count] |
 
 It refuses more for that: 55 are held up to be pressed, 1 opens on what it would take, and 100 are told it can't be made from words [measured: on invented sentences] [count]
 here yet or asked for more. Some of those are right readings turned down.
