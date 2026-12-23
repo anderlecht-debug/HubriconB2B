@@ -122,7 +122,7 @@ export function shopOf(seed, { newer = true, wide = newer } = {}) {
         const comes = part ? [first, qty - first] : [qty - short];
         comes.forEach((q, i) => {
           if (lost || !(q > 0)) return;
-          if (days[i] <= today) item.came.push({ day: days[i], qty: q }); else item.coming.push(q);
+          if (days[i] <= today) item.came.push({ day: days[i], qty: q }); else { item.coming.push(q); if (ours) (item.made ??= []).push(q); }
           if (days[i] > today || (unbilled && done)) return;
           if (s.bills === "at once") return billed(item, Math.max(d + 1, days[i] + late), q, { from: s });
           if (s.bills === "late") billed(item, days[i] + extra.int(15, 30), q, { from: s });
@@ -135,6 +135,8 @@ export function shopOf(seed, { newer = true, wide = newer } = {}) {
         if (short) tell(item, "short", `${po} of ${iso(d)}: ${qty} asked, ${comes[0]} came`);
         kept.push({ item, qty, got: lost ? 0 : sum(comes.filter((q, i) => days[i] <= today)) });
       }
+      // one whose file says how many came says that it was ordered, and when
+      order.said = saysHowMany && !ours && kept.some((k) => k.got > 0);
       if (ours) {
         made.push({ n: made.length + 1, run: `r${made.length}`, po, supplier: s.name, day: iso(d), since: iso(Math.min(d, 0)), lead_days: s.lead, lines: kept.map(({ item, qty }) => ({ code: item.code, item: item.what, what: item.what, qty })) });
         for (const { item, qty } of kept) tell(item, "ours", `${po} of ${iso(d)}, ${qty}, due ${iso(d + lead)}`);
@@ -222,7 +224,7 @@ export function rightOrder(item, shop) {
   let spread = Math.sqrt((sum([...perDay.values()].map((q) => (q - pace) ** 2)) + (days - Math.min(days, perDay.size)) * pace ** 2) / (days - 1));
   // how long they take, over the last 12 marked in, else what they quote
   const known = shop.hasPos ? s.orders.filter((o) => o.received != null).sort((a, b) => a.received - b.received) : [], took = known.slice(-12).map((o) => o.received - o.day), measured = took.length >= 3, avg = sum(took) / took.length;
-  const lead = measured ? middle(took) : s.lead, off = measured ? Math.sqrt(sum(took.map((t) => (t - avg) ** 2)) / (took.length - 1)) : 0, ordered = [...new Set(known.map((o) => o.day))].sort((a, b) => a - b), apart = ordered.slice(1).map((d, i) => d - ordered[i]);
+  const lead = measured ? middle(took) : s.lead, off = measured ? Math.sqrt(sum(took.map((t) => (t - avg) ** 2)) / (took.length - 1)) : 0, ordered = [...new Set([...known, ...(shop.hasPos ? s.orders.filter((o) => o.said) : [])].map((o) => o.day))].sort((a, b) => a - b), apart = ordered.slice(1).map((d, i) => d - ordered[i]);
   const had = s.orders.some((o) => (shop.hasPos || o.ours) && today - o.day < 6), look = had ? 0 : 7, next = Math.max(apart.length >= 2 ? middle(apart) : 7, look), since = Math.min(14, Math.max(0, today - Math.max(0, item.counted)));
   // last year's weeks as they went, over the days this order has to last, beside the 16 before them
   if (item.season) {
@@ -231,7 +233,7 @@ export function rightOrder(item, shop) {
   }
   if (!(pace > 0)) return { qty: 0, pace };
   const safety = (t) => 1.645 * Math.sqrt(t * spread ** 2 + pace ** 2 * off ** 2), level = (t) => pace * t + safety(t);
-  const hand = item.count + sum(item.came.filter((x) => x.day > item.counted).map((x) => x.qty)) - sum(item.sales.filter((x) => x.day > item.counted).map((x) => x.qty)), have = hand + (shop.hasPos ? sum(item.coming) : 0);
+  const hand = item.count + sum(item.came.filter((x) => x.day > item.counted).map((x) => x.qty)) - sum(item.sales.filter((x) => x.day > item.counted).map((x) => x.qty)), have = hand + sum(shop.hasPos ? item.coming : item.made ?? []);
   const sums = { hand, have, pace, days, lead, off, look, next, since };
   if (have > level(lead + since + look)) return { qty: 0, ...sums };
   const need = Math.max(0, level(lead + since + next) - have), pack = item.box && !(item.casePack > 0 && item.casePack % item.box.n === 0) ? item.box.n : item.casePack ?? 1;

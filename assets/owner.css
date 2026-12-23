@@ -1324,6 +1324,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* many edits at once (lib/bulk_edit.js): a table with boxes in it, and the save bar that stays in sight */
 .bs { padding-bottom: var(--s-5); }
 .bs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); font-size: var(--t-14); }
+.bs-bar[hidden] { display: none; }
 .bs-bar input, .bs-bar select { font: inherit; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 .bs-bar a[aria-current] { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
 .bs-scroll { max-height: none; }
@@ -1429,6 +1430,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .by > .ws-actions + .by-from { padding-top: 0; }
 .by > .by-made:last-child, .by > .by-lead:last-child { padding-bottom: var(--s-3); }
 .by-made a, .by-from a { color: var(--blue-ink); }
+.bs-lead { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ink); }
 .by-old { margin: 0; font-size: var(--t-14); color: var(--ink); }
 .ws-tool-h + .by-old { margin-bottom: var(--s-3); }
 .by-l { margin: var(--s-2) 0 0; padding: 0; list-style: none; border-block: 1px solid var(--ws-rule); }

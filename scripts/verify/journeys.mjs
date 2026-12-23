@@ -1746,7 +1746,15 @@ await context.setOffline(true);
       await page.waitForSelector("form[data-paperwork]");
       const none = page.locator(".mk-left li", { hasText: "N-77" });
       check("the item is named with what is missing and a way to type how many", (await none.count()) === 1 && /gives no quantity/.test(await none.innerText()) && (await none.locator("a").innerText()) === "Type how many", await page.locator(".mk-left").innerText());
-      const about = page.locator(".by-about").first();
+      // no orders are on file, so how late each supplier bills is asked once, above the orders
+      const days = page.locator("[data-sheet=supplier] [data-prop=bill_days]"), marks = page.locator("[data-odd] .by-why", { hasText: "Say how many days after the goods they bill" }), before = await marks.count();
+      check("with no orders kept it asks how long after the goods each supplier bills", before > 0 && (await days.count()) > 0 && /How many days after the goods does the bill come\?/.test(await page.locator("[data-sheet=supplier]").innerText()), `${before} marked`);
+      await shot("bill-days", { fullPage: true });
+      for (let i = 0; i < (await days.count()); i++) await days.nth(i).fill("0");
+      await page.locator("[data-sheet=supplier] [data-save]").click();
+      await days.first().waitFor({ state: "detached" });
+      check("the answer clears every line it was asked for", (await marks.count()) === 0);
+      const about = page.locator("[data-pw-row]", { hasText: twice.what }).locator(".by-about");
       check("a small doubt is a quiet word, its reason closed until pressed", (await about.count()) === 1 && !(await about.locator("p").isVisible()));
       await about.locator("summary").click();
       check("one press gives the reason", /twice/.test(await about.locator("p").innerText()), await about.innerText());
@@ -1771,6 +1779,44 @@ await context.setOffline(true);
       await page.waitForSelector("form[data-paperwork]");
       check("the items stay in view, and none has a number", (await page.locator("[data-pw-row]").count()) > 0 && await page.$$eval("[data-pw-row]", (xs) => xs.every((x) => x.querySelector("[name=qty]").value === "" && !x.querySelector("[data-pw-tick]").checked)));
       await shot("old-orders", { fullPage: true });
+    },
+  },
+  {
+    surface: "app", name: "in-one-box", says: "what a supplier bills by the box and the shop sells one by one gets no number until the owner says how many are in a box, once; the order is then in whole boxes",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
+      const sold = new Map(), many = new Map();
+      for (const r of had.rows) if (r.when > back(end, 112) && r.qty > 0) sold.set(r.code, (sold.get(r.code) ?? 0) + r.qty / 16);
+      for (const b of had.bills) if (!b.credit && b.qty > 0) many.set(b.code, (many.get(b.code) ?? 0) + 1);
+      const items = [...new Map(had.bills.filter((b) => !b.credit && sold.get(b.code) > 5 && many.get(b.code) > 4).map((b) => [b.code, b])).values()].slice(0, 5), it = items[0], IN = 24;
+      // the same goods billed by the box of 24 at the price of a box, and nothing in the file that says so
+      await store.putInput(id, "bills", { name: "bills.csv", at, rows: had.bills.map((b) => (b.code === it.code ? { ...b, qty: Math.max(1, Math.round(b.qty / IN)), unitCents: b.unitCents * IN, cents: Math.max(1, Math.round(b.qty / IN)) * b.unitCents * IN } : b)) });
+      await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
+      await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [] });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="card:orders"]').click();
+      await page.waitForSelector("[data-buying=orders]");
+      const card = await page.locator("[data-buying]").innerText();
+      check("Today says one has no number yet, and doesn't say none is in doubt", /1 more has no number yet/.test(card) && !/puts a number in doubt/.test(card), card);
+      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.waitForSelector("form[data-paperwork]");
+      const ask = page.locator("[data-sheet=item]"), box = ask.locator("[data-prop=box_of]");
+      check("the screen asks how many are in one box, and what made it ask", (await box.count()) === 1 && (await ask.innerText()).includes("How many are in one box?") && (await ask.locator(".qt-why").innerText()).length > 20, await ask.innerText());
+      const row = page.locator("[data-pw-row]", { hasText: it.what });
+      check("and the item has no number until it is answered", (await row.count()) === 0);
+      await shot("asked", { fullPage: true });
+      await box.fill(String(IN));
+      await ask.locator("[data-save]").click();
+      await row.first().waitFor();
+      const says = await row.first().innerText(), qty = Number(await row.first().locator("[name=qty]").inputValue());
+      check("one answer gives the number, in whole boxes, and says both", qty > 0 && qty % IN === 0 && new RegExp(`${qty / IN} box(es)? of ${IN}`).test(says), `${qty}: ${says}`);
+      check("and it isn't asked again", (await page.locator("[data-prop=box_of]").count()) === 0);
+      await shot("answered", { fullPage: true });
+      await page.goto(`${url}/?again#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="card:orders"]').click();
+      await page.waitForSelector("[data-buying=orders]");
+      check("it is kept: Today has the number the next time too", !/no number yet/.test(await page.locator("[data-buying]").innerText()), await page.locator("[data-buying]").innerText());
+      await shot("next-time");
     },
   },
   {
