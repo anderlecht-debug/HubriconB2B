@@ -155,8 +155,8 @@ export function mountMade({ api, signin }) {
   /** A draft with lines for Today: what they would say of what is entered in it now. */
   async function today() {
     const mine = turn; if (!data?.draft || !data.today || !data.said) return;
-    const { status, data: d } = await post({ do: "today", piece: data.piece, n: data.n }).catch(() => ({ status: 0 })); if (status !== 200 || mine !== turn) return;
-    parts.today.replaceChildren(h("h2", {}, "What it will say on Today, once it is on"), d.today.length ? h("ul", {}, d.today.slice(0, 6).map((x) => h("li", {}, h("b", {}, x.on), x.says)), d.more ? h("li", {}, `and ${d.more} more in the next 30 days`) : null) : h("p", {}, "Nothing in the next 30 days, from what is entered so far."));
+    const { status, data: d } = await post({ do: "today", piece: data.piece, n: data.n, ...(seen ? { as: seen } : {}) }).catch(() => ({ status: 0 })); if (status !== 200 || mine !== turn) return;
+    parts.today.replaceChildren(h("h2", {}, `What it will say on ${seen ? `Today for ${data.roles.find((r) => r.id === seen)?.name ?? seen}` : "Today"}, once it is on`), (d.cant ?? []).map((c) => h("p", { class: "md-warn" }, `${quoted(c.title)} can't be on Today: ${c.why}.`)), d.today.length ? h("ul", {}, d.today.slice(0, 6).map((x) => h("li", {}, h("b", {}, x.on), x.says)), d.more ? h("li", {}, `and ${d.more} more in the next 30 days`) : null) : h("p", {}, "Nothing in the next 30 days, from what is entered so far."));
   }
   const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", backAsk) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }

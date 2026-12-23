@@ -22,7 +22,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
-| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. Checked and kept now; Today shows it from step 3 |
+| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. On Today once the piece is on, for as long as it is so (section 11) |
 | `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
 | `not` | What it doesn't do, in plain words |
 | `checks` | The names of the checks in `checks.js` |
@@ -398,6 +398,10 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   when it is crossed, and again only after it has been back under at a morning's look. A rule that is certainly the same one doesn't say again what it said.
 - **No more than is known.** It says the day and how far off it is, and never "overdue". A thing with no day, or one that can't be read as a day, is named on
   Today, in one line for all of them: there is no reminder for it. Names and the writer's words stand in quotes there as in the mail, said to be typed in or written by the owner's own Claude (the company's, to anyone else). No quote mark typed into one ends them (`inQuotes`). On Today the Day is the thing's own day, not the morning it was said. A name goes out as plain words with no address in it.
+- **The lines in `today`** stand in the same folder, for as long as they are so. The server works them out from what is entered each time somebody opens
+  Today (`onToday` in `lib/built/bridge.js`), so the software can be closed, and none of its code runs. Everybody it is open to sees them, and a rule that
+  turns on something a person may not see says nothing to them. They send no message. Where one adds up what a piece that was taken out kept,
+  `software_check` and the draft say so, and so does the owner's Today.
 - **On paper** Today prints the folder that is open as a list, with its day and why it is there, and none of the screen round it (`assets/owner.css`).
 - **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
   under a floor, a rule over the owner's files, and texts.
