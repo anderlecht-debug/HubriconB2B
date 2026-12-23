@@ -127,3 +127,21 @@ test("a clear heading beside it is the number, whatever was said of the other", 
   await co.send("a.csv", csv([...SALES, "Ref", "Invoice No"], week(2, (k, i) => 2000 + i).map((x, i) => [...x.row, `INV-${i}`])));
   assert.deepEqual((await co.inputs()).rows.map((r) => r.invoice), ["INV-0", "INV-1", "INV-2", "INV-3"]);
 });
+
+test("CASH under a clear heading is no number, and numbers that start again each year are two orders, not one", async () => {
+  for (const heading of ["Invoice No", "Num"]) {
+    const co = await company(), file = (rows) => csv([...SALES, heading], rows), own = heading === "Num" ? heading : null;
+    // a cash sale each week, to the same name, beside an invoice with a number
+    for (let k = 0; k < 3; k++) await co.send(`cash-${k}.csv`, file([["Cash sale", later("2026-05-04", k * 7), "", "", "Bolt", 1, 10, 10, "CASH"], ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => ["Bay Cab", later("2026-05-05", k * 7), "2026-06-30", "", `Part ${i}`, 1, 10, 10, 500 + k])]), own);
+    assert.equal((await co.inputs()).rows.filter((r) => r.who === "Cash sale").length, 3, heading);
+    // 101 and 102 of 2025, paid; then 101 and 102 of 2026, open, to the same customers
+    const year = await company();
+    await year.send("2025.csv", file([["Ash Mill", "2025-01-04", "2025-02-04", "2025-02-01", "Bolt", 1, 100, 100, 101], ["Bay Cab", "2025-01-05", "2025-02-05", "2025-02-01", "Bolt", 1, 100, 100, 102]]), own);
+    await year.send("2026.csv", file([["Ash Mill", "2026-01-04", "2026-02-04", "", "Bolt", 2, 100, 200, 101], ["Bay Cab", "2026-01-05", "2026-02-05", "", "Bolt", 3, 100, 300, 102]]), own);
+    const is = await year.inputs(), ont = ontologyOf(is);
+    assert.deepEqual([is.rows.length, owedOf(is), ont.things("order").map((o) => o.order).sort()], [4, 500, ["101", "101, 2025-01-04", "102", "102, 2025-01-05"]], heading);
+    // a credit on the first one, eight months on, is on it and no order of its own
+    await year.send("credit.csv", file([["Ash Mill", "2025-09-20", "", "", "Bolt", -1, 40, -40, 101]]), own);
+    assert.equal(ontologyOf(await year.inputs()).things("order").length, 4);
+  }
+});

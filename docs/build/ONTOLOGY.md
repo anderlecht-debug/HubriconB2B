@@ -570,6 +570,8 @@ Not yet: `/start`'s own page asks for the four columns by name, as before; only 
 A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
 place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
 is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
+A word with no figure in it (`CASH`) is no number. A number the same customer has again more than half a year on is another
+order, for numbers that start again each year: the earlier one is called by its first day too (`lib/model.js`).
 Where neither line has a number and the same item, for the same customer or supplier within a week, says another figure, nobody can
 tell a correction from a second order: the owner is asked before a line is kept, about each line, with one press where the answer is the same for them all.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
