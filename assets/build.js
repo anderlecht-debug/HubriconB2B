@@ -121,6 +121,9 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (off) return void move(off.dataset.knob, off.dataset.v);
     const talkNow = at("[data-bs-unfold]");
     if (talkNow) { const on = $(".is-soft").classList.toggle("is-talk"); talkNow.setAttribute("aria-expanded", String(on)); talkNow.textContent = on ? "Done changing" : "Change it"; if (on) $("#sw-change")?.focus(); return; }
+    // the part of their sentence it left out, asked for as a change to it
+    const part = at("[data-bs-part]");
+    if (part) { const box = $("[data-bs-words]"); if (box) { box.value = part.dataset.bsPart; box.form.requestSubmit(); } return; }
     if (at("[data-bs-fold]")) { open = !open; return dress(); }
     if (at("[data-bs-undo]")) { talk.lines = []; stage().dataset.as = ""; return void ask(hashOf({})); }
     for (const [attr, what] of PRESS) { const b = at(`[${attr}]`); if (b) { const d = await send(what(b), b); if (d) { talk.lines = []; taken(d); } return; } }
