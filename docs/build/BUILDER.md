@@ -208,25 +208,40 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   what. `sheet` on a kind says which heading fills what. Without it the headings are matched by their words. The owner can change either.
 - **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
   out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
-- **The same sheet again never doubles.** A line is matched by the property that names each thing, or with no such column by its words and days
-  together. What a line said last time is kept with the save, so a change somebody made here since isn't undone by an old sheet.
-- **What Hubricon numbers, no sheet fills**, so a new job from a sheet gets the next number. What is signed is closed to a sheet too: the rest of the
-  sheet still comes in, and which ones stayed is said.
-- **Take it back out** removes what it added and puts back what it changed. What was changed by hand since stays, and that is said.
+- **What stands in the sheet and is no value is said, by line** (`marks`, from `lib/formats.js`). A hidden line and one struck through aren't kept until
+  the owner ticks them. A hidden column is read and said, a hidden sheet isn't read and is said, and colored lines are named, since a color isn't read. A
+  formula that shows an error or was never worked out, and one box drawn over several lines, leave the box empty; the owner can have the box said on each.
+  Ditto marks are read as what stands above. Tabs under the same headings, a month on each, are read as one, and any of them can be picked alone.
+- **Every line is used, or left out and said.** The panel says how many lines there were, and names any it couldn't place.
+- **The same sheet again never doubles.** A line is matched by the property that names each thing. With no such column the whole line is matched first,
+  then its words and days where only one line and one thing here say them. What a line said last time is kept with the save, so a change somebody made here
+  since isn't undone by an old sheet.
+- **What can't be told is asked.** A new line beside one that is gone and differs in one thing is asked about: "Is this the same one, changed?" Until
+  they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed, each with a tick to do the same here.
+- **Money somebody isn't shown** is dropped from the kind before a sheet is read for them, so no change, count or right guess gives it away.
+- **Numbers.** The owner's own job numbers fill a numbered property as they are, blank ones get the next, and the next is past the highest. A number
+  another thing ever had is left out and said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
+  signed is closed to a sheet: the rest still comes in, and which ones stayed is said.
+- **Take it back out** removes what it added and puts back what it changed or took out. What was changed by hand since stays, and that is said.
 - **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
 - At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.
 
 ## 10. On paper, and as a spreadsheet
 
 - **Paper.** The page can't read the frame, and the browser's own Print doesn't wait. So the frame keeps telling the page what is drawn, as words, sizes
-  and a short list of tags (`assets/built-paper.js`). The page builds the sheet from that (`assets/made-paper.js`) when a print starts and takes it away
+  and a short list of tags (`assets/built-paper.js`). It says at once that something changed, and a moment later what is drawn now: printed in between,
+  the paper says it was still catching up. The page builds the sheet from that (`assets/made-paper.js`) when a print starts and takes it away
   after. Nothing the piece says is read as markup, an address or code. Hubricon's own bar and buttons are never on it.
 - **What prints** is what `hub.print` was given, else what is marked `data-page`, else the whole piece under its name. Only what is shown: a hidden
   column isn't on paper, and a price this person may not see never reached the frame. A `kit.table` prints every row, those behind "Show more" too.
-- **Letter paper, black on white.** Rows aren't cut across a page and headings repeat. A table of more than eight columns turns the sheet on its side.
+  Words the look adds (`::before`, `::after`, list markers, counters) are printed, and what is struck out is struck out.
+- **Letter paper, black on white**, white words on a dark bar too. Rows aren't cut across a page and headings repeat. A table of more than eight columns
+  turns the sheet on its side. A number, a day or an amount is never broken in two: what is too wide is turned on its side, then made smaller, down to half,
+  and past that the table is printed in parts with its first column on each.
   `data-sign` is a line to sign on.
 - **Spreadsheet.** `hub.sheet` sends rows the piece has read to `made { do: "file" }`. The server checks the person may open the piece and makes the file
   (`lib/built/file.js`, `docs/build/OUT.md`). At most 20,000 rows and 60 columns. A time is written in words.
-- **Only on a press.** The page asks the browser whether somebody just pressed (`navigator.userActivation`, on its own side), and lets one of each through
-  every 5 seconds. A key typed in the piece counts as a press to the browser, so a piece could open the print window while somebody types.
+- **Only on a press in the piece.** The frame tells the page of each press and key a person made in it, the piece has to be where the keys go, and the
+  browser has to agree somebody just pressed. One of each gets through every 5 seconds. The press in our own list that opened it doesn't count. A key typed in
+  the piece does, so a piece could open the print window while somebody types in it.
 - A run of the checks does neither, and says nothing is wrong.
