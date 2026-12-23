@@ -3,7 +3,7 @@
 // be markup, an address or code out here. The browser's own Print and hub.print both print this and nothing of Hubricon's. A frame can't press for a
 // person: whether somebody pressed is asked of the browser, on this side. Before it is printed the paper is held against the screen it came from
 // (assets/made-check.js), what came apart is set again, and what can't be is said at the top of the paper and before the print window.
-import { checker, inWords, seenIn } from "/assets/made-check.js";
+import { checker, counted, hollow, inWords, seenIn } from "/assets/made-check.js";
 
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
 const NUMBERS = /^[-+\d.,\s%eE]{1,60000}$/, SHAPES = { path: ["d"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "x2", "y1", "y2"], circle: ["cx", "cy", "r"], ellipse: ["cx", "cy", "rx", "ry"], polyline: ["points"], polygon: ["points"] }, PLACES = { d: /^[-+\d.,\sMmLlHhVvCcSsQqTtAaZzeE]{1,60000}$/, transform: /^matrix\([-+\d.,\seE]+\)$/ };
@@ -45,7 +45,7 @@ export function words(text) {
   const kept = text.replace(/[\u00a0\u2007\u202f]/g, " ");   // told by its look; written as it was
   for (const m of kept.matchAll(TOKEN)) {
     run += text.slice(at, m.index); at = m.index + m[0].length; const t = text.slice(m.index, at);
-    if (/\d/.test(t) && (t.length <= LONG || (t.length <= 40 && !/\p{L}{4}/u.test(t.replace(/^\p{L}+/u, ""))))) { flush(); const e = document.createElement("span"); e.className = "mdp-n"; e.textContent = t; nodes.push(e); numbers += 1; }
+    if (/\d/.test(t) && (t.length <= LONG || (t.length <= 40 && !/\p{L}{4}/u.test(t.replace(/^\p{L}+/u, ""))))) { flush(); const e = document.createElement("span"); e.className = "mdp-n"; e.dataset.run = ""; e.textContent = t; nodes.push(e); numbers += 1; }
     else if (/\S{25}/.test(t)) { flush(); for (let i = 0; i < t.length; i += PART) { if (i) nodes.push(document.createElement("wbr")); nodes.push(document.createTextNode(t.slice(i, i + PART))); } }
     else run += t;
   }
@@ -89,7 +89,7 @@ export function built(tree, on = { words: new Map(), nodes: new Map() }) {
     if (x.long) el.style.width = `${num(x.long, 20, 700)}px`;
     if (Array.isArray(x.bar)) { el.classList.add("mdp-bar"); el.style.width = `${num(x.bar[0], 0, 100)}%`; el.style.height = `${num(x.bar[1], 1, 40)}px`; }
     const kids = list(x.k, MOST);
-    kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
+    kids.forEach((y, i) => { if (typeof y !== "string") { const e = make(y, deep + 1); if (e) el.append(e); return; } const w = words(y); if (w.whole && kids.length === 1) { el.classList.add("mdp-n"); el.append(y); mark(ids[i], [el.firstChild, el.firstChild]); } else { if (typeof kids[i - 1] === "string") el.append(document.createComment("")); el.append(...w.nodes); if (w.nodes.length) mark(ids[i], [w.nodes[0], w.nodes.at(-1)]); } });
     // an amount in parts, its sign in one element and its figure in another, is one amount
     if (kids.length > 1 && kids.length < 5) { const t = el.textContent.trim(); if (t.length <= LONG && /\d/.test(t) && !/\s/.test(t)) el.classList.add("mdp-n"); }
     return el;
@@ -104,8 +104,15 @@ function inParts(table, room) {
   const wide = [...rows[0].cells].map((c) => c.offsetWidth), parts = []; let part = [], sum = wide[0];
   for (let i = 1; i < many; i += 1) { if (part.length && sum + wide[i] > room) { parts.push(part); part = []; sum = wide[0]; } part.push(i); sum += wide[i]; } parts.push(part);
   if (parts.length < 2) return false;
-  for (const [k, cols] of parts.entries()) { const t = table.cloneNode(true), on = new Set([0, ...cols]); t.querySelector("caption")?.remove(); for (const r of t.rows) [...r.cells].forEach((c, i) => { if (!on.has(i)) c.remove(); }); const cap = document.createElement("caption"); cap.textContent = `Part ${k + 1} of ${parts.length}`; t.prepend(cap); if (k) t.classList.add("mdp-next"); table.before(t); }
-  table.remove(); return true;
+  // the boxes themselves go into the parts, and only the names of the rows are said again beside each
+  const at = rows.map((r) => [...r.cells]), ours = (e) => { e.dataset.ours = ""; e.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id")); return e; }, name = (k) => { const c = ours(document.createElement("caption")); c.textContent = `Part ${k + 1} of ${parts.length}`; return c; };
+  let last = table; const homes = new Map(rows.map((r) => [r, r.parentElement]));
+  for (const [k, cols] of parts.entries()) if (k) {
+    const t = table.cloneNode(false), into = new Map(); t.classList.add("mdp-next"); t.append(name(k));
+    rows.forEach((r, i) => { const home = homes.get(r); if (home !== table && !into.has(home)) into.set(home, t.appendChild(home.cloneNode(false))); const row = r.cloneNode(false); row.append(ours(at[i][0].cloneNode(true)), ...cols.map((c) => at[i][c])); (into.get(home) ?? t).append(row); }); last.after(t); last = t;
+  }
+  const own = table.querySelector(":scope > caption"); if (own) { const e = ours(document.createElement("div")); e.textContent = `Part 1 of ${parts.length}`; own.append(e); } else table.prepend(name(0));
+  return true;
 }
 /** Each page as it will lie on paper: upright, on its side where it is too wide for that, and smaller where it is too wide for that. Nothing runs off it. */
 function fit(out) {
@@ -119,15 +126,22 @@ function fit(out) {
     for (let i = 0; z < 1 && i < 4; i += 1) { lay(p, PAPER.wide, z); if (!over(p)) break; z = Math.max(0.2, z * (p.clientWidth / p.scrollWidth)); }
   }
 }
+const SHEET = { page: 940, wide: 700 };   // px: how much of a sheet, upright and on its side, one page takes
 const ROOM = 1400;   // px: the widest a part stands on its side at two thirds of its size
 /** tree -> { tree, out: the paper, say: what isn't on it as it is on the screen, in words }. Laid out, held against the screen, and set again where it came apart. */
 let made = null;
 function prepare(tree, name) {
   if (made && made.tree === tree) return made;
+  // what came apart is set again as it stood. Should that lose a line, say one twice or leave pages empty, it is laid out plainly, and what isn't as on the screen is said
+  let got = laid(tree, name, true); if (!got) return null; if (got.wrong) got = laid(tree, name, false) ?? got;
+  return (made = { tree, out: got.out, say: got.say });
+}
+/** One way of laying it out: with what came apart set again (mend), or plainly. wrong: a line lost or doubled, or empty pages. */
+function laid(tree, name, mend) {
   const on = { words: new Map(), nodes: new Map() }, out = built(tree, on); if (!out) return null;
   // on the screen its name stands over the frame, so a whole piece takes it along; what a piece made to be a page says its own
-  if (tree.whole === true) { const h = document.createElement("h1"); h.textContent = name; (on.nodes.get(tree.pages.at(-1))?.closest(".mdp-page") ?? out.firstElementChild)?.prepend(h); }
-  out.classList.add("is-laid"); document.body.append(out); let say = [];
+  if (tree.whole === true) { const h = document.createElement("h1"); h.dataset.ours = ""; h.textContent = name; (on.nodes.get(tree.pages.at(-1))?.closest(".mdp-page") ?? out.firstElementChild)?.prepend(h); }
+  out.classList.add("is-laid"); document.body.append(out); let say = [], wrong = false;
   try {
     fit(out);
     if (Array.isArray(tree.seen)) {
@@ -136,13 +150,14 @@ function prepare(tree, name) {
       for (const id of list(tree.cells, MOST)) if (Number.isInteger(id) && !seen.has(id)) seen.set(id, { i: id, p: null, t: true, l: [], w: null, k: null, a: 0, z: 1 });
       for (const [id, e] of seen) { const p = pageOf.get(id) ?? all[0]; (mine.get(p) ?? mine.set(p, new Map()).get(p)).set(id, e); }
       const checks = all.map((p) => checker(p, mine.get(p) ?? new Map(), on)); let found = null;
-      for (let i = 0; i < 5; i += 1) { found = checks.map((c) => ({ check: c, ...c.look() })); if (i === 4 || !found.some((f) => f.bad.length || f.gone.length) || !found.map((f) => f.check.mend(f, ROOM)).some(Boolean)) break; fit(out); }
-      say = inWords(found);
+      for (let i = 0; i < 5; i += 1) { found = checks.map((c) => ({ check: c, ...c.look() })); if (!mend || i === 4 || !found.some((f) => f.bad.length || f.gone.length) || !found.map((f) => f.check.mend(f, ROOM)).some(Boolean)) break; fit(out); }
+      const high = (e) => { const p = e.closest(".mdp-page"); return (p.classList.contains("is-wide") ? SHEET.wide : SHEET.page) / Number(p.dataset.z || 1); }, times = counted(out, tree, seen, new Set(found.flatMap((f) => f.gone)), high), empty = [...out.children].some((p) => hollow(p, high(p)));
+      wrong = times.twice.length > 0 || times.missing.length > 0 || empty; say = inWords(found, { ...times, empty });
     }
     for (const p of out.children) { const z = Number(p.dataset.z); p.style.width = ""; delete p.dataset.z; if (z < 1) p.style.zoom = String(Math.floor(z * 1000) / 1000); if (z < 0.35) say.push(`${tree.whole === true || !p.querySelector("h1, h2") ? "This" : `"${p.querySelector("h1, h2").textContent.slice(0, 80)}"`} is so wide that it comes out very small on paper.`); }
   } catch { say = ["Hubricon couldn't compare this paper with the screen. Look it over before you use it."]; for (const p of out.children) p.style.width = ""; }
   finally { out.remove(); out.classList.remove("is-laid"); }
-  return (made = { tree, out, say });
+  return { out, say, wrong };
 }
 
 let now = null, once = null, title = null;

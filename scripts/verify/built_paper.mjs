@@ -8,6 +8,7 @@ import { checkManifest } from "../../lib/built/manifest.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf, listen } from "../trial/serve.mjs";
 import { openBrowser } from "./verify.mjs";
+import { pdfPages } from "./pdf_text.mjs";
 
 let app, server, url, browser, map, at = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -15,10 +16,12 @@ before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = 
 after(async () => { await browser?.close(); server?.closeAllConnections?.(); server?.close(); });
 
 /** A piece open on the screen, with the browser's print window counted and not shown: what would be on paper when it opened is kept in window.printed. */
-async function piece({ html, css = "", js = "", settled = 700 }) {
+async function piece({ html, css = "", js = "", settled = 700, spoil = null }) {
   const manifest = { name: "Shop floor", does: "Shows the floor." }, m = checkManifest(manifest, { map });
   const { piece: made } = await app.built.addVersion(app.id, { piece: null, manifest: m.manifest, files: { "manifest.json": JSON.stringify(manifest), "index.html": `<main>${html}</main>`, "style.css": css, "app.js": `${js}\ndocument.body.append("done");` }, at: new Date(Date.now() + (at += 1)).toISOString() });
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 } }), p = await ctx.newPage(); await p.addInitScript(() => { window.asked = 0; window.print = () => { window.asked += 1; dispatchEvent(new Event("beforeprint")); window.printed = document.querySelector("body > .mdp")?.textContent; dispatchEvent(new Event("afterprint")); }; });
+  // one line of our own made wrong on purpose, to see that the paper finds it out
+  if (spoil) await p.route(`**/assets/${spoil[0]}`, async (r) => { const was = await r.fetch(), text = await was.text(); assert.equal(text.split(spoil[1]).length, 2, `${spoil[0]} has no such line`); await r.fulfill({ response: was, body: text.replace(spoil[1], () => spoil[2]) }); });
   await p.goto(`${url}/#business?piece=${made.id}`); let f = null; for (let i = 0; i < 150 && !(f = p.frames().find((x) => x.url().endsWith("/built-frame") && x.parentFrame())); i += 1) await wait(100);
   await f.waitForFunction(() => document.body.innerText.includes("done"), null, { timeout: 15000 }); await wait(settled); return { p, f, close: () => ctx.close() };
 }
@@ -86,6 +89,7 @@ test("a piece that lies about where its words stand gets out nothing but words, 
     const at_ = [[0, 0], [300, 0], [300, 40]].map(([x, y]) => [x, y, 60, 20]);   // words that have to be set again, one by one
     for (const [seen, tree] of [
       [at_.map((p, i) => ({ i: i + 1, p, z: 14, l: i ? [] : [[bad, p], [bad, [0, 20, 60, 20]]] })), { t: "div", k: at_.map((r, i) => ({ t: "div", k: [bad + i], i: [i + 1], r, put: true })) }],
+      [at_.map((p, i) => ({ i: i + 1, p, z: 14 })), { t: "div", k: at_.map((r, i) => ({ t: "div", k: [bad + i], i: [i + 1], r, put: true })) }],   // the same, and true to its words
       [[{ i: 1, w: bad, p: [0, 0, big, big], z: big, l: [[bad, [NaN, "x", {}, null]]] }, { i: 2, w: bad, p: [bad, 0, -5, 9] }, { i: "x" }, null, 7, { i: 1e9, w: bad, p: [0, 0, 9, 9], k: bad }], { t: "div", k: ["a", { t: "p", k: [bad], i: [2], r: [big, -big, NaN, 0], put: true }], i: [1], r: "x", more: [2, 1e9, bad], edge: bad, real: true }],
       [Array.from({ length: 5000 }, (_, i) => ({ i: i + 1, p: [i % 7, i % 5, 500, 500], z: 9 })), { t: "div", k: Array.from({ length: 5000 }, (_, i) => ({ t: "span", k: ["w" + i], i: [i + 1], put: true, r: [i % 7, i % 5, 500, 500] })) }],
       [[{ i: 1, p: [0, 0, 5, 5] }], loop], [{ length: 1e9 }, { t: "svg", box: [big, bad], r: [bad], k: [{ t: "word", k: [bad] }, { t: "path", a: { d: bad, transform: "url(x)" } }, { t: "script" }], i: [1] }], "x", null].map((x) => (Array.isArray(x) ? x : [x, { t: "p", k: ["ok"] }]))) {
@@ -93,7 +97,7 @@ test("a piece that lies about where its words stand gets out nothing but words, 
     }
     return { all, sets, taken: window.taken ?? null, ms: performance.now() - t0 };
   }); await w.close();
-  assert.ok(got.all.length === 7 && got.all.every(([n, u]) => n === 0 && !u), JSON.stringify(got.all)); assert.ok(got.sets > 0, "some of it was set again"); assert.equal(got.taken, null); assert.ok(got.ms < 20000, `${Math.round(got.ms)} ms`);
+  assert.ok(got.all.length === 8 && got.all.every(([n, u]) => n === 0 && !u), JSON.stringify(got.all)); assert.ok(got.sets > 0, "some of it was set again"); assert.equal(got.taken, null); assert.ok(got.ms < 20000, `${Math.round(got.ms)} ms`);
 });
 
 test("printed the moment after a change, a long piece has the change or says it was still catching up, and leaving a box somebody typed in is no change", async () => {
@@ -108,6 +112,70 @@ test("printed the moment after a change, a long piece has the change or says it 
   // printing a page it made is no change to the piece, and neither is its button going grey for a moment
   const own = await piece({ html: `<div id=l></div>`, js: `${lines(3000)} const go = kit.button("Print one", async () => { const e = document.createElement("section"); e.textContent = "Only this"; await hub.print(e); await new Promise((r) => setTimeout(r, 400)); }); document.body.prepend(go);`, settled: 5000 });
   for (let i = 0; i < 3; i += 1) { await wait(5200); await own.f.getByRole("button", { name: "Print one" }).click(); for (let j = 0; j < 50 && (await own.p.evaluate(() => window.asked)) <= i; j += 1) await wait(10); assert.match(await own.p.evaluate(() => window.printed), /^Only this$/); const whole = await paper(own.p); assert.deepEqual(whole.said, [], `print ${i + 1}`); assert.match(whole.text, /line 2999/); } await own.close();
+});
+
+// ── long lists, through the browser's own printer ──
+/** The pages that come out of the printer: their words, and how many have none. */
+const printed = async (p) => { const pages = pdfPages(await p.pdf({ format: "Letter" })); return { pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
+const count = (text, t) => text.split(t).length - 1, PARTS = (n) => Array.from({ length: n }, (_, i) => ({ key: `ZQ${String(i + 1).padStart(4, "0")}X`, do: `Cut ${i + 1}`, many: 1 + (i % 13), price: i ? `$${(i + 10) * 3}.25` : "$701.37" }));
+const LISTS = {
+  "lines laid out with flex": (all) => `<ul style="list-style:none;padding:0">${all.map((r) => `<li style="display:flex;gap:8px"><span style="width:140px">${r.key}</span><span style="width:140px">${r.do}</span><span style="width:140px">${r.many}</span><span style="width:140px">${r.price}</span></li>`).join("")}</ul>`,
+  "lines laid out with grid": (all) => `<ul style="list-style:none;padding:0">${all.map((r) => `<li style="display:grid;grid-template-columns:120px 1fr 60px 90px;padding:4px 0;border-bottom:1px solid #ccc"><span>${r.key}</span><span>${r.do}</span><span>${r.many}</span><span>${r.price}</span></li>`).join("")}</ul>`,
+  "one grid around them all": (all) => `<div style="display:grid;grid-template-columns:1fr 80px 120px;row-gap:8px">${all.map((r) => `<b>${r.key}</b><span>4</span><span>${r.price}</span>`).join("")}</div>`,
+  "a table with no headings": (all) => `<table>${all.map((r) => `<tr><td>${r.key}</td><td>4</td><td>${r.price}</td></tr>`).join("")}</table>`,
+  cards: (all) => `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${all.map((r) => `<article style="border:1px solid #999;padding:10px"><h3>${r.key}</h3><p>4 pieces</p><p>${r.price}</p></article>`).join("")}</div>`,
+  "lines in a pre": (all) => `<pre>${all.map((r) => `${r.key}  4  ${r.price}`).join("\n")}</pre>`,
+  "notes that keep their lines": (all) => `<p style="white-space:pre-line">${all.map((r) => `${r.key} 4 ${r.price}`).join("\n")}</p>`,
+};
+test("a list of 1, 40, 100 and 400 lines comes out of the printer with each line once, no page with nothing on it, and no more pages than it needs", async () => {
+  const wrong = [];
+  for (const [how, html] of Object.entries(LISTS)) for (const n of [1, 40, 100, 400]) {
+    const all = PARTS(n), w = await piece({ html: `<h2>Packing list</h2>${html(all)}<p>Total for ${n} ZT77</p>` }), got = await printed(w.p), said = (await paper(w.p)).said; await w.close();
+    const off = all.filter((r) => count(got.text, r.key) !== 1).map((r) => `${r.key} ${count(got.text, r.key)} times`), most = Math.ceil(n / (how === "cards" ? 6 : 18)) + 1, price = count(got.text, "$701.37"), total = count(got.text, "ZT77");
+    if (off.length || got.blank || got.pages > most || price !== 1 || total !== 1 || said.length) wrong.push(`${how}, ${n}: ${got.pages} pages, ${got.blank} blank, first price ${price} times, total ${total} times, ${off.length} lines not once (${off.slice(0, 2)}), said ${said.slice(0, 2).join(" / ")}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test("a row stands again at the top of each page only where the piece itself says it is a heading", async () => {
+  const cells = (r) => `<span>${r.key}</span><span>${r.do}</span><span>${r.many}</span><span>${r.price}</span>`, row = "display:grid;grid-template-columns:120px 1fr 60px 90px;padding:4px 0", rows = (all, head) => `${head}<ul style="list-style:none;padding:0;margin:0">${all.map((r) => `<li style="${row}">${cells(r)}</li>`).join("")}</ul>`, names = "<span>Part</span><span>Job</span><span>Pieces</span><span>Price each</span>", all = PARTS(100);
+  const flex = (head) => { const wide = (x) => x.replaceAll("<span", '<span style="width:140px"'); return `<ul style="list-style:none;padding:0">${[head, ...all.map(cells)].map((x) => `<li style="display:flex;gap:8px">${wide(x)}</li>`).join("")}</ul>`; };
+  const kinds = {
+    "a table with a heading row": [`<table><thead><tr><th>Part</th><th>Pieces</th><th>Price each</th></tr></thead><tbody>${all.map((r) => `<tr><td>${r.key}</td><td>4</td><td>${r.price}</td></tr>`).join("")}</tbody></table>`, true],
+    "rows with the parts of a table by name": [`<div role=table><div role=row style="${row}">${names.replaceAll("<span>", "<span role=columnheader>")}</div>${all.map((r) => `<div role=row style="${row}">${cells(r)}</div>`).join("")}</div>`, true],
+    "a header over the list": [`<div>${rows(all, `<header style="${row}">${names}</header>`)}</div>`, true],
+    "a first row in bold that nothing says is a heading": [`<div>${rows(all, `<div style="${row};font-weight:700">${names}</div>`)}</div>`, false],
+    // these are set again on paper, line by line
+    "a row of names in the list itself": [flex(names), false],
+    "a row of names in the list, each named as a heading": [flex(names.replaceAll("<span>", "<span role=columnheader>")), true],
+    "a header in every line of the list": [`<ul style="list-style:none;padding:0">${all.map((r) => `<li><header style="${row}">${cells(r)}</header></li>`).join("")}</ul>`, false],
+  };
+  const wrong = [];
+  for (const [how, [html, again]] of Object.entries(kinds)) { const w = await piece({ html: `<h2>Packing list</h2>${html}` }), got = await printed(w.p); await w.close(); const heads = count(got.text, "Price each"), first = count(got.text, all[0].key); if (first !== 1 || (again ? heads < 1 || heads > got.pages : heads > 1)) wrong.push(`${how}: the heading ${heads} times on ${got.pages} pages, the first line ${first} times`); }
+  assert.deepEqual(wrong, []);
+});
+
+test("paper that would say a line twice, lose one or leave pages empty is laid out plainly, and what is still wrong is said before the print window", async () => {
+  const flex = LISTS["lines laid out with flex"], all = PARTS(100), html = `<h2>Packing list</h2>${flex(all)}`;
+  // each a mistake in how a part is set again: the plain paper has none of it
+  for (const [how, ...spoil] of [["the first line on every page", "made-check.js", "rows[0].atoms.every((a) => a.head)", "true"], ["a page of nothing after each line", "made-check.js", "min-height:${high}px", "min-height:${high + 1500}px"], ["a line left out", "made-check.js", "for (const a of b.atoms) { const e", "for (const a of b.atoms) { if (a.words === \"Cut 7\") a.words = \"Cut\"; const e"]]) {
+    const w = await piece({ html, spoil }), got = await printed(w.p); await w.close();
+    assert.deepEqual([got.blank, got.pages <= 7, ...all.filter((r) => count(got.text, r.key) !== 1 || !got.text.includes(r.do)).map((r) => r.key)], [0, true], how);
+  }
+  // and where the plain paper has it too, nothing is printed before somebody has read it
+  const line = "const w = words(y);";
+  for (const [how, to, says] of [["twice", "const w = words(y === \"ZQ0005X\" ? \"ZQ0005X ZQ0005X\" : y);", /"ZQ0005X" is on the paper more often than on the screen/], ["lost", "const w = words(y === \"Cut 5\" ? \"Cut\" : y);", /"Cut 5" is on the screen and not on the paper/]]) {
+    const { p, close } = await piece({ html: `<h2>Packing list</h2>${all.slice(0, 9).map((r) => `<p>${r.key}</p><p>${r.do}</p>`).join("")}`, spoil: ["made-paper.js", line, to] }), box = p.getByRole("dialog"); await p.evaluate(() => document.activeElement.blur()); await p.keyboard.press("Meta+p"); await box.waitFor({ timeout: 8000 }); assert.match(await box.innerText(), says, how); assert.equal(await p.evaluate(() => window.asked), 0, how); await close();
+  }
+});
+
+test("words that stand against each other in the piece are no lost words on paper", async () => {
+  const w = await piece({ html: `<h2>Bin</h2><p>1<span hidden>of</span>5 pieces</p><p><b>$</b>12<i>.50</i> each</p><p>Averyveryverylongpartnumberwithnospacesinit-00417-B and 3 more</p>` }), got = await paper(w.p); await w.close(); assert.deepEqual(got.said, []); assert.match(got.text, /15? ?5? pieces/);
+});
+
+test("a table too wide for any paper keeps its name and says each box once", async () => {
+  const many = 40, w = await piece({ html: `<h2>Year</h2><table><caption>Runs by week</caption><thead><tr><th>Press</th>${Array.from({ length: many }, (_, i) => `<th>Week number ${i + 1}</th>`).join("")}</tr></thead><tbody>${[1, 2, 3].map((r) => `<tr><td>Mill ${r}</td>${Array.from({ length: many }, (_, i) => `<td style="white-space:nowrap">Run R${r}C${i + 1}Z today</td>`).join("")}</tr>`).join("")}</tbody></table>` }), got = await paper(w.p); await w.close();
+  assert.deepEqual(got.said, []); assert.equal(count(got.text, "Runs by week"), 1); assert.match(got.text, /Part 1 of \d.*Part 2 of \d/); for (const r of [1, 2, 3]) for (let i = 1; i <= many; i += 1) assert.equal(count(got.text, `R${r}C${i}Z`), 1, `run ${i} of mill ${r}`); assert.ok(count(got.text, "Mill 2") > 1, "each part names its rows");
 });
 
 test("figures, a list, a board, a week plan, a calendar and a chart of our own kit print in their ordinary form, on one upright sheet where they fit", async () => {

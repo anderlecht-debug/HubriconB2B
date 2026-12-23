@@ -256,7 +256,7 @@
     // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
     if (m.view) { view = { top: +m.view.top || 0, height: +m.view.height || 0 }; for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
     if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
-    if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), errors: [...errors], refused: [...refused] }); }
+    if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), unprinted: G.paper.apart(), errors: [...errors], refused: [...refused] }); }
     if (m.check) {
       await still(); const fn = checks.get(m.check); let said = null;
       // an answer of false fails it; a check that says nothing passes when nothing in it threw

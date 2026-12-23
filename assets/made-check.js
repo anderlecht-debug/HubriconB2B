@@ -9,7 +9,7 @@ const right = (b) => b.x + b.w, foot = (b) => b.y + b.h, over = (a1, a2, b1, b2)
 const INLINE = new Set(["span", "b", "strong", "em", "i", "small", "sup", "sub"]), MANY = 12000, SMALL = 4.5, PAGE = 620;
 
 /** The frame's list, as numbers and words and nothing else. */
-export const seenIn = (tree) => new Map(list(tree?.seen).filter((e) => Number.isInteger(e?.i)).map((e) => [e.i, { i: e.i, p: Array.isArray(e.p) ? rect(e.p) : null, z: fin(e.z, 1, 200), b: e.b === true, m: e.m === true, u: e.u === true, a: fin(e.a, -360, 360), t: e.t === true, s: e.s === true, lost: e.lost === true, about: e.about === true, k: ["tick", "picture", "sign", "box"].includes(e.k) ? e.k : null, w: typeof e.w === "string" ? e.w.slice(0, 4000) : null, l: list(e.l, 400).filter((x) => typeof x?.[0] === "string" && Array.isArray(x[1])).map((x) => [x[0].slice(0, 4000), rect(x[1])]) }]));
+export const seenIn = (tree) => new Map(list(tree?.seen).filter((e) => Number.isInteger(e?.i)).map((e) => [e.i, { i: e.i, p: Array.isArray(e.p) ? rect(e.p) : null, z: fin(e.z, 1, 200), b: e.b === true, m: e.m === true, u: e.u === true, a: fin(e.a, -360, 360), t: e.t === true, s: e.s === true, lost: e.lost === true, about: e.about === true, k: ["tick", "picture", "sign", "box"].includes(e.k) ? e.k : null, w: typeof e.w === "string" ? e.w.slice(0, 4000) : null, l: list(e.l, 6000).filter((x) => typeof x?.[0] === "string" && Array.isArray(x[1])).map((x) => [x[0].slice(0, 4000), rect(x[1])]) }]));
 
 /** page: one page of the frame's tree. on: { words: id -> [first node, last node] or an element, nodes: tree node -> element } as made-paper.js built them. */
 export function checker(tree, seen, on) {
@@ -101,33 +101,41 @@ export function checker(tree, seen, on) {
       const pa = chain(p.u.node), sb = new Set(chain(q.u.node)), top = pa.find((x) => sb.has(x)); if (top && !inSet(top)) bad.push({ in: top, why: "over", name: called(p.u.id) });
     }
     // lines that were lined up with spaces, broken somewhere else
-    for (const u of units) if (u.id && u.node.s?.lines === true && / {2}|\t/.test(u.item.text) && !inSet(u.node)) { const r = spot(u.id), e = seen.get(u.id), n = Math.max(1, e.l.length), size = parseFloat(getComputedStyle(on.nodes.get(u.node)).lineHeight) || 20; if (r && r.height > (n + 0.6) * size * (r.height / Math.max(1, r.height))) bad.push({ in: u.node, why: "lines", name: called(u.id) }); }
+    for (const u of units) if (u.id && u.node.s?.lines === true && / {2}|\t/.test(u.item.text) && !inSet(u.node)) { const r = spot(u.id), e = seen.get(u.id), rows = u.item.text.replace(/^\s*\n|\s+$/g, "").split("\n"), full = rows.filter((x) => x.trim()).length, n = Math.max(full, e.l.length) + rows.length - full, size = parseFloat(getComputedStyle(on.nodes.get(u.node)).lineHeight) || 20; if (r && r.height > (n + 0.6) * size * (r.height / Math.max(1, r.height))) bad.push({ in: u.node, why: "lines", name: called(u.id) }); }
     return { gone, bad };
   }
   const belongs = (id) => at.has(id) || order.some((x) => x.more && list(x.more).includes(id));
   const homeOf = (id) => at.get(id)?.node ?? order.find((x) => list(x.more).includes(id)) ?? tree;
 
   // ── set again, as it stood ──
+  /** Words of this page's own on the paper, which the screen never had. */
+  const ours = (words) => { const e = document.createElement("span"); e.dataset.ours = ""; e.textContent = words; return e; };
+  const linesOf = (e, text) => (e.l.length && !e.a ? e.l : [[text, e.p]]);
   /** Everything in some of a thing's children, each with its own place. */
   function parts(top, kids) {
     const inIt = (x) => (kids ? kids.some((k) => under(x, k)) : under(x, top)), atoms = [], boxes = [], direct = (id) => { const x = at.get(id); return x && x.node === top; };
+    const headed = (x) => chain(x).some((y) => y.head === true);
     for (const [id, x] of at) {
       const e = seen.get(id); if (!e?.p || !(inIt(x.node) || (!kids && direct(id)))) continue; if (chain(x.node).some((y) => info.get(y).rigid && under(y, top))) continue;
-      if (x.own) { atoms.push({ ids: [id], ...e.p, keep: on.nodes.get(x.node), z: e.z, box: x.node.t }); continue; }
-      const s = x.node.s ?? {}; for (const [w, p] of e.l.length && !e.a ? e.l : [[x.text, e.p]]) atoms.push({ ids: [id], ...p, w: p.w, words: s.lines === true ? w : w.replace(/\s+/g, " ").trim(), z: e.z, b: e.b, m: e.m, u: e.u, a: e.a, slant: s.slant === true, caps: ["uppercase", "capitalize"].includes(s.caps) ? s.caps : null });
+      if (x.own) { atoms.push({ ids: [id], ...e.p, keep: on.nodes.get(x.node), z: e.z, box: x.node.t, head: headed(x.node) }); continue; }
+      const s = x.node.s ?? {}, head = headed(x.node), rows = linesOf(e, x.text); for (const [w, p] of rows) atoms.push({ ids: [id], ...p, w: p.w, head, run: rows.length === 1 && p.h > e.z * 2.2, lines: s.lines === true, words: s.lines === true ? w : w.replace(/\s+/g, " ").trim(), z: e.z, b: e.b, m: e.m, u: e.u, a: e.a, slant: s.slant === true, caps: ["uppercase", "capitalize"].includes(s.caps) ? s.caps : null });
     }
     for (const x of order) if (inIt(x) || x === top) { const o = info.get(x); if (o.rigid && o.r && on.nodes.get(x) && !chain(o.up).some((y) => info.get(y).rigid && under(y, top))) atoms.push({ ...o.r, keep: on.nodes.get(x), table: x.real === true ? x : null, rigid: true }); else if (o.r && !o.rigid && x !== top && o.r.w > 2 && o.r.h > 2 && !["tick", "box", "img", "sign"].includes(x.t)) { const rule = Array.isArray(x.s?.rule) ? x.s.rule.map((w) => fin(w, 0, 4)) : null; if (rule?.some(Boolean) || (x.shade === true && !x.bar) || x.bar) boxes.push({ ...o.r, rule: rule?.some(Boolean) ? rule : x.bar ? null : [1, 1, 1, 1], full: Boolean(x.bar) }); } }
-    for (const x of order) if (inIt(x) || x === top) for (const id of list(x.more)) { const e = seen.get(id); if (e?.p && e.w && !e.lost && !e.t) atoms.push({ ids: [id], ...e.p, words: e.w, z: e.z, b: e.b, m: e.m, u: e.u, a: e.a }); }
+    for (const x of order) if (inIt(x) || x === top) for (const id of list(x.more)) { const e = seen.get(id); if (e?.p && e.w && !e.lost && !e.t) { const rows = linesOf(e, e.w); for (const [w, p] of rows) atoms.push({ ids: [id], ...p, words: w, run: rows.length === 1 && p.h > e.z * 2.2, lines: true, z: e.z, b: e.b, m: e.m, u: e.u, a: e.a }); } }
     return { atoms, boxes };
   }
   const div = (css, ...kids) => { const e = document.createElement("div"); e.style.cssText = css; e.append(...kids); return e; };
   function atomOf(a, x0, y0) {
+    // the name of a row, said again beside another part of it
+    if (a.again) { const { again, ...as } = a, e = atomOf(as.keep ? { ...as, keep: as.keep.cloneNode(true) } : as, x0, y0); e.dataset.ours = ""; return e; }
     const css = `position:absolute;left:${a.x - x0}px;top:${a.y - y0}px;`;
     if (a.keep) {
       if (a.table) { const row = list(a.table.edge, 2).map((r) => list(r, 400).map(rect)).sort((p, q) => q.length - p.length)[0] ?? [], many = Math.max(0, ...[...a.keep.rows].slice(0, 50).map((r) => [...r.cells].reduce((n, c) => n + c.colSpan, 0))); if (row.length === many) { a.keep.querySelector("colgroup")?.remove(); const g = document.createElement("colgroup"); for (const c of row) { const k = document.createElement("col"); k.style.width = `${c.w}px`; g.append(k); } const cap = a.keep.querySelector("caption"); if (cap) cap.after(g); else a.keep.prepend(g); a.keep.style.tableLayout = "fixed"; } }
       const e = div(`${css}width:${a.w}px;${a.table ? "" : `height:${a.h}px;`}`, a.keep); a.keep.style.margin = "0"; if (a.box === "box") a.keep.style.cssText = `display:block;width:${a.w}px;min-width:0;min-height:0;height:${a.h}px;line-height:${a.h - 2}px;font-size:${a.z}px;white-space:nowrap;overflow:visible`; return e;
     }
     const turned = Math.abs(a.a) > 2, e = document.createElement("span"); e.textContent = a.words;
+    // several lines in one, measured only as a whole: they break again on paper, as wide as they were
+    if (a.run && !turned) { e.style.cssText = `${css}display:block;width:${a.w}px;white-space:${a.lines ? "pre-wrap" : "normal"};font-size:${a.z}px;line-height:1.3;font-weight:${a.b ? 600 : 400};${a.slant ? "font-style:italic;" : ""}${a.u ? "text-decoration:line-through;" : ""}${a.caps ? `text-transform:${a.caps};` : ""}${a.m ? "font-family:monospace;" : ""}`; return e; }
     e.style.cssText = `${css}white-space:pre;font-size:${a.z}px;line-height:${turned ? "1.2" : `${a.h}px`};font-weight:${a.b ? 600 : 400};transform-origin:0 0;${a.slant ? "font-style:italic;" : ""}${a.u ? "text-decoration:line-through;" : ""}${a.caps ? `text-transform:${a.caps};` : ""}${a.m ? "font-family:monospace;" : ""}`;
     if (turned) { e.style.left = `${a.x - x0 + a.w / 2}px`; e.style.top = `${a.y - y0 + a.h / 2}px`; e.style.transform = `translate(-50%, -50%) rotate(${a.a}deg)`; e.style.transformOrigin = "50% 50%"; } else e.dataset.w = String(a.w);
     return e;
@@ -139,14 +147,15 @@ export function checker(tree, seen, on) {
   }
   function drawn({ atoms, boxes }, words = null, first = new Set()) {
     const x0 = Math.min(...atoms.map((a) => a.x), ...boxes.map((a) => a.x)), x1 = Math.max(...atoms.map(right), ...boxes.map(right)), all = bands(atoms), t = document.createElement("table"), body = document.createElement("tbody"), wide = Math.ceil(x1 - x0) + 2; t.className = "mdp-stage"; t.style.width = `${wide}px`;
-    if (words) { const c = document.createElement("caption"); c.textContent = words; t.append(c); }
+    if (words) { const c = document.createElement("caption"); c.dataset.ours = ""; c.textContent = words; t.append(c); }
     const top = Math.min(all[0].y, ...boxes.map((b) => b.y)), end = Math.max(all.at(-1).foot, ...boxes.map(foot)), rows = all.map((b, i) => ({ ...b, y: i ? b.y : top, next: all[i + 1]?.y ?? end }));
-    const head = rows.length > 1 && rows[0].atoms.length > 1 && end - top > PAGE && rows[0].foot - rows[0].y < 160 ? document.createElement("thead") : null;
+    // a row stands again at the top of each page only where the piece says it is a heading: any other printed twice is one line too many
+    const head = rows.length > 1 && rows[0].atoms.every((a) => a.head) && end - top > PAGE && rows[0].foot - rows[0].y < 160 ? document.createElement("thead") : null;
     rows.forEach((b, i) => {
       const high = Math.max(b.foot - b.y, Math.min(b.next - b.y, b.foot - b.y + 60)), in_ = div(`position:relative;width:${wide}px;min-height:${high}px`), td = document.createElement("td"), tr = document.createElement("tr");
       for (const x of boxes) { const a = Math.max(x.y, b.y), z = Math.min(foot(x), b.y + high); if (z - a < 1 && !(x.h < 2)) continue; const e = div(`position:absolute;left:${x.x - x0}px;top:${a - b.y}px;width:${x.w}px;height:${Math.max(1, z - a)}px;${x.full ? "background:gray;print-color-adjust:exact;-webkit-print-color-adjust:exact;" : ""}`); if (x.rule) x.rule.forEach((w, k) => { if (w && (k % 2 || (k === 0 ? a === x.y : z >= foot(x) - 0.5))) e.style[["borderTop", "borderRight", "borderBottom", "borderLeft"][k]] = `${w}px solid #999`; }); in_.append(e); }
       // a table by itself may go over the end of a page, between its own rows
-      const lone = b.atoms.length === 1 && b.atoms[0].table; for (const a of b.atoms) { const e = atomOf(a, x0, b.y); if (a.table) { e.style.position = "relative"; e.style.top = "0"; } in_.append(e); for (const id of a.ids ?? []) if (!a.keep && !first.has(id)) { first.add(id); on.words.set(id, e); } }
+      const lone = b.atoms.length === 1 && (b.atoms[0].table || b.atoms[0].run); for (const a of b.atoms) { const e = atomOf(a, x0, b.y); if (a.table || (lone && a.run)) { e.style.position = "relative"; e.style.top = "0"; } in_.append(e); for (const id of a.ids ?? []) if (!a.keep && !first.has(id)) { first.add(id); on.words.set(id, e); } }
       if (lone) tr.className = "mdp-long"; td.append(in_); tr.append(td); (i === 0 && head ? head : body).append(tr);
     });
     if (head) t.append(head); t.append(body); return t;
@@ -157,7 +166,7 @@ export function checker(tree, seen, on) {
     const edges = [...new Set(p.atoms.map((a) => a.x))].sort((a, b) => a - b).filter((x) => x > x0 && !p.atoms.some((a) => a.x < x - 0.5 && right(a) > x + 0.5)); if (!edges.length) return null;
     const names = p.atoms.filter((a) => right(a) <= edges[0] + 0.5), wide = Math.max(...names.map(right)) - x0, again = wide < room * 0.35, cuts = [x0]; let from = x0, last = null;
     for (const x of [...edges, x1]) { if (x - from > room - (again && cuts.length > 1 ? wide : 0) && last != null && last > from) { cuts.push(last); from = last; } last = x; } cuts.push(x1 + 1);
-    return cuts.slice(0, -1).map((a, i) => { const b = cuts[i + 1], move = i && again ? a - x0 - wide - 12 : 0, mine = p.atoms.filter((q) => q.x >= a - 0.5 && q.x < b - 0.5).map((q) => ({ ...q, x: q.x - move })); return { atoms: i && again ? [...names.map((q) => ({ ...q })), ...mine] : mine, boxes: p.boxes.filter((q) => over(q.x, right(q), a, b) > 1).map((q) => ({ ...q, x: Math.max(q.x, a) - move, w: Math.min(right(q), b) - Math.max(q.x, a) })) }; });
+    return cuts.slice(0, -1).map((a, i) => { const b = cuts[i + 1], move = i && again ? a - x0 - wide - 12 : 0, mine = p.atoms.filter((q) => q.x >= a - 0.5 && q.x < b - 0.5).map((q) => ({ ...q, x: q.x - move })); return { atoms: i && again ? [...names.map((q) => ({ ...q, again: true })), ...mine] : mine, boxes: p.boxes.filter((q) => over(q.x, right(q), a, b) > 1).map((q) => ({ ...q, x: Math.max(q.x, a) - move, w: Math.min(right(q), b) - Math.max(q.x, a) })) }; });
   }
   /** Each thing with the names of its column and its row: "Press 2, Wed: Job 312". */
   function listed(top, kids) {
@@ -165,8 +174,9 @@ export function checker(tree, seen, on) {
     for (const c of claims) (c.up ? up : left).set(c.b, [...((c.up ? up : left).get(c.b) ?? []), c.a]);
     const name = (u) => u.item.text.replace(/\s+/g, " ").trim(), lead = (m, u, ok) => { const seen_ = new Set(); let go = [u], out = []; while (go.length && seen_.size < 500) { const next = []; for (const x of go) for (const a of m.get(x) ?? []) if (!seen_.has(a) && a.id && under(a.node, top)) { seen_.add(a); if (ok(a)) out.push(a); else next.push(a); } if (out.length) return out; go = next; } return out; };
     const isTop = (u) => u.box.y < first + 6, isSide = (u) => u.box.x < side + 6;
-    for (const u of mine) { const li = document.createElement("li"), names = isTop(u) || isSide(u) ? [] : [...lead(left, u, isSide), ...((h) => (h.length > 1 ? [h[0], h.at(-1)] : h))(lead(up, u, isTop).sort((a, b) => a.box.x - b.box.x))].map(name); if (isTop(u) || isSide(u)) continue; const b = document.createElement("span"); b.textContent = name(u); li.append(names.length ? `${names.slice(0, 1).join("")}${names.length > 1 ? `, ${names.slice(1).join(" to ")}` : ""}: ` : "", b); ul.append(li); on.words.set(u.id, b); }
-    const said = document.createElement("p"); said.textContent = `Too small to read on paper, so it is a list here. Across the top it has ${mine.filter(isTop).map(name).filter(Boolean).join(", ").slice(0, 600)}. Down the side it has ${mine.filter((u) => isSide(u) && !isTop(u)).map(name).join(", ").slice(0, 600) || "nothing"}.`; for (const u of mine) if (isTop(u) || isSide(u)) on.words.set(u.id, said);
+    for (const u of mine) { const li = document.createElement("li"), names = isTop(u) || isSide(u) ? [] : [...lead(left, u, isSide), ...((h) => (h.length > 1 ? [h[0], h.at(-1)] : h))(lead(up, u, isTop).sort((a, b) => a.box.x - b.box.x))].map(name); if (isTop(u) || isSide(u)) continue; const b = u.item.own ? on.nodes.get(u.node) : document.createElement("span"); if (!u.item.own) b.textContent = name(u); if (names.length) li.append(ours(`${names.slice(0, 1).join("")}${names.length > 1 ? `, ${names.slice(1).join(" to ")}` : ""}: `)); li.append(b); ul.append(li); on.words.set(u.id, b); }
+    const said = document.createElement("p"), told = (us) => us.flatMap((u, i) => { const e = u.item.own ? on.nodes.get(u.node) : document.createElement("span"); if (!u.item.own) e.textContent = name(u); on.words.set(u.id, said); return i ? [ours(", "), e] : [e]; }), across = told(mine.filter(isTop)), down = told(mine.filter((u) => isSide(u) && !isTop(u)));
+    said.append(ours("Too small to read on paper, so it is a list here. Across the top it has "), ...across, ours(". Down the side it has "), ...(down.length ? down : [ours("nothing")]), ours("."));
     return [said, ul];
   }
   /** room: how wide a part may stand, before a page makes it smaller to fit. */
@@ -214,9 +224,41 @@ export function checker(tree, seen, on) {
   return { look, mend, called, counted, seen, text: (id) => at.get(id)?.text || seen.get(id)?.w || "" };
 }
 
+/**
+ * Each word on the screen is on the paper once. The words on the paper are gone through by themselves, whatever put them there, and a row the browser
+ * says again on each page counts each time, unless the piece itself calls it a heading. tree: the frame's; gone: what is said to be missing already;
+ * high: how much of a sheet goes on one page. -> { twice: [text], missing: [text] }, the rarest words first, each as it reads on the screen
+ */
+export function counted(out, tree, seen, gone, high) {
+  const most = new Map(), least = new Map(), named = new Set(), from = new Map(), met = new Set(), split = (t) => String(t ?? "").split(/\s+/).filter(Boolean), more = (m, k, n = 1) => m.set(k, (m.get(k) ?? 0) + n);
+  const say = (t, id, head) => { const e = Number.isInteger(id) ? seen.get(id) : null, sure = e && !e.about && !e.lost && !gone.has(id); for (const w of split(t)) { more(most, w); if (sure) more(least, w); if (head) named.add(w); if (!from.has(w)) from.set(w, String(t).replace(/\s+/g, " ").trim()); } };
+  const go = (x, head, deep) => {
+    if (!x || typeof x !== "object" || met.has(x) || deep > 400) return; met.add(x); const h = head || x.head === true, ids = list(x.i, 70000);
+    if (x.t === "tick") { if (x.on === true) say("x", null, h); return; } if (x.t === "img") return;
+    list(x.k, 70000).forEach((y, k) => { if (typeof y === "string") say(y, ids[k], h); else if (y?.t === "word") say(list(y.k)[0], ids[k], h); else go(y, h, deep + 1); }); for (const id of list(x.more, 70000)) say(seen.get(id)?.w, id, h);
+  };
+  for (const p of list(tree.pages, 2000)) go(p, false, 0);
+  const paper = new Map(); let run = "", times = 1; const end = () => { for (const w of split(run)) more(paper, w, times > 1 && !named.has(w) ? times : 1); run = ""; };
+  const walk = (e) => { for (const x of e.childNodes) { if (x.nodeType === 3) { run += x.data; continue; } if (x.nodeType !== 1 || "ours" in x.dataset || x.classList.contains("mdp-late")) { end(); continue; } if (x.localName === "wbr") continue; if ("run" in x.dataset) { walk(x); continue; } end(); const was = times; if (x.localName === "thead") times = Math.max(1, Math.ceil(x.parentElement.getBoundingClientRect().height / high(x))); walk(x); end(); times = was; } };
+  walk(out); end();
+  const rare = (all) => [...new Set(all.sort((a, b) => (most.get(a) ?? 0) - (most.get(b) ?? 0)).map((w) => from.get(w) ?? w))];
+  return { twice: rare([...paper].filter(([w, n]) => n > (most.get(w) ?? 0)).map(([w]) => w)), missing: rare([...least].filter(([w, n]) => n > (paper.get(w) ?? 0)).map(([w]) => w)) };
+}
+/** Pages with nothing on them, or far more of them than what stands on them needs. high: how much of a sheet goes on one page. */
+export function hollow(page, high) {
+  const r = document.createRange(), top = page.getBoundingClientRect().top, spans = [], put = (b) => { if (b.width > 0 && b.height > 0) spans.push([b.top - top, b.bottom - top]); };
+  const w = document.createTreeWalker(page, NodeFilter.SHOW_TEXT); while (w.nextNode()) if (w.currentNode.data.trim()) { r.selectNodeContents(w.currentNode); for (const b of r.getClientRects()) put(b); }
+  for (const e of page.querySelectorAll("img, svg, .mdp-bar, .mdp-box, .mdp-tick, .mdp-sign")) put(e.getBoundingClientRect());
+  let to = 0, full = 0, gap = 0; for (const [a, b] of spans.sort((p, q) => p[0] - q[0])) { gap = Math.max(gap, a - to); full += Math.max(0, b - Math.max(a, to)); to = Math.max(to, b); } const all = page.getBoundingClientRect().height; gap = Math.max(gap, all - to);
+  return gap > high * 0.9 || (all > high * 3 && all > full * 8);
+}
+
 /** What still isn't as on the screen, for the person who is about to print it. found: [{ check, gone, bad }] */
-export function inWords(found) {
-  const say = [], near = (c, id) => { const h = c.called(id); return h ? ` under "${h}"` : ""; };
+export function inWords(found, { twice = [], missing = [], empty = false } = {}) {
+  const say = [], once = (all, one, many) => { if (all.length) say.push(all.length > 1 ? `${many} The first is "${all[0].slice(0, 60)}".` : `"${all[0].slice(0, 60)}" ${one}`); }, near = (c, id) => { const h = c.called(id); return h ? ` under "${h}"` : ""; };
+  once(twice, "is on the paper more often than on the screen.", `${twice.length} pieces of text are on the paper more often than on the screen.`);
+  once(missing, "is on the screen and not on the paper.", `${missing.length} pieces of text are on the screen and not on the paper.`);
+  if (empty) say.push("It comes out with empty pages.");
   for (const { check: c, gone, bad } of found) {
     if (!c.counted) say.push("This is so long that Hubricon couldn't compare the paper with the screen. Look it over before you use it.");
     const by = new Map(); for (const id of gone) { const e = c.seen.get(id), k = `${e.k === "picture" ? "picture" : "words"}|${near(c, id)}`; by.set(k, [...(by.get(k) ?? []), id]); }

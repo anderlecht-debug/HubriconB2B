@@ -190,7 +190,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
 }
 
 const words = (x, most) => (Array.isArray(x) ? x : []).filter((s) => typeof s === "string").slice(0, 20).map((s) => s.slice(0, most));
-const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
+const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), unprinted: words(l.unprinted, 160), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
 
 /**
  * What a run of a draft found, for software_check: what it draws, each written check in a frame of its own on an empty copy with the screen as it

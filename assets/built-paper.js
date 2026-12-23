@@ -80,6 +80,8 @@
     const rule = ["Top", "Right", "Bottom", "Left"].map((e) => (c[`border${e}Style`] !== "none" && seen(c[`border${e}Color`]) ? px(c[`border${e}Width`]) : 0)); if (rule.some(Boolean)) s.rule = rule;
     return s;
   };
+  /** The piece itself says this is a heading over columns. A header with a title or a figure in it, or one in a line of a list, is something else. */
+  const heads = (el, t) => t === "thead" || (t === "th" && !/^row/.test(el.scope)) || el.getAttribute("role") === "columnheader" || (t === "header" && !el.closest("li, tr, article, [role=row], [role=listitem]") && !el.querySelector("h1, h2, h3, h4, h5, h6") && !/\d/.test(el.textContent));
   /** Not on the screen: turned off, see-through, off its edge or squeezed to nothing. */
   const hidden = (el, c) => {
     if (c.display === "contents") return false;
@@ -144,7 +146,7 @@
     if (c.display === "list-item") { const m = written(getComputedStyle(el, "::marker").content, el, "::marker"), kind = c.listStyleType; if (m || /^"/.test(kind)) { k.unshift(m || written(kind, el, "::marker")); ids.unshift(null); s.mark = "none"; } else s.mark = c.listStyleImage !== "none" ? "disc" : kind; if (el.hasAttribute("value")) at.value = el.value; }
     if (/^t[hd]$/.test(tag)) { if (el.colSpan > 1) at.across = el.colSpan; if (el.rowSpan > 1) at.down = el.rowSpan; }
     if (tag === "ol" && el.start !== 1) at.start = el.start;
-    if (own !== bg) at.shade = true;
+    if (own !== bg) at.shade = true; if (heads(el, t)) at.head = true;
     // a bar in a chart: a colour and a length, with nothing written in it
     if (!k.length && own !== bg && c.display !== "table-cell" && ![1, 2, 3].includes(s.rule?.filter(Boolean).length) && el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) >= 1 && el.clientHeight <= 40 && el.parentElement?.clientWidth) at.bar = [Math.min(100, (el.offsetWidth / el.parentElement.clientWidth) * 100), el.clientHeight];
     if (t === "article" || (s.rule?.filter(Boolean).length >= 3 && el.offsetHeight < 500)) at.keep = true;
@@ -193,6 +195,21 @@
     } finally { for (const x of drawn) x.remove(); }
   }
 
+  /**
+   * Where only parts of a piece are marked to be printed: the figures and totals on the screen that stand in none of them, each with the words beside
+   * it, for whoever wrote the piece. A box to type in and a button are not figures of the piece.
+   */
+  function apart() {
+    const marked = [...document.querySelectorAll("[data-page]")].filter((e) => !hidden(e, getComputedStyle(e))); if (!marked.length) return [];
+    const got = window.onScreen.look(document.body); window.onScreen.settle(); const by = new Map(got.list.map((e) => [e.i, e])), out = new Set(), tidy = (e) => e.innerText?.replace(/\s+/g, " ").trim() ?? "";
+    for (const [node, i] of got.ids) {
+      const e = by.get(i); if (node.nodeType !== 3 || !e || e.lost || node.parentElement.closest("[data-page]") || !/\d|\btotals?\b/i.test(node.data)) continue;
+      let el = node.parentElement; while (el.parentElement && el.parentElement !== document.body && !el.parentElement.querySelector("[data-page]") && (/^(inline|contents)/.test(getComputedStyle(el).display) || !/\p{L}{2}/u.test(tidy(el))) && tidy(el.parentElement).length <= 120) el = el.parentElement;
+      out.add(tidy(el).slice(0, 160)); if (out.size >= 20) break;
+    }
+    return [...out].filter(Boolean);
+  }
+
   const cap = (s) => { const t = String(s).replace(/_/g, " ").trim(); return t.charAt(0).toUpperCase() + t.slice(1); };
   /** rows: what hub.read gave, or its rows. columns as kit.table takes them; none: every property the rows have. */
   function sheet(rows, { name = null, columns = null } = {}) {
@@ -201,5 +218,5 @@
     const plain = (v) => (v == null ? null : v instanceof Node ? v.textContent.trim() : ["number", "boolean", "string"].includes(typeof v) ? v : Array.isArray(v) ? v.join(", ") : null);
     return { name: name == null ? null : String(name), columns: cols.map((c) => ({ name: String(c.name ?? c.of ?? ""), of: typeof c.of === "string" ? c.of : null, type: c.type == null ? null : String(c.type) })), rows: all.map((r) => cols.map((c) => plain(typeof c.of === "function" ? c.of(r) : r?.[c.of]))) };
   }
-  Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet, mine }), writable: false, configurable: false });
+  Object.defineProperty(window, "paper", { value: Object.freeze({ of, sheet, mine, apart }), writable: false, configurable: false });
 })();
