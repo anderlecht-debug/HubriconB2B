@@ -27,7 +27,10 @@ export function mountDesk({ api, view, took, showSignin }) {
     const f = frame();
     if (!f) return;
     const p = todayParts(view(), st, opts()), on = document.activeElement, key = on?.id ? `#${CSS.escape(on.id)}` : ["data-td-folder", "data-td-kind", "data-td-tick", "data-td-inv"].map((a) => on?.getAttribute?.(a) != null && `[${a}="${CSS.escape(on.getAttribute(a))}"]`).find(Boolean);
+    const across = () => f.querySelectorAll("[data-tp-left], [data-tp-left] .tp-f, .td-folds"), wide = [...across()].map((x) => x.scrollLeft);
     for (const k of parts) { const at = $(`[data-tp-${k}]`, f), top = at?.scrollTop ?? 0; if (at) { at.innerHTML = p[k]; at.scrollTop = top; } }
+    // on a phone the folders are rows that move sideways: they stay where they were pushed to
+    if (parts.includes("left")) [...across()].forEach((x, i) => { x.scrollLeft = wide[i] ?? 0; });
     f.querySelector(".tp").classList.toggle("no-right", !p.right);
     if (key && on !== document.activeElement) $(key, f)?.focus({ preventScroll: true });
     if (said != null) say(said);
