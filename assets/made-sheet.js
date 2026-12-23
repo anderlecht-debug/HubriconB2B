@@ -1,0 +1,111 @@
+// The spreadsheet an owner already keeps, around a piece of their software (docs/build/BUILDER.md, section 9). It is chosen, dropped or pasted here,
+// outside the piece's closed frame. The server answers with what would be kept, line by line (lib/built/sheet.js), and nothing is kept until they
+// press the button that says how many. The same panel stands on the page where new software opens, to put a sheet there for their Claude to fit to.
+import { readBook } from "/assets/own-sheet.js";
+
+const LOST = "That didn't go through. Check your connection and try again.", UNSURE = "The connection dropped, so there is no telling if that went through. Open this page again and look before you try it again.", LISTED = 12;
+const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k.startsWith("on") && typeof v === "function") el.addEventListener(k.slice(2).toLowerCase(), v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
+const n = (x) => x.toLocaleString("en-US"), MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], daySaid = (iso) => `${MONTHS[+iso.slice(5, 7) - 1]} ${+iso.slice(8, 10)}, ${iso.slice(0, 4)}`;
+const val = (v, f) => (v == null ? "" : typeof v === "boolean" ? (v ? "Yes" : "No") : f?.type === "date" ? daySaid(v) : typeof v === "number" ? (f?.unit === "$" ? `$${v.toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}` : v.toLocaleString("en-US", { maximumFractionDigits: 6 })) : String(v));
+const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
+
+/** Choose, drop or paste. onSheet(name, sheets), once the file is open; tell(words): what is said beside it. */
+function taker(onSheet, tell) {
+  const take = async (file) => { tell(`Reading ${file.name}.`); const got = await readBook(file); if (got.say) return tell(got.say); tell(""); return onSheet(file.name, got.sheets); };
+  const file = h("input", { type: "file", class: "md-file", onChange: (e) => { const [f] = e.target.files; e.target.value = ""; if (f) take(f); } });
+  const paste = h("textarea", { rows: 2, "aria-label": "Lines copied from your spreadsheet", placeholder: "Paste here", onPaste: (e) => { const text = e.clipboardData?.getData("text/plain") ?? ""; if (!text.trim()) return; e.preventDefault(); onSheet("What you pasted", [{ name: "", text }]); } });
+  const el = h("div", { class: "md-take" }, h("label", { class: "ws-btn md-choose" }, "Choose a spreadsheet", file), h("p", {}, "Or drop it here, or copy the lines in your spreadsheet and paste them."), paste);
+  return { el, take };
+}
+/** The panel takes a file dropped anywhere on it. */
+function drops(el, take) {
+  el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("is-over"); });
+  el.addEventListener("dragleave", (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove("is-over"); });
+  el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("is-over"); const [f] = e.dataTransfer.files; if (f) take(f); });
+  return el;
+}
+
+/** On the page where new software opens: the sheets their Claude is told the shape of. */
+export function handBox({ post }) {
+  const said = h("p", { class: "md-line", role: "status" }), list = h("ul", { class: "md-handed" });
+  const draw = (all) => list.replaceChildren(...all.map((s) => h("li", {}, h("b", {}, s.name), h("span", {}, `${n(s.lines)} ${s.lines === 1 ? "line" : "lines"}, put here ${daySaid(s.at)}`), button("Take it away", () => ask({ do: "hand_out", id: s.id }, "It's gone from here.")))));
+  async function ask(body, words = "") { const { status, data } = await post(body); if (status !== 200) return said.replaceChildren(data?.say ?? (status === 0 ? LOST : LOST)); draw(data.handed); return said.replaceChildren(words); }
+  const { el, take } = taker((name, sheets) => ask({ do: "hand", name, sheets }, `${name} is here. Ask your Claude to write the software from it.`), (w) => said.replaceChildren(w));
+  ask({ do: "handed" });
+  return drops(h("section", { class: "md-sheet", "aria-label": "A spreadsheet you already keep" }, h("h2", {}, "A spreadsheet you already keep"),
+    h("p", { class: "md-line" }, "Put it here and what your Claude writes will fit it. Your Claude is told the headings, what each column holds, how many lines there are, and the words of a column that is a short list. It isn't shown the lines."), el, said, list), take);
+}
+
+/** What stands above the lines of a list, and the rest one press away: nothing is kept that can't be read here first. */
+const listed = (title, items, more = null) => (items.length ? h("section", {}, h("h3", {}, title), h("ul", {}, items.slice(0, LISTED)), items.length > LISTED ? h("details", {}, h("summary", {}, `See the other ${n(items.length - LISTED)}`), h("ul", {}, items.slice(LISTED))) : null, more) : null);
+
+/**
+ * Around a piece. data: what "open" answered (data.sheet); trial(): a draft's presses so far; kept(answer): it is in, or tried; out(words): one came back out.
+ * -> { el, open(), say() }: el stands empty until there is something to say.
+ */
+export function sheetBox({ post, data, trial, kept, out }) {
+  const el = h("div", { class: "md-sheets" }), at = { piece: data.piece, n: data.n }, S = data.sheet;
+  let held = null, turn = 0;
+  const send = (body) => post({ ...at, ...body, ...(data.draft ? { trial: trial() } : {}) });
+  const waiting = S.handed.filter((s) => !s.in);
+  /** Closed: a sheet put here for it and not brought in yet says so. */
+  function rest() { held = null; turn += 1; el.replaceChildren(...waiting.map((s) => h("p", { class: "md-wait" }, h("span", {}, `${s.name} is here, and nothing from it is in yet.`), button("Look at it", () => look({ name: s.name, from: s.id }))))); }
+  function shell(title, ...kids) { const s = h("section", { class: "md-sheet", tabindex: "-1", "aria-label": title }, h("h2", {}, title), ...kids); el.replaceChildren(s); return s; }
+
+  function open() {
+    held = null; turn += 1;
+    const said = h("p", { class: "md-line", role: "status" }), { el: box, take } = taker((name, sheets) => look({ name, sheets }), (w) => said.replaceChildren(w));
+    const s = drops(shell("Bring in a spreadsheet", h("p", { class: "md-line" }, `${S.kinds.length > 1 ? `Your ${S.kinds.map((k) => k.name.toLowerCase()).join(" or ")}` : `Your ${S.kinds[0].name.toLowerCase()}`}, from the sheet you already keep. You see every line before anything is kept.`), box, said,
+      S.handed.length ? h("div", { class: "md-acts" }, S.handed.map((x) => button(`Use ${x.name}`, () => look({ name: x.name, from: x.id })))) : null,
+      listed("Brought in before", S.kept.map((k) => h("li", { class: "md-was" }, h("span", {}, h("b", {}, k.name), ` ${daySaid(k.at)}${k.by ? `, by ${k.by}` : ""}: ${[k.added ? `${n(k.added)} added` : "", k.changed ? `${n(k.changed)} changed` : ""].filter(Boolean).join(", ")}`), button("Take it back out", async () => { const { status, data: d } = await send({ do: "sheet_out", save: k.save }); if (status === 200) out(d.said); else said.replaceChildren(d?.say ?? (status === 0 ? UNSURE : LOST)); })))),
+      h("div", { class: "md-acts" }, button("Close", rest))), take);
+    s.focus({ preventScroll: true }); s.scrollIntoView({ block: "nearest" });
+  }
+
+  async function look(next, { focus = null } = {}) {
+    const mine = (turn += 1); held = next;
+    const { status, data: d } = await send({ do: "sheet", ...next });
+    if (mine !== turn || !el.isConnected) return;
+    if (status !== 200) { if (!el.querySelector(".md-look")) open(); held = next; (el.querySelector("[role=status]") ?? el).replaceChildren(d?.say ?? LOST); return; }
+    draw(d.look); if (focus) el.querySelector(focus)?.focus(); else el.firstElementChild.focus({ preventScroll: true });
+  }
+  async function keep(l) {
+    const mine = turn, { status, data: d } = await send({ do: "sheet_keep", ...held, seal: l.seal });
+    if (mine !== turn || !el.isConnected) return;
+    if (status === 409 && d.look) return draw(d.look, d.say);
+    if (status !== 200) return void el.querySelector("[role=status]").replaceChildren(d?.say ?? (status === 0 ? UNSURE : LOST));
+    const w = waiting.findIndex((x) => x.id === held.from); if (w >= 0) waiting.splice(w, 1);
+    rest(); kept(d);
+  }
+  function draw(l, words = "") {
+    const F = Object.fromEntries(l.props.map((p) => [p.id, p])), used = l.props.filter((p) => l.cols[p.id] != null), many = (x) => `${n(x)} ${x === 1 ? l.one : l.many}`, again = (more, focus) => look({ ...held, which: l.which, kind: l.kind, ...more }, { focus });
+    const adds = l.add.length + (l.maybe_on ? l.maybe.length : 0), changes = l.change_on ? l.change.length : 0, unused = l.headings.filter((x, i) => (!x.bare || x.eg) && !Object.values(l.cols).includes(i)).map((x) => (x.bare ? `a column with no heading ("${x.eg}")` : x.name)), names = (xs) => xs.join(", ").replace(/, (?=[^,]*$)/, " and ");
+    const tick = (id, on, label) => { const i = h("input", { type: "checkbox", "data-tick": id, onChange: (e) => again({ [id]: e.target.checked }, `[data-tick="${id}"]`) }); i.checked = on; return h("label", { class: "md-tick" }, i, label); };
+    const pick = (label, id, options, value, onPick) => h("label", { class: "md-pick" }, h("span", {}, label), (() => { const s = h("select", { "data-pick": id, onChange: (e) => onPick(e.target.value) }, options.map(([v, t]) => { const o = h("option", { value: v }, t); o.selected = String(v) === String(value); return o; })); return s; })());
+    const line = (x) => `Line ${n(x.line)}`, cells = (rows) => h("div", { class: "ws-scroll" }, h("table", { class: "ws-table" }, h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Line"), used.map((p) => h("th", { scope: "col", class: p.type === "number" ? "ws-num" : null }, p.name)))), h("tbody", {}, rows.map((r) => h("tr", {}, h("td", {}, n(r.line)), used.map((p) => h("td", { class: [p.type === "number" ? "ws-num" : "", p.type === "text" ? "ws-long" : ""].join(" ").trim() || null }, r.row[p.id] == null ? h("span", { class: "md-none" }, "Empty") : val(r.row[p.id], p))))))));
+    const table = l.add.length ? h("section", {}, h("h3", {}, "To add"), cells(l.add.slice(0, LISTED)), l.add.length > LISTED ? h("details", {}, h("summary", {}, `See the other ${n(l.add.length - LISTED)}`), cells(l.add.slice(LISTED))) : null) : null;
+    const picks = () => Object.fromEntries([...el.querySelectorAll("[data-pick^='p:']")].map((s) => [s.dataset.pick.slice(2), s.value]));
+    const columns = h("details", { open: Boolean(l.asks) }, h("summary", {}, "Which column is which"), h("div", { class: "md-picks" }, l.props.map((p) => pick(p.key ? `${p.name} (names each one)` : p.name, `p:${p.id}`, [["", p.key ? "None: Hubricon names each one" : "Not in this sheet"], ...l.headings.map((x, i) => [i, x.bare && x.eg ? `${x.name} (${x.eg})` : x.name])], l.cols[p.id] ?? "", (v) => {
+      // a column says one thing: picked again for another, the one that had it lets go
+      const all = picks(); for (const q of Object.keys(all)) if (q !== p.id && v !== "" && all[q] === v) all[q] = ""; again({ picks: all }, `[data-pick="p:${p.id}"]`);
+    }))), tick("bare", l.bare, "This sheet has no headings: its first line is one of them"));
+    const parts = [adds || l.add.length ? `${many(adds)} to add` : "", l.change.length ? `${many(l.change.length)} already here with something different` : "", l.same ? `${many(l.same)} already here and the same` : "", l.left.length ? `${n(l.left.length)} ${l.left.length === 1 ? "part" : "parts"} left out` : ""].filter(Boolean), off = [...Map.groupBy ? Map.groupBy(l.off, (o) => `${o.p} ${o.given}`).values() : l.off.map((o) => [o])];
+    const go = adds || changes ? button(adds ? `Add ${many(adds)}${changes ? ` and change ${n(changes)}` : ""}` : `Change ${many(changes)}`, () => keep(l), true) : null;
+    shell(held.name, h("div", { class: "md-look" },
+      l.places.length > 1 || l.kinds.length > 1 ? h("div", { class: "md-picks" }, l.places.length > 1 ? pick("The part of the file being read", "which", l.places.map((p, i) => [i, p]), l.which, (v) => look({ name: held.name, ...(held.from ? { from: held.from } : { sheets: held.sheets }), which: Number(v) }, { focus: '[data-pick="which"]' })) : null, l.kinds.length > 1 ? pick("What each line is", "kind", l.kinds.map((k) => [k.id, k.name]), l.kind, (v) => look({ name: held.name, ...(held.from ? { from: held.from } : { sheets: held.sheets }), which: l.which, kind: v }, { focus: '[data-pick="kind"]' })) : null) : null,
+      h("p", { class: "md-sum" }, l.asks ? "None of its columns could be matched by their headings. Say which column is which." : `${parts.join(", ") || "Nothing to add"}. ${go ? "Nothing is kept until you say so." : "There is nothing here to keep."}`),
+      l.notes.length ? h("ul", { class: "md-notes" }, l.notes.map((x) => h("li", {}, x))) : null,
+      h("div", { class: "md-acts" }, go, button(go ? "Don't keep it" : "Close", rest)), h("p", { class: "md-line", role: "status" }, words),
+      l.asks ? columns : null,
+      listed("Already here, and different", l.change.map((c) => h("li", {}, h("b", {}, c.title), ": ", c.values.map((v) => `${F[v.p].name.toLowerCase()} from ${val(v.was, F[v.p]) || "empty"} to ${val(v.now, F[v.p])}`).join("; "))), tick("change", l.change_on, l.change.length === 1 ? "Change this one" : `Change these ${n(l.change.length)}`)),
+      listed("Changed here since the sheet last came, so they stay", l.stays.map((s) => h("li", {}, h("b", {}, s.title), `: ${s.p} stays ${val(s.now, s) || "empty"}`))),
+      listed("Names that aren't on your map", off.map((os) => h("li", {}, `"${os[0].given}", ${os.length === 1 ? `line ${n(os[0].line)}` : `on ${n(os.length)} lines`}, isn't a ${os[0].of} on your map. ${os[0].near ? `The nearest is ${os[0].near}.` : "It is kept as written."}`)), l.off.some((o) => o.near) ? tick("near", l.near, "Use the nearest name on my map for these") : null),
+      listed("Left empty, because it can't be read", l.blank.map((b) => h("li", {}, `${line(b)}, ${b.p}: "${b.given}" ${b.say}.`))),
+      listed("Only a name, or it reads like a note", l.maybe.map((m) => h("li", {}, `${line(m)}: ${used.map((p) => val(m.row[p.id], p)).filter(Boolean).join(", ")}`)), tick("maybe", l.maybe_on, l.maybe.length === 1 ? "Add this one too" : `Add these ${n(l.maybe.length)} too`)),
+      listed("Left out", l.left.map((x) => h("li", {}, `${x.to && x.to !== x.line ? `Lines ${n(x.line)} to ${n(x.to)}` : line(x)} ${x.say}.`))),
+      unused.length && !l.asks ? h("p", { class: "md-line" }, `Not used: ${names(unused.slice(0, 20))}${unused.length > 20 ? ` and ${n(unused.length - 20)} more` : ""}.`) : null,
+      table, l.asks ? null : columns));
+  }
+  rest();
+  return { el, open, look };
+}

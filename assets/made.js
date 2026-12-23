@@ -2,6 +2,7 @@
 // goes on, Undo, and what to do when it breaks. The piece runs in its closed frame (assets/built-frame.js). Every press here is the person's own:
 // nothing the piece says turns anything on, takes it out or undoes it.
 import { reportOf, runPiece } from "/assets/built-frame.js";
+import { handBox, sheetBox } from "/assets/made-sheet.js";
 
 const LOST = "The connection dropped. Try it again.", LOOK = 2000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
@@ -28,7 +29,7 @@ export function mountMade({ api, signin }) {
     const { status, data: d } = await post({ do: "list" });
     if (!root() || status === 401) return;
     if (status !== 200) return plain("Your software", d?.say ?? LOST);
-    if (!d.pieces.length) return plain("Your software", "Nothing has been written yet.");
+    if (!d.pieces.length) return plain("Your software", "Nothing has been written yet.", handBox({ post }));
     plain("Your software", "Written by your own Claude, on your own business.", h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ piece: p.id }) }, p.name), h("span", {}, p.does), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))));
   }
 
@@ -52,9 +53,9 @@ export function mountMade({ api, signin }) {
     }, true), button("Not yet", () => { el.remove(); parts.on?.focus(); })));
     parts.ask.replaceChildren(el); el.querySelector("button").focus(); el.scrollIntoView({ block: "nearest" });
   }
-  let after = null;
+  let after = null, act_ = null;
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
-  function went(said, to = null) { after = said; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
+  function went(said, to = null, way = null) { after = said; act_ = way; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
   const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, { piece: data.piece }); };
 
   async function open(as = null) {
@@ -62,24 +63,28 @@ export function mountMade({ api, signin }) {
     halt();
     const mine = turn, id = el.dataset.made;
     if (id === "all") { await all(); return look(); }
-    if (id === "new") { plain("New software", "Waiting for your Claude to write it. It opens here by itself, on your own business."); return look(); }
+    if (id === "new") { plain("New software", "Waiting for your Claude to write it. It opens here by itself, on your own business.", handBox({ post })); return look(); }
     const got = await post({ do: "open", piece: id, draft: el.hasAttribute("data-made-draft"), ...(as ? { as } : {}) });
     if (mine !== turn || !root()) return;
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
     data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
+    // a sheet they keep, brought in around the piece: tried on a draft like any other press, kept with a way back on one that is on
+    if (data.sheet && !as) parts.sheet = sheetBox({ post, data, trial: () => running?.trial ?? [], out: went,
+      kept(d) { if (d.tried) { running?.trial.push(...d.tried); say(d.said); return running?.changed(); } if (d.save) went(d.said, null, button("Take it back out", async () => { const r = await post({ do: "sheet_out", piece: data.piece, n: data.n, save: d.save }); if (r.status === 200) went(r.data.said); else say(r.data?.say ?? LOST); })); } });
     shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. Try anything: nothing is kept until you turn it on." : data.does)),
       h("div", { class: "md-acts" },
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
+        data.sheet && !as ? button("Bring in a spreadsheet", () => parts.sheet.open()) : null,
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
         !data.draft && can.back ? button("Put the last version back", act("back")) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", act("back")) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
-    parts.ask, parts.said, parts.box, parts.aside);
-    say(after); after = null;
+    parts.ask, parts.said, parts.sheet?.el, parts.box, parts.aside);
+    say(after, act_); after = act_ = null;
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
     if (held.get() === key) stopped("It stopped answering last time, so it wasn't started again."); else await start(as);
@@ -89,17 +94,17 @@ export function mountMade({ api, signin }) {
   const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", act("back")) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }
   const failed = (what, said) => { post({ do: "failed", piece: data.piece, n: data.n, what, said }).catch(() => {}); };
-  async function start(as = null) {
+  async function start(as = null, trial = []) {
     const mine = turn, held = flag(data.piece), told = new Set(), key = `${data.n}`;
     if (!window.trustedTypes) return stopped("This browser can't keep your software closed in. Open it in a current Chrome, Edge or Safari.");
-    const p = await runPiece({ box: parts.box, data, post, as, on: {
+    const p = await runPiece({ box: parts.box, data, post, as, trial, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); say(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       refused(words) { say(words); },
       saved(got) { if (got.tried) say("Tried. Nothing is kept in a draft."); else if (got.save) say("Kept.", undoes(got.save)); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
       left() { failed("left", "It tried to leave its frame."); running = null; stopped("It tried to open something outside Hubricon, so I stopped it."); },
-      redrawn(did) { if (!did) { running?.stop(); start(as); } },
+      redrawn(did) { if (!did) { const tried = running?.trial; running?.stop(); start(as, tried); } },
     } });
     if (mine !== turn) return p.stop();
     held.set(key); running = Object.assign(p, { held });

@@ -4,6 +4,7 @@
  */
 import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { assistant } from "../trial/connector.mjs";
+import { STOP_FILES, stopBook } from "./stop_sheet.mjs";
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -61,5 +62,54 @@ export const MADE = [
       check("and a draft is not theirs to open", (await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "read", piece: "p1", n: 2, asks: [{ kind: "truck" }] } }) }).then((r) => r.status))) === 404, "");
     },
     allow: [/404 \/api\/owner/, /status of 404/],
+  },
+  {
+    surface: "app", name: "own-software-sheet", says: "the messy spreadsheet a dispatcher already keeps: put here first, the software written to fit it, tried on the draft, kept once it is on, sent again without doubling, and taken back out",
+    widths: ["desktop"],
+    async go({ page, url, world, check, shot }) {
+      const ai = assistant(await world.app.connect(url)), said = () => page.locator(".md-said").innerText(), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText(), panel = page.locator(".md-sheet");
+      const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const both = async (name) => { await shot(name); await page.setViewportSize({ width: 1280, height: 860 }); await wait(300); await shot(`${name}-1280`); await page.setViewportSize({ width: 1440, height: 900 }); };
+      const xlsx = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", put = (name, buffer) => panel.locator("input[type=file]").setInputFiles({ name, mimeType: xlsx, buffer: Buffer.from(buffer) });
+      const press = (name) => page.locator(".md-top").getByRole("button", { name }).click(), wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+      await ai.start();
+      await page.goto(`${url}/#business?piece=new`, { waitUntil: "load" });
+      await page.getByRole("heading", { name: "A spreadsheet you already keep" }).waitFor(); await wait(2500);
+      await put("Stops week 24.xlsx", stopBook());
+      check("the sheet is there, with its lines counted", await until(async () => /Stops week 24\.xlsx/.test(await panel.locator(".md-handed").innerText())), await panel.innerText()); await both("handed");
+      const shape = await ai.use("software_sheets");
+      check("their Claude is told its headings and none of its lines", /Cust\./.test(shape.says) && /Ship date/.test(shape.says) && !/lot 1\b|Dock/.test(shape.says), shape.says);
+      const wrote = await ai.use("software_write", { files: STOP_FILES }); check("the software is written", wrote.ok, wrote.says);
+      check("the draft opens and says the sheet is waiting", await until(async () => /Stops week 24\.xlsx is here/.test(await page.locator(".md-sheets").innerText())), await page.locator("[data-made]").innerText());
+      await until(async () => /No stops yet/.test(await text())); await both("waiting");
+      await page.getByRole("button", { name: "Look at it" }).click();
+      check("it says how many it would add, and that nothing is kept yet", await until(async () => /40 stops to add/.test(await panel.innerText()) && /Nothing is kept until you say so/.test(await panel.innerText())), await panel.innerText());
+      const seen = await panel.innerText(); await both("look");
+      for (const [what, re] of [["the day that can't be read", /"when ready"/], ["the count that can't be read", /"a few"/], ["the name nearly on the map", /"Corbin Machne"[^\n]*\n?[^]*Corbin Machine/], ["the total", /[Tt]otal/], ["the second table", /truck/i]]) check(`it says ${what}`, re.test(seen), seen.slice(-1500));
+      check("nothing runs off the side", !(await wide()));
+      await panel.getByLabel("Use the nearest name on my map for these").check(); await until(async () => !/Corbin Machne/.test(await panel.locator(".ws-table").first().innerText()));
+      await panel.getByRole("button", { name: "Add 40 stops" }).click();
+      check("on a draft it is tried, and said not to be kept", await until(async () => /40 stops,/.test(await text()) && /[Nn]othing is kept/.test(await said())), await said()); await both("tried");
+      await press("Turn it on"); await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await until(async () => /is on/.test(await said()));
+      check("on, it starts empty, and the sheet waits", await until(async () => /No stops yet/.test(await text())) && /is here/.test(await page.locator(".md-sheets").innerText()), await page.locator("[data-made]").innerText());
+      await page.getByRole("button", { name: "Look at it" }).click(); await panel.getByLabel("Use the nearest name on my map for these").check(); await wait(500);
+      await panel.getByRole("button", { name: "Add 40 stops" }).click();
+      check("kept", await until(async () => /40 stops,/.test(await text())), await page.locator("[data-made]").innerText()); await both("kept");
+      await page.reload({ waitUntil: "load" }); check("a new visit finds them", await until(async () => /40 stops,/.test(await text())), "");
+      // the same sheet, then the sheet a day later
+      await press("Bring in a spreadsheet"); await both("open"); await put("Stops week 24.xlsx", stopBook());
+      check("the same sheet again has nothing to keep", await until(async () => /40 stops already here and the same/.test(await panel.innerText()) && /nothing here to keep/.test(await panel.innerText())), await panel.innerText());
+      await panel.getByRole("button", { name: "Close" }).click(); await press("Bring in a spreadsheet"); await put("Stops week 24.xlsx", stopBook({ moved: true }));
+      check("a day later: one more and one changed", await until(async () => /1 stop to add/.test(await panel.innerText()) && /1 stop already here with something different/.test(await panel.innerText())), await panel.innerText()); await both("again");
+      await panel.getByRole("button", { name: "Add 1 stop and change 1" }).click(); check("both are in", await until(async () => /41 stops,/.test(await text())), await text());
+      await page.locator(".md-said").getByRole("button", { name: "Take it back out" }).click(); check("one press takes that sheet back out", await until(async () => /40 stops,/.test(await text())), await page.locator("[data-made]").innerText());
+      await press("Bring in a spreadsheet"); await panel.getByRole("button", { name: "Take it back out" }).first().click();
+      check("and the one before it", await until(async () => /No stops yet/.test(await text())), await page.locator("[data-made]").innerText()); await both("out");
+      // pasted, with no headings
+      await press("Bring in a spreadsheet"); await panel.locator("textarea").evaluate((el) => { const d = new DataTransfer(); d.setData("text/plain", "Thistle Machine\t6/8/2026\tShaft blanks\t4\nCorbin Machine\t6/9/2026\tSpacer plates\t6\n"); el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); });
+      check("lines pasted with no headings are read too", await until(async () => /2 stops to add|Which column is which/.test(await panel.innerText())), await panel.innerText()); await both("pasted");
+      await page.goto(`${url}/as/warehouse#business?piece=p1`, { waitUntil: "load" }); await until(async () => /No stops yet/.test(await text()));
+      check("somebody who may not add has no button for it", !/spreadsheet/i.test(await page.locator(".md-top").innerText()), await page.locator(".md-top").innerText());
+    },
   },
 ];
