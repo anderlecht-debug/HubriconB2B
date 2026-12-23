@@ -85,8 +85,8 @@ dollars. One press opens every order on one screen.
   the other reading would change the order by 10% or more [sourced: lib/stock.js MUCH]. A line gives one reason, the one
   that would change it most, and what to look at. A smaller doubt is not said.
 - **The rest is a plain fact on the line:** it runs out before an order made today arrives; their pack or smallest order makes
-  it last 90 days or more; it is over twice the most ever bought at once; the supplier's price rose 5% or more on the last
-  bill, for those who see costs [sourced: lib/buying.js ODD].
+  it last months; it is over twice the most ever bought at once; the supplier's price rose on the last bill, for those who
+  see costs. Each limit is in `lib/buying.js`, ODD.
 - **No number is given where the files don't hold what it needs.** More went out than ever came in, one sale ever, under
   5 days of sales [sourced: lib/stock.js FEW], an order with no quantity, a count dated after today, or a supplier who bills by the month with no orders kept. The item is named
   as having no number yet, with what is missing and a way to type one.
@@ -142,8 +142,8 @@ order from what really happened, and sets the app's beside it (2026-12-22):
 | Wrong by a tenth or more, with nothing said | 10.4% | 2.0% | [measured: on invented shops, 2,000 made after the rules were set] |
 | Ordered lines marked | 89.6% | 64.7% | [measured: on invented shops] |
 
-These shops carry far more trouble than a real one. 48% of the lines marked are wrong and 13% of the rest, most of those by a few
-units [measured: on invented shops]. The 2.0% are mostly suppliers who bill weeks late with no orders kept: a bill with no order is taken to be
+These shops carry far more trouble than a real one.
+Of the lines marked 48% are wrong, and of the rest 13%, most of those by a few units [measured: on invented shops]. The 2.0% are mostly suppliers who bill weeks late with no orders kept: a bill with no order is taken to be
 dated the day the goods came, and nothing in the files could say otherwise.
 
 **Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
