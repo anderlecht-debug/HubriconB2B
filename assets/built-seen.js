@@ -84,11 +84,18 @@
 
   // ── each word ──
   const realTable = (el) => el.localName === "table" && getComputedStyle(el).display === "table" && !el.querySelector("table") && [...el.rows].slice(0, 400).every((r) => getComputedStyle(r).display === "table-row" && [...r.cells].every((x) => getComputedStyle(x).display === "table-cell"));
-  /** Words on more than one line, line by line: [[words, x, y, w, h]] */
+  const MANY = 6000;
+  /** Words on more than one line, line by line: [[words, [x, y, w, h]]], or null where there are too many to measure. */
   function byLine(node, h, c, off) {
-    const out = [], r = document.createRange(); let n = 0;
-    for (const m of node.data.matchAll(/\S+/g)) { if ((n += 1) > 400) return null; r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); const b = r.getBoundingClientRect(), last = out.at(-1); if (last && Math.abs(last.b.top - b.top) < b.height / 2) { last.t += /pre/.test(c.whiteSpace) ? node.data.slice(last.end, m.index) + m[0] : ` ${m[0]}`; last.b = new DOMRect(last.b.left, last.b.top, b.right - last.b.left, last.b.height); } else out.push({ t: m[0], b }); out.at(-1).end = m.index + m[0].length; }
-    return out.map((x) => { const p = place(x.b, h, off); return [masked(x.t, c), p]; });
+    const out = [], r = document.createRange(), told = () => out.map((x) => [masked(x.t, c), place(x.b, h, off)]); let n = 0;
+    // words that keep the lines they were written in: each such line is measured whole, and word by word only where it went over onto the next
+    if (/^(pre|break-spaces)/.test(c.whiteSpace)) {
+      for (const m of node.data.matchAll(/[^\s](?:[^\n]*[^\s])?/g)) { const parts = () => [...m[0].matchAll(/\S+/g)]; r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); const b = r.getBoundingClientRect(), first = r.getClientRects()[0]; if (!first) continue; const t = c.whiteSpace === "pre-line" ? m[0].replace(/\s+/g, " ") : m[0]; if (b.height < first.height * 1.6) { if ((n += 1) > MANY) return null; out.push({ t, b }); continue; }
+        let last = null; for (const w of parts()) { if ((n += 1) > MANY) return null; const from = m.index + w.index; r.setStart(node, from); r.setEnd(node, from + w[0].length); const q = r.getBoundingClientRect(); if (last && Math.abs(last.b.top - q.top) < q.height / 2) { last.t += (c.whiteSpace === "pre-line" ? " " : node.data.slice(last.end, from)) + w[0]; last.b = new DOMRect(last.b.left, last.b.top, q.right - last.b.left, last.b.height); } else out.push((last = { t: w[0], b: q })); last.end = from + w[0].length; } }
+      return told();
+    }
+    for (const m of node.data.matchAll(/\S+/g)) { if ((n += 1) > MANY) return null; r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length); const b = r.getBoundingClientRect(), last = out.at(-1); if (last && Math.abs(last.b.top - b.top) < b.height / 2) { last.t += ` ${m[0]}`; last.b = new DOMRect(last.b.left, last.b.top, b.right - last.b.left, last.b.height); } else out.push({ t: m[0], b }); }
+    return told();
   }
   /**
    * The words under an element, in the order they come: { ids: Map(node or element -> id), list: [entry], tables: Set }. An entry:

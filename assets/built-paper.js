@@ -80,6 +80,8 @@
     const rule = ["Top", "Right", "Bottom", "Left"].map((e) => (c[`border${e}Style`] !== "none" && seen(c[`border${e}Color`]) ? px(c[`border${e}Width`]) : 0)); if (rule.some(Boolean)) s.rule = rule;
     return s;
   };
+  /** The piece itself says this is a heading over columns. A header with a title or a figure in it, or one in a line of a list, is something else. */
+  const heads = (el, t) => t === "thead" || (t === "th" && !/^row/.test(el.scope)) || el.getAttribute("role") === "columnheader" || (t === "header" && !el.closest("li, tr, article, [role=row], [role=listitem]") && !el.querySelector("h1, h2, h3, h4, h5, h6") && !/\d/.test(el.textContent));
   /** Not on the screen: turned off, see-through, off its edge or squeezed to nothing. */
   const hidden = (el, c) => {
     if (c.display === "contents") return false;
@@ -144,7 +146,7 @@
     if (c.display === "list-item") { const m = written(getComputedStyle(el, "::marker").content, el, "::marker"), kind = c.listStyleType; if (m || /^"/.test(kind)) { k.unshift(m || written(kind, el, "::marker")); ids.unshift(null); s.mark = "none"; } else s.mark = c.listStyleImage !== "none" ? "disc" : kind; if (el.hasAttribute("value")) at.value = el.value; }
     if (/^t[hd]$/.test(tag)) { if (el.colSpan > 1) at.across = el.colSpan; if (el.rowSpan > 1) at.down = el.rowSpan; }
     if (tag === "ol" && el.start !== 1) at.start = el.start;
-    if (own !== bg) at.shade = true;
+    if (own !== bg) at.shade = true; if (heads(el, t)) at.head = true;
     // a bar in a chart: a colour and a length, with nothing written in it
     if (!k.length && own !== bg && c.display !== "table-cell" && ![1, 2, 3].includes(s.rule?.filter(Boolean).length) && el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) >= 1 && el.clientHeight <= 40 && el.parentElement?.clientWidth) at.bar = [Math.min(100, (el.offsetWidth / el.parentElement.clientWidth) * 100), el.clientHeight];
     if (t === "article" || (s.rule?.filter(Boolean).length >= 3 && el.offsetHeight < 500)) at.keep = true;
