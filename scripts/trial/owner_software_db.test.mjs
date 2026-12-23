@@ -16,6 +16,7 @@ import { DELIVERIES, filesFor } from "../../lib/built/sample.mjs";
 import { withDay } from "../../lib/local_time.js";
 import { capped } from "./built_stores.mjs";
 import { noPostgres, openTestDatabase } from "./pg_db.mjs";
+import { supabaseStore } from "../../lib/agent_store.js";
 import { appOf } from "./serve.mjs";
 
 const skip = noPostgres(), pg = skip ? null : await openTestDatabase(); after(() => pg?.close());
@@ -130,4 +131,11 @@ step("6,000 of one kind: every call a screen makes counts all of them, over a da
   // a new version of it, tried and turned on over all of them
   const next = filesFor({ ...DELIVERIES, does: "Plans which truck takes which order." }), c2 = await checkedNow(store, id, v.piece, next, map); assert.deepEqual(c2.say ?? [], []); await store.addVersion(id, { piece: v.piece, was: 1, manifest: c2.manifest, files: next, at: AT }); await ask("open the draft", "owner", { do: "open", piece: v.piece, draft: true }); await ask("turn the draft on", "owner", { do: "on", piece: v.piece, n: 2 });
   assert.equal((await store.entries(id, ["delivery"])).length, 6000); console.log(`6,000 entries: ${took.map(([w, ms, n]) => `${w} ${ms} ms (${n} trips)`).join(", ")}`); const slow = took.sort((a, b) => b[1] - a[1])[0]; assert.ok(slow[1] < 10_000, slow.join(" "));
+});
+step("two clients whose alerts can't go out, with hundreds of older ones waiting, hold nobody else's up, and each client's own stay in their order", async () => {
+  const [stuck, too, fine] = [await client("stuck"), await client("stuck-too"), await client("fine")], put = (id, n, from) => sql("insert into public.hubris_outbox (client_id, at, type, body) select $1, $2::timestamptz + n * interval '1 second', 'push', json_build_object('n', n) from generate_series(1, $3) n", [id, from, n]);
+  await put(stuck, 450, "2026-06-01T08:00:00Z"); await put(too, 260, "2026-06-01T09:00:00Z"); await put(fine, 3, "2026-06-05T08:00:00Z");
+  const store = supabaseStore(capped(pg.db)), got = await store.waiting("push"), of = (id) => got.filter((e) => e.client_id === id).map((e) => e.body.n);
+  assert.deepEqual(of(fine), [1, 2, 3]); assert.ok(got.findIndex((e) => e.client_id === fine) < 3, "in the first turn"); for (const id of [stuck, too]) assert.deepEqual(of(id), Array.from({ length: 20 }, (_, i) => i + 1)); assert.equal(new Set(got.map((e) => e.id)).size, got.length);
+  assert.equal((await store.waiting("push", stuck)).length, 200, "one client's own are read as they were"); await sql("delete from public.hubris_outbox where client_id = any($1)", [[stuck, too, fine]]);
 });

@@ -153,7 +153,7 @@ export const MADE = [
     },
   },
   {
-    surface: "app", name: "own-software-reminders", says: "a reminder their Claude wrote: read before it goes on, with who hears it; then it waits on Today with nobody in the software, is marked done there, undone, and changed",
+    surface: "app", name: "own-software-reminders", says: "a reminder their Claude wrote: read before it goes on, with who hears it; then it waits on Today, prints as a list with nobody in the software, is marked done there, undone, and changed",
     widths: ["desktop"],
     async go({ page, url, world, check, shot }) {
       const ai = assistant(await world.app.connect(url)), said = () => page.locator(".md-said").innerText(), frame = page.frameLocator(".md-box iframe"), ask = page.locator(".md-ask"), desk = () => page.locator("body").innerText();
@@ -175,13 +175,26 @@ export const MADE = [
       check("with what waits, the day, and what can't be reminded of", await until(async () => /Dock 4 lease/.test(await desk()) && /in 30 days/.test(await desk()) && /Shed lease/.test(await desk()) && /The words in quotes are your own Claude's/.test(await desk())), await desk()); await both("reminds-today");
       const apart = await page.locator(".td-tb.is-list tbody tr").evaluateAll((rows) => rows.map((r) => { const say = r.querySelector(".td-o > span:last-child").getBoundingClientRect(), why = document.createRange(); why.selectNodeContents(r.querySelector(".is-why")); const w = why.getBoundingClientRect(); return { name: r.querySelector(".td-o > span:last-child").innerText, wide: Math.round(say.width), over: Math.round(say.right - w.left), out: Math.round(w.right - r.getBoundingClientRect().right) }; }));
       check("the name and why it is here stand side by side, each with room", apart.length === 2 && apart.every((x) => x.wide >= 120 && x.over <= 0 && x.out <= 0), JSON.stringify(apart));
+      // the same list on paper: as many as the folder holds, whole, and none of our screen round it
+      const OURS = /Mark done|Open it|Next to try|Ask a question|Ashgrove|Your software|Waiting on them|Press a row/, onPaper = async () => (await pdfPages(await page.pdf({ preferCSSPageSize: true }))).map((x) => x.text);
+      const listed = await onPaper(); check("printed, the folder is its name, its headings and each line with its day", /^Contracts and racks\b/.test(listed.join(" ").trim()) && /Name\s+Why it's here\s+Day/.test(listed[0]) && ["Dock 4 lease", "Forklift service", "Shed lease"].every((n) => listed.join(" ").includes(n)), listed.join(" | ").slice(0, 500)); check("and nothing of our screen", !OURS.test(listed.join(" ")), listed.join(" | ").slice(0, 500));
+      await page.locator(".td-tb.is-list tbody").evaluate((b) => { const [row] = b.rows; for (let i = 1; i <= 48; i += 1) { const r = row.cloneNode(true); r.querySelector(".td-o > span:last-child").textContent = `Lease no ${i}.`; b.append(r); } });
+      const many = await onPaper(); check("50 lines go over pages, each once, with the headings on every page of them", many.length > 1 && Array.from({ length: 48 }, (_, i) => many.join(" ").split(`Lease no ${i + 1}.`).length - 1).every((n) => n === 1) && many.filter((x) => /Lease no/.test(x)).every((x) => /Name\s+Why it's here\s+Day/.test(x)), many.map((x) => x.slice(0, 160)).join(" | "));
+      await page.reload({ waitUntil: "load" }); await until(async () => folder.isVisible()); await folder.click(); await until(async () => /Dock 4 lease/.test(await desk()));
       await page.getByRole("button", { name: "Mark done" }).first().click(); check("Mark done is one press, and said", await until(async () => /Dock 4 lease is marked done/.test(await desk())), await desk()); await both("reminds-done");
       await page.getByRole("button", { name: "Undo" }).first().click(); check("Undo brings it back", await until(async () => (await post({ do: "reminders" })).reminders.today[0].rows.length === 2), await desk());
       // who hears it, changed later on its own page
       await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); const box = page.locator(".md-reminds"); await box.locator("summary").first().click(); await box.locator(".md-remind").first().getByLabel("Office").check(); await both("reminds-page"); await box.getByRole("button", { name: "Save who hears" }).click();
       check("who hears it is kept", await until(async () => (await post({ do: "open", piece: "p1" })).reminders[0].to.includes("office")), await page.locator("[data-made]").innerText());
+      // the limit its writer typed: held from the office until the owner opens those very words to somebody there
+      await page.goto(`${url}/as/office`, { waitUntil: "load" }); await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); await page.reload({ waitUntil: "load" }); await box.locator("summary").first().click(); const limit = box.locator(".md-remind").nth(1), held = limit.locator(".md-held");
+      check("a number written into one isn't asked about while only the owner hears it", !(await held.isVisible()), await limit.innerText()); await limit.getByLabel("Office").check();
+      check("with the office ticked it quotes the words beside who could hear them", await until(async () => /Who may hear these very words\?/.test(await held.innerText()) && /more than 40 pallets/.test(await held.innerText()) && /Sam Invented won't hear it/.test(await limit.innerText())), await limit.innerText()); await both("reminds-held");
+      await held.getByLabel("Sam Invented").check(); check("and ticking them ends that", !/won't hear it: they may not/.test(await limit.innerText()), await limit.innerText()); await box.getByRole("button", { name: "Save who hears" }).click();
+      check("the words are opened to that person", await until(async () => (await post({ do: "open", piece: "p1" })).reminders[1].held.people.some((p) => p.id === "staff-office" && p.open)), await page.locator("[data-made]").innerText());
       // somebody it was chosen for, on their own Today
       await page.goto(`${url}/as/warehouse`, { waitUntil: "load" }); check("the warehouse finds theirs on their Today, and not the owner's", await until(async () => /Dock 4 lease/.test(await desk())) && !/racks come to/.test(await desk()), await desk()); await both("reminds-warehouse");
+      const theirs = (await onPaper()).join(" "); check("theirs prints too, without the buttons", /Dock 4 lease/.test(theirs) && /Forklift service/.test(theirs) && !/Mark done|Ask a question|Your business/.test(theirs), theirs.slice(0, 500));
       await page.getByRole("button", { name: "Mark done" }).first().click(); check("and can mark it done", await until(async () => /marked done/.test(await desk())), await desk());
     },
   },

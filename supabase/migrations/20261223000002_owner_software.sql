@@ -34,7 +34,7 @@ create table if not exists public.built_pieces (
   rev int not null default 0,
   made_at timestamptz not null,
   changed_at timestamptz not null,
-  remind_to json,                           -- who hears each reminder, where the owner chose otherwise than its writer: { rule: ["owner", a role, a person's id] }
+  remind_to json,                           -- who hears each reminder, where the owner chose otherwise than its writer: { rule: { to: ["owner", a role, a person's id], open: { words, people } } }
   taken_out_at timestamptz,
   seq bigint generated always as identity,
   primary key (client_id, id)
@@ -183,7 +183,7 @@ create table if not exists public.built_failures (
 create table if not exists public.built_reminded (
   client_id uuid not null references public.clients (id) on delete cascade,
   piece_id text not null,
-  rule text not null,                       -- what the rule looks at (lib/built/remind.js, rulesOf)
+  rule text not null,                       -- the rule's own identity (lib/built/remind.js, named)
   subject text not null,                    -- the thing's key, or for a total what it is a total for
   due text not null,                        -- the day it was due, or "over"
   said_day text not null,                   -- the morning it was found
@@ -429,15 +429,17 @@ begin
   return v;
 end $$;
 -- Every business with software on whose live version has reminders, with the last morning looked at. The one function that takes no business: the hourly
--- job asks it once for all of them, and it says nothing but which and when.
+-- job asks it once for all of them, and it says nothing but which and when. A business whose plan has ended isn't among them.
 create or replace function public.built_reminding() returns json language sql stable set search_path = '' as $$
   select coalesce(json_agg(json_build_object('client', c.client_id, 'day', b.reminded_day, 'waiting', exists (select 1 from public.built_reminded r where r.client_id = c.client_id and not r.sent)) order by c.client_id), '[]'::json)
     from (select distinct p.client_id from public.built_pieces p join public.built_versions v on v.client_id = p.client_id and v.piece_id = p.id and v.n = p.on_version
+             join public.clients cl on cl.id = p.client_id and cl.status is distinct from 'churned'
            where p.taken_out_at is null and case when json_typeof(v.manifest -> 'reminders') = 'array' then json_array_length(v.manifest -> 'reminders') > 0 else false end) c
     left join public.built_business b on b.client_id = c.client_id;
 $$;
 create or replace function public.built_reminded_of(p_client uuid, p_day text) returns json language sql stable set search_path = '' as $$
   select json_build_object('day', (select b.reminded_day from public.built_business b where b.client_id = p_client),
+    'ended', exists (select 1 from public.clients cl where cl.id = p_client and cl.status = 'churned'),
     'said', coalesce((select json_agg(json_build_array(r.piece_id, r.rule, r.subject, r.due, r.said_day, r.sent) order by r.seq) from public.built_reminded r where r.client_id = p_client and (p_day is null or r.said_day = p_day)), '[]'::json));
 $$;
 -- One morning's look, kept whole or not at all. p: { day, was, marks, clear }. False, and nothing written, when another pass had that morning first.

@@ -241,10 +241,12 @@ test("one that can read a cost and save says whom it is closed to before it goes
   await s.close(); await sam.close();
 });
 
-test("money typed in and hidden from a role closes it to that role's people as the tick goes off, said there and then", async () => {
+test("money typed in starts out hidden from a role that sees no costs, whose people open it with that left out, or not at all where the owner says so there and then", async () => {
   const m = { name: "Freight", does: "Freight we pay.", adds: [{ id: "freight_bill", name: "Bill", plural: "Bills", means: "one bill", properties: { bill: { type: "text", means: "which" }, freight: { type: "number", unit: "$", means: "what it cost" } } }], changes: [{ kind: "freight_bill", may: ["add"], roles: ["sales"] }], open_to: ["sales"] };
   const { pid } = await write(m, { "index.html": "<main><p id=who>Here</p></main>", "app.js": "await hub.me();" }), sam = await screen(pid, { as: "sales" }), s = await screen(pid); await s.sees(/Here/); await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor();
-  assert.doesNotMatch(await asked.innerText(), /stays closed/); await asked.getByLabel("Sales").uncheck(); assert.match(await asked.innerText(), /The freight typed into it is hidden from Sam Invented, and it could write it into a note they can read\.\s+So it stays closed to Sam Invented\./); await asked.getByLabel("Sales").check(); assert.doesNotMatch(await asked.innerText(), /stays closed/);
+  const says = () => asked.innerText(), sales = asked.getByLabel("Sales"), sam_ = asked.getByLabel("Sam Invented"), hid = /The freight typed into it is hidden from Sam Invented, and it could write it into a note they can read\./;
+  assert.equal(await sales.isChecked(), false); assert.equal(await sam_.isChecked(), true); assert.match(await says(), /Who can still open it, with that left out\?/); assert.match(await says(), hid); assert.match(await says(), /Sam Invented can open it with that left out\./); assert.doesNotMatch(await says(), /stays closed/);
+  await sam_.uncheck(); assert.match(await says(), hid); assert.match(await says(), /So it stays closed to Sam Invented\./); await sales.check(); assert.doesNotMatch(await says(), /stays closed|hidden from|left out/); await sales.uncheck(); await sam_.check();
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\./.test(await s.said())), `${await s.said()} ${await s.around()}`); assert.doesNotMatch(await s.said(), /closed to/); await sam.p.reload(); await sam.sees(/Here/); await s.close(); await sam.close();
 });
 

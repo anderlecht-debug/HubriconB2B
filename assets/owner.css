@@ -2603,6 +2603,24 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
   .td-move { grid-template-columns: 44px minmax(0, 1fr) 44px 112px; }
   .td-move input[type="range"] { min-height: 44px; }
 }
+/* Today on paper: the list that is open and its heading, with every column and nothing of the screen round it. Letter paper is narrower than 899px, so this
+   follows the rules above and takes them back */
+@media print {
+  body:has(:is(.td, [data-staff])) { background: none; }
+  .ow-app:has(:is(.td, [data-staff])) { min-height: 0; }
+  .ow-app:has(:is(.td, [data-staff])) > :not(.ow-main), .td :is(.tp-line, .tp-l, .tp-r, .tp-acts, .td-said, .is-t, .td-file, button:not(.td-o)), [data-staff] :is(.in, .ow-said, button) { display: none !important; }
+  .ow-app .ow-main:has(:is(.td, [data-staff])) { max-width: none; margin: 0; padding: 0; }
+  .td, .td .tp-w, .td .tp { display: block; height: auto; min-height: 0; }
+  .td .tp-m { overflow: visible; border: 0; }
+  .td .tp-h { position: static; padding-inline: 0; }
+  .td-tb thead { display: table-header-group; }
+  .td-tb thead th { position: static; }
+  .td-tb .is-s, .td-tb.is-list td:not(:nth-child(2)) { display: table-cell; }
+  .td-tb :is(thead, tbody) :is(td, th) { height: auto; padding: var(--s-2) var(--s-2) var(--s-2) 0; }
+  .td-tb tbody tr[aria-current] > * { background: none; }
+  .td-o { display: block; } .td-o > :first-child:not(:only-child) { display: none; }
+  .td-tb tr, .sw-now li { break-inside: avoid; }
+}
 
 /* ── Build (lib/build_stage.js): their words and the pieces on the left, the software itself on the right ── */
 [data-tp="build"] > .tp { grid-template-columns: 400px minmax(0, 1fr); }
@@ -2974,6 +2992,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-remind p { margin: 0; }
 .md-remind b { font-weight: 500; }
 .md-remind .md-pick { padding: 0; border: 0; }
+.md-held p { width: 100%; }
 .md-remind details { width: 100%; }
 .md-remind details label { margin: var(--s-1) var(--s-4) 0 0; }
 .md-remind summary { width: fit-content; cursor: pointer; }
@@ -2981,7 +3000,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-news ul { margin: 0; padding-left: var(--s-4); }
 .md-news li span { color: var(--ink-3); }
 .md-news label { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
-.md-pick[hidden] { display: none; }
+.md-pick[hidden], .md-pick label[hidden] { display: none; }
 .md-sheets { display: grid; gap: var(--s-3); }
 .md-sheets:empty { display: none; }
 .md-sheet { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-5); border: 1px solid var(--rule-2); border-radius: 6px; background: var(--paper-3); font-size: var(--t-14); }

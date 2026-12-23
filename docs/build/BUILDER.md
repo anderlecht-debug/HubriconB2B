@@ -89,15 +89,21 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   second piece on kinds of its own. The one with the prices may read those kinds, and not change them.
 - **What was entered while a piece could read money keeps that** (`books` on the entry): the money on it is hidden like the costs or prices it could be. A
   mark is never lost, not even when a save is undone.
-- **Money typed into a piece is not a price from the books.** The roles the piece is open to see it. On the Turn it on screen the owner says which of
-  them don't (`hide_money` on the piece): every read, sort and sum holds to that, and the piece closes to them.
+- **Money typed into a piece is not a price from the books.** On the Turn it on screen the owner ticks which roles see it (`hide_money` on
+  the piece), and every read, sort and sum holds to that. **A role starts out ticked only when everybody in it sees that sort of money in this business
+  already**: costs for what we pay, prices for what we sell for, both where its words don't say which (`startsHidden` and `sortOf` in `manifest.js`). What
+  the owner said before stands, and is asked again only of money that is new. The same holds for a column a spreadsheet brings in.
+  - The people of a role that isn't ticked are named under "Who can still open it, with that left out?", ticked. That is the opening by name above, made in
+    the same press, under the words that say it could write the money into a note they can read. Without that tick, or without the screen, it closes to them.
 - **What counts as money** is read from the unit: a currency by sign, code or name (`$`, `¢`, `MXN`, `pesos`, `bucks`), alone or per something.
   Where nobody could tell (a wage counted in pieces, a percent of margin), the owner is asked on the Turn it on screen, "Is this money?", and it
   is money until they say no. `hide_money` always applies to something or says that it doesn't.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
   looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
-  books closes the piece to whoever may not see that field, like reading it would. It is a search of the text: a figure put together by the code
-  from smaller parts isn't found.
+  books closes the piece to whoever may not see that field, like reading it would. A cost counted in cents (4901), and one
+  rounded beside the thing or a unit ("about 49 a bale"), may be chance: the owner is asked, and nothing closes by itself. A bare 100 that multiplies or
+  divides is a percentage and a number followed by minutes, hours or days is a time. It is a search of the text. **Not found:** a figure put together from
+  parts, coded, or written out in words, and what an order or a color says about costs (best earners first).
 - **A price can't be copied into typed money by code.** A piece that reads a cost or price can't change money that somebody without sight of prices sees
   in another piece. That is refused at every write and at Turn it on, whichever came first.
 
@@ -300,6 +306,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   another thing ever had is left out and said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
   signed is closed to a sheet: the rest still comes in, and which ones stayed is said. A number far past the others is asked about before it may lead the numbering.
 - **Take it back out** removes what it added and puts back what it changed or took out, and the numbering too when nothing has been numbered since. What was changed by hand since stays, and that is said.
+- **What its reminders would say is said before the sheet is kept** (`sheetReminds` in `lib/built/remind_run.js`): how many of its lines they would name the next morning, all in one alert.
+  A line held by a question reminds nobody. Taking the sheet out takes its reminders along, and a later sheet that moves a day moves the reminder.
 - **In a draft** the entries stay in the draft (section 3), and are kept or not when it is turned on.
 - At most 5,000 lines and 8,000,000 characters at a time. The rest is said, and can come as another sheet.
 
@@ -365,13 +373,24 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
 - **One alert a person a morning**, however many there are: the count, and the first few. The outbox holds no name and no words. They are worked out as
   it is sent, when the piece, the thing, the person, their role and their sight of money are all asked again. Nothing left to say is nothing sent.
 - **Who hears.** The owner as an alert or an email, anybody else by email only. Never somebody who can't open the piece, or may not see money that the rule,
-  its conditions or its words rest on: they get nothing, and not a vaguer line. Words of the writer's that name money at all reach only people who see both
-  costs and prices. The owner is told on Today when nobody hears one.
+  its conditions or its words rest on: they get nothing, and not a vaguer line. Somebody who has never signed in gets no email, and Turn it on says so. The owner is told
+  on Today when nobody hears one.
+- **A number its writer typed** into `says`, or a limit (`over`), reaches only people who see both costs and prices, unless it is plainly a count of days, weeks
+  or months, or a date. The owner can open it to somebody by name where the very words are quoted. That ends when the words or that person's role change. A
+  number from a `{property}` follows the property. A number written out in words isn't found, though words that name money are held too.
+- **Which rule is which.** A rule has an identity of its own, never its place in the list (`named` in `remind.js`), and the owner's choice of who hears it hangs on
+  that. In a new version it is the same rule when it says the same, looks at the same things in the same way, or is the only one of its sort in both. Where
+  one of the last version is left without its like, a new one may be it: then only the owner hears it until they choose again.
+- **The mail.** The subject is ours alone: how many, and the software's name. In the text whatever somebody typed or their Claude wrote stands in quotes, the
+  names of things and fields too, under a line that says where it came from. One reminder a line, and never cut inside a word.
+- **A business whose plan has ended** is reminded of nothing, and what was written before that isn't sent after it. Only the database knows it is over
+  (`clients.status`).
 - **No flood.** A rule turned on over hundreds of entries is one alert the first morning. A day that had
-  gone by before there was a rule isn't sent, unless the rule is for days after it and it was never marked done: Today says how many. A limit is said
-  when it is crossed, and again only after it has been back under at a morning's look. A new wording, filter or limit of a rule is not a new rule, so what was
-  said isn't said again.
+  gone by before there was a rule isn't sent, unless the rule is for days after it and it was never marked done: Today says on how many the day has passed
+  with no reminder sent, and no more, since a missed morning looks the same. A limit is said
+  when it is crossed, and again only after it has been back under at a morning's look. A rule that is certainly the same one doesn't say again what it said.
 - **No more than is known.** It says the day and how far off it is, and never "overdue". A thing with no day, or one that can't be read as a day, is named on
   Today, in one line for all of them: there is no reminder for it. The writer's words stand in quotes, said to be the owner's own Claude's (the company's, to anyone else). On Today the Day is the thing's own day, not the morning it was said. A name goes out as plain words with no address in it.
+- **On paper** Today prints the folder that is open as a list, with its day and why it is there, and none of the screen round it (`assets/owner.css`).
 - **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
   under a floor, a rule over the owner's files, and texts.
