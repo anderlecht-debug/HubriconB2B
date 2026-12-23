@@ -3,8 +3,8 @@
 Written 2026-12-23. The owner says what is missing. Their own Claude reads their business through our connector, writes the
 software and tries it. It opens inside Hubricon on their data. Only a person in Hubricon can turn it on.
 
-This is step 1: it runs on the trial server (`scripts/trial/serve.mjs`) and is off in production, because `api/owner.js` and
-`api/mcp.js` pass no store for it. The page policies in `vercel.json` are not off: they apply to `/app` as soon as they ship.
+It runs on the trial server (`scripts/trial/serve.mjs`) and is off on the live site until Hagen runs one database step and sets one setting
+(section 7). The page policies in `vercel.json` are not off: they apply to `/app` as soon as they ship.
 
 ## 1. A piece
 
@@ -144,40 +144,50 @@ out of time is said to be that, never a fault. With no screen open it says the p
 ## 7. Where it is kept
 
 Everything goes through one interface, `lib/built/store.js`: pieces, versions, entries, saves, what a run found, failures,
-files held to be mended, and whether a Build screen is open. **Nothing waits in a server's own memory**, since the live site runs on several servers
-that share none. The one thing a server keeps is a copy of a business's files, by business, used only while the store says
-they haven't changed (`lib/built/kept.js`).
+files held to be mended, spreadsheets handed over, and whether a Build screen is open. **Nothing waits in a server's own memory**, since the live
+site runs on several servers that share none. The one thing a server keeps is a copy of a business's files, by business, used only while the store
+says they haven't changed (`lib/built/kept.js`).
+
+There are two of it. `memoryBuilt` is for the trial server and tests, and won't start on Vercel. `databaseBuilt` (`lib/built/db_store.js`) is the live
+one, over the tables below. `lib/built/store.test.mjs` runs one set of cases on both, and `scripts/trial/built_on_postgres.test.mjs` runs every other
+builder test that keeps something again over a throwaway Postgres (`scripts/trial/built_stores.mjs`, `newStore()`).
 
 **Off on the live site.** `lib/built/live.js` decides, by one setting: `OWNER_SOFTWARE`, in Vercel. Anything but `on` is off, and then the
-connector has no tool for it, the app has no door and no screen for it, and `/built-frame` answers 404. `on` turns it on only with a
-store over the database, which comes with the tables below; until then `on` is off too. The store in memory won't start on Vercel.
+connector has no tool for it, the app has no door and no screen for it, and `/built-frame` answers 404. A deploy may come before the tables do:
+`on` without them stays off, nothing else in the app changes, no owner is told anything, and Hagen is told in one line in the site's log and by the
+check in Argo's room on his own page. Once they are there it comes on within a minute.
 
-### The tables of step 3 (a design; no migration yet)
+### The tables
 
-Every table carries `client_id` first in its key, has row protection on, and is reached by the server only.
+`supabase/migrations/20261223000001_owner_software.sql`. It is applied nowhere yet: running it is Hagen's step (`docs/build/HAGEN.md`). It only adds,
+can be run twice, and changes nothing that was there. Every table carries `client_id` first in its key, goes with the business, has row protection
+on with no policy, and is reached by the server only.
 
-| Table | Columns |
+| Table | Holds |
 |---|---|
-| `built_pieces` | `client_id, id, name, on_version, draft_version, on_before int[], hide_money text[], rev, made_at, taken_out_at` |
-| `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
-| `built_entries` | `client_id, kind, key, name, row jsonb, books text[], signed jsonb, rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
-| `built_tried` | `client_id, kind, key, name, row jsonb, books text[], rev, base_rev, piece_id, made_at, gone_at`: entered while trying a draft, over the real entry whose `rev` was `base_rev` |
-| `built_numbers` | `client_id, kind, property, next`: the counter. It only goes up, and is taken in the same function as the save |
-| `built_saves` | `client_id, id, piece_id, version, person_id, by, at, what, sheet jsonb`: `sheet` is what each line of a spreadsheet said, or which save was taken back |
-| `built_changes` | `client_id, save_id, kind, key, before jsonb, after jsonb, followed`; indexed by `kind, key`: the history, and undo |
-| `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
-| `built_sheets` | `client_id, id, name, sheets jsonb, at`: at most five handed over, 3,000,000 characters each, the oldest let go first |
-| `built_failures` | `client_id, piece_id, n, at, what, said` |
-| `built_screens` | `client_id, seen_at` |
+| `built_business` | One line a business: the line every write waits its turn on, the counts ids are made from, the stamp, and when a Build screen was last open |
+| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `rev`, when it was taken out |
+| `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
+| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `rev`. One index gives a name to one thing among those that stand |
+| `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev` |
+| `built_numbers` | The next number of each kind Hubricon numbers |
+| `built_saves`, `built_changes` | Who saved what, and both sides of each change: the history, and undo |
+| `built_runs`, `built_held`, `built_sheets`, `built_failures` | What a check found, files held to be mended (the last 20), sheets handed over, what went wrong (the last 500) |
 
-- **One save is one database function**: it checks the `rev` of every row it touches, then writes all of them or none.
-- **There is no limit of 5,000 things.** Each thing is its own row, and nothing is rewritten whole.
-- **Export and deletion are whole**: every table is keyed by `client_id`, so one statement a table takes a business out, and
-  the free export holds each version's files and everything entered, taken out or not.
+- **One save is one database function**, `built_commit`. It waits its turn on the business's line, looks at the `rev` of every row, the numbers, the
+  names and the piece, and then writes all of it or none. Of two at once, one wins and the other is told. A number is taken in the same step as the
+  save that uses it, so none is given twice, and none is given back.
+- **What is signed stays**, whatever asks (`lib/built/signs.js`). The bridge says so in words, both stores refuse, and in the database the table itself
+  does, so no path round the rules can change it: not undo, a sheet, a draft, a renamed choice, a renamed customer, a newer version or the one before.
+  A sign-off comes off in a save of its own.
+- **There is no limit of 5,000 things.** Each thing is its own row. The live database hands over 1,000 lines a read and says nothing of the rest, so
+  every list is read in pages, and a list of several pages is read again if something was saved in between.
+- **Export and deletion are whole.** The free export (`engine/src/hubricon_engine/cli.py`, `build_export`) has a folder for each version with its own
+  files, a sheet for each kind of thing entered, taken out or not, and every table. Deleting the business takes every line of it along.
 
 ## 8. Trying it here
 
-On an invented company, held in memory. Nothing is sent, and no model is asked.
+On an invented company, held in memory (section 7). Nothing is sent, and no model is asked.
 
 - `node scripts/trial/serve.mjs --port 4267 --mcp-key` prints the app's address, then a connector link. Opening the address signs
   that browser in as the owner; `/as/warehouse#business?piece=p1` signs one in as a role.

@@ -19,9 +19,9 @@ import { handleMcp } from "../lib/mcp/routes.js";
 export const config = { maxDuration: 60 };
 
 const makeDb = () => createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
-const deps = () => ({ env: process.env, makeDb, built: isOn(process.env) ? liveBuilt({ env: process.env, db: makeDb() }) : null });
+const deps = async () => ({ env: process.env, makeDb, built: isOn(process.env) && process.env.SUPABASE_URL ? await liveBuilt({ env: process.env, db: makeDb() }) : null });
 
-export const POST = (request) => handleMcp(request, deps());
-export const GET = (request) => handleMcp(request, deps());
-export const DELETE = (request) => handleMcp(request, deps());
-export const OPTIONS = (request) => handleMcp(request, deps());
+export const POST = async (request) => handleMcp(request, await deps());
+export const GET = async (request) => handleMcp(request, await deps());
+export const DELETE = async (request) => handleMcp(request, await deps());
+export const OPTIONS = async (request) => handleMcp(request, await deps());

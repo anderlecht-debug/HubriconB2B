@@ -17,6 +17,8 @@ const named = new Set([...example.matchAll(/^#?\s*([A-Z][A-Z0-9_]{2,})=/gm)].map
 const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_ENV", "VERCEL_ENV", "PORT",
   // set by `npm run t` (scripts/fast/t.mjs) for its own test processes
   "HUBRICON_TRACE", "HUBRICON_TRACE_TEST", "NODE_OPTIONS",
+  // set by scripts/trial/built_on_postgres.test.mjs for its own test processes
+  "BUILT_STORE",
   // set by CI's clock job (scripts/fast/shift-clock.mjs)
   "HUBRICON_SHIFT_DAYS",
   // set by GitHub Actions for the hunt (scripts/hunt/issue.mjs)

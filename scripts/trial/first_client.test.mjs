@@ -19,7 +19,8 @@ import { morningPushes } from "../../lib/owner_mornings.js";
 import { deliverPushes } from "../../lib/owner_push.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { hashKey } from "../../lib/mcp/keys.js";
-import { liveBuilt } from "../../lib/built/live.js";
+import { NO_TABLES, liveBuilt } from "../../lib/built/live.js";
+import { DELIVERIES, filesFor } from "../../lib/built/sample.mjs";
 
 const skip = noPostgres();
 const DAY = 86400000, START = Date.parse(`${SIGNUP}T15:00:00Z`), SITE = "https://www.hubricon.com";
@@ -122,16 +123,50 @@ step("the next week's file and the hourly pass reach every client, and alerts go
   await deliverPushes({ store, env: ENV, now: now(), fetchFn: resend });
 });
 
-step("software their own Claude writes is off, whatever the setting says, while the database has no tables for it: no tool, no door, no screen", async () => {
-  for (const env of [ENV, { ...ENV, OWNER_SOFTWARE: "off" }, { ...ENV, OWNER_SOFTWARE: "on" }]) {
-    const built = liveBuilt({ env, db: pg.db }), as = (path, body) => ask(path, body, (r) => handleOwner(r, { env, db: pg.db, built, makeStore: () => supabaseStore(pg.db), makeStripe: () => stripe, now }));
-    const r = await (await as("/api/owner", { mcp: { do: "key" } })).json(), rpc = async (method, params = {}) => (await (await handleMcp(new Request(r.mcp.link.replace("/mcp/", "/api/mcp?k="), { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), { env, makeDb: () => pg.db, built, now })).json());
+/** What the owner's own Claude and the app answer with, with the software it writes switched as the setting says. */
+const software = async (setting, db = pg.db) => {
+  const env = { ...ENV, ...(setting ? { OWNER_SOFTWARE: setting } : {}) }, told = [], built = await liveBuilt({ env, db, seen: new Map(), tell: (l) => told.push(l) });
+  const as = (path, body) => ask(path, body, (r) => handleOwner(r, { env, db: pg.db, built, makeStore: () => supabaseStore(pg.db), makeStripe: () => stripe, now }));
+  const r = await (await as("/api/owner", { mcp: { do: "key" } })).json();
+  const rpc = async (method, params = {}) => (await (await handleMcp(new Request(r.mcp.link.replace("/mcp/", "/api/mcp?k="), { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), { env, makeDb: () => pg.db, built, now })).json());
+  const tool = async (name, args = {}) => { const x = await rpc("tools/call", { name, arguments: args }); return { ok: !x.error && !x.result.isError, says: x.error?.message ?? x.result.content[0].text }; };
+  const made = async (body, status = 200) => { const x = await as("/api/owner", { made: body }), y = await x.json(); assert.equal(x.status, status, JSON.stringify(y).slice(0, 400)); return y; };
+  return { told, built, as, rpc, tool, made };
+};
+step("software their own Claude writes is off unless the setting is on and its tables are there: no tool, no door, no screen, and Hagen alone is told", async () => {
+  // a deploy that comes before the database's own step: every table is asked for and none is there
+  const none = { ...pg.db, from: (t) => (/^built_/.test(t) ? pg.db.from(`${t}_not_there`) : pg.db.from(t)) };
+  for (const [setting, db] of [[null, pg.db], ["off", pg.db], ["on", none]]) {
+    const { told, built, as, rpc, tool, made } = await software(setting, db); assert.equal(built, null); assert.deepEqual(told, db === none ? [NO_TABLES] : []);
     const { tools } = (await rpc("tools/list")).result; assert.ok(tools.length > 5); assert.deepEqual(tools.map((t) => t.name).filter((n) => /software|build_guide/.test(n)), []);
-    for (const name of ["software_write", "software_list", "build_guide"]) { const x = await rpc("tools/call", { name, arguments: {} }); assert.ok(x.error || x.result.isError, name); }
-    for (const what of ["list", "open", "save", "on"]) { const x = await as("/api/owner", { made: { do: what, piece: "new" } }); assert.equal(x.status, 404); assert.deepEqual(await x.json(), { say: "This isn't switched on here yet." }); }
-    for (const piece of ["new", "all", "p1"]) { const x = await as(`/api/owner?business=${encodeURIComponent(`piece=${piece}`)}`); assert.equal(x.status, 200); assert.doesNotMatch(JSON.stringify(await x.json()), /data-made/); }
+    for (const name of ["software_write", "software_list", "build_guide"]) assert.equal((await tool(name)).ok, false, name);
+    for (const what of ["list", "open", "save", "on"]) assert.deepEqual(await made({ do: what, piece: "new" }, 404), { say: "This isn't switched on here yet." });
+    for (const piece of ["new", "all", "p1"]) { const x = await as(`/api/owner?business=${encodeURIComponent(`piece=${piece}`)}`); assert.equal(x.status, 200); assert.doesNotMatch(JSON.stringify(await x.json()), /data-made|built_|OWNER_SOFTWARE/); }
+    assert.equal((await as("/api/owner")).status, 200);
   }
-  assert.deepEqual(await pg.sql("select tablename from pg_tables where schemaname = 'public' and tablename like 'built_%'"), []);
+});
+
+step("switched on, their Claude writes software, they try it, turn it on, somebody on their team uses it, it is changed and put back, all of it kept", async () => {
+  const { told, tool, made } = await software("on"); assert.deepEqual(told, []);
+  assert.match((await tool("build_guide")).says, /What this business is made of|hub\.read/);
+  const wrote = await tool("software_write", { files: filesFor(DELIVERIES) }); assert.ok(wrote.ok, wrote.says); const piece = /piece (p\d+)/.exec(wrote.says)[1], [{ who: customer }] = (await pg.sql("select rows from public.hubris_inputs where kind = 'invoices'"))[0].rows;
+  const add = (v, more = {}) => ({ do: "save", piece, n: v, ops: [{ do: "add", kind: "delivery", values: { customer, step: "planned", on_day: "+1", ...more } }] }), rows = async (n) => (await made({ do: "read", piece, n, asks: { kind: "delivery" } })).read.rows;
+  // tried by the owner, and nothing of it is real until they say so
+  assert.equal((await made({ do: "open", piece, draft: true })).draft, true); await made(add(1)); assert.equal((await rows(1)).length, 1); assert.deepEqual(await pg.sql("select 1 from public.built_entries"), []);
+  assert.match((await made({ do: "on", piece, n: 1, keep: true })).said, /Deliveries is on\. 1 thing you entered is kept/); assert.equal((await pg.sql("select 1 from public.built_entries where gone_at is null")).length, 1);
+  // somebody in the office, with a sign-in of their own
+  const joined = await owner({ people: { do: "add", name: "Dana Example", email: "dana@ashgrove.example", role: "office" } }); assert.equal(joined.status, 200, joined.say); const pat = cookie, dana = softPasskey(); cookie = null;
+  assert.equal((await signIn({ do: "code", email: "dana@ashgrove.example" })).status, 200); const { ticket } = await (await signIn({ do: "check", email: "dana@ashgrove.example", code: mails.at(-1).text.match(/\b(\d{6})\b/)[1] })).json(), { id, options } = await (await signIn({ do: "register", ticket })).json();
+  cookie = (await signIn({ do: "registered", ticket, id, response: dana.create(options) })).headers.get("set-cookie").split(";")[0]; const office = cookie;
+  assert.deepEqual((await made({ do: "list" })).pieces.map((p) => p.name), ["Deliveries"]); const { save, saved } = await made(add(1, { on_day: "+2" })); assert.ok(save); await made({ do: "on", piece, n: 1 }, 403);
+  assert.equal((await pg.sql("select by from public.built_saves where n = $1", [Number(save.slice(1))]))[0].by, "Dana");
+  cookie = pat;
+  // changed by a second version, and put back: what everybody entered stays through both
+  const next = await tool("software_write", { piece, version: 1, files: filesFor({ ...DELIVERIES, name: "Drops" }) }); assert.ok(next.ok, next.says); assert.match((await made({ do: "on", piece, n: 2 })).said, /Drops is on/); assert.equal((await rows(2)).length, 2);
+  cookie = office; await made({ do: "undo", piece, n: 2, save }); assert.ok(!(await rows(2)).some((r) => r.key === saved.rows[0].key)); await made(add(2, { on_day: "+3" })); cookie = pat;
+  assert.match((await made({ do: "back", piece })).said, /The version before is back/); assert.equal((await rows(1)).length, 2); assert.match((await tool("software_list")).says, /Deliveries \(p1\).*on \(version 1\)/); assert.match((await made({ do: "out", piece })).said, /is out/);
+  // another server, with nothing in its memory, finds all of it
+  const other = await software("on"); assert.equal((await other.made({ do: "open", piece })).out, true); assert.match((await other.made({ do: "back", piece })).said, /with what was entered in it/); assert.equal((await other.made({ do: "read", piece, n: 1, asks: { kind: "delivery" } })).read.total, 2);
 });
 
 step("their own AI, with the key they made, reads the business, and what it builds is on their Today once they say yes", async () => {

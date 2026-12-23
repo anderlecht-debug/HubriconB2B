@@ -1,0 +1,33 @@
+/**
+ * The stores the builder's tests run on (docs/build/BUILDER.md, section 7): in memory, or over a throwaway Postgres with every migration applied and the
+ * live database's own limit of 1,000 lines a read. BUILT_STORE=postgres picks the second for any test file that asks here, which is what
+ * scripts/trial/built_on_postgres.test.mjs does.
+ *
+ *   newStore()                an empty store, of whichever sort is asked for; .open() is another server on it
+ *   over(pg)                  the same over a database from openTestDatabase(): { newStore, idFor(store, id) }
+ *   capped(db, most)          a db that hands over 1,000 lines at most and doesn't say so, as the live one does
+ */
+import { randomUUID } from "node:crypto";
+import { after } from "node:test";
+import { databaseBuilt } from "../../lib/built/db_store.js";
+import { memoryBuilt } from "../../lib/built/store.js";
+import { openTestDatabase } from "./pg_db.mjs";
+
+export function capped(db, most = 1000) {
+  const cut = (r) => (Array.isArray(r?.data) && r.data.length > most ? { ...r, data: r.data.slice(0, most) } : r);
+  return { ...db, from(table) { const q = db.from(table), then = q.then; q.then = (done, fail) => then.call(q, (r) => (done ? done(cut(r)) : cut(r)), fail); return q; }, rpc: async (...a) => cut(await db.rpc(...a)) };
+}
+export function over(pg, { db = capped(pg.db) } = {}) {
+  const ids = new WeakMap();
+  const wrap = (store, known) => {
+    // tests call a business "trial"; the database wants one of its own clients
+    const idFor = (id) => known.get(id) ?? known.set(id, (async () => { const uuid = randomUUID(); await pg.sql("insert into public.clients (id, contact_email, company_name) values ($1, $2, 'Made up')", [uuid, `${uuid}@example.com`]); return uuid; })()).get(id);
+    const s = Object.fromEntries(Object.entries(store).map(([k, fn]) => [k, k === "open" ? () => wrap(store.open(), known) : async (id, ...rest) => fn(await idFor(id), ...rest)]));
+    ids.set(s, idFor); return s;
+  };
+  return { newStore: () => wrap(databaseBuilt(db), new Map()), idFor: (s, id) => ids.get(s)(id) };
+}
+
+const pg = process.env.BUILT_STORE === "postgres" ? await openTestDatabase() : null, made = pg && over(pg);
+if (pg) after(() => pg.close());
+export const newStore = () => (made ? made.newStore() : memoryBuilt());
