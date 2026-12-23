@@ -124,7 +124,7 @@ test("a new version of one they have shows both, and the earlier one is back in 
   const [w] = await waits(), draft = await owner.screen({ build: `ai:${w.id}` });
   for (const x of ["The one you have", "This one", "over 30", "over 14", "Turn on this version"]) assert.ok(draft.includes(x), x);
   assert.match(await owner.screen({ build: "Owed over a month" }), /days past due over 30/, "the one they have still runs");
-  await owner.post({ proposal: { id: w.id, yes: true, today: true } });
+  await owner.post({ proposal: { id: w.id, yes: true, over: draft.match(/data-over="([^"]+)"/)[1], today: true } });
   assert.match(await owner.screen({ build: "Owed over a month" }), /days past due over 14.*The version before.*days past due over 30.*data-own-back="Owed over a month"/s);
   // two people press it at the same moment, from the same screen: one version back, not two
   const ver = (await owner.screen({ build: "Owed over a month" })).match(/data-own-ver="([^"]+)"/)[1], press = async (o) => (await o.post({ own: { do: "put_back", name: "Owed over a month", ver } })).status;
@@ -145,6 +145,39 @@ test("a no is kept, told to their AI, and the same list can't be asked for again
   assert.deepEqual(await waits(), []);
   // the draft's own address says what became of it
   assert.doesNotMatch(await owner.screen({ build: `ai:${w.id}` }), /data-proposal-yes/);
+});
+
+test("one shown as new never takes the place of a list made meanwhile until the owner has seen the two", async () => {
+  const q = (n) => ({ table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: n }] }), over = (html) => html.match(/data-proposal-yes="1" data-over="([^"]*)"/)?.[1];
+  await ai.use("keep_list", { name: "Mine", asked: "mine", query: q(44) });
+  const { id } = app.store.proposed.at(-1), shown = await owner.screen({ build: `ai:${id}` });
+  assert.equal(over(shown), "", "shown as new");
+  const { own } = await app.store.inputs(app.id), made = { name: "Mine", asked: "my own", every: "day", query: { ...q(3), group_by: [], measures: [], sort: [] }, made_at: "2026-06-01T00:00:00Z" };
+  await app.store.putInput(app.id, "own", { name: "Your own", rows: [...own, made], at: new Date().toISOString() });
+  for (const with_ of [{ over: "" }, {}]) {
+    const r = await owner.post({ proposal: { id, yes: true, today: true, ...with_ } });
+    assert.equal(r.status, 409);
+    assert.match(r.data.say, /made or changed after this was shown to you, so nothing was done/);
+  }
+  const from = await owner.post({ shape: { do: "keep", from: `ready:ai:${id}`, seal: "", form: { name: "Mine", asked: "mine", every: "day" } } });
+  assert.match(from.data.say ?? "", /made or changed since you opened this/, "nor by way of Change it first");
+  assert.match(await owner.screen({ build: "Mine" }), /over 3\b/, "theirs is still on");
+  const again = await owner.screen({ build: `ai:${id}` });
+  assert.match(again, /Turn on this version/);
+  assert.equal((await owner.post({ proposal: { id, yes: true, over: over(again) } })).status, 200);
+  assert.match(await owner.screen({ build: "Mine" }), /over 44.*The version before.*over 3\b/s, "and theirs can be put back");
+});
+
+test("the address of one asked for earlier opens the one that took its place, before the yes and after", async () => {
+  const q = (n) => ({ table: "orders", where: [{ field: "days_past_due", op: ">", value: n }] });
+  await ai.use("keep_list", { name: "Swap", asked: "first", query: q(51) });
+  const { id } = app.store.proposed.at(-1);
+  await ai.use("keep_list", { name: "Swap", asked: "then this", query: q(52) });
+  const newer = app.store.proposed.at(-1).id, old = await owner.screen({ build: `ai:${id}` });
+  assert.match(old, /over 52/);
+  assert.ok(old.includes(`data-proposal="${newer}"`) && !old.includes(`data-proposal="${id}"`));
+  assert.equal((await owner.post({ proposal: { id: newer, yes: true, over: "" } })).status, 200);
+  assert.match(await owner.screen({ build: `ai:${id}` }), /data-argo.*over 52|over 52.*data-argo/s, "and afterwards the list it became");
 });
 
 test("a list the owner said no to does not come back under other words, and one that differs may", async () => {
@@ -197,8 +230,9 @@ test("an AI that proposes nonsense, or tries to turn something on by itself, tur
 test("taking a list out waits for the owner too", async () => {
   await ai.use("drop_list", { name: "Owed over a month" });
   assert.ok((await listNames()).includes("Owed over a month"));
-  const [w] = await waits();
-  await owner.post({ proposal: { id: w.id, yes: true, today: true } });
+  const [w] = await waits(), over = (await owner.screen({})).match(new RegExp(`data-proposal="${w.id}" data-proposal-yes="1" data-over="([^"]+)"`))[1];
+  assert.equal((await owner.post({ proposal: { id: w.id, yes: true, today: true } })).status, 409, "a yes says which one it takes out");
+  await owner.post({ proposal: { id: w.id, yes: true, over, today: true } });
   assert.ok(!(await listNames()).includes("Owed over a month"));
   assert.match(await told(), /Owed over a month \(drop_list.*took it out/);
 });

@@ -63,6 +63,11 @@ known by what it is: what it reads, which things are on it, how each figure is w
 other words or other labels are still the same list. One that differs in what it is (over 30 days, not over 14) may be asked. A list
 that could not have gone on is only cleared, so their AI may put it right and ask again.
 
+A yes carries which list its screen showed beside the draft (`over`, lib/argo.js versionOf), or that it showed none. Where a list of that
+name was made or changed since, nothing is done, and the draft is drawn again beside the list as it is now. So a draft shown as
+new never takes the place of a list they made meanwhile. When their AI asks for the same name again, the newest one waits, and
+the address of an earlier one opens it, then the list it became.
+
 ### What stands in front of them before the yes
 
 Everything the list holds (`lib/draft_parts.js`): how each figure is worked out, in words; what can be filled in or pressed; what

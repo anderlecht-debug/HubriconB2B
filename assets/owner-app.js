@@ -1055,14 +1055,17 @@ document.addEventListener("click", async (e) => {
   answering = true; b.disabled = true;
   const first = Boolean(b.closest("[data-first]")), today = first || Boolean(b.closest("[data-needs]")), from = location.hash;
   const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
-    : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", today: true } }
+    : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", over: b.dataset.over, today: true } }
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
   answering = false; b.disabled = false;
   if (status === 401) return showSignin();
   aiHere?.soon();
   // a list their own AI built, answered on its own screen: it opens as it now stands, or Built does
   if (status === 200 && data.open && buildNow()?.startsWith("ai:")) { if (data.view) view = data.view; bring = { said: data.said, on: true }; location.hash = data.open; answeredAt = performance.now(); return; }
-  if (view && (data.view || data.html)) {
+  // and one that could not be answered as it was shown is drawn again on that screen, as it is now
+  const again = status >= 400 && status < 500 && buildNow()?.startsWith("ai:");
+  if (again) { if (data.view) view = data.view; await loadBusiness(); draw(); answeredAt = performance.now(); }
+  else if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
     const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled, moreGaps: data.view.moreGaps } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
