@@ -18,7 +18,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | Field | Holds |
 |---|---|
 | `name`, `does` | Its name, and what it does in one line |
-| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links }`. A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit: `$` for money |
+| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, properties, links, sheet }`. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit: `$` for money |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
@@ -43,6 +43,8 @@ The server decides with the manifest it stored and the person's own seat, on eve
 | `hub.save([...])` | Adds, edits and removes, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
 | `hub.me()` | Name, role, whether they see prices and costs, the day and time it is, and the time zone |
 | `hub.changed(fn)` | Called after an undo, to read and draw again |
+| `hub.print(what)` | The page puts the piece, or the part given, on letter paper (section 10). Only on a press |
+| `hub.sheet(rows, { name, columns })` | The page saves rows the piece has read as a spreadsheet (section 10). Only on a press |
 | `hub.open(kind, key)` | The page opens a thing from the owner's files on their map. Only a kind it declares |
 
 Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters a call, 60 calls in 10 seconds.
@@ -81,7 +83,7 @@ of the page. A piece whose height follows its own frame is stopped growing after
 ## 4. What is refused
 
 The frame is `/built-frame`, a small file of ours in an `<iframe sandbox="allow-scripts">`. It has no cookies, storage,
-network, pop-ups, downloads, forms or way to move the page around it.
+network, pop-ups, downloads, forms or way to move the page around it. What it prints or saves is made by the page, outside the frame.
 
 - **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
 - **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
@@ -91,7 +93,7 @@ network, pop-ups, downloads, forms or way to move the page around it.
 - **`/app` is cut off from whoever opened it** (`Cross-Origin-Opener-Policy`), so code can't post to that page.
 - **Closed before their code runs** (`built-frame.html`), as a policy doesn't cover them all: WebRTC, links that look up an
   address early, payment requests, remote voices, frames within the frame, new script elements.
-- The page never acts on anything the frame says but the four calls. Turning on, taking out and putting back are presses
+- The page never acts on anything the frame says but the calls in section 3 and a description of what is on the screen, for paper. Turning on, taking out and putting back are presses
   outside the frame.
 
 ## 5. The connector's tools
@@ -107,11 +109,12 @@ turns software on.
 |---|---|
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
+| `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list. Never a line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
 | `software_check` | Checks the files, then waits up to 45 seconds for the open Build screen to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything wider than the screen, each written check
-with the screen as it stood at the end, what every role in `open_to` would see, and what Today would say and on which day. The runs
+with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. The runs
 are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
 out of time is said to be that, never a fault. With no screen open it says the piece has not been run.
 
@@ -140,8 +143,9 @@ Every table carries `client_id` first in its key, has row protection on, and is 
 | `built_versions` | `client_id, piece_id, n, manifest jsonb, files jsonb, said, had jsonb, made_at` |
 | `built_entries` | `client_id, kind, key, name, row jsonb, books text[], rev, made_by, made_at, changed_at, gone_at`; `name` unique among those not gone |
 | `built_tried` | `client_id, kind, key, name, row jsonb, books text[], rev, base_rev, piece_id, made_at, gone_at`: entered while trying a draft, over the real entry whose `rev` was `base_rev` |
-| `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo) |
+| `built_saves` | `client_id, id, piece_id, version, person_id, at, changes jsonb` (each thing before and after: the history, and undo), `sheet jsonb` (what each line of a spreadsheet said, or which save was taken back) |
 | `built_runs` | `client_id, piece_id, n, asked_at, report jsonb, reported_at` |
+| `built_sheets` | `client_id, id, name, sheets jsonb, at`: at most five handed over, 3,000,000 characters each, the oldest let go first |
 | `built_failures` | `client_id, piece_id, n, at, what, said` |
 | `built_screens` | `client_id, seen_at` |
 

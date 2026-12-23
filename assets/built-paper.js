@@ -35,7 +35,7 @@
     return false;
   };
   const count = () => { n += 1; if (n > MOST) throw new Error("That is too much to print at once. Print fewer at a time."); };
-  const day = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? kit.day(v, true) : v);
+  const day = (v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? kit.day(v, true) : /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(v) ? kit.time(v, { day: true }) : v);
 
   function shapes(el) {
     count(); const t = el.localName; if (!SHAPES.has(t)) return null;

@@ -7,7 +7,7 @@ const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 const col = (i) => (i >= 26 ? col(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
 /**
  * A date cell: { day: "2026-01-31" }. A code shown with its zeros: { code: 7, zeros: 5 }, or as INV-00007: { code: 7, inv: true }.
- * A percent, kept as its fraction: { percent: 7 }. A failed formula: { error: "#N/A" }; one never worked out: { formula: "B2*C2" }. Numbers and words as they are.
+ * With the time it shows: { day: "2026-01-31", at: "14:30" }. A percent, kept as its fraction: { percent: 7 }. A failed formula: { error: "#N/A" }; one never worked out: { formula: "B2*C2" }. Numbers and words as they are.
  * merges: the cells drawn as one, by sheet: { Sheet1: ["A2:A4"] }.
  */
 export function xlsxOf(sheets, { hidden = [], from1904 = false, merges = {} } = {}) {
@@ -17,6 +17,7 @@ export function xlsxOf(sheets, { hidden = [], from1904 = false, merges = {} } = 
     const ref = `${col(c)}${r + 1}`;
     if (v == null || v === "") return "";
     if (typeof v === "number") return `<c r="${ref}"><v>${v}</v></c>`;
+    if (v.day && v.at) return `<c r="${ref}" s="5"><v>${(Date.parse(`${v.day}T${v.at}Z`) - Date.UTC(1899, 11, 30)) / 86400000}</v></c>`;
     if (v.day) return `<c r="${ref}" s="1"><v>${(Date.parse(v.day) - Date.UTC(1899, 11, 30)) / 86400000 - (from1904 ? 1462 : 0)}</v></c>`;
     if (v.zeros) return `<c r="${ref}" s="2"><v>${v.code}</v></c>`;
     if (v.inv) return `<c r="${ref}" s="3"><v>${v.code}</v></c>`;
@@ -28,7 +29,7 @@ export function xlsxOf(sheets, { hidden = [], from1904 = false, merges = {} } = 
   const files = {
     "xl/workbook.xml": `<workbook xmlns:r="r"><workbookPr date1904="${from1904 ? 1 : 0}"/><sheets>${names.map((n, i) => `<sheet name="${esc(n)}" sheetId="${i + 1}"${hidden.includes(n) ? ' state="hidden"' : ""} r:id="rId${i + 1}"/>`).join("")}</sheets></workbook>`,
     "xl/_rels/workbook.xml.rels": `<Relationships>${names.map((_, i) => `<Relationship Id="rId${i + 1}" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}</Relationships>`,
-    "xl/styles.xml": `<styleSheet><numFmts count="2"><numFmt numFmtId="164" formatCode="00000"/><numFmt numFmtId="165" formatCode="&quot;INV-&quot;00000"/></numFmts><cellXfs count="5"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="10"/></cellXfs></styleSheet>`,
+    "xl/styles.xml": `<styleSheet><numFmts count="2"><numFmt numFmtId="164" formatCode="00000"/><numFmt numFmtId="165" formatCode="&quot;INV-&quot;00000"/></numFmts><cellXfs count="6"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="10"/><xf numFmtId="22"/></cellXfs></styleSheet>`,
   };
   names.forEach((n, i) => { files[`xl/worksheets/sheet${i + 1}.xml`] = `<worksheet><sheetData>${sheets[n].map((row, r) => (row.length ? `<row r="${r + 1}">${row.map((v, c) => cell(v, r, c)).join("")}</row>` : "")).join("")}</sheetData>${merges[n] ? `<mergeCells>${merges[n].map((m) => `<mergeCell ref="${m}"/>`).join("")}</mergeCells>` : ""}</worksheet>`; });
   files["xl/sharedStrings.xml"] = `<sst>${shared.map((s) => `<si><t xml:space="preserve">${esc(s)}</t></si>`).join("")}</sst>`;

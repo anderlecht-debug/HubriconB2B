@@ -8,10 +8,10 @@ const BIG = "That file is larger than I take in one go. Save the one sheet as it
 const MAX_BYTES = 30_000_000;   // what /api/owner reads at once (lib/owner_route.js MAX_FILE_CHARS); post() squeezes it and says so if it is still too large
 const LOST = "That didn't go through. Check your connection and try again.";
 
-/** A chosen file as its sheets: { sheets: [{ name, text }] }, or { say }, why it can't be read. */
-export async function readBook(file) {
+/** A chosen file as its sheets: { sheets: [{ name, text }] }, or { say }, why it can't be read. clocks: with the time a cell shows beside its day. */
+export async function readBook(file, { clocks = false } = {}) {
   let got = null;
-  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true }); } catch { /* it could not be opened */ }
+  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true, clocks }); } catch { /* it could not be opened */ }
   if (!got || got.ask) return { say: got?.ask ?? "I couldn't open that file. Try it again." };
   return new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES ? { say: BIG } : { sheets: got.sheets };
 }

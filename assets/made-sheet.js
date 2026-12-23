@@ -11,7 +11,7 @@ const button = (label, press, main = false) => h("button", { type: "button", cla
 
 /** Choose, drop or paste. onSheet(name, sheets), once the file is open; tell(words): what is said beside it. */
 function taker(onSheet, tell) {
-  const take = async (file) => { tell(`Reading ${file.name}.`); const got = await readBook(file); if (got.say) return tell(got.say); tell(""); return onSheet(file.name, got.sheets); };
+  const take = async (file) => { tell(`Reading ${file.name}.`); const got = await readBook(file, { clocks: true }); if (got.say) return tell(got.say); tell(""); return onSheet(file.name, got.sheets); };
   const file = h("input", { type: "file", class: "md-file", onChange: (e) => { const [f] = e.target.files; e.target.value = ""; if (f) take(f); } });
   const paste = h("textarea", { rows: 2, "aria-label": "Lines copied from your spreadsheet", placeholder: "Paste here", onPaste: (e) => { const text = e.clipboardData?.getData("text/plain") ?? ""; if (!text.trim()) return; e.preventDefault(); onSheet("What you pasted", [{ name: "", text }]); } });
   const el = h("div", { class: "md-take" }, h("label", { class: "ws-btn md-choose" }, "Choose a spreadsheet", file), h("p", {}, "Or drop it here, or copy the lines in your spreadsheet and paste them."), paste);
