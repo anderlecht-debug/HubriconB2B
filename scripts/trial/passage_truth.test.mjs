@@ -163,3 +163,34 @@ test("lines dated ahead are said, with their days, and whether they count yet is
     assert.deepEqual([then(on(0)), then(on(40))], [1, 2]);
   } finally { co.stop(); }
 });
+
+test("a number we can't place is asked about before a line is kept, and a corrected line under any of its names is counted once", async () => {
+  const co = await company("corvale", true), sheet = (h, ...ls) => [`Customer,${h},Invoice Date,Product Code,Product,Qty,Unit Price,Amount`, ...ls].join("\n");
+  const post = async (body) => { const r = await co.app.fetch(new Request("http://127.0.0.1/api/owner", { method: "POST", headers: { cookie: (await co.app.fetch(new Request("http://127.0.0.1/"))).headers.get("set-cookie").split(";")[0], origin: "http://127.0.0.1", "content-type": "application/json" }, body: JSON.stringify(body) })); return { status: r.status, data: await r.json() }; };
+  const sum = async () => (await co.inputs()).rows.reduce((n, r) => n + r.cents, 0);
+  try {
+    await co.send("MADE-UP-a.csv", sheet("Invoice No", "MADE-UP Shop,7001,2026-06-01,Z-1,Made-up peg,2,50,100", "MADE-UP Shop,7002,2026-06-02,Z-1,Made-up peg,2,40,80"));
+    await co.send("MADE-UP-b.csv", sheet("Inv #", "MADE-UP Shop,7001,2026-06-01,Z-1,Made-up peg,2,50,100", "MADE-UP Shop,7002,2026-06-02,Z-1,Made-up peg,1,48,48"));
+    assert.equal(await sum(), 14800, "corrected, and counted once");
+    const file = { name: "MADE-UP-c.csv", text: sheet("Docket", "MADE-UP Shop,7001,2026-06-01,Z-1,Made-up peg,2,50,100", "MADE-UP Shop,7002,2026-06-02,Z-1,Made-up peg,1,30,30") };
+    const asked = await post({ file });
+    assert.equal(asked.status, 422);
+    assert.deepEqual([asked.data.pick.numbers, asked.data.pick.headings], [true, ["Docket"]]);
+    assert.equal(await sum(), 14800, "nothing is kept until they say");
+    const told = await post({ file: { ...file, picks: { invoice: "Docket", numbers: "yes" } } });
+    assert.equal(told.status, 200, told.data.say);
+    assert.equal(await sum(), 13000);
+  } finally { co.stop(); }
+});
+
+test("a bare name with a Co and an Inc on the map is counted as neither, and asked about", async () => {
+  const co = await company("corvale", true), sheet = (...ls) => ["Customer,Invoice No,Invoice Date,Product Code,Product,Qty,Unit Price,Amount", ...ls.map((w, i) => `"${w}",${w.length}${i},2026-06-0${i + 1},Z-1,Made-up peg,1,5,5`)].join("\n");
+  try {
+    await co.send("MADE-UP-a.csv", sheet("MADE-UP Fab Co", "MADE-UP Fab Inc."));
+    const got = await co.send("MADE-UP-b.csv", sheet("MADE-UP Fab", "MADE-UP Fab", "MADE-UP Fab", "MADE-UP Fab, Inc."));
+    const who = got.kept.map.kinds.find((k) => k.kind === "customer");
+    assert.deepEqual([who.now, who.news, who.asks], [2, 0, [["MADE-UP Fab", ["MADE-UP Fab Inc.", "MADE-UP Fab Co"]]]]);
+    assert.match(stagesOf(got.kept, {}).find((x) => x.name === "Laid on your map").line, /MADE-UP Fab could be MADE-UP Fab Inc\. or MADE-UP Fab Co, so it isn't counted until you say which\./);
+    assert.equal((await co.inputs()).rows.filter((r) => r.who === "MADE-UP Fab").length, 3);
+  } finally { co.stop(); }
+});
