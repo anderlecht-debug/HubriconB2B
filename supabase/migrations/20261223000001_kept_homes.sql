@@ -1,0 +1,20 @@
+-- Home as it was last worked out for one person (lib/home_kept.js), so opening it reads one saved screen and not every
+-- invoice line the business has. One row a person: key says exactly what the screen was made from, and a row whose key no
+-- longer fits is never shown. Everything in it is worked out from public.hubris_inputs and can be thrown away at any time.
+--
+-- It goes with its client (on delete cascade). It adds one table and touches no other, and the code before it and after it
+-- works with or without it. Not applied by the build: a production database change waits for Hagen's yes (CLAUDE.md).
+create table if not exists public.hubris_homes (
+  client_id uuid not null references public.clients (id) on delete cascade,
+  who text not null,
+  key text not null,
+  basis jsonb not null,
+  view text not null,
+  made_at timestamptz not null default now(),
+  opened_at timestamptz not null default now(),
+  primary key (client_id, who)
+);
+create index if not exists hubris_homes_opened on public.hubris_homes (opened_at);
+alter table public.hubris_homes enable row level security;
+-- no policy: only the service role (the server) reads and writes it
+revoke all on public.hubris_homes from anon, authenticated;

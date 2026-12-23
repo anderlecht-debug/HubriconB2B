@@ -10,6 +10,8 @@ import { runAll, runSaid } from "../lib/agent.js";
 import { supabaseStore } from "../lib/agent_store.js";
 import { deliverPushes } from "../lib/owner_push.js";
 import { morningPushes } from "../lib/owner_mornings.js";
+import { readyHomes } from "../lib/home_kept.js";
+import { homeReady } from "../lib/owner_route.js";
 import { deliverToHagen, supabaseFounderStore } from "../lib/founder_push.js";
 
 const { SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY } = process.env;
@@ -47,4 +49,8 @@ try {
 } catch (err) {
   console.error(`Hagen's alerts didn't go out: ${err?.message ?? err}`);
 }
+// last, Home made ready for whoever opened it lately, so the first look of the day waits on nothing (lib/home_kept.js)
+const homes = await readyHomes({ store, open: homeReady({ store }) }).catch((err) => ({ ready: 0, failed: [{ clientId: "all", error: String(err?.message ?? err) }] }));
+console.log(`Home: ${homes.ready} ready${homes.failed.length ? `, ${homes.failed.length} not` : ""}.`);
+for (const f of homes.failed) console.error(`${f.clientId}: Home not made ready: ${f.error}`);
 process.exit(res.failed.length ? 1 : 0);

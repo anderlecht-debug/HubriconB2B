@@ -16,7 +16,7 @@
  * week's orders (lib/buying.js) are timed at that size and the screens before them stay comparable with older runs.
  *
  *   bigFiles({ lines }) -> { invoices, bills, count, orders }      the same text every time
- *   bigApp({ lines }) -> { ask(method, query, body), files, store, id }
+ *   bigApp({ lines, now }) -> { ask(method, query, body), files, store, id }      now: a clock of the caller's own
  */
 import { gzipSync } from "node:zlib";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -86,8 +86,8 @@ export function asSent(body) {
   const text = JSON.stringify(body);
   return text.length > 1_000_000 ? { type: "application/gzip", body: gzipSync(text) } : { type: "application/json", body: text };
 }
-export async function bigApp({ lines = 120_000 } = {}) {
-  const files = bigFiles({ lines }), now = () => new Date(`${TODAY}T16:00:00Z`);
+export async function bigApp({ lines = 120_000, now = () => new Date(`${TODAY}T16:00:00Z`) } = {}) {
+  const files = bigFiles({ lines });
   const user = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
   const db = fakeDb({ clients: [{ id: ID, company_name: "Invented Supply", contact_name: "Marcus", retainer_started_at: `${TODAY}T10:00:00Z` }], client_users: [{ user_id: user.id, client_id: ID, role: "owner" }] }, { users: [user] });
   const signIn = memorySignInStore({ users: db.users }), store = memoryStore({ clients: { [ID]: {} } });
@@ -149,8 +149,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   await time("send this week's invoices", () => app.ask("POST", "", { file: { name: "week.csv", text: week } }));
   await time("send a stock count of every item", () => app.ask("POST", "", { file: { name: "count.csv", text: app.files.count } }));
   await time("send three years of purchase orders", () => app.ask("POST", "", { file: { name: "orders.csv", text: app.files.orders } }));
-  await time("Home, with this week's orders on it", () => app.ask("GET"));
-  await time("Home again", () => app.ask("GET"));
+  await time("Home, with this week's orders on it, kept since the last save", () => app.ask("GET"));
+  const kept_ = app.store.homes; app.store.homes = null;
+  await time("Home worked out again", () => app.ask("GET"));
+  app.store.homes = kept_;
   await time("look over this week's orders", () => app.ask("GET", b("thing=stock&batch=purchase_order")));
   if (args.includes("--json")) console.log(JSON.stringify(said));
 }
