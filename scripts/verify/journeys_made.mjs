@@ -54,7 +54,8 @@ export const MADE = [
       check("the version before is back, with what was entered", await until(async () => /Plan a drop/.test(await text()) && /Blue truck/.test(await text())), await text());
       await press("Take it out");
       check("taken out", await until(async () => /is out/.test(await page.locator("[data-made]").innerText())), await page.locator("[data-made]").innerText()); await shot("out");
-      await press("Put the last version back");
+      check("and says what became of what was entered", /What was entered in it is kept/.test(await page.locator("[data-made]").innerText()), "");
+      await page.locator("[data-made]").getByRole("button", { name: "Put it back" }).click();
       check("put back, with what was entered", await until(async () => /Blue truck/.test(await text())), await page.locator("[data-made]").innerText());
       // somebody on the team
       await page.goto(`${url}/as/warehouse#business?piece=p1`, { waitUntil: "load" });

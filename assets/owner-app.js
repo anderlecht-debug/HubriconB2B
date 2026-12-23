@@ -159,7 +159,8 @@ function draw({ glide = false } = {}) {
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
+  const page = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
+  if (!made?.around(page)) $("#app").innerHTML = page;   // software somebody is working in stays as it is, with the page drawn afresh around it
   if (mcpWasOpen) mcpShow();
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
