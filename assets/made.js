@@ -40,6 +40,8 @@ export function mountMade({ api, signin }) {
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
       row("Can change", s.changes.length ? s.changes.map((c) => h("p", {}, `${list(c.who)} can ${list(c.may.map((d) => does[d]))} `, h("b", {}, c.name.toLowerCase()), c.only.length ? `, but only the ${list(c.only)}` : "", c.new ? "" : ", which another piece keeps", ".")) : h("p", {}, "Nothing. It only shows.")),
+      s.signs?.length ? row("Signs off", s.signs.map((x) => h("p", {}, `${list(x.who)} can sign a ${x.name.toLowerCase()}: ${x.means.replace(/\.$/, "")}.${x.locks === true ? " After that nobody can change it until the sign-off is taken off." : x.locks ? ` After that nobody can change its ${list(x.locks)} until the sign-off is taken off.` : ""}`))) : null,
+      s.numbered?.length ? row("Numbers", s.numbered.map((x) => h("p", {}, `Each new ${x.name.toLowerCase()} gets a ${x.of}, from ${x.from} up. None is ever given twice.`))) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       s.not.length ? row("What it doesn't do", s.not.map((n) => h("p", {}, n))) : null),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? " Only people who see those can open this." : " Anyone who may not see them opens it without them."}`) : null,

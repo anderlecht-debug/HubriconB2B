@@ -147,9 +147,14 @@ const ask = (question, { yes = "Yes", no = "Cancel" } = {}) => new Promise((r) =
 });
 /** Something to know, with one button: true once it is read. */
 const notice = (words, { ok = "OK" } = {}) => ask(words, { yes: ok, no: null });
+/** Who changed what, as hub.history gives it: a line for each, newest first. */
+const history = (el, list, { empty = "Nothing has changed yet.", names = false } = {}) => at(el).replaceChildren(list.length ? h("ol", { class: "k-hist" }, list.map((x) => {
+  const did = { added: "added it", removed: "took it out", signed: `signed it: ${String(x.sign ?? "").replaceAll("_", " ")}`, unsigned: `took off the sign-off: ${String(x.sign ?? "").replaceAll("_", " ")}`, changed: "changed it" }[x.did];
+  return h("li", {}, h("p", {}, h("b", {}, x.by ?? "Somebody"), ` ${did}${names ? `, ${x.title}` : ""}${x.undo ? " (an undo)" : ""}`, h("span", {}, time(x.at, { day: true }))), x.what.map((c) => h("p", { class: "k-hist-w" }, `${String(c.name).replace(/^./, (x) => x.toUpperCase())}: ${said(c.was, c.type) || "empty"} to ${said(c.now, c.type) || "empty"}`)));
+})) : nothing(empty));
 /** Tabs across the top. tabs: names, or { id, name }. onPick(name or id). */
 const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div", { class: "k-tabs", role: "tablist" }, names.map((t) => (typeof t === "object" ? t : { id: t, name: t })).map(({ id, name }) => h("button", { type: "button", role: "tab", "aria-selected": String(id === on), onClick: () => onPick(id) }, name))));
 /** The big figures over a screen: [{ says, value, type }], each with what it was worked out from. */
 const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }, list.map((f) => h("div", {}, h("dt", {}, f.says), h("dd", {}, said(f.value, f.type) || "Not said"), f.from ? h("p", {}, f.from) : null))));
 
-Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });
+Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, history, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });

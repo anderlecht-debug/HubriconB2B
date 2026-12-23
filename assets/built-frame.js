@@ -1,5 +1,5 @@
 // The page's side of the closed frame a piece of the owner's own software runs in (docs/build/BUILDER.md, sections 3, 4 and 6; the frame's side
-// is built-frame.html). The frame can ask four things over one channel: read, save, me, open. Everything else it says is ignored. What it asks is
+// is built-frame.html). The frame can ask five things over one channel: read, save, history, me, open. Everything else it says is ignored. What it asks is
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
@@ -54,16 +54,16 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
     if (!size || size > CHARS) return no(id, "That is more than one call can hold.");
-    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, [call === "read" ? "asks" : "ops"]: arg, ...(data.draft && as ? { as } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
+    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
     if (over) return;
     if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
     if (call === "save") { trial?.push(arg); on.saved?.(got); return answer(id, { ok: got.saved }); }
-    answer(id, { ok: got.read });
+    answer(id, { ok: call === "history" ? got.history : got.read });
   }
   function said(m) {
     heard = performance.now();
     if (m === null || typeof m !== "object") return;
-    if (Number.isInteger(m.id) && ["read", "save", "me", "open"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
+    if (Number.isInteger(m.id) && ["read", "save", "history", "me", "open"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
     if (typeof m.error === "string") return on.error?.(m.error.slice(0, 500));
     if (typeof m.tall === "number") return grow(m.tall);

@@ -140,3 +140,29 @@ test("a piece that asks for the whole height of its own screen doesn't grow with
   const { pid } = await write({ name: "Tall", does: "As tall as the screen.", adds: [], changes: [], open_to: ["office"] }, { "index.html": "<main><p id=who>Here</p></main>", "style.css": "main { min-height: calc(100vh + 40px); }", "app.js": "// it only stands there" }), s = await screen(pid);
   await s.sees(/Here/); await wait(2500); const a = (await s.p.locator(".md-box iframe").boundingBox()).height; await wait(1500); const b = (await s.p.locator(".md-box iframe").boundingBox()).height; assert.equal(a, b); assert.ok(a < 1500, `${a} tall`); await s.close();
 });
+
+/** Work with a number of its own, that a manager signs off. */
+const WORK = [{ name: "Work", does: "Work with a number, signed off before it is made.", adds: [{ id: "shop_work", name: "Work slip", plural: "Work slips", means: "one piece of work", key: "number",
+  properties: { number: { type: "text", means: "our number for it", numbered: { from: 1042, before: "J-" } }, what: { type: "text", means: "what is made" }, step: { type: "text", means: "where it is", choices: ["Waiting", "Being made"] } },
+  signs: { approved: { means: "it may be made", roles: ["office"], locks: ["what"] } } }],
+  changes: [{ kind: "shop_work", may: ["add", "edit"], roles: ["office", "warehouse"] }], open_to: ["office", "warehouse"] },
+{ "index.html": "<main><div id=list></div><div id=does></div><div id=past></div></main>", "app.js": `const kind = "shop_work"; let rows = [];
+async function load() { ({ rows } = await hub.read({ kind })); kit.table("#list", { rows, columns: [{ name: "Number", of: "number" }, { name: "What", of: "what" }, { name: "Step", of: "step" }, { name: "Approved by", of: "approved_by" }] });
+  if (rows[0]) kit.history("#past", await hub.history(kind, rows[0].key)); }
+const first = () => rows[0].key, put = async (...ops) => { await hub.save(ops); await load(); };
+document.querySelector("#does").replaceChildren(
+  kit.button("Add one", () => put({ do: "add", kind, values: { what: "Oak stairs", step: "Waiting" } })),
+  kit.button("Approve", () => put({ do: "sign", kind, key: first(), sign: "approved" })),
+  kit.button("Call it pine", () => put({ do: "edit", kind, key: first(), values: { what: "Pine stairs" } })),
+  kit.button("Start it", () => put({ do: "edit", kind, key: first(), values: { step: "Being made" } })));
+hub.changed(load); await load();` }];
+
+test("a number Hubricon gives, a sign-off that closes what it is for, and who changed what: on the screen, and said before it is turned on", async () => {
+  const { pid } = await write(...WORK), s = await screen(pid), press = (name) => s.frame.getByRole("button", { name, exact: true }).click(), is = async (re) => assert.ok(await s.until(async () => re.test(await s.text())), await s.text());
+  await press("Add one"); await is(/J-1042\s+Oak stairs\s+Waiting/); await press("Approve"); await is(/Waiting\s+You|Waiting\s+\S[^]*signed it: approved/);
+  await press("Call it pine"); assert.ok(await s.until(async () => /^J-1042 is signed \(Marcus, .*\)/.test(await s.said())), await s.said()); assert.doesNotMatch(await s.text(), /J-1042\s+Pine stairs/);
+  await press("Start it"); await is(/J-1042\s+Oak stairs\s+Being made/); await is(/changed it[^]*Step: Waiting to Being made[^]*signed it: approved[^]*added it/);
+  await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const asked = s.p.locator(".md-ask"); await asked.waitFor();
+  const words = await asked.innerText(); assert.match(words, /You and Office can sign a work slip: it may be made\. After that nobody can change its what until the sign-off is taken off\./); assert.match(words, /Each new work slip gets a number, from J-1042 up\. None is ever given twice\./);
+  await s.close();
+});

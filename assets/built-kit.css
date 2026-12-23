@@ -97,6 +97,12 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-figs dt, .k-figs p { color: var(--ink-3); font-size: var(--t-12); }
 .k-figs dd { font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 /* the frame is as tall as the piece, so these two stand in the part of it that is in sight (assets/built-frame.js says which) */
+.k-hist { display: grid; margin: 0; padding: 0; list-style: none; }
+.k-hist li { padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+.k-hist li > p:first-child { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 0 var(--s-1); }
+.k-hist b { font-weight: 500; }
+.k-hist span { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
+.k-hist-w { color: var(--ink-2); }
 .k-side { position: fixed; z-index: 5; top: var(--view-top, 0); right: 0; height: var(--view-height, 100%); width: min(420px, 100%); overflow-y: auto; padding: var(--s-5) var(--s-5) 0; background: var(--paper-3); border-left: 1px solid var(--rule-2); }
 .k-side header { display: flex; align-items: start; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-4); }
 .k-side-in { padding-bottom: var(--s-5); }
