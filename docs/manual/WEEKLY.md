@@ -182,7 +182,7 @@ What makes somebody turn up to a call they agreed to on a Tuesday?
 
 ### What the step has to do
 
-- What it is: twenty minutes on a video call, their own business mapped, and what we'd build for the thing they named.
+- What it is: twenty minutes on a video call. They see their own business mapped and what we'd build for the thing they named, and any questions come at the end.
 - A time that suits them, with anyone else who decides on the call too.
 - Their email for the invite. Ask before anyone texts them.
 

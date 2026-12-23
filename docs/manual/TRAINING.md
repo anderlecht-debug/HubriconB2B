@@ -21,7 +21,7 @@ If you forget everything else on a call, say this:
 | | Setter | Closer |
 | --- | --- | --- |
 | The job | Book a demo the owner wants to come to | Run the demo and sign the customer |
-| Gets from the owner | Their words, who decides, and their number if they give one | The full cost, in their own sum, and a yes or a no |
+| Gets from the owner | Their words, who decides, and their number if they give one | Their questions, at the very end, and a yes or a no |
 | The price | Never says it, or hints at it | Says it once, out loud, at the end of the demo |
 | Your guide | `docs/manual/COLD_CALL.md`, five steps in your own words | The closer's script, from your team lead |
 
@@ -54,7 +54,7 @@ These come from public sources, not from our prospects. Use them to ask better q
 
 ## 5. The four costs, and how to ask about them
 
-A closer works through these at the start of the demo. A setter needs only one, and only if it fits what the owner has already named: step 3 of the call is about what they do by hand, not about a figure.
+These are for the call, not the demo: a closer asks nothing until the very end. A setter needs only one, and only if it fits what the owner has already named: step 3 of the call is about what they do by hand, not about a figure. If the owner gives a number, it goes in the note, and the closer says it back once, just before the price.
 
 A small manufacturer loses money in four places that rarely show up as one line in the books. Your questions make the owner look at one of them and put a number on it, out loud, before anyone mentions what we cost.
 
@@ -292,10 +292,10 @@ Pair up. One plays the owner. These are worth doing before your first live call,
 **Closers**
 
 8. Open the demo from a setter's note, in the owner's words.
-9. Do the sum out loud from the owner's figures, and have them agree to it.
+9. Run the demo from start to finish as straight value: what each thing is, why it matters, on to the next. Ask the owner nothing on the way.
 10. Say the price, then say nothing for ten seconds.
 11. The owner's number is smaller than the price. Handle it honestly.
-12. The owner says they don't know what it costs. Get to a number without offering one.
+12. At the very end, ask "Any questions?" and wait. Each one gets "Good question", a small answer, then "Anything else?"
 
 Grade each one on three things: was it true, was it short, and did the owner talk more than you did?
 

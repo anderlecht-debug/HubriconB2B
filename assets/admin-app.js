@@ -465,6 +465,8 @@ function openMeet() {
   cui.panel = "meet"; cui.view = "flow"; cui.step = FLOW.length - 1;
   cui.times = meetTimes(new Date(), rooms[here().roomKey].lead.tz || "America/Chicago");
   drawCaller("[data-meet-email]");
+  // on a phone the button pressed is far below the form it opens
+  $("[data-meet-form]")?.scrollIntoView({ block: "center", behavior: "instant" });
 }
 /** What they push back with, before the answer: said out loud first, then shown. */
 function throwAt() {

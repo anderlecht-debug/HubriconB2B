@@ -126,7 +126,7 @@ document.addEventListener("click", async (e) => {
   if (has("cancel")) { ui.panel = null; return draw(); }
   if (has("mark")) {
     const k = b.dataset.mark;
-    if (k === "meet_booked") { go(FLOW.length - 1); $("[data-meet-form] input")?.focus({ preventScroll: true }); return; }
+    if (k === "meet_booked") { go(FLOW.length - 1); const form = $("[data-meet-form]"); $("input", form)?.focus({ preventScroll: true }); form?.scrollIntoView({ block: "center", behavior: "instant" }); return; }
     if (["callback", "dnc"].includes(k) && !has("sure")) { ui = { ...ui, id: ui.id ?? inOrder(view.rep.numbers, new Date())[0]?.id, panel: k }; draw(); $(".tm-ask input")?.focus(); return; }
     return mark(k);
   }
@@ -136,14 +136,14 @@ document.addEventListener("click", async (e) => {
     say("Your numbers are in your downloads.");
   }
 });
-/** One of the five. The step they are on is brought under the bar when the page is further down. */
+/** One of the five. On a phone the step is brought to the top of the screen; on a desk only when it is out of sight. */
 function go(step) {
   ui = { ...ui, id: ui.id ?? $("[data-number]")?.dataset.number ?? null, step, side: null, panel: null };
   draw();
   $(`[data-flow="${FLOW[step].key}"]`)?.focus({ preventScroll: true });
   inView();
 }
-const inView = () => { const el = $(".fl"), top = el?.getBoundingClientRect().top ?? 0; if (top < 0 || top > innerHeight * 0.6) el.scrollIntoView({ block: "start", behavior: "instant" }); };
+const inView = () => { const el = $(".fl"), top = el?.getBoundingClientRect().top ?? 0; if (el && (innerWidth <= 760 || top < 0 || top > innerHeight * 0.6)) el.scrollIntoView({ block: "start", behavior: "instant" }); };
 document.addEventListener("input", (e) => {
   const own = e.target.matches?.("[data-own-words]") ? e.target.dataset.ownWords : null;
   if (own) {

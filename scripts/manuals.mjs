@@ -88,6 +88,10 @@ const SESSION = [
 ];
 const OPEN_DOOR = ["Everyone on the team is invited, every week, and nobody has to come. They're independent contractors: they decide when and how they work.", "Don't take a register, don't ask why someone missed, and don't count the time.", "Numbers to call, demos and pay are the same for someone who never comes.", "Good weeks fill the room. If it's empty, ask people what would make it worth their time."];
 const FEEDBACK = ["Say what it was like to be the owner: where you got lost, when you wanted to hang up, when you leaned in. That beats telling them what to do.", "Ask what they were going for, then let them have another go straight away, in their own words.", "One thing at a time. Two is a list, and nobody makes a call from a list.", "Point at what the step is for, never at a line. If they ask what to say, ask them what the owner needs to know by the end of it.", "When somebody finds words that work, ask them why they work. Don't ask everyone else to copy them."];
+/** The demo as the founder gave it: straight value all the way through, and one question at the very end. */
+const DEMO_GOES = ["Their own business first, then what Hubricon does for it, one thing after another. Say what each one is and why it matters, then go to the next.", "Everybody gets all of it, so there's nothing to choose between and nothing to ask them on the way.", "What's built is shown as built. What still has to be built for them, say so."];
+const DEMO_END = ["Ask if they have any questions, then wait.", "Every one goes the same way. Tell them it's a good question, give a small answer, and ask if there's anything else.", "Keep the answer to a sentence or two. A long one sounds like a worry.", "When there's nothing else, the person running the demo says the price, out loud."];
+const DEMO_SO = ["Find out who decides and what they do by hand on your call, and put both in the note. Nobody asks them again on the demo."];
 const STOP = ["Some things aren't a matter of style, and you stop them on the spot: anything on the list of what never gets said."];
 
 // ── the two manuals, as blocks both renderers draw ──
@@ -116,6 +120,9 @@ export function repManual() {
     { title: "The rest of the call", blocks: [
       ["h", "If someone else picks up"], ["ul", flow.gatekeeper], ["h", "Voicemail"], ["ul", flow.voicemail], ["h", "When they call back"], ["ul", flow.calledBack],
       ["h", "If you're stuck"], ["ul", flow.nowhere], ["h", "The note for whoever runs the demo"], ["p", "Write it as soon as you hang up. They open the demo with it, so use the owner's words."], ["ul", NOTE],
+    ] },
+    { title: "What they're coming to", lead: "The demo is straight value, and it goes the same way whoever runs it. The only question they're asked is at the very end.", blocks: [
+      ["h", "How it goes"], ["ul", DEMO_GOES], ["h", "At the very end"], ["ul", DEMO_END], ["h", "What that means for your call"], ["ul", DEMO_SO], ["write", "What owners asked at the end, and the short answer"],
     ] },
     { title: "What never gets said", lead: "These hold on every call, whatever words you use.", blocks: [["ul", flow.never], ["h", "How you're paid"], ["ul", payOf(), "data/offer.json and docs/foundation/SALES.md, 2026-12-21"], ["h", "The weekly session"], ["p", "Your manager runs one every week, about forty-five minutes on one of the five steps. You're welcome at all of them, and you don't have to come to any."]] },
   ] };

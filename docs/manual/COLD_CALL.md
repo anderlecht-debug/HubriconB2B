@@ -119,7 +119,7 @@ Put a time on the calendar while they're still on the line.
 
 ### What to find out and get across
 
-- What it is: twenty minutes on a video call, their own business mapped, and what we'd build for the thing they named.
+- What it is: twenty minutes on a video call. They see their own business mapped and what we'd build for the thing they named, and any questions come at the end.
 - A time that suits them, with anyone else who decides on the call too.
 - Their email for the invite. Ask before anyone texts them.
 
@@ -190,6 +190,27 @@ Write it as soon as you hang up. They open the demo with it, so use the owner's 
 - A number, only if they gave you one, and what it was for.
 - Who else decides, and whether they're on the invite.
 - Anything they pushed back on.
+
+## What they're coming to
+
+The demo is straight value, and it goes the same way whoever runs it. The only question they're asked is at the very end.
+
+### How it goes
+
+- Their own business first, then what Hubricon does for it, one thing after another. Say what each one is and why it matters, then go to the next.
+- Everybody gets all of it, so there's nothing to choose between and nothing to ask them on the way.
+- What's built is shown as built. What still has to be built for them, say so.
+
+### At the very end
+
+- Ask if they have any questions, then wait.
+- Every one goes the same way. Tell them it's a good question, give a small answer, and ask if there's anything else.
+- Keep the answer to a sentence or two. A long one sounds like a worry.
+- When there's nothing else, the person running the demo says the price, out loud.
+
+### What that means for your call
+
+- Find out who decides and what they do by hand on your call, and put both in the note. Nobody asks them again on the demo.
 
 ## What never gets said
 
