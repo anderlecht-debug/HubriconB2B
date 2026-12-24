@@ -188,15 +188,17 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
     names. A name in a sheet isn't refused, nor one a thing had before its price was typed. **Not found:** a small bare price typed by itself somewhere else, and one said another way ("7.3k", in words).
   - **What the code writes beside hidden money is hidden by default** (`cashm:` in `books`, `veil` in `lib/built/bridge.js`), as no search finds every way to say a price. In a save that writes
     hidden money, or is made from or linked to something that holds it, each number and each line of words the code wrote is hidden, matching or not. Left alone: what a person typed or picked in
-    that save (`hands`, which says it value by value; a save that says nothing is the code's own), dates, times, choices, links, yes or no, our own numbering, and words or numbers staff already read on the thing it
-    was made from.
+    that save (`hands`, which says it value by value; a save that says nothing is the code's own), dates, times, choices, links, yes or no, our own numbering, and what staff read
+    already: words that repeat, whole and to the letter, a box they read on what the save is made from or names, and a number they read on the thing that holds the money. Part of a box, or two put
+    together, isn't that. Nor is it where a piece shows them what was written and not where it stood before. A repeat of hidden money stays hidden all the same.
   - **One question settles it.** The box that opens a piece to somebody who may not see money lists by property what its code writes there (`besideIn` in `manifest.js`): "Its code writes these
     beside prices. Which may Sam read?" Ticked at the start: a number whose unit says it counts something other than money. Not ticked: any other number, and all words. One press answers all of it.
     The answer is kept on the property, holds for what was written and what will be, goes along to the next version while the property means the same, and is changed on the standing line. A
     property that is new is asked about, and only that. Until it is answered, the rule above holds. **Ticked or not, a value that repeats hidden money beside it stays hidden**, of any size.
-    Measured on nine example pieces (17 saves, 44 values their code writes that warehouse staff need): 16 hidden before the answer, 5 after one press with the ticks as offered, all 5 of them words.
+    Measured on nine example pieces (17 saves, 44 values their code writes, links left out): of those warehouse staff need, 13 hidden before the answer, 2 after one press with the ticks as offered, both of them words.
   - **What a tick lets through:** a figure worked out from a price and put in a count that is ticked (half of it, in thousands, in cents, a dollar more). So a ticked property is the owner's word that its code
-    puts no such figure there. Asked or not, a date can carry a figure, and a total written on something linked to nothing that holds the money isn't seen.
+    puts no such figure there. Asked or not, a date can carry a figure, a price spelled out in a name
+    ("seventy three hundred") isn't found, and nor is a total written on something linked to nothing that holds the money.
   - **The owner's answer stands above the piece**, with whom it is hidden from and a button to change it at any time (`do: "cash"`, theirs alone). It is about the sheet it was given for: another that
     brings money asks again. It is kept with the version, and goes along to the next one and back to the one before. Show and Hide are about the same boxes, those of every sheet, and what is said
     after the press counts them.
