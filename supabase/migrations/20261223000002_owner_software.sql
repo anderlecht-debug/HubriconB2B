@@ -91,7 +91,7 @@ create table if not exists public.built_tried (
   signed json,
   brought text[],                           -- numbers of the owner's own, come in from their sheet
   wrote json,                               -- { property: what their sheet said there, where it couldn't be read as it stands }
-  came json,                                -- the way it came in: { way: "sheet", name }, { way: "claude" }, { way: "code" }, changed: true, self: true. Null: typed by hand (lib/built/came.js)
+  came json,                                -- the way it came in: { way: "sheet", name }, { way: "claude" }, { way: "press" }, { way: "code" }, changed: true, and of: how each value came to stand there. Null: typed by hand (lib/built/came.js)
   agreed json,                              -- { the words of a rule: { by, at } }: who said yes where it asks first (lib/built/rules.js)
   ties json,                                -- { property: the key of the thing it named when it was written }, so a link follows that one and no other
   rev bigint not null,
@@ -131,7 +131,7 @@ create table if not exists public.built_saves (
   person_id text,
   by text,
   at timestamptz not null,
-  what text,                                -- null: an ordinary save. on, back, clear, undo, sheet, sheet_out
+  what text,                                -- null: an ordinary save. on, behind (brought back what was left out), back, clear, undo, sheet, sheet_out
   of text,                                  -- the save this one took back
   sheet json,
   tried boolean not null default false,

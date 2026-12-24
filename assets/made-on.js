@@ -104,33 +104,49 @@ export function onBox({ data, post, done, close, reminds = null }) {
 }
 
 const some = (n) => n.toLocaleString("en-US"), things = (n) => (n === 1 ? "1 thing you entered" : `${some(n)} things you entered`), lines_ = (n, name) => `${n === 1 ? "1 line" : `${some(n)} lines`} from ${name}`;
-/** What was put into the draft, by whom, and which of it stays: theirs and their sheets' if they say so, and no example but one they answer for. */
+/** One thing its code wrote, with every value of it: what it was and what it is now. */
+const said_ = (v) => (v === null ? "empty" : quoted(v));
+const wrote = (x) => `${x.name} (${x.one.toLowerCase()})${{ added: "", changed: x.since ? ", changed since it was entered" : ", changed", filled: ", filled in beside what you typed", removed: ", taken out" }[x.did]}${x.values.length ? `: ${x.values.map((v) => ("was" in v ? `${v.of} was ${said_(v.was)}, now ${said_(v.now)}` : `${v.of} ${said_(v.now)}`)).join("; ")}` : ""}`;
+/** All of them, each with its tick: the first forty at once, and the others a press away. */
+function pickList(id, { n, of }, on, title) {
+  const ticks = of.map((x, i) => ({ ...tick(`${id}-${i}`, on, wrote(x)), id: x.id })), every = n > 3 ? tick(`${id}-all`, on, `All ${some(n)} of them`) : null, rest = ticks.slice(40);
+  every?.box.addEventListener("change", () => { for (const t of ticks) t.box.checked = every.box.checked; }); for (const t of ticks) t.box.addEventListener("change", () => { if (every) every.box.checked = ticks.every((x) => x.box.checked); });
+  const el = n ? h("fieldset", { class: "md-pick md-wrote" }, h("legend", {}, title), every?.el, ticks.slice(0, 40).map((t) => t.el), rest.length ? h("details", {}, h("summary", {}, `See the other ${some(rest.length)}`), rest.map((t) => t.el)) : null, n > of.length ? h("span", {}, `${some(n - of.length)} more are too many to list here. They stay only with the tick for all of them.`) : null) : null;
+  return { el, picked: () => (every?.box.checked ? "all" : ticks.filter((t) => t.box.checked).map((t) => t.id)) };
+}
+/** What was put into the draft, by whom, and which of it stays: theirs and what was written after a press of theirs unless they say not, and no example but one they answer for. */
 function enteredBox(came, keep) {
-  const added = came.added ?? { n: 0, of: [] }, DID = { added: "", changed: ", changed", removed: ", taken out" }, rest = added.n - 40, ticks = added.of.slice(0, 40).map((x, i) => ({ ...tick(`md-n-${i}`, false, `${x.name}${DID[x.did]}`), id: x.id })), every = added.n > 3 ? tick("md-n-all", false, `All ${some(added.n)} of them`) : null;
-  every?.box.addEventListener("change", () => { for (const t of ticks) t.box.checked = every.box.checked; }); for (const t of ticks) t.box.addEventListener("change", () => { if (every && !t.box.checked) every.box.checked = false; });
+  const added = came.added ?? { n: 0, of: [] }, pressed = came.pressed ?? { n: 0, of: [] }, real = came.real ?? { n: 0, of: [] };
   const own = came.typed - came.began.n, mine = [own ? things(own) : "", ...came.sheets.map((x) => lines_(x.n, x.name))].filter(Boolean), began = h("input", { type: "checkbox", checked: true }), n = came.began.n;
   // an example that something of theirs names: asked, and nothing chosen for them
   const box = h("div"), picks = new Map(), ask = (points) => { for (const x of points) if (!picks.has(x.id)) {
-    const radio = (value, label) => h("label", {}, h("input", { type: "radio", name: `md-x-${x.id}`, value }), label), el = h("fieldset", { class: "md-pick" }, h("legend", {}, `${x.name} is ${x.added ? "something nobody typed" : "an example"}, and ${x.n === 1 ? `${x.by[0]} names` : `${some(x.n)} things of yours name`} it${x.n > 1 ? `: ${list([...x.by, ...(x.n > x.by.length ? [`${some(x.n - x.by.length)} more`] : [])])}` : ""}.`),
+    const radio = (value, label) => h("label", {}, h("input", { type: "radio", name: `md-x-${x.id}`, value }), label), el = h("fieldset", { class: "md-pick" }, h("legend", {}, `${x.name} is ${x.added ? "something its own code saved by itself" : "an example"}, and ${x.n === 1 ? `${x.by[0]} names` : `${some(x.n)} things of yours name`} it${x.n > 1 ? `: ${list([...x.by, ...(x.n > x.by.length ? [`${some(x.n - x.by.length)} more`] : [])])}` : ""}.`),
       radio("keep", `Keep ${x.name} as yours${x.and.length ? `, with ${list(x.and)}, which it names` : ""}`), radio("leave", `Leave it behind. Its name stays written on ${x.n === 1 ? "that one" : "those"}`)); picks.set(x.id, el); box.append(el);
   } };
   // what the code put in has its own tick, below: it is asked about here only where that was left off
   ask(came.points.filter((x) => !x.added)); const shown = () => { box.hidden = !((mine.length && keep.checked) || (n && began.checked)); }; for (const t of [keep, began]) t.addEventListener("change", shown); shown();
-  const nobody = added.n ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Nobody typed ${added.n === 1 ? "this. Its own code did it" : "these. Its own code did them"}. Tick what should stay.`), every?.el, ticks.map((t) => t.el), rest > 0 ? h("span", {}, `and ${some(rest)} more, which go with the tick for all of them`) : null) : null;
-  const el = mine.length || n || came.examples || added.n ? h("section", { class: "md-news" }, h("h3", {}, "What is in it now"),
-    mine.length ? h("label", {}, keep, `Keep ${list(mine)}`) : null,
+  const after = pickList("md-p", pressed, true, `You pressed or typed, and its code wrote ${pressed.n === 1 ? "this" : "these"}. Untick what shouldn't stay.`), alone = pickList("md-n", added, false, `Its own code saved ${added.n === 1 ? "this" : "these"} by itself, with nobody pressing or typing just before. Tick what should stay.`);
+  const over = real.n ? [h("p", {}, `${real.n === 1 ? "This is" : "These are"} changed in what your business really has:`), h("ul", {}, real.of.slice(0, 40).map((x) => h("li", {}, wrote(x)))), real.n > 40 ? h("details", {}, h("summary", {}, `See the other ${some(real.of.length - 40)}${real.n > real.of.length ? ` of ${some(real.n - 40)}` : ""}`), h("ul", {}, real.of.slice(40).map((x) => h("li", {}, wrote(x))))) : null] : null;
+  const el = mine.length || n || came.examples || added.n || pressed.n ? h("section", { class: "md-news" }, h("h3", {}, "What is in it now"),
+    mine.length ? h("label", {}, keep, `Keep ${list(mine)}`) : null, over,
     n ? h("label", {}, began, `Keep ${n === 1 ? "1 example" : `${some(n)} examples`} you changed: ${list([...came.began.names, ...(n > came.began.names.length ? [`${some(n - came.began.names.length)} more`] : [])])}`) : null,
-    nobody, box, came.examples ? h("p", {}, `${came.examples === 1 ? "1 example" : `${some(came.examples)} examples`} your Claude made up ${came.examples === 1 ? "stays" : "stay"} behind${ came.points.some((x) => !x.added) ? ", but for what you keep above" : ""}.`) : null) : null;
-  return { el, ask, picked: () => (mine.length || n || added.n ? { ...(added.n ? { added: every?.box.checked ? "all" : ticks.filter((t) => t.box.checked).map((t) => t.id) } : {}), keep: mine.length > 0 && keep.checked, began: n && began.checked ? "keep" : "leave", examples: Object.fromEntries([...picks].map(([id, e]) => [id, e.querySelector("input:checked")?.value]).filter(([, v]) => v)) } : {}) };
+    after.el, alone.el, box, came.examples ? h("p", {}, `${came.examples === 1 ? "1 example" : `${some(came.examples)} examples`} your Claude made up ${came.examples === 1 ? "stays" : "stay"} behind${ came.points.some((x) => !x.added) ? ", but for what you keep above" : ""}.`) : null) : null;
+  return { el, ask, picked: () => (mine.length || n || added.n || pressed.n ? { ...(came.stamp ? { came: came.stamp } : {}), ...(added.n ? { added: alone.picked() } : {}), ...(pressed.n ? { pressed: after.picked() } : {}), keep: mine.length > 0 && keep.checked, began: n && began.checked ? "keep" : "leave", examples: Object.fromEntries([...picks].map(([id, e]) => [id, e.querySelector("input:checked")?.value]).filter(([, v]) => v)) } : {}) };
 }
 /** Clearing a draft: what they typed, a sheet by its name, and the examples, each its own tick. */
 export function clearBox({ came, piece, post, done, close }) {
-  const all = [came.typed ? ["typed", things(came.typed)] : null, ...came.sheets.map((x) => [`sheet:${x.name}`, lines_(x.n, x.name)]), came.examples ? ["examples", came.examples === 1 ? "1 example your Claude made up" : `${some(came.examples)} examples your Claude made up`] : null, came.added?.n ? ["added", came.added.n === 1 ? "1 thing nobody typed" : `${some(came.added.n)} things nobody typed`] : null].filter(Boolean).map(([id, words], i) => ({ id, ...tick(`md-c-${i}`, false, words) }));
+  const all = [came.typed ? ["typed", things(came.typed)] : null, ...came.sheets.map((x) => [`sheet:${x.name}`, lines_(x.n, x.name)]), came.examples ? ["examples", came.examples === 1 ? "1 example your Claude made up" : `${some(came.examples)} examples your Claude made up`] : null, came.of?.pressed ? ["pressed", came.of.pressed === 1 ? "1 thing its code wrote after you pressed" : `${some(came.of.pressed)} things its code wrote after you pressed`] : null, came.of?.added ? ["added", came.of.added === 1 ? "1 thing its own code saved by itself" : `${some(came.of.added)} things its own code saved by itself`] : null].filter(Boolean).map(([id, words], i) => ({ id, ...tick(`md-c-${i}`, false, words) }));
   const go = button("Clear what is ticked", async () => { const what = all.filter((x) => x.box.checked).map((x) => x.id); if (!what.length) return refuse(el, "Tick what should go."); const { status, data: d } = await post({ do: "clear", piece, what }); if (status !== 200) return refuse(el, d?.say); done(d); }, true);
   const el = h("section", { class: "md-ask", "aria-label": "Before anything is cleared" }, h("h2", {}, "What should go?"), h("div", { class: "md-pick" }, all.map((x) => x.el)), came.typed && came.sheets.length ? h("p", {}, "A line of a sheet that you changed by hand counts as entered by you.") : null, h("p", {}, "Only this draft is cleared. It can't be brought back."), h("div", { class: "md-acts" }, go, button("Not now", close)));
   return el;
 }
 
+/** What was left out when it was turned on, for as long as it is kept: any of it can come back, and nothing is ticked for them. */
+export function leftBox({ left, piece, post, done, close }) {
+  const all = pickList("md-l", left, false, "What should come back?"), el = h("section", { class: "md-ask", "aria-label": "What was left out" }, h("h2", {}, "Left out when you turned this on"), all.el, h("p", {}, `It is kept here until ${left.on}.`),
+    h("div", { class: "md-acts" }, button("Bring back what is ticked", async () => { const what = all.picked(); if (!what.length) return refuse(el, "Tick what should come back."); const { status, data: d } = await post({ do: "behind", piece, what }); if (status !== 200) return refuse(el, d?.say); done(d); }, true), button("Not now", close)));
+  return el;
+}
 export function backBox({ look, piece, post, done, close }) {
   const el = h("section", { class: "md-ask", "aria-label": "Before the last version is put back" }, h("h2", {}, "Put the last version back?"), lines("What changes", look.news), [...look.left, ...look.loses].map(warn), look.shuts.length ? warn(`It is closed to ${list(look.shuts)} until you open it to them.`) : null,
     h("p", {}, look.waits ? "What was entered is kept. The newest version your Claude wrote still waits for you to turn it on." : "What was entered is kept, and so is the version that is on now: it waits, and you can turn it on again."),

@@ -1,11 +1,14 @@
-// What a person typed into a piece of their own software, set beside what the piece then saves (docs/build/BUILDER.md, section 3). In a draft that is what
-// makes a thing the owner's: a press says yes to a button, and not to what the code behind it writes. The frame tells the page of each box as somebody
-// fills it (built-frame.html); the piece itself has no way to say so, and no way to read this.
+// What a person did in a piece of their own software, set beside what the piece then saves (docs/build/BUILDER.md, section 3): in a draft, what they typed
+// is theirs, what is saved close after a press of theirs was written by the piece for them, and the rest is its code's own. The frame tells the page of
+// each box as somebody fills it and of each press as they make it (built-frame.html); the piece itself has no way to say so, and no way to read this.
 //
 //   typing()          { heard(box), of(ops) }
 //       heard         box: { id, name, value, says, on, pick, form }, as it stands once they typed. says: the words of what they picked; on: a tick
 //       of(ops)       { typed: [[property]], back() }: which values of each change a person typed. One box says so of one change, the one with the
 //                     most of what was typed in it, and then no more until it is filled again. back(): the save was refused, so nothing is used up
+//   hand()            { pressed(at), asked(at) -> done(at), near(at) }: whether what comes now follows a press closely. at: this page's clock, in ms
+//       near          less than FOLLOWS of the piece's own time since the press, and never more than AT_MOST whatever it was doing. While it waits for
+//                     an answer to something it asked in that time, its own time stands still: a slow line is no reason to say nobody pressed
 // Words and figures count wherever they were typed. A pick, a tick and a bare small number say little by themselves: code that numbers its cards 1, 2, 3
 // would meet one by chance. They count in a form alone, and there only in a box named as the property is, or beside something else that was typed.
 
@@ -49,5 +52,16 @@ export function typing() {
       }
       return { typed, back: () => { for (const [id, b] of used) if (!boxes.has(id)) boxes.set(id, b); } };
     },
+  };
+}
+
+export const FOLLOWS = 2000, AT_MOST = 5000;
+export function hand() {
+  let last = null; const own = (h, at) => h.spent + (h.out ? 0 : at - h.since), near = (h, at) => h !== null && at - h.at < AT_MOST && own(h, at) < FOLLOWS;
+  return {
+    pressed(at) { last = { at, since: at, spent: 0, out: 0 }; },
+    near: (at) => near(last, at),
+    /** Something it asked of us: its time stands still until that is answered, where a press was near when it asked. */
+    asked(at) { const h = last; if (!near(h, at)) return () => {}; h.spent = own(h, at); h.since = at; h.out += 1; return (then) => { h.out -= 1; h.since = then; }; },
   };
 }

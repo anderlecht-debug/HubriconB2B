@@ -83,20 +83,35 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **What their Claude made up is an example** (`lib/built/examples.js`). It comes in through `software_examples`, only into a draft. The page around the piece
   says how many there are and takes only those away in one press. An example is on no Today, in no reminder and in no spreadsheet, it is called "Example 1" where what was sent could be one of the business's own numbers, and
   it gives its name up to anything of theirs. Paper says over each page that there are some.
-- **What makes a thing in a draft theirs is what they typed into it, and never a press or how long ago one was** (`assets/typed.js`). The frame tells the page
-  what a person really put into each box, and the page sets that beside what the piece then saves. A change that holds something typed is theirs. One that
-  holds nothing typed is the code's: an example it changes stays an example, a new thing (`came: { way: "code" }`) is "typed by nobody", and one the
-  business really has is marked `self`. One box speaks for one change, so of five visits made from one form the first is theirs and the other four are listed.
-  A tick, a pick and a number under 100 count only in a form, in a box named as the property is or beside something else that was typed.
-- **What nobody typed is listed by name at Turn it on, unticked**: added, changed or taken out. What stays unticked is left behind. New ones are on no Today,
-  in no reminder and in no spreadsheet, as an example is, and paper says they are there.
-- **What this can't tell**: an AI that has the owner's own browser and presses in it is the owner, as far as the server knows. The guide tells their Claude never
-  to do that and gives it the place above. What a draft's code changes by itself on
-  something the owner typed goes with it. And a box that a piece fills itself and a person then types one letter into holds what they typed.
+- **In a draft, every value says how it came to stand there** (`of` in `came`, `lib/built/came.js`), and there are three ways:
+  1. **Typed.** The frame tells the page what a person really put into each box, and the page sets that beside what the piece then saves
+     (`assets/typed.js`). One box speaks for one change. A tick, a pick and a number under 100 count only in a form, in a box named as the property
+     is or beside something else that was typed.
+  2. **Written by the piece after a press.** A list pasted and split into lines, `4471` tidied to `WO-4471`, a card dragged, a Done press, a removal.
+  3. **Saved with nobody near.** A timer, a load, a loop.
+  The mark is on the value and not on the entry: one thing typed makes that value theirs and no other. What code writes over a typed value, or over a
+  line of a sheet, is told apart from it, and what was typed is kept underneath.
+- **What counts as a press**: the pointer going down or up, a click, a key other than Shift, Control, Alt, Command and Caps Lock, a drop, a paste or a cut,
+  and a choice made in a list or a calendar the browser opened. Each has to be the browser's own (`isTrusted`), and anything that happens while code calls
+  `click()`, `blur()` or `dispatchEvent()` is that code's, though the browser trusts some of it. Moving the pointer, scrolling and focus are none.
+- **What "follows" means** (`hand()` in `assets/typed.js`): the save reaches the page less than 2 seconds after the press, measured by the page's own clock,
+  which no piece can read or set. While the piece waits for an answer from Hubricon to something it asked in that time, those 2 seconds stand still, so a slow
+  line is no reason to say nobody pressed. After 5 seconds it is over whatever the piece was doing, so keeping a question open doesn't stretch it. Each new
+  press starts again. Several saves can follow one press; each is listed with every value it wrote. A yes to a rule that asks first is a press too.
+- **Turn it on lists 2 and 3 by name**, with every value, and what each was and is now. The second starts ticked and says that they pressed and the code wrote it;
+  the third starts unticked. A value left out goes back to what the person before it left there. What was typed over something the business really has is
+  listed with what it was too. What was read is what goes on: if anything in the draft changed since (`came.stamp`), it is refused and read again.
+- **What is left out is kept for thirty days** with the press that left it out, and the piece's page has "What was left out" to bring any of it back (`behind`).
+  It comes back over what stands then, held to the same rules, and never over a value somebody changed since. Examples aren't kept.
+- **What nobody was near for** is on no Today, in no reminder and in no spreadsheet while it is a draft, as an example is, and paper says it is there. An example
+  that a press changes, with nothing typed, stays an example.
+- **What this can't tell**: what code does within 2 seconds of a press that was for something else counts as following it. That is why every value is shown.
+  An AI that has the owner's own browser and presses in it is the owner, as far as the server knows; the guide tells their Claude never to do that and gives
+  it the place above. And a box that a piece fills itself and a person then types one letter into holds what they typed.
 - **Turn it on asks whether to keep what is theirs**, with the counts: what they entered, the lines of each sheet, and the examples they changed. Examples stay
   behind. One that something of theirs names is asked about, keep it or leave it, and nothing goes on until they have said. One that somebody changed
   meanwhile, or whose name is taken, is left out and counted out loud.
-- **Clear asks what should go**: what they typed, each sheet by its name, the examples, what nobody typed. What is left and still names an example is said.
+- **Clear asks what should go**: what they typed, each sheet by its name, the examples, what was written after a press, what the code saved by itself. What is left and still names an example is said.
 - **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
 - **A link in a draft follows the very thing it named** (`ties`, the key of it, kept on the tried entry alone). Renamed in the draft or in the version that
   is on, the link says the new name. Gone, the link stays as it was written and names nothing, never another that came to have that name, and Turn it on
@@ -267,8 +282,14 @@ changed. What the owner reads as "You typed this in Build" is the kept Build ent
   check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.
 - **The server looks at what can be looked at.** Each quote stands in the request. Nothing of the request is left without a line, but for small words. A quote that
   takes in several things at once has to be taken apart. Each named check is in the manifest, ended well in the last run of this version, and set something from the screen or from hub beside something else.
-- **Eight questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
-  says, what is closed, all about one thing, what a printed page belongs to, three times the size, a mistake. Each is answered yes, no or doesn't apply, in a line.
+- **An answer has a place** (`lib/built/claims.js`). `in` on a line names where the thing is kept or shown: a property (`batch.mixed_by`), "today",
+  "reminders", "rules", or words on the screen. It is looked for in the manifest and in what the last run wrote and drew (`report.wrote`, `report.shown`: what the
+  piece's own form saved, not what a check saved itself). A name the owner used and the piece has nowhere is said, unless `called` says what it goes by there
+  or why it has none. Two answers that can't both be so are set beside each other until `both` says how. Words like "never" and "only" in what a piece says of
+  itself need a rule or a role behind them. A box of the owner's sheet that says something odd needs a line in `odd`: how the piece takes it, or
+  what to ask. These read words, and can be wrong both ways: they send their Claude back to look, and the owner is told what stayed open.
+- **Nine questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
+  says, what is closed, all about one thing, what a printed page belongs to, three times the size, what the lists of choices leave out, a mistake. Each is answered yes, no or doesn't apply, in a line.
 - **Until all of that holds, `software_check` says NOT FINISHED** and what is open. It says the same when the piece could not be run.
 - **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, what nothing is said about, then what it does with how its check went,
   then each answer among the eight that has a no in it, in whatever words, uncut; the rest open with a press. It is marked as their Claude's own account. Open lines never stop the owner.

@@ -2,7 +2,7 @@
 // goes on, Undo, and what to do when it breaks. The piece runs in its closed frame (assets/built-frame.js). Every press here is the person's own:
 // nothing the piece says turns anything on, takes it out or undoes it.
 import { reportOf, runPiece } from "/assets/built-frame.js";
-import { backBox, cashBox, clearBox, onBox, quoted } from "/assets/made-on.js";
+import { backBox, cashBox, clearBox, leftBox, onBox, quoted } from "/assets/made-on.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
 import { markPaper, saidYes } from "/assets/made-paper.js";
 
@@ -141,6 +141,7 @@ export function mountMade({ api, signin }) {
         data.draft ? (parts.clear = button("Clear", clearAsk)) : null,
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
+        data.left ? button("What was left out", () => ask(leftBox({ left: data.left, piece: data.piece, post, done: (d) => went(d.said), close: () => parts.ask.replaceChildren() }))) : null,
         !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
@@ -154,13 +155,13 @@ export function mountMade({ api, signin }) {
   }
 
   /** There is something to clear only once something was entered. */
-  const cleared = () => { if (parts.clear) parts.clear.hidden = !data.came || !(data.came.typed || data.came.sheets.length || data.came.examples || data.came.added?.n); examples(); };
+  const cleared = () => { if (parts.clear) parts.clear.hidden = !data.came || !(data.came.typed || data.came.sheets.length || data.came.examples || data.came.of?.pressed || data.came.of?.added); examples(); };
   /** Made-up lines their Claude put into the draft: said over the piece by us, however the piece draws them, and on every page printed from it. */
   function examples() {
     const n = data?.draft ? data.came?.examples ?? 0 : 0, m = data?.draft ? data.came?.added?.made ?? 0 : 0, one = n === 1, some = (x) => x.toLocaleString("en-US");
-    const marks = [n ? `${one ? "1 made-up example is" : `${some(n)} made-up examples are`} in this.` : "", m ? `${m === 1 ? "1 thing nobody typed is" : `${some(m)} things nobody typed are`} in this.` : ""].filter(Boolean); markPaper(marks.length ? `${marks.join(" ")} Not for use.` : ""); if (!parts.made) return;
+    const marks = [n ? `${one ? "1 made-up example is" : `${some(n)} made-up examples are`} in this.` : "", m ? `${m === 1 ? "1 thing its own code saved by itself is" : `${some(m)} things its own code saved by itself are`} in this.` : ""].filter(Boolean); markPaper(marks.length ? `${marks.join(" ")} Not for use.` : ""); if (!parts.made) return;
     parts.made.replaceChildren(...(n ? [h("p", {}, h("b", {}, one ? "1 example is in this." : `${n.toLocaleString("en-US")} examples are in this.`), ` Your Claude made ${one ? "it" : "them"} up to show how it works. ${one ? "It isn't" : "They aren't"} on Today, in a reminder or in a spreadsheet, and ${one ? "it stays" : "they stay"} behind when you turn this on. Change one in a form and save it, and it is yours.`),
-      button(one ? "Take it away" : "Take them away", async () => { const { status, data: d } = await post({ do: "clear", piece: data.piece, what: ["examples"] }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); })] : []), ...(m ? [h("p", {}, h("b", {}, m === 1 ? "1 thing in this was typed by nobody." : `${some(m)} things in this were typed by nobody.`), ` Its own code put ${m === 1 ? "it" : "them"} in. When you turn this on you say ${m === 1 ? "whether it stays" : "which of them stay"}.`)] : []));
+      button(one ? "Take it away" : "Take them away", async () => { const { status, data: d } = await post({ do: "clear", piece: data.piece, what: ["examples"] }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); })] : []), ...(m ? [h("p", {}, h("b", {}, m === 1 ? "1 thing in this was saved by its own code." : `${some(m)} things in this were saved by its own code.`), ` Nobody pressed or typed just before. When you turn this on you say ${m === 1 ? "whether it stays" : "which of them stay"}.`)] : []));
   }
   /** What they typed, each sheet by its name, and the examples: any of them, and nothing until it is ticked. */
   async function clearAsk() {
