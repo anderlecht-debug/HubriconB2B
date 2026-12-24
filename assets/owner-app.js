@@ -394,7 +394,8 @@ let salesNow = "";   // until they leave the page it was dropped on: every drawi
 function salesAsked(html) {
   salesNow = html ?? "";
   $("[data-sales-read]")?.remove();
-  if (html) saidAt()?.insertAdjacentHTML("afterend", `<div class="os-read" data-sales-read>${html}</div>`);
+  const over = $("[data-passing]");   // above the file's own picture, which is longer than the screen
+  if (html) (over ?? saidAt())?.insertAdjacentHTML(over ? "beforebegin" : "afterend", `<div class="os-read" data-sales-read>${html}</div>`);
 }
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-sale]");
