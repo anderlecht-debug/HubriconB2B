@@ -89,8 +89,8 @@ dollars. One press opens every order on one screen.
     given: a day later enough had been ordered since to put 1 shop in 40 wrong [measured: on invented shops] [count]. After that it
     is asked again, with what was said, and an old answer is never shown as what is on order.
   - *The shelf*, once a count sheet, where it doesn't say its unit and holds what is bought by the case, or sold by it: whether the
-    count is in singles or in cases, with a few of its own lines read both ways. "It's mixed" opens those items only. A newer count is asked about
-    again. A "Count Unit" heading and "CS" are answers.
+    count is in singles or in cases, with a few of its own lines read both ways. "It's mixed" opens those items only. An answer is kept for each line it was
+    asked about, so one item sold by the case is never read in singles because of what was said of another. A newer count is asked about again. A "Count Unit" heading and "CS" are answers.
   - *The unit*, once an item. A column called Pack Size, Case Qty, Qty Per, Inner and the like is an answer. An item with plenty even
     if theirs hold the fewest they could is not asked about.
 - **What is asked about a supplier is in that supplier's own block,** the question that unlocks amounts first. How many days after

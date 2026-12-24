@@ -134,7 +134,7 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     const b = e.target.closest?.("[data-count-in]");
     if (!b || b.disabled) return;
     const at = b.closest("[data-count]");
-    await answered(b, at, { do: "count", in: b.dataset.countIn, ...(b.dataset.countIn === "mixed" ? { items: [...at.querySelectorAll("[data-count-item]:checked")].map((x) => ({ key: x.dataset.countItem, in: x.value })) } : {}) });
+    await answered(b, at, { do: "count", in: b.dataset.countIn, items: b.dataset.countIn === "mixed" ? [...at.querySelectorAll("[data-count-item]:checked")].map((x) => ({ key: x.dataset.countItem, in: x.value })) : [...at.querySelectorAll("[data-count-item][value=singles]")].map((x) => ({ key: x.dataset.countItem })) });
   });
   // how many days after the goods they bill
   document.addEventListener("click", async (e) => {
