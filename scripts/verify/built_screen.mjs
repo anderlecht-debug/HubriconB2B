@@ -602,3 +602,23 @@ test("a form shows what was said last time beside an empty box, and what nobody 
   // a yes/no that is needed is a pick, and nobody passes it by
   const need = await write({ name: "Needed", does: "Asks." }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": form(', { id: "ok", label: "Safe to run", type: "yes/no", required: true }'), "checks.js": "" }), t = await screen(need.pid); await t.sees(/Safe to run/); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/Safe to run is needed/); await wait(900); await t.frame.getByLabel("Safe to run", { exact: true }).selectOption("No"); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/"ok":false/); await t.close();
 });
+
+test("a rule that asks first is asked by the page, after a press alone, and one that refuses refuses; the owner reads both before Turn it on", async () => {
+  const SAY = "A coil with no test sheet can't be cut from.", ASK = "Over 40 pounds isn't cut in one go.", T = (means) => ({ type: "text", means });
+  const { pid } = await write({ name: "Slitting", does: "Keeps every cut.", adds: [{ id: "roll", name: "Roll", plural: "Rolls", means: "one roll", key: "roll", properties: { roll: T("its tag"), sheet_no: T("its test sheet") } }, { id: "slit", name: "Cut", plural: "Cuts", means: "one cut", key: "slit", links: { roll: "roll" }, properties: { slit: T("which cut"), roll: T("the roll it is from"), pounds: { type: "number", unit: "lb", means: "how much" } } }],
+    changes: ["roll", "slit"].map((kind) => ({ kind, may: ["add", "edit", "remove"], roles: ["office"] })), open_to: ["office"], checks: [], rules: [{ kind: "slit", never: [{ property: "roll.sheet_no", op: "empty" }], say: SAY }, { kind: "slit", never: [{ property: "pounds", op: ">", value: 40 }], say: ASK, ask: ["office"] }] },
+  { "index.html": "<main><p id=n></p><div id=go></div><p id=was></p></main>", "app.js": `const cut = (roll, pounds) => hub.save([{ do: "add", kind: "slit", values: { roll, pounds } }]), draw = async () => { document.querySelector("#n").textContent = (await hub.read({ kind: "slit" })).total + " cuts kept"; };
+if (!(await hub.read({ kind: "roll" })).total) await hub.save([{ do: "add", kind: "roll", values: { roll: "R-1", sheet_no: "TS-1" } }, { do: "add", kind: "roll", values: { roll: "R-2" } }]);
+const by = (words, roll, pounds) => kit.button(words, async () => { await cut(roll, pounds); await draw(); });
+document.querySelector("#go").replaceChildren(by("Cut a bare one", "R-2", 5), by("Cut a big one", "R-1", 60), kit.button("Ask again and again", async () => { for (let i = 0; i < 3; i += 1) await cut("R-1", 70 + i).catch(() => {}); document.querySelector("#was").textContent = "asked three times"; await draw(); }));
+await cut("R-1", 99).catch((err) => { document.querySelector("#was").textContent = "On opening: " + err.message; }); hub.changed(draw); await draw();` }), s = await screen(pid), asks = s.p.getByRole("dialog").filter({ hasText: "This asks first" }), press = (name) => s.frame.getByRole("button", { name, exact: true }).click();
+  // nobody pressed for the one it tries as it opens: it is refused, and nothing is asked
+  await s.sees(/On opening: Over 40 pounds isn't cut in one go\. It asks first, and nobody has said yes/); assert.equal(await asks.count(), 0); await s.sees(/0 cuts kept/);
+  await press("Cut a bare one"); assert.ok(await s.until(async () => (await s.p.locator("[data-made]").innerText()).includes(SAY))); assert.equal(await asks.count(), 0);
+  await press("Cut a big one"); await asks.waitFor(); assert.match(await asks.innerText(), /Over 40 pounds isn't cut in one go/); await asks.getByRole("button", { name: "Don't save it" }).click(); await s.sees(/0 cuts kept/);
+  await press("Cut a big one"); await asks.getByRole("button", { name: "Save it all the same" }).click(); await s.sees(/1 cuts kept/);
+  // one press is asked about once, whatever the code goes on to try
+  await press("Ask again and again"); await asks.getByRole("button", { name: "Don't save it" }).click(); await s.sees(/asked three times/); assert.equal(await asks.count(), 0); await s.sees(/1 cuts kept/);
+  await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const box = s.p.locator(".md-ask"); await box.waitFor(); const text = await box.innerText(); assert.match(text, /Rules Hubricon holds/); assert.ok([SAY, ASK].every((x) => text.includes(x.slice(0, -1))), text); assert.match(text, /asks first, and only you or/i);
+  await s.p.screenshot({ path: `${process.env.TMPDIR ?? "/tmp"}/rules-panel.png`, fullPage: true }); await s.close();
+});

@@ -24,6 +24,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
 | `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. A condition can set two properties of the thing beside each other, `value: { property }`: where either is empty it doesn't hold. A total's own `where` takes that too. It may rest on who entered it, the day, and who signed and when. On Today once the piece is on, for as long as it is so (section 11) |
 | `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
+| `rules` | Up to 20 things that may never be so, `{ kind, never, say, ask }`, held by the server on every road in (below) |
 | `not` | What it doesn't do, in plain words |
 | `checks` | The names of the checks in `checks.js` that run on an empty copy |
 | `looks` | The names of those that run over what is really entered, six at most (section 5) |
@@ -39,6 +40,15 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
   what the person had in front of them, and is refused if it moved. `locks` closes the thing, or some properties of it, to everybody
   and every piece until the sign-off is taken off, by whoever signed or the owner. What a signature closed stays as it was when it was
   signed, whatever a later version says. Without `locks` nothing is closed, and `software_check` says so. A name that follows a rename still follows. One made while trying a draft is left off.
+- `rules` say once what may not be saved, `{ kind: "job_bar", never: [{ property: "bar.cert", op: "empty" }], say: "A bar with no cert can't be put
+  in a job." }` (`lib/built/rules.js`). `never` is 1 to 6 conditions, as `where` has them, that may not all be true of one thing. A property is its
+  own or `link.property` of what it names, and a condition can be a total, as on Today. The server looks at what a save leaves, and refuses all of
+  it: from any form of any piece, by the owner too, through a change to the other end of the link, a sheet (those lines stay out, each named), an
+  example, an undo, a sheet taken back out, and Turn it on. Two people saving at once can't go round one between them. With `ask: ["office"]` it is
+  asked first, by the page around the piece and after a person's press, which code can't answer; only those roles and the owner can say yes, and
+  who did is kept on the entry (`agreed`) and shown in its history. What was so before the rule stays, and can be changed in every other way: the
+  panel says how many. Where a rule turns on something this person isn't shown, it is refused with those words and nothing about which way it went.
+  A link nothing is filled in for breaks nothing, and nor does taking away what a thing names: ask for either in the rule itself.
 - `renamed` on a property with choices, `{ "Done": "Finished" }`, moves what stands at the old step when the version is
   turned on, and moves it back when the version before is put back.
 
@@ -305,7 +315,7 @@ on with no policy, and is reached by the server only.
 | `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `asked`, `rev`, when it was taken out |
 | `built_kinds` | For each kind, the marks that say whose sight it takes (section 3). Only ever added to |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
-| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `wrote` (what a sheet said where a box is empty or half read, section 9), `came` (who put it there, section 3), `rev`. One index gives a name to one thing among those that stand |
+| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `wrote` (what a sheet said where a box is empty or half read, section 9), `came` (who put it there, section 3), `agreed` (who said yes to a rule that asks first), `rev`. One index gives a name to one thing among those that stand |
 | `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev`, and the examples, told apart by `came`. `ties` holds the key of what each link named |
 | `built_reminded` | What each reminder last said of each thing: the day it was due, the morning, and whether it went to the outbox |
 | `built_numbers` | The next number of each kind Hubricon numbers |

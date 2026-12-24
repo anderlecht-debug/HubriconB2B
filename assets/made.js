@@ -4,7 +4,7 @@
 import { reportOf, runPiece } from "/assets/built-frame.js";
 import { backBox, cashBox, clearBox, onBox, quoted } from "/assets/made-on.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
-import { markPaper } from "/assets/made-paper.js";
+import { markPaper, saidYes } from "/assets/made-paper.js";
 
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
 const ITS = ["asked", "undeclared"];
@@ -198,7 +198,7 @@ export function mountMade({ api, signin }) {
     // it has drawn and still answers after a moment: it can be started by itself next time
     setTimeout(() => { if (p.frame.isConnected) held.set(null); }, 7000);
   }
-  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; data.came = d.came; cleared(); today(); } running?.changed(); } });
+  const undoes = (save) => button("Undo", async () => { const send = (yes) => post({ do: "undo", piece: data.piece, n: data.n, save, ...(yes ? { yes } : {}) }); let { status, data: d } = await send(); if (status !== 200 && d?.code === "ask" && (await saidYes(d.asks))) ({ status, data: d } = await send(d.asks.map((x) => x.say))); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; data.came = d.came; cleared(); today(); } running?.changed(); } });
 
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
   function look() { clearTimeout(timer); timer = setTimeout(looked, LOOK); }

@@ -234,13 +234,17 @@ export async function pressed(kind, frame, last) {
   used[kind] = at; return null;
 }
 const make = (t, props, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };
-/** What won't be on the paper as it is on the screen, said while there is still time to do something else. -> whether to print all the same */
-const asked = (say) => new Promise((done) => {
+/** Asked by this page before something goes on: nothing in the piece can press it. The no stands first. -> whether they said yes */
+export const surely = ({ title, says, no, yes: yes_ }) => new Promise((done) => {
   document.querySelector("dialog.md-paper")?.close(); let yes = false; const was = document.activeElement;
-  const close = () => dialog.close(), dialog = make("dialog", { className: "bd-dialog ow-app md-paper" }, make("h2", { className: "ws-details-t", id: "md-paper-t", textContent: "The paper won't match the screen" }), make("ul", {}, ...say.map((s) => make("li", { textContent: s }))),
-    make("div", { className: "md-paper-acts" }, make("button", { type: "button", className: "ws-btn", textContent: "Don't print", onclick: close }), make("button", { type: "button", className: "ws-btn ws-btn-1", textContent: "Print it anyway", onclick: () => { yes = true; close(); } })));
+  const close = () => dialog.close(), dialog = make("dialog", { className: "bd-dialog ow-app md-paper" }, make("h2", { className: "ws-details-t", id: "md-paper-t", textContent: title }), make("ul", {}, ...says.map((s) => make("li", { textContent: s }))),
+    make("div", { className: "md-paper-acts" }, make("button", { type: "button", className: "ws-btn", textContent: no, onclick: close }), make("button", { type: "button", className: "ws-btn ws-btn-1", textContent: yes_, onclick: () => { yes = true; close(); } })));
   dialog.setAttribute("aria-labelledby", "md-paper-t"); dialog.addEventListener("close", () => { dialog.remove(); was?.focus?.({ preventScroll: true }); done(yes); }); document.body.append(dialog); dialog.showModal();
 });
+/** What won't be on the paper as it is on the screen, said while there is still time to do something else. -> whether to print all the same */
+const asked = (says) => surely({ title: "The paper won't match the screen", says, no: "Don't print", yes: "Print it anyway" });
+/** A rule that asks first (lib/built/rules.js), read out in the words it was given. -> whether they said yes */
+export const saidYes = (asks) => surely({ title: "This asks first", says: asks.map((x) => `${x.say} ${x.on ?? ""}`.trim()), no: "Don't save it", yes: "Save it all the same" });
 /** What the check says of what is about to be printed: none where there is nothing to say, or nothing to print yet. */
 const doubts = (tree) => (tree && typeof tree.say !== "string" && now?.frame.isConnected ? prepare(tree, now.name)?.say ?? [] : []);
 /** tree: something the piece made to be printed; none: the piece as it stands. */

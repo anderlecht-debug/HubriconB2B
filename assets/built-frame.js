@@ -4,7 +4,7 @@
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { typing } from "/assets/typed.js";
-import { hold, paperFaults, pressed, printNow, save } from "/assets/made-paper.js";
+import { hold, paperFaults, pressed, printNow, save, saidYes } from "/assets/made-paper.js";
 
 const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -86,7 +86,10 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
     if (!size || size > CHARS) return no(id, "That is more than one call can hold.");
     const by = call === "save" && data.draft && !trial ? filled.of(arg) : null;   // the owner's own in a draft is what they typed, whatever they pressed
-    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(by ? { typed: by.typed } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
+    const send = (yes = null) => post({ do: call, piece: data.piece, n: data.n, ...(yes ? { yes } : {}), ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(by ? { typed: by.typed } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
+    let { status, data: got } = await send();
+    // a rule that asks first: asked by this page, once a person has pressed for the save, and never by the piece
+    if (status !== 200 && got?.code === "ask" && !trial && !over && performance.now() - press < PRESS) { press = -Infinity; const yes = got.asks.map((x) => x.say); if (await saidYes(got.asks)) ({ status, data: got } = await send(yes)); else { by?.back(); if (!over) answer(id, { no: { say: "That asks first, and the answer was no. Nothing was saved.", code: "ask" } }); return; } }
     if (status !== 200) by?.back();
     if (over) return;
     if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
