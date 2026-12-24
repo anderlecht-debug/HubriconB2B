@@ -740,6 +740,6 @@ document.querySelector("#b").replaceChildren(...Array.from({ length: 90 }, (_, i
   const got = await app.built.pictures(app.id, pid, n), of = (re) => got.find((x) => re.test(x.of)), at = (x, a, b) => inkAt(s.p, x.src, a, b), near = (a, b) => assert.ok(a.every((v, i) => Math.abs(v - b[i]) < 12), JSON.stringify([a, b]));
   const wide = of(/1,440 px wide$/), slim = of(/1,280 px wide$/); assert.deepEqual(got.slice(0, 2), [wide, slim]); assert.equal(wide.width - slim.width, 160); near(await at(wide, 700, 40), [200, 0, 0]); near(await at(slim, 700, 40), [0, 0, 200]); near(await at(wide, 50, 100), [250, 200, 0]);
   const paper = got.filter((x) => /^on paper/.test(x.of)); assert.ok(paper.length > 1); assert.match(paper[0].of, new RegExp(`sheet 1 of ${paper.length}$`)); assert.ok(paper.every((x) => x.width === 816 && x.height === 1056)); assert.equal(new Set(paper.map((x) => x.src)).size, paper.length, "no sheet is another, and none is empty");
-  near(await at(of(/when the look "one is opened" ended/), Math.round(wide.width / 2), 100), [0, 150, 0]); const them = of(/as warehouse sees it/); assert.ok(them); near(await at(them, 700, 40), [255, 255, 255]);
+  near(await at(of(/when look 1 ended/), Math.round(wide.width / 2), 100), [0, 150, 0]); const them = of(/as warehouse sees it/); assert.ok(them); near(await at(them, 700, 40), [255, 255, 255]);
   assert.deepEqual(await app.built.pictures(app.id, pid, n), [], "handed over once, and gone"); await s.close();
 });
