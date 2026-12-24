@@ -38,7 +38,7 @@ const egSaid = (x) => (x.eg ? `, ${x.n === 1 ? "" : "such as "}${quoted(x.eg)}` 
 /** A number whose unit doesn't say, or money a sheet of theirs brought into something nobody said is money. */
 const askSaid = (x) => (x.words ? `${x.of}: what your sheet said where ${x.name} is empty${egSaid(x)}` : x.boxes ? `${x.of}: ${x.name}, only where it has money in it${egSaid(x)}` : x.sheet ? `${x.of}: ${x.name}, all of it. Your sheet has money there${egSaid(x)}` : `${x.of}: ${x.name}, counted in ${x.unit}${x.word ? ` (your Claude wrote ${quoted(x.word)} beside it)` : ""}`);
 /** What no reading of words finds (lib/built/figures.js), said wherever the owner answers. */
-export const NOT_FOUND = "Hubricon knows money by its sign, its currency, a rate, a word such as paid beside it, or the heading over it. It doesn't find a number by itself, \u201c5k\u201d, \u201c73 pounds\u201d, \u201c73 kr\u201d or a sum written in words. Look for those yourself.";
+export const NOT_FOUND = "Hubricon knows money by its sign, its currency, a rate, a word such as paid beside it, or the heading over it. It doesn't find a number by itself, \u201c45 an hour\u201d, \u201c5k\u201d, \u201c73 pounds\u201d, \u201c73 kr\u201d or a sum written in words. Look for those yourself.";
 /** On one that is on: the money sheets brought, whom each is hidden from, and the owner's to change at any time. What nobody was asked about comes first. */
 export function cashBox({ data, post, done, say }) {
   const all = data.said?.cash ?? []; if (data.draft || !all.length) return null;
