@@ -34,11 +34,20 @@ export function askedPart(a) {
 
 /** What nobody has seen yet: a role it is open to that it was never drawn as, or that it broke for. */
 const staffPart = (s) => (s ? [s.unseen.length ? warn(`This version hasn't been run as ${list(s.unseen)} yet, so nobody knows what ${s.unseen.length > 1 ? "they see" : "that role sees"}. Look yourself first, with See it as.`) : null, s.broke.length ? warn(`Something in it went wrong when it was run as ${list(s.broke)}.`) : null] : null);
+const egSaid = (x) => (x.eg ? `, such as ${quoted(x.eg)}` : "");
+/** A number whose unit doesn't say, or money a sheet of theirs brought into something nobody said is money. */
+const askSaid = (x) => (x.words ? `${x.of}: what your sheet said where ${x.name} is empty${egSaid(x)}` : x.sheet ? `${x.of}: ${x.name}. Your sheet has money in it${egSaid(x)}` : `${x.of}: ${x.name}, counted in ${x.unit}${x.word ? ` (your Claude wrote ${quoted(x.word)} beside it)` : ""}`);
+/** On one that is on: money a sheet brought since, that nobody was asked about. It is hidden until they answer. */
+export function cashBox({ data, post, done, say }) {
+  const all = (data.said?.cash ?? []).filter((x) => x.could.length); if (data.draft || !all.length) return null;
+  const press = (x, a, label) => button(label, async () => { const { status, data: d } = await post({ do: "cash", piece: data.piece, answers: { [x.id]: a } }); if (status !== 200) return say(d?.say ?? LOST); done(d.said); });
+  return h("section", { class: "md-shut", "aria-label": "Money a sheet brought in" }, all.map((x) => h("div", {}, h("p", {}, `${x.words ? `A sheet said something with money in it where ${x.name} is empty` : `A sheet brought money into ${x.name}`}, on ${x.of.toLowerCase()}${egSaid(x)}. It is hidden from ${list(x.could)} until you say.`), h("div", { class: "md-acts" }, press(x, "hide", "Keep it hidden"), press(x, "show", `Let ${x.could.length === 1 ? x.could[0] : "them"} see it`)))));
+}
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
 export function onBox({ data, post, done, close, reminds = null }) {
   const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
   const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true });
-  const roles = (s.typed?.roles ?? []).map((r) => ({ ...tick(`md-m-${r.id}`, r.sees, r.name), id: r.id, name: r.name })), asks = (s.ask ?? []).map((x) => ({ ...tick(`md-a-${x.id}`, x.money, `${x.of}: ${x.name}, counted in ${x.unit}`), id: x.id }));
+  const roles = (s.typed?.roles ?? []).map((r) => ({ ...tick(`md-m-${r.id}`, r.sees, r.name), id: r.id, name: r.name })), asks = (s.ask ?? []).map((x) => ({ ...tick(`md-a-${x.id}`, x.money, askSaid(x)), id: x.id })), brought = (s.ask ?? []).find((x) => x.could?.length)?.could;
   const again = s.shut.people.filter((p) => p.lost && !p.open).map((p) => ({ ...tick(`md-l-${p.id}`, false, `Open it to ${p.name} again. They could see the ${list(p.fields)} from it`), p })), figs = s.figures ?? [], read = tick("md-figures", false, `I have read ${figs.length === 1 ? "it" : "them"}. Everybody who opens it may see ${figs.length === 1 ? "it" : "them"}`);
   // money that isn't plainly what a customer is charged may be a cost: said beside the ticks, with who doesn't see it as they stand
   const perhaps = h("p", { class: "md-warn", "aria-live": "polite" }), perhaps_ = () => { const of = (s.typed?.maybe ?? []).filter((id) => typed().includes(id)).map((id) => quoted(cap(s.typed.of[s.typed.ids.indexOf(id)]))), shut = roles.filter((r) => !r.box.checked).map((r) => r.name); perhaps.hidden = !of.length || !shut.length; perhaps.textContent = perhaps.hidden ? "" : `${list(of)} may be ${of.length > 1 ? "costs" : "a cost"}. ${list(shut)} can't see ${of.length > 1 ? "them" : "it"} until you tick ${shut.length > 1 ? "them" : shut[0]} here.`; };
@@ -53,7 +62,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),
       h("ul", {}, figs.map((f) => h("li", {}, quoted(f.words), f.same.length ? `, which is the ${f.same.join(" or the ")} of something in your books` : f.like ? `, which may be ${f.like} of something in your books` : "", h("span", {}, f.line ? ` (${f.file}, line ${f.line})` : " (what it says of itself)")))), read.el) : null,
-    asks.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Is this money? Untick what isn't"), asks.map((a) => a.el)) : null,
+    asks.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Is this money? Untick what isn't"), asks.map((a) => a.el), brought ? h("span", {}, `What you untick, ${list(brought)} can see.`) : null) : null,
     h("dl", {},
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),

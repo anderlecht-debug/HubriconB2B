@@ -40,6 +40,14 @@ export function handBox({ post }) {
 /** What stands above the lines of a list, and the rest one press away: nothing is kept that can't be read here first. */
 const listed = (title, items, more = null, why = null) => (items.length ? h("section", {}, h("h3", {}, title), why ? h("p", { class: "md-line" }, why) : null, h("ul", {}, items.slice(0, LISTED)), items.length > LISTED ? h("details", { "data-more": title }, h("summary", {}, `See the other ${n(items.length - LISTED)}`), h("ul", {}, items.slice(LISTED))) : null, more) : null);
 
+/** Money in a column nobody said is money: what it says, whom it is hidden from, and the owner's tick on one that is on. In a draft that is asked at Turn it on. */
+function cashPart(l, put) {
+  if (l.asks || !l.cash.length || !(l.could?.length || l.cash.some((x) => x.staff))) return null;
+  const who = l.could.length > 1 ? `${l.could.slice(0, -1).join(", ")} and ${l.could.at(-1)}` : l.could[0], where = (x) => `"${x.eg}" ${(l.where?.[x.line] ?? `Line ${n(x.line)}`).replace(/^/, "on ").replace("on Line", "on line")}${x.n > 1 ? ` and ${n(x.n - 1)} more like it` : ""}`, name = (x) => (x.words ? `What it says where ${x.word} stays empty` : x.word.charAt(0).toUpperCase() + x.word.slice(1));
+  const one = (x) => { if (x.hide === undefined) return h("li", {}, h("b", {}, name(x)), `: ${where(x)}.`); const i = h("input", { type: "checkbox", "data-cash": x.id, onChange: (e) => put(x.id, e.target.checked) }); i.checked = x.hide; return h("li", { class: "md-same" }, h("span", {}, h("b", {}, name(x)), `: ${where(x)}.`), h("label", { class: "md-tick" }, i, `Hide it from ${who}`)); };
+  return listed("Money in a column nobody said is money", l.cash.map(one), null, l.cash[0].hide !== undefined ? `${who} could read it here. It is hidden from them unless you untick it.` : l.cash[0].staff ? "It is hidden from whoever may not see costs and prices until the owner says." : `${who} could read it here, so it is hidden from them. You are asked about it at Turn it on.`);
+}
+
 /**
  * Around a piece. data: what "open" answered (data.sheet); kept(answer): it is in; out(words): one came back out.
  * -> { el, open(), say() }: el stands empty until there is something to say.
@@ -121,6 +129,7 @@ export function sheetBox({ post, data, kept, out }) {
       l.like ? h("div", {}, h("p", { class: "md-line" }, `${n(l.like)} of these lines ${l.like === 1 ? "is" : "are"} like one already here but for one thing. If this is the same list again, changed, tick this and you are asked about each. If not, ${l.like === 1 ? "it is" : "they are"} added.`), tick("again", false, "This is a list from before, changed")) : l.on.again ? tick("again", true, "This is a list from before, changed") : null,
       h("div", { class: "md-acts" }, go, button(go ? "Don't keep it" : "Close", rest)), h("p", { class: "md-line", role: "status" }, words),
       l.asks ? columns : null,
+      cashPart(l, (id, hide) => again({ cash: { ...held.cash, [id]: hide ? "hide" : "show" } }, `[data-cash="${id}"]`, true)),
       asked(ways, "Is this the same number, written another way?", `${ways.length === 1 ? "This one looks" : "These look"} like ${ways.length === 1 ? "one" : "ones"} already here. ${spoils ? `A spreadsheet program can change a number as it saves it: ${spoils}. ` : ""}${hows.includes("front") ? "Some have letters in front here and none in the sheet, or the other way round. " : ""}${until(ways)}`, "They are all the same ones"),
       asked(again_, "Is this the same one, changed?", `${again_.length === 1 ? "This line is new in the sheet, and differs in one thing from one that is gone from it" : "Each of these lines is new in the sheet, and differs in one thing from one that is gone from it"}. ${until(again_)}`, "They are all the same ones, changed"),
       Object.keys(pairs).length ? h("div", { class: "md-acts" }, h("p", { class: "md-line" }, "You have said which lines are the same ones and which are new."), button("Ask me again", () => again({ pairs: {} }))) : null,
