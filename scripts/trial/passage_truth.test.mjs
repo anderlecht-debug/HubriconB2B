@@ -199,9 +199,11 @@ test("a rep's initials under Ref, and a bill put right with no number on it, are
     assert.equal((await post({ file: bill("450.00") })).status, 200);
     const again = await post({ file: bill("500.00") });
     assert.equal(again.status, 422);
-    assert.deepEqual(again.data.pick.fixes.map((f) => [f.line, /you had \$450\.00 on May 25, 2026\. This file says \$500\.00\./.test(f.said)]), [[2, true]]);
+    // with no number on it, the file is asked about as a picture of its days (lib/file_picture.js)
+    assert.match(again.data.say, /Does this file hold every bill from May 25, 2026 to May 26, 2026\?/);
+    assert.deepEqual([again.data.pick.whole.from, again.data.pick.whole.to], ["2026-05-25", "2026-05-26"]);
     assert.equal(await sum(), 80000, "nothing is kept until they say");
-    assert.equal((await post({ file: { ...bill("500.00"), picks: { fix_2: "yes" } } })).status, 200);
+    assert.equal((await post({ file: { ...bill("500.00"), picks: { whole: "yes" } } })).status, 200);
     assert.equal(await sum(), 85000);
   } finally { co.stop(); }
 });
