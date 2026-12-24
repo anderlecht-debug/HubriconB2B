@@ -6,6 +6,7 @@ const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at
 /** Words a piece gives about itself, or somebody typed: in quotes that no mark in them can end (the same marks as lib/built/remind.js). */
 export const quoted = (x) => `\u201c${String(x).replace(/(?![()[\]{}])[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"\u02ba\u02dd\u02ee\u05f4\u2033\u2034\u2036\u2037\u2057\u275b-\u2760\u3003\uff02\u{1f676}-\u{1f678}]|['\u00b4`\u02b9\u02bc\u2032\u2035]{2,}/gu, "'").replace(/'{2,}/g, "'").replace(/\.$/, "")}\u201d`;
 const names = (xs) => list(xs.length > 5 ? [...xs.slice(0, 5), `${xs.length - 5} more`] : xs);
+const plainly = (x) => String(x).replace(/\W+/g, " ").trim().toLowerCase();
 const warn = (x) => h("p", { class: "md-warn" }, x), lines = (title, xs) => (xs?.length ? h("section", { class: "md-news" }, h("h3", {}, title), h("ul", {}, xs.map((x) => h("li", {}, x)))) : null);
 const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
 const tick = (id, on, ...label) => { const box = h("input", { type: "checkbox", id, checked: on }); return { box, el: h("label", { for: id }, box, ...label) }; };
@@ -20,15 +21,18 @@ export function askedPart(a) {
   if (!a) return null;
   const by = (s) => a.lines.filter((x) => x.state === s), row = (words, says, check = "") => h("tr", {}, h("td", {}, quoted(words)), h("td", {}, says), h("td", {}, check)), no = a.general.filter((g) => g.is === "no" || g.but), rest = a.general.filter((g) => !no.includes(g)), many = a.general.length;
   const HOW = { broke: "Ran, and something in it broke", idle: "Ran, and compares nothing", refused: "Ran, and something was refused in it" }, IS = { yes: "yes", none: "it doesn't apply" }, one = (g) => h("li", {}, g.is === "no" ? `${g.no}. ` : `${g.about}: ${IS[g.is]}, `, quoted(g.say));
-  const went = (x) => (x.ran === true ? "Ran" : x.ran === null ? "Not run yet" : HOW[x.ran] ?? (x.check ? "Failed" : "None")), rows = [
+  const went = (x) => (x.held === false ? "Hubricon finds nowhere this is kept or shown" : x.ran === true ? "Ran" : x.ran === null ? "Not run yet" : HOW[x.ran] ?? (x.check ? "Failed" : "None")), rows = [
     ...by("cant").map((x) => row(x.words, ["Can't be done. ", quoted(x.say)])), ...by("not_yet").map((x) => row(x.words, ["Not yet. ", quoted(x.say)])), ...a.left.map((x) => row(x, "Your Claude says nothing about this.")),
-    ...by("does").map((x) => row(x.words, quoted(x.say), went(x))), ...by("about").map((x) => row(x.words, ["Noted. ", quoted(x.say)]))];
+    ...by("does").map((x) => row(x.words, [quoted(x.say), x.lacks?.length ? ` Nothing in it is called ${list(x.lacks.map(quoted))}.` : ""], went(x))), ...by("about").map((x) => row(x.words, ["Noted. ", quoted(x.say)]))];
   const nos = no.length ? h("ul", {}, no.map(one)) : null;
   return h("section", { class: "md-asked" }, h("h3", {}, "What you asked for"),
     !a.asked.length ? h("p", {}, "Your Claude hasn't handed in what you asked for, so this can't be set beside it.") : [
       h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "You asked"), h("th", {}, "Your Claude's answer"), h("th", {}, "Its check"))), h("tbody", {}, rows)), nos,
       h("details", {}, h("summary", {}, "Read all you asked for"), a.asked.map((x) => h("p", { class: "md-words" }, x.text, h("span", {}, x.from === "build" ? "You typed this in Build." : "As your Claude passed it on.")))),
       rest.length ? h("details", {}, h("summary", {}, "Read its answers to what we ask about every piece"), h("ul", {}, rest.map(one))) : null],
+    a.two?.length ? [warn("Your Claude tells you two things about these, and hasn't said which is so. Ask it before you turn this on."), h("ul", {}, a.two.map(([x, y]) => h("li", {}, quoted(x), " and ", quoted(y))))] : null,
+    a.unheld?.length ? [warn("Your Claude says these can't happen, and Hubricon holds no rule that stops them."), h("ul", {}, a.unheld.map((x) => h("li", {}, quoted(x))))] : null,
+    a.odd?.length ? h("details", {}, h("summary", {}, "How it takes the odd boxes of your sheet"), h("ul", {}, a.odd.map((x) => h("li", {}, quoted(x.words), ": ", x.ask ? ["it asks you ", quoted(x.ask)] : quoted(x.how))))) : null,
     a.asked.length && many < a.questions ? h("p", {}, "Your Claude hasn't answered all of the questions we ask about every piece.") : null,
     a.asked.length ? h("p", { class: "md-none" }, "This is your Claude's own account. Its checks are its own too: Hubricon sees that one ran and what it did, not whether it is a good one.") : null);
 }
@@ -59,8 +63,8 @@ export function onBox({ data, post, done, close, reminds = null }) {
   // money that isn't plainly what a customer is charged may be a cost: said beside the ticks, with who doesn't see it as they stand
   const perhaps = h("p", { class: "md-warn", "aria-live": "polite" }), perhaps_ = () => { const of = (s.typed?.maybe ?? []).filter((id) => typed().includes(id)).map((id) => quoted(cap(s.typed.of[s.typed.ids.indexOf(id)]))), shut = roles.filter((r) => !r.box.checked).map((r) => r.name); perhaps.hidden = !of.length || !shut.length; perhaps.textContent = perhaps.hidden ? "" : `${list(of)} may be ${of.length > 1 ? "costs" : "a cost"}. ${list(shut)} can't see ${of.length > 1 ? "them" : "it"} until you tick ${shut.length > 1 ? "them" : shut[0]} here.`; };
   const who = s.typed ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Who sees the money typed into it (${list(s.typed.of)})?`), h("span", {}, "You"), roles.map((r) => r.el), perhaps) : null;
-  /** Those a tick taken off would close it to, for nothing but that money: they open it with that left out, unless the owner says not. */
-  const apart_ = s.typed && s.changes.length ? s.shut.staff.filter((p) => !s.shut.people.some((x) => x.id === p.id && (!x.typed || x.open || x.lost))).map((p) => ({ ...tick(`md-w-${p.id}`, true, p.name), p })) : [], without = apart_.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Who can still open it, with that left out?"), apart_.map((a) => a.el)) : null;
+  /** Those a tick taken off would close it to, for nothing but that money: they open it with that left out, if the owner says so: nothing is ticked for them. */
+  const apart_ = s.typed && s.changes.length ? s.shut.staff.filter((p) => !s.shut.people.some((x) => x.id === p.id && (!x.typed || x.open || x.lost))).map((p) => ({ ...tick(`md-w-${p.id}`, false, p.name), p })) : [], without = apart_.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Who can still open it, with that left out?"), apart_.map((a) => a.el)) : null;
   /** What is typed in and still counts as money, and the roles it is hidden from, as the ticks stand. */
   const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
   const entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
@@ -79,7 +83,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
       s.numbered?.length ? row("Numbers", s.numbered.map((x) => h("p", {}, `Each new ${x.name.toLowerCase()} gets ${an(x.of)}, from ${x.from} up. None is ever given twice.`))) : null,
       reminds ? row("Reminds", reminds.el) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
-      row("How your Claude describes it", [data.does, ...s.not].map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
+      row("How your Claude describes it", [data.does, ...s.not].filter((x) => !(s.asked?.lines ?? []).some((l) => plainly(l.say) === plainly(x))).map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, live, s.loses.map(warn), entered.el,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {

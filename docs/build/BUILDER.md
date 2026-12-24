@@ -135,8 +135,9 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   already** (`startsHidden` in `manifest.js`). Seeing prices is enough only where its words plainly say, from end to end, that we charge, quote or sell it to
   a customer (`soldByUs`). Everything else may be a cost and takes both sights, and the screen says so beside the ticks, with who can't see it. What the owner
   said before stands, and is asked again only of money that is new. The same holds for a whole column a spreadsheet brings in.
-  - The people of a role that isn't ticked are named under "Who can still open it, with that left out?", ticked. That is the opening by name above, made in
-    the same press, under the words that say it could write the money into a note they can read. Without that tick, or without the screen, it closes to them.
+  - The people of a role that isn't ticked are named under "Who can still open it, with that left out?", and none is ticked: its
+    code, run by somebody who sees the money, could copy it into a note they read. A tick is the opening by name above, made in the same press, under those
+    words. Without it, or without the screen, it is closed to them.
 - **What counts as money** is read from the unit: a currency by sign, code or name (`$`, `¢`, `MXN`, `pesos`, `bucks`), alone or per something.
   Where nobody could tell (a wage counted in pieces, a percent of margin), the owner is asked on the Turn it on screen, "Is this money?", and it
   is money until they say no. `hide_money` always applies to something or says that it doesn't. A question that rests on a word says which.
@@ -153,7 +154,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   - **The owner's answer stands above the piece**, with whom it is hidden from and a button to change it at any time (`do: "cash"`, theirs alone). It is about the sheet it was given for: another that
     brings money asks again. It is kept with the version, and goes along to the next one and back to the one before.
   - **What it doesn't do:** money typed by hand into words isn't looked at. "45 an hour", "5k", "73 pounds", "73 kr", a sum in words and a number by itself aren't found, and the screens where the owner answers
-    say so. On a piece that is on, what is hidden this way doesn't close the piece, so its code, run by somebody who sees money, could still copy the value.
+    say so. A single box hidden this way doesn't close the piece, so its code, run by somebody who sees
+    money, could still copy that one. A whole column does: it is closed to whoever may not see money until the owner answers, or opens it to them by name.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
   looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
   books closes the piece to whoever may not see that field, like reading it would. A cost counted in cents (4901), and one

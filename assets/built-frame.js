@@ -205,6 +205,8 @@ function onPaper(run, l, name, had) {
   }
   return [...new Set(out)].slice(0, 8);
 }
+/** What was seen of what it keeps, by kind and property: put together over every frame of a run. */
+const places = (into, xs) => { for (const s of (Array.isArray(xs) ? xs : []).slice(0, 500)) if (typeof s === "string" && /^[\w*]{1,60}\.\w{1,60}$/.test(s) && into.size < 1000) into.add(s); };
 const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), unprinted: words(l.unprinted, 160), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
 
 /**
@@ -218,20 +220,20 @@ export async function reportOf({ data, post, aside, width }) {
   // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
   const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; narrow.stop(); seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
-  const papers = new Set(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
-  const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
+  const wrote = new Set(), shown = new Set(), papers = new Set(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
+  const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop(); places(shown, drew?.shown);
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
-    const p = await run({ as }, got.data), l = seenIn(await p.look()), hung = !l && p.silent() > 3000; p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
+    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && p.silent() > 3000; p.stop(); places(shown, was?.shown); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
   }));
   // the looks first: what the owner's own lines show matters most
   for (const [name, look] of [...(data.looks ?? []).map((x) => [x, true]), ...(data.checks ?? []).map((x) => [x, false])]) {
     if (late()) { report.checks.push({ name, ...(look ? { look } : {}), ok: null, said: "the ones before it took all the time there is" }); continue; }
     // each beside itself as a smaller screen draws it, while there is time: what is cut off there only once something is pressed is seen too
     const began = performance.now(), how = look ? {} : { empty: true }; let ms = 0; const [p, q] = await Promise.all([run(how), slim && began < half ? run({ ...how, width: less }) : null]);
-    const [r, there] = await Promise.all([p.check(name).then((x) => { ms = Math.round(performance.now() - began); return x; }), q?.check(name)]), hung = !r && p.silent() > 3000, cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop();
+    const [r, there] = await Promise.all([p.check(name).then((x) => { ms = Math.round(performance.now() - began); return x; }), q?.check(name)]), hung = !r && p.silent() > 3000, cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop(); places(wrote, r?.wrote); places(shown, r?.shown);
     report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: [...words(r?.wide, 300), ...cut], paper: onPaper(p, r, data.name, papers), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
     p.stop();
   }
-  return aside.isConnected ? report : null;
+  return aside.isConnected ? { ...report, wrote: [...wrote], shown: [...shown] } : null;
 }
