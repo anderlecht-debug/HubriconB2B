@@ -110,7 +110,7 @@ function books(seed) {
   let no = 1000, id = 0;
   const all = [], qtys = () => 2 + roll.of(20);
   for (let k = 0; k < 6; k++) for (const [i, who] of WHO.entries()) {
-    const when = later("2026-03-02", k * 7 + i), paid = roll.is(0.5) ? later(when, 2 + roll.of(9)) : null, inv = { no: `INV-${++no}`, who, when, mark: `C-10${i}` }, what = roll.one(THINGS);
+    const when = later("2026-03-02", k * 7 + i), paid = roll.is(0.5) ? later(when, 2 + roll.of(6)) : null, inv = { no: `INV-${++no}`, who, when, mark: `C-10${i}` }, what = roll.one(THINGS);
     const add = (x) => { const l = { ...inv, id: ++id, what, qty: qtys(), paid, at: k, ...x }; all.push(l); return l; }, first = add({});
     if (roll.is(0.2)) add({ qty: first.qty + 1 + roll.of(5) });                                  // the same item twice on it
     if (roll.is(0.3)) add({ what: THINGS[(THINGS.indexOf(what) + 1) % 3] });
@@ -144,9 +144,11 @@ async function trueShop(seed) {
       const { pick } = r.data, picks = { ...pick?.picks };
       if (pick?.numbers) { picks.numbers = "yes"; if (heading && pick.headings.includes(heading)) picks[Object.keys(pick.also)[0]] = heading; }
       for (const x of pick?.fixes ?? []) {
-        const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [n + 1, x.line], mine = files[at - 1][line - 2], [, was, on] = /you had (-?\$[\d,.]+\d) on ([A-Z][a-z]{2} \d+, \d{4})/.exec(x.said);
-        const day = new Date(`${on} 12:00 UTC`).toISOString().slice(0, 10);
-        picks[`fix_${x.line}`] = sent.some((y) => y.id === mine.id && y.when === day && y.qty * 1000 === usd(was)) ? "yes" : "no";
+        const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [n + 1, x.line], mine = files[at - 1][line - 2], had = /you had (.+?\d{4})\./.exec(x.said)[1];
+        const is = ([, was, on]) => { const day = new Date(`${on} 12:00 UTC`).toISOString().slice(0, 10); return sent.some((y) => y.id === mine.id && y.when === day && y.qty * 1000 === usd(was)); };
+        // of several it may be, the one it is
+        const one = (x.of ?? [{ value: "yes", said: had }]).find((o) => is(/(-?\$[\d,.]+\d) on ([A-Z][a-z]{2} \d+, \d{4})/.exec(o.said)));
+        picks[`fix_${x.line}`] = one?.value ?? "no";
       }
       if (pick?.back) picks.back = "yes";
       r = await co.post({ file: { name, text, picks } });

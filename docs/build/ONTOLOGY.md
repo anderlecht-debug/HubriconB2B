@@ -578,7 +578,9 @@ at another figure (put right, or cut in two), one of whose other lines none came
 other letters (`N9802` and `9802`, up to three in a file; more are two series), or under a heading that only suggests a number.
 A credit never takes another credit's place unasked: a later one stands beside it. With no number, the same item on the same day is
 asked about; on another day it is another order, unless the file has the rest of the days it covers. They can say the new one replaces
-the old, that they are two, or that the old one is right. Where most of a file's numbers come back like that, the column is asked
+the old, that they are two, or that the old one is right. Where it could be one of several, up to four are offered, the nearest figure
+first. With two orders of one item on one day and no number, a file with only one of them at the same figure is asked about too, and the one
+paid second is never taken for the first again. Where most of a file's numbers come back like that, the column is asked
 about, not the lines. Where most come back after half a year, numbers start again each year (`lib/model.js`).
 **An older export sent late.** The newest file sent wins. Where a file ends before what is here does and would change lines, they are
 named with both amounts and asked about once (`pick.back`). Every corrected line is named with both amounts on the file's own page.
