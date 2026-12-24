@@ -571,15 +571,23 @@ A dated file (invoices, supplier bills, the bank statement) joins what the owner
 place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
 is written, and a paid date is taken. A word with no figure in it (`CASH`) is no number.
 **When a line takes another's place.** Without asking, only where the number, the customer (or supplier), the product and the day are the
-same; under a clear heading (`Invoice No`), also where the day moved by up to seven days. That wins over the place it has in the
-file: last week's last invoice at the top of this week's file is that invoice put right. Everything else that could be a correction or a
-second order is asked before a line is kept, line by line, with one press where the answer is the same for them all: the same number farther
-off, or under a heading that only suggests a number, or no number and the same item within a week. More than a week off, other
-letters before the figures make it another number (`N9802` and `9802`). Where most of a file's numbers come back
-like that, the column is asked about, not the lines. Where most come back after half a year, numbers start again each year, and they are new
-orders: the earlier one is called by its first day too (`lib/model.js`).
+same and the file shows the invoice was sent again: another line of it came again, or the file repeats other lines they have. Under a
+clear heading (`Invoice No`), also where the day moved by up to seven days. Everything else that could be a correction or a second line
+is asked before a line is kept, with one press where the answer is the same for all: the last invoice of one file at the top of the next
+at another figure (put right, or cut in two), one of whose other lines none came again, the same number farther off or in
+other letters (`N9802` and `9802`, up to three in a file; more are two series), or under a heading that only suggests a number.
+A credit never takes another credit's place unasked: a later one stands beside it. With no number, the same item on the same day is
+asked about; on another day it is another order, unless the file has the rest of the days it covers. They can say the new one replaces
+the old, that they are two, or that the old one is right. Where most of a file's numbers come back like that, the column is asked
+about, not the lines. Where most come back after half a year, numbers start again each year (`lib/model.js`).
+**An older export sent late.** The newest file sent wins. Where a file ends before what is here does and would change lines, they are
+named with both amounts and asked about once (`pick.back`). Every corrected line is named with both amounts on the file's own page.
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
 sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
+**Worked out afresh.** Where a column only may be the number, each line carries which line of which file said it (`h`, `lib/file_trail.js`), and
+every upload and every changed answer lays the files down again in their order (`lib/files_kept.js`). So what stands depends on the files, their
+order and the answers, never on the way there. Two lines of older files that only the new answer makes look like one are asked about with the
+next file, and both count until then. The newest 60 files are laid again; older ones, and what was here before 2026-12-23, count as they stood.
 `scripts/trial/nothing_lost.test.mjs` holds this over made-up shops, whatever column they pick and whatever order their files come in.
 An invoice billed over several days, some of them paid, still owes the others.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like

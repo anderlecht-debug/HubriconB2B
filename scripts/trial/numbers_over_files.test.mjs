@@ -96,7 +96,10 @@ test("once it is said to be the invoice number, a credit note or an invoice over
     const w = week(5, (a, i) => 1000 + a * 10 + i), fixed = [...w[2].row];
     fixed[5] = 1; fixed[7] = 10;
     const had = (await co.inputs()).rows.length;
-    await co.send("fixed.csv", csv([...SALES, heading], [fixed]));
+    // a file that ends before theirs do is asked about once, with both figures, before it changes one
+    const late = { name: "fixed.csv", text: csv([...SALES, heading], [fixed]) }, r = await co.post({ file: late });
+    assert.deepEqual([r.status, r.data.pick.back.lines.length, /\$[\d.]+ becomes \$10\.00/.test(r.data.pick.back.lines[0]), r.data.pick.fixes], [422, 1, true, undefined]);
+    assert.equal((await co.post({ file: { ...late, picks: { back: "yes" } } })).status, 200);
     assert.equal((await co.inputs()).rows.length, had);
     assert.equal(co.asked.length, 1);
   }
@@ -212,11 +215,16 @@ test("an invoice under its own number again: the same day or within the week it 
   }
 });
 
-test("last week's last invoice, put right at the top of this week's file, is that invoice, and the old line is kept beside it", async () => {
-  const co = await company();
+test("last week's last invoice at the top of this week's file at another figure is asked about: put right, or its second line where the export was cut", async () => {
+  const co = await company(), next = { name: "b.csv", text: csv(CLEAR, [bill("Dell Works", 103, "2026-05-08", "Pin", 3), bill("Bay Cab", 104, "2026-05-11", "Bolt", 4)]) };
   await co.send("a.csv", csv(CLEAR, [bill("Ash Mill", 101, "2026-05-04", "Bolt", 2), bill("Dell Works", 103, "2026-05-08", "Pin", 5)]));
-  await co.send("b.csv", csv(CLEAR, [bill("Dell Works", 103, "2026-05-08", "Pin", 3), bill("Bay Cab", 104, "2026-05-11", "Bolt", 4)]));
-  assert.deepEqual([co.asked.length, total(await co.inputs())], [0, 90]);
+  const asked = await co.post({ file: next });
+  assert.deepEqual([asked.status, asked.data.pick.fixes.length, total(await co.inputs())], [422, 1, 70]);
+  assert.equal((await co.post({ file: { ...next, picks: { fix_2: "no" } } })).status, 200);
+  assert.equal(total(await co.inputs()), 140, "the invoice's second line: both count");
+  await co.post({ take_out: { kind: "invoices" } });
+  assert.equal((await co.post({ file: { ...next, picks: { fix_2: "yes" } } })).status, 200);
+  assert.equal(total(await co.inputs()), 90, "put right: the old line is kept beside it");
   // the wrong file taken out again: the old figure is back
   await co.post({ take_out: { kind: "invoices" } });
   assert.deepEqual([total(await co.inputs()), (await co.inputs()).rows.some((r) => r.over)], [70, false]);

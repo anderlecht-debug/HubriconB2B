@@ -158,6 +158,19 @@ connection on, that stops being true, so each needs Hagen's yes to new words bef
 Words that would be true: we have no sign-in to your bank. We hold the files you send, and, only if you turn it on, what we
 read from your QuickBooks, a storage folder or the database tables you choose. We only read, and you can take it back any day.
 
+Four faults of a folder beside uploads must be fixed first too. All were found on invented shops on 2026-12-23, and none can reach
+anyone while `HUBRIS_LIVE` is off:
+
+- An upload sent after a folder's file undoes what the folder said: all uploads are kept as one source, dated by the last of
+  them, so an old line of theirs counts as the newest word. 73 of 245 shops that used both ended wrong.
+- `SAME_EXPORT` (`lib/live.js`) takes two exports for one and drops a line only one of them holds.
+- A folder's file with no invoice number counts a corrected line twice. An upload asks; a folder has nobody to ask, and has to leave
+  the question on its own page.
+- One number more than 183 days apart, or in other letters (`INV-0102` and `102`), counts twice with nothing said.
+
+Uploads by themselves lay their files down again in order (`lib/files_kept.js`). A folder's files carry their own order and could go
+through the same way, which would mend the first three.
+
 ## Next action
 
 Hagen makes the Intuit app, so Intuit's own test company can be read before any customer's (`docs/build/HAGEN.md`).
