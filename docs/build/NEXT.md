@@ -43,12 +43,14 @@ gaps disagree with this order, theirs win.
   It is not better on both at once.
 - **Before, ordering once a week from the app was worse than the owner.** The app's low list was made for someone who
   looks every day, and sold 7.7% to 18.5% of lines short [measured]. Orders now last until next week's would arrive.
-- **A person has 1.9 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
-  Of 9,404 lines in the runs [measured] [count], 473 are marked for last year's season, 247 for an order that is overdue, 170 for one due near the count and 17
-  for a sale there twice. These companies have no seasons in them, so the first reason is noise here. Another 139 say "About" [measured] [count].
-  Presses did not change: 2. At 10 seconds a line [inference, nobody was timed] that is 1.7 minutes before and 0.3 now.
+- **A person has 1.9 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.1 lines on the list [measured] [count], with none pointed at.
+  Of 9,404 lines in the runs [measured] [count], the reasons for a mark are these. Last year's season: 361 [measured] [count]. An order marked in long after it was due, with a count in between: 289 [measured] [count].
+  An order that is overdue: 223 [measured] [count]. A sale there twice: 1 [measured] [count]. These companies have no seasons in them, so the first is noise here.
+  Said only in how a number was worked out, and no mark: 461 [measured] [count], most of them a late mark-in or an order due near the count that would not double the order or halve it.
+  How many are in one box is asked of 1 item in 3 runs [measured] [count], and the owner answers it.
+  Presses did not change: 2 [measured] [count]. At 10 seconds a line that is 1.7 minutes before and 0.3 minutes now [inference, nobody was timed].
 - **The lines pointed at for their sales are a little riskier, and most are fine.** The pace was wrong by half or
-  more in 6.1% of them, against 3.3% of the rest [measured].
+  more in 6.5% of them, against 3.3% of the rest [measured].
 - Files with mistakes in them are `scripts/trial/counts_bench.mjs`'s (`docs/build/DOCUMENTS.md`).
 - Not in the test: a wrong count, stock lost or broken, packs and smallest orders, and an owner changing a number.
 

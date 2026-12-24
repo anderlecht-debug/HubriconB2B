@@ -656,7 +656,9 @@ kept, and Back returns to the page as it was.
   that could be lost, or the extra that must be sold, for the owner to keep the same; and, for a cost rise, the price
   that covers it. Each limit is rounded to the safe side.
 - **What it leaves out, it says**: items with no full unit cost (a made item missing one material's), lines with no quantity, items that already read as under
-  cost (often a box on the bill and a piece on the invoice).
+  cost, and items bought by the box while nobody has said how many are in one.
+- **An item's cost is the cost of one** (`lib/units.js`; `docs/build/DOCUMENTS.md`, "Boxes and eaches"), here and everywhere a cost,
+  a margin or an alert is shown. Until it is known there is none (`cost_open` on the item, with why).
 
 `lib/what_if.test.mjs` holds each figure to one worked out by hand.
 

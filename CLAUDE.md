@@ -113,8 +113,11 @@ site, booking, demo and app on this machine and keeps pictures (`.claude/skills/
   as the app says, and sets what was sold short and what stood on the shelf side by side (about 20 seconds): run it after a
   change to `lib/stock.js` or `lib/buying.js`.
   `node scripts/trial/counts_bench.mjs` makes 2,000 small shops at random with what goes wrong in real files (repeats, credits,
-  part deliveries, late bills, stray dates, two spellings) and counts the orders that are wrong with nothing said (about 10 seconds; `--easy` for the plainer shops):
-  run it after a change to `lib/came.js`, `lib/stock.js`, `lib/buying.js` or `lib/made_orders.js`.
+  part deliveries, late bills, stray dates, two spellings, boxes, blank quantities) and counts the orders that are wrong with nothing said and the right ones marked (about 10 seconds; `--before` and `--easy` for the plainer shops,
+  `--units` for prices by the hundred and suppliers who changed to boxes):
+  run it after a change to `lib/came.js`, `lib/units.js`, `lib/stock.js`, `lib/buying.js` or `lib/made_orders.js`.
+  `node scripts/trial/crude_bench.mjs` puts one mistake into the app's own reading of an item and counts how often the second
+  sum marks it, and how many right orders it marks (about 15 seconds): run it after a change to `lib/crude.js`.
   `node scripts/trial/big_bench.mjs` sends an invented wholesaler's 120,000 invoice lines through the signed-in product
   and times each screen (about a minute): run it after a change to what a screen reads. `--lines 20000 --keep <folder>` before
   and after a change made only for speed, then `diff -r`, shows every answer is the same.

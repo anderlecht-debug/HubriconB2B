@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { JOURNEYS, WIDTHS, widthsOf } from "./journeys.mjs";
 import { appWorld, root, siteWorld } from "./world.mjs";
 import { teamsWorld } from "../trial/teams.mjs";
+import { AMOUNTS } from "../../lib/order_amounts.js";
 
 const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
 
@@ -94,13 +95,17 @@ async function runOne(browser, journey, widthName, out) {
 /** Runs journeys a few at a time, each in its own world, so none can see what another did. */
 export async function run(journeys, { widths = Object.keys(WIDTHS), out, workers = 3, onResult = () => {} }) {
   mkdirSync(out, { recursive: true });
-  const queue = journeys.flatMap((j) => widths.filter((w) => widthsOf(j).includes(w)).map((w) => [j, w]));
-  const browser = await openBrowser(), results = [];
+  const browser = await openBrowser(), results = [], was = AMOUNTS.on;
   try {
-    await Promise.all(Array.from({ length: workers }, async () => {
-      for (let next = queue.shift(); next; next = queue.shift()) { const r = await runOne(browser, ...next, out); results.push(r); onResult(r); }
-    }));
-  } finally { await browser.close(); }
+    // the app as it ships, then the journeys of the amounts to order (amounts: true), which are off until Hagen says (lib/order_amounts.js)
+    for (const on of [false, true]) {
+      AMOUNTS.on = on;
+      const queue = journeys.filter((j) => Boolean(j.amounts) === on).flatMap((j) => widths.filter((w) => widthsOf(j).includes(w)).map((w) => [j, w]));
+      await Promise.all(Array.from({ length: workers }, async () => {
+        for (let next = queue.shift(); next; next = queue.shift()) { const r = await runOne(browser, ...next, out); results.push(r); onResult(r); }
+      }));
+    }
+  } finally { AMOUNTS.on = was; await browser.close(); }
   results.sort((a, b) => a.id.localeCompare(b.id) || a.width.localeCompare(b.width));
   writeFileSync(path.join(out, "result.json"), `${JSON.stringify({ pass: results.every((r) => r.pass), results }, null, 2)}\n`);
   return results;

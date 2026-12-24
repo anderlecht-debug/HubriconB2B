@@ -8,6 +8,8 @@ export function mountPaperwork({ post, signin, drawn, today }) {
   const form = (el) => el.closest?.("form[data-paperwork]");
   const rows = (el) => [...el.querySelectorAll("[data-pw-row]")], ticked = (el) => rows(el).filter((r) => r.querySelector("[data-pw-tick]").checked);
   const num = (v) => Number(String(v).replace(/[$,\s]/g, "") || NaN), usd = (v) => v.toLocaleString("en-US", { style: "currency", currency: "USD" });
+  /** Its number waits for an answer and nobody has typed one: there is nothing to tick. */
+  const waits = (r) => "wait" in r.dataset && r.querySelector("[name=qty]").value.trim() === "";
   let busy = false;
 
   /** What the button would make, in its own words. */
@@ -27,7 +29,7 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     f.querySelector("[data-pw-total]").textContent = all > 0 ? `${usd(all)} in all` : "";
     b.disabled = busy || !many;
     b.textContent = busy ? "Making them" : many ? `Make ${many.toLocaleString("en-US")} ${one}${many === 1 ? "" : "s"}` : `Tick one to make a ${one}`;
-    for (const t of f.querySelectorAll("table")) { const all = t.querySelector("[data-pw-all]"), on = ticked(t).length; all.checked = on > 0 && on === rows(t).length; all.indeterminate = on > 0 && !all.checked; }
+    for (const t of f.querySelectorAll("table")) { const all = t.querySelector("[data-pw-all]"), on = ticked(t).length; all.checked = on > 0 && on === rows(t).filter((r) => !waits(r) || r.querySelector("[data-pw-tick]").checked).length; all.indeterminate = on > 0 && !all.checked; }
   }
   const say = (f, words, el = null) => {
     f.querySelector("[data-pw-said]").textContent = words;
@@ -45,13 +47,15 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     if (!f) return;
     // a number typed is an item wanted, and one emptied is not
     if (e.target.name === "qty") e.target.closest("[data-pw-row]").querySelector("[data-pw-tick]").checked = e.target.value.trim() !== "";
-    if (e.target.matches("[data-pw-all]")) for (const r of rows(e.target.closest("table"))) r.querySelector("[data-pw-tick]").checked = e.target.checked;
+    if (e.target.matches("[data-pw-all]")) for (const r of rows(e.target.closest("table"))) r.querySelector("[data-pw-tick]").checked = e.target.checked && !waits(r);
     say(f, "");
     count(f);
   });
 
   // Enter in a box goes to the same box of the next row, as in a spreadsheet: it never makes the orders
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.target.matches?.("[data-way-item]")) { e.preventDefault(); e.target.closest("[data-way]").querySelector("[data-way-save]").click(); return; }
+    if (e.key === "Enter" && e.target.matches?.("[data-lag-days]")) { e.preventDefault(); e.target.closest("[data-lag]").querySelector("[data-lag-save]").click(); return; }
     if (e.key !== "Enter" || !e.target.matches?.("form[data-paperwork] input")) return;
     e.preventDefault();
     const all = [...form(e.target).querySelectorAll(e.target.name ? `input[name=${e.target.name}]` : "[data-pw-tick]")], next = all[all.indexOf(e.target) + 1];
@@ -95,6 +99,50 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     try { await navigator.clipboard.writeText(b.dataset.pwCopy); said.textContent = "Copied. Paste it into an email to them."; } catch { said.textContent = "Select the order on the page and copy it."; }
   });
 
+  /** The screen again with an answer in it. What was typed or unticked before it was given stays, on the lines whose number did not change. */
+  function redrawn(html) {
+    const was = new Map();
+    for (const r of document.querySelectorAll("form[data-paperwork] [data-pw-row]")) { const t = r.querySelector("[data-pw-tick]"), boxes = [...r.querySelectorAll("input.mk-in")].filter((x) => x.value !== x.defaultValue); if (boxes.length || t.checked !== t.defaultChecked) was.set(r.dataset.pwRow, { worked: r.dataset.worked, on: t.checked, boxes: boxes.map((x) => [x.name, x.value]) }); }
+    drawn(html);
+    for (const r of document.querySelectorAll("form[data-paperwork] [data-pw-row]")) { const w = was.get(r.dataset.pwRow); if (!w || w.worked !== r.dataset.worked) continue; for (const [name, value] of w.boxes) { const x = r.querySelector(`[name=${name}]`); if (x) x.value = value; } r.querySelector("[data-pw-tick]").checked = w.on; }
+    const f = document.querySelector("form[data-paperwork]");
+    if (f) count(f);
+  }
+  /** One answer sent from beside its question: the screen again when it is kept, else what is wrong beside it. */
+  async function answered(b, at, body, wrong = () => null) {
+    b.disabled = true;
+    const { status, data } = await post({ paperwork: { ...body, today: today() } });
+    if (status === 401) return signin();
+    if (status === 200 && data.html) { redrawn(data.html); return tell(data.said); }
+    b.disabled = false;
+    const words = data?.say ?? "That didn't go through. Try it again.", note = at?.querySelector("[data-way-said]");
+    if (!note) return tell(words);
+    note.textContent = words;
+    for (const x of at.querySelectorAll("[aria-invalid]")) x.removeAttribute("aria-invalid");
+    const box = wrong(data);
+    if (box) { box.setAttribute("aria-invalid", "true"); box.focus(); }
+  }
+  // what is already on its way from a supplier whose orders are on no file: nothing, how many of what, or asked again
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("[data-way-none], [data-way-save], [data-way-clear]");
+    if (!b || b.disabled) return;
+    const at = b.closest("[data-way]"), clear = "wayClear" in b.dataset, boxes = at && !("wayNone" in b.dataset) ? [...at.querySelectorAll("[data-way-item]")] : [];
+    await answered(b, at, { do: "coming", supplier: clear ? b.dataset.wayClear : at.dataset.way, ...(clear ? { clear: true } : { lines: boxes.map((x) => ({ key: x.dataset.wayItem, qty: x.value })) }) }, (data) => boxes.find((x) => x.dataset.wayItem === data?.at?.way));
+  });
+  // what the count is in: all of it, or each item where it is mixed
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("[data-count-in]");
+    if (!b || b.disabled) return;
+    const at = b.closest("[data-count]");
+    await answered(b, at, { do: "count", in: b.dataset.countIn, items: b.dataset.countIn === "mixed" ? [...at.querySelectorAll("[data-count-item]:checked")].map((x) => ({ key: x.dataset.countItem, in: x.value })) : [...at.querySelectorAll("[data-count-item][value=singles]")].map((x) => ({ key: x.dataset.countItem })) });
+  });
+  // how many days after the goods they bill
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest?.("[data-lag-save]");
+    if (!b || b.disabled) return;
+    const at = b.closest("[data-lag]"), days = at.querySelector("[data-lag-days]");
+    await answered(b, at, { do: "bill_days", supplier: at.dataset.lag, days: days.value }, () => days);
+  });
   document.addEventListener("click", async (e) => {
     const b = e.target.closest?.("[data-pw-back]");
     if (!b || b.disabled) return;

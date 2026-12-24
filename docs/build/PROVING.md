@@ -181,7 +181,60 @@ Today and in every kept list, and fails on one the files don't bear out: run it 
 ### This week's orders
 
 `node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`
-asks whether each number is right in files as people keep them, how often it says so where it isn't; `--easy` runs the plainer shops its first limit was set on (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+asks whether each number is right in files as people keep them, how often it says so where it isn't; `--before` and `--easy` run the plainer shops its earlier limits were set on, and `--units` adds prices by the hundred, bills with no amount
+and suppliers who changed to boxes, and `--trades` adds makers' materials bought by the bag and used by the pound, and goods sold by the dozen or the pair (`docs/build/DOCUMENTS.md`, under What came and what is still to come).
+The owner of its shops answers what is asked; `--asked` runs them before that. It prints orders wrong with nothing said by any amount, by a tenth, and by a quarter and a case, each
+as it was always counted and by the line alone.
+
+`node scripts/trial/ordinary_bench.mjs` holds the orders to the bar they were given before the work on 2026-12-23. Its shops are the
+ordinary kind: a shelf filled when it runs low that never holds fewer than none, and sales, bills, orders and a count written
+from it. They buy by the unit they sell, by the case with its size in the unit, the name, a column of its own or nowhere, pairs by the dozen, a material by the bag,
+kilos against pounds. A quarter keep no purchase orders. Customers send some back, deliveries come in two parts, some orders go by phone, some suppliers bill once a month or days
+late, cases change size, some goods are wasted, some items have a season or a smallest order, a count may be weeks old, and 1 line in 20 of it is wrong [sourced: scripts/trial/ordinary_bench.mjs] [count].
+
+The bar has four parts. A stopper is an amount with no mark that is at least twice or at most half of what is right, and over $250 off [sourced: scripts/trial/ordinary_bench.mjs] or out before
+the next order comes. An item left off with nothing said is one too. A line that waits for an answer is neither a stopper nor a mark: it counts as asked. `--said 0` runs it once the owner has said what is on its way and
+what the count is in, today, or that many days ago, and `--boxes` once they have also said how many are in one. The figures are of 2026-12-23, on 5,000 shops [measured: on invented shops] [count], `--from 9970001`, seeds not looked at while the rules were made:
+
+| | The bar | At first sight | `--said 0 --boxes` | `--said 7 --boxes` | Basis |
+|---|---|---|---|---|---|
+| Shops with a stopper | 1% at most | 1.2% | 2.0% | 1.5% | [measured: on invented shops] |
+| Right lines with a mark | 5% at most | 3.3% | 3.5% | 3.3% | [measured: on invented shops] |
+| Orders kept: low lines that wait | 10% at most | 53.0% | 1.3% | 15.5% | [measured: on invented shops] |
+| No orders kept: low lines that wait | 10% at most, once asked | 100% | 2.6% | 100% | [measured: on invented shops] |
+
+**What is not met.** The first row: of 35 stoppers in half of these shops at first sight, 32 were on an item whose trouble no file tells [measured: on invented shops] [count]: an order placed by phone, a count that is simply wrong,
+a season with no year behind it, or a new pace. The test (`scripts/trial/ordinary_bench.test.mjs`) holds all the others to the bar. The third row at first sight: those bills name a case and no file
+gives its size, so it is asked, once an item, and kept. It is 12.4% of all their items [measured: on invented shops]. No shop is asked more than one thing a supplier and one of the count [measured: on invented shops] [count].
+
+`node scripts/trial/crude_bench.mjs` asks what the second sum (`lib/crude.js`) is worth on those shops. One mistake is put into
+the app's own reading of an item and none into the files. The figures are of 2026-12-23, on 1,000 shops [measured] [count], `--from 5500001`:
+
+| The app's reading of one item | Orders far wrong | Marked | Basis |
+|---|---|---|---|
+| Sales 12, 30 and 100 times too few | 1,128 | 97.6% to 97.9% | [measured: on invented shops] [count] |
+| Sales 4 times too few | 376 | 83.0% | [measured: on invented shops] [count] |
+| Sales 4 to 100 times too many | 1,492 | 88.3% to 100.0% | [measured: on invented shops] [count] |
+| What came and is on order 12 to 100 times too many | 783 | 93.9% to 98.5% | [measured: on invented shops] [count] |
+| What came and is on order 4 times too many | 252 | 61.1% | [measured: on invented shops] [count] |
+| What came and is on order 4 to 100 times too few | 1,029 | 57.0% to 61.9% | [measured: on invented shops] [count] |
+
+It marks 19 of 2,574 right orders that nothing else marks, 0.7% [measured: on invented shops] [count].
+
+**The last guard** (`lib/crude.js` GUARD) marks an order far over the most ever bought at once. How far was chosen by counting, on
+2026-12-23: how many of 2,501 right orders each choice newly marks, and how many it catches of 101 orders far too big with nothing said [measured: on invented shops] [count]. Those
+came from 1,500 `--trades` shops read the way the app read boxes the day before [measured] [count]:
+
+| Marked from | Right orders newly marked | Far too big, caught | Basis |
+|---|---|---|---|
+| 3 times | 144 | 89 | [measured: on invented shops] [count] |
+| 4 times | 46 | 85 | [measured: on invented shops] [count] |
+| 5 times | 22 | 82 | [measured: on invented shops] [count] |
+| 6 times | 10 | 79 | [measured: on invented shops] [count] |
+| 8 times | 4 | 78 | [measured: on invented shops] [count] |
+
+It is set at the last of these [sourced: lib/crude.js GUARD]. A second way in, for an item billed often, starts lower where the order is also far over
+the supplier's largest bill. It is there for two cases a tester found that the first would miss.
 
 ### Gap by gap
 

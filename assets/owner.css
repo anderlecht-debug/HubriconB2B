@@ -1324,6 +1324,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* many edits at once (lib/bulk_edit.js): a table with boxes in it, and the save bar that stays in sight */
 .bs { padding-bottom: var(--s-5); }
 .bs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); font-size: var(--t-14); }
+.bs-bar[hidden] { display: none; }
 .bs-bar input, .bs-bar select { font: inherit; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 .bs-bar a[aria-current] { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
 .bs-scroll { max-height: none; }
@@ -1416,6 +1417,18 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .mk-in[aria-invalid="true"] { border-color: var(--ws-red); }
 .mk-sum { margin: 0; padding: var(--s-3) var(--s-4); border-top: 1px solid var(--ws-rule); font-size: var(--t-14); text-align: right; }
 .mk-sum:empty { display: none; }
+/* what is already on its way from a supplier whose orders are on no file: asked once, at their order */
+.mk-way { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: var(--s-2) var(--s-4); font-size: var(--t-14); border-bottom: 1px solid var(--ws-rule); }
+.mk-way > p { margin: 0; }
+.mk-way > .ow-note:empty { display: none; }
+.mk-way details[open] { flex-basis: 100%; order: 1; }
+.mk-way details[open] ~ .ow-note { flex-basis: 100%; order: 2; }
+.mk-way summary { display: inline-flex; align-items: center; cursor: pointer; list-style: none; }
+.mk-way summary::-webkit-details-marker { display: none; }
+.mk-way ul { margin: var(--s-2) 0; padding: 0; list-style: none; display: grid; gap: var(--s-1); max-width: 520px; }
+.mk-way label { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.mk-way .mk-in { width: 104px; }
+.mk-way > .mk-in { width: 72px; }
 /* this week's orders (lib/buying_card.js, lib/owner_paperwork.js): a row a supplier on Today, and the lines to check marked */
 .by { margin: 0 0 var(--s-4); }
 .by > p { margin: 0; padding: var(--s-3) var(--s-4) 0; font-size: var(--t-14); }
@@ -1429,6 +1442,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .by > .ws-actions + .by-from { padding-top: 0; }
 .by > .by-made:last-child, .by > .by-lead:last-child { padding-bottom: var(--s-3); }
 .by-made a, .by-from a { color: var(--blue-ink); }
+.bs-lead { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ink); }
 .by-old { margin: 0; font-size: var(--t-14); color: var(--ink); }
 .ws-tool-h + .by-old { margin-bottom: var(--s-3); }
 .by-l { margin: var(--s-2) 0 0; padding: 0; list-style: none; border-block: 1px solid var(--ws-rule); }
@@ -1440,9 +1454,13 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .by-why { color: var(--ink); }
 .by-why .ws-state { padding: 0 var(--s-1); margin-right: 2px; }
 .mk[data-only-odd] :is(tr[data-pw-row]:not([data-odd]), .mk-card[data-pw-order]:not(:has([data-odd]))) { display: none; }
-.by-about { margin: var(--s-1) 0 0; font-size: var(--t-12); font-weight: 400; color: var(--ink-2); }
-.by-about summary { width: max-content; cursor: pointer; }
-.by-about p { margin: var(--s-1) 0 0; }
+.by-how { margin: var(--s-1) 0 0; font-size: var(--t-12); font-weight: 400; color: var(--ink-2); }
+.by-how summary { width: max-content; cursor: pointer; }
+.by-how p { margin: var(--s-1) 0 0; max-width: 64ch; }
+.by-wait .ws-state { font-style: normal; padding: 0 var(--s-1); margin-right: 2px; }
+.mk-count .mk-way { border-bottom: 0; }
+.mk-count .mk-way > p, .mk-way > .mk-both { flex-basis: 100%; max-width: none; margin: 0; }
+.mk-each { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
 .by-each { width: 100%; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ws-rule); }
 .by-each li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-1) var(--s-3); padding: var(--s-2) 0; border-bottom: 1px solid var(--ws-rule); }
 .by-each p { margin: 0; }
