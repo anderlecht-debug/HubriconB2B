@@ -3,8 +3,11 @@
 // nothing is open, says the day the invoices reach. Invented companies, the signed-in product, no model.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ownerPage } from "../../lib/owner_page.js";
 import { ontologyOf } from "../../lib/ontology.js";
+import { readFile } from "../../lib/formats.js";
+import { businessFile } from "../../lib/owner_business.js";
 import { waitMark, waitingView, withWait, withoutWait } from "../../lib/waiting.js";
 import { hubrisOf } from "../../lib/mcp/data.js";
 import { appOf } from "./serve.mjs";
@@ -102,4 +105,33 @@ test("what a kept file settles: the same file, one put right, or one that holds 
   const bills = { setup: withWait({}, waitMark({ kind: "bills", name: "b.csv", text: "b", rows: [{ when: "2026-05-21" }], at: "2026-06-01T00:00:00Z", n: 3 })), rows: rows("2026-05-01", 2) };
   assert.equal(waitingView(bills.setup, bills).line, "Your supplier bills from May 21 are waiting on 3 answers.");
   assert.equal(waitingView(bills.setup, bills).reach, "");
+});
+
+test("a file waits until its own lines are in: another customer's month over the same days settles nothing", () => {
+  const line = (who, i, usd) => ({ who, when: later("2026-05-04", i), what: "Bolt", cents: usd * 100 }), mine = [0, 1, 2].map((i) => line("Ash Mill", i, 10 + i));
+  const setup = withWait({}, waitMark({ kind: "invoices", name: "week.csv", text: "a", rows: mine, at: "2026-06-01T00:00:00Z" }));
+  const left = (rows, all = rows) => (withoutWait(setup, { id: "x", kind: "invoices", name: "week.csv", text: "b", rows, all }).waiting ?? []).length;
+  const others = Array.from({ length: 31 }, (_, i) => line("Elm Street", i - 3, 5));
+  assert.equal(left(others), 1);
+  assert.equal(left(others, [...others, ...mine]), 0, "its lines are in, whichever file brought them");
+  assert.equal(left(others, [...others, ...mine.slice(1), line("Ash Mill", 0, 99)]), 1, "one stands at another figure than it says");
+  assert.equal(left([line("Ash Mill", 0, 99), ...mine.slice(1)]), 0, "and the newer file says that line itself");
+  assert.doesNotMatch(JSON.stringify(setup), /Ash|Bolt|1000/, "nothing of a line can be read in the mark");
+});
+
+test("supplier bills that wait are said where what they buy is said, and on what leaves the screen", async () => {
+  const co = await company(), bill = (d, usd) => ["Norden Steel", d, "Flat bar", 5, usd, usd * 5], heads = ["Vendor", "Bill Date", "Item", "Qty", "Unit Cost", "Amount"];
+  await co.file("week 1.csv", text(0));
+  await co.call("POST", "", { open: true });
+  assert.equal((await co.file("bills.csv", csv([bill("2026-04-08", 10)], heads))).status, 200);
+  const quiet = plain((await co.screen("thing=supplier&key=norden%20steel")).html);
+  assert.doesNotMatch(quiet, /supplier bills reach/);
+  assert.equal((await co.file("bills 2.csv", csv([bill("2026-04-08", 12)], heads))).status, 422);
+  const says = /Your supplier bills reach Apr 8, 2026\. bills 2\.csv is waiting on an answer\./;
+  for (const q of ["thing=supplier&key=norden%20steel", "thing=item", "q=what did we buy from norden steel in april 2026"]) assert.match(plain((await co.screen(q)).html), says, q);
+  assert.doesNotMatch(plain((await co.screen("thing=customer")).html), /supplier bills reach/, "what customers owe has nothing to do with it");
+  const inputs = await co.inputs(), named = businessFile(inputs, { thing: "supplier" }, {});
+  assert.match(JSON.stringify(await readFile(named.bytes, { apart: true })), /supplier bills reach Apr 8, 2026/, "a download");
+  const css = readFileSync(new URL("../../assets/owner.css", import.meta.url), "utf8");
+  assert.match(css, /@media print \{[^@]*\.ow-app:has\(\.dc-paper\)[^@]*\.ow-main > \.ow-reach \{ display: none; \}/, "never on paper a customer is given");
 });

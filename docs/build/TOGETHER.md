@@ -43,7 +43,11 @@ nothing may read as if it were the newest. That the file came is remembered in s
   statement, a draft of the owner's AI, an answer to a question, and whatever their own AI reads.
 - Files that wait on the same column wait on one answer. Once it is given, the rest go in with nothing asked. They may
   come in any order.
-- A kept file settles one that waits when it is the same file, or holds its days and as many lines.
+- One that waits is settled when its lines are in: up to 100 [count] [sourced: lib/waiting.js] of them are remembered by a short mark, and each has to be among the
+  lines kept, or said again at a newer figure by the file just kept. Its days alone prove nothing: another customer's month covers
+  them too. Else the owner leaves it out.
+- While a file of supplier bills waits, a supplier's and an item's own page and an answer about bills say so. A download says it on its
+  last sheet and a morning note at its end. It is never printed on a customer's statement.
 
 The file itself is not kept, so it has to be sent again. Keeping it needs a change to the rule on `hubris_inputs.kind`,
 which is a migration, and waits for a yes.
