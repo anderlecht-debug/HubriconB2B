@@ -147,6 +147,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   write one into a note Sam can read." That is kept on the piece (`let_in`) for exactly the fields named then, and for the role and sight that
   person had.
   - A version that reads another money field closes it to them again. Turn it on says so before the press, by name, with a tick that opens it.
+  - **"See it as Sam"** stands in that box, and beside the standing line afterwards. It is the piece as that very person would have it, with what is hidden from
+    them left out on the server (`as: "<their id>"`, the owner's alone), whether it is open to them yet or not. Nothing is kept or sent from there.
   - **When somebody's role or sight changes, every opening they had ends for good** (`endOpenings` in `lib/built/door.js`). Giving the role back
     doesn't bring one back.
   - Turn it on also names the other pieces that close because of this one. Nothing there says or suggests that a piece is safe.
@@ -182,9 +184,22 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   - **A copy is hidden too** (`lib/built/hidden.js`, on every save, on the server). A value that holds a hidden box's words, or its figure said as money, takes the same mark in any kind and any piece,
     its history too, whether a person or the code wrote it. So does a whole thing copied, small numbers included. It is held only against this business's hidden boxes that whoever saves can read, so
     nobody learns from it that a guess was right. "PO 7319" and "7319 pcs" are no copy. A figure with nothing beside it is one from a thousand up, or with cents. The name a thing goes by can't carry the
-    figure: everybody reads it, so that save is refused and says why. **Not found:** a small bare price typed by itself somewhere else, one said another way ("7.3k", in words), and one put in the name of what a thing is linked to.
+    figure: everybody reads it, so that save is refused and says why. A bare number is refused too ("J1 7500") where it is hidden money of that thing, of what it is made from, or of what the name
+    names. A name in a sheet isn't refused, nor one a thing had before its price was typed. **Not found:** a small bare price typed by itself somewhere else, and one said another way ("7.3k", in words).
+  - **What the code writes beside hidden money is hidden by default** (`cashm:` in `books`, `veil` in `lib/built/bridge.js`), as no search finds every way to say a price. In a save that writes
+    hidden money, or is made from or linked to something that holds it, each number and each line of words the code wrote is hidden, matching or not. Left alone: what a person typed or picked in
+    that save (`hands`, which says it value by value; a save that says nothing is the code's own), dates, times, choices, links, yes or no, our own numbering, and words or numbers staff already read on the thing it
+    was made from.
+  - **One question settles it.** The box that opens a piece to somebody who may not see money lists by property what its code writes there (`besideIn` in `manifest.js`): "Its code writes these
+    beside prices. Which may Sam read?" Ticked at the start: a number whose unit says it counts something other than money. Not ticked: any other number, and all words. One press answers all of it.
+    The answer is kept on the property, holds for what was written and what will be, goes along to the next version while the property means the same, and is changed on the standing line. A
+    property that is new is asked about, and only that. Until it is answered, the rule above holds. **Ticked or not, a value that repeats hidden money beside it stays hidden**, of any size.
+    Measured on nine example pieces (17 saves, 44 values their code writes that warehouse staff need): 16 hidden before the answer, 5 after one press with the ticks as offered, all 5 of them words.
+  - **What a tick lets through:** a figure worked out from a price and put in a count that is ticked (half of it, in thousands, in cents, a dollar more). So a ticked property is the owner's word that its code
+    puts no such figure there. Asked or not, a date can carry a figure, and a total written on something linked to nothing that holds the money isn't seen.
   - **The owner's answer stands above the piece**, with whom it is hidden from and a button to change it at any time (`do: "cash"`, theirs alone). It is about the sheet it was given for: another that
-    brings money asks again. It is kept with the version, and goes along to the next one and back to the one before.
+    brings money asks again. It is kept with the version, and goes along to the next one and back to the one before. Show and Hide are about the same boxes, those of every sheet, and what is said
+    after the press counts them.
   - **What it doesn't do:** money typed by hand into words isn't looked at, unless it is a copy of a hidden one. "45 an hour", "5k", "73 pounds", "73 kr", a sum in words and a number by itself aren't found, and the screens where the owner answers
     say so. A single box hidden this way doesn't close the piece. A whole column does: it is closed to whoever may not see money until the owner answers, or opens it to them by name.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
@@ -290,10 +305,11 @@ check too, and `software_sheets` says how long the longest words of a column are
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
 **It can be looked at, too.** With the words come pictures: the screen in a window 1,440 and 1,280 wide with their data in it, further down where it is longer, each sheet it prints,
-the screen as every look left it, and as each other role sees it: 16 at most, and what is left out is said. One answer to Claude Code holds 25,000 tokens, words and pictures together, so it carries as many as its words leave room for, eight at most (`from` gives the next).
+the screen as every look left it ("when look 2 ended": by its number, as its name is the piece's own words), and as each other role sees it: 16 at most, and what is left out is said. One answer to Claude Code holds 25,000 tokens, words and pictures together, so it carries as many as its words leave room for, eight at most (`from` gives the next).
 `assets/built-picture.js` makes them inside the closed frame: the page is written down as one drawing, the browser draws it, and what it drew is read off a canvas. Nothing is fetched,
 and a role's picture is drawn in that role's own frame, from what that role was given. Where a browser can't, or draws at another width than was asked, the answer says NOBODY HAS SEEN
-HOW IT LOOKS and why. A picture passes through `built_runs` for the one answer that waits for it: handed over once and gone, refused when nobody waits (55 seconds), cleared when the
+HOW IT LOOKS and why. A picture is read far enough to know it is one, of the size it says
+(`lib/built/seen.js`), and anything else is dropped. It passes through `built_runs` for the one answer that waits for it: handed over once and gone, refused when nobody waits (55 seconds), cleared when the
 draft is asked for again. `lib/built/seen.js` takes only a PNG or a JPEG of a bounded size. The grey behind an opened dialog isn't drawn.
 
 ### What the owner asked for
