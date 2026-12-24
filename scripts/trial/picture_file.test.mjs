@@ -49,7 +49,7 @@ test("no adds its lines, and says which customers may be counted twice; the answ
   assert.equal((await co.file("more.csv", csv([line("Ash Mill", "02-10", "Bolt", 4), line("Cole Fab", "02-26", "Pin", 1)]))).status, 200, "not asked again");
 });
 
-test("a yes is remembered, and asked again where it would take out more than a correction does", async () => {
+test("a yes is remembered, and asked again where it would take a line out", async () => {
   const co = await company();
   await co.file("feb.csv", FEB);
   await co.file("feb again.csv", NOW, { whole: "yes" });

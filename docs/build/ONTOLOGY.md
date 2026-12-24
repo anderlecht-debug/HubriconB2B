@@ -590,8 +590,7 @@ more is left than is known, or stands over a payment known. Every corrected line
 other. It is a picture of its days, and they are asked once: "Does this file hold every sale from Feb 1 to Feb 28?" (`pick.whole`).
 Yes: it takes the place of what those days held, and the file's page lists what went and what came, by customer. No: its lines are added,
 one just the same counted once, and the page says which customers may be counted twice. The answer is remembered for files with the same
-headings (`setup.pictures`), and asked again where a yes would take out more than a correction does, or a line on the file's first or
-last day. No line outside the file's own days ever goes; one there that looks like the same sale is named. What went is kept with the
+headings (`setup.pictures`), and asked again where a yes would take a line out, or move one a week or more. No line outside the file's own days ever goes; one there that looks like the same sale is named. What went is kept with the
 file (`out`) and comes back when the file is taken out.
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
 sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
