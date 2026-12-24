@@ -68,8 +68,8 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | Part | What it is |
 |---|---|
-| `THINGS` | Seventeen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Seven are filled by what is entered in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet; and answer (what a customer said when asked) and correction (a bill or an invoice to put right), both kept from Today (`docs/build/HANDS.md`) |
-| `LINKS` | Twenty-eight links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `THINGS` | Eighteen kinds of thing [count]. Eleven come from files: customer, item, price, order, order line, return, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Seven are filled by what is entered in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet; and answer (what a customer said when asked) and correction (a bill or an invoice to put right), both kept from Today (`docs/build/HANDS.md`) |
+| `LINKS` | Thirty links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
 | `ACTIONS` | Twenty actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, keep what a customer said, keep a supplier's bill or an invoice of their own that is wrong, mark that put right, set the price an item sells at, say what became of an order, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
 | `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)`, `dayOf(kind)` (the day its dates are counted from) and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
@@ -84,6 +84,30 @@ a table of its own needs a migration, which is Hagen's yes.
 
 The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
 `lib/ontology.test.mjs` holds it under two seconds.
+
+## What an order is (`lib/orders.js`)
+
+An order is an invoice with something bought on it. A return or a credit is a thing of its own (`return`, "gave back" and
+"given back by"), linked to its customer and its item, and never an order. Everything that counts orders, says the last one's day, a
+usual gap, who went quiet, who ordered once, an average order, a new customer, who buys an item or at what price reads orders only. Every sum of
+money sold takes returns off, on their own day, and where that makes a figure look odd beside the orders, the row says so:
+"after $52 returned" [count] ("credited" where nothing says goods came back). One file decides it, so no list decides it for itself.
+
+| The hard case | What it is, and why |
+|---|---|
+| Bought and returned on one invoice | One order, on the day something was bought. It comes to what the invoice does, and `returned_usd` says how much came back |
+| An invoice that comes to zero or less, with something bought on it | An order: they did order that day |
+| Billed again under another number | Two orders. No file says one invoice stands in for the other. Sent again under its own number, it is one |
+| A credit with no invoice number | A credit on its own day, never taken off an order nothing ties it to |
+| A credit written later on an invoice's own number | Comes off that order, whose day stays the day something was bought |
+| A discount or freight below zero | Comes off the invoice it is on and is no return. Alone, it is a credit |
+| Freight or a restocking fee above zero | On a credit, part of the credit. Alone on an invoice, something bought. A finance charge or late fee never is |
+| A quantity of zero | At no charge, a free sample or voided: neither bought nor returned. With an amount above zero, it is bought |
+
+"Who bought" lists hold buyers only: a customer whose only paper in those days is a return is not on them. A credit nobody has used
+yet comes off what the customer owes. `scripts/fixtures/returns.mjs` puts returns in the invented companies every bench runs
+on, and `lib/orders.test.mjs` sets every count and day of a company with many returns beside its raw lines. The way
+QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is checked there with a stand-in file, never a real account.
 
 ## Tools (`lib/tool.js`, `lib/tool_page.js`)
 
@@ -520,7 +544,8 @@ Every list on the messy report now reads as it does on clean files. What changed
 1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
    suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
    line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
-   product name where its Memo/Description column holds the rest.
+   product name where its Memo/Description column holds the rest, and a file with only the code under Item goes by the
+   name under Memo/Description where every line of an item says the same one.
 2. `lib/bill_import.js`: bills, one supplier however typed, each unit cost to the part of a cent the file gives
    (`lib/unit_cost.js`). A cost kept only to the cent where the line's amount shows it had more says `cost_rounded` on
    its bill, and no rise is read from it. `lib/photo_import.js`: the photo copy. Both moved out of
@@ -625,7 +650,7 @@ of three invented systems whose column names the importer has never seen [measur
 | | Asked which column is which | Lines read exactly |
 |---|---|---|
 | Alone, as the importer read before | 12 of 12 [measured] | none read until answered [measured] |
-| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured] |
+| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured]; with returns in the files, 127,314 of 127,314 [measured: 2026-12-23] |
 
 The book held twelve names after the twelve clients, and no value from any client's file [measured]. What this does
 not show: real systems' exports (these are invented), and a file that needs more than its column names told (a

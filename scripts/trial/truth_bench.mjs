@@ -61,12 +61,14 @@ class Files {
    * product's own reader: an invoice is an order when a line of it charged for something, on the first day one did. It
    * comes to all its lines, what came back on it included. An invoice of returns or credits alone is no order.
    */
-  orders(who) {
+  orders(who) { return this.papers(who).filter((o) => o.when); }
+  /** Every invoice and credit of theirs: a credit nobody has used yet comes off what they owe. */
+  papers(who) {
     const k = low(who);
     if (!this.kept.has(k)) {
       const by = new Map();
       for (const r of this.mine(who)) { const key = r.invoice ?? r.when, o = by.get(key) ?? { no: r.invoice, when: null, cents: 0, due: r.due, paid: r.paid, open: r.open, n: 0 }; if (r.cents > 0) o.when ??= r.when; o.cents += r.cents; o.n += 1; o.due ??= r.due; o.paid ??= r.paid; by.set(key, o); }
-      this.kept.set(k, [...by.values()].filter((o) => o.when).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0)));
+      this.kept.set(k, [...by.values()].sort((a, b) => String(a.when ?? "").localeCompare(String(b.when ?? ""))));
     }
     return this.kept.get(k);
   }
@@ -161,7 +163,7 @@ const SAID = [
   [/^(\$[\d,]+) in the last 4 weeks, against about (\$[\d,]+) in a usual 4 weeks before \(([+-]?\d+)%\)\.$/, (f, c, a, b, p) => { const now = f.spent(c.who, 28), base = (f.spent(c.who, 112) - now) / 3; usd("the last 4 weeks", a, now); usd("a usual 4 weeks", b, base); same("the change", N(p), pctOf(now, base)); }],
   [/^Pays in about (\d+) days(?: on (\d+)-day terms)?, over its last (\d) paid invoices\.$/, (f, c, n, t, k) => { const ps = paidLast(f, c.who, +k); same("days to pay", +n, mid(ps.map((o) => no(o.paid) - no(o.when)))); if (t) same("terms", +t, mid(ps.map((o) => no(o.due) - no(o.when)))); }],
   [/^Pays in about (\d+) days?\.$/, (f, c, n) => same("days to pay", +n, mid(paidLast(f, c.who, 6).map((o) => no(o.paid) - no(o.when))))],
-  [/^(\$[\d,]+) open now\.$/, (f, c, v) => usd("open", v, add(f.orders(c.who).filter((o) => !o.paid).map((o) => o.cents)) / 100)],
+  [/^(\$[\d,]+) open now\.$/, (f, c, v) => usd("open", v, add(f.papers(c.who).filter((o) => !o.paid).map((o) => o.cents)) / 100)],
   [/^Last bought it (today|\d+ days? ago), on (.+)\.$/, (f, c, n, on) => { const d = boughtOn(f, c.who, c.code); same("days since", n === "today" ? 0 : parseInt(n, 10), f.ago(last(d)), 0); day("last bought", on, last(d), f); }],
   [/^(\d+) orders? of it in your invoices\.$/, (f, c, n) => same("times bought", +n, ordersOfIt(f, c.who, c.code), 0)],
   [/^Last bought it (\d+) days? ago, after (\d+) orders? of it\.$/, (f, c, n, k) => { same("days since", +n, f.ago(last(boughtOn(f, c.who, c.code))), 0); same("times bought", +k, ordersOfIt(f, c.who, c.code), 0); }],

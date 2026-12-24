@@ -201,6 +201,26 @@ figures and how each is judged are in `docs/build/GAPS.md`.
 `node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
 Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
 
+### Goods sent back
+
+Until 2026-12-23 no invented company ever had a return, so no bench could see one counted as an order (`docs/build/ONTOLOGY.md`, "What an
+order is"). Now about one order in seventeen has some of one line sent back within weeks, on a credit of its own number [sourced: scripts/trial/world.mjs] [count],
+and every bench reads them. Truths are worked out from the raw lines by the same definition, not by the product's own reader. Each was run three ways on one
+machine: before; the product as it was with returns in the files; and as it is now [measured: 2026-12-23] [count]:
+
+| Bench | Before (the baseline) | As it was, with returns | Now | Why it moved [inference] | Basis |
+|---|---|---|---|---|---|
+| `truth_bench`, texts wrong | 0 of 7,948 | 505 | 0, after the two below | Returns counted as orders. It also found money short on an item not taking its returns off (`lib/defense.js`), and its own reading of an open balance leaving unused credits out | [measured] [count] baseline: before |
+| `ask_bench`, right of 206 | 206 | 200 | 206 | The same | [measured] [count] baseline: before |
+| `gaps_bench`, quiet, true | 84% | 87% | 83% | A customer whose return hid a silence is raised again, a few of them back the next week | [measured] [count] baseline: before |
+| `gaps_bench`, dropped an item, true | 91% | 90% | 90% | The files differ | [measured] [count] baseline: before |
+| `ontology_bench`, who has stopped, holds | 41% | 36% | 41% | Returns had hidden customers who left | [measured] [count] baseline: before |
+| `pipeline_bench`, gone quiet, true and holds | 93%, 42% | 94%, 40% | 92%, 42% | The same | [measured] [count] baseline: before |
+| `buying_bench`, short days, one week spare | 1.5% | 1.7% | 1.7% | Returned goods go back on the shelf, so a pace read from what is sold less what comes back is a little lower | [measured] [count] baseline: before |
+| `odd_bench`, untidy, price with the decimal moved left | 86% | 78% | 78% | The mistakes land on other lines of a file that is not the same | [measured] [count] baseline: before |
+
+`flow_bench`, `said_bench`, `search_bench`, `twins_bench` and `ear` did not move.
+
 ### This week's orders
 
 `node scripts/trial/buying_bench.mjs` runs a business on them for half a year (`docs/build/NEXT.md`). `node scripts/trial/counts_bench.mjs`

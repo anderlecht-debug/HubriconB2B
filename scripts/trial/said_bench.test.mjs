@@ -10,7 +10,7 @@ const sets = setsOf(), flat = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ")
  * The measure changed with the screen on 2026-12-23. Before it one answer was held up as the one: right 79/81/54, wrong 0/0/5 and
  * none 3/1/9 of tester/own/held (98 each), which counts a true "I can't" as right and so is not the same scale.
  */
-const HOLD = { tester: { among: 54, first: 48, none: 7 }, own: { among: 69, first: 67, none: 6 }, held: { among: 81, first: 71, none: 4 } };
+const HOLD = { tester: { among: 54, first: 48, none: 7 }, own: { among: 69, first: 67, none: 6 }, held: { among: 82, first: 71, none: 4 } };
 
 for (const [name, hold] of Object.entries(HOLD)) test(`${name}: the right one is among the three shown as often as it was`, () => {
   const rows = score(sets[name]), c = counts(rows);

@@ -26,7 +26,7 @@ import { norm } from "../../lib/importer.js";
 
 const here = fileURLToPath(import.meta.url);
 const AT = 120;
-const usd = (c) => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
+const usd = (c) => `${c < 0 ? "-" : ""}${Math.floor(Math.abs(c) / 100)}.${String(Math.abs(c) % 100).padStart(2, "0")}`;
 const cell = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const dmy = (d) => { const [y, m, dd] = dateOf(d).split("-"); return `${dd}.${m}.${y}`; };
 

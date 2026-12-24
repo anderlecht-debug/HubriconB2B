@@ -59,7 +59,12 @@ has, never what they meant, and real understanding is left to the owner's own AI
 With nothing near it says `Nothing ready-made fits. Your own AI can build it.`, and that button is the blue one. A plain question (`how much xylene did we buy this
 quarter`) gets the search box's answer, above the lists.
 
-No sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's
+- **What a list doesn't go by.** Where part of what they asked was understood and the list can't go by it, its row says so before it
+  is opened: "This one doesn't go by March." It names a day, a stretch of time, a percent, a top so many, an amount, a day of the week, or an item, a
+  customer or a kind of customer of theirs, and nothing else (`lib/left_out.js`). Whether the list goes by it is read off the list
+  itself. The connector says the same to their own AI.
+
+That line apart, no sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's
 answers. What decides the order is never shown (`fitsWords` in `lib/shows.js`): said with a no, a list with none in its rule goes last,
 and a list of the shop's own shelf isn't shown for an ask about customers. The plain opposite of an ask is left out where these rules catch
 it, and they don't always, so it is sometimes shown. Its own sentence then says what it is, so nobody takes it for what
@@ -68,7 +73,11 @@ they asked.
 What stands beside "today" (`items on order today`) is what one row of the list is, from the kind of thing the list is of (`nounOf` in
 `lib/own_propose.js`), never a word picked from its sentence. "Since March" is counted from the first of that month to the last day of their
 files, and the date is in the list's name and sentence. A word that names no thing they keep ("in the past few weeks", "who cut back") makes no
-board (`aThing` in `lib/nearest.js`).
+board (`aThing` in `lib/nearest.js`). A noun nobody taught us makes a board only where it is one of the business's own kinds, or plainly fits "a
+list of my ..." (`plainlyKept`): "keep a list of my beehives" does, "start with a clean slate" doesn't. The nearest lists show either way.
+
+An item asked for by part of its name is every item that part fits when it is sold in several sizes or colours ("topcoat"), or when
+several names end on it ("primer"). Pressing a second one keeps the first where it was, so the browser's Back lands on it.
 
 The asks we wrote ourselves (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
 `lib/nearest.test.mjs` puts every ask we have through the app. It fails if one opens before a press, or if the page holds a word that
