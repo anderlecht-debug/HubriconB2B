@@ -1400,7 +1400,7 @@ await context.setOffline(true);
       await page.waitForSelector(APP);
       const { rows, bills } = await world.app.store.inputs(world.app.id), last = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
       const day = (n) => new Date(Date.parse(`${last}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10), cash = (c) => (c / 100).toFixed(2), q = (s) => `"${String(s).replace(/"/g, '""')}"`;
-      const week = rows.filter((r) => r.when >= day(-10)), mid = week.filter((r) => r.when > day(-9) && r.when < day(-1)), gone = mid[0].invoice, sale = rows.at(-1), bill = bills.findLast((b) => !b.credit && b.unitCents > 500 && b.code);
+      const week = rows.filter((r) => r.when >= day(-10)), mid = week.filter((r) => r.when > day(-9) && r.when < day(-1)), gone = mid[0].invoice, sale = rows.findLast((r) => r.cents > 0), bill = bills.findLast((b) => !b.credit && b.unitCents > 500 && b.code);
       const line = (r) => [r.invoice, r.when, q(r.who), q(r.code), r.qty, cash(r.unitCents), cash(r.cents)].join(",");
       const sales = ["Invoice No,Date,Customer,Item,Qty,Unit Price,Amount", ...week.filter((r) => r.invoice !== gone).map(line), line({ ...sale, invoice: "990001", when: day(2) }), line({ ...sale, invoice: "990002", when: day(3), who: "Brand New Shop" })].join("\n");
       const up = Math.round(bill.unitCents * 1.1), costs = `Bill No,Bill Date,Supplier,Item Code,Description,Qty,Unit Cost,Amount\n99001,${day(2)},${q(bill.supplier)},${q(bill.code)},${q(bill.what)},2,${cash(up)},${cash(up * 2)}\n`;
