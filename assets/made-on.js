@@ -6,7 +6,7 @@ const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at
 /** Words a piece gives about itself, or somebody typed: in quotes that no mark in them can end (the same marks as lib/built/remind.js). */
 export const quoted = (x) => `\u201c${String(x).replace(/(?![()[\]{}])[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"\u02ba\u02dd\u02ee\u05f4\u2033\u2034\u2036\u2037\u2057\u275b-\u2760\u3003\uff02\u{1f676}-\u{1f678}]|['\u00b4`\u02b9\u02bc\u2032\u2035]{2,}/gu, "'").replace(/'{2,}/g, "'").replace(/\.$/, "")}\u201d`;
 const names = (xs) => list(xs.length > 5 ? [...xs.slice(0, 5), `${xs.length - 5} more`] : xs);
-const plainly = (x) => String(x).replace(/\W+/g, " ").trim().toLowerCase();
+const fold_ = (x) => String(x).toLowerCase(), plainly = (x) => String(x).replace(/\W+/g, " ").trim().toLowerCase();
 const warn = (x) => h("p", { class: "md-warn" }, x), lines = (title, xs) => (xs?.length ? h("section", { class: "md-news" }, h("h3", {}, title), h("ul", {}, xs.map((x) => h("li", {}, x)))) : null);
 const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
 const tick = (id, on, ...label) => { const box = h("input", { type: "checkbox", id, checked: on }); return { box, el: h("label", { for: id }, box, ...label) }; };
@@ -54,8 +54,30 @@ export function cashBox({ data, post, done, say }) {
   const open_ = all.filter((x) => x.state === "open"), rest = all.filter((x) => x.state !== "open"), more = rest.slice(3);
   return h("section", { class: "md-shut", "aria-label": "Money a sheet brought in" }, open_.map(asked), rest.slice(0, 3).map(stands), more.length ? h("details", {}, h("summary", {}, `Money in ${more.length === 1 ? "1 more place" : `${some(more.length)} more places`} `, h("span", {}, "See them")), more.map(stands)) : null, open_.length ? h("p", { class: "md-none" }, NOT_FOUND) : null);
 }
+/**
+ * One question for all that its code writes beside hidden money (lib/built/manifest.js besideIn): a tick for each number and line of words, by what it
+ * stands on. of: which of them. -> { el, picked(): { "job.left/made": "show" or "hide" } }
+ */
+export function besidePart(b, of = b.ask) {
+  const all = of.map((x) => ({ ...tick(`md-b-${x.id}`, x.read, `${cap(x.name)}${x.unit && !fold_(x.name).includes(fold_(x.unit)) ? `, in ${x.unit}` : ""}${x.n ? ` (${some(x.n)} so far${x.eg ? `, ${x.n === 1 ? "" : "such as "}${quoted(x.eg)}` : ""})` : ""}`), x })), kinds = [...new Set(of.map((x) => x.of))];
+  const el = h("fieldset", { class: "md-pick md-beside" }, h("legend", {}, `Its code writes these beside prices. Which may ${list(b.who)} read?`), kinds.map((k) => h("div", {}, h("b", {}, k), h("div", {}, all.filter((a) => a.x.of === k).map((a) => a.el)))), h("span", {}, "What you leave without a tick stays hidden, and so does any figure that repeats a hidden price."));
+  return { el, picked: () => Object.fromEntries(all.map((a) => [a.x.id, a.box.checked ? "show" : "hide"])) };
+}
+/** The way to look at one that is on as somebody would, let in or not yet. go(id) opens it so. */
+export function seeAs(b, go) {
+  if (!b.as.length) return null; if (b.as.length < 3) return b.as.map((p) => button(`See it as ${p.name}`, () => go(p.id)));
+  const s = h("select", {}, h("option", { value: "" }, "You"), b.as.map((p) => h("option", { value: p.id }, p.name))); s.addEventListener("change", () => s.value && go(s.value)); return h("label", { class: "md-as" }, "See it as ", s);
+}
+/** On one that is on, for whoever is in already: what is asked, or what was answered, to change at any time. held: the question stands with the press that lets somebody in. */
+export function besideBox({ data, post, done, say, go, held = false }) {
+  const b = data.said?.beside; if (data.draft || !b || held) return null;
+  const open_ = b.ask.filter((x) => x.state === "open"), rest = b.ask.filter((x) => x.state !== "open"), ok = rest.filter((x) => x.state === "show"), them = list(b.who);
+  const saves = (part) => button("Save", async () => { const { status, data: d } = await post({ do: "cash", piece: data.piece, answers: part.picked() }); if (status !== 200) return say(d?.say ?? LOST); done(d.said); }, true), asked = open_.length ? besidePart(b, open_) : null, old = rest.length ? besidePart(b, rest) : null;
+  return h("section", { class: "md-shut", "aria-label": "What its code writes beside prices" }, asked ? [asked.el, h("div", { class: "md-acts" }, saves(asked), old ? null : seeAs(b, go))] : null,
+    old ? h("details", {}, h("summary", {}, ok.length ? `Of what its code writes beside prices, ${them} may read ${names(ok.map((x) => x.name))}. ` : `${them} may read nothing its code writes beside prices. `, h("span", {}, "Change it")), old.el, h("div", { class: "md-acts" }, saves(old))) : null, old || !asked ? h("div", { class: "md-acts" }, seeAs(b, go)) : null);
+}
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
-export function onBox({ data, post, done, close, reminds = null }) {
+export function onBox({ data, post, done, close, reminds = null, go = null }) {
   const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
   const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true });
   const roles = (s.typed?.roles ?? []).map((r) => ({ ...tick(`md-m-${r.id}`, r.sees, r.name), id: r.id, name: r.name })), asks = (s.ask ?? []).map((x) => ({ ...tick(`md-a-${x.id}`, x.money, askSaid(x)), id: x.id })), brought = (s.ask ?? []).find((x) => x.could?.length)?.could;
@@ -67,6 +89,8 @@ export function onBox({ data, post, done, close, reminds = null }) {
   const apart_ = s.typed && s.changes.length ? s.shut.staff.filter((p) => !s.shut.people.some((x) => x.id === p.id && (!x.typed || x.open || x.lost))).map((p) => ({ ...tick(`md-w-${p.id}`, false, p.name), p })) : [], without = apart_.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Who can still open it, with that left out?"), apart_.map((a) => a.el)) : null;
   /** What is typed in and still counts as money, and the roles it is hidden from, as the ticks stand. */
   const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
+  // what its code could write beside hidden money: asked while something in it is hidden from somebody, as the ticks stand
+  const next_ = (s.beside?.ask ?? []).filter((x) => x.state === "open"), beside = next_.length ? besidePart(s.beside, next_) : null, beside_ = beside ? h("div", {}, beside.el, go && data.roles?.length ? h("div", { class: "md-acts" }, data.roles.map((r) => button(`See it as ${r.name}`, () => go(r.id)))) : null) : null, hides = () => off().length > 0 || asks.some((a) => a.box.checked) || !(s.typed || asks.length);
   const entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
   const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), askedPart(s.asked), staffPart(s.staff),
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
@@ -84,17 +108,17 @@ export function onBox({ data, post, done, close, reminds = null }) {
       reminds ? row("Reminds", reminds.el) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       row("How your Claude describes it", [data.does, ...s.not].filter((x) => !(s.asked?.lines ?? []).some((l) => plainly(l.say) === plainly(x))).map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
-    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, live, s.loses.map(warn), entered.el,
+    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, beside_, live, s.loses.map(warn), entered.el,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
       const lets = again.filter((a) => a.box.checked).map(({ p }) => ({ id: p.id, of: [...p.of, ...(off().includes(p.role) ? marks(p.role) : [])] })).concat(apart_.filter((a) => off().includes(a.p.role) && a.box.checked).map(({ p }) => ({ id: p.id, of: [...(s.shut.people.find((x) => x.id === p.id)?.of ?? []), ...marks(p.role)] })));
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...entered.picked(), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
+      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...(beside && hides() ? { beside: beside.picked() } : {}), ...entered.picked(), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
       if (status !== 200) { if (d?.points) entered.ask(d.points); return refuse(el, d?.say); } done(d);
     }, true), button("Not yet", close)));
   // whom it is closed to follows the ticks: money hidden from a role could be written into words that role reads
   const closed = () => {
     const { people, apart, opened, closes, roles: names } = s.shut, left = typed(), one = left.length === 1, let_ = new Set(again.filter((a) => a.box.checked).map((a) => a.p.name)), by = people.filter((p) => !p.open && !p.typed && !let_.has(p.name)), hid = s.changes.length ? off().flatMap((r) => names[r] ?? []).filter((n) => !let_.has(n) && !people.some((p) => p.name === n && (!p.typed || p.open))) : [], all = [...by.map((p) => p.name), ...hid];
-    if (who) who.hidden = !left.length; perhaps_(); for (const a of apart_) a.el.hidden = !off().includes(a.p.role); if (without) without.hidden = apart_.every((a) => a.el.hidden);
+    if (who) who.hidden = !left.length; if (beside_) beside_.hidden = !hides(); perhaps_(); for (const a of apart_) a.el.hidden = !off().includes(a.p.role); if (without) without.hidden = apart_.every((a) => a.el.hidden);
     const opens = apart_.filter((a) => !a.el.hidden && a.box.checked).map((a) => a.p.name), shut = all.filter((n) => !opens.includes(n)); if (s.typed) reminds?.hides(off());
     live.replaceChildren(...[...apart, hid.length ? `${cap(left.length === s.typed.ids.length ? s.typed.says : `the ${list(left.map((id) => s.typed.of[s.typed.ids.indexOf(id)]))}`)} typed into it ${one ? "is" : "are"} hidden from ${list(hid)}, and it could write ${one ? "it" : "them"} into a note they can read.` : "", opens.length ? `${list(opens)} can open it with ${one ? "that" : "those"} left out.` : "", shut.length ? `So it stays closed to ${list(shut)}. Once it is on, you can open it to ${shut.length === 1 ? "them" : "any of them"} by name.` : "",
       ...opened.map((x) => `${x} You opened it to ${people.filter((p) => p.open).length === 1 ? "them" : "these people"}.`), ...closes.map((c) => `Turning this on also closes ${c.name} to ${list(c.who)}. ${c.says.join(" ")}`)].filter(Boolean).map(warn));

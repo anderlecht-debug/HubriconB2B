@@ -2995,6 +2995,14 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-examples p { margin: 0; }
 .md-examples .ws-btn { flex: none; }
 .md-pick label { display: inline-flex; align-items: center; gap: var(--s-2); }
+/* one question for everything its code writes beside prices, by what each stands on */
+.md-beside > div { flex-basis: 100%; display: grid; grid-template-columns: 140px 1fr; gap: 0 var(--s-4); }
+.md-beside > div > div { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); }
+.md-beside > div b { font-weight: 500; color: var(--ink-2); }
+.md-beside > span { flex-basis: 100%; color: var(--ink-2); }
+.md-beside + .md-acts { margin-top: var(--s-2); }
+.md-shut > .md-beside, .md-shut details .md-beside { padding-top: var(--s-2); border: 0; }
+.md-shut > :is(.md-beside, details:has(.md-beside)) { max-width: 860px; }
 .md-ask .md-warn { background: var(--paper); }
 .md-remind { display: grid; gap: var(--s-2); padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
 .md-remind p { margin: 0; }
