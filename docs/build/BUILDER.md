@@ -67,8 +67,18 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **While it is a draft**, what the owner enters is kept beside what the business really entered, never in it (`lib/built/tried.js`).
   Only a draft of theirs reads it. It outlives a new version, a reload and "See it as". What a new version has no field for is kept,
   unseen, and what no longer fits reads as empty.
-- **Turn it on asks whether to keep those entries.** One that somebody changed meanwhile, or whose name is taken, is left out and
-  counted out loud. The draft can also be cleared.
+- **Every entry says who put it there** (`came`, `lib/built/came.js`): somebody by hand, a spreadsheet by its name, or their Claude trying things out. The
+  server says it from the way the thing came in, and nothing a piece sends has any part in it. What is changed by hand is theirs from then on.
+- **What their Claude made up is an example** (`lib/built/examples.js`). It comes in through `software_examples`, only into a draft, and what a draft's own
+  code saves more than 15 seconds after anybody last pressed or typed counts as one too. The page around the piece says how many there are and takes only
+  those away in one press. An example is on no Today, in no reminder and in no spreadsheet, it is called "Example 1" where the business numbers its own, and
+  it gives its name up to anything of theirs. Paper says over each page that there are some.
+- **What this can't tell**: an AI that has the owner's own browser and presses in it is the owner, as far as the server knows. The guide tells their Claude never
+  to do that and gives it the place above. What a draft's code changes by itself on something the owner entered counts as the owner's.
+- **Turn it on asks whether to keep what is theirs**, with the counts: what they entered, the lines of each sheet, and the examples they changed. Examples stay
+  behind. One that something of theirs names is asked about, keep it or leave it, and nothing goes on until they have said. One that somebody changed
+  meanwhile, or whose name is taken, is left out and counted out loud.
+- **Clear asks what should go**: what they typed, each sheet by its name, the examples. What is left and still names an example is said.
 - **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
 - **A name may change on the way, and what names it follows.** What was taken out holds no name, so a thing entered again keeps the name it was given.
   Two that come to go by one name, a number given out meanwhile, a version that has things go by another property: in each case the links
@@ -189,6 +199,7 @@ turns software on.
 | `software_list`, `software_read` | What this business has, and the files of any version |
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, and the headings over its lines where it is in sections. Never a line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
+| `software_examples` | Puts made-up lines into a draft, marked as examples, or takes them all away: at most 40 at a time and 100 in a piece. Nothing the owner entered is touched, and it is refused where there is no draft |
 | `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything that doesn't fit (wider than the screen, columns
@@ -251,8 +262,8 @@ on with no policy, and is reached by the server only.
 | `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `rev`, when it was taken out |
 | `built_kinds` | For each kind, the marks that say whose sight it takes (section 3). Only ever added to |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
-| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `wrote` (what a sheet said where a box is empty or half read, section 9), `rev`. One index gives a name to one thing among those that stand |
-| `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev` |
+| `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `wrote` (what a sheet said where a box is empty or half read, section 9), `came` (who put it there, section 3), `rev`. One index gives a name to one thing among those that stand |
+| `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev`, and the examples, told apart by `came` |
 | `built_reminded` | What each reminder last said of each thing: the day it was due, the morning, and whether it went to the outbox |
 | `built_numbers` | The next number of each kind Hubricon numbers |
 | `built_saves`, `built_changes` | Who saved what, and both sides of each change: the history, and undo |
@@ -288,6 +299,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   it, in one save.
 - **Before a piece exists**, the owner puts the sheet on the page where new software opens (`piece=new`). `software_sheets` then tells their Claude its
   shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
+  A piece offers only the ones it could be filled from, by their headings.
 - **It fills the kinds the piece adds**, through the bridge's own save, so every rule of `hub.save` holds: types, choices, unique names, who may change
   what. `sheet` on a kind says which heading fills what. Without it the headings are matched by their words. The owner can change either.
 - **One table is read.** The separate tables on a sheet are found before any heading is matched (`lib/built/sheet_tables.js`): side by side, one under
@@ -342,6 +354,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 
 ## 10. On paper, and as a spreadsheet
 
+- **Paper with examples in it says so over every sheet** ("3 made-up examples are in this. Not for use."), in the margin, which the piece can't reach. A browser
+  that draws nothing there has it at the top of each page. No spreadsheet is made from a draft while examples are in it.
 - **Paper.** The page can't read the frame, and the browser's own Print doesn't wait. So the frame keeps telling the page what is drawn, as words, sizes
   and a short list of tags (`assets/built-paper.js`). It says at once that something changed, and a moment later what is drawn now: printed in between,
   the paper says it was still catching up. The page builds the sheet from that (`assets/made-paper.js`) when a print starts and takes it away
