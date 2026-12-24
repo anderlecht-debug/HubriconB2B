@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -19,7 +19,7 @@ has done it, with its own count and the time it took. Nothing is slowed down, an
 
 | Stage | What it says |
 |---|---|
-| Read | Lines and columns read, what was left out, with why, and each column nobody reads, by name. A column that looks like the number of a bill, an order or an invoice is asked about before a line is kept, and never called unused. A heading only suggests: `Ref`, `No` or `Number` is taken for the number when its values behave like one (figures in them, one value never on two days or for two customers, no phone number, date or item code). If not, it is asked about with what was seen, `KM stands on 6 different days` (`lib/doc_number.js`, one rule for invoices, bills and orders). The values are judged over the lines already here and the new file together (`lib/number_said.js`), so a customer's number that stands once in each week's file is asked about at the second one. Every such column is judged that way, not only the first, and one is chosen for them only where it alone holds. The answer is kept for every column that was there to choose, and asked for once: one is the number, or none is. It is put to the lines already here too, and is changed where the file's columns are shown. One said to be the number is asked about once more if most of a later file's numbers come back on another day. Suppliers number their own bills, so on bills a few shared numbers are no sign. A vendor's invoice number is the bill's number on bills, and somebody else's on invoices |
+| Read | Lines and columns read, what was left out, with why, and each column nobody reads, by name. A column that looks like the number of a bill, an order or an invoice is asked about before a line is kept, and never called unused. A heading only suggests: `Ref`, `No` or `Number` is taken for the number when its values behave like one (figures in them, one value never on two days or for two customers, no phone number, date or item code). If not, it is asked about with what was seen, `KM stands on 6 different days` (`lib/doc_number.js`, one rule for invoices, bills and orders). The values are judged over the lines already here and the new file together (`lib/number_said.js`), so a customer's number that stands once in each week's file is asked about at the second one. Every such column is judged that way, not only the first, and one is chosen for them only where it alone holds. The answer is kept for every column that was there to choose, and asked for once: one is the number, or none is. It is put to the lines already here too, and is changed under the file's name, above the drawing. The box shows up to three values of each column before one is chosen, and what choosing does (`assets/pick-number.js`). One said to be the number is asked about once more if most of a later file's numbers come back on another day. Suppliers number their own bills, so on bills a few shared numbers are no sign. A vendor's invoice number is the bill's number on bills, and somebody else's on invoices |
 | Set beside what you had | How many are new, already here, or changed. A stock count, purchase orders or what customers owe: which file it takes the place of, and how many are changed, new or not in this one, item by item. The day of the count is not a change. A count from before the one in use is not taken unless the owner says it is the right one, and in one with both older and newer days each item stands on its own newest. "As it was" is said only of the columns that are read |
 | Names joined | Which were found to be one, and which are asked about. A bare name where both a Co and an Inc are held is asked about, picked for neither, and left out of the counts until it is answered |
 | Laid on your map | What is new and what it changed, by kind and by name, beside the map as it was just before. Lines dated after today are said, with their days and whether they count yet: a sale or a bill counts at once, an order or a stock count on its day |
@@ -31,6 +31,22 @@ bill and a purchase order are on the map a line at a time, so they are said as l
 
 A file that can't be read stops at the first stage and says why. While setting up, the picture stands above the steps
 and can be opened again; someone setting up for the owner sees it with no links.
+
+## A file that waits (`lib/waiting.js`)
+
+A file Hubris has to ask about is not kept until the owner answers. What stands is then what the files before it say, so
+nothing may read as if it were the newest. That the file came is remembered in setup, with its name, days and lines:
+
+- Today says so first, in one line, with the days they hold and how many answers they wait on. So do setup and
+  Settings. Beside it is the way to send the files again, where the question is asked, and the way to leave them out.
+- Every other room says the day the invoices reach, and that files wait. So do a customer who owes nothing, a
+  statement, a draft of the owner's AI, an answer to a question, and whatever their own AI reads.
+- Files that wait on the same column wait on one answer. Once it is given, the rest go in with nothing asked. They may
+  come in any order.
+- A kept file settles one that waits when it is the same file, or holds its days and as many lines.
+
+The file itself is not kept, so it has to be sent again. Keeping it needs a change to the rule on `hubris_inputs.kind`,
+which is a migration, and waits for a yes.
 
 ## Followed, both ways
 
@@ -158,6 +174,7 @@ The press goes back from the version on that screen only, so two people pressing
 - What the net alone would catch, in a place no field marks and the two tests don't open: a short text, digits or one of our own phrases goes out bare there.
 - An order marked as come, or still coming, from an AI's proposal does not say on the order that the AI proposed it. The log does.
 - What was entered from an AI's proposal before 2026-12-23 does not say which words were the AI's.
+- A bill or purchase order file that waits is said on Today, and nowhere else.
 - Live connections and paper bills are read, but write no passage yet.
 - Whether Vercel sends each stage as it happens has not been seen. If it holds them back, they all show at the end.
 - `mcp_own_swap` and `mcp_own_save` are still in the database, and nothing calls them.
