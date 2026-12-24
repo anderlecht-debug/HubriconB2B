@@ -36,6 +36,7 @@ create table if not exists public.built_pieces (
   made_at timestamptz not null,
   changed_at timestamptz not null,
   remind_to json,                           -- who hears each reminder, where the owner chose otherwise than its writer: { rule: { to: ["owner", a role, a person's id], open: { words, people } } }
+  asked json,                               -- what the owner asked for, word for word, and each later request after it: [{ text, from, at }] (lib/built/asked.js)
   taken_out_at timestamptz,
   seq bigint generated always as identity,
   primary key (client_id, id)
@@ -340,7 +341,7 @@ begin
   delete from public.built_tried t using json_to_recordset(p -> 'clear') as x (kind text, key text) where t.client_id = p_client and t.kind = x.kind and t.key = x.key;
   if pc.id is not null then
     pc := json_populate_record(pc, p -> 'piece' -> 'set');
-    update public.built_pieces set name = pc.name, does = pc.does, on_version = pc.on_version, draft_version = pc.draft_version, on_before = pc.on_before, hide_money = pc.hide_money, let_in = pc.let_in, remind_to = pc.remind_to,
+    update public.built_pieces set name = pc.name, does = pc.does, on_version = pc.on_version, draft_version = pc.draft_version, on_before = pc.on_before, hide_money = pc.hide_money, let_in = pc.let_in, remind_to = pc.remind_to, asked = pc.asked,
       taken_out_at = pc.taken_out_at, rev = rev + 1 where client_id = p_client and id = p -> 'piece' ->> 'id';
   end if;
   if p -> 'version' is not null then
@@ -365,7 +366,8 @@ begin
   select * into pc from public.built_pieces where client_id = p_client and id = v_id;
   if pc.id is null or pc.latest <> coalesce((p ->> 'was')::int, pc.latest) then return json_build_object('changed', v_id); end if;
   insert into public.built_versions (client_id, piece_id, n, manifest, files, said, made_at) values (p_client, v_id, pc.latest + 1, p -> 'manifest', p -> 'files', p ->> 'said', v_at);
-  update public.built_pieces set latest = latest + 1, draft_version = latest + 1, rev = rev + 1, name = p ->> 'name', does = p ->> 'does', changed_at = v_at
+  update public.built_pieces set latest = latest + 1, draft_version = latest + 1, rev = rev + 1, name = p ->> 'name', does = p ->> 'does', changed_at = v_at,
+         asked = case when p -> 'asked' is null then asked else (coalesce(asked::jsonb, '[]') || (p -> 'asked')::jsonb)::json end
    where client_id = p_client and id = v_id returning * into pc;
   update public.built_tried t set name = x.name, folded = x.folded, "row" = x."row", rev = b.trials + x.n
     from rows from (json_to_recordset(p -> 'moved') as (kind text, key text, rev text, name text, folded text, "row" json)) with ordinality as x (kind, key, rev, name, folded, "row", n)

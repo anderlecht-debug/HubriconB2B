@@ -206,7 +206,7 @@ export async function reportOf({ data, post, aside, width }) {
   for (const name of data.checks ?? []) {
     if (late()) { report.checks.push({ name, ok: null, said: "the ones before it took all the time there is" }); continue; }
     const p = await run({ empty: true }), r = await p.check(name), hung = !r && p.silent() > 3000;
-    report.checks.push({ name, ok: r ? r.ok === true : hung ? false : null, ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), drawn: String(r?.drawn ?? "").slice(0, 1500), ...(days && r ? { today: await p.today() } : {}) });
+    report.checks.push({ name, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), drawn: String(r?.drawn ?? "").slice(0, 1500), ...(days && r ? { today: await p.today() } : {}) });
     p.stop();
   }
   for (const { id: as } of data.roles ?? []) {

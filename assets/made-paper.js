@@ -119,6 +119,27 @@ function inParts(table, room) {
   const own = table.querySelector(":scope > caption"); if (own) { const e = ours(document.createElement("div")); e.textContent = `Part 1 of ${parts.length}`; own.append(e); } else table.prepend(name(0));
   return true;
 }
+/**
+ * What a sheet belongs to, in the words at its own top: its heading, and what stands right under or over it before the first list, table or figure. A sheet
+ * that runs over several pages says it on each (rules, below), so nobody has to write that, and a loose page finds its way back.
+ */
+const BLOCK = /^(table|ul|ol|dl|svg|img)$/, TOPS = { all: 120, one: 80, many: 3 };
+function topOf(page, name) {
+  const got = [], home = (e) => { while (e !== page && /^(inline|contents)/.test(getComputedStyle(e).display)) e = e.parentElement; return e; };
+  const walk = (el) => { for (const x of el.childNodes) { if (x.nodeType === 3) { const t = x.data.replace(/\s+/g, " "); if (!t.trim()) continue; const at = home(el), last = got.at(-1); if (last?.at === at) last.t += t; else got.push({ at, t }); if (got.length > 12) return false; } else if (x instanceof Element) { if (BLOCK.test(x.localName) || x.classList.contains("mdp-box")) return false; if (!x.classList.contains("mdp-late") && walk(x) === false) return false; } } return true; };
+  walk(page); const all = got.map((x) => ({ ...x, t: x.t.replace(/\s+/g, " ").trim(), head: Boolean(x.at.closest("h1, h2, h3")) })).filter((x) => x.t), first = all.findIndex((x) => x.head), out = [];
+  for (const x of all.slice(first > 0 && all.slice(0, first + 1).reduce((n, y) => n + y.t.length, 0) > TOPS.all ? first : 0)) { if (out.length === TOPS.many || (!x.head && x.t.length > TOPS.one) || out.join("").length + x.t.length > TOPS.all) break; out.push(x.t); }
+  return out.length ? out.join(" \u00b7 ") : all[Math.max(first, 0)]?.t.slice(0, TOPS.all) ?? name;
+}
+/** The rules that say it at the top of each page. The words go in as letters by their numbers, so nothing a piece wrote can be a rule. A browser without boxes in the edge of a page prints as before. */
+let ruled = null;
+const unruled = () => { if (ruled) document.adoptedStyleSheets = [...document.adoptedStyleSheets].filter((x) => x !== ruled); ruled = null; };
+function rules(out) {
+  unruled(); const long = [...out.children].filter((p) => p.dataset.top); if (!long.length) return;
+  const ink = getComputedStyle(document.body), sheet = new CSSStyleSheet(), text = (t) => `"${[...t].map((c) => `\\${c.codePointAt(0).toString(16)} `).join("")}"`;
+  try { for (const [i, p] of long.entries()) { sheet.insertRule(`@page mdp-top-${i} { size: letter${p.classList.contains("is-wide") ? " landscape" : ""}; margin: 0.6in; @top-left { content: ${text(p.dataset.top)}; font: 400 9pt ${ink.fontFamily}; text-align: left; } }`, sheet.cssRules.length); p.style.page = `mdp-top-${i}`; } } catch { for (const p of long) p.style.page = ""; return; }
+  ruled = sheet; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+}
 /** Each page as it will lie on paper: upright, on its side where it is too wide for that, and smaller where it is too wide for that. Nothing runs off it. */
 function fit(out) {
   const over = (p) => p.scrollWidth - p.clientWidth > 1, lay = (p, w, z = 1) => { p.style.width = `calc(${w} / ${z})`; p.dataset.z = String(z); };
@@ -164,6 +185,7 @@ function laid(tree, name, mend) {
       const high = (e) => { const p = e.closest(".mdp-page"); return (p.classList.contains("is-wide") ? SHEET.wide : SHEET.page) / Number(p.dataset.z || 1); }, times = counted(out, tree, seen, new Set(found.flatMap((f) => f.gone)), high), empty = [...out.children].some((p) => hollow(p, high(p)));
       wrong = times.twice.length > 0 || times.missing.length > 0 || empty; say = inWords(found, { ...times, empty });
     }
+    for (const p of out.children) if (p.scrollHeight > (p.classList.contains("is-wide") ? SHEET.wide : SHEET.page) / Number(p.dataset.z || 1) || p.querySelector(".mdp-next")) p.dataset.top = topOf(p, name);
     for (const p of out.children) { const z = Number(p.dataset.z); p.style.width = ""; delete p.dataset.z; if (z < 1) p.style.zoom = String(Math.floor(z * 1000) / 1000); if (z < 0.35) say.push(`${tree.whole === true || !p.querySelector("h1, h2") ? "This" : `"${p.querySelector("h1, h2").textContent.slice(0, 80)}"`} is so wide that it comes out very small on paper.`); }
   } catch { say = ["Hubricon couldn't compare this paper with the screen. Look it over before you use it."]; for (const p of out.children) p.style.width = ""; }
   finally { out.remove(); out.classList.remove("is-laid"); }
@@ -180,7 +202,7 @@ function marks(out) {
 }
 /** The piece on the screen: its paper as it last said it stood. frame: it holds only while that is there. */
 export const hold = (frame, name, tree) => { const mine = now?.frame === frame ? now : null; now = tree?.late === true ? { frame, name, tree: mine?.tree ?? null, late: true } : { frame, name, tree: tree ?? mine?.tree ?? null, late: tree ? false : mine?.late ?? false }; };
-const clear = () => { document.querySelectorAll("body > .mdp").forEach((e) => e.remove()); if (title != null) { document.title = title; title = null; } };
+const clear = () => { unruled(); document.querySelectorAll("body > .mdp").forEach((e) => e.remove()); if (title != null) { document.title = title; title = null; } };
 const note = (...kids) => { const p = document.createElement("div"); p.className = "mdp-late"; for (const k of kids) { const l = document.createElement("p"); l.textContent = k; p.append(l); } return p; };
 addEventListener("beforeprint", () => {
   clear(); if (!now?.frame.isConnected) return;
@@ -189,7 +211,7 @@ addEventListener("beforeprint", () => {
   // the name a saved copy is offered under
   title = document.title; document.title = now.name;
   const top = [...(!once && !say && now.late ? [LATE] : []), ...(got?.say ?? [])]; if (top.length) out.querySelector(".mdp-page")?.prepend(note(...top));
-  marks(out); document.body.append(out);
+  marks(out); document.body.append(out); rules(out);
 });
 addEventListener("afterprint", () => { once = null; clear(); });
 

@@ -116,7 +116,9 @@ test("printed the moment after a change, a long piece has the change or says it 
 
 // ── long lists, through the browser's own printer ──
 /** The pages that come out of the printer: their words, and how many have none. */
-const printed = async (p) => { const pages = pdfPages(await p.pdf({ format: "Letter" })); return { pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
+/** What stands in the edge of each page of a sheet that runs over several: its own heading, taken off here so a page with nothing else on it still counts as blank. */
+const topsOf = (p) => p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const got = [...document.querySelectorAll("body > .mdp [data-top]")].map((e) => e.dataset.top); dispatchEvent(new Event("afterprint")); return got; });
+const printed = async (p) => { const tops = await topsOf(p), pages = pdfPages(await p.pdf({ format: "Letter" })).map((x) => { const t = tops.find((y) => x.text.startsWith(y)); return { ...x, top: t ?? null, text: t ? x.text.slice(t.length).trim() : x.text }; }); return { tops: pages.map((x) => x.top), pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
 /** A slow machine takes a while to describe a long piece, and paper printed before that says so. Printed again it has to be right: one that never catches up is still found out. */
 const caughtUp = async (p) => { for (const until = Date.now() + 15000; Date.now() < until; await wait(200)) { const got = await paper(p); if (!/still catching up|hadn't finished opening/.test(`${got.said.join(" ")} ${got.text}`)) return; } };
 const count = (text, t) => text.split(t).length - 1, PARTS = (n) => Array.from({ length: n }, (_, i) => ({ key: `ZQ${String(i + 1).padStart(4, "0")}X`, do: `Cut ${i + 1}`, many: 1 + (i % 13), price: i ? `$${(i + 10) * 3}.25` : "$701.37" }));
@@ -224,4 +226,15 @@ kit.table("#one", { rows: [{ key: "a", job: "J-1", yard: "North", truck: "Blue" 
   assert.equal(size[0].of["Bin 7"], 60); assert.equal(size[0].of["A-14"], 92); assert.ok(size[1].over <= 1, "nothing runs off the paper"); assert.ok(size[1].of["WAREHOUSE-9"] * size[1].z > 92, JSON.stringify(size[1]));
   const got = await paper(w.p); await w.close(); assert.deepEqual(got.said, []); for (const [a, b] of [["North", "S"], ["Blue", "The red one with the long bed"]]) assert.ok(Math.abs(one(got, a).x - one(got, b).x) < 3, `${a} at ${one(got, a).x} and ${b} at ${one(got, b).x}`);
   const [l, t] = [one(got, "Bin 7"), one(got, "A-14")]; assert.ok(t.y >= l.b - 14, "big words don't stand over each other");
+});
+
+test("a sheet that runs over several pages says on each what it belongs to, and one that fits on a page says it once", async () => {
+  const rows = (t, n) => `<table><thead><tr><th>Order</th><th>Pallets</th></tr></thead><tbody>${Array.from({ length: n }, (_, i) => `<tr><td>${t}${i + 1}</td><td>14</td></tr>`).join("")}</tbody></table>`;
+  const evil = '"} body{display:none} @page x{ \\'; const w = await piece({ html: `<section data-page><h1>Truck 3</h1><p>Friday, June 5</p>${rows("A", 90)}</section><section data-page><h1>Truck 4</h1>${rows("B", 5)}</section><section data-page><h2>${evil.replaceAll('"', "&quot;")}</h2>${rows("C", 60)}</section><section data-page>${rows("D", 60)}</section>` });
+  const pages = pdfPages(await w.p.pdf({ format: "Letter" })), of = (t) => pages.filter((x) => new RegExp(`\\b${t}\\d`).test(x.text)), squeeze = (t) => t.replace(/\s+/g, "");
+  assert.ok(of("A").length > 1 && of("C").length > 1 && of("D").length > 1, `${pages.length} pages`); assert.equal(of("B").length, 1);
+  for (const x of of("A")) assert.ok(squeeze(x.text).startsWith("Truck3\u00b7Friday,June5"), x.text.slice(0, 80)); assert.equal(count(of("B")[0].text, "Truck 4"), 1); assert.doesNotMatch(of("B")[0].text, /Truck 3/);
+  for (const x of of("C")) assert.ok(squeeze(x.text).startsWith(squeeze(evil)), x.text.slice(0, 80));
+  // with no words of its own over its list, the piece's name; and nothing is left behind in the page
+  for (const x of of("D")) assert.ok(squeeze(x.text).startsWith("Shopfloor"), x.text.slice(0, 80)); assert.equal(await w.p.evaluate(() => document.adoptedStyleSheets.length), 0); await w.close();
 });

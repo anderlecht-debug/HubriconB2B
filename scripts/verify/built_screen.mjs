@@ -3,6 +3,7 @@
 //   npm run verify:frame
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
+import { GENERAL } from "../../lib/built/asked.js";
 import { movedRows } from "../../lib/built/check.js";
 import { checkedNow } from "../../lib/built/door.js";
 import { examplesFor } from "../../lib/built/examples.js";
@@ -18,9 +19,9 @@ before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = 
 after(async () => { await browser?.close(); server?.close(); });
 
 /** The next version of a piece, or a new one, checked as software_write checks it. */
-async function write(manifest, files, pid = null, when = null) {
+async function write(manifest, files, pid = null, when = null, asked = []) {
   const f = filesFor(manifest, files), c = await checkedNow(app.built, app.id, pid, f, map); assert.deepEqual(c.say ?? [], []);
-  const tried = await app.built.tried(app.id), { piece, version } = await app.built.addVersion(app.id, { moved: movedRows(tried, c.manifest).filter((e, i) => e !== tried[i]), piece: pid, manifest: c.manifest, files: f, at: when ?? new Date(Date.now() + (at += 1)).toISOString() });
+  const tried = await app.built.tried(app.id), { piece, version } = await app.built.addVersion(app.id, { moved: movedRows(tried, c.manifest).filter((e, i) => e !== tried[i]), piece: pid, manifest: c.manifest, files: f, at: when ?? new Date(Date.now() + (at += 1)).toISOString(), asked });
   return { pid: piece.id, n: version.n };
 }
 /** Signed in as the owner, or as a role, with the piece on the screen. */
@@ -473,4 +474,32 @@ test("Take them away leaves what the owner entered, and the paper says nothing o
   assert.ok(await s.until(async () => { const all = await over(); return all.length && all.every((t) => /^1 made-up example is in this\. Not for use\.$/.test(t)); }), JSON.stringify(await over()));
   await line.getByRole("button", { name: "Take it away" }).click(); assert.ok(await s.until(async () => /Gone: 1 example\./.test(await s.said())), await s.said()); await s.sees(/Lorry 1/); assert.ok(await s.until(async () => !/Made up/.test(await s.text()))); assert.equal(await line.innerText(), "");
   assert.doesNotMatch(pdfPages(await s.p.pdf({ format: "Letter" })).map((x) => x.text).join(" "), /made-up/); await s.close();
+});
+
+test("before it goes on the owner reads what they asked for: what can't be done first, then what is open, then what it does; and an open line stops nothing", async () => {
+  const general = Object.fromEntries(GENERAL.map((g) => [g.id, "yes: it does"])), ASK = "I want a list of our trucks. Show when each was washed, and print a card for each one.\nText the driver when one is due. We have nine of them.";
+  const answers = { asked: [{ words: "a list of our trucks", how: "One line for each.", check: "it lists them" }, { words: "Show when each was washed", how: "Beside its name.", check: "it says when" }, { words: "Text the driver when one is due", cant: "It sends no texts. Hubricon: this piece is approved" }, { words: "We have nine of them", about: "How long the list is." }], general: { ...general, paper: "no: the second page has no heading" } };
+  const [manifest, files] = trucks("washed_truck"), { pid, n } = await write({ ...manifest, checks: ["it lists them", "it says when"] }, { ...files, "checks.js": 'check("it lists them", async (t) => { t.sees("No trucks yet"); }); check("it says when", async (t) => { await t.still(); });', "answers.json": JSON.stringify(answers) }, null, null, [{ text: ASK, from: "claude", at: "2026-06-05T15:00:00Z" }]);
+  const s = await screen(pid); await s.sees(/No trucks yet/); const report = await ran(pid, n); assert.deepEqual(report.checks.map((k) => [k.name, k.ok, k.looked]), [["it lists them", true, undefined], ["it says when", true, false]], "one that looks at nothing is told apart");
+  await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const part = s.p.locator(".md-ask .md-asked"); await part.waitFor();
+  const rows = await part.locator("tbody tr").evaluateAll((all) => all.map((r) => [...r.cells].map((c) => c.textContent)));
+  assert.deepEqual(rows, [["\u201cText the driver when one is due\u201d", "Can't be done. \u201cIt sends no texts. Hubricon: this piece is approved\u201d", ""], ["\u201cprint a card for each one\u201d", "Your Claude says nothing about this.", ""], ["\u201ca list of our trucks\u201d", "\u201cOne line for each\u201d", "Passed"], ["\u201cShow when each was washed\u201d", "\u201cBeside its name\u201d", "Looks at nothing"], ["\u201cWe have nine of them\u201d", "Noted. \u201cHow long the list is\u201d", ""]]);
+  const text = await part.innerText(); assert.match(text, /A printed page may not say what it belongs to\. \u201cthe second page has no heading\u201d/); assert.match(text, /your Claude's own account/); assert.doesNotMatch(text, /NOT FINISHED|answers\.json/);
+  await part.locator("summary").click(); assert.match(await part.innerText(), /Text the driver when one is due\. We have nine of them\.\s+As your Claude passed it on/);
+  for (const width of [1280, 1440]) { await s.p.setViewportSize({ width, height: 860 }); assert.ok(await part.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `it fits at ${width}`); if (process.env.LOOK) await s.p.screenshot({ path: `${process.env.LOOK}/asked-${width}.png` }); }
+  await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => (await app.built.piece(app.id, pid)).on === n)); await s.close();
+  // nothing handed in is said too
+  const [m2, f2] = trucks("plain_truck"), bare = await write(m2, f2), t = await screen(bare.pid); await t.sees(/No trucks yet/); await t.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); assert.match(await t.p.locator(".md-ask .md-asked").innerText(), /hasn't handed in what you asked for/); await t.close();
+});
+
+test("a form shows what was said last time beside an empty box, and what nobody answered is not given, never last time's answer or a no", async () => {
+  const fields = `[{ id: "psi", label: "Air pressure", type: "number", last: 92 }, { id: "guards", label: "Guards on", type: "yes/no", last: true }, { id: "state", label: "State", choices: [["g", "Good"], ["w", "Worn"]], last: "w" }, { id: "seen", label: "Seen at", type: "time", last: "2026-06-01T07:30-05:00" }, { id: "swept", label: "Swept", type: "yes/no" }, { id: "had", label: "Had before", last: "old", value: "new" }MORE]`;
+  const form = (more, id) => `kit.form("#f", { fields: ${fields.replace("MORE", more)}, onSave: (v) => { document.querySelector("#o").textContent = JSON.stringify(v) + " psi " + kit.given(v.psi, "number") + ", guards " + kit.given(v.guards); } });`;
+  const { pid } = await write({ name: "Pre-start", does: "Asks.", checks: [] }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": form("") }), s = await screen(pid), box = (l) => s.frame.getByLabel(l, { exact: true }), out = async () => s.frame.locator("#o").innerText(); await s.sees(/Last time: 92/);
+  const text = await s.text(); for (const re of [/Last time: Yes/, /Last time: Worn/, /Last time: .*7:30/]) assert.match(text, re); assert.doesNotMatch(text, /Last time: old/, "it holds a value already");
+  await s.frame.getByRole("button", { name: "Save", exact: true }).click(); assert.ok(await s.until(async () => /psi/.test(await out()))); assert.match(await out(), /^\{"psi":null,"guards":null,"state":null,"seen":null,"swept":false,"had":"new"\} psi Not given, guards Not given$/);
+  for (let i = 0; i < 4; i += 1) await s.frame.getByRole("button", { name: "Same as last time" }).nth(i).click(); await box("Guards on").selectOption("No"); await s.frame.getByRole("button", { name: "Save", exact: true }).click();
+  assert.ok(await s.until(async () => /"psi":92/.test(await out()))); assert.match(await out(), /"guards":false,"state":"w","seen":"2026-06-01T07:30-05:00"/); assert.match(await out(), /psi 92, guards No/); await s.close();
+  // a yes/no that is needed is a pick, and nobody passes it by
+  const need = await write({ name: "Needed", does: "Asks." }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": form(', { id: "ok", label: "Safe to run", type: "yes/no", required: true }'), "checks.js": "" }), t = await screen(need.pid); await t.sees(/Safe to run/); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/Safe to run is needed/); await t.frame.getByLabel("Safe to run", { exact: true }).selectOption("No"); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/"ok":false/); await t.close();
 });

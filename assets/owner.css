@@ -3000,6 +3000,17 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-remind details { width: 100%; }
 .md-remind details label { margin: var(--s-1) var(--s-4) 0 0; }
 .md-remind summary { width: fit-content; cursor: pointer; }
+.md-asked { display: grid; gap: var(--s-2); }
+.md-asked h3 { margin: 0; font-size: var(--t-14); font-weight: var(--strong); }
+.md-asked table { width: 100%; border-collapse: collapse; }
+.md-asked :is(th, td) { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.md-asked th { color: var(--ink-3); font-weight: var(--regular); }
+.md-asked :is(th, td):first-child { width: 38%; }
+.md-asked :is(th, td):last-child { width: 96px; padding-right: 0; }
+.md-asked summary { cursor: pointer; }
+.md-asked .md-words { margin-top: var(--s-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.md-asked .md-words span { display: block; color: var(--ink-3); }
+.md-asked ul { margin: 0; padding-left: var(--s-4); }
 .md-news h3 { margin: 0 0 var(--s-1); font-size: var(--t-14); font-weight: var(--strong); }
 .md-news ul { margin: 0; padding-left: var(--s-4); }
 .md-news li span { color: var(--ink-3); }

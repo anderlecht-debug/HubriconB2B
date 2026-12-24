@@ -95,6 +95,8 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-field.is-check { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); }
 .k-field.is-check input { order: -1; width: 18px; min-height: 18px; }
 .k-hint { color: var(--ink-3); font-size: var(--t-12); }
+.k-last { display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+.k-same { padding: 0; border: 0; background: none; color: var(--ink); text-decoration: underline; cursor: pointer; }
 .k-wrong { padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-red); background: var(--paper); font-weight: 500; }
 .k-wrong:empty { display: none; }
 .k-acts { display: flex; gap: var(--s-2); flex-wrap: wrap; }
