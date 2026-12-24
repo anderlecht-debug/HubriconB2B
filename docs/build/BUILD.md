@@ -61,7 +61,14 @@ quarter`) gets the search box's answer, above the lists.
 
 No sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's
 answers. What decides the order is never shown (`fitsWords` in `lib/shows.js`): said with a no, a list with none in its rule goes last,
-and the plain opposite, or a list of the shop's own shelf for an ask about customers, isn't shown.
+and a list of the shop's own shelf isn't shown for an ask about customers. The plain opposite of an ask is left out where these rules catch
+it, and they don't always, so it is sometimes shown. Its own sentence then says what it is, so nobody takes it for what
+they asked.
+
+What stands beside "today" (`items on order today`) is what one row of the list is, from the kind of thing the list is of (`nounOf` in
+`lib/own_propose.js`), never a word picked from its sentence. "Since March" is counted from the first of that month to the last day of their
+files, and the date is in the list's name and sentence. A word that names no thing they keep ("in the past few weeks", "who cut back") makes no
+board (`aThing` in `lib/nearest.js`).
 
 The asks we wrote ourselves (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
 `lib/nearest.test.mjs` puts every ask we have through the app. It fails if one opens before a press, or if the page holds a word that
