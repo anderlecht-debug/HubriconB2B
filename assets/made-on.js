@@ -95,7 +95,7 @@ function enteredBox(came, keep) {
   } };
   // what the code put in has its own tick, below: it is asked about here only where that was left off
   ask(came.points.filter((x) => !x.added)); const shown = () => { box.hidden = !((mine.length && keep.checked) || (n && began.checked)); }; for (const t of [keep, began]) t.addEventListener("change", shown); shown();
-  const nobody = added.n ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Nobody typed ${added.n === 1 ? "this" : "these"}: the code of it did ${added.n === 1 ? "it" : "them"}. Tick what should stay.`), every?.el, ticks.map((t) => t.el), rest > 0 ? h("span", {}, `and ${some(rest)} more, which go with the tick for all of them`) : null) : null;
+  const nobody = added.n ? h("fieldset", { class: "md-pick" }, h("legend", {}, `Nobody typed ${added.n === 1 ? "this. Its own code did it" : "these. Its own code did them"}. Tick what should stay.`), every?.el, ticks.map((t) => t.el), rest > 0 ? h("span", {}, `and ${some(rest)} more, which go with the tick for all of them`) : null) : null;
   const el = mine.length || n || came.examples || added.n ? h("section", { class: "md-news" }, h("h3", {}, "What is in it now"),
     mine.length ? h("label", {}, keep, `Keep ${list(mine)}`) : null,
     n ? h("label", {}, began, `Keep ${n === 1 ? "1 example" : `${some(n)} examples`} you changed: ${list([...came.began.names, ...(n > came.began.names.length ? [`${some(n - came.began.names.length)} more`] : [])])}`) : null,

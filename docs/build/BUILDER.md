@@ -70,7 +70,7 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **Every entry says who put it there** (`came`, `lib/built/came.js`): somebody by hand, a spreadsheet by its name, or their Claude trying things out. The
   server says it from the way the thing came in, and nothing a piece sends has any part in it. What is changed by hand is theirs from then on.
 - **What their Claude made up is an example** (`lib/built/examples.js`). It comes in through `software_examples`, only into a draft. The page around the piece
-  says how many there are and takes only those away in one press. An example is on no Today, in no reminder and in no spreadsheet, it is called "Example 1" where the business numbers its own, and
+  says how many there are and takes only those away in one press. An example is on no Today, in no reminder and in no spreadsheet, it is called "Example 1" where what was sent could be one of the business's own numbers, and
   it gives its name up to anything of theirs. Paper says over each page that there are some.
 - **What makes a thing in a draft theirs is what they typed into it, and never a press or how long ago one was** (`assets/typed.js`). The frame tells the page
   what a person really put into each box, and the page sets that beside what the piece then saves. A change that holds something typed is theirs. One that
@@ -87,6 +87,9 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   meanwhile, or whose name is taken, is left out and counted out loud.
 - **Clear asks what should go**: what they typed, each sheet by its name, the examples, what nobody typed. What is left and still names an example is said.
 - **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
+- **A link in a draft follows the very thing it named** (`ties`, the key of it, kept on the tried entry alone). Renamed in the draft or in the version that
+  is on, the link says the new name. Gone, the link stays as it was written and names nothing, never another that came to have that name, and Turn it on
+  and Clear count it out loud. Once real, a link goes by the name, as every link in what is on does.
 - **A name may change on the way, and what names it follows.** What was taken out holds no name, so a thing entered again keeps the name it was given.
   Two that come to go by one name, a number given out meanwhile, a version that has things go by another property: in each case the links
   follow the thing itself (`follow` in `lib/built/tried.js`, the one place). A link to something that is left out is counted before the press
@@ -295,7 +298,7 @@ on with no policy, and is reached by the server only.
 | `built_kinds` | For each kind, the marks that say whose sight it takes (section 3). Only ever added to |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
 | `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `wrote` (what a sheet said where a box is empty or half read, section 9), `came` (who put it there, section 3), `rev`. One index gives a name to one thing among those that stand |
-| `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev`, and the examples, told apart by `came` |
+| `built_tried` | What was entered while trying a draft, over the real entry whose `rev` was `base_rev`, and the examples, told apart by `came`. `ties` holds the key of what each link named |
 | `built_reminded` | What each reminder last said of each thing: the day it was due, the morning, and whether it went to the outbox |
 | `built_numbers` | The next number of each kind Hubricon numbers |
 | `built_saves`, `built_changes` | Who saved what, and both sides of each change: the history, and undo |
