@@ -1013,7 +1013,7 @@ function mcpShow() {
   if (!d) return;
   if (mcpLast) {
     const m = $("[data-mcp-made]", d); m.innerHTML = mcpMade(mcpLast); m.hidden = false;
-    const state = $("[data-mcp-state]", d); if (state) state.textContent = "Your key is made. Copy your address, or the step for your AI, now: it shows only here.";
+    const state = $("[data-mcp-state]", d); if (state) state.textContent = "Your key is made. Copy the line for your AI now: it shows only here.";
     for (const b of d.querySelectorAll("[data-mcp-make], [data-mcp-off]")) b.hidden = false;
   }
   if (!d.open) d.showModal();

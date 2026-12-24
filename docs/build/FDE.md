@@ -134,11 +134,13 @@ tools/list is about 12 KB and the instructions keep only the rules. On the live 
 from about 14,900 tokens to 5,600, each counted once, and a modelled 8-turn session from about 87,600 to 36,100
 [inference: characters / 4, `scripts/mcp-tokens.mjs`; docs/history/PROGRESS.md has the table].
 
-The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_mcp.js`): Claude (Customize → Connectors → + → Add custom
+The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_mcp.js`): Claude Code first (since 2026-12-24, when Hagen decided the owner's own Claude
+Code builds with everything Hubricon knows of the business; before that no line for it was shown): one line to paste in a terminal, the key in a request
+header and never in an address, `claude mcp get hubricon` to check it, and the line that takes an older key off. It is named in plain words, with no mark of
+theirs and no sign-in of theirs in our app. Then Claude (Customize → Connectors → + → Add custom
 connector; the Free plan allows one custom connector), ChatGPT (chatgpt.com, Plugins → + → Add custom MCP server, on plans
 that allow custom connectors; no developer mode), Gemini (Settings → Connected Apps → Add a custom app; a personal Google
-account, in the US, 18 or over, in English) and any other assistant that takes a custom connector. No Cursor or Claude Code
-lines for an owner.
+account, in the US, 18 or over, in English) and any other assistant that takes a custom connector. No Cursor lines.
 
 The draft and ask stores (`supabase/migrations/20261212000002_connector_parts.sql`) have been in production since
 2026-12-13. A draft waits on Today for the owner ("The inbox", below); no screen sends one.

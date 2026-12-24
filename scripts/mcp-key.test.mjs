@@ -61,12 +61,13 @@ test("revoke says how many keys stopped working", async () => {
   assert.equal(r.client.company_name, "Birch & Co");
 });
 
-test("the message carries the link for Claude, ChatGPT, Gemini and any other assistant, no developer lines, and the password warning", async () => {
+test("the message carries the line for Claude Code, the link for Claude, ChatGPT, Gemini and any other assistant, and the password warning", async () => {
   const r = await issue(fakeDb(), "jane@acme.com", { makeKey: () => KEY });
   const text = message(r);
   assert.ok(text.includes(`https://www.hubricon.com/mcp/${KEY}`));
   for (const app of ["Claude", "ChatGPT", "Gemini", "Another assistant"]) assert.match(text, new RegExp(`\\n  ${app}: In `), app);
-  assert.doesNotMatch(text, /claude mcp add|mcpServers|"servers"|Cursor|VS Code|developer mode|bank statement/);
+  assert.ok(text.includes(`\n  claude mcp add --transport http --scope user hubricon https://www.hubricon.com/mcp --header "Authorization: Bearer ${KEY}"\n`)); assert.ok(text.indexOf("claude mcp add") < text.indexOf("  Claude: In "), "Claude Code first");
+  assert.doesNotMatch(text, /mcpServers|"servers"|Cursor|VS Code|developer mode|bank statement/);
   assert.match(text, /password to your business/);
   assert.match(text, /for Acme Goods/);
 });
