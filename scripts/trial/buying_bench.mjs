@@ -108,9 +108,10 @@ export const app = (week) => (d, state) => {
   const low = s.products.filter((p) => p.orderQty > 0);
   const lines = (xs, code) => xs.filter((x) => x.code === code);
   for (const p of low) {
-    const { check, about, facts } = lineOf(p, p.orderQty, { asOf, today, sales: lines(s.rows, p.code), bills: lines(read.bills, p.code), ordered: lines(read.pos, p.code).map((x) => x.qty) });
+    const { check, facts } = lineOf(p, p.orderQty, { asOf, today, sales: lines(s.rows, p.code), bills: lines(read.bills, p.code), ordered: lines(read.pos, p.code).map((x) => x.qty) });
     if (check) { state.t.odd++; state.t.looks.push(check.id); }
-    if (about) state.t.abouts.push(about.id);
+    // in how it was worked out, and no mark on the line
+    if (!check && p.about) state.t.abouts.push(p.about.id);
     for (const w of facts) state.t.facts.push(w.id);
     state.t.reads.push({ d, code: p.code, a_week: p.perWeek, pointed: ["pace", "stopped", "quiet", "season", "new", "once", "back", "one_sale"].includes(check?.id) });
   }
@@ -157,7 +158,7 @@ function main() {
   const boxes = all.reduce((t, r) => t + new Set(r.week.said.map((e) => e.key)).size, 0), again = all.reduce((t, r) => t + r.week.said.length, 0) - boxes;
   console.log(`how many are in one box was asked ${(boxes / all.length).toFixed(1)} times a run, once an item, and ${(again / all.length).toFixed(1)} times once more. The owner answers 1`);
   const why = (of) => { const by = new Map(); for (const r of all) for (const id of r.week[of]) by.set(id, (by.get(id) ?? 0) + 1); return [...by].sort((a, b) => b[1] - a[1]).map(([id, k]) => `${id} ${k}`).join(", "); };
-  console.log(`why a number is to be checked: ${why("looks")}. Said quietly as "about": ${why("abouts") || "none"}. Only said beside it: ${why("facts")}. Of ${all.reduce((s, r) => s + r.week.lines, 0).toLocaleString("en-US")} lines`);
+  console.log(`why a number is to be checked: ${why("looks")}. Said only in how it was worked out: ${why("abouts") || "none"}. Only said beside it: ${why("facts")}. Of ${all.reduce((s, r) => s + r.week.lines, 0).toLocaleString("en-US")} lines`);
   const wrong = (k) => all.reduce(([a, b], r) => [a + r.week.wrong[k][0], b + r.week.wrong[k][1]], [0, 0]), [a, b] = wrong("pointed"), [c, e] = wrong("rest");
   console.log(`the pace a line went by was wrong by half or more over the next 4 weeks: ${pct(a, b)} of ${b} pointed at for their sales, ${pct(c, e)} of the other ${e.toLocaleString("en-US")}`);
   const out = path.join(path.dirname(here), "../../.cache/trial");
