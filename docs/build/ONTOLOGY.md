@@ -569,11 +569,18 @@ Not yet: `/start`'s own page asks for the four columns by name, as before; only 
 
 A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
 place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
-is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
-A word with no figure in it (`CASH`) is no number. A number the same customer has again more than half a year on is another
-order, for numbers that start again each year: the earlier one is called by its first day too (`lib/model.js`).
-Where neither line has a number and the same item, for the same customer or supplier within a week, says another figure, nobody can
-tell a correction from a second order: the owner is asked before a line is kept, about each line, with one press where the answer is the same for them all.
+is written, and a paid date is taken. A word with no figure in it (`CASH`) is no number.
+**When a line takes another's place.** Without asking, only where the number, the customer (or supplier), the product and the day are the
+same; under a clear heading (`Invoice No`), also where the day moved by up to seven days. That wins over the place it has in the
+file: last week's last invoice at the top of this week's file is that invoice put right. Everything else that could be a correction or a
+second order is asked before a line is kept, line by line, with one press where the answer is the same for them all: the same number farther
+off, or under a heading that only suggests a number, or no number and the same item within a week. Where most of a file's numbers come back
+like that, the column is asked about, not the lines. Where most come back after half a year, numbers start again each year, and they are new
+orders: the earlier one is called by its first day too (`lib/model.js`).
+**Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
+sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
+`scripts/trial/nothing_lost.test.mjs` holds this over made-up shops, whatever column they pick and whatever order their files come in.
+An invoice billed over several days, some of them paid, still owes the others.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the

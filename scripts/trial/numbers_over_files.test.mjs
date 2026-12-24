@@ -145,3 +145,84 @@ test("CASH under a clear heading is no number, and numbers that start again each
     assert.equal(ontologyOf(await year.inputs()).things("order").length, 4);
   }
 });
+
+const CLEAR = ["Customer", "Invoice No", "Invoice Date", "Due Date", "Paid Date", "Product", "Qty", "Unit Price", "Amount"];
+const bill = (who, no, day, what, qty, paid = "") => [who, no, day, later(day, 30), paid, what, qty, 10, qty * 10];
+const total = (is) => is.rows.reduce((t, r) => t + r.cents, 0) / 100;
+
+test("two columns that both come back: neither is chosen for them, the answer holds for both, and every week is right", async () => {
+  const co = await company(), sent = [];
+  for (let k = 0; k < 5; k++) {
+    const w = week(k, (_k, i) => `C-10${i}`).map((x, i) => ({ ...x, row: [...x.row, `88${i}1`] }));
+    sent.push(...w);
+    await co.send(`week-${k}.csv`, csv([...SALES, "Ref", "No"], w.map((x) => x.row)));
+    const is = await co.inputs();
+    assert.deepEqual([is.rows.length, owedOf(is)], [sent.length, sent.filter((x) => !x.paid).reduce((t, x) => t + x.usd, 0)], `week ${k}`);
+  }
+  assert.equal(co.asked.length, 1, "asked once, of both");
+  const { pick } = co.asked[0];
+  assert.deepEqual([pick.also, pick.headings, pick.not.map((n) => n.heading), pick.examples.No], [{ invoice: "" }, ["Ref", "No"], ["Ref", "No"], ["8801", "8811", "8821"]]);
+  assert.equal(pick.does, "Lines with a number you already have take the old line's place.");
+});
+
+test("the one column that holds over every file is chosen for them beside the one that doesn't", async () => {
+  const co = await company();
+  for (let k = 0; k < 2; k++) await co.send(`week-${k}.csv`, csv([...SALES, "Ref", "Number"], week(k, (_k, i) => `C-10${i}`).map((x, i) => [...x.row, `INV-${k * 10 + i + 700}`])), "Number");
+  assert.deepEqual(co.asked.map((a) => a.pick.also), [{ invoice: "Number" }]);
+  assert.deepEqual((await co.inputs()).rows.map((r) => r.invoice).slice(0, 5), ["INV-700", "INV-701", "INV-702", "INV-703", "INV-710"], "the first file's lines are read by it too");
+});
+
+test("a column wrongly said to be the number loses nothing: lines are asked about, and taking the answer back brings back all of it, dates paid too", async () => {
+  const co = await company(), sent = [];
+  for (let k = 0; k < 4; k++) {
+    const w = week(k, (_k, i) => `C-10${i}`), text = csv([...SALES, "Ref"], w.map((x) => x.row));
+    sent.push(...w);
+    // the owner presses the wrong answer to everything: it is the number, and each line is the old one put right
+    let r = await co.post({ file: { name: `week-${k}.csv`, text } });
+    for (let n = 0; !r.data.moved && n < 4; n++) r = await co.post({ file: { name: `week-${k}.csv`, text, picks: { ...r.data.pick.picks, ...(r.data.pick.numbers ? { numbers: "yes", invoice: "Ref" } : {}), ...Object.fromEntries((r.data.pick.fixes ?? []).map((f) => [`fix_${f.line}`, "yes"])) } } });
+    assert.equal(r.status, 200);
+  }
+  assert.equal((await co.inputs()).rows.length, 4, "as they said it: four invoices");
+  const said = (await co.post({ number: { kind: "invoices", heading: "Ref", is: false } })).data.said;
+  assert.match(said, /12 lines whose places were taken are back/);
+  const is = await co.inputs(), truth = sent.reduce((t, x) => t + x.usd, 0);
+  assert.deepEqual([is.rows.length, total(is), owedOf(is)], [16, truth, sent.filter((x) => !x.paid).reduce((t, x) => t + x.usd, 0)]);
+  // and the other way again, as often as they like
+  await co.post({ number: { kind: "invoices", heading: "Ref", is: true } });
+  assert.equal((await co.inputs()).rows.length, 4);
+  await co.post({ number: { kind: "invoices", heading: "Ref", is: false } });
+  assert.deepEqual([(await co.inputs()).rows.length, total(await co.inputs())], [16, truth]);
+});
+
+test("an invoice under its own number again: the same day or within the week it is put right, farther off they are asked", async () => {
+  for (const [away, asks] of [[0, 0], [7, 0], [8, 1], [56, 1], [190, 1]]) for (const same of [true, false]) {
+    const co = await company(), day = later("2025-10-06", away);
+    await co.send("a.csv", csv(CLEAR, [bill("Ash Mill", 101, "2025-10-04", "Bolt", 2), bill("Dell Works", 102, "2025-10-06", "Pin", 5), bill("Bay Cab", 103, "2025-10-08", "Nut", 3)]));
+    const text = csv(CLEAR, [bill("Ash Mill", 201, later(day, 1), "Bolt", 4), bill("Dell Works", 102, day, "Pin", 3), bill("Bay Cab", 203, later(day, 2), "Nut", 6)]);
+    const r = await co.post({ file: { name: "b.csv", text } }), fixes = r.data.pick?.fixes ?? [];
+    assert.equal(fixes.length, asks, `${away} days`);
+    if (asks) {
+      assert.match(fixes[0].said, /^Dell Works, Pin, 102: you had \$50\.00 on Oct 6, 2025\. This file says \$30\.00 on .* Same one, or two\?$/);
+      assert.equal((await co.post({ file: { name: "b.csv", text, picks: { [`fix_${fixes[0].line}`]: same ? "yes" : "no" } } })).status, 200);
+    }
+    const is = await co.inputs(), dell = is.rows.filter((x) => x.who === "Dell Works");
+    assert.deepEqual(dell.map((x) => [x.cents, x.over?.row.cents]), asks && !same ? [[5000, undefined], [3000, undefined]] : [[3000, 5000]], `${away} days, ${same}`);
+  }
+});
+
+test("last week's last invoice, put right at the top of this week's file, is that invoice, and the old line is kept beside it", async () => {
+  const co = await company();
+  await co.send("a.csv", csv(CLEAR, [bill("Ash Mill", 101, "2026-05-04", "Bolt", 2), bill("Dell Works", 103, "2026-05-08", "Pin", 5)]));
+  await co.send("b.csv", csv(CLEAR, [bill("Dell Works", 103, "2026-05-08", "Pin", 3), bill("Bay Cab", 104, "2026-05-11", "Bolt", 4)]));
+  assert.deepEqual([co.asked.length, total(await co.inputs())], [0, 90]);
+  // the wrong file taken out again: the old figure is back
+  await co.post({ take_out: { kind: "invoices" } });
+  assert.deepEqual([total(await co.inputs()), (await co.inputs()).rows.some((r) => r.over)], [70, false]);
+});
+
+test("an invoice billed over two days, one of them paid, still owes the other", async () => {
+  const co = await company();
+  await co.send("a.csv", csv(CLEAR, [bill("Ash Mill", 101, "2026-05-04", "Bolt", 2, "2026-05-10"), bill("Bay Cab", 102, "2026-05-06", "Nut", 1, "2026-05-10"), bill("Bay Cab", 102, "2026-05-06", "Pin", 1)]));
+  await co.send("b.csv", csv(CLEAR, [bill("Ash Mill", 101, "2026-05-12", "Nut", 4), bill("Bay Cab", 105, "2026-05-13", "Pin", 1, "2026-05-14")]));
+  assert.equal(owedOf(await co.inputs()), 40);
+});
