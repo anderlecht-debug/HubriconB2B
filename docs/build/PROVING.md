@@ -189,18 +189,18 @@ ordinary kind: a shelf filled when it runs low that never holds fewer than none,
 from it. They buy by the unit they sell, by the case with the case written in the unit, in the name or nowhere, pairs by the dozen, a material by the bag, kilos
 against pounds. A quarter keep no purchase orders, some suppliers bill days late, and some bills are dated after the last sale. A stopper is a line
 with no mark that is at least twice or at most half of what is right, and over $250 off [sourced: scripts/trial/ordinary_bench.mjs] or out before the next order comes. The figures
-are of 2026-12-23, on 3,000 shops [measured] [count], `--from 50001`:
+are of 2026-12-23, on 5,000 shops [measured] [count], `--from 9600001`, seeds not looked at while the rules were made:
 
 | | The bar | Measured | Basis |
 |---|---|---|---|
-| Shops with a stopper | 1 in 100 at most | 3 of 3,000 | [measured: on invented shops] [count] |
-| The worst of its situations, stoppers of its lines | never every time | 3 of 60, where an item sells faster of late | [measured: on invented shops] [count] |
-| Right lines that say "Check the number" | 1 in 20 at most | 30 of 1,325 | [measured: on invented shops] [count] |
+| Shops with a stopper | 1 in 100 at most | 2 of 5,000 | [measured: on invented shops] [count] |
+| The worst of its situations, stoppers of its lines | never every time | 2 of 86, where an item sells faster of late | [measured: on invented shops] [count] |
+| Right lines that say "Check the number" | 1 in 20 at most | 54 of 2,234 | [measured: on invented shops] [count] |
 
-Bought by the unit it is sold in, how many are in a box was asked of 8 of 5,680 items [measured: on invented shops] [count].
-Any question at all was asked of 1,628 of 12,000 items, most of them packs no file gives the size of [measured: on invented shops] [count]. Of 793 shops that keep no purchase orders, 237 more had a line of that size only because goods were on their way that no file
-names: each such line says to take off what is on its way [measured: on invented shops] [count]. With `--answered` the owner has said what is, and 9 of 3,000 fresh shops have a stopper
-[measured: on invented shops] [count]. In 10 shops an item that should have been ordered was left off with nothing said: 5 sold faster of late, 4 are sold by the case and were counted by the one [measured: on invented shops] [count].
+Bought by the unit it is sold in, how many are in a box was asked of 26 of 9,498 items [measured: on invented shops] [count].
+Any question at all was asked of 2,766 of 20,000 items, most of them packs no file gives the size of [measured: on invented shops] [count]. Of 1,232 shops that keep no purchase orders, 369 more had a line of that size only because goods were on their way that no file
+names: each such line says to take off what is on its way [measured: on invented shops] [count]. With `--answered` the owner has said what is, and 15 of 5,000 other shops, `--from 9700001`, have a stopper
+[measured: on invented shops] [count]. 15 items that should have been ordered were left off with nothing said [measured: on invented shops] [count].
 
 `node scripts/trial/crude_bench.mjs` asks what the second sum (`lib/crude.js`) is worth on those shops. One mistake is put into
 the app's own reading of an item and none into the files. The figures are of 2026-12-23, on 1,000 shops [measured] [count], `--from 8300001`:

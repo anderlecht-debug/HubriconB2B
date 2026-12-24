@@ -44,11 +44,11 @@ gaps disagree with this order, theirs win.
 - **Before, ordering once a week from the app was worse than the owner.** The app's low list was made for someone who
   looks every day, and sold 7.7% to 18.5% of lines short [measured]. Orders now last until next week's would arrive.
 - **A person has 2.9 lines to judge on a Monday, of 20.1 ordered [measured] [count].** Before, all 10.2 lines on the list, with none pointed at.
-  Of 9,404 lines in the runs [measured] [count], the reasons for a mark are these. An order marked in long after it was due, with a count in between: 592 [measured] [count].
-  Last year's season: 358 [measured] [count]. An order that is overdue: 233 [measured] [count]. One due near the count: 174 [measured] [count]. A sale there twice: 17 [measured] [count].
+  Of 9,404 lines in the runs [measured] [count], the reasons for a mark are these. An order marked in long after it was due, with a count in between: 589 [measured] [count].
+  Last year's season: 358 [measured] [count]. An order that is overdue: 217 [measured] [count]. One due near the count: 167 [measured] [count]. A sale there twice: 1 [measured] [count]. A count that can't be in the unit it sells in: 2 [measured] [count].
   The second sum (`lib/crude.js`): 1 [measured] [count].
   The first reason came with the stricter rules; before them it was 1.9 lines on a Monday [measured] [count]. These companies
-  have no seasons in them, so the second is noise here. Another 139 say "About" [measured] [count].
+  have no seasons in them, so the second is noise here. None says "About" [measured] [count]. How many are in one box is asked of 1 item in 3 runs [measured] [count], and the owner answers it.
   Presses did not change: 2 [measured] [count]. At 10 seconds a line that is 1.7 minutes before and 0.5 minutes now [inference, nobody was timed].
 - **The lines pointed at for their sales are a little riskier, and most are fine.** The pace was wrong by half or
   more in 6.0% of them, against 3.4% of the rest [measured].
