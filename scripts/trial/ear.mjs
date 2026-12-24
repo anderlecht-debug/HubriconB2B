@@ -176,6 +176,9 @@ export function kindOf(own) {
     never_bought: "never", biggest: "biggest", quotes: "quotes", margin_fell: "margin", slow_payers: "slowpay", ordering_less: "less", opened: "opened", cost_up_price_not: "margin" }[own.recipe] ?? "other";
   if (own.reading) return { slipping: "quiet", lapsed: "quiet", stale_prices: "margin", slow_payers: "slowpay", supplier_rises: "supplier", running_low: "stock", dropped: "dropped" }[own.reading] ?? "other";
   if (own.measure) return { days_past_usual: "quiet", days_since_order: "quiet", spend_change_pct: "less", days_to_pay: "slowpay", days_since_item: "item", item_fit_pct: "never", days_of_stock: "stock" }[own.measure] ?? "other";
+  // "no welding wire since June 1" and "no order since June 1", read off what the list goes by
+  if (own.tool?.where?.some((c) => /_since$/.test(c.property) && c.op === "=" && c.value === 0)) return "item";
+  if (own.tool?.of === "customer" && own.tool.where?.length === 1 && own.tool.where[0].property === "last_order" && own.tool.where[0].op === "<") return "quiet";
   if (own.tool) return JSON.stringify(own.tool.blocks).includes("margin_pct") && own.name.startsWith("Margin") ? "margin" : "other";   // lib/own_asks.js
   // the two lists a number said out loud becomes a query for (lib/own_propose.js carrying)
   if (own.query) return own.query.where.some((w) => w.field === "margin_pct") ? "margin" : own.query.table === "accounts" && own.query.where.some((w) => w.field === "orders") ? "opened" : "other";
