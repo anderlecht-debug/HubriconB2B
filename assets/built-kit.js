@@ -119,23 +119,33 @@ function table(el, { rows: every, columns, onOpen, empty, most = 200, find = fal
     i.addEventListener("input", pickOut); outer.replaceChildren(i, box); pickOut(); if (typing) i.focus({ preventScroll: true });
   } else draw();
 }
-/** Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "time" | "yes/no" | "pick", choices, options, value, required, hint }]. onSave gets { id: value }. */
+/** What stands where somebody was asked and gave no answer, on the screen and on paper: a blank could be taken for a no, or for a fault. */
+const given = (v, type) => said(v, type) || "Not given";
+const picksTwo = (f) => f.type === "yes/no" && (Boolean(f.required) || f.last != null);
+/**
+ * Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "time" | "yes/no" | "pick", choices, options, value, last, required, hint }].
+ * onSave gets { id: value }, null for what nobody answered. value is what this one holds already. last is what was said another time: it stands beside an
+ * empty box, and is an answer only once somebody presses for it. A yes/no is a tick; with last, or when it is required, it is a pick of the two, so no
+ * answer is never taken for a no.
+ */
 function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = "Remove" }) {
   const box = at(el), wrong = h("p", { class: "k-wrong", role: "alert" }), boxes = new Map();   // by id here: a form's own list has names of its own, such as item
   const input = (f) => {
     const id = `f-${f.id}-${Math.random().toString(36).slice(2, 7)}`, common = { id, name: f.id, required: Boolean(f.required) };
+    const two = picksTwo(f), choices = two ? [["yes", "Yes"], ["no", "No"]] : f.choices, now = two && f.value != null ? (f.value ? "yes" : "no") : f.value, was = f.last == null || f.last === "" || f.value != null ? null : f.last;
     let i;
-    if (f.choices) i = h("select", common, f.required && f.value != null ? null : h("option", { value: "" }, f.required ? "Pick one" : "None"), f.choices.map((c) => { const [v, t] = Array.isArray(c) ? c : [c, c], o = h("option", { value: v }, t); o.selected = v === f.value; return o; }));
-    else if (f.type === "long") i = h("textarea", { ...common, rows: 3, value: f.value ?? "" });
+    if (choices) i = h("select", common, f.required && now != null ? null : h("option", { value: "" }, f.required ? "Pick one" : was != null || two ? "Not given" : "None"), choices.map((c) => { const [v, t] = Array.isArray(c) ? c : [c, c], o = h("option", { value: v }, t); o.selected = v === now; return o; }));
+    else if (f.type === "long") i = h("textarea", { ...common, rows: 3, value: f.value ?? "", placeholder: was != null ? "Not given" : null });
     else if (f.type === "yes/no") { i = h("input", { ...common, type: "checkbox", required: false }); i.checked = f.value === true; }
-    else i = h("input", { ...common, type: f.type === "date" ? "date" : f.type === "time" ? "datetime-local" : "text", inputmode: ["number", "money"].includes(f.type) ? "decimal" : null, value: f.type === "time" ? (f.value ?? "").slice(0, 16) : f.value ?? "", list: f.options ? `${id}-l` : null, autocomplete: "off" });
+    else i = h("input", { ...common, type: f.type === "date" ? "date" : f.type === "time" ? "datetime-local" : "text", inputmode: ["number", "money"].includes(f.type) ? "decimal" : null, value: f.type === "time" ? (f.value ?? "").slice(0, 16) : f.value ?? "", list: f.options ? `${id}-l` : null, autocomplete: "off", placeholder: was != null ? "Not given" : null });
     boxes.set(f.id, i);
-    return h("div", { class: `k-field${f.type === "yes/no" ? " is-check" : ""}` }, h("label", { for: id }, f.label), i, f.options ? h("datalist", { id: `${id}-l` }, f.options.slice(0, 2000).map((o) => h("option", { value: o }))) : null, f.hint ? h("p", { class: "k-hint" }, f.hint) : null);
+    const put = () => { i.value = two ? (was ? "yes" : "no") : f.type === "time" ? was.slice(0, 16) : was; i.dispatchEvent(new Event("input", { bubbles: true })); i.dispatchEvent(new Event("change", { bubbles: true })); focus(i); }, told = was == null ? "" : two || !choices ? said(was, f.type) : [choices.find((c) => (Array.isArray(c) ? c[0] : c) === was) ?? was].flat().at(-1);
+    return h("div", { class: `k-field${f.type === "yes/no" && !two ? " is-check" : ""}` }, h("label", { for: id }, f.label), i, f.options ? h("datalist", { id: `${id}-l` }, f.options.slice(0, 2000).map((o) => h("option", { value: o }))) : null, was != null ? h("p", { class: "k-hint k-last" }, `Last time: ${told}`, h("button", { type: "button", class: "k-same", onClick: put }, "Same as last time")) : null, f.hint ? h("p", { class: "k-hint" }, f.hint) : null);
   };
   const go = h("button", { type: "submit", class: "k-btn is-main" }, save), el2 = h("form", { class: "k-form", novalidate: true, onSubmit: async (e) => {
     e.preventDefault(); wrong.textContent = "";
     const out = {};
-    for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no") { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a ${f.type === "time" ? "day and a time" : "day"}.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else out[f.id] = f.type === "time" && v && v === f.value?.slice(0, 16) ? f.value : v || null; }
+    for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no" && !picksTwo(f)) { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a ${f.type === "time" ? "day and a time" : "day"}.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else if (picksTwo(f)) out[f.id] = v ? v === "yes" : null; else out[f.id] = (f.type === "time" && v && [f.value, f.last].find((x) => x?.slice(0, 16) === v)) || v || null; }
     go.disabled = true;
     hold(out); try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
   } }, fields.map(input), h("div", { class: "k-form-end" }, wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : box.closest(".k-side") ? button("Cancel", () => box.closest(".k-side").querySelector("[data-close]").click()) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null)));
@@ -189,4 +199,4 @@ const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }
 
 // for the frame around the piece (built-frame.html) and its spreadsheet (built-paper.js): what came as kept, and any other figure to the cent
 Object.defineProperty(window, "kept", { value: Object.freeze({ hold, toCent: (n) => (full(n) ? n : worked(n)) }), writable: false, configurable: false });
-Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, chart, open, ask, notice, history, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });
+Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, given, chart, open, ask, notice, history, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });

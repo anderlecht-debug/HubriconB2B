@@ -8,7 +8,7 @@ It runs on the trial server (`scripts/trial/serve.mjs`) and is off on the live s
 
 ## 1. A piece
 
-Files, and nothing else: `manifest.json`, `index.html` (markup only), `style.css`, `app.js`, `checks.js`. At most 200,000
+Files, and nothing else: `manifest.json`, `index.html` (markup only), `style.css`, `app.js`, `checks.js`, `answers.json` (what the owner asked for, answered: section 5). At most 200,000
 characters together. Each write makes a new version. A piece has a draft, a version that is on, or both.
 
 ## 2. The manifest
@@ -144,6 +144,9 @@ What is the person's own stays theirs, whatever a piece does:
   One that makes more than 20 in two seconds is stopped. `hub.open` needs a press, and one press opens one thing. Whatever a piece does in
   one press, at most one step is left for Back: the page takes the others out before it opens anything.
 
+A form (`kit.form`) can show what was said last time (`last`) beside an empty box, with a button that takes it. It is an answer only once somebody presses that. What nobody
+answered comes as null, and `kit.given` says it as "Not given". A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
+
 ## 4. What is refused
 
 The frame is `/built-frame`, a small file of ours in an `<iframe sandbox="allow-scripts">`. It has no cookies, storage,
@@ -188,7 +191,7 @@ turns software on.
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list. Never a line of one |
-| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them |
+| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
 | `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything that doesn't fit (wider than the screen, columns
@@ -199,13 +202,29 @@ out of time is said to be that, never a fault. Everything a run drew or said, as
 answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run, and with another piece on the open
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
+### What the owner asked for
+
+`lib/built/asked.js`. The request stays with the piece as it was written (`asked` on `built_pieces`), and each later one is added after it; none is ever
+changed. Each says whether the owner typed those words in Build or their Claude passed them on. `build_guide` lists what was last typed in Build.
+
+- **Their Claude answers it in `answers.json`**, a file of the version: each thing asked, quoted in the owner's own words, with one of `how` and the name of the
+  check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.
+- **The server looks at what can be looked at.** Each quote stands in the request. Nothing of the request is left without a line, but for small words. A quote that
+  takes in several things at once has to be taken apart. Each named check is in the manifest, passed in the last run of this version, and looked at something.
+- **Eight questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
+  says, what is closed, all about one thing, what a printed page belongs to, three times the size, a mistake. Each is answered yes, no or doesn't apply, in a line.
+- **Until all of that holds, `software_check` says NOT FINISHED** and what is open. It says the same when the piece could not be run.
+- **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, what nothing is said about, then what it does with how its check went,
+  then each no among the eight. It is marked as their Claude's own account. Open lines never stop the owner.
+- **What this can't see**: whether a check is a good one, whether an answer is true, and whether the words passed on by their Claude are all the owner said.
+
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
 `lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Build
 while the welcome is still up.
 
 ## 6. Turning it on, putting it back, and when it breaks
 
-- **Turn it on begins with what is new since the last one**, in words (`lib/built/news.js`): who can open it, what it reads and changes, each reminder that comes or goes, each property
+- **Turn it on begins with what the owner asked for** (section 5), then what is new since the last one, in words (`lib/built/news.js`): who can open it, what it reads and changes, each reminder that comes or goes, each property
   and choice. Then who loses it, the figures in the code, and what may be money.
 - **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
   have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
@@ -247,7 +266,7 @@ on with no policy, and is reached by the server only.
 | Table | Holds |
 |---|---|
 | `built_business` | One line a business: the line every write waits its turn on, the counts ids are made from, the stamp, when a Build screen was last open, and the last morning its reminders were looked at |
-| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `rev`, when it was taken out |
+| `built_pieces` | Name, which version is on and which is a draft, the ones on before, `hide_money`, `let_in`, `remind_to`, `asked`, `rev`, when it was taken out |
 | `built_kinds` | For each kind, the marks that say whose sight it takes (section 3). Only ever added to |
 | `built_versions` | Each version's manifest and files, whole. `json` and not `jsonb`, which would sort a manifest's properties |
 | `built_entries` | Everything entered, taken out or not: the row, who and when, `signed`, `books`, `brought` (numbers of the owner's own), `rev`. One index gives a name to one thing among those that stand |
@@ -343,6 +362,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   under it or round it counts as something on the page; a page with neither words nor lines is empty, and that is said.
 - **A row stands again at the top of each page only where the piece says it is a heading**: `th`, `thead`, `role="columnheader"`, or a `header` outside the
   lines of the list, with no title and no figure in it. Any other first row, bold or not, is printed once. A list without one has no headings on its second page.
+- **A sheet that runs over several pages says at the top of each what it belongs to**: its own heading and the short lines beside or under it, before its first list,
+  table or figure; without any, the piece's name. Nobody has to write that. It stands in the edge of the page, which Chrome and Edge print and Safari and Firefox don't yet.
 - **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a
   canvas, a shape drawn with `use`, and which of two things that already stood over each other was meant to be read.
 - **Type keeps the size it has on the screen**, up to what fits on the paper, so a label can be big. Columns of a `kit.table` that were given shares of the width

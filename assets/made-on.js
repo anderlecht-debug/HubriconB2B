@@ -11,6 +11,25 @@ const tick = (id, on, ...label) => { const box = h("input", { type: "checkbox", 
 /** A press that was refused is said where it was made, once. */
 const refuse = (el, words) => { el.querySelector("[role=alert]")?.remove(); el.append(h("p", { class: "md-warn", role: "alert" }, words ?? LOST)); };
 
+/**
+ * What the owner asked for beside their Claude's answer to it (lib/built/asked.js): first what can't be, then what isn't yet, what nothing is said about,
+ * and what it does. It stops nobody from turning the piece on. Whose words are whose stays plain: both stand in quotes under their own heading.
+ */
+export function askedPart(a) {
+  if (!a) return null;
+  const by = (s) => a.lines.filter((x) => x.state === s), row = (words, says, check = "") => h("tr", {}, h("td", {}, quoted(words)), h("td", {}, says), h("td", {}, check)), no = a.general.filter((g) => g.is === "no"), many = a.general.length;
+  const went = (x) => (x.ran === true ? "Passed" : x.ran === null ? "Not run yet" : x.ran === "idle" ? "Looks at nothing" : x.check ? "Didn't pass" : "None"), rows = [
+    ...by("cant").map((x) => row(x.words, ["Can't be done. ", quoted(x.say)])), ...by("not_yet").map((x) => row(x.words, ["Not yet. ", quoted(x.say)])), ...a.left.map((x) => row(x, "Your Claude says nothing about this.")),
+    ...by("does").map((x) => row(x.words, quoted(x.say), went(x))), ...by("about").map((x) => row(x.words, ["Noted. ", quoted(x.say)]))];
+  const nos = no.length ? h("ul", {}, no.map((g) => h("li", {}, `${g.no}. `, quoted(g.say)))) : null;
+  return h("section", { class: "md-asked" }, h("h3", {}, "What you asked for"),
+    !a.asked.length ? h("p", {}, "Your Claude hasn't handed in what you asked for, so this can't be set beside it.") : [
+      h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "You asked"), h("th", {}, "Your Claude's answer"), h("th", {}, "Its check"))), h("tbody", {}, rows)), nos,
+      h("details", {}, h("summary", {}, "Read all you asked for"), a.asked.map((x) => h("p", { class: "md-words" }, x.text, h("span", {}, x.from === "build" ? "You typed this in Build." : "As your Claude passed it on."))))],
+    a.asked.length && many < a.questions ? h("p", {}, "Your Claude hasn't answered all of the questions we ask about every piece.") : null,
+    a.asked.length ? h("p", { class: "md-none" }, "This is your Claude's own account. Hubricon sees whether a check ran and passed, not whether it is a good one.") : null);
+}
+
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
 export function onBox({ data, post, done, close, reminds = null }) {
   const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
@@ -24,7 +43,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
   const apart_ = s.typed && s.changes.length ? s.shut.staff.filter((p) => !s.shut.people.some((x) => x.id === p.id && (!x.typed || x.open || x.lost))).map((p) => ({ ...tick(`md-w-${p.id}`, true, p.name), p })) : [], without = apart_.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Who can still open it, with that left out?"), apart_.map((a) => a.el)) : null;
   /** What is typed in and still counts as money, and the roles it is hidden from, as the ticks stand. */
   const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
-  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`),
+  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), askedPart(s.asked),
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),
