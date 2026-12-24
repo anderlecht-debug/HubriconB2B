@@ -173,7 +173,7 @@ What is the person's own stays theirs, whatever a piece does:
   one press, at most one step is left for Back: the page takes the others out before it opens anything.
 
 A form (`kit.form`) can show what was said last time (`last`) beside an empty box, with a button that takes it. It is an answer only once somebody presses that. What nobody
-answered comes as null, and `kit.given(value, type, property)` says it as "Not given", or as "Hidden" where this person may not see that property. A box named for a property they may not see is shut, says Hidden, and is not among the values, so the form can still be handed in. A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
+answered comes as null, and `kit.given(value, type, property)` says it as "Not given", or as "Hidden" where this person may not see that property. Money without its property named says "Not given, or hidden from you" where something is hidden from them. A box named for a property they may not see is shut, says Hidden, and is not among the values, so the form can still be handed in. A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
 
 ## 4. What is refused
 

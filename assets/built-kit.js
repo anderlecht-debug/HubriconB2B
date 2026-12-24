@@ -120,8 +120,8 @@ function table(el, { rows: every, columns, onOpen, empty, most = 200, find = fal
   } else draw();
 }
 /** What stands where somebody was asked and gave no answer, on the screen and on paper: a blank could be taken for a no, or for a fault. */
-const given = (v, type, name) => said(v, type) || (name != null && away(name) ? "Hidden" : "Not given");
-// What this person may not see, by kind, as each read says it (built-frame.html). A property is hidden where a kind that has it hid it and none showed it.
+const given = (v, type, name) => said(v, type) || (name != null ? (away(name) ? "Hidden" : "Not given") : type === "money" && [...unseen.values()].some((k) => k.hid.size) ? "Not given, or hidden from you" : "Not given");
+// Money whose property isn't named could be either, and says so. What this person may not see, by kind, as each read says it (built-frame.html). A property is hidden where a kind that has it hid it and none showed it.
 const unseen = new Map(), away = (p) => { const has = [...unseen.values()]; return has.some((k) => k.hid.has(p)) && !has.some((k) => k.shown.has(p)); };
 const hides = (kind, hidden, rows) => { const hid = new Set(hidden ?? []); unseen.set(kind, { hid, shown: new Set(Object.keys(rows?.[0] ?? {}).filter((p) => !hid.has(p))) }); };
 /** A box for what this person may not see is shut, says so, and asks nothing: it can't be needed of them, and an empty one would be handed in as "none". */
