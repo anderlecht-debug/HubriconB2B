@@ -49,6 +49,39 @@ def cmd_clients(_args):
 EXPORT_TABLES = (
     "uploads", "directives", "invoices", "consents", "client_emails",
 )
+# The software their own Claude wrote and everything entered in it, taken out or
+# not (supabase/migrations/20261223000002_owner_software.sql), each with the
+# column it is read in order of. What only runs it (counts, held files) is left out.
+SOFTWARE_TABLES = {
+    "built_pieces": "seq", "built_versions": "seq", "built_entries": "seq", "built_tried": "seq",
+    "built_numbers": None, "built_saves": "n", "built_changes": "seq", "built_sheets": "n", "built_failures": "seq",
+    "built_reminded": "seq",
+}
+
+
+def _write_software(z, tables: dict[str, list[dict]], manifest: list[str]) -> None:
+    """Their software as they would open it: each version's own files in a folder,
+    and each kind of thing entered as one sheet with a column for each property."""
+    names = {p["id"]: f"{re.sub(r'[^a-z0-9]+', '-', p['name'].lower()).strip('-') or 'piece'}-{p['id']}"
+             for p in tables.get("built_pieces", [])}
+    for v in tables.get("built_versions", []):
+        folder = f"software/{names.get(v['piece_id'], v['piece_id'])}/version-{v['n']}"
+        for name, text in (v.get("files") or {}).items():
+            z.writestr(f"{folder}/{re.sub(r'[^A-Za-z0-9._-]', '_', name)}", text)
+    kinds: dict[str, list[dict]] = {}
+    for e in tables.get("built_entries", []):
+        kinds.setdefault(e["kind"], []).append({
+            **(e.get("row") or {}), "_name": e["name"], "_entered_by": e.get("made_by"),
+            "_entered_at": e.get("made_at"), "_taken_out_at": e.get("gone_at"),
+            "_signed": e.get("signed"),
+            **({"_as_written": e["wrote"]} if e.get("wrote") else {}),   # what their sheet said where a box is empty
+            **({"_came_from": f"{e['came'].get('name')}"} if (e.get("came") or {}).get("way") == "sheet" else {})})
+    for kind, rows in sorted(kinds.items()):
+        z.writestr(f"software/entered/{re.sub(r'[^A-Za-z0-9_-]', '_', kind)}.csv", _rows_to_csv(rows))
+    if names:
+        manifest.append(f"  software/ — {len(names)} piece(s) of your own software, every version's files, and "
+                        f"{sum(map(len, kinds.values()))} thing(s) entered in them, taken out or not")
+
 
 def _rows_to_csv(rows: list[dict]) -> str:
     import csv
@@ -104,6 +137,26 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
                 continue
             z.writestr(f"tables/{table}.csv", _rows_to_csv(rows))
             manifest.append(f"  tables/{table}.csv — {len(rows)} row(s)")
+
+        software: dict[str, list[dict]] = {}
+        for table, order in SOFTWARE_TABLES.items():
+            try:
+                # a version holds its files whole, so few at a time
+                software[table] = dbmod.fetch_all(db, table, client_id, page=50 if table == "built_versions" else 1000,
+                                                  order=order)
+            except Exception as err:
+                manifest.append(f"  {table}: unavailable ({str(err)[:80]})")
+                continue
+            if table == "built_tried":
+                # lines their own Claude made up to show a draft at work are nothing of the business's
+                made_up = [r for r in software[table] if (r.get("came") or {}).get("way") == "claude" and not r["came"].get("changed")]
+                software[table] = [r for r in software[table] if r not in made_up]
+                if made_up:
+                    manifest.append(f"  {len(made_up)} made-up example(s) in software not turned on yet: left out")
+            if software[table]:
+                z.writestr(f"tables/{table}.csv", _rows_to_csv(software[table]))
+                manifest.append(f"  tables/{table}.csv — {len(software[table])} row(s)")
+        _write_software(z, software, manifest)
 
         if files:
             uploads = db.table("uploads").select("*").eq("client_id", client_id).execute().data

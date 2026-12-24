@@ -6,7 +6,7 @@
  *   connectorDb({ db, store, id, business, now })   -> { rpc }, as Supabase's client answers one
  *
  *   assistant(link)                                 -> { start(), tools(), use(tool, args) }: an MCP client with nothing behind it,
- *        speaking the protocol over HTTP to the link the app gave. use resolves to { ok, says }: what the tool answered
+ *        speaking the protocol over HTTP to the link the app gave. use resolves to { ok, says, images }: what the tool answered
  *
  * What it answers follows the migrations: the key by its hash (mcp_auth, with the line it writes in the log), the files
  * (mcp_hubris), a change proposed (mcp_change_propose, with its limits, its one-at-a-time and its thirty days), a
@@ -26,7 +26,7 @@ export function connectorDb({ db, store, id, business, now }) {
       return [{ client_id: id, company_name: business, status: "active", key_id: "invented" }];
     },
     async mcp_hubris() {
-      const c = store.inputsOf[id] ?? {}, held = await store.inputs(id);
+      const c = store.inputsOf[id] ?? {}, held = c.setup ? await store.inputs(id).catch(() => ({})) : {};   // as the database answers it: with no file in, an empty list
       const inputs = KINDS.filter((k) => c[k]).map((kind) => ({ kind, name: c[kind].name ?? null, rows: c[kind].rows, updated_at: c[kind].at ?? null }));
       if (c.setup) inputs.push({ kind: "setup", name: null, rows: c.setup, updated_at: held.setupAt ?? null });
       return structuredClone({ client_id: id, inputs, orders: [] });
@@ -73,6 +73,6 @@ export function assistant(link) {
   return {
     async start() { const r = await send("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "invented-assistant", version: "1" } }); await send("notifications/initialized", {}, true); return r; },
     async tools() { return (await send("tools/list", {})).tools; },
-    async use(name, args = {}) { const r = await send("tools/call", { name, arguments: args }); return { ok: !r.isError, says: r.content?.map((c) => c.text).join("\n") ?? "" }; },
+    async use(name, args = {}) { const r = await send("tools/call", { name, arguments: args }); return { ok: !r.isError, says: r.content?.filter((c) => c.type === "text").map((c) => c.text).join("\n") ?? "", images: r.content?.filter((c) => c.type === "image") ?? [] }; },
   };
 }

@@ -31,11 +31,12 @@ function playwright() {
 }
 
 /** No name but this machine's is ever looked up. A request the page makes is stopped below, but one that follows a redirect is not seen there. */
-export const ONLY_HERE = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1";
+export const ONLY_HERE = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost";
 
-async function openBrowser() {
+/** Chrome as this machine has it. args: more switches for it. lookups: names are looked up as anywhere, for a test that counts them (built_frame.mjs). */
+export async function openBrowser({ args = [], lookups = false } = {}) {
   const { chromium } = playwright(), found = CHROMES.find(existsSync);
-  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: [ONLY_HERE, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
+  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: [...(lookups ? [] : [ONLY_HERE]), ...args, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
 }
 
 /** The journeys these names mean: a surface, or surface/name. Throws on a name that means none. */

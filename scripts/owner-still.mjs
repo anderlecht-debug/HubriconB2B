@@ -163,7 +163,7 @@ export const SHOTS = [
 
 // the panel for the owner's own AI as pressing "Connect your AI" leaves it, with a key made up for the still: it opens nothing
 const STILL_STEPS = connectSteps("hbr_mcp_MADExUPxFORxTHISxSTILLxONLYxxxx");
-const MADE_STILL = { link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
+const MADE_STILL = { code: STILL_STEPS.code, link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
   keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (Settings, Your AI)") };
 function connected(html, on) {
   if (!on) return html;

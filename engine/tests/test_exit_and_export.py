@@ -141,6 +141,52 @@ def test_the_export_holds_this_clients_rows_and_nothing_else():
     assert set(cli.EXPORT_TABLES) == {"uploads", "directives", "invoices", "consents", "client_emails"}
 
 
+def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_entered_in_it():
+    db = _db()
+    db.store["built_pieces"] = [{"client_id": "c1", "seq": 1, "id": "p1", "name": "Job board!", "on_version": 2},
+                                 {"client_id": "c2", "seq": 2, "id": "p1", "name": "Theirs"}]
+    db.store["built_versions"] = [
+        {"client_id": "c1", "seq": n, "piece_id": "p1", "n": n, "manifest": {}, "files": {"app.js": f"// v{n}", "index.html": "<p>"}}
+        for n in (1, 2)] + [{"client_id": "c2", "seq": 3, "piece_id": "p1", "n": 1, "files": {"app.js": "// secret"}}]
+    db.store["built_entries"] = [
+        {"client_id": "c1", "seq": i, "kind": "job", "key": f"k{i}", "name": f"J-{i}", "row": {"price": i}, "made_by": "Pat",
+         "gone_at": "2026-06-05" if i == 7 else None} for i in range(2500, 0, -1)] + [
+        {"client_id": "c2", "seq": 9999, "kind": "job", "key": "x", "name": "Not yours", "row": {}}]
+    db.store["built_entries"].append({"client_id": "c1", "seq": 3000, "kind": "task", "key": "t1", "name": "Blade check", "row": {"due": None},
+                                      "wrote": {"due": "every yr by March 1"}})
+    db.store["built_tried"] = [
+        {"client_id": "c1", "seq": 1, "kind": "task", "key": "x1", "name": "Made up leak", "row": {}, "came": {"way": "claude"}},
+        {"client_id": "c1", "seq": 2, "kind": "task", "key": "x2", "name": "Now theirs", "row": {}, "came": {"way": "claude", "changed": True}}]
+    db.store["built_changes"] = [{"client_id": "c1", "seq": 1, "save_n": 1, "kind": "job", "key": "k1", "after": {"row": {}}}]
+    db.store["built_reminded"] = [{"client_id": "c1", "seq": 1, "piece_id": "p1", "rule": "r", "subject": "k1", "due": "2026-06-05"}]
+    z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
+    assert z.read("software/job-board-p1/version-1/app.js") == b"// v1"
+    assert z.read("software/job-board-p1/version-2/app.js") == b"// v2"
+    entered = z.read("software/entered/job.csv").decode().splitlines()
+    assert len(entered) == 2501 and entered[0] == "_entered_at,_entered_by,_name,_signed,_taken_out_at,price"
+    assert entered[1].endswith(",J-1,,,1")                             # in order, over the page of 1,000
+    assert next(line for line in entered if ",J-7," in line).split(",")[4] == "2026-06-05"      # taken out, and still theirs
+    assert "every yr by March 1" in z.read("software/entered/task.csv").decode()             # the words their sheet had, beside the empty box
+    tried = z.read("tables/built_tried.csv").decode()                                         # an example is in no export, and that is said
+    assert "Now theirs" in tried and "Made up leak" not in tried and "1 made-up example(s)" in z.read("MANIFEST.txt").decode()
+    assert {"tables/built_changes.csv", "tables/built_reminded.csv"} <= set(z.namelist())
+    assert not any(b"secret" in z.read(n) or b"Not yours" in z.read(n) for n in z.namelist())
+    assert "1 piece(s) of your own software" in z.read("MANIFEST.txt").decode()
+
+
+def test_the_export_goes_out_while_the_software_tables_are_not_there(monkeypatch):
+    db, real = _db(), cli.dbmod.fetch_all
+
+    def fetch(db, table, *a, **k):
+        if table.startswith("built_"):
+            raise RuntimeError(f"Could not find the table 'public.{table}' in the schema cache")
+        return real(db, table, *a, **k)
+    monkeypatch.setattr(cli.dbmod, "fetch_all", fetch)
+    z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
+    assert "built_entries: unavailable" in z.read("MANIFEST.txt").decode()
+    assert not any(n.startswith("software/") for n in z.namelist())
+
+
 def test_hubricon_export_writes_the_same_zip(monkeypatch, tmp_path, capsys):
     db = _db()
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)

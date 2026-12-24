@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+<title>Hubricon.com</title>
+<meta name="robots" content="noindex">
+<style id="hub-look"></style>
+</head>
+<body>
+<script>
+/* The closed frame a piece of the owner's own software runs in (docs/build/BUILDER.md, section 4). Its policy comes with it, from vercel.json:
+   nothing allowed but inline code, inline styles and pictures written as data:. This is the first code to run here and the only code that is ours.
+   It closes what the policy doesn't cover, opens one channel to the page around it, and then runs the piece's files. Nothing here is a secret or
+   a permission: whatever the piece asks for is decided on the server, from what it stored. */
+(() => {
+  "use strict";
+  const G = window, D = document, parentPage = G.parent;
+  if (!G.trustedTypes || parentPage === G) return;   // without trusted types a written tag could reach the network: the page says so and runs nothing
+  const S = String, lower = (x) => S.prototype.toLowerCase.call(x), post = MessagePort.prototype.postMessage, apply = Reflect.apply;
+
+  // ── elements that load, move or nest something ──
+  const NEVER = "script|iframe|frame|frameset|object|embed|applet|link|meta|base|portal|fencedframe|webview";
+  const never = new RegExp(`^(?:${NEVER})$`), written = new RegExp(`<(/?(?:[^\\s<>/:]+:)?(?:${NEVER}))(?=[\\s/>\\u0000]|$)`, "gi"), declared = /<!(?=\s*(?:doctype|entity|\[))/gi;
+  const html = (s) => S(s).replace(written, "&lt;$1").replace(declared, "&lt;!");
+  const ours = trustedTypes.createPolicy("hub", { createScript: (s) => s });
+  trustedTypes.createPolicy("default", { createHTML: html, createScript: (s) => s, createScriptURL: () => null });
+  const create = Document.prototype.createElement, createNS = Document.prototype.createElementNS;
+  const local = (n) => { const t = lower(n), i = t.lastIndexOf(":"); return i < 0 ? t : t.slice(i + 1); };
+  const refuse = (n) => { throw new Error(`<${n}> can't be made in here.`); };
+  const put = (o, k, value) => Object.defineProperty(o, k, { value, writable: false, configurable: false, enumerable: true });
+  put(Document.prototype, "createElement", function createElement(name) { const n = S(name); if (never.test(local(n))) refuse(local(n)); return create.call(this, n); });
+  put(Document.prototype, "createElementNS", function createElementNS(ns, name) { const n = S(name); if (never.test(local(n))) refuse(local(n)); return createNS.call(this, ns, n); });
+  const gone = (o, ...names) => { for (const n of names) if (o && n in o) { try { delete o[n]; } catch { /* kept below */ } if (n in o) { try { put(o, n, undefined); } catch { /* it is not ours to change */ } } } };
+  gone(Document.prototype, "write", "writeln", "open", "execCommand");
+  gone(Document, "parseHTML", "parseHTMLUnsafe");
+  gone(DOMImplementation.prototype, "createDocument");
+  for (const p of [Element.prototype, G.ShadowRoot?.prototype]) gone(p, "setHTML", "setHTMLUnsafe");
+  for (const n of Object.getOwnPropertyNames(G)) if (/^(webkit)?(RTC|Payment|Presentation|Speech|XSLT|WebTransport|WebSocket|WebSocketStream|EventSource|XMLHttpRequest|SharedWorker|Worker$|BroadcastChannel|Notification|SharedStorage|NavigationPreload|ServiceWorker|Fence)/.test(n)) gone(G, n);
+  gone(G, "DOMParser", "customElements", "speechSynthesis", "webkitSpeechRecognition", "navigation", "fetch", "fetchLater", "open", "print", "alert", "confirm", "prompt", "sharedStorage", "launchQueue", "documentPictureInPicture", "showOpenFilePicker", "showSaveFilePicker", "showDirectoryPicker");
+  gone(Navigator.prototype, "sendBeacon", "serviceWorker", "share", "registerProtocolHandler", "credentials", "joinAdInterestGroup", "runAdAuction", "presentation", "mediaDevices", "getUserMedia", "webkitGetUserMedia", "requestMediaKeySystemAccess", "clipboard", "usb", "serial", "hid", "bluetooth", "xr", "gpu");
+  // a link goes nowhere, not to a place on this same page either: that would be one more step for Back to go through
+  G.addEventListener("click", (e) => { const a = e.composedPath().find((x) => x instanceof Element && local(x.localName) === "a" && (x.hasAttribute("href") || x.hasAttributeNS("http://www.w3.org/1999/xlink", "href"))); if (a) e.preventDefault(); }, true);
+
+  // ── what is the person's alone: a press, where they type, how far down the page they are, and what Back goes back to ──
+  // The page is told of each press and key a person really made in here (isTrusted can't be made up), for what may only follow one
+  for (const n of ["pointerdown", "keydown"]) G.addEventListener(n, (e) => { if (e.isTrusted && port) send({ pressed: true, pointer: n === "pointerdown" }); }, true);
+  // A box ticked, a label or a button pressed by code makes events the browser calls trusted: whatever happens while code does one of those is its own
+  let byCode = 0; for (const [o, k] of [[HTMLElement.prototype, "click"], [HTMLElement.prototype, "blur"], [EventTarget.prototype, "dispatchEvent"]]) { const real = o[k]; put(o, k, function (...a) { byCode += 1; try { return apply(real, this, a); } finally { byCode -= 1; } }); }
+  // and of what a hand did here, for what is saved close after it (assets/typed.js hand()): a press, a key but for one that only goes with others, a drop, a
+  // paste, and a choice made in a list or a calendar the browser opened over this. Moving about, scrolling and what gets the keys are none
+  const picks = /^(date|time|month|week|datetime-local|color|file)$/, kindOf_ = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "type").get, handed = (e) => { if (e.isTrusted && port && !byCode) send({ hand: true }); };
+  for (const n of ["pointerdown", "pointerup", "click", "drop", "paste", "cut"]) G.addEventListener(n, handed, true);
+  G.addEventListener("keydown", (e) => { if (!/^(Shift|Control|Alt|Meta|CapsLock|Fn)$/.test(e.key)) handed(e); }, true);
+  G.addEventListener("change", (e) => { const el = e.target; if (el instanceof HTMLSelectElement || (el instanceof HTMLInputElement && picks.test(apply(kindOf_, el, [])))) handed(e); }, true);
+  // and of each wheel, key and drag, which may move the page. A scroll that follows none of them and comes with focus moved by code is the piece's (took), and is put back
+  let took = -1e9, down = null, calm = false;
+  for (const n of ["pointerdown", "keydown"]) G.addEventListener(n, (e) => { if (e.isTrusted) down = { at: performance.now(), el: e.target, tab: e.key === "Tab" }; }, true);
+  G.addEventListener("focusin", (e) => { const now = performance.now(), own = down && now - down.at < 60 && (down.tab || e.target === down.el || e.target.contains(down.el)); if (!own && !calm) took = now; }, true);
+  let told_ = -1e9; for (const n of ["wheel", "keydown", "touchmove", "pointermove"]) G.addEventListener(n, (e) => { const now = e.timeStamp; if (e.isTrusted && port && (n !== "pointermove" || e.buttons) && (n !== "keydown" || /^(Arrow|Page|Home$|End$|Tab$)/.test(e.key) || e.target.matches?.("input, select, textarea, [contenteditable]") || (e.key === " " && !e.target.closest?.("button, summary, a"))) && now - told_ > 80) { told_ = now; send({ moves: true }); } }, { capture: true, passive: true });
+  // Focus moves within this frame, and never into it: a piece can't take the keys from what somebody is typing in around it. Nor can it move the page
+  const has = D.hasFocus;
+  for (const P of [G.HTMLElement, G.SVGElement, G.MathMLElement]) if (P?.prototype.focus) { const real = P.prototype.focus; put(P.prototype, "focus", function focus() { if (!apply(has, D, [])) return; const was = calm; calm = true; try { apply(real, this, [{ preventScroll: true }]); } finally { calm = was; } }); }   // calm: this one can't scroll
+  for (const P of [HTMLInputElement, HTMLTextAreaElement]) { const real = P.prototype.select; put(P.prototype, "select", function select() { if (apply(has, D, [])) apply(real, this, []); }); }   // it takes the keys too
+  // What opens would take the keys for the box in it, and a label for its own: while they aren't in here, neither can. A press in here a moment ago
+  // lets the browser hand them over, so the page around it can't be the only one that says no
+  const still_ = (el, fn) => { const was = el.inert; el.inert = true; try { return fn(); } finally { el.inert = was; } };
+  for (const [P, names] of [[G.HTMLDialogElement, ["show", "showModal"]], [HTMLElement, ["showPopover", "togglePopover"]]]) for (const n of names) if (P && n in P.prototype) { const real = P.prototype[n]; put(P.prototype, n, function (...a) { return apply(has, D, []) ? apply(real, this, a) : still_(this, () => apply(real, this, a)); }); }
+  G.addEventListener("beforetoggle", (e) => { const el = e.target; if (e.newState !== "open" || apply(has, D, []) || el.inert) return; el.inert = true; setTimeout(() => { el.inert = false; }, 0); }, true);
+  G.addEventListener("click", (e) => { if (e.isTrusted || apply(has, D, [])) return; const l = e.composedPath().find((x) => x instanceof HTMLLabelElement); if (l && l.control && !e.composedPath().includes(l.control)) { e.preventDefault(); l.control.click(); } }, true);
+  put(G, "focus", () => {}); put(G, "find", () => false);
+  /** Into sight within this frame: whatever scrolls in here does, and the page around it stays where it is. */
+  const rect = Element.prototype.getBoundingClientRect;
+  const into = function scrollIntoView() { const r = apply(rect, this, []); for (let p = this.parentElement; p && p !== D.body && p !== D.documentElement; p = p.parentElement) { const q = apply(rect, p, []); if (p.scrollHeight > p.clientHeight) p.scrollTop += r.top < q.top ? r.top - q.top : Math.max(0, r.bottom - q.bottom); if (p.scrollWidth > p.clientWidth) p.scrollLeft += r.left < q.left ? r.left - q.left : Math.max(0, r.right - q.right); }
+    const page = D.scrollingElement; if (page.scrollHeight > page.clientHeight) page.scrollTop += r.top < 0 ? r.top : Math.max(0, r.bottom - page.clientHeight); };
+  for (const n of ["scrollIntoView", "scrollIntoViewIfNeeded"]) if (n in Element.prototype) put(Element.prototype, n, into);
+  // The browser's own words on a box that isn't right would scroll to it: they are used where it is in sight, and are said over the piece where it isn't
+  let view = null;
+  for (const P of [HTMLFormElement, HTMLInputElement, HTMLSelectElement, HTMLTextAreaElement, HTMLButtonElement, HTMLFieldSetElement, HTMLOutputElement, HTMLObjectElement]) {
+    const real = P.prototype.reportValidity, ask = P.prototype.checkValidity;
+    put(P.prototype, "reportValidity", function reportValidity() {
+      if (apply(ask, this, [])) return true;
+      const bad = P === HTMLFormElement ? this.querySelector(":invalid:not(fieldset)") : this, r = bad && apply(rect, bad, []);
+      if (apply(has, D, []) && r && view && r.top >= view.top && r.bottom <= view.top + view.height) return apply(real, this, []);
+      if (bad && port) { bad.focus(); send({ refused: `${labelOf(bad) || "One box"}: ${bad.validationMessage}`.slice(0, 300) }); }
+      return false;
+    });
+  }
+  // A place on this page (#x) is a step in the page's history: Back would go through each of them. Each is taken back as it is made, until the first
+  // one, which says so, and nothing of the piece's can write it. It is asked from here, never from the page around this frame: from there it could
+  // come before the step itself was known, and take the person off the page. From here it can't: the sandbox lets this frame move nothing but itself
+  const goTo = History.prototype.go, mark = { hub: 1 }; try { apply(History.prototype.replaceState, history, [mark, ""]); } catch { /* it has no history of its own then */ }
+  const stateOf = Object.getOwnPropertyDescriptor(History.prototype, "state").get;
+  // One step back at a time, and the next once that one has come: one asked for too many would still be on its way when the person goes somewhere else
+  const atHome = () => Boolean(apply(stateOf, history, [])?.hub); let going = null;
+  function goHome() { if (atHome()) { going = null; return; } const was = location.href, from = performance.now(), look = () => { if (location.href === was && performance.now() - from < 250) going = setTimeout(look, 4); else goHome(); }; apply(goTo, history, [-1]); going = setTimeout(look, 4); }
+  /** Nothing the piece had waiting starts again; what takes it home does. */
+  const settle_ = () => { for (let i = Math.min(setTimeout(() => {}, 0), 100000); i > 0; i -= 1) clearTimeout(i); goHome(); };
+  G.addEventListener("hashchange", (e) => { if (!e.isTrusted || !port) return; const home = atHome(); if (!home && going === null) goHome(); send({ stepped: !home }); }, true);
+
+  // the page's own back and forward are not the piece's to press
+  for (const n of ["back", "forward", "go", "pushState", "replaceState"]) put(History.prototype, n, () => {});
+
+  // What the code above and below stands on is as the browser made it, whatever the piece sets: it can't swap a part and be handed what is ours
+  const fixed = (o, keys) => { for (const k of keys) { const d = Object.getOwnPropertyDescriptor(o, k); if (d?.configurable) Object.defineProperty(o, k, { ...d, configurable: false, ...("value" in d ? { writable: false } : {}) }); } };
+  for (const o of [RegExp.prototype, String.prototype, Map.prototype, Set.prototype, Reflect, Event.prototype, EventTarget.prototype, MessageEvent.prototype, MessagePort.prototype]) fixed(o, Reflect.ownKeys(o).filter((k) => k !== "constructor"));
+  fixed(Function.prototype, ["call", "apply", "bind"]);
+
+  // a sandboxed frame never sends a form, and never says it was asked to: a press or Enter reaches the piece's own handler from here
+  const submitted = (form, submitter) => { if (!form.noValidate && !form.reportValidity()) return; form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: submitter ?? null })); };
+  G.addEventListener("click", (e) => { const b = e.target?.closest?.("button, input"); if (e.defaultPrevented || !b?.form || lower(b.type) !== "submit" || b.disabled) return; e.preventDefault(); submitted(b.form, b); });
+  put(HTMLFormElement.prototype, "requestSubmit", function requestSubmit(b) { submitted(this, b); });
+  put(HTMLFormElement.prototype, "submit", () => {});
+
+  let trying = false, port = null, n = 0, busy = 0, moved = performance.now();
+  const waiting = new Map(), seen = new Map(), again = new Set(), errors = [], refused = [];
+  const send = (m) => apply(post, port, [m]);
+  // What a person really put into a box is told to the page as they do it (isTrusted can't be made up): in a draft that is what makes a thing
+  // theirs (assets/typed.js). Read as the browser has it, whatever the piece makes of its boxes
+  const readOf = (P, k) => { const g = Object.getOwnPropertyDescriptor(P.prototype, k).get; return (el) => apply(g, el, []); }, boxes = new Map(), nearest = Element.prototype.closest;
+  const valueOf = { input: readOf(HTMLInputElement, "value"), textarea: readOf(HTMLTextAreaElement, "value"), select: readOf(HTMLSelectElement, "value") }, tickOf = readOf(HTMLInputElement, "checked"), typeOf = readOf(HTMLInputElement, "type"), nameOf = readOf(Element, "localName"), wordsOf = readOf(HTMLElement, "innerText"), editable = readOf(HTMLElement, "isContentEditable"), pickedOf = readOf(HTMLSelectElement, "selectedIndex"), optionsOf = readOf(HTMLSelectElement, "options"), saysOf = readOf(HTMLOptionElement, "text"), item = HTMLCollection.prototype.item, path = Event.prototype.composedPath, attr = Element.prototype.getAttribute;
+  const filled_ = (e) => {
+    if (!e.isTrusted || !port || byCode) return; const el = apply(path, e, [])[0]; if (!(el instanceof HTMLElement)) return;
+    const box = nameOf(el), kind = box === "input" ? typeOf(el) : "", tick = kind === "checkbox" || kind === "radio"; if (!valueOf[box] && !editable(el)) return; if (kind === "file" || kind === "password") return;
+    const o = box === "select" ? apply(item, optionsOf(el), [pickedOf(el)]) : null, cut = (x) => apply(String.prototype.slice, S(x), [0, 5000]); let id = boxes.get(el); if (!id) { id = boxes.size + 1; boxes.set(el, id); }
+    send({ filled: { id, name: cut(apply(attr, el, ["name"]) ?? apply(attr, el, ["id"]) ?? ""), value: valueOf[box] ? cut(valueOf[box](el)) : cut(wordsOf(el)), says: o ? cut(saysOf(o)) : null, on: tick ? tickOf(el) : null, pick: tick || box === "select", form: apply(nearest, el, ["form"]) !== null } });
+  };
+  for (const n of ["input", "change"]) G.addEventListener(n, filled_, true);
+  const call = (what, arg) => new Promise((ok, bad) => { const id = (n += 1); busy += 1; waiting.set(id, { ok, bad }); try { send({ id, call: what, arg }); } catch (err) { waiting.delete(id); busy -= 1; bad(new Error(`That can't be sent: ${err.message}`)); } });
+  const settled = (m) => {
+    const w = waiting.get(m.id); if (!w) return;
+    waiting.delete(m.id); busy -= 1; moved = performance.now();
+    if ("ok" in m) return w.ok(m.ok);
+    refused.push(m.no.say); w.bad(Object.assign(new Error(m.no.say), { code: m.no.code ?? "refused" }));
+  };
+  const remember = (kind, rows) => { if (!seen.has(kind)) seen.set(kind, new Map()); for (const r of rows ?? []) if (r?.key) { const had = seen.get(kind).get(r.key); seen.get(kind).set(r.key, { ...had, ...r }); } };
+  // what came as it is kept is said in full by the kit; a total, however small its parts, to the cent
+  const asKept = (g, group) => { const sums = new Set([group?.sum ?? []].flat().map((p) => `sum_${p}`)); for (const r of g?.rows ?? []) for (const [k, v] of Object.entries(r ?? {})) if (!sums.has(k)) G.kept.hold(v); };
+  // For software_check: what the piece's own code saved with something in it (a check's own save shows nothing of its forms), and what of the rows it
+  // read stood on the screen at one time or another, as it is kept or as the kit says it
+  const wrote = new Set(), shown = new Set(), had = new Map();
+  const hold = (at, v) => { if (v === null || v === undefined || v === "" || shown.has(at)) return; const all = had.get(at) ?? had.set(at, new Set()).get(at); if (all.size < 200) all.add(v); };
+  const heldBy = (kind, rows) => { for (const r of (rows ?? []).slice(0, 500)) for (const [k, v] of Object.entries(r ?? {})) { if (k === "linked") { for (const x of Object.values(v ?? {})) for (const [p, y] of Object.entries(x ?? {})) hold(`*.${p}`, y); } else if (k !== "key" && k !== "title" && typeof v !== "object") hold(`${kind}.${k.replace(/^(?:sum|avg|min|max)_/, "").split(":")[0]}`, v); } };
+  const drawnNow = () => {
+    const text = ` ${lower(tidy(`${D.body.innerText} ${[...D.querySelectorAll("input, textarea, select")].map((e) => (e.localName === "select" ? e.selectedOptions[0]?.textContent : e.value) ?? "").join(" ")} ${[...D.querySelectorAll("svg")].map((e) => e.textContent).join(" ")}`))} `, edge = (c) => !c || !/[\p{L}\p{N}]/u.test(c);
+    const has = (w) => { const s = lower(tidy(w)); if (!s) return false; for (let i = text.indexOf(s); i >= 0; i = text.indexOf(s, i + 1)) if (edge(text[i - 1]) && edge(text[i + s.length]) && !(/^\d/.test(s) && /[\d][.,]$/.test(text.slice(i - 2, i))) && !(/\d$/.test(s) && /^[.,]\d/.test(text.slice(i + s.length)))) return true; return false; };
+    const ways = (v) => { const k = G.kit, or = (f) => { try { return f(); } catch { return ""; } }; return typeof v === "number" ? [S(v), or(() => k.number(v)), or(() => k.money(v))] : /^\d{4}-\d\d-\d\d$/.test(v) ? [v, or(() => k.day(v))] : /^\d{4}-\d\d-\d\dT/.test(v) ? [or(() => k.time(v)), or(() => k.time(v, { day: true }))] : [v]; };
+    for (const [at, vs] of had) if (typeof [...vs][0] === "boolean" || [...vs].some((v) => ways(v).some(has))) { shown.add(at); had.delete(at); }
+    return [...shown].slice(0, 500);
+  };
+  const keep = async (ops, own) => {
+    const list = Array.isArray(ops) ? ops : [ops];
+    // what each value was when this screen last read it, so a change somebody else made since is never written over
+    const full = list.map((o) => { if (!["edit", "sign"].includes(o?.do) || o.was) return o; const r = seen.get(o.kind)?.get(o.key); if (o.do === "sign") { const { key, title, linked, ...was } = r ?? {}; return { ...o, was }; } return r ? { ...o, was: Object.fromEntries(Object.keys(o.values ?? {}).filter((p) => p in r).map((p) => [p, r[p]])) } : o; });
+    const got = await call("save", full);
+    if (own && trying) for (const o of full) for (const [p, v] of Object.entries(o?.values ?? {})) if (v !== null && v !== undefined && v !== "" && o.was?.[p] !== v) wrote.add(`${o.kind}.${p}`);
+    asKept(got); for (const r of got.rows) remember(r.kind, [r]); didKeep(full, got.rows);
+    return got;
+  };
+  const hub = {
+    async read(ask) { const got = await call("read", ask), asks = Array.isArray(ask) ? ask : [ask]; (Array.isArray(got) ? got : [got]).forEach((g, i) => { asKept(g, asks[i]?.group); if (trying) heldBy(asks[i]?.kind, g?.rows); if (!asks[i]?.group) { remember(asks[i]?.kind, g.rows); G.kept.hides(asks[i]?.kind, g.hidden, g.rows); } }); return got; },
+    save: (ops) => keep(ops, true),
+    history: async (kind, key = null) => { const got = await call("history", { kind, key }); G.kept.hold(got); return got; },
+    me: () => call("me"),
+    open: (kind, key) => call("open", { kind, key }),
+    /** On paper, or saved as a spreadsheet: made by the page around this frame, and only when somebody pressed for it. */
+    print: async (what) => call("print", G.paper.of(what)),
+    sheet: async (rows, more) => call("sheet", G.paper.sheet(rows, more)),
+    /** Told when what is kept changed outside this code: an undo, or somebody else's save. Read again and draw. */
+    changed(fn) { again.add(fn); },
+  };
+  const wrong = (what) => { const said = S(what).slice(0, 500); if (errors.length < 30 && !errors.includes(said)) errors.push(said); moved = performance.now(); send({ error: said }); };
+  const where = (err, file, line) => `${err?.message ?? err}${line ? `, ${file}` : ""}${line ? ` line ${line}` : ""}`;
+  G.addEventListener("error", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.error?.stack ?? "") ?? /(app|checks|kit)\.js/.exec(e.filename ?? ""); wrong(where(e.error ?? e.message, at ? `${at[1]}.js` : "", at?.[2] ?? e.lineno)); });
+  G.addEventListener("unhandledrejection", (e) => { if (!port) return; const at = /(app|checks|kit)\.js:(\d+)/.exec(e.reason?.stack ?? ""); if (e.reason?.code) { e.preventDefault(); if (e.reason.code === "said") refused.push(S(e.reason.message).slice(0, 500)); return send({ refused: S(e.reason.message).slice(0, 500), code: S(e.reason.code) }); } wrong(where(e.reason, at ? `${at[1]}.js` : "", at?.[2])); });
+  G.addEventListener("securitypolicyviolation", (e) => { if (port) wrong(`Nothing outside can be reached from in here (${e.effectiveDirective}${e.blockedURI ? `, ${S(e.blockedURI).slice(0, 80)}` : ""}).`); });
+
+  // ── what is on the screen, in words, for software_check ──
+  const shows = (el) => { const c = getComputedStyle(el); return c.display !== "none" && c.visibility !== "hidden"; };
+  const tidy = (s) => S(s ?? "").replace(/\s+/g, " ").trim();
+  const labelOf = (el) => tidy(el.getAttribute("aria-label") || el.labels?.[0]?.textContent || el.placeholder || el.name || el.id);
+  function outline(root) {
+    const out = []; let size = 0;
+    const line = (s) => { if (s && size < 9000) { out.push(s); size += s.length + 1; } };
+    const walk = (el) => {
+      if (size >= 9000) return;
+      for (const x of el.childNodes) {
+        if (x.nodeType === 3) { line(tidy(x.data)); continue; }
+        if (x.nodeType !== 1 || !shows(x)) continue;
+        const t = lower(x.localName);
+        if (/^(style|template)$/.test(t)) continue;
+        if (/^h[1-6]$/.test(t)) line(`${"#".repeat(+t[1])} ${tidy(x.textContent)}`);
+        else if (t === "button") line(`[${tidy(x.textContent) || labelOf(x)}]${x.disabled ? " (off)" : ""}`);
+        else if (t === "input" || t === "textarea") line(`(${labelOf(x) || t}: ${x.type === "checkbox" || x.type === "radio" ? (x.checked ? "yes" : "no") : x.value || "empty"})`);
+        else if (t === "select") line(`(${labelOf(x) || "pick"}: ${tidy(x.selectedOptions[0]?.textContent)}; of ${[...x.options].slice(0, 12).map((o) => tidy(o.textContent)).join(", ")}${x.options.length > 12 ? `, ${x.options.length - 12} more` : ""})`);
+        else if (t === "tr") line([...x.cells].map((c) => tidy(c.innerText)).join(" | "));
+        else if (t === "svg") line(`(drawing: ${tidy(x.getAttribute("aria-label") || x.querySelector("title")?.textContent) || "no words for it"})`);
+        else if (!x.children.length) line(tidy(x.textContent));
+        else walk(x);
+      }
+    };
+    walk(root);
+    return out.join("\n") + (size >= 9000 ? "\n(and more below)" : "");
+  }
+  /** The piece as it would be printed now, for whoever checks it before anybody prints. */
+  const onThePaper = () => { try { return G.paper.of(); } catch (err) { return { say: S(err?.message ?? err).slice(0, 300) }; } };
+  function wide() {
+    const w = D.documentElement.clientWidth, out = [];
+    for (const el of D.body.querySelectorAll("*")) {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.right > w + 1 && !out.some((o) => o.el.contains(el))) { let p = el.parentElement, inside = false; while (p && p !== D.documentElement) { if (/auto|scroll|hidden|clip/.test(getComputedStyle(p).overflowX) && p !== D.body) { inside = true; break; } p = p.parentElement; } if (!inside) out.push({ el, says: `<${lower(el.localName)}${el.className && typeof el.className === "string" ? ` class="${el.className.slice(0, 40)}"` : ""}> goes ${Math.round(r.right - w)} px past the right edge: "${tidy(el.textContent).slice(0, 50)}"` }); }
+    }
+    return [...out.slice(0, 8).map((o) => o.says), ...cutOff().slice(0, 8), ...overlaps().slice(0, 8)];
+  }
+  /** Words in sight that stand over other words. What stands in front for a while, a sheet at the side or a list that opens, is no fault. */
+  function overlaps() {
+    const got = G.onScreen.look(D.body); G.onScreen.settle(); const lost = new Set(got.list.filter((e) => e.lost).map((e) => e.i));
+    return G.clashIn(D.body, { only: new Set([...got.ids].filter(([node, i]) => node.nodeType === 3 && !lost.has(i)).map(([node]) => node)), layers: true }).over.map(([a, b]) => `"${a}" and "${b}" are written over each other`);
+  }
+  /** What is drawn and can't be seen: columns past the edge of a table that rolls sideways, and words cut short in their box. */
+  function cutOff() {
+    const out = [], q = (s) => `"${tidy(s).slice(0, 50)}"`, some = (xs) => { const ys = [...new Set(xs)].filter(Boolean); return ys.length > 4 ? `${ys.slice(0, 4).join(", ")} and ${ys.length - 4} more` : ys.join(", "); };
+    for (const t of D.querySelectorAll("table")) {
+      if (!shows(t)) continue; let box = t.parentElement; while (box && box !== D.body && !/auto|scroll|hidden|clip/.test(getComputedStyle(box).overflowX)) box = box.parentElement; if (!box || box === D.body || t.scrollWidth <= box.clientWidth + 1) continue;
+      const edge = box.getBoundingClientRect().left + box.clientWidth, row = [...t.rows].find((r) => [...r.cells].some((c) => c.getBoundingClientRect().right > edge + 1)); if (!row) continue;
+      const past = [...row.cells].map((c, i) => [c, i]).filter(([c]) => c.getBoundingClientRect().right > edge + 1), buttons = [...t.querySelectorAll("tbody button")].filter((b) => shows(b) && b.getBoundingClientRect().right > edge + 1);
+      out.push(`a table is ${Math.round(t.scrollWidth - box.clientWidth)} px wider than its place, so its right side is out of sight: ${past.length === 1 ? "the column" : "the columns"} ${some(past.map(([c, i]) => (tidy(c.textContent) ? q(c.textContent) : `number ${i + 1}`)))}${buttons.length ? `, with the ${buttons.length === 1 ? "button" : "buttons"} ${some(buttons.map((b) => q(b.textContent || labelOf(b))))}` : ""}`);
+    }
+    const seen_ = new Set();
+    for (const el of D.body.querySelectorAll("*")) {
+      if (el.localName === "input" || el.localName === "select" || el.localName === "textarea" || ![...el.childNodes].some((x) => x.nodeType === 3 && x.data.trim()) || !shows(el)) continue;
+      const r = D.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); if (!b.width || !b.height) continue;
+      for (let x = el; x && x !== D.body; x = x.parentElement) {
+        const c = getComputedStyle(x), cell = /^t[dh]$/.test(x.localName), at = x.getBoundingClientRect(); if (at.width <= 1 || at.height <= 1) break;
+        const over = (/hidden|clip/.test(c.overflowX) || cell) && b.right > at.right + 1, under = /hidden|clip/.test(c.overflowY) && b.bottom > at.bottom + 2;
+        if (over || under) { const says = `${q(el.textContent)} is cut off in its ${cell || x.closest("td, th") ? "cell" : "box"}`; if (!seen_.has(says)) { seen_.add(says); out.push(says); } break; }
+        if (cell || /auto|scroll/.test(c.overflowX + c.overflowY)) break;
+      }
+      if (seen_.size >= 8) break;
+    }
+    return out;
+  }
+  const rest = (ms) => new Promise((r) => setTimeout(r, ms));
+  /** Until nothing has been asked for or drawn for a moment. */
+  async function still(most = 6000) { const t0 = performance.now(); while (performance.now() - t0 < most) { await rest(60); if (!busy && performance.now() - moved > 250) return true; } return false; }
+
+  // ── the checks written with the piece ──
+  const checks = new Map();
+  /** Whether these words stand in it, as one piece of text or over several: "Job Customer" of two headings side by side. */
+  const holds = (x, w) => { if (lower(tidy(x.textContent)).includes(w)) return true; const all = [], at = D.createTreeWalker(x, 4); while (at.nextNode()) all.push(at.currentNode.data); return lower(tidy(all.join(" "))).includes(w); };
+  const sayOf = (el) => lower(tidy(el.textContent)) || lower(labelOf(el)), press = "button, [role=button], a, summary";
+  /** Everything on the screen that goes by these words, each once: the innermost of what only stands in one another. */
+  const named = (what, inside = null) => {
+    const w = lower(tidy(what)), near = inside && lower(tidy(inside)), over = [...D.querySelectorAll(".k-ask, .k-side")].at(-1);
+    const fits = (el) => { if (!near) return true; for (let x = el; x && x !== D.body; x = x.parentElement) if (x.matches("[data-key], tr, form, section, aside, header, .k-slot") && holds(x, near)) return true; return false; };
+    const all = [...D.querySelectorAll(`${press}, label, [data-key], td, li, h1, h2, h3`)].filter((e) => shows(e) && fits(e)), pick = (xs) => { const top = over ? xs.filter((e) => over.contains(e)) : []; const from = top.length ? top : xs; return from.filter((e) => !from.some((x) => x !== e && e.contains(x))); };
+    for (const same of [(e) => sayOf(e) === w, (e) => lower(labelOf(e)) === w]) { const hit = pick(all.filter(same)), can = hit.filter((e) => e.matches(press)); if (hit.length) return can.length ? can : hit; }
+    // beside words that stand in no card, row or sheet with it, such as a heading with its own button: whatever holds both and no other of the same name
+    if (near) { const alike = [...D.querySelectorAll(press)].filter((e) => shows(e) && (sayOf(e) === w || lower(labelOf(e)) === w)), hit = pick(alike.filter((e) => { for (let x = e.parentElement; x && x !== D.body; x = x.parentElement) { if (alike.some((y) => y !== e && x.contains(y) && !y.contains(e) && !e.contains(y))) return false; if (holds(x, near)) return true; } return false; })); if (hit.length) return hit; }
+    return pick(all.filter((e) => sayOf(e).includes(w))).sort((a, b) => a.textContent.length - b.textContent.length).slice(0, 1);
+  };
+  const whatIs = (el) => {
+    if (el.closest("th")) return "the heading of a column, which sorts the table";
+    if (el.matches("[role=tab]")) return "a tab";
+    const row = el.closest("[data-key], tr"), of = row && tidy(row.querySelector(".k-card-t, .k-row, td")?.textContent).slice(0, 40);
+    return `${el.matches(press) ? "a button" : `words (${lower(el.localName)})`}${of && lower(of) !== sayOf(el) ? ` on "${of}"` : ""}`;
+  };
+  const find = (what, inside) => { let hit = null; try { hit = D.querySelector(what); } catch { /* words, not a selector */ } return hit ?? named(what, inside)[0] ?? null; };
+  /** The box that goes by this label: in an open sheet or question first, as somebody at it would take it. */
+  const field = (label) => { const over = [...D.querySelectorAll(".k-ask, .k-side")].at(-1); return (over && boxIn(over, label)) ?? boxIn(D, label); };
+  const boxIn = (home, label) => { const t = lower(tidy(label)), all = [...home.querySelectorAll("input, select, textarea")].filter(shows); return all.find((e) => lower(labelOf(e)) === t) ?? all.find((e) => lower(labelOf(e)).startsWith(t)) ?? all.find((e) => e.name === label || e.id === label) ?? null; };
+  /** What somebody at it would read: the piece, and the words Hubricon says over it when something is refused. */
+  const onScreen = () => lower(tidy(`${D.body.innerText} ${refused.join(" ")}`));
+  /** hub as checks.js has it. A save made by a check is one the piece knows nothing of, so it is told as after an undo, and draws it. */
+  const yes = (v) => (typeof v === "boolean" ? v : /^(yes|true|on)$/i.test(S(v)) ? true : /^(no|false|off)$/i.test(S(v)) ? false : null);
+  const redraw = async () => { for (const fn of again) await fn(); await still(); };
+  const checkHub = Object.freeze({ ...Object.fromEntries(Object.entries(hub).map(([k, f]) => [k, (...a) => { reached = true; return f(...a); }])), async save(ops) { reached = true; const got = await keep(ops, false); await redraw(); return got; } });
+  // What the one check that runs in here did: how often it set something from the screen or from hub beside something else, whether it asked for
+  // anything at all, and the first t call of it that failed. That one stands, whatever the check does with the error
+  let looked = 0, reached = false, failed = null, checksText = "", thisDay = "";
+  // and whether it read again after it changed something: what was kept waits here for the next thing it looks at. A first entry on an empty copy is no change yet
+  let before = false; const waits = { again: new Set(), past: new Set() }, stale = { again: new Set(), past: new Set() };
+  const didLook = () => { looked += 1; before = true; for (const w of ["again", "past"]) { for (const x of waits[w]) stale[w].add(x); waits[w].clear(); } };
+  const didKeep = (ops, rows) => { for (const o of ops) if (before && typeof o?.kind === "string") waits.again.add(o.kind); if (ops.length) before = true; for (const r of rows ?? []) for (const [p, v] of Object.entries(r)) if (typeof v === "string" && /^\d{4}-\d\d-\d\d$/.test(v) && v < thisDay && p !== "day") waits.past.add(`${r.kind}.${p}`); };
+  const FIXED = /^(?:true|false|null|undefined|NaN|Infinity)$/;
+  /** What stands between the brackets that open at `at` in the checks as they run, taken apart at its commas, with words in quotes and comments left out. */
+  const argsAt = (at) => {
+    const out = [""]; let deep = 0;
+    for (let i = checksText.indexOf("(", at); i >= 0 && i < checksText.length; i += 1) {
+      const c = checksText[i];
+      if (c === "/" && /[/*]/.test(checksText[i + 1])) { const end = checksText[i + 1] === "/" ? checksText.indexOf("\n", i) : checksText.indexOf("*/", i + 2) + 1; if (end < 1) break; i = end; continue; }
+      if (/["'`]/.test(c)) { let j = i + 1; for (; j < checksText.length && checksText[j] !== c; j += 1) if (checksText[j] === "\\") j += 1; if (c === "`" && checksText.slice(i, j).includes("${")) out[out.length - 1] += " worked_out "; i = j; continue; }
+      if (/[([{]/.test(c)) { deep += 1; if (deep === 1) continue; } else if (/[)\]}]/.test(c)) { deep -= 1; if (!deep) return out; } else if (c === "," && deep === 1) { out.push(""); continue; }
+      out[out.length - 1] += c;
+    }
+    return null;
+  };
+  /** Whether the t.is that was just called has nothing on either side but what is written there: t.is(1, 1) shows nothing. */
+  const asWritten = () => {
+    const at = /checks\.js:(\d+):(\d+)/.exec(new Error().stack ?? ""); if (!at) return false;
+    const lines = checksText.split("\n"), args = argsAt(lines.slice(0, at[1] - 1).reduce((n, l) => n + l.length + 1, 0) + (+at[2] - 1)); if (!args || args.length < 2) return false;
+    return args.slice(0, 2).every((a) => (a.replace(/[\w$]+\s*:/g, " ").match(/[A-Za-z_$][\w$]*/g) ?? []).every((w) => FIXED.test(w)));
+  };
+  const t_ = {
+    async press(what, inside) {
+      const el = find(what, inside); if (!el) throw new Error(`there is nothing to press called "${what}"${inside ? ` in "${inside}"` : ""}`);
+      const all = named(what, inside); if (all.length > 1 && all.includes(el)) throw new Error(`${all.length} things are called "${what}": ${all.slice(0, 4).map(whatIs).join("; ")}${all.length > 4 ? "; and more" : ""}. Say which with words beside it: t.press("${what}", "words on the same card or row")`);
+      el.click(); await still();
+    },
+    async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") { const is = yes(value); if (is === null) throw new Error(`"${label}" is a box to tick: give it true or false, and not ${JSON.stringify(value)}`); el.checked = is; } else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(typeof value === "boolean" ? (value ? "yes" : "no") : value ?? "") || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else { const to = value == null ? "" : S(value); el.value = to; if (to && !el.value) throw new Error(`"${label}" doesn't take ${JSON.stringify(value)}: it is a ${el.type === "date" ? 'day, written "2026-06-05"' : el.type === "datetime-local" ? 'day and a time, written "2026-06-05T14:30"' : `box for a ${el.type}`}`); } el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
+    sees(words) { drawnNow(); if (tidy(words)) didLook(); if (!onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
+    not(words) { if (tidy(words)) didLook(); if (onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
+    is(got, want, what = "value") { if (got !== undefined && !asWritten() && (reached || /\b(?:document|window|querySelector|getElement\w*)\b/.test(checksText))) didLook(); if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)?.slice(0, 200)}, not ${JSON.stringify(want)?.slice(0, 200)}`); return true; },
+    still, find(...a) { reached = true; return find(...a); },
+  };
+  const kept_ = (err) => { failed ??= S(err?.message ?? err); throw err; };
+  const t = Object.freeze(Object.fromEntries(Object.entries(t_).map(([k, f]) => [k, (...a) => { try { const r = f(...a); return typeof r?.then === "function" ? r.catch(kept_) : r; } catch (err) { return kept_(err); } }])));
+  put(G, "check", Object.assign((name, fn) => { checks.set(S(name), fn); }, { hub: checkHub }));
+
+  /** The browser's own Print asks nobody and waits for nothing, so the page around this frame always holds what is drawn here, told again a moment after it changes. */
+  function onPaper() {
+    const QUICK = 30, SOME = 150;   // ms
+    let due = null, behind = false, cost = 0, told = 0, had = null, first = 0, cold = 2;
+    const timed = (f) => { const t0 = performance.now(), got = f(); told = performance.now(); cost = told - t0; return got; };
+    // while the page around it prints, the browser draws this frame nowhere, and tells it nothing: what it said before holds, and a change waits until it is drawn again
+    const away = () => { const r = D.documentElement; return !r.getClientRects().length && getComputedStyle(r).display !== "none"; };
+    const tell = () => { if (away()) { due = setTimeout(tell, 100); return; } due = null; behind = false; const tree = timed(onThePaper); had = cost < SOME ? JSON.stringify(tree) : null; watch.takeRecords(); send({ paper: tree }); if (cost >= QUICK && cold > 0) { cold -= 1; setTimeout(() => { due ??= setTimeout(tell, 0); }, 500); } };   // the first time through is slow for any piece
+    // a change is said at once, so a page printed before it is described says it was still catching up. Where describing takes no time, that is at once too
+    const later = () => {
+      const now = performance.now(); if (due && behind && cost < QUICK) return; if (!behind) { behind = true; first = now; send({ paper: { late: true } }); }
+      // a long one waits until whoever is typing or dragging stops for a moment, and takes a tenth of the time at most
+      const at = cost < QUICK ? Math.max(now + 15, told + 100 + cost * 10) : Math.min(Math.max(now + 150, told + cost * 10), first + 300 + cost * 10); clearTimeout(due); due = setTimeout(tell, Math.max(0, at - now));
+    }, // where the page around it has scrolled to is written on the root, and is no change to the piece
+    // a button is never on paper: one that goes grey while it works is looked over in a moment, and nothing is late for it
+    button = (x) => { for (let e = x.nodeType === 1 ? x : x.parentElement; e; e = e.parentElement) if (G.onScreen.forPressing(e)) return true; return false; },
+    watch = new MutationObserver((all) => {
+      const real = all.filter((m) => (m.target !== D.documentElement || m.attributeName !== "style") && !G.paper.mine(m)); if (!real.length) return;
+      if (real.every((m) => button(m.target))) due ??= setTimeout(tell, Math.max(500, cost * 10)); else later();
+    });
+    // some changes tell nobody: a box filled by the piece's own code, a drawing drawn again. A piece that is quick to describe is looked over each second
+    setInterval(() => { if (due || D.hidden || had === null || cost >= QUICK || away()) return; const now = timed(() => JSON.stringify(onThePaper())); watch.takeRecords(); if (now !== had) tell(); }, 1000);
+    watch.observe(D.documentElement, { childList: true, subtree: true, characterData: true, attributes: true });
+    // leaving a box somebody typed in says so once more, and printing makes them leave it: that is a change only if it changed something
+    G.addEventListener("change", () => { if (had === null) return later(); setTimeout(() => { if (due || away()) return; const now = timed(() => JSON.stringify(onThePaper())); watch.takeRecords(); if (now !== had) later(); }, 0); }, true);
+    // the browser's Print from the keyboard, pressed in here: the page around it is told how this stands now, and looks the paper over before it prints
+    G.addEventListener("keydown", (e) => { if (!e.isTrusted || !(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || lower(e.key) !== "p") return; e.preventDefault(); clearTimeout(due); tell(); send({ paper: { press: true } }); }, true);
+    for (const e of ["input", "toggle", "transitionend", "animationend", "load", "resize"]) G.addEventListener(e, later, true);
+    later();
+  }
+
+  const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${file === "checks.js" ? "const hub = check.hub; {" : ""}${text}\n${file === "checks.js" ? "}" : ""}})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
+  async function told(m) {
+    if (m.id) return settled(m);
+    if (m.quit) return settle_();   // it is being taken down
+    // it is about to be taken away for what was opened: home is said once every place it made is taken back
+    if (m.home) { settle_(); const calm = (n) => { if (atHome() && n >= 2) return send({ home: true }); setTimeout(() => calm(atHome() ? n + 1 : 0), 20); }; return calm(0); }
+    if (m.ping) return send({ pong: m.ping, took: performance.timeOrigin + took > (+m.at || 0) - 500 });
+    // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
+    if (m.view) { view = { top: +m.view.top || 0, height: +m.view.height || 0 }; for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
+    if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
+    if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), shown: drawnNow(), wide: wide(), unprinted: G.paper.apart(), prints: onThePaper(), errors: [...errors], refused: [...refused] }); }
+    // how it looks, drawn in here: from as far down as it stands, or as asked. A sheet of paper comes written by the page around this
+    if (m.picture) { for (let i = 0; m.wide && G.innerWidth !== m.wide && i < 20; i += 1) await rest(50); if (m.wide && G.innerWidth !== m.wide) return send({ picture: m.picture, no: `the browser didn't draw it ${m.wide} px wide` }); if (!m.svg) await still(3000); return send({ picture: m.picture, ...(await G.asPicture.of({ ...m, top: m.top ?? G.scrollY })) }); }
+    if (m.check) {
+      await still(); const fn = checks.get(m.check); let said = null;
+      // an answer of false fails it; a check that says nothing has run when nothing in it threw. What it started and didn't wait for has a moment to end
+      try { if (!fn) throw new Error("checks.js has no check by this name"); if ((await fn(t)) === false) throw new Error("it came back false"); } catch (err) { said = S(err?.message ?? err).slice(0, 400); }
+      await rest(60); if (busy) await still(2000); said ??= failed?.slice(0, 400) ?? null;
+      return send({ check: m.check, wrote: [...wrote].slice(0, 500), shown: drawnNow(), ok: said == null, looked: looked > 0, again: [...stale.again].slice(0, 40), past: [...stale.past].slice(0, 40), said, errors: [...errors], refused: [...refused], wide: wide(), prints: onThePaper(), drawn: outline(D.body).slice(0, 5000) });
+    }
+  }
+  // The port is taken once, and only from the page around this frame: a frame beside this one can post here too. No word sent to this window
+  // ever reaches the piece, from anywhere: what it has comes through hub
+  G.addEventListener("messageerror", (e) => e.stopImmediatePropagation(), true);
+  G.addEventListener("message", (e) => {
+    e.stopImmediatePropagation();
+    if (e.source !== parentPage || !e.ports[0] || port) return;
+    port = e.ports[0];
+    const { tokens, kit, look, today, files, live } = e.data; trying = !live; thisDay = S(today);
+    D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;
+    D.querySelector("script")?.remove();
+    put(G, "hub", Object.freeze(hub));
+    port.onmessage = (m) => { told(m.data); };
+    run("kit.js", `const TODAY = ${JSON.stringify(S(today))};${kit}`);
+    const box = create.call(D, "div"); box.id = "piece"; box.innerHTML = files["index.html"]; D.body.prepend(...box.childNodes);
+    new MutationObserver(() => { moved = performance.now(); }).observe(D.body, { childList: true, subtree: true, characterData: true });
+    if (live) onPaper();
+    let tall = 0; new ResizeObserver(() => { const now = Math.ceil(D.body.getBoundingClientRect().height); if (now !== tall) send({ tall: (tall = now) }); }).observe(D.body);
+    if (files["checks.js"]) { checksText = `(async () => {const hub = check.hub; {${files["checks.js"]}`; run("checks.js", files["checks.js"]); }
+    run("app.js", files["app.js"]);
+    send({ ready: true });
+  });
+})();
+</script>
+</body>
+</html>

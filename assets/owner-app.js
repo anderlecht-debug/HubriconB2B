@@ -30,6 +30,7 @@ import { mountShape } from "/assets/shape.js";
 import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
 import { mountSoftware } from "/assets/software.js";
+import { mountMade } from "/assets/made.js";
 import { mountThreePart } from "/assets/three-part.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
@@ -76,7 +77,7 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 let view = null;
 // #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Build)
 const accountNow = () => { if (!location.hash.startsWith("#account=")) return null; const n = location.hash.slice(9).replace(/\+/g, " "); try { return decodeURIComponent(n); } catch { return n; } };
-const WAS = { yours: "built", record: "built" };
+const WAS = { yours: "built", record: "built", build: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
 const businessNow = () => (/^#business(\?|$)/.test(location.hash) ? location.hash.slice(9).replace(/^\?/, "") : null);
 /**
@@ -114,7 +115,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app)=/.test(businessNow() ?? ""), early: /^(moved|thing)=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|piece)=/.test(businessNow() ?? ""), early: /^(moved|thing|piece)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -133,12 +134,22 @@ const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, r
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree
 mountToday();
-const desk = mountDesk({ api, view: () => view, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
+// what the reminders of software their own Claude wrote hold today (lib/built/remind_run.js): asked for once the page is drawn, so it never waits on them
+let reminds = null;
+const whole = () => (reminds && view ? { ...view, reminders: reminds } : view);
+async function askReminders() {
+  const { status, data } = await api("POST", { made: { do: "reminders" } });
+  if (status !== 200 || !data.reminders) return false;
+  const was = JSON.stringify(reminds); reminds = data.reminders;
+  return JSON.stringify(reminds) !== was;
+}
+async function showReminders() { if (await askReminders() && view && roomNow() === "home" && !writing()) { if (view.seat?.map) draw(); else desk.again(); } }
+const desk = mountDesk({ api, view: () => whole(), reminded: askReminders, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
 const half = mountHalf();   // an action's form, half filled (assets/owner-half.js)
 let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
-let work = null, software = null;
+let work = null, software = null, made = null;
 let buildHere = null, actOpened = "";
 /** An address that names an action opens its form, ready to be typed in (lib/build_map.js planNow). */
 function openAct() {
@@ -158,7 +169,8 @@ function draw({ glide = false } = {}) {
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
-  $("#app").innerHTML = ownerPage(view, { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
+  const page = ownerPage(whole(), { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
+  if (!made?.around(page)) $("#app").innerHTML = page;   // software somebody is working in stays as it is, with the page drawn afresh around it
   if (mcpWasOpen) mcpShow();
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
@@ -177,6 +189,7 @@ function draw({ glide = false } = {}) {
   buildHere?.drawn();
   openAct();
   software?.drawn();
+  made?.drawn();
   aiHere?.drawn();
   // the Hubris pulse breathes at rest; the tree on Home gets its camera and its pulse up the trunk
   breathe($(".ow-pulse"));
@@ -257,6 +270,7 @@ async function open() {
   if (status !== 200) return showSignin(data.say ?? "Your business didn't open. Try again in a minute.");
   settle();   // the address can have changed while the page was on its way
   markSeen();
+  reminds = null; if (data.made) void showReminders();   // they come after the page is drawn
   view = data.view;
   draw();
   carryIn();
@@ -464,6 +478,7 @@ const TODAY_REST = 60000;
 async function freshToday() {
   const { status, data } = await api("GET", null);
   if (status !== 200 || !data.view) return false;
+  if (data.made) await askReminders();
   todayMoved = false; todayAt = Date.now();
   view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) };
   return true;
@@ -548,6 +563,7 @@ addEventListener("hashchange", async () => {
   scrollTo({ top: to, behavior: "instant" });
   if (stays && innerWidth <= 900) $("[data-trace]")?.scrollIntoView({ block: "start" });
   if (build && !stays && !back) $("[data-wiring]")?.classList.add("is-new");   // its lines are drawn in as it opens (assets/owner.css)
+  if (reminds && roomNow() === "home") void showReminders();
   arrive();
   if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
   if (toPanel) panelShown();
@@ -997,7 +1013,7 @@ function mcpShow() {
   if (!d) return;
   if (mcpLast) {
     const m = $("[data-mcp-made]", d); m.innerHTML = mcpMade(mcpLast); m.hidden = false;
-    const state = $("[data-mcp-state]", d); if (state) state.textContent = "Your key is made. Copy your address, or the step for your AI, now: it shows only here.";
+    const state = $("[data-mcp-state]", d); if (state) state.textContent = "Your key is made. Copy the line for your AI now: it shows only here.";
     for (const b of d.querySelectorAll("[data-mcp-make], [data-mcp-off]")) b.hidden = false;
   }
   if (!d.open) d.showModal();
@@ -1242,8 +1258,10 @@ mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
 // a piece of software of their own: tried, turned on, worked in, changed (lib/software_door.js)
 mountThreePart();
 software = mountSoftware({ api, today, signin: () => showSignin(), address: businessNow, went: () => { todayMoved = true; },
-  async fresh() { const { status, data } = await api("GET"); if (status === 200) { view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
+  async fresh() { const { status, data } = await api("GET"); if (status === 200) { if (data.made) await askReminders(); view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
+// software their own Claude wrote (lib/built/door.js), in its closed frame
+made = mountMade({ api, signin: () => showSignin() });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },

@@ -103,13 +103,13 @@ export function mountSoftware({ api, signin, today, address, html, went, fresh }
   /** A press on Today or Built: done there, and the row goes. */
   async function pressHere(body, b) {
     b.setAttribute("aria-busy", "true");
-    const { app, ...rest } = body, r = await api("POST", { software: { id: app, ...rest, today: today() } });
+    const { app, made, ...rest } = body, r = await api("POST", made ? { made } : { software: { id: app, ...rest, today: today() } });
     b.removeAttribute("aria-busy");
     if (settled(r)) return;
     if (r.status === 200) await fresh();
     let el = $("[data-sw-said]"); if (!el) { el = Object.assign(document.createElement("div"), { className: "sw-said" }); el.dataset.swSaid = ""; el.setAttribute("role", "status"); document.body.append(el); }
     if (r.status !== 200) return say(r.status ? r.data.say ?? LOST : UNSURE, null, true);
-    say(r.data.said); const back = r.data.undo;
+    say(r.data.said); const back = made && r.data.undo ? { made: r.data.undo } : r.data.undo;
     if (back) { const u = Object.assign(document.createElement("button"), { type: "button", className: "ws-btn", textContent: "Undo" }); u.dataset.swNow = JSON.stringify(back); el.append(" ", u); }
   }
   document.addEventListener("click", (e) => { const b = e.target.closest?.("[data-sw-now]"); if (b) pressHere(JSON.parse(b.dataset.swNow), b); });
