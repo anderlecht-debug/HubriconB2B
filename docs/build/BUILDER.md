@@ -209,25 +209,28 @@ What `software_check` gives back: errors, refused calls, what was drawn as text,
 and buttons past the edge of a table that rolls sideways, words cut off in their box; at 1,280 px too when their window is wider), each written check
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. A sheet that can't be
 read for a check is named and the rest of the check runs. The runs
-are apart from the open screen, and their calls don't count against it. A check has 10 seconds and all runs together 24. One that ran
-out of time is said to be that, never a fault. Everything a run drew or said, as any role, stands between two lines made up fresh for that
+are apart from the open screen, and their calls don't count against it. The roles come first, each with 9 seconds of its own; then the checks, 10
+seconds each, until 30 have gone by since the start. One that ran out of time is said to be that, never a fault, with the slowest checks and their seconds.
+A role nobody could look as is said in capitals to their Claude, and to the owner before Turn it on. Of a check it is said what it did: a failed `t` call
+fails it even where its code catches the error, a `t` call that compares nothing the screen or `hub` gave (no words, two constants) isn't counted, and an
+error or a refusal in it has its own words. The owner reads "Ran", never "Passed", since anybody can write a weak check. Everything a run drew or said, as any role, stands between two lines made up fresh for that
 answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run, and with another piece on the open
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
 ### What the owner asked for
 
 `lib/built/asked.js`. The request stays with the piece as it was written (`asked` on `built_pieces`), and each later one is added after it; none is ever
-changed. Each says whether the owner typed those words in Build or their Claude passed them on. `build_guide` lists what was last typed in Build.
+changed. What the owner reads as "You typed this in Build" is the kept Build entry itself, and nothing else: words handed in that hold it, or are a part of it, stand beside it as passed on by their Claude. The same words sent again are the same request, and need no second answer. `build_guide` lists what was last typed in Build.
 
 - **Their Claude answers it in `answers.json`**, a file of the version: each thing asked, quoted in the owner's own words, with one of `how` and the name of the
   check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.
 - **The server looks at what can be looked at.** Each quote stands in the request. Nothing of the request is left without a line, but for small words. A quote that
-  takes in several things at once has to be taken apart. Each named check is in the manifest, passed in the last run of this version, and looked at something.
+  takes in several things at once has to be taken apart. Each named check is in the manifest, ended well in the last run of this version, and set something from the screen or from hub beside something else.
 - **Eight questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
   says, what is closed, all about one thing, what a printed page belongs to, three times the size, a mistake. Each is answered yes, no or doesn't apply, in a line.
 - **Until all of that holds, `software_check` says NOT FINISHED** and what is open. It says the same when the piece could not be run.
 - **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, what nothing is said about, then what it does with how its check went,
-  then each no among the eight. It is marked as their Claude's own account. Open lines never stop the owner.
+  then each answer among the eight that has a no in it, in whatever words, uncut; the rest open with a press. It is marked as their Claude's own account. Open lines never stop the owner.
 - **What this can't see**: whether a check is a good one, whether an answer is true, and whether the words passed on by their Claude are all the owner said.
 
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in

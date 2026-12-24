@@ -17,19 +17,23 @@ const refuse = (el, words) => { el.querySelector("[role=alert]")?.remove(); el.a
  */
 export function askedPart(a) {
   if (!a) return null;
-  const by = (s) => a.lines.filter((x) => x.state === s), row = (words, says, check = "") => h("tr", {}, h("td", {}, quoted(words)), h("td", {}, says), h("td", {}, check)), no = a.general.filter((g) => g.is === "no"), many = a.general.length;
-  const went = (x) => (x.ran === true ? "Passed" : x.ran === null ? "Not run yet" : x.ran === "idle" ? "Looks at nothing" : x.check ? "Didn't pass" : "None"), rows = [
+  const by = (s) => a.lines.filter((x) => x.state === s), row = (words, says, check = "") => h("tr", {}, h("td", {}, quoted(words)), h("td", {}, says), h("td", {}, check)), no = a.general.filter((g) => g.is === "no" || g.but), rest = a.general.filter((g) => !no.includes(g)), many = a.general.length;
+  const HOW = { broke: "Ran, and something in it broke", idle: "Ran, and compares nothing", refused: "Ran, and something was refused in it" }, IS = { yes: "yes", none: "it doesn't apply" }, one = (g) => h("li", {}, g.is === "no" ? `${g.no}. ` : `${g.about}: ${IS[g.is]}, `, quoted(g.say));
+  const went = (x) => (x.ran === true ? "Ran" : x.ran === null ? "Not run yet" : HOW[x.ran] ?? (x.check ? "Failed" : "None")), rows = [
     ...by("cant").map((x) => row(x.words, ["Can't be done. ", quoted(x.say)])), ...by("not_yet").map((x) => row(x.words, ["Not yet. ", quoted(x.say)])), ...a.left.map((x) => row(x, "Your Claude says nothing about this.")),
     ...by("does").map((x) => row(x.words, quoted(x.say), went(x))), ...by("about").map((x) => row(x.words, ["Noted. ", quoted(x.say)]))];
-  const nos = no.length ? h("ul", {}, no.map((g) => h("li", {}, `${g.no}. `, quoted(g.say)))) : null;
+  const nos = no.length ? h("ul", {}, no.map(one)) : null;
   return h("section", { class: "md-asked" }, h("h3", {}, "What you asked for"),
     !a.asked.length ? h("p", {}, "Your Claude hasn't handed in what you asked for, so this can't be set beside it.") : [
       h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "You asked"), h("th", {}, "Your Claude's answer"), h("th", {}, "Its check"))), h("tbody", {}, rows)), nos,
-      h("details", {}, h("summary", {}, "Read all you asked for"), a.asked.map((x) => h("p", { class: "md-words" }, x.text, h("span", {}, x.from === "build" ? "You typed this in Build." : "As your Claude passed it on."))))],
+      h("details", {}, h("summary", {}, "Read all you asked for"), a.asked.map((x) => h("p", { class: "md-words" }, x.text, h("span", {}, x.from === "build" ? "You typed this in Build." : "As your Claude passed it on.")))),
+      rest.length ? h("details", {}, h("summary", {}, "Read its answers to what we ask about every piece"), h("ul", {}, rest.map(one))) : null],
     a.asked.length && many < a.questions ? h("p", {}, "Your Claude hasn't answered all of the questions we ask about every piece.") : null,
-    a.asked.length ? h("p", { class: "md-none" }, "This is your Claude's own account. Hubricon sees whether a check ran and passed, not whether it is a good one.") : null);
+    a.asked.length ? h("p", { class: "md-none" }, "This is your Claude's own account. Its checks are its own too: Hubricon sees that one ran and what it did, not whether it is a good one.") : null);
 }
 
+/** What nobody has seen yet: a role it is open to that it was never drawn as, or that it broke for. */
+const staffPart = (s) => (s ? [s.unseen.length ? warn(`This version hasn't been run as ${list(s.unseen)} yet, so nobody knows what ${s.unseen.length > 1 ? "they see" : "that role sees"}. Look yourself first, with See it as.`) : null, s.broke.length ? warn(`Something in it went wrong when it was run as ${list(s.broke)}.`) : null] : null);
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
 export function onBox({ data, post, done, close, reminds = null }) {
   const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
@@ -44,7 +48,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
   /** What is typed in and still counts as money, and the roles it is hidden from, as the ticks stand. */
   const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
   const entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
-  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), askedPart(s.asked),
+  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), askedPart(s.asked), staffPart(s.staff),
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),

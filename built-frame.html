@@ -232,20 +232,43 @@
   /** hub as checks.js has it. A save made by a check is one the piece knows nothing of, so it is told as after an undo, and draws it. */
   const yes = (v) => (typeof v === "boolean" ? v : /^(yes|true|on)$/i.test(S(v)) ? true : /^(no|false|off)$/i.test(S(v)) ? false : null);
   const redraw = async () => { for (const fn of again) await fn(); await still(); };
-  const checkHub = Object.freeze({ ...hub, async save(ops) { const got = await hub.save(ops); await redraw(); return got; } });
-  let looked = 0;   // how often the check that runs looked at anything
-  const t = {
+  const checkHub = Object.freeze({ ...Object.fromEntries(Object.entries(hub).map(([k, f]) => [k, (...a) => { reached = true; return f(...a); }])), async save(ops) { reached = true; const got = await hub.save(ops); await redraw(); return got; } });
+  // What the one check that runs in here did: how often it set something from the screen or from hub beside something else, whether it asked for
+  // anything at all, and the first t call of it that failed. That one stands, whatever the check does with the error
+  let looked = 0, reached = false, failed = null, checksText = "";
+  const FIXED = /^(?:true|false|null|undefined|NaN|Infinity)$/;
+  /** What stands between the brackets that open at `at` in the checks as they run, taken apart at its commas, with words in quotes and comments left out. */
+  const argsAt = (at) => {
+    const out = [""]; let deep = 0;
+    for (let i = checksText.indexOf("(", at); i >= 0 && i < checksText.length; i += 1) {
+      const c = checksText[i];
+      if (c === "/" && /[/*]/.test(checksText[i + 1])) { const end = checksText[i + 1] === "/" ? checksText.indexOf("\n", i) : checksText.indexOf("*/", i + 2) + 1; if (end < 1) break; i = end; continue; }
+      if (/["'`]/.test(c)) { let j = i + 1; for (; j < checksText.length && checksText[j] !== c; j += 1) if (checksText[j] === "\\") j += 1; if (c === "`" && checksText.slice(i, j).includes("${")) out[out.length - 1] += " worked_out "; i = j; continue; }
+      if (/[([{]/.test(c)) { deep += 1; if (deep === 1) continue; } else if (/[)\]}]/.test(c)) { deep -= 1; if (!deep) return out; } else if (c === "," && deep === 1) { out.push(""); continue; }
+      out[out.length - 1] += c;
+    }
+    return null;
+  };
+  /** Whether the t.is that was just called has nothing on either side but what is written there: t.is(1, 1) shows nothing. */
+  const asWritten = () => {
+    const at = /checks\.js:(\d+):(\d+)/.exec(new Error().stack ?? ""); if (!at) return false;
+    const lines = checksText.split("\n"), args = argsAt(lines.slice(0, at[1] - 1).reduce((n, l) => n + l.length + 1, 0) + (+at[2] - 1)); if (!args || args.length < 2) return false;
+    return args.slice(0, 2).every((a) => (a.replace(/[\w$]+\s*:/g, " ").match(/[A-Za-z_$][\w$]*/g) ?? []).every((w) => FIXED.test(w)));
+  };
+  const t_ = {
     async press(what, inside) {
       const el = find(what, inside); if (!el) throw new Error(`there is nothing to press called "${what}"${inside ? ` in "${inside}"` : ""}`);
       const all = named(what, inside); if (all.length > 1 && all.includes(el)) throw new Error(`${all.length} things are called "${what}": ${all.slice(0, 4).map(whatIs).join("; ")}${all.length > 4 ? "; and more" : ""}. Say which with words beside it: t.press("${what}", "words on the same card or row")`);
       el.click(); await still();
     },
     async fill(label, value) { const el = field(label); if (!el) throw new Error(`there is no box called "${label}"`); if (el.type === "checkbox") { const is = yes(value); if (is === null) throw new Error(`"${label}" is a box to tick: give it true or false, and not ${JSON.stringify(value)}`); el.checked = is; } else if (el.localName === "select") { const o = [...el.options].find((x) => x.value === S(typeof value === "boolean" ? (value ? "yes" : "no") : value ?? "") || lower(tidy(x.textContent)) === lower(tidy(value))); if (!o) throw new Error(`"${label}" has no "${value}" to pick`); el.value = o.value; } else { const to = value == null ? "" : S(value); el.value = to; if (to && !el.value) throw new Error(`"${label}" doesn't take ${JSON.stringify(value)}: it is a ${el.type === "date" ? 'day, written "2026-06-05"' : el.type === "datetime-local" ? 'day and a time, written "2026-06-05T14:30"' : `box for a ${el.type}`}`); } el.dispatchEvent(new Event("input", { bubbles: true })); el.dispatchEvent(new Event("change", { bubbles: true })); await still(); },
-    sees(words) { looked += 1; if (!onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
-    not(words) { looked += 1; if (onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
-    is(got, want, what = "value") { looked += 1; if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)?.slice(0, 200)}, not ${JSON.stringify(want)?.slice(0, 200)}`); return true; },
-    still, find,
+    sees(words) { if (tidy(words)) looked += 1; if (!onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" isn't on the screen`); return true; },
+    not(words) { if (tidy(words)) looked += 1; if (onScreen().includes(lower(tidy(words)))) throw new Error(`"${words}" is on the screen`); return true; },
+    is(got, want, what = "value") { if (got !== undefined && !asWritten() && (reached || /\b(?:document|window|querySelector|getElement\w*)\b/.test(checksText))) looked += 1; if (JSON.stringify(got) !== JSON.stringify(want)) throw new Error(`${what}: ${JSON.stringify(got)?.slice(0, 200)}, not ${JSON.stringify(want)?.slice(0, 200)}`); return true; },
+    still, find(...a) { reached = true; return find(...a); },
   };
+  const kept_ = (err) => { failed ??= S(err?.message ?? err); throw err; };
+  const t = Object.freeze(Object.fromEntries(Object.entries(t_).map(([k, f]) => [k, (...a) => { try { const r = f(...a); return typeof r?.then === "function" ? r.catch(kept_) : r; } catch (err) { return kept_(err); } }])));
   put(G, "check", Object.assign((name, fn) => { checks.set(S(name), fn); }, { hub: checkHub }));
 
   /** The browser's own Print asks nobody and waits for nothing, so the page around this frame always holds what is drawn here, told again a moment after it changes. */
@@ -292,9 +315,10 @@
     if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), unprinted: G.paper.apart(), errors: [...errors], refused: [...refused] }); }
     if (m.check) {
       await still(); const fn = checks.get(m.check); let said = null;
-      // an answer of false fails it; a check that says nothing passes when nothing in it threw
+      // an answer of false fails it; a check that says nothing has run when nothing in it threw. What it started and didn't wait for has a moment to end
       try { if (!fn) throw new Error("checks.js has no check by this name"); if ((await fn(t)) === false) throw new Error("it came back false"); } catch (err) { said = S(err?.message ?? err).slice(0, 400); }
-      return send({ check: m.check, ok: said == null, looked: looked > 0 || /\bthrow\b|\breturn\b/.test(S(fn)), said, errors: [...errors], refused: [...refused], drawn: outline(D.body).slice(0, 1500) });
+      await rest(60); if (busy) await still(2000); said ??= failed?.slice(0, 400) ?? null;
+      return send({ check: m.check, ok: said == null, looked: looked > 0, said, errors: [...errors], refused: [...refused], drawn: outline(D.body).slice(0, 1500) });
     }
   }
   // The port is taken once, and only from the page around this frame: a frame beside this one can post here too. No word sent to this window
@@ -314,7 +338,7 @@
     new MutationObserver(() => { moved = performance.now(); }).observe(D.body, { childList: true, subtree: true, characterData: true });
     if (live) onPaper();
     let tall = 0; new ResizeObserver(() => { const now = Math.ceil(D.body.getBoundingClientRect().height); if (now !== tall) send({ tall: (tall = now) }); }).observe(D.body);
-    if (files["checks.js"]) run("checks.js", files["checks.js"]);
+    if (files["checks.js"]) { checksText = `(async () => {const hub = check.hub; {${files["checks.js"]}`; run("checks.js", files["checks.js"]); }
     run("app.js", files["app.js"]);
     send({ ready: true });
   });

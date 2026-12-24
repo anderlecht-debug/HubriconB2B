@@ -5,7 +5,7 @@
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { hold, pressed, printNow, save } from "/assets/made-paper.js";
 
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20, ENTERED = 15000;   // ENTERED: a save this long after the last press or key is the code's own
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20, ENTERED = 15000;   // ENTERED: a save this long after the last press or key is the code's own
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -193,8 +193,9 @@ const words = (x, most) => (Array.isArray(x) ? x : []).filter((s) => typeof s ==
 const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), unprinted: words(l.unprinted, 160), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
 
 /**
- * What a run of a draft found, for software_check: what it draws, each written check in a frame of its own on an empty copy with the screen as it
- * stood at the end, and what each role it is open to would see. aside: a box out of sight, as wide as a real screen. A check that ran out of time
+ * What a run of a draft found, for software_check: what it draws, what each role it is open to would see, and each written check in a frame of its own on an
+ * empty copy with the screen as it stood at the end, and how long it took. The roles come before the checks, each with its own time, so no long check
+ * leaves a role unseen. aside: a box out of sight, as wide as a real screen. A check that ran out of time
  * is not one that failed, and says so: ok is null.
  */
 export async function reportOf({ data, post, aside, width }) {
@@ -203,17 +204,15 @@ export async function reportOf({ data, post, aside, width }) {
   const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), seen = seenIn(await first.look()) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; narrow.stop(); seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
   const report = { n: data.n, width: Math.round(width), ...seen, ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
+  report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
+    const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
+    const p = await run({ as }, got.data), l = seenIn(await p.look()), hung = !l && p.silent() > 3000; p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ?? { late: true, ...(hung ? { hung } : {}) }) };
+  }));
   for (const name of data.checks ?? []) {
     if (late()) { report.checks.push({ name, ok: null, said: "the ones before it took all the time there is" }); continue; }
-    const p = await run({ empty: true }), r = await p.check(name), hung = !r && p.silent() > 3000;
-    report.checks.push({ name, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), drawn: String(r?.drawn ?? "").slice(0, 1500), ...(days && r ? { today: await p.today() } : {}) });
+    const began = performance.now(), p = await run({ empty: true }), r = await p.check(name), hung = !r && p.silent() > 3000, ms = Math.round(performance.now() - began);
+    report.checks.push({ name, ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), drawn: String(r?.drawn ?? "").slice(0, 1500), ...(days && r ? { today: await p.today() } : {}) });
     p.stop();
-  }
-  for (const { id: as } of data.roles ?? []) {
-    if (late()) { report.roles.push({ role: as, late: true }); continue; }
-    const got = await post({ do: "open", piece: data.piece, draft: true, as });
-    if (got.status !== 200) { report.roles.push({ role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" }); continue; }
-    const p = await run({ as }, got.data); report.roles.push({ role: as, prices: got.data.me.sees_prices === true, ...(seenIn(await p.look()) ?? { late: true }) }); p.stop();
   }
   return aside.isConnected ? report : null;
 }
