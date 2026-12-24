@@ -135,7 +135,7 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   sheet, until the owner answers there or above the piece.
   - **The heading says money** (`headsMoney` in `figures.js`): "Unit cost", "Quote ($)", "Shop rate" over bare figures. The whole property is hidden. A heading is read
     wherever the tables are (section 9): lower down, down the side, in the line of units, the name of a price list or of its tab. "Quote no" and "Scrap rate" are no money, and
-    "Amount" and "Total" only over figures written to the cent. The kind keeps `cash:rate`.
+    "Amount" and "Total" only over figures written to the cent, and then those figures alone are hidden. The kind keeps `cash:rate`.
   - **Only some boxes say it** (`saysMoney`): a currency beside a figure, a rate, a word such as paid with a price after it, or a cell the spreadsheet shows as money
     (`money_cells`, from `lib/formats.js`). Only those boxes are hidden; everybody reads and writes the rest. The entry keeps which value it was, by a
     short code of it (`cashc:rate:<sheet>:<value>` in `books`, `cashw:` for words beside an empty box), so words written over a price are seen, another figure over it is
