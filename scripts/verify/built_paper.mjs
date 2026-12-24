@@ -117,6 +117,8 @@ test("printed the moment after a change, a long piece has the change or says it 
 // ── long lists, through the browser's own printer ──
 /** The pages that come out of the printer: their words, and how many have none. */
 const printed = async (p) => { const pages = pdfPages(await p.pdf({ format: "Letter" })); return { pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
+/** A slow machine takes a while to describe a long piece, and paper printed before that says so. Printed again it has to be right: one that never catches up is still found out. */
+const caughtUp = async (p) => { for (const until = Date.now() + 15000; Date.now() < until; await wait(200)) { const got = await paper(p); if (!/still catching up|hadn't finished opening/.test(`${got.said.join(" ")} ${got.text}`)) return; } };
 const count = (text, t) => text.split(t).length - 1, PARTS = (n) => Array.from({ length: n }, (_, i) => ({ key: `ZQ${String(i + 1).padStart(4, "0")}X`, do: `Cut ${i + 1}`, many: 1 + (i % 13), price: i ? `$${(i + 10) * 3}.25` : "$701.37" }));
 const LISTS = {
   "lines laid out with flex": (all) => `<ul style="list-style:none;padding:0">${all.map((r) => `<li style="display:flex;gap:8px"><span style="width:140px">${r.key}</span><span style="width:140px">${r.do}</span><span style="width:140px">${r.many}</span><span style="width:140px">${r.price}</span></li>`).join("")}</ul>`,
@@ -130,7 +132,7 @@ const LISTS = {
 test("a list of 1, 40, 100 and 400 lines comes out of the printer with each line once, no page with nothing on it, and no more pages than it needs", async () => {
   const wrong = [];
   for (const [how, html] of Object.entries(LISTS)) for (const n of [1, 40, 100, 400]) {
-    const all = PARTS(n), w = await piece({ html: `<h2>Packing list</h2>${html(all)}<p>Total for ${n} ZT77</p>` }), got = await printed(w.p), said = (await paper(w.p)).said; await w.close();
+    const all = PARTS(n), w = await piece({ html: `<h2>Packing list</h2>${html(all)}<p>Total for ${n} ZT77</p>`, settled: 0 }), got = (await caughtUp(w.p), await printed(w.p)), said = (await paper(w.p)).said; await w.close();
     const off = all.filter((r) => count(got.text, r.key) !== 1).map((r) => `${r.key} ${count(got.text, r.key)} times`), most = Math.ceil(n / (how === "cards" ? 6 : 18)) + 1, price = count(got.text, "$701.37"), total = count(got.text, "ZT77");
     if (off.length || got.blank || got.pages > most || price !== 1 || total !== 1 || said.length) wrong.push(`${how}, ${n}: ${got.pages} pages, ${got.blank} blank, first price ${price} times, total ${total} times, ${off.length} lines not once (${off.slice(0, 2)}), said ${said.slice(0, 2).join(" / ")}`);
   }
