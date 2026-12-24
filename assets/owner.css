@@ -3078,7 +3078,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mdp-sign { width: 3.4in; margin-top: 0.7in; padding-top: 4px; border-top: 1px solid black; }
 .mdp-box { display: inline-block; min-width: 1.2in; min-height: 1.6em; padding: 0 4px; border-bottom: 1px solid black; white-space: pre-wrap; }
 .mdp-box.is-tall { border: 1px solid black; }
-.mdp-line { border-bottom: 1px solid #999; }
+.mdp-line { border-bottom: 1px solid var(--ink-4); }
 .mdp-tick { display: inline-block; width: 1.2em; height: 1.2em; border: 1px solid black; text-align: center; line-height: 1; }
 /* what the paper won't show as the screen does, asked before the print window */
 .md-paper { width: min(30rem, calc(100vw - 2 * var(--s-4))); }
