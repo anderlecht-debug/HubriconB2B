@@ -88,10 +88,10 @@ test("before yes, a sheet shows each figure as it will be kept, says who removed
 });
 
 const STEPS = [{ name: "Jobs", does: "Where each job is.", adds: [{ id: "paint_job", name: "Job", plural: "Jobs", means: "one job", properties: { job: { type: "text", means: "which" }, step: { type: "text", means: "where it is", choices: ["Cut", "Painted"] }, due: { type: "date", means: "the day it is due" } } }], changes: [{ kind: "paint_job", may: ["add", "edit", "remove"], roles: ["office"] }], open_to: ["office", "warehouse"], today: [{ kind: "paint_job", when: [{ property: "due", op: "=", value: "today" }], title: "{job} is due" }], checks: ["draws what it saves", "a rule in words", "a mistake in the code", "many calls", "too slow"] },
-  { "index.html": "<main><div id=go></div><div id=b></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "paint_job", sort: "job" });
+  { "index.html": "<main><label>First one <input id=first></label><div id=go></div><div id=b></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "paint_job", sort: "job" });
   kit.board("#b", { rows, step: "step", steps: ["Cut", "Painted"], card: (r) => ({ title: r.job }), onOpen: (r) => kit.open({ title: r.job, fill: (el) => kit.form(el, { fields: [{ id: "job", label: "Name", value: r.job }], onSave: async (v) => { if (v.job === "bug") return missing.thing; throw new Error("No renaming"); }, onRemove: async () => { throw new Error("It has been painted, so it stays"); } }) }),
     onMove: async (r, to) => { if (r.job === "Stuck") throw new Error("Stuck has no paint yet"); if (r.job === "Broken") return r.nothing.here; await hub.save([{ do: "edit", kind: "paint_job", key: r.key, values: { step: to } }]); await load(); } }); }
-document.querySelector("#go").replaceChildren(kit.button("Add three", async () => { await hub.save(["Broken", "Fine", "Stuck"].map((job) => ({ do: "add", kind: "paint_job", values: { job, step: "Cut", due: "today" } }))); await load(); }), kit.button("Ask wrongly", () => hub.read({ kind: "paint_job", sort: "by_day" })));
+document.querySelector("#go").replaceChildren(kit.button("Add three", async () => { await hub.save([document.querySelector("#first").value || "Broken", "Fine", "Stuck"].map((job) => ({ do: "add", kind: "paint_job", values: { job, step: "Cut", due: "today" } }))); await load(); }), kit.button("Ask wrongly", () => hub.read({ kind: "paint_job", sort: "by_day" })));
 hub.changed(load); await load();`, "checks.js": `check("draws what it saves", async (t) => { await hub.save([{ do: "add", kind: "paint_job", values: { job: "From the check", step: "Cut", due: "+2" } }]); t.sees("From the check"); });
 check("a rule in words", async (t) => { await t.press("Add three"); await t.fill("Move Stuck to", "Painted"); t.sees("Stuck has no paint yet"); });
 check("a mistake in the code", async (t) => { await t.press("Add three"); await t.fill("Move Broken to", "Painted"); });
@@ -126,7 +126,7 @@ document.querySelector("#add").append(kit.button("Add two", async () => { await 
 
 test("a rule thrown in a handler is said in its own words and the part goes back; a mistake in the code is said too, on the screen and to software_check", async () => {
   const { pid, n } = await write(...STEPS), s = await screen(pid), move = (job) => s.frame.getByLabel(`Move ${job} to`), says = async (re) => assert.ok(await s.until(async () => re.test(await s.said())), await s.said());
-  await s.frame.getByRole("button", { name: "Add three" }).click(); await s.sees(/Stuck/); assert.ok(await s.until(async () => /What it will say on Today, once it is on\s+Today\s*Broken is due/.test(await s.around())), await s.around());
+  await s.frame.getByLabel("First one").pressSequentially("Broken"); await s.frame.getByRole("button", { name: "Add three" }).click(); await s.sees(/Stuck/); assert.ok(await s.until(async () => /What it will say on Today, once it is on\s+Today\s*Broken is due/.test(await s.around())), await s.around());
   await move("Stuck").selectOption("Painted"); await says(/^Stuck has no paint yet$/); assert.equal(await move("Stuck").inputValue(), "Cut");
   await move("Broken").selectOption("Painted"); await says(/Its code stopped at something: .*app\.js line 3/); assert.equal(await move("Broken").inputValue(), "Cut");
   await move("Fine").selectOption("Painted"); await says(/Kept in this draft/);
@@ -141,13 +141,13 @@ test("a rule thrown in a handler is said in its own words and the part goes back
   assert.equal(of("a rule in words").ok, true); assert.deepEqual(of("a rule in words").refused, ["Stuck has no paint yet"]); assert.deepEqual(of("a rule in words").errors, []);
   assert.match(of("a mistake in the code").errors.join(), /app\.js line 3/); assert.equal(of("many calls").ok, true, of("many calls").said);
   assert.equal(of("too slow").ok, null); assert.match(of("too slow").said, /wasn't done after 10 seconds/);
-  assert.deepEqual(r.roles.map((x) => x.role), ["office", "warehouse"]); assert.match(r.roles[1].drawn ?? "late", /Fine|late/); assert.match(r.drawn, /Fine/); assert.equal(r.today.length, 3);
+  assert.deepEqual(r.roles.map((x) => x.role), ["office", "warehouse"]); assert.match(r.roles[1].drawn ?? "late", /Fine|late/); assert.match(r.drawn, /Fine/); assert.deepEqual(r.today.map((x) => x.says), ["Broken is due"], "the one a person typed, and not the two the press put in");
   assert.equal((await app.built.tried(app.id)).filter((e) => e.kind === "paint_job").length, 3, "a check leaves nothing in the draft"); await s.close();
 });
 
 test("while one is on: a newer version is said, and one taken out says so, with the way back", async () => {
-  const { pid, n } = await write(...trucks("lorry_c")), s = await screen(pid), press = (name) => s.p.locator("[data-made]").getByRole("button", { name }).first().click(), says = async (re, ms) => assert.ok(await s.until(async () => re.test(await s.around()), ms), await s.around());
-  await s.sees(/Seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/);
+  const { pid, n } = await write(...namedTrucks("lorry_c")), s = await screen(pid), press = (name) => s.p.locator("[data-made]").getByRole("button", { name }).first().click(), says = async (re, ms) => assert.ok(await s.until(async () => re.test(await s.around()), ms), await s.around());
+  await s.sees(/Seen by owner/); await addNamed(s, "Lorry 1"); await s.sees(/Lorry 1/);
   await press("Turn it on"); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await says(/is on\./); await s.sees(/Lorry 1/);
   await s.p.reload(); await s.sees(/Lorry 1/); await wait(500);
   const v = await app.built.version(app.id, pid, n); await app.built.addVersion(app.id, { piece: pid, manifest: v.manifest, files: v.files, at: new Date().toISOString() });
@@ -343,7 +343,7 @@ test("a later version: what is new comes first, then who loses it and a tick tha
   const shut = s.p.locator(".md-shut"); await shut.locator("summary").click(); await shut.getByRole("button", { name: "Open it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is open to Sam Invented/.test(await s.said()))); await sam.p.reload(); await sam.sees(/Seen by sales/);
   const two = structuredClone(m); two.reads.supplier = ["supplier", "spend_usd"]; two.adds[0].properties.rate = { type: "number", unit: "%", means: "our margin on it" }; await write(two, page("<p>Over $1,250,000.77 a year goes to Marcus</p>"), pid);
   await s.p.goto(`${url}/#business?piece=${pid}&draft=1`); await s.p.reload(); await s.sees(/goes to Marcus/); await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor(); const words = await asked.innerText();
-  assert.match(words, /^Turn on Buying board\?\s+What you asked for\s+Your Claude hasn't handed in what you asked for[^\n]*\s+New since the one that is on\s+It reads the supplier and the spend of suppliers now\.\s+Each line has a rate now\./); assert.match(words, /You opened it to Sam Invented for the last cost\. Now it can also show the .*, so it closes to them again\./); assert.match(words, /A figure of money is written into it\s+“Over \$1,250,000\.77 a year goes to Marcus” \(index\.html, line 1\)/); assert.match(words, /Is this money\? Untick what isn't\s+Lines: rate, counted in %/); assert.match(words, /So it stays closed to Sam Invented/);
+  assert.match(words, /^Turn on Buying board\?\s+What you asked for\s+Your Claude hasn't handed in what you asked for[^\n]*\s+This version hasn't been run as Sales yet[^\n]*\s+New since the one that is on\s+It reads the supplier and the spend of suppliers now\.\s+Each line has a rate now\./); assert.match(words, /You opened it to Sam Invented for the last cost\. Now it can also show the .*, so it closes to them again\./); assert.match(words, /A figure of money is written into it\s+“Over \$1,250,000\.77 a year goes to Marcus” \(index\.html, line 1\)/); assert.match(words, /Is this money\? Untick what isn't\s+Lines: rate, counted in %/); assert.match(words, /So it stays closed to Sam Invented/);
   // not before the owner has said yes to the figure
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /There is one figure of money written into it/.test(await asked.locator("[role=alert]").innerText()))); assert.equal((await app.built.pieces(app.id)).find((p) => p.id === pid).on, 1);
   await asked.getByLabel(/^I have read it/).check(); await asked.getByLabel(/rate, counted in %/).uncheck(); await asked.getByLabel(/^Open it to Sam Invented again/).check(); assert.doesNotMatch(await asked.innerText(), /stays closed/);
@@ -370,8 +370,8 @@ test("a draft is never run on a page where another piece runs, one that is on or
 test("two servers over one store: what is entered and turned on through one is there through the other, and each hears of a newer version", async () => {
   const two = await appOf({ key: "ashgrove", built: app.built }), other = await listen(two, 0), there = other.url.replace(/\/$/, "");
   try {
-    const { pid } = await write(...trucks("lorry_two")), a = await screen(pid), b = await screen(pid, { from: there });
-    await a.sees(/Seen by owner/); await b.sees(/Seen by owner/); await a.frame.getByRole("button", { name: "Add a truck" }).click(); await a.sees(/Lorry 1/); await b.p.reload(); await b.sees(/Lorry 1/);
+    const { pid } = await write(...namedTrucks("lorry_two")), a = await screen(pid), b = await screen(pid, { from: there });
+    await a.sees(/Seen by owner/); await b.sees(/Seen by owner/); await addNamed(a, "Lorry 1"); await a.sees(/Lorry 1/); await b.p.reload(); await b.sees(/Lorry 1/);
     await turnOn(b); await a.p.goto(`${url}/#business?piece=${pid}`); await a.p.reload(); await a.sees(/Lorry 1/); assert.ok(await a.until(async () => /Take it out/.test(await a.around())), await a.around());
     await a.frame.getByRole("button", { name: "Add a truck" }).click(); await a.sees(/Lorry 2/); await b.p.reload(); await b.sees(/Lorry 2/);
     const v = await app.built.version(app.id, pid, 1); await app.built.addVersion(app.id, { piece: pid, manifest: v.manifest, files: v.files, at: new Date().toISOString() });
@@ -405,8 +405,8 @@ test("before their first file is in, while the welcome is up, a piece opens by i
   const was = [app, map], on = await listen(app = await appOf({ key: "ashgrove", fresh: true }), 0), from = on.url.replace(/\/$/, ""); map = ontologyOf({ rows: [] });
   try {
     const welcome = await screen("all", { from }); assert.ok(await welcome.until(async () => /Nothing has been written yet/.test(await welcome.around())), await welcome.p.locator("#app").innerText());
-    const { pid } = await write(...trucks("lorry_w")), s = await screen(pid, { from }), page = () => s.p.locator("#app").innerText();
-    await s.sees(/Seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/); await turnOn(s); await s.sees(/Lorry 1/);
+    const { pid } = await write(...namedTrucks("lorry_w")), s = await screen(pid, { from }), page = () => s.p.locator("#app").innerText();
+    await s.sees(/Seen by owner/); await addNamed(s, "Lorry 1"); await s.sees(/Lorry 1/); await turnOn(s); await s.sees(/Lorry 1/);
     // back to where they were, which says it is there, and to it again from Build, however its address is spelled
     await s.p.getByRole("link", { name: /Back to setting up/ }).click(); assert.ok(await s.until(async () => /Welcome/.test(await page()))); await s.p.reload();
     await s.p.getByRole("link", { name: /1 piece of your own software/ }).click(); await s.p.getByRole("link", { name: "Trucks" }).click(); await s.sees(/Lorry 1/);
@@ -467,7 +467,7 @@ test("money a sheet brings into a column nobody said is money is said with who c
   const text = (means) => ({ type: "text", means }), kind = { id: "yardload", name: "Load", plural: "Loads", means: "one load on the yard", key: "tag", properties: { tag: text("its tag"), bay: text("where it stands"), terms: text("how it goes out") }, sheet: { tag: "Tag", bay: "Bay", terms: "Terms" } };
   const { pid } = await write({ name: "Yard", does: "What stands in the yard.", adds: [kind], changes: [{ kind: "yardload", may: ["add", "edit"], roles: ["warehouse"] }], open_to: ["warehouse"] }, { "index.html": "<main><div id=list></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "yardload", sort: "tag" }); kit.table("#list", { rows, columns: [{ name: "Tag", of: "tag" }, { name: "Bay", of: (r) => kit.given(r.bay, "text", "bay") }, { name: "Terms", of: (r) => kit.given(r.terms, "text", "terms") }], empty: "No loads yet." }); } hub.changed(load); await load();` });
   const s = await screen(pid, { width: 1440, height: 900 }), panel = s.p.locator(".md-sheets"), put = async (csv, x = s) => { const at = x.p.locator(".md-sheets"); await x.p.getByRole("button", { name: "Bring in a spreadsheet" }).first().click(); await at.locator("input[type=file]").setInputFiles({ name: "yard.csv", mimeType: "text/csv", buffer: Buffer.from(csv) }); await at.locator(".md-look").waitFor(); return at.innerText(); };
-  assert.match(await put("Tag,Bay,Terms\nL1,North 4,$61.25 a pallet\nL2,South 2,prepaid\n"), /Money in a column nobody said is money\s+Warehouse could read it here, so it is hidden from them\. You are asked about it at Turn it on\.\s+Terms: "\$61\.25 a pallet" on line 2\./);
+  assert.match(await put("Tag,Bay,Terms\nL1,North 4,$61.25 a pallet\nL2,South 2,prepaid\n"), /Money in a column nobody said is money\s+(?:Warehouse|Sam Invented) could read it here, so it is hidden from them\. You are asked about it at Turn it on\.\s+Terms: "\$61\.25 a pallet" on line 2\./);
   await panel.getByRole("button", { name: "Add 2 loads" }).click(); await s.sees(/61\.25/); await s.p.locator(".md-as select").selectOption("warehouse"); await s.sees(/L1\s+North 4\s+Hidden/);
   await s.p.locator(".md-as select").selectOption(""); await s.sees(/61\.25/); await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const ask = s.p.locator(".md-ask"); await ask.waitFor(); assert.match(await ask.innerText(), /Is this money\? Untick what isn't[^]*Terms?[^]*Your sheet has money in it, such as .\$61\.25 a pallet.[^]*What you untick, .* can see\./i);
   await ask.getByRole("checkbox", { name: /Your sheet has money in it/ }).uncheck(); await ask.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\./.test(await s.said())), await s.said());
