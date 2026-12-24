@@ -352,8 +352,8 @@ begin
       taken_out_at = pc.taken_out_at, rev = rev + 1 where client_id = p_client and id = p -> 'piece' ->> 'id';
   end if;
   if p -> 'version' is not null then
-    update public.built_versions set manifest = coalesce(p -> 'version' -> 'set' -> 'manifest', manifest), had = coalesce(p -> 'version' -> 'set' -> 'had', had)
-     where client_id = p_client and piece_id = p -> 'version' ->> 'piece' and n = (p -> 'version' ->> 'n')::int;
+    update public.built_versions old set manifest = coalesce(x.value -> 'set' -> 'manifest', old.manifest), had = coalesce(x.value -> 'set' -> 'had', old.had)
+      from json_array_elements(p -> 'version') x where old.client_id = p_client and old.piece_id = x.value ->> 'piece' and old.n = (x.value ->> 'n')::int;
   end if;
   update public.built_business set stamp = stamp + 1, saves = coalesce(v_n, saves), trials = trials + case when v_tried is null then 0 else v_puts end where client_id = p_client;
   return json_build_object('save', 's' || v_n);

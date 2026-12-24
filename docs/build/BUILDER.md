@@ -49,6 +49,14 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
   who did is kept on the entry (`agreed`) and shown in its history. What was so before the rule stays, and can be changed in every other way: the
   panel says how many. Where a rule turns on something this person isn't shown, it is refused with those words and nothing about which way it went.
   A link nothing is filled in for breaks nothing, and nor does taking away what a thing names: ask for either in the rule itself.
+- **No version of one piece quietly ends a rule of another** (`lib/built/rules_stand.js`). Whatever goes on or is put back is set beside every rule of all that
+  is on. A choice that is only called something else (`renamed`) is called that in the rule too, and in a line on Today, there and back again, and the owner
+  reads it. Anything else that would leave a rule with nothing it could ever meet, a choice dropped, a property gone, another type or another unit, is refused
+  with the rule and its piece by name, when it is written and again at the press. A value a property can never have isn't taken in a new rule either. Taking a
+  piece out is never refused: the owner is told which rules can't be held until it is back, and the piece that has them says so too. What another piece only
+  shows and would lose is said before the press and stops nothing.
+- **A rule is told in Hubricon's words**, from its conditions (`ruleDoes`): "any cut where the test sheet of its coil is empty". What its writer calls it
+  stands beside that as theirs. Where its conditions or who may say yes change, the owner reads what it was and what it is.
 - `renamed` on a property with choices, `{ "Done": "Finished" }`, moves what stands at the old step when the version is
   turned on, and moves it back when the version before is put back.
 
@@ -99,7 +107,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   line is no reason to say nobody pressed. After 5 seconds it is over whatever the piece was doing, so keeping a question open doesn't stretch it. Each new
   press starts again. Several saves can follow one press; each is listed with every value it wrote. A yes to a rule that asks first is a press too.
 - **Turn it on lists 2 and 3 by name**, with every value, and what each was and is now. The second starts ticked and says that they pressed and the code wrote it;
-  the third starts unticked. A value left out goes back to what the person before it left there. What was typed over something the business really has is
+  the third starts unticked. What is alike is one line, "58 orders: state was Open, now Done", with which ones a press away (`lib/built/listed.js`): four or more
+  that became the same from the same. Money, and whatever is unlike the rest, comes first and is never folded; only what was added folds after forty. A value left out goes back to what the person before it left there. What was typed over something the business really has is
   listed with what it was too. What was read is what goes on: if anything in the draft changed since (`came.stamp`), it is refused and read again.
 - **What is left out is kept for thirty days** with the press that left it out, and the piece's page has "What was left out" to bring any of it back (`behind`).
   It comes back over what stands then, held to the same rules, and never over a value somebody changed since. Examples aren't kept.
