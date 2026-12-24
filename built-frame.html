@@ -105,6 +105,17 @@
   let port = null, n = 0, busy = 0, moved = performance.now();
   const waiting = new Map(), seen = new Map(), again = new Set(), errors = [], refused = [];
   const send = (m) => apply(post, port, [m]);
+  // What a person really put into a box is told to the page as they do it (isTrusted can't be made up): in a draft that, and no press, makes a thing
+  // theirs (assets/typed.js). Read as the browser has it, whatever the piece makes of its boxes
+  const readOf = (P, k) => { const g = Object.getOwnPropertyDescriptor(P.prototype, k).get; return (el) => apply(g, el, []); }, boxes = new Map(), nearest = Element.prototype.closest;
+  const valueOf = { input: readOf(HTMLInputElement, "value"), textarea: readOf(HTMLTextAreaElement, "value"), select: readOf(HTMLSelectElement, "value") }, tickOf = readOf(HTMLInputElement, "checked"), typeOf = readOf(HTMLInputElement, "type"), nameOf = readOf(Element, "localName"), wordsOf = readOf(HTMLElement, "innerText"), editable = readOf(HTMLElement, "isContentEditable"), pickedOf = readOf(HTMLSelectElement, "selectedIndex"), optionsOf = readOf(HTMLSelectElement, "options"), saysOf = readOf(HTMLOptionElement, "text"), item = HTMLCollection.prototype.item, path = Event.prototype.composedPath, attr = Element.prototype.getAttribute;
+  const filled_ = (e) => {
+    if (!e.isTrusted || !port) return; const el = apply(path, e, [])[0]; if (!(el instanceof HTMLElement)) return;
+    const box = nameOf(el), kind = box === "input" ? typeOf(el) : "", tick = kind === "checkbox" || kind === "radio"; if (!valueOf[box] && !editable(el)) return; if (kind === "file" || kind === "password") return;
+    const o = box === "select" ? apply(item, optionsOf(el), [pickedOf(el)]) : null, cut = (x) => apply(String.prototype.slice, S(x), [0, 5000]); let id = boxes.get(el); if (!id) { id = boxes.size + 1; boxes.set(el, id); }
+    send({ filled: { id, name: cut(apply(attr, el, ["name"]) ?? apply(attr, el, ["id"]) ?? ""), value: valueOf[box] ? cut(valueOf[box](el)) : cut(wordsOf(el)), says: o ? cut(saysOf(o)) : null, on: tick ? tickOf(el) : null, pick: tick || box === "select", form: apply(nearest, el, ["form"]) !== null } });
+  };
+  for (const n of ["input", "change"]) G.addEventListener(n, filled_, true);
   const call = (what, arg) => new Promise((ok, bad) => { const id = (n += 1); busy += 1; waiting.set(id, { ok, bad }); try { send({ id, call: what, arg }); } catch (err) { waiting.delete(id); busy -= 1; bad(new Error(`That can't be sent: ${err.message}`)); } });
   const settled = (m) => {
     const w = waiting.get(m.id); if (!w) return;

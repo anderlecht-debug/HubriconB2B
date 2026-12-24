@@ -69,16 +69,23 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   unseen, and what no longer fits reads as empty.
 - **Every entry says who put it there** (`came`, `lib/built/came.js`): somebody by hand, a spreadsheet by its name, or their Claude trying things out. The
   server says it from the way the thing came in, and nothing a piece sends has any part in it. What is changed by hand is theirs from then on.
-- **What their Claude made up is an example** (`lib/built/examples.js`). It comes in through `software_examples`, only into a draft, and what a draft's own
-  code saves more than 15 seconds after anybody last pressed or typed counts as one too. The page around the piece says how many there are and takes only
-  those away in one press. An example is on no Today, in no reminder and in no spreadsheet, it is called "Example 1" where the business numbers its own, and
+- **What their Claude made up is an example** (`lib/built/examples.js`). It comes in through `software_examples`, only into a draft. The page around the piece
+  says how many there are and takes only those away in one press. An example is on no Today, in no reminder and in no spreadsheet, it is called "Example 1" where the business numbers its own, and
   it gives its name up to anything of theirs. Paper says over each page that there are some.
+- **What makes a thing in a draft theirs is what they typed into it, and never a press or how long ago one was** (`assets/typed.js`). The frame tells the page
+  what a person really put into each box, and the page sets that beside what the piece then saves. A change that holds something typed is theirs. One that
+  holds nothing typed is the code's: an example it changes stays an example, a new thing (`came: { way: "code" }`) is "typed by nobody", and one the
+  business really has is marked `self`. One box speaks for one change, so of five visits made from one form the first is theirs and the other four are listed.
+  A tick, a pick and a number under 100 count only in a form, in a box named as the property is or beside something else that was typed.
+- **What nobody typed is listed by name at Turn it on, unticked**: added, changed or taken out. What stays unticked is left behind. New ones are on no Today,
+  in no reminder and in no spreadsheet, as an example is, and paper says they are there.
 - **What this can't tell**: an AI that has the owner's own browser and presses in it is the owner, as far as the server knows. The guide tells their Claude never
-  to do that and gives it the place above. What a draft's code changes by itself on something the owner entered counts as the owner's.
+  to do that and gives it the place above. What a draft's code changes by itself on
+  something the owner typed goes with it. And a box that a piece fills itself and a person then types one letter into holds what they typed.
 - **Turn it on asks whether to keep what is theirs**, with the counts: what they entered, the lines of each sheet, and the examples they changed. Examples stay
   behind. One that something of theirs names is asked about, keep it or leave it, and nothing goes on until they have said. One that somebody changed
   meanwhile, or whose name is taken, is left out and counted out loud.
-- **Clear asks what should go**: what they typed, each sheet by its name, the examples. What is left and still names an example is said.
+- **Clear asks what should go**: what they typed, each sheet by its name, the examples, what nobody typed. What is left and still names an example is said.
 - **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
 - **A name may change on the way, and what names it follows.** What was taken out holds no name, so a thing entered again keeps the name it was given.
   Two that come to go by one name, a number given out meanwhile, a version that has things go by another property: in each case the links

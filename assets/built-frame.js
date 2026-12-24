@@ -3,9 +3,10 @@
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
+import { typing } from "/assets/typed.js";
 import { hold, pressed, printNow, save } from "/assets/made-paper.js";
 
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20, ENTERED = 15000;   // ENTERED: a save this long after the last press or key is the code's own
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -42,7 +43,7 @@ async function shellOf() {
 export async function runPiece({ box, data, post, as = null, apart = false, empty = false, width = null, on = {} }) {
   const trial = apart || empty ? [] : null;
   narrow();
-  const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map();
+  const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map(), filled = typing();
   let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, inIt = -Infinity, stepped = 0, taken = false;
   const began = history.length, topped = tops();
   const ready = new Promise((r) => { up = r; });
@@ -84,7 +85,9 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
     if (!size || size > CHARS) return no(id, "That is more than one call can hold.");
-    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(call === "save" && data.draft && !trial && now - press > ENTERED ? { pressed: false } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
+    const by = call === "save" && data.draft && !trial ? filled.of(arg) : null;   // the owner's own in a draft is what they typed, whatever they pressed
+    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(by ? { typed: by.typed } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
+    if (status !== 200) by?.back();
     if (over) return;
     if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
     if (call === "save") { trial?.push(arg); on.saved?.(got); return answer(id, { ok: got.saved }); }
@@ -96,6 +99,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (Number.isInteger(m.id) && ["read", "save", "history", "me", "open", "print", "sheet"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
     if (m.pressed === true) { press = heard; if (m.pointer === true) inIt = heard; return; }
+    if (m.filled !== undefined) return filled.heard(m.filled);
     if (m.moves === true) { freed = heard; return; }
     if (m.pong !== undefined && m.pong === asking) return judged(m.took === true);
     if (typeof m.stepped === "boolean") return back(m.stepped);
