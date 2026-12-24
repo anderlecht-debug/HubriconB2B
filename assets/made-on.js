@@ -2,7 +2,7 @@
 // sentence about who could see what comes from the server (lib/built/manifest.js, news.js); what the piece says of itself stands in quotes.
 const LOST = "The connection dropped. Try it again.";
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
-const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? ""), cap = (x) => x.replace(/^"?[a-z]/, (c) => c.toUpperCase()), an = (x) => `${/^[aeiou]/i.test(x) ? "an" : "a"} ${x}`;
+const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? ""), cap = (x) => x.replace(/^"?[a-z](?![A-Z])/, (c) => c.toUpperCase()), an = (x) => `${/^[aeiou]/i.test(x) ? "an" : "a"} ${x}`;
 /** Words a piece gives about itself, or somebody typed: in quotes that no mark in them can end (the same marks as lib/built/remind.js). */
 export const quoted = (x) => `\u201c${String(x).replace(/(?![()[\]{}])[\p{Pi}\p{Pf}\p{Ps}\p{Pe}"\u02ba\u02dd\u02ee\u05f4\u2033\u2034\u2036\u2037\u2057\u275b-\u2760\u3003\uff02\u{1f676}-\u{1f678}]|['\u00b4`\u02b9\u02bc\u2032\u2035]{2,}/gu, "'").replace(/'{2,}/g, "'").replace(/\.$/, "")}\u201d`;
 const warn = (x) => h("p", { class: "md-warn" }, x), lines = (title, xs) => (xs?.length ? h("section", { class: "md-news" }, h("h3", {}, title), h("ul", {}, xs.map((x) => h("li", {}, x)))) : null);

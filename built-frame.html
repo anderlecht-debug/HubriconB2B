@@ -318,7 +318,7 @@
       // an answer of false fails it; a check that says nothing has run when nothing in it threw. What it started and didn't wait for has a moment to end
       try { if (!fn) throw new Error("checks.js has no check by this name"); if ((await fn(t)) === false) throw new Error("it came back false"); } catch (err) { said = S(err?.message ?? err).slice(0, 400); }
       await rest(60); if (busy) await still(2000); said ??= failed?.slice(0, 400) ?? null;
-      return send({ check: m.check, ok: said == null, looked: looked > 0, said, errors: [...errors], refused: [...refused], drawn: outline(D.body).slice(0, 1500) });
+      return send({ check: m.check, ok: said == null, looked: looked > 0, said, errors: [...errors], refused: [...refused], wide: wide(), drawn: outline(D.body).slice(0, 5000) });
     }
   }
   // The port is taken once, and only from the page around this frame: a frame beside this one can post here too. No word sent to this window

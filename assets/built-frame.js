@@ -193,8 +193,8 @@ const words = (x, most) => (Array.isArray(x) ? x : []).filter((s) => typeof s ==
 const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), unprinted: words(l.unprinted, 160), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
 
 /**
- * What a run of a draft found, for software_check: what it draws, what each role it is open to would see, and each written check in a frame of its own on an
- * empty copy with the screen as it stood at the end, and how long it took. The roles come before the checks, each with its own time, so no long check
+ * What a run of a draft found, for software_check: what it draws, what each role it is open to would see, and each written check in a frame of its own with the
+ * screen as it stood at the end, and how long it took: a check on an empty copy, a look over what is really entered. Neither keeps anything. The roles come before the checks, each with its own time, so no long check
  * leaves a role unseen. aside: a box out of sight, as wide as a real screen. A check that ran out of time
  * is not one that failed, and says so: ok is null.
  */
@@ -206,12 +206,13 @@ export async function reportOf({ data, post, aside, width }) {
   const report = { n: data.n, width: Math.round(width), ...seen, ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
-    const p = await run({ as }, got.data), l = seenIn(await p.look()), hung = !l && p.silent() > 3000; p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ?? { late: true, ...(hung ? { hung } : {}) }) };
+    const p = await run({ as }, got.data), l = seenIn(await p.look()), hung = !l && p.silent() > 3000; p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
   }));
-  for (const name of data.checks ?? []) {
-    if (late()) { report.checks.push({ name, ok: null, said: "the ones before it took all the time there is" }); continue; }
-    const began = performance.now(), p = await run({ empty: true }), r = await p.check(name), hung = !r && p.silent() > 3000, ms = Math.round(performance.now() - began);
-    report.checks.push({ name, ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), drawn: String(r?.drawn ?? "").slice(0, 1500), ...(days && r ? { today: await p.today() } : {}) });
+  // the looks first: what the owner's own lines show matters most
+  for (const [name, look] of [...(data.looks ?? []).map((x) => [x, true]), ...(data.checks ?? []).map((x) => [x, false])]) {
+    if (late()) { report.checks.push({ name, ...(look ? { look } : {}), ok: null, said: "the ones before it took all the time there is" }); continue; }
+    const began = performance.now(), p = await run(look ? {} : { empty: true }), r = await p.check(name), hung = !r && p.silent() > 3000, ms = Math.round(performance.now() - began);
+    report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: words(r?.wide, 300), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
     p.stop();
   }
   return aside.isConnected ? report : null;

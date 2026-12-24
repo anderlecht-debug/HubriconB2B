@@ -214,7 +214,10 @@ seconds each, until 30 have gone by since the start. One that ran out of time is
 A role nobody could look as is said in capitals to their Claude, and to the owner before Turn it on. Of a check it is said what it did: a failed `t` call
 fails it even where its code catches the error, a `t` call that compares nothing the screen or `hub` gave (no words, two constants) isn't counted, and an
 error or a refusal in it has its own words. The owner reads "Ran", never "Passed", since anybody can write a weak check. Everything a run drew or said, as any role, stands between two lines made up fresh for that
-answer, so nothing in it can close them and pass for ours. With no screen open it says the piece has not been run, and with another piece on the open
+answer, so nothing in it can close them and pass for ours. **A look** is a check named under `looks` in the manifest, six at most: it runs over what is
+really in the draft, the lines of a brought in sheet with their `as_written` and what other pieces keep, and gives the whole screen back as it left it. So a
+second tab, or a rule on the owner's own lines, can be seen by whoever wrote it. Like a check it keeps nothing. What is cut off or too wide is said of each
+check too, and `software_sheets` says how long the longest words of a column are, so a check can be written with names that long. With no screen open it says the piece has not been run, and with another piece on the open
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
 ### What the owner asked for
