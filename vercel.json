@@ -1,9 +1,18 @@
 {
   "functions": {
-    "api/hourly.js": { "experimentalTriggers": [{ "type": "schedule/v1beta" }] }
+    "api/hourly.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
   },
   "schedules": {
-    "hourly": { "schedule": "47 * * * *", "function": "api/hourly" }
+    "hourly": {
+      "schedule": "47 * * * *",
+      "function": "api/hourly"
+    }
   },
   "cleanUrls": true,
   "rewrites": [
@@ -280,5 +289,8 @@
       "destination": "/",
       "statusCode": 301
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": false
+  }
 }

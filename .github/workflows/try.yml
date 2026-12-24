@@ -1,0 +1,30 @@
+name: Try
+on: { push: { branches: ['try/**'] } }
+permissions: { contents: write }
+jobs:
+  try:
+    name: "${{ matrix.c.n }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { c: [{"n": 1, "run": "npm test"}, {"n": 2, "run": "npm run verify"}, {"n": 3, "run": "npm run verify:frame"}, {"n": 4, "run": "node --test scripts/trial/built_on_postgres.test.mjs"}, {"n": 5, "run": "python3 -m pytest -q tools"}] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.12" }
+      - run: npm ci && npm install --no-save playwright-core
+      - name: Run
+        env: { CMD: "${{ matrix.c.run }}" }
+        run: |
+          mkdir -p /tmp/out; s=$(date +%s); set +e
+          timeout 2200 bash -c "$CMD" > /tmp/out/log.txt 2>&1; code=$?
+          echo "$code" > /tmp/out/exit; echo "$(( $(date +%s) - s ))" > /tmp/out/seconds; echo "$CMD" > /tmp/out/command
+          if [ -d .cache/verify ]; then mkdir -p /tmp/out/pictures; find .cache/verify -name '*.png' -o -name 'result.json' | while read f; do cp "$f" "/tmp/out/pictures/"; done; fi
+          exit 0
+      - name: Hand the result back
+        run: |
+          cd /tmp/out && echo '{"git":{"deploymentEnabled":false}}' > vercel.json && git init -q && git add -A && git -c user.name=try -c user.email=try@example.invalid commit -qm "try result"
+          for i in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/try-result/sheets-233122-82773-${{ matrix.c.n }} && exit 0; sleep 5; done; exit 1
+
