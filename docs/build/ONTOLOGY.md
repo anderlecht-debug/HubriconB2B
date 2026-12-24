@@ -604,6 +604,9 @@ statement, folded where there are more than two, and "maybe twice" beside them u
 file's page. One press on either: "One sale" and the newer takes the place, with the payment known of the other, or "Two sales" and it is never
 said again. Undo brings either back. Until then both count. It goes by itself when a file has both sales, or holds every sale of the days of the
 quiet one (`toldApart`).
+What it can't see: a customer's lines of one day are taken as one sale where there is no number. A sale that moved over the file's edge and changed,
+on or from a day they had another sale, no longer looks like the earlier one, so it is there twice and named nowhere. In made-up shops with no
+numbers that is about 1 in 25 [count] [measured: 7 of 170 shops, 2026-12-24]. An export with the invoice number column ends it.
 **An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
 are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
