@@ -87,11 +87,27 @@ The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [cou
 
 ## What an order is (`lib/orders.js`)
 
-An order is an invoice with something bought on it. A return or a credit is a thing of its own (`return`, "gave back" and
-"given back by"), linked to its customer and its item, and never an order. Everything that counts orders, says the last one's day, a
+Each line of an invoice is one thing, decided once for the whole file and read by everything else:
+
+| The line | What it is | How it is told |
+|---|---|---|
+| Bought | An item or work they sell | An amount above zero, on something that is no charge |
+| Sent back | Goods returned | A quantity below zero, of something they sell, bill or count |
+| Money off | A discount, a coupon, a credit for no goods. Never "returned" | Money below zero with the quantity above zero, or a name that is no item of theirs |
+| A charge | Freight, a fee, a deposit, a late fee, a finance charge, tax | Named as one, or on many invoices always beside goods and never billed to them or counted |
+| Nothing | A free sample, a voided line | No amount |
+
+A shop that sells freight or service calls bills them by themselves, so there they are bought: a charge counts as something
+they sell where it stands alone on at least half of its invoices and those are a tenth of all of them, or where it is on the stock
+count. A late fee, a finance charge, a restocking fee, a surcharge and tax never are. Between the two, the item's page says
+Hubris can't tell, with how often it was billed alone.
+
+An order is an invoice with something bought on it. A return, a credit and a bill of charges alone are things of their own,
+linked to their customer and never an order. Everything that counts orders, says the last one's day, a
 usual gap, who went quiet, who ordered once, an average order, a new customer, who buys an item or at what price reads orders only. Every sum of
-money sold takes returns off, on their own day, and where that makes a figure look odd beside the orders, the row says so:
-"after $52 returned" [count] ("credited" where nothing says goods came back). One file decides it, so no list decides it for itself.
+money sold takes in the charges and takes off the returns and the money off, on the day each was written, so a month comes to
+the same by month, by item and by customer. Where that makes a figure look odd beside the orders, the row says so:
+"after $52 returned" or "after $20 credited" [count]. Best sellers, slowest sellers and items not sold leave charges out. One file decides it, so no list decides it for itself.
 
 | The hard case | What it is, and why |
 |---|---|
@@ -99,15 +115,24 @@ money sold takes returns off, on their own day, and where that makes a figure lo
 | An invoice that comes to zero or less, with something bought on it | An order: they did order that day |
 | Billed again under another number | Two orders. No file says one invoice stands in for the other. Sent again under its own number, it is one |
 | A credit with no invoice number | A credit on its own day, never taken off an order nothing ties it to |
-| A credit written later on an invoice's own number | Comes off that order, whose day stays the day something was bought |
-| A discount or freight below zero | Comes off the invoice it is on and is no return. Alone, it is a credit |
-| Freight or a restocking fee above zero | On a credit, part of the credit. Alone on an invoice, something bought. A finance charge or late fee never is |
+| A credit or a charge written later on an invoice's own number | Its own paper, on the day it was written. The order keeps its day and its amount |
+| A discount on an invoice | Comes off that invoice and is no return. Alone, it is a credit |
+| A bill with only freight or a fee on it | A bill they owe, and no order: nobody bought anything that day |
+| A restocking fee on a credit | Part of the credit |
 | A quantity of zero | At no charge, a free sample or voided: neither bought nor returned. With an amount above zero, it is bought |
 
-"Who bought" lists hold buyers only: a customer whose only paper in those days is a return is not on them. A credit nobody has used
-yet comes off what the customer owes. `scripts/fixtures/returns.mjs` puts returns in the invented companies every bench runs
-on, and `lib/orders.test.mjs` sets every count and day of a company with many returns beside its raw lines. The way
-QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is checked there with a stand-in file, never a real account.
+"Who bought" lists hold buyers only: a customer whose only paper in those days is a return is not on them. `scripts/fixtures/returns.mjs`
+puts returns in the invented companies every bench runs on, `lib/charges_company.mjs` makes a hardware shop, a carrier
+and a repair shop whose invoices carry freight, fees, finance charges and money off, and `lib/orders.test.mjs` sets every
+line, count and day of them beside its own mark. The way QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is
+checked there with a stand-in file, never a real account.
+
+### What is owed (`lib/owed.js`, `lib/past_due.js`)
+
+What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
+used. Past due is what is left on the ones past their due day. A credit has no due day. Where the credits come to more than the
+bills, their page and search say "You owe them" and the amount. The page, search, the statement, the past due lists, Today, the downloads
+and the connector all read it from there, and `node scripts/trial/agree.mjs` reads it back off each of them.
 
 ## Tools (`lib/tool.js`, `lib/tool_page.js`)
 

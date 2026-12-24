@@ -61,7 +61,8 @@ quarter`) gets the search box's answer, above the lists.
 
 - **What a list doesn't go by.** Where part of what they asked was understood and the list can't go by it, its row says so before it
   is opened: "This one doesn't go by March." It names a day, a stretch of time, a percent, a top so many, an amount, a day of the week, or an item, a
-  customer or a kind of customer of theirs, and nothing else (`lib/left_out.js`). Whether the list goes by it is read off the list
+  customer or a kind of customer of theirs, and any other word that narrows the request by where it stands ("in Nevada", "by profit",
+  "retail customers", "who bought hammocks"), where the same list is found without it (`lib/left_out.js`). Whether the list goes by it is read off the list
   itself. The connector says the same to their own AI.
 
 That line apart, no sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's

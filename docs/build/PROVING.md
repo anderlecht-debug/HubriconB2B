@@ -201,6 +201,18 @@ figures and how each is judged are in `docs/build/GAPS.md`.
 `node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
 Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
 
+### Every screen says the same
+
+`node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due and the day of their last
+order off each place an owner meets them: their page, search, the statement, the past due lists, Today, the downloads and the connector. It reads
+what was sold in each month by month, by item and by customer too, and fails where any two differ, or differ from the truth where the
+company marks its own lines (`lib/charges_company.mjs`). `--seeds 911` runs one seed of each large company, `--only freight` one shop. Run it after a
+change to `lib/orders.js`, `lib/owed.js`, `lib/past_due.js` or to a screen that says what is owed. `lib/agree.test.mjs` runs the small shops
+in every `npm test`.
+
+On 24 invented companies it read 15,271 figures and days, and 0 differed [measured: 2026-12-23] [count] baseline: commit fcb105e0,
+which had 132 places apart on the 16 shops with charges alone [measured: 2026-12-23] [count].
+
 ### Goods sent back
 
 Until 2026-12-23 no invented company ever had a return, so no bench could see one counted as an order (`docs/build/ONTOLOGY.md`, "What an
