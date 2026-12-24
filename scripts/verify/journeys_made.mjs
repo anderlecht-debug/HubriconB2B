@@ -97,7 +97,8 @@ export const MADE = [
       await put("Stops week 24.xlsx", stopBook());
       check("the sheet is there, with its lines counted", await until(async () => /Stops week 24\.xlsx/.test(await panel.locator(".md-handed").innerText())), await panel.innerText()); await both("handed");
       const shape = await ai.use("software_sheets");
-      check("their Claude is told its headings and none of its lines", /Cust\./.test(shape.says) && /Ship date/.test(shape.says) && !/lot 1\b|Dock/.test(shape.says), shape.says);
+      const odd = shape.says.split("\n").filter((l) => /^- line \d+, "/.test(l)), rest = shape.says.split("\n").filter((l) => !odd.includes(l)).join("\n");
+      check("their Claude is told its headings, and of its lines only the boxes that say something odd", /Cust\./.test(rest) && /Ship date/.test(rest) && !/lot \d|Dock|Thistle|Corbin|when ready|a few/.test(rest) && odd.length === 9 && !/lot \d|Thistle|Corbin/.test(odd.join("\n")) && ["when ready", "a few", "Dock 4, ring first"].every((x) => odd.some((l) => l.includes(`"${x}"`))), shape.says);
       const wrote = await ai.use("software_write", { files: STOP_FILES }); check("the software is written", wrote.ok, wrote.says);
       check("the draft opens and says the sheet is waiting", await until(async () => /Stops week 24\.xlsx is here/.test(await page.locator(".md-sheets").innerText())), await page.locator("[data-made]").innerText());
       await until(async () => /No stops yet/.test(await text())); await both("waiting");
