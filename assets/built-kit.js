@@ -120,20 +120,26 @@ function table(el, { rows: every, columns, onOpen, empty, most = 200, find = fal
   } else draw();
 }
 /** What stands where somebody was asked and gave no answer, on the screen and on paper: a blank could be taken for a no, or for a fault. */
-const given = (v, type) => said(v, type) || "Not given";
+const given = (v, type, name) => said(v, type) || (name != null && away(name) ? "Hidden" : "Not given");
+// What this person may not see, by kind, as each read says it (built-frame.html). A property is hidden where a kind that has it hid it and none showed it.
+const unseen = new Map(), away = (p) => { const has = [...unseen.values()]; return has.some((k) => k.hid.has(p)) && !has.some((k) => k.shown.has(p)); };
+const hides = (kind, hidden, rows) => { const hid = new Set(hidden ?? []); unseen.set(kind, { hid, shown: new Set(Object.keys(rows?.[0] ?? {}).filter((p) => !hid.has(p))) }); };
+/** A box for what this person may not see is shut, says so, and asks nothing: it can't be needed of them, and an empty one would be handed in as "none". */
+const cantSee = (f) => f.value == null && away(f.id);
 const picksTwo = (f) => f.type === "yes/no" && (Boolean(f.required) || f.last != null);
 /**
  * Boxes to fill in. fields: [{ id, label, type: "text" | "long" | "number" | "money" | "date" | "time" | "yes/no" | "pick", choices, options, value, last, required, hint }].
  * onSave gets { id: value }, null for what nobody answered. value is what this one holds already. last is what was said another time: it stands beside an
  * empty box, and is an answer only once somebody presses for it. A yes/no is a tick; with last, or when it is required, it is a pick of the two, so no
- * answer is never taken for a no.
+ * answer is never taken for a no. What this person may not see stands as Hidden, and isn't among what onSave gets.
  */
 function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = "Remove" }) {
-  const box = at(el), wrong = h("p", { class: "k-wrong", role: "alert" }), boxes = new Map();   // by id here: a form's own list has names of its own, such as item
+  const box = at(el), wrong = h("p", { class: "k-wrong", role: "alert" }), boxes = new Map(), shut = new Set(fields.filter(cantSee).map((f) => f.id));   // by id here: a form's own list has names of its own, such as item
   const input = (f) => {
     const id = `f-${f.id}-${Math.random().toString(36).slice(2, 7)}`, common = { id, name: f.id, required: Boolean(f.required) };
     const two = picksTwo(f), choices = two ? [["yes", "Yes"], ["no", "No"]] : f.choices, now = two && f.value != null ? (f.value ? "yes" : "no") : f.value, was = f.last == null || f.last === "" || f.value != null ? null : f.last;
     let i;
+    if (shut.has(f.id)) return h("div", { class: "k-field" }, h("label", { for: id }, f.label), h("input", { id, type: "text", value: "Hidden", disabled: true }), f.hint ? h("p", { class: "k-hint" }, f.hint) : null);
     if (choices) i = h("select", common, f.required && now != null ? null : h("option", { value: "" }, f.required ? "Pick one" : was != null || two ? "Not given" : "None"), choices.map((c) => { const [v, t] = Array.isArray(c) ? c : [c, c], o = h("option", { value: v }, t); o.selected = v === now; return o; }));
     else if (f.type === "long") i = h("textarea", { ...common, rows: 3, value: f.value ?? "", placeholder: was != null ? "Not given" : null });
     else if (f.type === "yes/no") { i = h("input", { ...common, type: "checkbox", required: false }); i.checked = f.value === true; }
@@ -145,7 +151,7 @@ function form(el, { fields, save = "Save", onSave, onCancel, onRemove, remove = 
   const go = h("button", { type: "submit", class: "k-btn is-main" }, save), el2 = h("form", { class: "k-form", novalidate: true, onSubmit: async (e) => {
     e.preventDefault(); wrong.textContent = "";
     const out = {};
-    for (const f of fields) { const i = boxes.get(f.id); if (f.type === "yes/no" && !picksTwo(f)) { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a ${f.type === "time" ? "day and a time" : "day"}.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else if (picksTwo(f)) out[f.id] = v ? v === "yes" : null; else out[f.id] = (f.type === "time" && v && [f.value, f.last].find((x) => x?.slice(0, 16) === v)) || v || null; }
+    for (const f of fields) { const i = boxes.get(f.id); if (!i) continue; if (f.type === "yes/no" && !picksTwo(f)) { out[f.id] = i.checked; continue; } const v = i.value.trim(); if (i.validity.badInput || (f.required && !v)) { wrong.textContent = i.validity.badInput ? `${f.label} isn't a ${f.type === "time" ? "day and a time" : "day"}.` : `${f.label} is needed.`; focus(i); return; } if (["number", "money"].includes(f.type) && v) { const n = Number(v.replace(/[$,\s]/g, "")); if (!Number.isFinite(n)) { wrong.textContent = `${f.label} is a number.`; focus(i); return; } out[f.id] = n; } else if (picksTwo(f)) out[f.id] = v ? v === "yes" : null; else out[f.id] = (f.type === "time" && v && [f.value, f.last].find((x) => x?.slice(0, 16) === v)) || v || null; }
     go.disabled = true;
     hold(out); try { await onSave(out); } catch (err) { const bug = isBug(err) && typeof err !== "string"; wrong.textContent = bug ? "Something in this went wrong, so it may not have been kept." : err.message ?? err; if (bug) tell(err); } finally { go.disabled = false; }
   } }, fields.map(input), h("div", { class: "k-form-end" }, wrong, h("div", { class: "k-acts" }, go, onCancel ? button("Cancel", onCancel) : box.closest(".k-side") ? button("Cancel", () => box.closest(".k-side").querySelector("[data-close]").click()) : null, onRemove ? button(remove, onRemove, { quiet: true }) : null)));
@@ -197,6 +203,6 @@ const tabs = (el, { tabs: names, on, onPick }) => at(el).replaceChildren(h("div"
 /** The big figures over a screen: [{ says, value, type }], each with what it was worked out from. */
 const figures = (el, list) => at(el).replaceChildren(h("dl", { class: "k-figs" }, list.map((f) => h("div", {}, h("dt", {}, f.says), h("dd", {}, said(f.value, f.type) || "Not said"), f.from ? h("p", {}, f.from) : null))));
 
-// for the frame around the piece (built-frame.html) and its spreadsheet (built-paper.js): what came as kept, and any other figure to the cent
-Object.defineProperty(window, "kept", { value: Object.freeze({ hold, toCent: (n) => (full(n) ? n : worked(n)) }), writable: false, configurable: false });
+// for the frame around the piece (built-frame.html) and its spreadsheet (built-paper.js): what came as kept, what came hidden, and any other figure to the cent
+Object.defineProperty(window, "kept", { value: Object.freeze({ hold, hides, toCent: (n) => (full(n) ? n : worked(n)) }), writable: false, configurable: false });
 Object.defineProperty(window, "kit", { value: Object.freeze({ h, board, plan, calendar, table, form, given, chart, open, ask, notice, history, tabs, figures, button, money, number, day, time, hours, plus, nothing }), writable: false, configurable: false });

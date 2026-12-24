@@ -103,7 +103,8 @@ create table if not exists public.built_tried (
   primary key (client_id, kind, key)
 );
 -- What the software that could ever change things of a kind could see of money, for good: "costs:item.last_cost_usd". It decides who may open what shows
--- the kind, so it stays when that software is taken out (lib/built/manifest.js).
+-- the kind, so it stays when that software is taken out (lib/built/manifest.js). "cash:rate" is money a spreadsheet brought into a property nobody called
+-- money, and "cashw:rate" the same in the words kept beside its empty box.
 create table if not exists public.built_kinds (
   client_id uuid not null references public.clients (id) on delete cascade,
   kind text not null,

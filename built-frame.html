@@ -127,7 +127,7 @@
   // what came as it is kept is said in full by the kit; a total, however small its parts, to the cent
   const asKept = (g, group) => { const sums = new Set([group?.sum ?? []].flat().map((p) => `sum_${p}`)); for (const r of g?.rows ?? []) for (const [k, v] of Object.entries(r ?? {})) if (!sums.has(k)) G.kept.hold(v); };
   const hub = {
-    async read(ask) { const got = await call("read", ask), asks = Array.isArray(ask) ? ask : [ask]; (Array.isArray(got) ? got : [got]).forEach((g, i) => { asKept(g, asks[i]?.group); if (!asks[i]?.group) remember(asks[i]?.kind, g.rows); }); return got; },
+    async read(ask) { const got = await call("read", ask), asks = Array.isArray(ask) ? ask : [ask]; (Array.isArray(got) ? got : [got]).forEach((g, i) => { asKept(g, asks[i]?.group); if (!asks[i]?.group) { remember(asks[i]?.kind, g.rows); G.kept.hides(asks[i]?.kind, g.hidden, g.rows); } }); return got; },
     async save(ops) {
       const list = Array.isArray(ops) ? ops : [ops];
       // what each value was when this screen last read it, so a change somebody else made since is never written over

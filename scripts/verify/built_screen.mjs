@@ -549,6 +549,17 @@ test("a look runs over what is really there: a sheet's own words, another piece'
   assert.match(by("the second tab").drawn, /Back bay every spring[^]*Lorry 1/); assert.doesNotMatch(r.drawn, /Back bay/, "the opening screen alone doesn't show it"); assert.equal((await app.built.tried(app.id)).filter((e) => e.kind === "look_wash").length, 2, "what a look saved is kept nowhere"); await s.close();
 });
 
+test("what a person may not see is Hidden and not Not given, and its box is shut and stops nobody from handing the form in", async () => {
+  const m = { name: "Call-outs", does: "Each call-out.", adds: [{ id: "callout", name: "Call-out", plural: "Call-outs", means: "one visit", key: "visit", properties: { visit: { type: "text", means: "which visit" }, fee: { type: "number", unit: "$", means: "what we charge" }, note: { type: "text", means: "what was said" } } }], changes: [{ kind: "callout", may: ["add"], roles: ["warehouse"] }], open_to: ["warehouse"] };
+  const { pid } = await write(m, { "index.html": "<main><div id=f></div><p id=o></p><p id=l></p></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "callout" }); document.querySelector("#l").textContent = rows.map((r) => r.visit + ": fee " + kit.given(r.fee, "money", "fee") + ", note " + kit.given(r.note, "text", "note")).join("; "); }
+hub.changed(load); await load(); const get = (id, label, more = {}) => ({ id, label, ...more });
+kit.form("#f", { fields: [get("visit", "Visit", { required: true }), get("fee", "Fee", { type: "money", required: true }), get("note", "Note")], onSave: async (v) => { document.querySelector("#o").textContent = "keys " + Object.keys(v).join(); await hub.save([{ do: "add", kind: "callout", values: v }]); await load(); } });` });
+  const s = await screen(pid), box = (x, l) => x.frame.getByLabel(l, { exact: true }), save = (x) => x.frame.getByRole("button", { name: "Save", exact: true }).click(); await box(s, "Visit").pressSequentially("First"); await box(s, "Fee").pressSequentially("85"); await save(s); await s.sees(/First: fee \$85(\.00)?, note Not given/);
+  // the owner, seeing it as a person whose role isn't let in to what is charged
+  await s.p.locator(".md-as select").selectOption("warehouse"); await s.sees(/First: fee Hidden, note Not given/); assert.equal(await box(s, "Fee").isDisabled(), true); assert.equal(await box(s, "Fee").inputValue(), "Hidden"); assert.equal(await box(s, "Note").isDisabled(), false);
+  await box(s, "Visit").pressSequentially("Second"); await save(s); await s.sees(/keys visit,note/); await s.sees(/Second: fee Hidden/); await s.close();
+});
+
 test("a form shows what was said last time beside an empty box, and what nobody answered is not given, never last time's answer or a no", async () => {
   const fields = `[{ id: "psi", label: "Air pressure", type: "number", last: 92 }, { id: "guards", label: "Guards on", type: "yes/no", last: true }, { id: "state", label: "State", choices: [["g", "Good"], ["w", "Worn"]], last: "w" }, { id: "seen", label: "Seen at", type: "time", last: "2026-06-01T07:30-05:00" }, { id: "swept", label: "Swept", type: "yes/no" }, { id: "had", label: "Had before", last: "old", value: "new" }MORE]`;
   const form = (more, id) => `kit.form("#f", { fields: ${fields.replace("MORE", more)}, onSave: (v) => { document.querySelector("#o").textContent = JSON.stringify(v) + " psi " + kit.given(v.psi, "number") + ", guards " + kit.given(v.guards); } });`;

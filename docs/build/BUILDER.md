@@ -22,10 +22,11 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
-| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. A condition can set two properties of the thing beside each other, `value: { property }`: where either is empty it doesn't hold. It may rest on who entered it, the day, and who signed and when. On Today once the piece is on, for as long as it is so (section 11) |
+| `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. A condition can set two properties of the thing beside each other, `value: { property }`: where either is empty it doesn't hold. A total's own `where` takes that too. It may rest on who entered it, the day, and who signed and when. On Today once the piece is on, for as long as it is so (section 11) |
 | `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
 | `not` | What it doesn't do, in plain words |
-| `checks` | The names of the checks in `checks.js` |
+| `checks` | The names of the checks in `checks.js` that run on an empty copy |
+| `looks` | The names of those that run over what is really entered, six at most (section 5) |
 
 - A piece may change only kinds that pieces brought. Kinds read from the owner's files are never changed by one.
 - A `time` is a day and a clock time, kept as `2026-06-05T14:30-05:00`: the wall where the business is, and its offset on that day
@@ -128,12 +129,19 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
     the same press, under the words that say it could write the money into a note they can read. Without that tick, or without the screen, it closes to them.
 - **What counts as money** is read from the unit: a currency by sign, code or name (`$`, `¢`, `MXN`, `pesos`, `bucks`), alone or per something.
   Where nobody could tell (a wage counted in pieces, a percent of margin), the owner is asked on the Turn it on screen, "Is this money?", and it
-  is money until they say no. `hide_money` always applies to something or says that it doesn't.
+  is money until they say no. `hide_money` always applies to something or says that it doesn't. A question that rests on a word says which.
+- **Money a sheet brings into a column nobody called money** (`lib/built/cash.test.mjs`). A currency beside the figure, or a cell the spreadsheet itself
+  shows as money (`money_cells`, from `lib/formats.js`), in a property that is words or a count, and in the words kept beside an empty box. The look at the
+  sheet says it, with an example, and who could read it. In a draft Turn it on asks. On one that is on, it is hidden from whoever may not see costs and
+  prices, whoever brings the sheet, until the owner answers there or above the piece (`do: "cash"`). The kind keeps the mark (`cash:rate`, `cashw:rate` for
+  the words), and the version keeps the answer. **What it doesn't do:** money typed by hand into words isn't looked at, a figure with no currency
+  ("about 73") isn't seen in words, and on a piece that is on the column is hidden and the piece isn't closed, so its code could still copy the value.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
   looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
   books closes the piece to whoever may not see that field, like reading it would. A cost counted in cents (4901), and one
   rounded beside the thing or a unit ("about 49 a bale"), may be chance: the owner is asked, and nothing closes by itself. A bare 100 that multiplies or
-  divides is a percentage and a number followed by minutes, hours or days is a time. It is a search of the text. **Not found:** a figure put together from
+  divides is a percentage and a number followed by minutes, hours or days is a time. Inches into feet, how many a read brings, a count of things and a hint
+  for another box are no money either. It is a search of the text. **Not found:** a figure put together from
   parts, coded, or written out in words, and what an order or a color says about costs (best earners first).
 - **A price can't be copied into typed money by code.** A piece that reads a cost or price can't change money that somebody without sight of prices sees
   in another piece. That is refused at every write and at Turn it on, whichever came first.
@@ -165,7 +173,7 @@ What is the person's own stays theirs, whatever a piece does:
   one press, at most one step is left for Back: the page takes the others out before it opens anything.
 
 A form (`kit.form`) can show what was said last time (`last`) beside an empty box, with a button that takes it. It is an answer only once somebody presses that. What nobody
-answered comes as null, and `kit.given` says it as "Not given". A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
+answered comes as null, and `kit.given(value, type, property)` says it as "Not given", or as "Hidden" where this person may not see that property. A box named for a property they may not see is shut, says Hidden, and is not among the values, so the form can still be handed in. A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
 
 ## 4. What is refused
 
