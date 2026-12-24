@@ -1,0 +1,636 @@
+
+> verify:frame
+> node --test --test-concurrency=1 scripts/verify/built_frame.mjs scripts/verify/built_paper.mjs scripts/verify/built_screen.mjs scripts/verify/app_policy.mjs
+
+TAP version 13
+# (nothing sent) to owner@invented.example: Your Hubricon sign-in code is 669178.
+# Subtest: a code, a passkey made, signed out, and signed in again with the passkey
+ok 1 - a code, a passkey made, signed out, and signed in again with the passkey
+  ---
+  duration_ms: 13019.701321
+  type: 'test'
+  ...
+# Subtest: the way to Stripe and to QuickBooks, a file read, a download, and the typeface
+ok 2 - the way to Stripe and to QuickBooks, a file read, a download, and the typeface
+  ---
+  duration_ms: 1453.161939
+  type: 'test'
+  ...
+# Subtest: the listener and the log would see a way out: a plain page's own fetch and lookup are both caught
+ok 3 - the listener and the log would see a way out: a plain page's own fetch and lookup are both caught
+  ---
+  duration_ms: 2505.501008
+  type: 'test'
+  ...
+# Subtest: no call, element, style or written tag reaches an address
+ok 4 - no call, element, style or written tag reaches an address
+  ---
+  duration_ms: 3567.862936
+  type: 'test'
+  ...
+# Subtest: a piece that sends itself away gets nowhere, and the page stays
+ok 5 - a piece that sends itself away gets nowhere, and the page stays
+  ---
+  duration_ms: 2595.117798
+  type: 'test'
+  ...
+# Subtest: a piece that sends itself by a link gets nowhere, and the page stays
+ok 6 - a piece that sends itself by a link gets nowhere, and the page stays
+  ---
+  duration_ms: 2653.574697
+  type: 'test'
+  ...
+# Subtest: a piece that replaces itself gets nowhere, and the page stays
+ok 7 - a piece that replaces itself gets nowhere, and the page stays
+  ---
+  duration_ms: 2637.740317
+  type: 'test'
+  ...
+# Subtest: a piece that sends itself to our own frame's address with something in it gets nowhere, and the page stays
+ok 8 - a piece that sends itself to our own frame's address with something in it gets nowhere, and the page stays
+  ---
+  duration_ms: 2616.686024
+  type: 'test'
+  ...
+# Subtest: a piece that sends itself to a page of its own making gets nowhere, and the page stays
+ok 9 - a piece that sends itself to a page of its own making gets nowhere, and the page stays
+  ---
+  duration_ms: 2630.636709
+  type: 'test'
+  ...
+# Subtest: a piece that sends itself to a blob gets nowhere, and the page stays
+ok 10 - a piece that sends itself to a blob gets nowhere, and the page stays
+  ---
+  duration_ms: 2641.777324
+  type: 'test'
+  ...
+# Subtest: a piece that sends a form gets nowhere, and the page stays
+ok 11 - a piece that sends a form gets nowhere, and the page stays
+  ---
+  duration_ms: 2693.619929
+  type: 'test'
+  ...
+# Subtest: a piece that runs a javascript address gets nowhere, and the page stays
+ok 12 - a piece that runs a javascript address gets nowhere, and the page stays
+  ---
+  duration_ms: 2618.053449
+  type: 'test'
+  ...
+# Subtest: a piece that loads itself again gets nowhere, and the page stays
+ok 13 - a piece that loads itself again gets nowhere, and the page stays
+  ---
+  duration_ms: 2627.519782
+  type: 'test'
+  ...
+# Subtest: a piece that opens a window gets nowhere, and the page stays
+ok 14 - a piece that opens a window gets nowhere, and the page stays
+  ---
+  duration_ms: 2632.55212
+  type: 'test'
+  ...
+# Subtest: a piece that sends the page around it away gets nowhere, and the page stays
+ok 15 - a piece that sends the page around it away gets nowhere, and the page stays
+  ---
+  duration_ms: 2615.262989
+  type: 'test'
+  ...
+# Subtest: a piece that saves a file gets nowhere, and the page stays
+ok 16 - a piece that saves a file gets nowhere, and the page stays
+  ---
+  duration_ms: 2646.959884
+  type: 'test'
+  ...
+# Subtest: a piece that presses back gets nowhere, and the page stays
+ok 17 - a piece that presses back gets nowhere, and the page stays
+  ---
+  duration_ms: 2631.478096
+  type: 'test'
+  ...
+# Subtest: it can't touch the page around it, the frame beside it, or turn itself on
+ok 18 - it can't touch the page around it, the frame beside it, or turn itself on
+  ---
+  duration_ms: 1633.022806
+  type: 'test'
+  ...
+# Subtest: a page that opened ours can't be reached through it
+ok 19 - a page that opened ours can't be reached through it
+  ---
+  duration_ms: 6505.573102
+  type: 'test'
+  ...
+# Subtest: no word posted to a piece's window reaches it, from the page or a frame beside it, and it takes its channel once, from the page around it only
+ok 20 - no word posted to a piece's window reaches it, from the page or a frame beside it, and it takes its channel once, from the page around it only
+  ---
+  duration_ms: 3487.888045
+  type: 'test'
+  ...
+# Subtest: built-in functions a piece swaps for its own never hold the channel, and make no link that loads
+ok 21 - built-in functions a piece swaps for its own never hold the channel, and make no link that loads
+  ---
+  duration_ms: 3823.247889
+  type: 'test'
+  ...
+# Subtest: what somebody types around a piece stays theirs, whatever in it asks for the keys; and once they are in it, it moves focus as any form does
+ok 22 - what somebody types around a piece stays theirs, whatever in it asks for the keys; and once they are in it, it moves focus as any form does
+  ---
+  duration_ms: 9366.153856
+  type: 'test'
+  ...
+# Subtest: the line that says who wrote it is always in sight: no piece moves the page, however tall it is, and one that draws a sign-in stands under it
+ok 23 - the line that says who wrote it is always in sight: no piece moves the page, however tall it is, and one that draws a sign-in stands under it
+  ---
+  duration_ms: 4408.896323
+  type: 'test'
+  ...
+# Subtest: once the keys are in a piece, only the person's own wheel and keys move the page: a box or dialog that takes the keys doesn't, and a dialog stands in the part in sight
+ok 24 - once the keys are in a piece, only the person's own wheel and keys move the page: a box or dialog that takes the keys doesn't, and a dialog stands in the part in sight
+  ---
+  duration_ms: 10619.782707
+  type: 'test'
+  ...
+# Subtest: a piece opens nothing by itself, one press opens one thing, and Back goes to where they came from
+ok 25 - a piece opens nothing by itself, one press opens one thing, and Back goes to where they came from
+  ---
+  duration_ms: 5939.622885
+  type: 'test'
+  ...
+# Subtest: one press leaves one step at most: places made in the same press as something is opened, or before it stops answering, are gone when the piece is
+ok 26 - one press leaves one step at most: places made in the same press as something is opened, or before it stops answering, are gone when the piece is
+  ---
+  duration_ms: 25709.292345
+  type: 'test'
+  ...
+# Subtest: places a piece makes in its own page put nothing in the way of Back, and one that goes on making them is stopped
+ok 27 - places a piece makes in its own page put nothing in the way of Back, and one that goes on making them is stopped
+  ---
+  duration_ms: 15131.805328
+  type: 'test'
+  ...
+# Subtest: warehouse is given no price, by the piece's own calls or in what the server sends
+ok 28 - warehouse is given no price, by the piece's own calls or in what the server sends
+  ---
+  duration_ms: 1235.400436
+  type: 'test'
+  ...
+# Subtest: a role that may not write doesn't, and a piece that isn't open to a role doesn't open
+ok 29 - a role that may not write doesn't, and a piece that isn't open to a role doesn't open
+  ---
+  duration_ms: 5753.106397
+  type: 'test'
+  ...
+# Subtest: one that loops for ever is taken off the screen, the page still answers while it does, and it isn't started again by itself
+ok 30 - one that loops for ever is taken off the screen, the page still answers while it does, and it isn't started again by itself
+  ---
+  duration_ms: 7196.242983
+  type: 'test'
+  ...
+# stopped 4555 ms after; the page's own slowest answer meanwhile 6 ms, over 44 asks
+# Subtest: the page and the frame carry the policies that ship, and an ordinary piece breaks none of them
+ok 31 - the page and the frame carry the policies that ship, and an ordinary piece breaks none of them
+  ---
+  duration_ms: 867.603428
+  type: 'test'
+  ...
+# Subtest: a piece that prints or saves by itself gets neither, and one press is good for one of each, asked for in a loop or not
+ok 32 - a piece that prints or saves by itself gets neither, and one press is good for one of each, asked for in a loop or not
+  ---
+  duration_ms: 7393.701558
+  type: 'test'
+  ...
+# Subtest: paper holds what is on the screen: no price somebody may not see, and nothing the piece kept out of sight
+ok 33 - paper holds what is on the screen: no price somebody may not see, and nothing the piece kept out of sight
+  ---
+  duration_ms: 3703.981132
+  type: 'test'
+  ...
+# Subtest: words, looks and shapes a piece makes up stay words on the page that prints: no markup, address or code gets out through it
+ok 34 - words, looks and shapes a piece makes up stay words on the page that prints: no markup, address or code gets out through it
+  ---
+  duration_ms: 2516.372246
+  type: 'test'
+  ...
+# Subtest: one that never stops drawing, or draws far too much, holds up neither the page nor the paper
+ok 35 - one that never stops drawing, or draws far too much, holds up neither the page nor the paper
+  ---
+  duration_ms: 8553.360901
+  type: 'test'
+  ...
+# Subtest: the press that opened a piece from our own list is none of the piece's: it prints and saves nothing until somebody presses in it
+ok 36 - the press that opened a piece from our own list is none of the piece's: it prints and saves nothing until somebody presses in it
+  ---
+  duration_ms: 6656.691891
+  type: 'test'
+  ...
+# Subtest: a minus, a dollar sign or a word the look adds is on paper, white on a shade is black on paper, and what is struck out is struck out
+ok 37 - a minus, a dollar sign or a word the look adds is on paper, white on a shade is black on paper, and what is struck out is struck out
+  ---
+  duration_ms: 2337.960915
+  type: 'test'
+  ...
+# Subtest: a press the browser tells this page of a moment later than the frame does still prints and saves; one it never tells of does neither
+ok 38 - a press the browser tells this page of a moment later than the frame does still prints and saves; one it never tells of does neither
+  ---
+  duration_ms: 7817.2201
+  type: 'test'
+  ...
+# Subtest: pressed again a second later it prints again; a double press prints once and says so, and one press never prints twice
+ok 39 - pressed again a second later it prints again; a double press prints once and says so, and one press never prints twice
+  ---
+  duration_ms: 5626.006987
+  type: 'test'
+  ...
+# Subtest: no number, day or amount is broken in two on paper, whatever the columns, and nothing runs off it
+ok 40 - no number, day or amount is broken in two on paper, whatever the columns, and nothing runs off it
+  ---
+  duration_ms: 8446.234413
+  type: 'test'
+  ...
+# Subtest: printed the moment after a change, paper has the change or says it was still catching up, and scrolling is no change
+ok 41 - printed the moment after a change, paper has the change or says it was still catching up, and scrolling is no change
+  ---
+  duration_ms: 22816.265521
+  type: 'test'
+  ...
+# Subtest: a browser hides the piece while it prints: the next print is still the whole piece, with no word that it was late
+ok 42 - a browser hides the piece while it prints: the next print is still the whole piece, with no word that it was late
+  ---
+  duration_ms: 21574.792675
+  type: 'test'
+  ...
+# Subtest: the log would see an early connection: the same piece without Connection-Allowlist, for comparison
+ok 43 - the log would see an early connection: the same piece without Connection-Allowlist, for comparison
+  ---
+  duration_ms: 2246.554855
+  type: 'test'
+  ...
+# the last test says whether this Chrome still knocks early
+# Subtest: Chrome looked up no address a piece named, in any of this
+ok 44 - Chrome looked up no address a piece named, in any of this
+  ---
+  duration_ms: 570.978047
+  type: 'test'
+  ...
+# without Connection-Allowlist this Chrome knocks at the address early, and the log sees it
+# Subtest: a sheet printed from the panel at the side is laid out for the paper: days beside their figures, a line for each who signs, and no words over others
+ok 45 - a sheet printed from the panel at the side is laid out for the paper: days beside their figures, a line for each who signs, and no words over others
+  ---
+  duration_ms: 6116.952059
+  type: 'test'
+  ...
+# Subtest: whatever a table holds and however narrow its place is, nothing on paper stands over anything else or runs off
+ok 46 - whatever a table holds and however narrow its place is, nothing on paper stands over anything else or runs off
+  ---
+  duration_ms: 33205.960513
+  type: 'test'
+  ...
+# Subtest: a job stands under the same day and beside the same press on paper, whatever put it there on the screen
+ok 47 - a job stands under the same day and beside the same press on paper, whatever put it there on the screen
+  ---
+  duration_ms: 11803.840791
+  type: 'test'
+  ...
+# Subtest: what is on the screen is on the paper once: a list that rolls, every choice picked, a pop-up first, the words of a drawing; and nothing folded, covered or slid out of sight
+ok 48 - what is on the screen is on the paper once: a list that rolls, every choice picked, a pop-up first, the words of a drawing; and nothing folded, covered or slid out of sight
+  ---
+  duration_ms: 1468.323775
+  type: 'test'
+  ...
+# Subtest: one too wide for paper comes in parts that each name their rows, and one too small to read is a list that names the row and the day of each job
+ok 49 - one too wide for paper comes in parts that each name their rows, and one too small to read is a list that names the row and the day of each job
+  ---
+  duration_ms: 3016.0506
+  type: 'test'
+  ...
+# Subtest: what can't be on the paper is said before the print window, from a button in the piece and from the keyboard in it or around it, and at the top of the paper
+ok 50 - what can't be on the paper is said before the print window, from a button in the piece and from the keyboard in it or around it, and at the top of the paper
+  ---
+  duration_ms: 4000.706262
+  type: 'test'
+  ...
+# Subtest: a piece that lies about where its words stand gets out nothing but words, and holds nothing up
+ok 51 - a piece that lies about where its words stand gets out nothing but words, and holds nothing up
+  ---
+  duration_ms: 1834.679589
+  type: 'test'
+  ...
+# Subtest: printed the moment after a change, a long piece has the change or says it was still catching up, and leaving a box somebody typed in is no change
+ok 52 - printed the moment after a change, a long piece has the change or says it was still catching up, and leaving a box somebody typed in is no change
+  ---
+  duration_ms: 45161.416409
+  type: 'test'
+  ...
+# Subtest: a list of 1, 40, 100 and 400 lines comes out of the printer with each line once, no page with nothing on it, and no more pages than it needs
+ok 53 - a list of 1, 40, 100 and 400 lines comes out of the printer with each line once, no page with nothing on it, and no more pages than it needs
+  ---
+  duration_ms: 34109.978422
+  type: 'test'
+  ...
+# Subtest: a row stands again at the top of each page only where the piece itself says it is a heading
+ok 54 - a row stands again at the top of each page only where the piece itself says it is a heading
+  ---
+  duration_ms: 11937.919302
+  type: 'test'
+  ...
+# Subtest: paper that would say a line twice, lose one or leave pages empty is laid out plainly, and what is still wrong is said before the print window
+ok 55 - paper that would say a line twice, lose one or leave pages empty is laid out plainly, and what is still wrong is said before the print window
+  ---
+  duration_ms: 8748.043272
+  type: 'test'
+  ...
+# Subtest: words that stand against each other in the piece are no lost words on paper
+ok 56 - words that stand against each other in the piece are no lost words on paper
+  ---
+  duration_ms: 1511.800911
+  type: 'test'
+  ...
+# Subtest: a table too wide for any paper keeps its name and says each box once
+ok 57 - a table too wide for any paper keeps its name and says each box once
+  ---
+  duration_ms: 1551.937862
+  type: 'test'
+  ...
+# Subtest: figures, a list, a board, a week plan, a calendar and a chart of our own kit print in their ordinary form, on one upright sheet where they fit
+ok 58 - figures, a list, a board, a week plan, a calendar and a chart of our own kit print in their ordinary form, on one upright sheet where they fit
+  ---
+  duration_ms: 7397.555432
+  type: 'test'
+  ...
+# Subtest: a form to fill in by hand prints as one, on one page and on three: rows high enough to write in, boxes and lines the size they are; and a blank page is still called blank
+ok 59 - a form to fill in by hand prints as one, on one page and on three: rows high enough to write in, boxes and lines the size they are; and a blank page is still called blank
+  ---
+  duration_ms: 27897.207064
+  type: 'test'
+  ...
+# Subtest: the name of a piece is on its paper once, whether its own page says it first or not
+ok 60 - the name of a piece is on its paper once, whether its own page says it first or not
+  ---
+  duration_ms: 6022.860773
+  type: 'test'
+  ...
+# Subtest: type keeps the size the piece asks for, up to what fits on the paper, and columns with a share of the width have it on paper too
+ok 61 - type keeps the size the piece asks for, up to what fits on the paper, and columns with a share of the width have it on paper too
+  ---
+  duration_ms: 1514.84264
+  type: 'test'
+  ...
+# Subtest: a sheet that runs over several pages says on each what it belongs to, and one that fits on a page says it once
+ok 62 - a sheet that runs over several pages says on each what it belongs to, and one that fits on a page says it once
+  ---
+  duration_ms: 1622.386879
+  type: 'test'
+  ...
+# Subtest: See it as, several times in a row with things entered: the draft is started every time
+ok 63 - See it as, several times in a row with things entered: the draft is started every time
+  ---
+  duration_ms: 15984.979544
+  type: 'test'
+  ...
+# Subtest: what was entered in a draft is there after a new version, a reload and See it as, and the owner is asked whether it stays
+ok 64 - what was entered in a draft is there after a new version, a reload and See it as, and the owner is asked whether it stays
+  ---
+  duration_ms: 4043.64681
+  type: 'test'
+  ...
+# Subtest: software_check names the figures and totals on the screen that stand in no part marked to be printed
+ok 65 - software_check names the figures and totals on the screen that stand in no part marked to be printed
+  ---
+  duration_ms: 9439.22932
+  type: 'test'
+  ...
+# Subtest: software_check says which words stand over each other: on the screen, on one 1,280 px wide, and on paper nobody has printed yet
+ok 66 - software_check says which words stand over each other: on the screen, on one 1,280 px wide, and on paper nobody has printed yet
+  ---
+  duration_ms: 14332.680269
+  type: 'test'
+  ...
+# Subtest: before yes, a sheet shows each figure as it will be kept, says who removed what, and which column it didn't find
+ok 67 - before yes, a sheet shows each figure as it will be kept, says who removed what, and which column it didn't find
+  ---
+  duration_ms: 1299.01643
+  type: 'test'
+  ...
+# Subtest: what a draft says will be on Today is there once it is on, for each person as far as they may see, with the software closed, and goes when it isn't so any more
+ok 68 - what a draft says will be on Today is there once it is on, for each person as far as they may see, with the software closed, and goes when it isn't so any more
+  ---
+  duration_ms: 5804.423556
+  type: 'test'
+  ...
+# Subtest: a small price is said as it is kept, on the screen, on paper and in the spreadsheet; what the piece adds up is to the cent in all three
+ok 69 - a small price is said as it is kept, on the screen, on paper and in the spreadsheet; what the piece adds up is to the cent in all three
+  ---
+  duration_ms: 1609.468717
+  type: 'test'
+  ...
+# Subtest: a rule thrown in a handler is said in its own words and the part goes back; a mistake in the code is said too, on the screen and to software_check
+ok 70 - a rule thrown in a handler is said in its own words and the part goes back; a mistake in the code is said too, on the screen and to software_check
+  ---
+  duration_ms: 16676.038797
+  type: 'test'
+  ...
+# Subtest: while one is on: a newer version is said, and one taken out says so, with the way back
+ok 71 - while one is on: a newer version is said, and one taken out says so, with the way back
+  ---
+  duration_ms: 5078.604476
+  type: 'test'
+  ...
+# Subtest: the page drawn afresh around it leaves a piece alone, with what is half typed in it
+ok 72 - the page drawn afresh around it leaves a piece alone, with what is half typed in it
+  ---
+  duration_ms: 2079.801374
+  type: 'test'
+  ...
+# Subtest: a piece is as tall as what is in it; a long form keeps Save and what is wrong in sight; a question and a sheet stand in the part that is in sight
+ok 73 - a piece is as tall as what is in it; a long form keeps Save and what is wrong in sight; a question and a sheet stand in the part that is in sight
+  ---
+  duration_ms: 6661.314639
+  type: 'test'
+  ...
+# Subtest: a piece that asks for the whole height of its own screen doesn't grow without end
+ok 74 - a piece that asks for the whole height of its own screen doesn't grow without end
+  ---
+  duration_ms: 4781.289569
+  type: 'test'
+  ...
+# Subtest: a number Hubricon gives, a sign-off that closes what it is for, and who changed what: on the screen, and said before it is turned on
+ok 75 - a number Hubricon gives, a sign-off that closes what it is for, and who changed what: on the screen, and said before it is turned on
+  ---
+  duration_ms: 1271.050374
+  type: 'test'
+  ...
+# Subtest: the parts: something over several days, a day's total, a closed day, late in the warning colour, bars from one start, a search, tables that line up, and a sheet that covers nothing
+ok 76 - the parts: something over several days, a day's total, a closed day, late in the warning colour, bars from one start, a search, tables that line up, and a sheet that covers nothing
+  ---
+  duration_ms: 1398.214555
+  type: 'test'
+  ...
+# Subtest: a day, a time and a figure stay on one line, nought has no bar, one lane or one day can be closed, and a check fills and presses where a person would
+ok 77 - a day, a time and a figure stay on one line, nought has no bar, one lane or one day can be closed, and a check fills and presses where a person would
+  ---
+  duration_ms: 7710.037039
+  type: 'test'
+  ...
+# Subtest: what fits a big screen and not a usual one is told to its writer
+ok 78 - what fits a big screen and not a usual one is told to its writer
+  ---
+  duration_ms: 3153.402839
+  type: 'test'
+  ...
+# Subtest: a refusal is in sight from far down the page, under the line that says whose software it is, and goes once something is kept
+ok 79 - a refusal is in sight from far down the page, under the line that says whose software it is, and goes once something is kept
+  ---
+  duration_ms: 2094.583573
+  type: 'test'
+  ...
+# Subtest: whose words and sums a piece is made of is said beside it, on or not, with the file each field comes from
+ok 80 - whose words and sums a piece is made of is said beside it, on or not, with the file each field comes from
+  ---
+  duration_ms: 850.158934
+  type: 'test'
+  ...
+# Subtest: one that can read a cost and save says whom it is closed to before it goes on, and the owner opens it to somebody by name, with one press under the words that say why
+ok 81 - one that can read a cost and save says whom it is closed to before it goes on, and the owner opens it to somebody by name, with one press under the words that say why
+  ---
+  duration_ms: 4194.408127
+  type: 'test'
+  ...
+# Subtest: money typed in starts out hidden from a role that sees no costs, whose people open it with that left out, or not at all where the owner says so there and then
+ok 82 - money typed in starts out hidden from a role that sees no costs, whose people open it with that left out, or not at all where the owner says so there and then
+  ---
+  duration_ms: 2365.832937
+  type: 'test'
+  ...
+# Subtest: a tick stands only for somebody who hears a reminder: a role that may not hear its number is unticked with why, and ticked once the words are opened
+ok 83 - a tick stands only for somebody who hears a reminder: a role that may not hear its number is unticked with why, and ticked once the words are opened
+  ---
+  duration_ms: 1315.117276
+  type: 'test'
+  ...
+# Subtest: a later version: what is new comes first, then who loses it and a tick that opens it again, the figures written into it and what may be money
+ok 84 - a later version: what is new comes first, then who loses it and a tick that opens it again, the figures written into it and what may be money
+  ---
+  duration_ms: 4778.353464
+  type: 'test'
+  ...
+# Subtest: a draft is never run on a page where another piece runs, one that is on or another draft: its writer is told it wasn't run, and the owner is asked
+ok 85 - a draft is never run on a page where another piece runs, one that is on or another draft: its writer is told it wasn't run, and the owner is asked
+  ---
+  duration_ms: 24332.673891
+  type: 'test'
+  ...
+# Subtest: two servers over one store: what is entered and turned on through one is there through the other, and each hears of a newer version
+ok 86 - two servers over one store: what is entered and turned on through one is there through the other, and each hears of a newer version
+  ---
+  duration_ms: 8787.202935
+  type: 'test'
+  ...
+# Subtest: a press made under a version that isn't on any more keeps nothing, says so, and offers the one that is on
+ok 87 - a press made under a version that isn't on any more keeps nothing, says so, and offers the one that is on
+  ---
+  duration_ms: 8238.948743
+  type: 'test'
+  ...
+# Subtest: a version that breaks once it is on says so and gives the last one back; and one whose reading is gone says that
+ok 88 - a version that breaks once it is on says so and gives the last one back; and one whose reading is gone says that
+  ---
+  duration_ms: 4197.843911
+  type: 'test'
+  ...
+# Subtest: before their first file is in, while the welcome is up, a piece opens by its own link and from Build, and the welcome says it is there
+ok 89 - before their first file is in, while the welcome is up, a piece opens by its own link and from Build, and the welcome says it is there
+  ---
+  duration_ms: 5255.330987
+  type: 'test'
+  ...
+# Subtest: Build names the software their Claude wrote and opens it
+ok 90 - Build names the software their Claude wrote and opens it
+  ---
+  duration_ms: 1336.669646
+  type: 'test'
+  ...
+# Subtest: a first version written the moment the screen says it is waiting opens there by itself
+ok 91 - a first version written the moment the screen says it is waiting opens there by itself
+  ---
+  duration_ms: 5311.20931
+  type: 'test'
+  ...
+# Subtest: a sheet in sections: any line can be left out, a heading fills a property, and what couldn't be read is still there to put right
+ok 92 - a sheet in sections: any line can be left out, a heading fills a property, and what couldn't be read is still there to put right
+  ---
+  duration_ms: 12108.648493
+  type: 'test'
+  ...
+# Subtest: the tables in a sheet are shown as they were found, and the owner says which line holds the headings, what one entry is, where another table starts, and types in what was left out
+ok 93 - the tables in a sheet are shown as they were found, and the owner says which line holds the headings, what one entry is, where another table starts, and types in what was left out
+  ---
+  duration_ms: 1531.373589
+  type: 'test'
+  ...
+# Subtest: money a sheet brings into a column nobody said is money is said with who could read it, asked at Turn it on, and asked above the piece when it comes later
+ok 94 - money a sheet brings into a column nobody said is money is said with who could read it, asked at Turn it on, and asked above the piece when it comes later
+  ---
+  duration_ms: 4941.048997
+  type: 'test'
+  ...
+# Subtest: examples their Claude puts in are said over the piece and on every page of paper, go in one press, and stay behind when it is turned on
+ok 95 - examples their Claude puts in are said over the piece and on every page of paper, go in one press, and stay behind when it is turned on
+  ---
+  duration_ms: 4307.479302
+  type: 'test'
+  ...
+# Subtest: an example is the owner's once they typed something into it and saved: a press on it, and all its code then does, leaves it an example
+ok 96 - an example is the owner's once they typed something into it and saved: a press on it, and all its code then does, leaves it an example
+  ---
+  duration_ms: 1896.395691
+  type: 'test'
+  ...
+# Subtest: Take them away leaves what the owner entered, and the paper says nothing of examples again
+ok 97 - Take them away leaves what the owner entered, and the paper says nothing of examples again
+  ---
+  duration_ms: 3595.301662
+  type: 'test'
+  ...
+# Subtest: before it goes on the owner reads what they asked for: what can't be done first, then what is open, then what it does; and an open line stops nothing
+ok 98 - before it goes on the owner reads what they asked for: what can't be done first, then what is open, then what it does; and an open line stops nothing
+  ---
+  duration_ms: 5473.916569
+  type: 'test'
+  ...
+# Subtest: what each check did is said for what it is: compared nothing, failed however quietly, broke, or had something refused; and a no in any answer is read out
+ok 99 - what each check did is said for what it is: compared nothing, failed however quietly, broke, or had something refused; and a no in any answer is read out
+  ---
+  duration_ms: 8595.280531
+  type: 'test'
+  ...
+# Subtest: what each role sees is looked at before the checks, so long checks leave no role unseen; and a version not run as staff says so before it goes on
+ok 100 - what each role sees is looked at before the checks, so long checks leave no role unseen; and a version not run as staff says so before it goes on
+  ---
+  duration_ms: 39018.499257
+  type: 'test'
+  ...
+# Subtest: a look runs over what is really there: a sheet's own words, another piece's lines and a tab that isn't the first, and keeps nothing
+ok 101 - a look runs over what is really there: a sheet's own words, another piece's lines and a tab that isn't the first, and keeps nothing
+  ---
+  duration_ms: 6577.508
+  type: 'test'
+  ...
+# Subtest: what a person may not see is Hidden and not Not given, and its box is shut and stops nobody from handing the form in
+ok 102 - what a person may not see is Hidden and not Not given, and its box is shut and stops nobody from handing the form in
+  ---
+  duration_ms: 1226.980441
+  type: 'test'
+  ...
+# Subtest: a form shows what was said last time beside an empty box, and what nobody answered is not given, never last time's answer or a no
+ok 103 - a form shows what was said last time beside an empty box, and what nobody answered is not given, never last time's answer or a no
+  ---
+  duration_ms: 2974.683059
+  type: 'test'
+  ...
+1..103
+# tests 103
+# suites 0
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 738449.457837
