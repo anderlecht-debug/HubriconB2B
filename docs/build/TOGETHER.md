@@ -174,7 +174,7 @@ The press goes back from the version on that screen only, so two people pressing
 - `node --test scripts/trial/passage_truth.test.mjs`: two invented companies send files in several orders, and every figure said to
   have moved is set beside what moved, counted from the lines themselves. Run it after a change to what a
   file is said to do.
-- `npm run verify -- app/file-through app/file-cut app/follow-back app/first-file-watched app/ai-builds`.
+- `npm run verify -- app/file-through app/file-cut app/follow-back app/first-file-watched app/several-files app/ai-builds`.
 
 ## Not covered
 

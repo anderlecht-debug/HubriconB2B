@@ -1381,6 +1381,32 @@ await context.setOffline(true);
     allow: [/422/],
   },
   {
+    surface: "app", name: "several-files", says: "files dropped together are all read before anything is asked, so a question left open loses none of the others",
+    async go({ page, url, world, check, shot }) {
+      const open = async () => { await page.goto(`${url}/`, { waitUntil: "load" }); await page.waitForSelector(APP); }, { store, id } = world.app;
+      await open();
+      const had = (await store.inputs(id)).rows, last = had.reduce((m, r) => (r.when > m ? r.when : m), ""), who = `"${had.at(-1).who}"`, day = (n) => new Date(Date.parse(`${last}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+      const f = (name, ...lines) => ({ name, mimeType: "text/csv", buffer: Buffer.from(lines.join("\n")) }), bare = "Customer,Date,Item,Qty,Unit Price,Amount";
+      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", bare, `${who},${day(-9)},Made-up peg,1,11,11`, `${who},${day(-6)},Made-up peg,2,11,22`), f("two.csv", bare, `${who},${day(-5)},Made-up peg,3,11,33`, `${who},${day(-1)},Made-up peg,4,11,44`), f("three.csv", `Invoice No,${bare}`, `990003,${who},${day(1)},Made-up peg,5,11,55`)]);
+      await page.waitForSelector(".ow-pick");
+      const pegs = async () => (await store.inputs(id)).rows.filter((r) => r.what === "Made-up peg").map((r) => r.cents / 100).sort((x, y) => x - y).join();
+      check("the last file is in before the first question", (await pegs()) === "55", await pegs());
+      const asked = await page.locator("[data-said]").first().innerText(), box = await page.locator(".ow-pick").innerText();
+      check("the question names its file, and the one behind it is named", /^one\.csv: Does this file hold every sale/.test(asked) && /1 more file waits after this one: two\.csv\./.test(box), `${asked} / ${box}`);
+      await shot("asked");
+      await open();
+      const today = await page.locator(APP).innerText();
+      check("left there, Today names both that wait", /Send one\.csv and two\.csv again/.test(today), today.slice(0, 600));
+      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", bare, `${who},${day(-9)},Made-up peg,1,11,11`, `${who},${day(-6)},Made-up peg,2,11,22`), f("two.csv", bare, `${who},${day(-5)},Made-up peg,3,11,33`, `${who},${day(-1)},Made-up peg,4,11,44`)]);
+      await page.waitForSelector(".ow-pick");
+      await page.locator('.ow-pick select[name="whole"]').selectOption("no");
+      await page.click('.ow-pick button[type="submit"]');
+      await page.waitForFunction(() => !document.querySelector(".ow-pick") && /two\.csv/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      check("one answer lets both in", (await pegs()) === "11,22,33,44,55", await pegs());
+    },
+    allow: [/422/],
+  },
+  {
     surface: "app", name: "next-file", says: "this week's sales and bills sent together: Today says what they changed, an invoice left out is voided on the owner's word, and the wrong file comes back out",
     async go({ page, url, world, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });
