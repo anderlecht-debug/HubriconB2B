@@ -613,6 +613,17 @@ answers for it; a line corrected in a file with no invoice or bill numbers is ke
 orders and the unpaid invoices report replace the last one whole, so a wrong one is put right by sending the right one: the
 one before it is not kept.
 
+## What is owed (`lib/owed.js`)
+
+One definition, read by every screen, list and paper. It goes line by line, and an order says what is left on it (`left_usd`).
+
+- A payment belongs to the line it stands on. It covers the invoice's other lines of that day only where they are plainly one
+  invoice, by number: under a clear heading, or one the owner has said is the number. A heading that only suggests one never spreads it.
+- A credit stands by itself. With no paid date of its own it comes off what the customer owes, whatever became of its invoice.
+- A discount on an invoice is a part of it.
+- A `Balance` column decides over any paid date, where its figures can be what is left on a line or an invoice. A running balance can't.
+- What is said to be owed adds up `left_usd`, never whole invoices: Today, lists, answers, a customer's page and the statement.
+
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
 Every client makes the pipeline better for the next, as the terms now allow ("We do use your data to improve Hubris,
