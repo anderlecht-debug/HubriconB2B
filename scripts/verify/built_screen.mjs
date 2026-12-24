@@ -453,7 +453,7 @@ document.querySelector("#acts").replaceChildren(kit.button("Plan one", async () 
   // they come in while the owner has it open
   for (const from of [1, 36]) { const r = await put(Array.from({ length: 35 }, (_, i) => ({ kind: "barge", values: { barge: `Lark ${i + from}`, holds: i + 1 } }))); assert.equal(r.say, undefined, r.say); }
   await s.sees(/Lark 70/); assert.ok(await s.until(async () => /^70 examples are in this\. Your Claude made them up to show how it works\. They aren't on Today, in a reminder or in a spreadsheet, and they stay behind when you turn this on\. Change one, and it is yours\.\s+Take them away$/.test(await line.innerText())), await line.innerText());
-  let on = []; await s.until(async () => (on = await pages(s)).length > 1, 15000); assert.ok(on.length > 1, String(on.length)); for (const [i, t] of on.entries()) assert.match(t, /70 made-up examples are in this\. Not for use\./, `page ${i + 1}: ${t.slice(0, 200)}`);
+  let on = []; await s.until(async () => (on = await pages(s)).length > 1, 15000); assert.ok(on.length > 1, String(on.length)); for (const [i, t] of on.entries()) assert.equal(t.split("70 made-up examples are in this. Not for use.").length, 3, `at the top and the foot of page ${i + 1}: ${t.slice(0, 200)}`);
   // one of theirs that names one is asked about; nothing is chosen for them, and nothing goes on without an answer
   await s.frame.getByRole("button", { name: "Plan one" }).click(); await s.sees(/Trip 1\s+Lark 1/); await s.frame.getByRole("button", { name: "Buy one" }).click(); await s.sees(/Heron/);
   await s.p.setViewportSize({ width: 1280, height: 860 }); await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText();

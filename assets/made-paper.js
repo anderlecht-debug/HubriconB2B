@@ -195,9 +195,9 @@ function laid(tree, name, mend) {
 let now = null, once = null, title = null, marked = "";
 /** Words every page has over it while they hold, whatever is printed from the piece: made-up lines are in it. Ours, and never the piece's. */
 export const markPaper = (words) => { marked = words ?? ""; };
-/** In the margin, which the browser draws on each sheet of paper; and over each page the piece made, for a browser that draws no words there. */
+/** In the margin, which the browser draws on each sheet of paper, at the foot too, where no heading of the piece stands beside it (rules, above); and over each page the piece made, for a browser that draws no words there. */
 function marks(out) {
-  if (!marked) return; const s = document.createElement("style"); s.className = "mdp-late"; const words = JSON.stringify(marked).replace(/\\n/g, " "); s.textContent = `@page { @top-center { content: ${words}; font: 600 10pt sans-serif; color: black; } }`; out.prepend(s);
+  if (!marked) return; const s = document.createElement("style"); s.className = "mdp-late"; const words = JSON.stringify(marked).replace(/\\n/g, " "); s.textContent = `@page { ${["top", "bottom"].map((x) => `@${x}-center { content: ${words}; font: 600 10pt sans-serif; color: black; }`).join(" ")} }`; out.prepend(s);
   if (!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium")) for (const p of out.querySelectorAll(".mdp-page")) p.prepend(note(marked));
 }
 /** The piece on the screen: its paper as it last said it stood. frame: it holds only while that is there. */

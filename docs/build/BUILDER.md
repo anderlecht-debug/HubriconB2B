@@ -373,7 +373,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 
 ## 10. On paper, and as a spreadsheet
 
-- **Paper with examples in it says so over every sheet** ("3 made-up examples are in this. Not for use."), in the margin, which the piece can't reach. A browser
+- **Paper with examples in it says so over every sheet** ("3 made-up examples are in this. Not for use."), in the margin at its top and its foot, which the piece can't reach. A browser
   that draws nothing there has it at the top of each page. No spreadsheet is made from a draft while examples are in it.
 - **Paper.** The page can't read the frame, and the browser's own Print doesn't wait. So the frame keeps telling the page what is drawn, as words, sizes
   and a short list of tags (`assets/built-paper.js`). It says at once that something changed, and a moment later what is drawn now: printed in between,
