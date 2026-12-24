@@ -1,7 +1,7 @@
 /**
  * Does every screen say the same of one customer? What they owe, what of it is past due, and the day of their last order,
  * read off each place an owner meets them and set side by side: their page, search, the printed statement, the past due
- * lists (by customer, by invoice, and in search), Today, the downloads, and the connector their own AI reads through
+ * lists (by customer, by invoice, and in search), Today, the note it has ready for them, the downloads, and the connector their own AI reads through
  * (docs/build/ONTOLOGY.md, "What an order is" and "What is owed").
  *
  *   saysOf(byKind, { asOf }) -> [{ who, owes: { place: dollars }, late: {...}, last: {...} }]
@@ -18,12 +18,14 @@ import { ask } from "../../lib/ask.js";
 import { importBills } from "../../lib/bill_import.js";
 import { answersOf, chargesCompany, truthOf } from "../../lib/charges_company.mjs";
 import { DOCUMENTS, fillDocument } from "../../lib/document.js";
+import { workOf } from "../../lib/gap_work.js";
 import { kindOut, listOut } from "../../lib/get_out.js";
 import { importInvoices } from "../../lib/importer.js";
 import { everyGap } from "../../lib/map_gaps.js";
 import { query as mcpQuery } from "../../lib/mcp/data.js";
 import { objects } from "../../lib/mcp/objects.js";
 import { asOfOf, runQuery, checkQuery } from "../../lib/model.js";
+import { dayLong } from "../../lib/day_said.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { readOwn } from "../../lib/own.js";
 import { asksIn } from "../../lib/own_asks.js";
@@ -70,6 +72,11 @@ export async function saysOf(byKind, { most = Infinity } = {}) {
     if (quiet) x.last.today = quiet.seen[0];
     // whether each says that it rests on a name nobody has said for sure (lib/line_names.js); the last two are read by the rest and shown by none
     x.notes.last = { page: noted(top), search: about(asked.doubts), download: about(paper), connector: about(ai.data.doubts), query: about(query1(who).doubts), orders: true, today: about(quiet?.doubts) };
+    // every row Today can have about them carries what their page does, and the words it has ready for them name a day only where it is sure
+    const rows = [...gaps.filter((g) => g.on.thing === "customer" && g.on.key === key), ...["quiet", "talk", "unpaid"].map((k) => gapOn(ont, k, { kind: "customer", key })).filter(Boolean)];
+    if (x.notes.last.page) x.bare = [...new Set(rows.filter((g) => !about(g.doubts)).map((g) => g.kind))];
+    const written = rows.map((g) => workOf(g, { inputs, ont, person: "Sam", business: "A business" })?.note?.body ?? "").find((s) => /Your last order was|Thanks for your order of/.test(s));
+    if (written) x.last.email = written.includes(dayLong(c.last_order, asOf)) ? c.last_order : written;
     if (sent) {
       const s = says(`what did ${who} send back`), worth = /worth (\$[\d,.]*\d)/.exec(s.said);
       x.back.search = worth ? money(worth[1]) : /^Nothing came back/.test(s.said) ? 0 : s.said;
@@ -129,6 +136,7 @@ export function apart(says, truth = null, { unsaid = false } = {}) {
   const out = [];
   for (const x of says) {
     const t = truth?.(x.who);
+    if (x.bare?.length) out.push(`${x.who}: their page has a note, and Today's row has none (${x.bare.join(", ")})`);
     for (const of of ["owes", "late", "last", "back", "sold"]) {
       if (!x[of]) continue;
       // unsaid: only what is not so and has no note beside it
@@ -156,7 +164,7 @@ const file = (kind, rows, setup) => ({ kind, name: `${kind}.csv`, rows, ...(setu
 const kinds = ({ rows, bills, setup, sheet, pos }) => Object.fromEntries([["invoices", rows], ["bills", bills], ["setup", setup], ["stock_count", sheet], ["purchase_orders", pos]].filter(([, r]) => r).map(([k, r]) => [k, file(k, r)]));
 /** Every invented company there is: { name, byKind, truth? }. */
 export function* companies(seeds = [911, 912]) {
-  for (const shop of ["goods", "freight", "service", "labor", "delivery", "terms"]) for (const numbers of [true, false]) for (const codes of [true, false]) for (const bills of shop === "goods" ? [true, false] : [false]) {
+  for (const shop of ["goods", "freight", "service", "labor", "delivery", "terms", "riders"]) for (const numbers of [true, false]) for (const codes of [true, false]) for (const bills of shop === "goods" ? [true, false] : [false]) {
     const c = chargesCompany({ shop, numbers, codes, bills });
     yield { name: `${shop}, ${numbers ? "" : "no "}numbers, ${codes ? "" : "no "}codes, ${bills ? "" : "no "}bills`, byKind: kinds({ rows: importInvoices(c.csv).rows, bills: c.billsCsv && importBills(c.billsCsv).rows, setup: {} }), raw: c.raw, truth: (who) => truthOf(c.raw, who, c.asOf) };
   }
