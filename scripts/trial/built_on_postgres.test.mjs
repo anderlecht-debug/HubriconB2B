@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { noPostgres } from "./pg_db.mjs";
 
-const ROOT = fileURLToPath(new URL("../..", import.meta.url)), FILES = ["lib/access.test.mjs", "lib/built/closed.test.mjs", "lib/built/door.test.mjs", "lib/built/file.test.mjs", "lib/built/remind_run.test.mjs", "lib/built/remind_sheet.test.mjs", "lib/built/sheet.test.mjs", "lib/built/turns.test.mjs", "lib/mcp/software.test.mjs"];
+const ROOT = fileURLToPath(new URL("../..", import.meta.url)), FILES = ["lib/access.test.mjs", "lib/built/closed.test.mjs", "lib/built/door.test.mjs", "lib/built/file.test.mjs", "lib/built/names.test.mjs", "lib/built/remind_run.test.mjs", "lib/built/remind_sheet.test.mjs", "lib/built/sheet.test.mjs", "lib/built/turns.test.mjs", "lib/mcp/software.test.mjs"];
 for (const f of FILES) test(`${f}, over the database`, { skip: noPostgres() }, async () => {
   const { NODE_TEST_CONTEXT, ...env } = process.env, got = await promisify(execFile)(process.execPath, ["--test", "--test-reporter=tap", f], { cwd: ROOT, env: { ...env, BUILT_STORE: "postgres" }, maxBuffer: 1e8 }).catch((e) => e);
   assert.ok(!(got instanceof Error), `${got.stdout ?? ""}`.split("\n").filter((l) => /^\s*(not ok|error:|actual|expected)/.test(l)).join("\n") || String(got)); const n = /^# pass (\d+)/m.exec(got.stdout)?.[1]; assert.ok(Number(n) > 0, got.stdout.slice(-400));
