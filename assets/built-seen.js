@@ -125,8 +125,9 @@
         if (x.nodeType !== 3 || !x.data.trim() || !shown) continue;
         if (svg && !el.closest("text")) continue;
         if (dim === null) dims.set(el, (dim = unseen(el, c, behind))); if (dim) continue;
-        const quick = real === "whole" && !lifted.length, r = document.createRange(); r.selectNodeContents(x);
-        if (quick) { note(x, masked(x.data, c), null, h, c, { struck: line }).t = true; continue; }
+        // a range stays alive, and each one there is slows every row taken out again: none is made for words that need no measuring
+        if (real === "whole" && !lifted.length) { note(x, masked(x.data, c), null, h, c, { struck: line }).t = true; continue; }
+        const r = document.createRange(); r.selectNodeContents(x);
         const rs = [...r.getClientRects()].filter((b) => b.width > 0.5 && b.height > 0.5); if (!rs.some(inSight)) continue;
         const b = r.getBoundingClientRect(), off = stuck(el, h), hold = svg ? { ...h, ...spun(el) } : h, e = note(x, masked(x.data, c), b, hold, c, { struck: line, off, svg, el });
         if (real) e.t = true; else if (rs.some((q) => q.top > rs[0].top + rs[0].height / 2) && !e.a) { const l = byLine(x, h, c, off); if (l?.length > 1) e.l = l; }

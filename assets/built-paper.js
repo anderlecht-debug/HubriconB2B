@@ -161,8 +161,8 @@
   }
   // ── room to write in by hand: a blank form is mostly that, and paper has to keep it ──
   const bare = (cell) => !cell.children.length && !cell.textContent.trim(), WRITE = 28;   // px: the least a line can be written on
-  /** How much of its height an element has to spare over what is in it. */
-  const spare = (el, c) => { const r = document.createRange(); r.selectNodeContents(el); return el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) - r.getBoundingClientRect().height; };
+  /** How much of its height an element has to spare over what is in it. One range for all: each that is alive slows every row taken out of the page again. */
+  const inside = document.createRange(), spare = (el, c) => { const r = inside; r.selectNodeContents(el); return el.clientHeight - px(c.paddingTop) - px(c.paddingBottom) - r.getBoundingClientRect().height; };
   /** Whether a column of a table is there to be filled in: a heading at most, and nothing under it. */
   const toFill = (table) => { const had = here.fill.get(table); if (had !== undefined) return had; const rows = [...table.rows].filter((x) => x.parentElement.localName !== "thead" && [...x.cells].some((y) => y.localName === "td")), many = rows[0]?.cells.length ?? 0, got = many > 1 && rows.every((x) => x.cells.length === many) && Array.from({ length: many }, (_, i) => i).some((i) => rows.every((x) => bare(x.cells[i]))); here.fill.set(table, got); return got; };
   /** Lines drawn as a pattern behind nothing: how far apart they are. */
