@@ -59,6 +59,8 @@ const spent = (span, o) => (t) => ({ usd: t.billSum(t.billed(span ?? t.year, o))
 
 export const QUESTIONS = {
   built: [
+    // among `no` until 2026-12-23, when returns were given a list and an answer of their own: held to the lines since
+    ["gloves returned last month", (t) => { const xs = t.pick(JUL, { code: GLOVES }).filter((r) => r.qty < 0 && r.cents < 0); return { usd: -t.sum(xs), n: -units(xs), total: xs.length, top: xs[0].what }; }],
     ["who owes me money", allOwed], ["who ows me", allOwed], ["who hasnt paid", allOwed], ["receivables", allOwed], ["total owed", allOwed], ["whats overdue", late],
     ["what does Alder Precision owe", owes("Alder Precision")], ["does harlow machine owe us anything", owes("Harlow Machine")],
     ["how much did we sell last month", sold(JUL)], ["sales in 2025", sold(Y25)], ["revenue ytd", sold(Y26)], ["sales since march", sold(["2026-03-01", "2026-12-31"])], ["total sales august", sold(AUG)], ["Q2 sales", sold(Q2)],
@@ -115,7 +117,7 @@ export const QUESTIONS = {
   ],
   no: ["what do we owe norden", "profit last month", "how much did we make last month", "sales by rep", "customers in texas", "how many scales do we sell", "who pays more than $60 for gloves", "customers who spent over 5000", "who bought less than 5 gloves", "margin last month",
     "invoice 99999", "kestrel steel works balance", "next month sales", "forecast sales for october", "why are sales down", "who owes me money and who stopped buying", "unpaid bills to suppliers", "what should i order", "how many gloves do we have", "sales before 2025", "sales excluding calloway",
-    "who should i fire", "whats the weather", "best employee", "cash in the bank", "how much tax do we owe", "sales on weekends", "refunds last month", "who bought gloves but not glasses", "customers with no phone number", "average margin per customer", "which drivers were late", "sales by region", "orders not shipped", "gloves returned last month", "top 5 customers and what they buy",
+    "who should i fire", "whats the weather", "best employee", "cash in the bank", "how much tax do we owe", "sales on weekends", "refunds last month", "who bought gloves but not glasses", "customers with no phone number", "average margin per customer", "which drivers were late", "sales by region", "orders not shipped", "top 5 customers and what they buy",
     "whats our rent", "do we sell paint", "who buys pallets", "orders over 2000 last month"].map((q) => [q, null]),
 };
 /**
