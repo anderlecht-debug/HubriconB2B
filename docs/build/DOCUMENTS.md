@@ -142,7 +142,7 @@ dollars. One press opens every order on one screen.
   who it comes from. Those that are ordered anyway are named once above the orders, and on no line.
 - **A second sum checks each number** (`lib/crude.js`). It shares no code with the first: sales a day over the last weeks,
   the count, and what the bills brought read from their money, never from their quantity. Where the two are far apart
-  [sourced: lib/crude.js FAR] the line is one to check, and says which two things disagree. On a line with an amount, far is five times over or under. "Everything you counted lasts"
+  [sourced: lib/crude.js FAR] the line is one to check, and says which two things disagree. On a line with an amount, far is ten times over or under. "Everything you counted lasts"
   is said only when the second sum agrees on every item. It catches a number that is far off, never one a little off.
 - **The last guard shares nothing with either sum.** A line that asks for many times the most ever bought at once of that item, or
   comes to many times its largest bill, is never shown as sure [sourced: lib/crude.js GUARD]. Nor is one several times over both that
