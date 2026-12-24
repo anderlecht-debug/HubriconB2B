@@ -32,8 +32,9 @@ const RECIPE = { gone_quiet: "quiet", item_lapsed: "item", late_invoices: "late"
   biggest: "biggest", quotes: "quotes", margin_fell: "margin_fell", slow_payers: "slowpay", ordering_less: "less", opened: "opened" };
 const READING = { slipping: "quiet", lapsed: "quiet", dropped: "dropped", stale_prices: "stale", slow_payers: "slowpay", supplier_rises: "supplier", running_low: "stock" };
 const MEASURE = { days_past_usual: "quiet", days_since_order: "quiet", days_to_pay: "slowpay", days_since_item: "item", item_fit_pct: "never", days_of_stock: "stock" };
-const NAMED = [[/^Buys .* no /, "but_not"], [/^Only buys one thing/, "one_thing"], [/^What .* bought/, "bought"], [/^Who buys /, "buyers"], [/^How long suppliers take/, "lead_times"], [/^Not sold in/, "idle"], [/^Items that make the most/, "most_made"], [/^Best sellers/, "best"],
-  [/^Slowest sellers/, "slow"], [/^Margin on each item/, "margins"], [/^Sales month by month/, "by_month"], [/^Under .* margin/, "thin"], [/^Ordered once/, "once"]];
+const NAMED = [[/^Buys .* no /, "but_not"], [/^Only buys one thing/, "one_thing"], [/^What .* bought/, "bought"], [/^Who (?:buys|bought) /, "buyers"], [/^How long suppliers take/, "lead_times"], [/^Not sold (?:in|since)/, "idle"], [/^Items that make the most/, "most_made"], [/^Best sellers/, "best"],
+  [/^Slowest sellers/, "slow"], [/^Margin on each item/, "margins"], [/^Sales month by month/, "by_month"], [/^Under .* margin/, "thin"], [/^Ordered once/, "once"],
+  [/^New customers since/, "opened"], [/^No order since/, "quiet"], [/^No .* since/, "item"], [/^Biggest customers since/, "biggest"], [/^Sales since/, "by_month"]];
 /** What a list is, in the sets' own words, whichever part it was built from. */
 export function idOf(own) {
   if (!own) return null;

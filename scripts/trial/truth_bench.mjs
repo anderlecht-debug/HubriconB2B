@@ -159,8 +159,8 @@ const SAID = [
   [/^Pays in about (\d+) days?\.$/, (f, c, n) => same("days to pay", +n, mid(paidLast(f, c.who, 6).map((o) => no(o.paid) - no(o.when))))],
   [/^(\$[\d,]+) open now\.$/, (f, c, v) => usd("open", v, add(f.orders(c.who).filter((o) => !o.paid).map((o) => o.cents)) / 100)],
   [/^Last bought it (today|\d+ days? ago), on (.+)\.$/, (f, c, n, on) => { const d = boughtOn(f, c.who, c.code); same("days since", n === "today" ? 0 : parseInt(n, 10), f.ago(last(d)), 0); day("last bought", on, last(d), f); }],
-  [/^(\d+) orders? of it in your invoices\.$/, (f, c, n) => same("times bought", +n, boughtOn(f, c.who, c.code).length, 0)],
-  [/^Last bought it (\d+) days? ago, after (\d+) orders? of it\.$/, (f, c, n, k) => { same("days since", +n, f.ago(last(boughtOn(f, c.who, c.code))), 0); same("times bought", +k, f.mine(c.who).filter((r) => low(r.code) === c.code).length, 0); }],
+  [/^(\d+) orders? of it in your invoices\.$/, (f, c, n) => same("times bought", +n, ordersOfIt(f, c.who, c.code), 0)],
+  [/^Last bought it (\d+) days? ago, after (\d+) orders? of it\.$/, (f, c, n, k) => { same("days since", +n, f.ago(last(boughtOn(f, c.who, c.code))), 0); same("times bought", +k, ordersOfIt(f, c.who, c.code), 0); }],
   [/^Last order (.+), (\d+) days? past their usual\.$/, (f, c, on, n) => { const l = last(f.orders(c.who)).when; day("the last order", on, l, f); same("days past it", +n, [f.ago(l) - Math.round(usualGap(f, c.who, 9)), f.ago(l) - Math.round(mid(gapsIn(f.orders(c.who).slice(-9).map((o) => o.when))))], 1); }],
   [/^First order (.+); (\d+) orders? since the start, (\$[\d,]+) in all\.$/, (f, c, on, n, v) => { const os = f.orders(c.who); day("the first order", on, os[0].when, f); same("orders", +n, [os.length, f.bought(c.who).length], 0); usd("in all", v, add(os.map((o) => o.cents)) / 100); }],
   [/^Never bought it\. (\$[\d,]+) with you so far, last order (.+)\.$/, (f, c, v, on) => { holds("no line of it", !boughtOn(f, c.who, c.code).length); usd("in all", v, [f.orders(c.who), f.allRows.filter((r) => low(r.who) === low(c.who))].map((x) => add(x.map((o) => o.cents)) / 100)); day("the last order", on, last(f.orders(c.who)).when, f); }],
@@ -222,7 +222,7 @@ const SAID = [
   [/^(.+), ([A-Z][a-z]{2} \d+), (bill|invoice) (.+)\.$/, (f, c, item, on, kind, no) => { const all = kind === "bill" ? f.allBills : f.allRows; c.line = all.filter((r) => low(r.bill ?? r.invoice) === low(no) && low(r.what) === low(item)); holds("a line of that paper", c.line.length); holds("of that day", c.line.some((r) => inWords(r.when).startsWith(`${on},`)));
     c.past = all.filter((r) => low(r.code ?? r.what) === low(c.line[0].code ?? c.line[0].what) && r.when < c.line[0].when && r.unitCents > 0 && r.cents > 0 && low(r.supplier ?? r.who) === low(c.line[0].supplier ?? c.line[0].who)).sort(byDay); }],
   [/^([\d,.]+) at (\$[\d,.]+) each\.$/, (f, c, q, p) => { c.odd = c.line.find((r) => Math.abs(r.qty - N(q)) < 0.01); holds("that many on it", c.odd); each("the price on it", p, one(c.odd)); }],
-  [/^(.+) (?:charged|paid) (\$[\d,.]+)(?: to (\$[\d,.]+))? the last (\d+) times\.$/, (f, c, who, a, b, n) => { holds("theirs", low(who) === low(c.odd.supplier ?? c.odd.who)); const ps = c.past.slice(-n).map(one); same("so many times", +n, ps.length, 0); each("the least", a, Math.min(...ps)); each("the most", b ?? a, Math.max(...ps)); }],
+  [/^(.+) (?:charged|paid) (\$[\d,.]+)(?: to (\$[\d,.]+))? the last (\d+) times\.$/, (f, c, who, a, b, n) => { holds("theirs", low(who) === low(c.odd.supplier ?? c.odd.who)); const papers = [...new Set(c.past.map(paperOf))].slice(-n), ps = c.past.filter((r) => papers.includes(paperOf(r))).map(one); same("so many times", +n, papers.length, 0); each("the least", a, Math.min(...ps)); each("the most", b ?? a, Math.max(...ps)); }],
   [/^It reads like a slipped decimal\.$/, (f, c) => holds("ten or a hundred times off", [0.1, 10, 0.01, 100].some((x) => Math.abs(Math.log(one(c.odd) / one(last(c.past)) / x)) < 0.25))],
   [/^At (\$[\d,.]+) the line would come to (\$[\d,.]+) (less|more)\.$/, (f, c, p, v, way) => { each("a price they paid", p, c.past.map(one).concat(mid(c.past.map(one)))); const off = (one(c.odd) - N(p)) * c.odd.qty; holds(way, way === "less" ? off > 0 : off < 0); usd("the difference", v, Math.abs(off)); c.off = Math.abs(off); }],
   [/^(\$[\d,]+) off on one (?:bill|invoice)$/, (f, c, v) => usd("the difference", v, c.off)],
@@ -231,6 +231,9 @@ const SAID = [
 ];
 const each2 = (cents, said) => Math.abs(cents / 100 - N(said)) < halfOf(said);
 function boughtOn(f, who, id, year = false) { return [...new Set(f.mine(who).filter((r) => low(r.code ?? r.what) === id && (!year || (r.cents > 0 && f.ago(r.when) < 365))).map((r) => r.when))]; }
+/** An order is an invoice, however many of its lines name the item; a file with no invoice numbers has one a day. */
+function paperOf(r) { return low(r.bill ?? r.invoice ?? r.when); }
+function ordersOfIt(f, who, id) { return new Set(f.mine(who).filter((r) => low(r.code ?? r.what) === id).map(paperOf)).size; }
 function itemGap(f, c) { return mid(gapsIn(boughtOn(f, c.who, c.code, true))); }
 function costThen(f, c, now, then) { const bs = (f.billsById.get(c.code) ?? []).filter((b) => !b.credit && b.unitCents > 0); firm(bs.filter((b) => f.ago(b.when) <= 150)); each("what it costs now", now, one(last(bs))); each("what it cost, a price on a bill", then, bs.filter((b) => f.ago(b.when) > 89).map((b) => one(b))); c.now = N(now); c.then = N(then); }
 function onHand(f, id) { const s = f.sheet.filter((x) => low(x.code) === id && x.counted <= f.end).sort((a, b) => (a.counted < b.counted ? -1 : 1)).at(-1), after = (r) => r.when > s.counted; return s.onHand + add((f.billsById.get(id) ?? []).filter((b) => after(b) && !b.credit).map((b) => b.qty ?? 0)) - add((f.byId.get(id) ?? []).filter(after).map((r) => r.qty ?? 0)); }
