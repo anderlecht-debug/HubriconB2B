@@ -100,6 +100,8 @@ async function shop(seed) {
 test("whatever column is picked, and in whatever order the files come, no line leaves the sums without a question or an answer", async () => {
   // SHOPS=600 FROM=601 for a wide run: every shop that breaks the rule is named, not only the first
   const from = Number(process.env.FROM ?? 1), wrong = [];
-  for (let seed = from; seed < from + Number(process.env.SHOPS ?? 15); seed++) await shop(seed * 7919).catch((err) => wrong.push(err.message));
+  // the shops that broke it in a wide run are walked every time
+  const seeds = Array.from({ length: Number(process.env.SHOPS ?? 15) }, (_, i) => from + i), known = process.env.SHOPS ? [] : [79, 222, 1010];
+  for (const seed of [...seeds, ...known]) await shop(seed * 7919).catch((err) => wrong.push(err.message));
   assert.deepEqual(wrong, []);
 });

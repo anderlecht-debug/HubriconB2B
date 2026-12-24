@@ -241,3 +241,28 @@ test("one export read by one column a week and by another the next is one export
   assert.equal(rows.length, 8, "the first week is counted once");
   assert.ok(rows.every((r) => /^INV-/.test(r.invoice)), "every line is read by the column that holds");
 });
+
+test("and where neither column holds over the files, they are asked, and a week in both files still counts once", async () => {
+  // under No, a job two weeks long, so weeks 1 and 2 are read by it; under Doc, numbers that start again every other week
+  const co = await company(), head = [...SALES, "No", "Doc"];
+  const one = (k) => week(k, () => "").map((x, i) => ({ ...x, row: [...x.row.slice(0, 8), `J-2${4 + Math.floor(k / 2)}${i}`, 500 + (k % 2) * 10 + i] })), [a, b, c] = [one(0), one(1), one(2)];
+  await co.send("weeks-1-2.csv", csv(head, [...b, ...c].map((x) => x.row)));
+  await co.send("weeks-0-1.csv", csv(head, [...a, ...b].map((x) => x.row)));
+  const is = await co.inputs(), all = [...a, ...b, ...c];
+  assert.ok(co.asked.length, "a number that comes back is asked about");
+  assert.equal(is.rows.length, 12, "the week in both files is counted once");
+  assert.equal(total(is), all.reduce((t, x) => t + x.usd, 0));
+});
+
+test("a file read by a weaker column than the lines before it is read by theirs, with no question, and its page says so", async () => {
+  // the last week of a job sent alone: No holds in that file, and not beside the weeks before, where Doc does
+  const co = await company(), head = [...SALES, "No", "Doc"], one = (k) => week(k, () => "").map((x, i) => ({ ...x, row: [...x.row.slice(0, 8), `J-24${i}`, `INV-${1000 + k * 10 + i}`] }));
+  await co.send("weeks-0-1.csv", csv(head, [...one(0), ...one(1)].map((x) => x.row)));
+  await co.send("week-1.csv", csv(head, one(1).map((x) => x.row)));
+  const { rows } = await co.inputs();
+  assert.deepEqual([co.asked.length, rows.length], [0, 8]);
+  assert.ok(rows.every((r) => /^INV-/.test(r.invoice)));
+  const { html } = (await co.get(`?business=${encodeURIComponent("moved=latest")}`)).data;
+  assert.match(html, /Doc is read as the invoice number/);
+  assert.doesNotMatch(html, /No is read as the invoice number/);
+});
