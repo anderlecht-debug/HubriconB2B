@@ -81,6 +81,23 @@ dollars. One press opens every order on one screen.
   suggested amount is on Today, in the owner's own AI, on paper or in a file taken out. `lib/order_amounts.test.mjs` holds
   both. The rest of this part is how it works when it is on. After changing it, run `node scripts/demo-view.mjs`. In
   `scripts/verify/journeys.mjs` a journey marked `amounts: true` runs with it on, and every other one as it ships.
+- **An amount shows only when the three things it rests on are known** (`lib/stock.js` FIRST): the unit it is bought in, what is on
+  the shelf in the unit it is sold in, and what is on its way. Until then the box is empty, the line is not ticked, it is in no
+  total and no order made, and it says the one thing missing. Each is one question, asked once for the widest thing it covers:
+  - *On its way*, once a supplier, where no order of theirs is on file, or where one of their bills is for no order on file and
+    their usual order day has gone by. Then it asks what there is besides the orders on file. An answer holds the day it is
+    given: a day later enough had been ordered since to put 1 shop in 40 wrong [measured: on invented shops] [count]. After that it
+    is asked again, with what was said, and an old answer is never shown as what is on order.
+  - *The shelf*, once a count sheet, where it doesn't say its unit and holds what is bought by the case: whether the count is in
+    singles or in cases, with a few of its own lines read both ways. "It's mixed" opens those items only. A newer count is asked about
+    again. A "Count Unit" heading and "CS" are answers.
+  - *The unit*, once an item. A column called Pack Size, Case Qty, Qty Per, Inner and the like is an answer. An item with plenty even
+    if theirs hold the fewest they could is not asked about.
+- **What is asked about a supplier is in that supplier's own block,** the question that unlocks amounts first. How many days after
+  the goods they bill is asked there next, and only where it would still change a number.
+- **Nothing a person sees depends on money they may not see:** no line, mark, question or place in a list. For them the orders are
+  worked out from files without it, so more of their items wait for an answer. `lib/hidden_money.test.mjs` changes only the costs
+  and the prices and compares everything that person receives.
 - It is worked out for someone who orders once a week: each order lasts until next week's would arrive, with spare for a
   bad week 19 times in 20 [sourced: lib/stock.js THIS_WEEK, RUNNING_LOW]. Days since the files ended are made up for. Only the sales are estimated:
   what came in and what is on order are read to the real day, and once the sales are some days old the screen says so.
@@ -92,9 +109,9 @@ dollars. One press opens every order on one screen.
   selling, or sells faster or slower by more than its days swing by themselves, or one sale is most of what it sold, and
   the order worked out both ways, with the doubtful thing and without it, comes out a quarter apart or more and at least one
   case apart [sourced: lib/stock.js MUCH]. One rule for every kind of doubt. A line gives one reason, the one that would change it most, and what to look at.
-- **What is seldom put right by looking is said quietly, by the same rule.** The line says "About" and the number, and one press gives the reason:
-  a bill that came close to when it was due, say. Where the files leave something open that would change a line by less than that, the line says nothing and
-  the card says that what is open would change none of them by a quarter, or by a whole case. The card says that nothing in the files puts a number in doubt only when no line has
+  What is seldom so, or seldom put right by looking, is a mark only where the order would be twice as many or half
+  [sourced: lib/stock.js LARGELY]: a gap in the sales, a delivery taken as part of an order, a change of pace, a change of supplier, a credit, a bill that came close to the count.
+- **Everything smaller is under "How it was worked out",** one press away, and is no mark on the line. The card says that nothing in the files puts a number in doubt only when no line has
   either, no order or date was left out, no season is open, the sales are fresh and every supplier's orders are on file.
 - **What can change nothing is not said.** An order that names nothing known is said only while something from that supplier is
   being ordered, and a line dated wrong only where it could change its own item. An invoice whose number is there twice is
@@ -125,23 +142,18 @@ dollars. One press opens every order on one screen.
   who it comes from. Those that are ordered anyway are named once above the orders, and on no line.
 - **A second sum checks each number** (`lib/crude.js`). It shares no code with the first: sales a day over the last weeks,
   the count, and what the bills brought read from their money, never from their quantity. Where the two are far apart
-  [sourced: lib/crude.js FAR] the line is one to check, and says which two things disagree. "Everything you counted lasts"
+  [sourced: lib/crude.js FAR] the line is one to check, and says which two things disagree. On a line with an amount, far is five times over or under. "Everything you counted lasts"
   is said only when the second sum agrees on every item. It catches a number that is far off, never one a little off.
 - **The last guard shares nothing with either sum.** A line that asks for many times the most ever bought at once of that item, or
   comes to many times its largest bill, is never shown as sure [sourced: lib/crude.js GUARD]. Nor is one several times over both that
   most and the supplier's largest bill, where the item is billed often and the line asks for far more than ever came in a month.
   It says both figures, the most ever bought at once and what the line asks for, names the box size as the likely cause and links to where it is said. An item with a single bill is held
   to that bill. One never billed is held to the largest bill of its supplier.
-- **What is on order isn't known where no orders are kept.** That supplier's lines say "Not known" under On order, never none. A line whose last bill is
-  older than their usual gap, less the days they take, or that comes to over $250 [sourced: lib/buying.js], says in plain ink when they last billed it and
-  to take off what is on its way. At that supplier's order the screen asks once whether anything of theirs is on its way, or here since the count and not
-  billed yet: nothing, or how many of what. The answer counts as on order and holds until their next bill (`setup.paperwork.coming`). It can be asked again.
 - **A count in another unit than the sales is named** [sourced: lib/stock.js countFits]. Going back from the count by what came and what sold says how many were there
   each evening before a lot came. Many lots and weeks of it left every time, and it was likely counted in smaller ones; far fewer than none, and more was
-  there than the count says. Counted by the case and sold by the one, with nothing on the sheet that says so, about 1 line in 4 is still not caught [measured: on invented shops, 2026-12-23] [count].
+  there than the count says. Goods sold by the case and counted in single ones, with nothing on the sheet that says so, can still pass unseen.
 - Where the owner sends no purchase orders for a supplier, one line says goods that came and aren't billed yet aren't counted,
-  nor is anything on its way, and goods billed after the count may be counted twice. That is said once above the orders, and
-  the screen asks there, once a supplier, how many days after the goods they bill (`bill_days`, none for the same day). A line says it too
+  and goods billed after the count may be counted twice. The screen asks in that supplier's block, once, how many days after the goods they bill (`bill_days`, none for the same day). A line says it too
   only where goods that may be counted twice would change its order several times over [sourced: lib/stock.js TWICE], or have
   some ordered where none is. It is then one to check and names no other quantity, since the one without them was seldom right. No more of them
   than is left now are taken to have been there, since the rest would have sold what nobody had.
