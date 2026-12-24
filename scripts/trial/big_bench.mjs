@@ -61,6 +61,18 @@ export function bigFiles({ lines = 120_000 } = {}) {
       out.push([no, iso(t), c.no, q(c.name), it.code, q(it.name), qty, usd(price), usd(price * qty), iso(due), paid < Date.parse(`${TODAY}T12:00:00Z`) ? iso(paid) : ""].join(","));
     }
   }
+  // one invoice line in forty has some sent back, on a credit of its own, drawn apart so the other lines stay as they were
+  const b = dice(20261223), at = new Map(), back = [];
+  for (const row of out.slice(1)) {
+    const [, no, on, cNo, name, code, what, qty, price] = /^(\d+),([^,]+),([^,]+),(".*?"|[^,]*),([^,]+),(".*?"|[^,]*),(\d+),([\d.]+),/.exec(row);
+    if (b() >= 0.025) continue;
+    const when = iso(Date.parse(`${on}T12:00:00Z`) + (2 + Math.floor(b() * 30)) * DAY), some = -Math.max(1, Math.round(+qty / 2));
+    if (when <= iso(FROM + (DAYS - 1) * DAY)) back.push([when, [`CM${no}`, when, cNo, name, code, what, some, price, (some * price).toFixed(2), "", when].join(",")]);
+  }
+  for (const [when, row] of back) at.set(when, [...(at.get(when) ?? []), row]);
+  const said = out.splice(1);
+  for (const [i, row] of said.entries()) { out.push(row); const on = row.split(",")[1], next = said[i + 1]?.split(",")[1]; if (on !== next) for (const [d, rows] of at) if (d <= on) { out.push(...rows); at.delete(d); } }
+  for (const rows of at.values()) out.push(...rows);
   const bills = ["Bill No,Bill Date,Supplier,Item Code,Item Description,Qty,Unit Cost,Amount"], many = Math.round(lines / 7);
   for (let no = 5001; bills.length <= many; no++) {
     const day = Math.floor(((bills.length - 1) / many) * DAYS), maker = pick(MAKERS), its = items.filter((x) => x.maker === maker);

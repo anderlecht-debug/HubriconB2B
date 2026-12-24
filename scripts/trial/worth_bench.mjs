@@ -44,6 +44,7 @@ export function worldOf(seed, hard = false) {
     + (u("truck", v.who) < trucked ? D : 0) + (u("wrong", v.no) < 0.06 ? between(u("fix", v.no), 30, 90) : 0) + (v.paidDay - v.due > 15 ? 12 : 0);
   const total = sum(orders, minutes), truth = new Map();
   for (const v of orders) truth.set(v.who, (truth.get(v.who) ?? 0) + gross(v) - (pool * minutes(v)) / total);
+  for (const v of w.credits) if (v.day >= -YEAR && v.day < 0 && truth.has(v.who)) truth.set(v.who, truth.get(v.who) + gross(v));
   // what the owner would say: a round number, often off by ten points and now and then by twenty
   const said = Math.min(0.9, Math.max(0.2, Math.round((share + 0.1 * z("said")) * 10) / 10));
   return { files: w.files(0), truth, share, said };
@@ -55,7 +56,7 @@ export function readFiles(files) {
   const from = dateOf(-YEAR), by = Map.groupBy(bills, (b) => b.code), costAt = (code, d) => { const l = by.get(code); return l ? (l.findLast((b) => b.when <= d) ?? l[0]).unitCents : null; };
   const wages = -sum(bank.filter((r) => r.date >= from && r.cents < 0 && /payroll/i.test(`${r.payee} ${r.description}`)), (r) => r.cents);
   const customers = [...Map.groupBy(rows.filter((r) => r.when >= from), (r) => r.who)].map(([who, l]) => ({
-    who, sales: sum(l, (r) => r.cents), gross: sum(l, (r) => r.cents - r.qty * costAt(r.code, r.when)), orders: new Set(l.map((r) => r.invoice)).size, lines: l.length, boxes: sum(l, (r) => r.qty) }));
+    who, sales: sum(l, (r) => r.cents), gross: sum(l, (r) => r.cents - r.qty * costAt(r.code, r.when)), orders: new Set(l.filter((r) => r.cents > 0).map((r) => r.invoice)).size, lines: l.filter((r) => r.cents > 0).length, boxes: sum(l, (r) => r.qty) }));
   return { customers, wages };
 }
 

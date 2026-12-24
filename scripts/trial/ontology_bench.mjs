@@ -83,11 +83,11 @@ const leaving = backUnseen(notBuying);
 
 /**
  * Only the owner's top accounts, of a truth: the n that bought the most in the year before the last 8 weeks (the
- * weeks a drop is looked for in), from the world's own invoices. "One of my top accounts" is what was said.
+ * weeks a drop is looked for in), from the world's own invoices less what they sent back. "One of my top accounts" is what was said.
  */
 const ofTop = (truth, n) => (c) => {
   const t = truth(c), by = new Map();
-  for (const v of c.world.invoices) if (v.day <= c.until - 56 && v.day > c.until - 56 - 364) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
+  for (const v of c.world.papers(c.until - 56)) if (v.day > c.until - 56 - 364) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
   const k = new Set([...by].sort((a, b) => b[1] - a[1]).slice(0, n).map(([w]) => w)), only = (x) => new Set([...x].filter((w) => k.has(w)));
   return { yes: only(t.yes), maybe: only(t.maybe), ...(t.news ? { news: only(t.news) } : {}) };
 };
@@ -95,12 +95,12 @@ const ofTop = (truth, n) => (c) => {
 // ── exact: a report checked line for line against the world's books ──
 const lateInvoices = (c) => new Set(c.world.invoices.filter((v) => v.day <= c.until && v.paidDay > c.until && v.due < c.asOfDay).map((v) => v.no));
 const opened = (c) => { const first = new Map(); for (const v of c.world.invoices) if (v.day <= c.until && !first.has(v.who)) first.set(v.who, v.day); return new Set([...first].filter(([, d]) => d >= c.asOfDay - 365).map(([w]) => w)); };
-/** The twenty biggest accounts of the last 90 days, each with whether it is up or down on the 90 before. */
+/** The twenty biggest accounts of the last 90 days (the last day of the file is one of them), each with whether it is up or down on the 90 before. */
 const biggest = (c) => {
   const now = new Map(), before = new Map();
-  for (const v of c.world.invoices) if (v.day <= c.until) {
-    if (v.day >= c.asOfDay - 90) now.set(v.who, (now.get(v.who) ?? 0) + v.cents);
-    else if (v.day >= c.asOfDay - 180) before.set(v.who, (before.get(v.who) ?? 0) + v.cents);
+  for (const v of c.world.papers(c.until)) {
+    if (v.day > c.asOfDay - 90) now.set(v.who, (now.get(v.who) ?? 0) + v.cents);
+    else if (v.day > c.asOfDay - 180) before.set(v.who, (before.get(v.who) ?? 0) + v.cents);
   }
   return new Set([...now].sort((a, b) => b[1] - a[1]).slice(0, 20).map(([w, x]) => `${w}|${x >= (before.get(w) ?? 0) ? "up" : "down"}`));
 };

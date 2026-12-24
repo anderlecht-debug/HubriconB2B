@@ -46,7 +46,7 @@ export const SYSTEMS = {
 /** One client's export in its system's layout, with the truth of every line. */
 function exportOf(world, sys) {
   const s = SYSTEMS[sys], rows = [s.cols], truth = new Map();
-  for (const v of world.invoices.filter((x) => x.day <= AT - 1)) for (const l of v.lines) {
+  for (const v of world.papers(AT - 1)) for (const l of v.lines) {
     rows.push(s.row(v, l, world.items.get(l.code)));
     truth.set(rows.length, { day: dateOf(v.day), cents: l.qty * l.unit, what: world.items.get(l.code).name, who: v.who });
   }

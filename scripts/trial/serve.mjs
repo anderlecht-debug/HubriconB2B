@@ -87,7 +87,8 @@ function file(rel) {
  */
 async function slipInto(store, at) {
   const { rows, bills } = await store.inputs(ID), copy = rows.map((l) => ({ ...l })), pairs = new Map(), regular = [];
-  for (const l of copy) { const k = `${l.who}|${l.code}`; pairs.set(k, (pairs.get(k) ?? 0) + 1); if (pairs.get(k) > 6) regular.push(l); }
+  // typed wrong on something sold, never on a credit
+  for (const l of copy) if (l.cents > 0) { const k = `${l.who}|${l.code}`; pairs.set(k, (pairs.get(k) ?? 0) + 1); if (pairs.get(k) > 6) regular.push(l); }
   const [price, qty] = [regular.at(-3), regular.findLast((l) => l.who !== regular.at(-3).who && l.code !== regular.at(-3).code)];
   price.unitCents = Math.round(price.unitCents / 10); price.cents = price.unitCents * price.qty;
   qty.qty *= 10; qty.cents = qty.unitCents * qty.qty;
@@ -160,7 +161,7 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
 
   if (drafts && !fresh) {
     const inputs = await store.inputs(ID);
-    const sold = inputs.rows.findLast((r) => r.code && r.unitCents > 0), bought = (inputs.bills ?? []).findLast((r) => r.code && r.supplier);
+    const sold = inputs.rows.findLast((r) => r.code && r.unitCents > 0 && r.cents > 0), bought = (inputs.bills ?? []).findLast((r) => r.code && r.supplier);
     const item = (r) => ({ code: r.code, item: r.what });
     if (sold) store.draftsKept.push({ id: randomUUID(), client_id: ID, status: "waiting", created_at: at, kind: "price", draft: { kind: "price", to: sold.who, asked: `Put ${sold.what} up 4% for ${sold.who}`, words: "Our cost on this went up. The new price starts with your next order.", items: [{ ...item(sold), unit_price_usd: Math.round(sold.unitCents * 1.04) / 100, was_usd: sold.unitCents / 100 }] } });
     if (bought) store.draftsKept.push({ id: randomUUID(), client_id: ID, status: "waiting", created_at: at, kind: "order", draft: { kind: "order", to: bought.supplier, asked: `Order more ${bought.what}`, words: null, items: [{ ...item(bought), qty: 24 }] } });

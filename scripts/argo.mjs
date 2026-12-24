@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build, PREFIX } from "./fixtures/henderson/make.mjs";
 import { PROFILES } from "./fixtures/trades.mjs";
+import { withReturns } from "./fixtures/returns.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
@@ -41,7 +42,8 @@ const ITEM = new Set(["item_lapsed", "never_bought"]);
 /** One invented company: its files as the product reads them, its map, and the item a healthy buyer never takes. */
 export function companyOf(trade) {
   const P = PROFILES[trade], prefix = P.prefix ?? PREFIX, { files } = build(P), f = (n) => files[`${prefix}${n}`];
-  const inputs = { rows: importInvoices(f("invoice-lines.csv")).rows, bills: importBills(f("supplier-bills.csv")).rows,
+  // the food company is the public demo's own files, as they are; from the others, some goods come back
+  const sold = importInvoices(f("invoice-lines.csv")).rows, inputs = { rows: trade === "food" ? sold : withReturns(sold), bills: importBills(f("supplier-bills.csv")).rows,
     sheet: importStockSheet(f("stock-count.csv")).rows, pos: importPurchaseOrders(f("purchase-orders.csv")).rows, own: [] };
   const asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
   const day = (n) => new Date(Date.parse(`${asOf}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);

@@ -49,6 +49,8 @@ const BASE = {
   // and then starts to leave over it (priceQuits). One that does not keeps its old price, and nothing changes
   priceHolds: 1, priceQuits: 0.03, priceElasticity: 0.5, wrongPriceNoteQuits: 0.3,
   chase: 0.5, rebate: 0.8, pushbackCreep: 0.35, pushbackRise: 0.1,
+  // goods sent back: the share of orders some of one line comes back from, and how many days after, up to
+  sentBack: 0.06, sentBackDays: 40,
 };
 export const PHYSICS = {
   typical: BASE,
@@ -75,7 +77,7 @@ export class World {
   constructor(company, { seed = 1, physics = PHYSICS.typical } = {}) {
     this.c = company; this.seed = seed; this.p = physics;
     this.day = -HISTORY_DAYS - 1;
-    this.invoices = []; this.bills = []; this.savedLog = []; this.heard = []; this.queue = new Map();
+    this.invoices = []; this.credits = []; this.bills = []; this.savedLog = []; this.heard = []; this.queue = new Map();
     this.truth = new Map();   // account -> [[day, state]], each change
     this.accounts = []; this.pending = []; this.tier = {}; this.spend = {}; this.rollback = {};
     this.invNo = company.firstInvoice ?? 20000; this.billNo = 4000;
@@ -269,6 +271,12 @@ export class World {
       const lag = a.paysFaster ? Math.max(3, Math.round(30 + (lagWas - 30) * 0.5)) : lagWas;
       if (lag < lagWas) this.savedLog.push({ day: d + lag, kind: "cash", cents: Math.round((cents * (lagWas - lag) * 0.05) / 365) });
       this.invoices.push({ no: String(++this.invNo), day: d, who: a.name, whoNo: a.no, lines, cents, due: d + 30, paidDay: d + lag });
+      // some of one line comes back: a credit under its own number, days after the order it is for, and never an order.
+      // Every draw is keyed, so nothing else in the world moves for it
+      if (u("sent back") < p.sentBack) {
+        const l = lines[Math.floor(u("which back") * lines.length)], qty = -Math.max(1, Math.round(l.qty * 0.5 * u("how much back"))), day = d + 2 + Math.floor(u("when back") * (p.sentBackDays - 1));
+        this.credits.push({ no: `CM${700 + this.credits.length}`, of: String(this.invNo), day, who: a.name, whoNo: a.no, lines: [{ code: l.code, qty, unit: l.unit }], cents: qty * l.unit, credit: true });
+      }
     }
 
     // each Monday the company buys what it sold the week before (a maker: the materials that went into it)
@@ -310,7 +318,10 @@ export class World {
 
   advanceTo(day) { while (this.day < day) this.step(++this.day); return this; }
 
-  sales(from, to) { let s = 0; for (const v of this.invoices) if (v.day >= from && v.day < to) s += v.cents; return s; }
+  /** The invoices and the credits up to a day, in the order a system writes them out. */
+  papers(until) { return [...this.invoices, ...this.credits].filter((v) => v.day <= until).sort((a, b) => a.day - b.day); }
+
+  sales(from, to) { let s = 0; for (const v of [...this.invoices, ...this.credits]) if (v.day >= from && v.day < to) s += v.cents; return s; }
   saved(from, to) { let s = 0; for (const x of this.savedLog) if (x.day >= from && x.day < to) s += x.cents; return s; }
 
   /** The tiers the owner would tell us about at setup, as the product's setup keeps them. */
@@ -325,7 +336,7 @@ export class World {
    */
   files(day, format = "full") {
     const until = day - 1, name = (code) => this.items.get(code).name;
-    const vs = this.invoices.filter((v) => v.day <= until);
+    const vs = this.papers(until);
     let invoices;
     if (format === "qbo") {
       const rows = [[this.c.business], ["Sales by Customer Detail"], [`${mdy(-HISTORY_DAYS)} - ${mdy(until)}`], [],
@@ -335,13 +346,13 @@ export class World {
       for (const [who, list] of [...by].sort()) {
         rows.push([who]);
         let bal = 0;
-        for (const v of list) for (const l of v.lines) { bal += l.qty * l.unit; rows.push(["", mdy(v.day), "Invoice", v.no, `${l.code} ${name(l.code)}`, name(l.code), l.qty, usd(l.unit), usd(l.qty * l.unit), usd(bal)]); }
+        for (const v of list) for (const l of v.lines) { bal += l.qty * l.unit; rows.push(["", mdy(v.day), v.credit ? "Credit Memo" : "Invoice", v.no, `${l.code} ${name(l.code)}`, name(l.code), l.qty, usd(l.unit), usd(l.qty * l.unit), usd(bal)]); }
         rows.push([`Total for ${who}`, "", "", "", "", "", "", "", usd(bal), ""]);
       }
       invoices = csv(rows);
     } else {
       invoices = csv([["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount", "Terms", "Due Date", "Paid Date"],
-        ...vs.flatMap((v) => v.lines.map((l) => [v.no, dateOf(v.day), v.who, v.whoNo, l.code, name(l.code), l.qty, usd(l.unit), usd(l.qty * l.unit), "Net 30", dateOf(v.due), v.paidDay <= until ? dateOf(v.paidDay) : ""]))]);
+        ...vs.flatMap((v) => v.lines.map((l) => [v.no, dateOf(v.day), v.who, v.whoNo, l.code, name(l.code), l.qty, usd(l.unit), usd(l.qty * l.unit), v.credit ? "" : "Net 30", v.credit ? "" : dateOf(v.due), v.credit ? dateOf(v.day) : v.paidDay <= until ? dateOf(v.paidDay) : ""]))]);
     }
     const bs = this.bills.filter((b) => b.day <= until);
     const bills = csv([["Bill No", "Bill Date", "Supplier", "Product Code", "Product", "Qty", "Unit Cost", "Amount"],

@@ -53,12 +53,12 @@ export function messyFiles(world, day, { format = "full", names = true, codes = 
   }
   const whoOn = (v) => { const vs = typed.get(v.who) ?? []; return vs.length && u("variant", v.no) < 0.33 ? vs[Math.floor(u("which", v.no) * vs.length)] : v.who; };
 
-  let vs = world.invoices.filter((v) => v.day <= until);
+  let vs = world.papers(until);
   if (twice) vs = [...vs, ...vs.filter((v) => v.day > until - 21)];
   const truth = { invoices: new Map(), bills: new Map() };
   const rows = [];
   const push = (r, t = null) => { rows.push(r); truth.invoices.set(rows.length, t); };
-  const T = (v, l) => ({ no: v.no, who: v.who, day: v.day, code: l.code, cents: l.qty * l.unit });
+  const T = (v, l) => ({ no: v.no, who: v.who, day: v.day, code: l.code, cents: l.qty * l.unit, ...(v.credit ? { credit: true } : {}) });
   if (format === "qbo") {
     // Sales by Customer Detail: a heading row per customer as typed, its lines under it, a total row
     push([world.c.business]); push(["Sales by Customer Detail"]); push([`${mdy(-HISTORY_DAYS)} - ${mdy(until)}`]); push([]);
@@ -68,15 +68,15 @@ export function messyFiles(world, day, { format = "full", names = true, codes = 
     for (const [who, list] of [...by].sort()) {
       push([who]);
       let bal = 0;
-      for (const v of list) for (const l of v.lines) { bal += l.qty * l.unit; push(["", mdy(v.day), "Invoice", v.no, `${l.code} ${item(l.code).name}`, item(l.code).name, l.qty, usd(l.unit), usd(l.qty * l.unit), usd(bal)], T(v, l)); }
+      for (const v of list) for (const l of v.lines) { bal += l.qty * l.unit; push(["", mdy(v.day), v.credit ? "Credit Memo" : "Invoice", v.no, `${l.code} ${item(l.code).name}`, item(l.code).name, l.qty, usd(l.unit), usd(l.qty * l.unit), usd(bal)], T(v, l)); }
       push([`Total for ${who}`, "", "", "", "", "", "", "", usd(bal), ""]);
     }
   } else if (format === "xero") {
     push(["*ContactName", "EmailAddress", "*InvoiceNumber", "*InvoiceDate", "*DueDate", "InventoryItemCode", "*Description", "*Quantity", "*UnitAmount", "LineAmount", "Currency"]);
-    for (const v of vs) { const w = whoOn(v); for (const l of v.lines) push([w, "", `INV-${v.no}`, mdy(v.day), mdy(v.due), l.code, item(l.code).name, l.qty, usd(l.unit), usd(l.qty * l.unit), "USD"], T(v, l)); }
+    for (const v of vs) { const w = whoOn(v); for (const l of v.lines) push([w, "", v.credit ? v.no : `INV-${v.no}`, mdy(v.day), v.credit ? "" : mdy(v.due), l.code, item(l.code).name, l.qty, usd(l.unit), usd(l.qty * l.unit), "USD"], T(v, l)); }
   } else {
     push(["Invoice No", "Invoice Date", "Customer", "Customer No", "Product Code", "Product", "Qty", "Unit Price", "Line Amount", "Terms", "Due Date", "Paid Date"]);
-    for (const v of vs) { const w = whoOn(v); for (const l of v.lines) push([v.no, dateOf(v.day), w, v.whoNo, l.code, item(l.code).name, l.qty, usd(l.unit), usd(l.qty * l.unit), "Net 30", dateOf(v.due), v.paidDay <= until ? dateOf(v.paidDay) : ""], T(v, l)); }
+    for (const v of vs) { const w = whoOn(v); for (const l of v.lines) push([v.no, dateOf(v.day), w, v.whoNo, l.code, item(l.code).name, l.qty, usd(l.unit), usd(l.qty * l.unit), v.credit ? "" : "Net 30", v.credit ? "" : dateOf(v.due), v.credit ? dateOf(v.day) : v.paidDay <= until ? dateOf(v.paidDay) : ""], T(v, l)); }
   }
   const invoices = rows.map((r) => r.map(cell).join(",")).join("\n") + "\n";
 

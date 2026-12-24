@@ -35,12 +35,14 @@ export function papers(world, uneven = false) {
     const lead = (6 + 24 * u("lead", ls[0].supplier)) * Math.exp((uneven ? 0.4 : 0.15) * z("came", no));
     return { no: no.replace("B-", "PO-"), supplier: ls[0].supplier, day: ls[0].day, came: uneven && u("unmarked", no) < 0.02 ? NEVER : ls[0].day + Math.max(1, Math.round(lead)), lines: ls.map((l) => ({ code: l.code, what: l.what, qty: l.qty })) };
   });
-  return { invoices, pos };
+  return { invoices, pos, credits: world.credits.map((v) => ({ no: v.no, who: v.who, day: v.day, cents: v.cents })) };
 }
 /** The two files as they stood at the end of a day. */
 export function asOn(p, d) {
   let line = 1;
   const rows = p.invoices.filter((v) => v.day <= d).map((v) => ({ line: ++line, invoice: v.no, when: dateOf(v.day), who: v.who, what: "Goods", qty: 1, unitCents: v.cents, cents: v.cents, due: dateOf(v.day + 30), ...(v.paid <= d ? { paid: dateOf(v.paid) } : {}) }));
+  // what was sent back waits for no payment, so nothing here may ever be said to be stuck
+  for (const v of p.credits ?? []) if (v.day <= d) rows.push({ line: ++line, invoice: v.no, when: dateOf(v.day), who: v.who, what: "Goods", qty: -1, unitCents: -v.cents, cents: v.cents });
   line = 1;
   const pos = p.pos.filter((o) => o.day <= d).flatMap((o) => o.lines.map((l) => ({ line: ++line, po: o.no, supplier: o.supplier, what: l.what, code: l.code, qty: l.qty, ordered: dateOf(o.day), received: o.came <= d ? dateOf(o.came) : null })));
   return { rows, pos, bills: [], setup: {} };
@@ -99,7 +101,7 @@ export function runFlow({ company, seed, uneven = false }) {
   for (const [name, plant] of Object.entries(STALLS)) {
     stalls[name] = [];
     for (let n = 0; n < (name.startsWith("every") ? 1 : 3); n++) {
-      const p = { invoices: clean.invoices.map((v) => ({ ...v })), pos: clean.pos.map((o) => ({ ...o })) };
+      const p = { invoices: clean.invoices.map((v) => ({ ...v })), pos: clean.pos.map((o) => ({ ...o })), credits: clean.credits };
       const at = plant(p, (xs, k) => xs[Math.floor(world.u("stall", k, n) * xs.length)]);
       let days = null;
       for (let d = START + 7; d <= START + WEEKS * 7 && days == null; d += 7) {

@@ -29,13 +29,16 @@ export function truthOf({ rows, bills, pos }) {
   const asOf = rows.reduce((m, r) => (r.when > m ? r.when : m), ""), year = [day(asOf, -364), asOf];
   const sum = (xs) => Math.round(xs.reduce((s, r) => s + r.cents, 0)) / 100;
   const pick = ([from, to] = ["", "9"], { who = null, code = null } = {}) => rows.filter((r) => r.when >= from && r.when <= to && (!who || r.who === who || (who.endsWith("*") && r.who.startsWith(who.slice(0, -1)))) && (!code || [].concat(code).includes(r.code)));
-  const nos = (xs) => new Set(xs.map((r) => `${r.who}|${r.no ?? r.invoice}`)).size;
+  // orders: the invoices something was bought on. One of returns alone is not one (lib/orders.js, worked out here again)
+  const nos = (xs) => new Set(xs.filter((r) => r.cents > 0).map((r) => `${r.who}|${r.no ?? r.invoice}`)).size;
+  /** The lines of those invoices: what an order comes to never counts a credit that stands alone. */
+  const onOrders = (xs) => { const on = new Set(xs.filter((r) => r.cents > 0).map((r) => `${r.who}|${r.no ?? r.invoice}`)); return xs.filter((r) => on.has(`${r.who}|${r.no ?? r.invoice}`)); };
   const by = (xs, of, f = sum) => { const m = new Map(); for (const x of xs) (m.get(of(x)) ?? m.set(of(x), []).get(of(x))).push(x); return [...m].map(([k, v]) => [k, f(v)]).sort((a, b) => b[1] - a[1]); };
   const open = (o = {}) => pick(undefined, o).filter((r) => !r.paid);
   const last = (xs) => xs.reduce((m, r) => (r.when > m ? r.when : m), "");
   const billed = ([from, to] = year, { supplier = null, code = null } = {}) => bills.filter((b) => b.when >= from && b.when <= to && (!supplier || b.supplier === supplier) && (!code || [].concat(code).includes(b.code)));
   const billSum = (xs) => Math.round(xs.reduce((s, b) => s + (b.credit ? -Math.abs(b.cents) : b.cents), 0)) / 100;
-  return { rows, bills, pos, asOf, year, sum, pick, nos, by, open, last, billed, billSum };
+  return { rows, bills, pos, asOf, year, sum, pick, nos, onOrders, by, open, last, billed, billSum };
 }
 const JUL = ["2026-07-01", "2026-07-31"], JUN = ["2026-06-01", "2026-06-30"], AUG = ["2026-08-01", "2026-08-31"], Y26 = ["2026-01-01", "2026-12-31"], Y25 = ["2025-01-01", "2025-12-31"], Q2 = ["2026-04-01", "2026-06-30"];
 const GLOVES = "GLV-CUT", CAPS = ["HCS-3816", "HCS-1213"], NORDEN = "NORDEN FASTENER";
@@ -44,7 +47,8 @@ const units = (xs) => xs.reduce((s, r) => s + (r.qty ?? 0), 0);
 /** Each question with what a right answer says: usd (in what it comes to), n, top (the first line's name), total (how many lines), day, says, list (the kept list it is). */
 const sold = (span, o) => (t) => ({ usd: t.sum(t.pick(span, o)) });
 const owes = (who) => (t) => ({ usd: t.sum(t.open({ who })) });
-const topOf = (span, o, of) => (t) => { const r = t.by(t.pick(span ?? t.year, o), of); return { top: r[0][0], total: r.length }; };
+/** Who bought, or what sold, most first: less what came back. One that only sent something back in those days bought nothing. */
+const topOf = (span, o, of) => (t) => { const xs = t.pick(span ?? t.year, o), sold = new Set(xs.filter((r) => r.cents > 0).map(of)), r = t.by(xs, of).filter(([k]) => sold.has(k)); return { top: r[0][0], total: r.length }; };
 const WHO = (r) => r.who, WHAT = (r) => r.what;
 const lastBuy = (who, o = {}) => (t) => ({ day: t.last(t.pick(undefined, { who, ...o })) });
 const allOwed = (t) => ({ usd: t.sum(t.open()), total: new Set(t.open().map(WHO)).size, top: t.by(t.open(), WHO)[0][0] });
@@ -86,7 +90,7 @@ export const QUESTIONS = {
     ["cost of flap discs", (t) => ({ says: `$${(t.bills.filter((b) => b.code === "FLD-4560" && !b.credit).at(-1).unitCents / 100).toFixed(2)}` })], ["what are we paying for hydraulic hose", (t) => ({ says: `$${(t.bills.filter((b) => b.code === "HYH-12" && !b.credit).at(-1).unitCents / 100).toFixed(2)}` })], ["spend with tesson this year", spent(Y26, { supplier: "TESSON TOOLING" })],
     ["who supplies shop rags", (t) => ({ usd: t.billSum(t.billed(t.year, { code: "RAG-25" })), top: "PRESCOTT SAFETY" })], ["what do we get from calder", spent(null, { supplier: "CALDER WELDING PRODUCTS" })], ["margins", () => ({ total: 28 })], ["margin on flap discs", () => ({ total: 1 })],
     ["customers who quit buying", list("gone_quiet")], ["accounts gone quiet", list("gone_quiet")], ["who hasnt ordered in 90 days", (t) => ({ total: t.by(t.rows, WHO, t.last).filter(([, d]) => (Date.parse(t.asOf) - Date.parse(d)) / DAY > 90).length })], ["slow payers", list("slow_payers")], ["who doesnt buy gloves", (t) => { const had = new Set(t.pick(undefined, { code: GLOVES }).map(WHO)); return { total: new Set(t.pick([day(t.asOf, -90), t.asOf]).map(WHO).filter((w) => !had.has(w))).size }; }],
-    ["avg order size this year", (t) => ({ usd: t.sum(t.pick(Y26)) / t.nos(t.pick(Y26)) })], ["orders this month", (t) => ({ n: t.nos(t.pick(AUG)) })], ["biggest order last month", (t) => ({ usd: t.by(t.pick(JUL), (r) => `${r.who}|${r.no ?? r.invoice}`)[0][1] })], ["number of customers", (t) => ({ n: new Set(t.rows.map(WHO)).size })], ["sales in the last 30 days", (t) => ({ usd: t.sum(t.pick([day(t.asOf, -29), t.asOf])) })],
+    ["avg order size this year", (t) => ({ usd: t.sum(t.onOrders(t.pick(Y26))) / t.nos(t.pick(Y26)) })], ["orders this month", (t) => ({ n: t.nos(t.pick(AUG)) })], ["biggest order last month", (t) => ({ usd: t.by(t.pick(JUL), (r) => `${r.who}|${r.no ?? r.invoice}`)[0][1] })], ["number of customers", (t) => ({ n: new Set(t.rows.map(WHO)).size })], ["sales in the last 30 days", (t) => ({ usd: t.sum(t.pick([day(t.asOf, -29), t.asOf])) })],
   ],
   second: [
     ["tesson bills this year", spent(Y26, { supplier: "TESSON TOOLING" })], ["halvard spend", spent(null, { supplier: "HALVARD ABRASIVES" })], ["how much do i owe", null], ["kestrel machine", null], ["kestrel machine invoices", (t) => ({ total: t.nos(t.pick(undefined, { who: "Kestrel Machine" })) })],

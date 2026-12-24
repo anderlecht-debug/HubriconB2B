@@ -106,7 +106,7 @@ const lateInvoices = (own, c) => {
 const biggest = (own, c) => {
   const r = own.recipe ? recipeRows(own, c) : rowsOf(own, c);
   const by = new Map();
-  for (const v of c.world.invoices) if (v.day <= c.until && v.day >= c.asOfDay - 90) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
+  for (const v of c.world.papers(c.until)) if (v.day > c.asOfDay - 90) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
   const want = new Set([...by].sort((a, b) => b[1] - a[1]).slice(0, MAX_SHOWN).map(([who, cents]) => `${who}|${cents}`));
   const got = r.rows.slice(0, MAX_SHOWN).map((x) => (own.recipe ? `${x.who}|${Math.round(x.value * 100)}` : `${x.account}|${Math.round(x.sum_total_usd * 100)}`));
   return { ...sameSet(got, want, r.total), truly: want.size };
