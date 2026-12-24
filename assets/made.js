@@ -82,7 +82,7 @@ export function mountMade({ api, signin }) {
     const mine = turn, got = await post({ do: "open", piece: data.piece, draft: true }); if (mine !== turn || !root()) return;
     if (got.status !== 200) return say(got.data?.say ?? LOST);
     if (got.data.n !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(); }
-    data.said = got.data.said; data.tried = got.data.tried; data.came = got.data.came; examples(); data.reminders = got.data.reminders; data.team = got.data.team;
+    data.said = got.data.said; data.ran = got.data.ran; data.tried = got.data.tried; data.came = got.data.came; examples(); data.reminders = got.data.reminders; data.team = got.data.team;
     ask(onBox({ data, post, go: (r) => open(r), reminds: data.reminders?.length ? remindBox() : null, done: (d) => went(d.said, { piece: data.piece }), close: () => { parts.ask.replaceChildren(); parts.on?.focus(); } }));
   }
   /** The version before: what that would change, read before the press, and the way forward again after it. One that was taken out comes back as it was. */
@@ -90,6 +90,11 @@ export function mountMade({ api, signin }) {
     const mine = turn, { status, data: d } = await post({ do: "back", piece: data.piece, look: true }); if (mine !== turn || !root()) return;
     if (status !== 200) return say(d?.say ?? LOST); if (d.now == null) return act("back")();
     ask(backBox({ look: d, piece: data.piece, post, done: (r) => went(r.said, { piece: data.piece }, h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Go to the later one")), close: () => parts.ask.replaceChildren() }));
+  }
+  /** What the last run of it said, in what stands open to be read before Turn it on. */
+  async function freshly() {
+    const box = parts.ask?.firstElementChild, mine = turn; if (!box?.ran) return;
+    const got = await post({ do: "open", piece: data.piece, draft: true }).catch(() => null); if (mine === turn && got?.status === 200 && got.data.n === data.n && box.isConnected) { data.ran = got.data.ran; box.ran(got.data.said); }
   }
   const ask = (el) => { parts.ask.replaceChildren(el); el.querySelector(".md-acts button").focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
@@ -219,6 +224,8 @@ export function mountMade({ api, signin }) {
       else if (id !== "all" && data && !over) {
         // examples came in, or went, through the connector: the piece draws again and the line over it says how many
         if (data.draft && d.stamp) { stamp = d.stamp; if (d.draft === data.n && d.examples !== data.came?.examples) { data.came = { ...data.came, examples: d.examples }; cleared(); running?.changed(); } }
+        // its checks came in while the owner reads what it does: what they said is put in its place, and every tick stays as it is
+        if (data.draft && d.draft === data.n && d.ran !== data.ran) { await freshly(); if (mine !== turn || root() !== el) return; }
         if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(seen); }
         if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ piece: id, draft: 1 }) }, "Try it")); }
       }

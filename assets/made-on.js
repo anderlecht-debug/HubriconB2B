@@ -91,8 +91,9 @@ export function onBox({ data, post, done, close, reminds = null, go = null }) {
   const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
   // what its code could write beside hidden money: asked while something in it is hidden from somebody, as the ticks stand
   const next_ = (s.beside?.ask ?? []).filter((x) => x.state === "open"), beside = next_.length ? besidePart(s.beside, next_) : null, beside_ = beside ? h("div", {}, beside.el, go && data.roles?.length ? h("div", { class: "md-acts" }, data.roles.map((r) => button(`See it as ${r.name}`, () => go(r.id)))) : null) : null, hides = () => off().length > 0 || asks.some((a) => a.box.checked) || !(s.typed || asks.length);
-  const entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
-  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), askedPart(s.asked), staffPart(s.staff),
+  // what its checks said, alone in its box: they may run while this is open, and then it says so (el.ran, assets/made.js)
+  const checked = h("div", {}, askedPart(s.asked), staffPart(s.staff)), entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
+  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), checked,
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),
@@ -124,6 +125,7 @@ export function onBox({ data, post, done, close, reminds = null, go = null }) {
       ...opened.map((x) => `${x} You opened it to ${people.filter((p) => p.open).length === 1 ? "them" : "these people"}.`), ...closes.map((c) => `Turning this on also closes ${c.name} to ${list(c.who)}. ${c.says.join(" ")}`)].filter(Boolean).map(warn));
   };
   for (const t of [...roles, ...asks, ...again, ...apart_]) t.box.addEventListener("change", closed); closed();
+  el.ran = (said) => { const open_ = [...checked.querySelectorAll("details")].map((d) => d.open); checked.replaceChildren(...[askedPart(said.asked), staffPart(said.staff)].flat(9).filter(Boolean)); checked.querySelectorAll("details").forEach((d, i) => { d.open = open_[i] ?? false; }); };
   return el;
 }
 

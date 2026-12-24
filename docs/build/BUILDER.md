@@ -18,7 +18,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | Field | Holds |
 |---|---|
 | `name`, `does` | Its name, and what it does in one line |
-| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, title, properties, links, sheet }`. `title` is the text property that Today and reminders call a thing by, where that says more than its key; `software_check` asks for one where they would say "Renewal 27". A link may be to its own kind, but not by its key. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) |
+| `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, title, properties, links, sheet }`. `title` is the text property that Today and reminders call a thing by, where that says more than its key; `software_check` asks for one where they would say "Renewal 27". A link may be to its own kind, but not by its key. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) A link holds the name of what it names: a save that puts a key there is refused, with the name to send |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
 | `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
@@ -296,7 +296,7 @@ and buttons past the edge of a table that rolls sideways, words cut off in their
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. A sheet that can't be
 read for a check is named and the rest of the check runs. The runs
 are apart from the open screen, and their calls don't count against it. The roles come first, each with 9 seconds of its own; then the checks, 10
-seconds each, until 30 have gone by since the start. One that ran out of time is said to be that, never a fault, with the slowest checks and their seconds.
+seconds each, until 30 have gone by since the start. One that ran out of time is said to be that, never a fault: whether it was the one running when the time was up or never began, and which checks, by name, or drawing the piece had the seconds.
 A role nobody could look as is said in capitals to their Claude, and to the owner before Turn it on. Of a check it is said what it did: a failed `t` call
 fails it even where its code catches the error, a `t` call that compares nothing the screen or `hub` gave (no words, two constants) isn't counted, and an
 error or a refusal in it has its own words. The owner reads "Ran", never "Passed", since anybody can write a weak check. Everything a run drew or said, as any role, stands between two lines made up fresh for that
@@ -305,6 +305,11 @@ really in the draft, the lines of a brought in sheet with their `as_written` and
 second tab, or a rule on the owner's own lines, can be seen by whoever wrote it. Like a check it keeps nothing. What is cut off or too wide is said of each
 check too, and `software_sheets` says how long the longest words of a column are, so a check can be written with names that long. With no screen open it says the piece has not been run, and with another piece on the open
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
+
+**A figure that goes stale** (`lib/built/stale.js`). The guide has their Claude ask of each figure and word what later makes it untrue, and write a check that does it and reads the figure again. The frame notes, for each check,
+the kinds it changed once it had looked or kept something, and the days before today it kept, each only if it looked again after. `software_check` then says, in a plain line and never as a fault: that no check
+changes anything and reads again, or which kinds none does; and which day that something is over by ("ends", "until", "due", in the owner's words) no check has gone past. A check goes past one by entering "-1" there: nothing moves the
+clock while it runs. It can't tell whether the figure that was read is the one that went stale. A page the piece prints from a button that no check or look presses is said to be unseen.
 
 **It can be looked at, too.** With the words come pictures: the screen in a window 1,440 and 1,280 wide with their data in it, further down where it is longer, each sheet it prints,
 the screen as every look left it ("when look 2 ended": by its number, as its name is the piece's own words), and as each other role sees it: 16 at most, and what is left out is said. One answer to Claude Code holds 25,000 tokens, words and pictures together, so it carries as many as its words leave room for, eight at most (`from` gives the next).
@@ -328,7 +333,7 @@ changed. What the owner reads as "You typed this in Build" is the kept Build ent
   piece's own form saved, not what a check saved itself). A name the owner used and the piece has nowhere is said, unless `called` says what it goes by there
   or why it has none. Two answers that can't both be so are set beside each other until `both` says how. Words like "never" and "only" in what a piece says of
   itself need a rule or a role behind them. A box of the owner's sheet that says something odd needs a line in `odd`: how the piece takes it, or
-  what to ask. These read words, and can be wrong both ways: they send their Claude back to look, and the owner is told what stayed open.
+  what to ask. Only a sheet this piece names more columns of than any other piece is asked about (`sheetsFor`), and two answers are set beside each other only where they share more than one word. These read words, and can be wrong both ways: they send their Claude back to look, and the owner is told what stayed open.
 - **Nine questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
   says, what is closed, all about one thing, what a printed page belongs to, three times the size, what the lists of choices leave out, a mistake. Each is answered yes, no or doesn't apply, in a line.
 - **Until all of that holds, `software_check` says NOT FINISHED** and what is open. It says the same when the piece could not be run.
@@ -342,7 +347,7 @@ while the welcome is still up.
 
 ## 6. Turning it on, putting it back, and when it breaks
 
-- **Turn it on begins with what the owner asked for** (section 5), then what is new since the last one, in words (`lib/built/news.js`): who can open it, what it reads and changes, each reminder that comes or goes, each property
+- **Turn it on begins with what the owner asked for** (section 5), and what its checks said is put in there when they run while it stands open, with every tick left as it was; then what is new since the last one, in words (`lib/built/news.js`): who can open it, what it reads and changes, each reminder that comes or goes, each property
   and choice. Then who loses it, the figures in the code, and what may be money.
 - **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
   have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
@@ -454,10 +459,13 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   "Still empty, with what your sheet said" until somebody fills the box, and gone once they do. "n/a" is kept the same way, so a piece can tell "doesn't apply" from "not filled in",
   but isn't listed as something to put right. Struck through words, a formula's error and one box over several lines are said, and their words aren't kept.
 - **Half a value is read where it is plain, and said** (`lib/built/sheet_parts.js`): "Nov 2026" takes the first day of the month, or the last if the owner picks it. "12/16" takes the year
-  the sheet's other days have, and stays empty where it could be a month and a year. "2 cans" and "10M" are read as a number only on the owner's tick, for that column. The words are kept beside all of them.
+  the sheet's other days have, and stays empty where it could be a month and a year. "2 cans" and "10M" are read as a number only on the owner's tick, for that column. The words are kept beside all of them. Where only some days of a column
+  say their year, the panel, `software_check` and `software_sheets` say by line which did, and the first two which got one, what year, and which of those now come after today. `as_written` is on those alone, so a button of the piece that moves a year can leave the others be.
 - **A column with no heading** is named by its place, "column 7" or "column G", in the panel and in `sheet`. A `sheet` line that fills nothing is refused with what the sheet has.
   One heading may fill two properties, a day and a text: each reads it its own way.
 - **A sheet handed over is said to be waiting only on a piece it is for**, and only until its lines are in, whichever piece took them.
+- **Nothing kept already changes or goes by itself.** What a sheet says differently of something here, a box it emptied and a line it no longer has are each listed with a tick, all three off. Saying "it is the same one, changed" of a line picks it.
+  Another table of the same file is another list: its kind is found afresh, and what the first one brought isn't missing from it (`of` on the save says which table it was).
 - **The same sheet again never doubles.** A line is matched by the property that names each thing. With no such column the whole line is matched first,
   then its words and days where only one line and one thing here say them. What a line said last time is kept with the save, so a change somebody made here
   since isn't undone by an old sheet.
@@ -474,7 +482,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed, each with a tick to do the same here.
 - **Money somebody isn't shown** is dropped from the kind before a sheet is read for them, so no change, count or right guess gives it away.
 - **Numbers.** The owner's own job numbers fill a numbered property as they are (`sheet` may name their heading), blank ones get the next, and the next is past the highest. A number
-  another thing ever had is left out and said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
+  another thing ever had is left out and said by line. A number that stands on two lines of the sheet leaves both in: the second gets a new one, with what the sheet said kept beside it, and that is said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
   signed is closed to a sheet: the rest still comes in, and which ones stayed is said. A number far past the others is asked about before it may lead the numbering.
 - **Take it back out** removes what it added and puts back what it changed or took out, and the numbering too when nothing has been numbered since. What was changed by hand since stays, and that is said.
 - **What its reminders would say is said before the sheet is kept** (`sheetReminds` in `lib/built/remind_run.js`): how many of its lines they would name the next morning, all in one alert.
