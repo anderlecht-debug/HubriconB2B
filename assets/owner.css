@@ -1021,6 +1021,16 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
 .ow-pick button { justify-self: start; }
+.ow-cols { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; min-width: 0; font-size: var(--t-14); }
+.ow-cols legend { padding: 0 0 var(--s-2); font: var(--strong) var(--t-12) / var(--l-12) var(--font); color: var(--ink-2); }
+.ow-cols label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: baseline; cursor: pointer; }
+.ow-cols input { margin: 0; accent-color: var(--blue); }
+.ow-cols span { color: var(--ink-2); overflow-wrap: anywhere; }
+.ow-cols b { color: var(--ink); font-weight: var(--strong); margin-right: var(--s-1); }
+.ow-cols .ow-help { margin: 0; }
+.ow-pick-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.ow-pick-end [data-left] { flex-basis: 100%; margin: 0; }
+.ow-pick-end[data-stays] { position: sticky; bottom: 0; z-index: 2; padding: var(--s-3) 0; background: var(--paper); border-top: 1px solid var(--rule); }
 .ow-pick select { font: inherit; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 
 /* Papers (lib/owner_papers.js): bills, orders and slips sent as pages, and what does not add up put to the owner */
@@ -2328,7 +2338,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mv-s.is-wait { color: var(--ink-3); }
 .mv-more { padding: 0 var(--s-5) var(--s-4) calc(220px + var(--s-5) + var(--s-4)); }
 .mv-more p { margin: var(--s-2) 0 0; color: var(--ink-2); line-height: var(--l-run); max-width: 90ch; }
-.mv-more .mv-n { display: flex; align-items: baseline; gap: var(--s-3); max-width: none; }
+.mv-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); }
 .mv-l { margin: 0; padding: 0; list-style: none; }
 .mv-l li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .mv-t { width: 100%; border-collapse: collapse; }
@@ -2497,6 +2507,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* ── Today (lib/today_screen.js, lib/today_panes.js): the rows an owner works, on the frame above ── */
 .td-hi { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink); }
 .td-line1 { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; }
+.ow-wait > span { flex: 1 1 32ch; min-width: 0; line-height: var(--l-run); }
+.ow-setup .ow-wait, .ow-wiring > .ow-wait { padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+.ow-reach { margin: 0 0 var(--s-3); color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-run); }
 .td-own { border-top: 1px solid var(--rule); }
 .td-own h2 { margin: 0; padding: var(--s-3) var(--s-4) 0; font: var(--strong) var(--t-12) / var(--l-12) var(--font); letter-spacing: 0; color: var(--ink-3); }
 .td-own .tp-f { padding-top: var(--s-1); }

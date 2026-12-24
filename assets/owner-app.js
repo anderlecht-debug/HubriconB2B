@@ -5,6 +5,7 @@
 // bar: Today, Build and Your business, with Settings and signing out behind the person's initial.
 // There is no Ask box, and nothing here needs an AI: the lists in Build are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
+import { numberChoice } from "/assets/pick-number.js";
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
 import { ROLES } from "/lib/access.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
@@ -372,6 +373,14 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
 
 const COLUMN = { who: "is the customer", when: "is the invoice date", what: "is the product", cents: "is the amount of the line", qty: "says how many were sold", unitCents: "is the price of one", invoice: "is the invoice number", bill: "is the bill number", po: "is the order number" };
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+/** Files that wait on an answer (lib/waiting.js), left out: none of them was kept, so only the word that they wait goes. */
+async function leaveOut(out) { const { status, data } = await api("POST", { wait: { out } }); if (status === 401) showSignin(); else if (status === 200) view = data.view; return status === 200; }
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-wait-out]");
+  if (!b) return;
+  b.disabled = true;
+  if (await leaveOut(b.dataset.waitOut.split(" "))) draw(); else b.disabled = false;
+});
 /**
  * Which column is which, one question a column, with Hubris's own reading already chosen and three of that column's
  * values under it, so the owner checks by looking at their own words and changes what is wrong. The two it can do
@@ -389,15 +398,19 @@ function askColumns(name, text, pick, notes = []) {
   // a line with no number that may correct one they sent before (lib/file_history.js)
   const many = (pick.fixes ?? []).length > 1 ? `<p class="ow-row" data-fix-all><button type="button" class="ow-save" value="yes">All ${pick.fixes.length.toLocaleString("en-US")} replace the old ones</button> <button type="button" class="ow-save" value="no">All ${pick.fixes.length.toLocaleString("en-US")} are second ones, count both</button></p>` : "";
   const fixes = many + (pick.fixes ?? []).map((f) => `<label class="ob-in"><span class="ob-in-l">${escHtml(f.said)}</span><select name="fix_${escHtml(f.line)}" required><option value="">Choose one</option><option value="yes">The new one replaces the old one</option><option value="no">They are two, count both</option></select></label>`).join("");
-  form.innerHTML = dates + fixes + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, pick.numbers && ["invoice", "bill", "po"].includes(k) ? "None of them" : "Leave it out")).join("") + (pick.numbers ? '<input type="hidden" name="numbers" value="yes">' : "")
+  form.innerHTML = dates + fixes + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + (pick.numbers ? numberChoice(pick) : Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join(""))
     // an older stock count: the newer one is in use unless they say this one is right
     + (pick.older ? '<input type="hidden" name="older" value="yes"><button type="submit" class="ws-btn">Use the older one</button> <button type="button" class="ws-btn ws-btn-1" data-pick-drop>Keep the newer one</button>'
-      : `<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>`);
+      : `<div class="ow-pick-end"${(pick.fixes ?? []).length > 3 ? " data-stays" : ""}>${(pick.fixes ?? []).length > 1 ? '<p class="ow-note" role="status" data-left></p>' : ""}<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button></div>`);
+  // how many lines still need an answer, beside the way on, in sight however long the list is
+  const left = () => { const at = form.querySelector("[data-left]"), all = [...form.querySelectorAll('select[name^="fix_"]')], open = all.filter((s) => !s.value).length; if (at) at.textContent = open ? `${open.toLocaleString("en-US")} of ${all.length.toLocaleString("en-US")} still ${open === 1 ? "needs" : "need"} an answer.` : `All ${all.length.toLocaleString("en-US")} are answered.`; };
+  left();
   at.after(form);
-  $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (more) tellIt(name); sendNext(); });
+  $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (pick.waits) leaveOut([pick.waits]); if (more) tellIt(name); sendNext(); });
   // one press for all the same: each stays there to be changed by itself
-  form.querySelector("[data-fix-all]")?.addEventListener("click", (e) => { if (e.target.value) for (const s of form.querySelectorAll('select[name^="fix_"]')) s.value = e.target.value; });
-  form.addEventListener("change", (e) => { const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
+  form.querySelector("[data-fix-all]")?.addEventListener("click", (e) => { if (e.target.value) for (const s of form.querySelectorAll('select[name^="fix_"]')) s.value = e.target.value; left(); });
+  form.addEventListener("change", (e) => {
+    left(); const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     const more = rest.length || tellings.length;
@@ -955,14 +968,14 @@ document.addEventListener("click", async (e) => {
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
 });
 
-// is that column the invoice's number? Changed where the file's columns are shown (lib/passage_page.js)
+// is that column the invoice's number? Changed under the file's name, where it is listed (lib/passage_page.js)
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.(".mv-n [data-number-is]");
   if (!b) return;
   b.disabled = true;
   const { status, data } = await api("POST", { number: { kind: b.dataset.kind, heading: b.dataset.heading, is: b.dataset.numberIs === "yes" } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; await loadBusiness(); draw(); const d = $('[data-stage="read"]'); if (d) d.open = true; } else b.disabled = false;
+  if (status === 200) { view = data.view; await loadBusiness(); draw(); } else b.disabled = false;
   const said = $("[data-number-said]");
   if (said) { said.hidden = false; said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again."); }
   if (status === 200) $(".mv-n [data-number-is]")?.focus({ preventScroll: true });

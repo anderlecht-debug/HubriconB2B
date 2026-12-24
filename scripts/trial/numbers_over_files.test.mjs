@@ -108,6 +108,8 @@ test("the answer is changed where the file's columns are shown, and the lines al
   assert.equal(await numbered(), 4);
   const page = async () => (await co.get(`?business=${encodeURIComponent("moved=latest")}`)).data.html;
   assert.match(await page(), /Ref is read as the invoice number.*data-number-is="no" data-kind="invoices" data-heading="Ref"/s);
+  // it stands under the file's name, in sight with every row below still closed
+  assert.ok((await page()).indexOf("data-number-is") < (await page()).indexOf("<details"), "the way to change it is inside a closed row");
   const no = await co.post({ number: { kind: "invoices", heading: "Ref", is: false } });
   assert.equal(no.status, 200);
   assert.match(no.data.said, /4 lines you had are read without one/);
