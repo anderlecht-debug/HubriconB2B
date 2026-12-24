@@ -87,20 +87,37 @@ The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [cou
 
 ## What an order is (`lib/orders.js`)
 
+### What a line is (`lib/line_kinds.js`, `lib/line_names.js`)
+
+No name says by itself whether somebody sells it: "Delivery" is a fee at one shop and the whole business at the next. So
+Hubris reads each name first, from what the files show of it, uses that reading, and asks the owner once about the ones it can't be
+sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many bills it is on, what
+it comes to, and four choices with our reading chosen (something we sell, a fee or freight, money off, a deposit). One press
+keeps them all. The answer is kept by name (`setup.line_names`), decides everywhere, and is changed on the item's own page.
+Later only a name nobody has answered is asked about.
+
+- **It holds nothing back.** Setup doesn't wait for it. Until there is an answer, a figure or a day that rests on a name in doubt
+  says so where it shows, on the customer's page, search, lists, Today, downloads and the connector: "“Bank wire” is read as
+  something you sell, so a bill for it alone counts as an order." Whoever may answer gets the way to.
+- **Only what matters is asked:** a name whose other reading would change a day somebody ordered, what came back or what they
+  sell. At most 10 at once (`MOST_ASKED`) [sourced: lib/line_names.js] [count].
+- **Only the owner or a manager answers,** for it changes every figure.
+
 Each line of an invoice is one thing, decided once for the whole file and read by everything else:
 
 | The line | What it is | How it is told |
 |---|---|---|
 | Bought | An item or work they sell | An amount above zero, on something that is no charge |
-| Sent back | Goods returned | A quantity below zero, of something they sell, bill or count |
+| Sent back | Goods returned | A quantity below zero, of something they sell, bill or count. Anything else is money off, whatever the quantity |
 | Money off | A discount, a coupon, a credit for no goods. Never "returned" | Money below zero with the quantity above zero, or a name that is no item of theirs |
-| A charge | Freight, a fee, a deposit, a late fee, a finance charge, tax | Named as one, or on many invoices always beside goods and never billed to them or counted |
+| A charge | Freight, a fee, a late fee, a finance charge, tax | Named as one, or small, always one of it and unlike their goods |
+| A deposit | Money down, and the same money used later | Named as one, or billed once and taken off a later bill of goods. Neither end is an order or a return |
 | Nothing | A free sample, a voided line | No amount |
 
-A shop that sells freight or service calls bills them by themselves, so there they are bought: a charge counts as something
-they sell where it stands alone on at least half of its invoices and those are a tenth of all of them, or where it is on the stock
-count. A late fee, a finance charge, a restocking fee, a surcharge and tax never are. Between the two, the item's page says
-Hubris can't tell, with how often it was billed alone.
+A shop that sells freight, labor or deliveries bills for them again and again, so there they are bought: a charge counts as
+something they sell where it is a real share of their sales, is on most of their bills, or stands alone on many of its own
+(`SOLD`), or where it is on the stock count. A late fee, a finance charge, a restocking fee, a surcharge and tax never are. A customer who
+only ever buys the delivery has ordered it.
 
 An order is an invoice with something bought on it. A return, a credit and a bill of charges alone are things of their own,
 linked to their customer and never an order. Everything that counts orders, says the last one's day, a
@@ -122,16 +139,18 @@ the same by month, by item and by customer. Where that makes a figure look odd b
 | A quantity of zero | At no charge, a free sample or voided: neither bought nor returned. With an amount above zero, it is bought |
 
 "Who bought" lists hold buyers only: a customer whose only paper in those days is a return is not on them. `scripts/fixtures/returns.mjs`
-puts returns in the invented companies every bench runs on, `lib/charges_company.mjs` makes a hardware shop, a carrier
-and a repair shop whose invoices carry freight, fees, finance charges and money off, and `lib/orders.test.mjs` sets every
+puts returns in the invented companies every bench runs on, `lib/charges_company.mjs` makes six shops, whose main line is goods, freight, repairs, labor, delivery or goods on terms, with fees, finance charges,
+money off by the unit, deposits and credits bigger than what is owed, and `lib/orders.test.mjs` sets every
 line, count and day of them beside its own mark. The way QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is
 checked there with a stand-in file, never a real account.
 
 ### What is owed (`lib/owed.js`, `lib/past_due.js`)
 
 What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
-used. Past due is what is left on the ones past their due day. A credit has no due day. Where the credits come to more than the
-bills, their page and search say "You owe them" and the amount. The page, search, the statement, the past due lists, Today, the downloads
+used. Past due is what is left on the ones past their due day, less those same credits, the oldest due first (`past_due_usd`), so it is
+never more than what they owe. An invoice the credits cover is no days past due, and a customer whose credits cover all of
+it is never chased. A credit has no due day. Where the credits come to more than the bills, their page and search say "You owe them" and
+the amount, and "who owes us money" adds up only customers who owe and names the others apart. The page, search, the statement, the past due lists, Today, the downloads
 and the connector all read it from there, and `node scripts/trial/agree.mjs` reads it back off each of them.
 
 ## Tools (`lib/tool.js`, `lib/tool_page.js`)

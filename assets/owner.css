@@ -1010,6 +1010,13 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
 .ow-pick button { justify-self: start; }
 .ow-pick select { font: inherit; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
+/* what the names on their invoices are (lib/line_names.js): the list with our reading chosen, and the note beside a figure that rests on one */
+.ow-app .ln-card { max-width: 860px; margin-top: var(--s-4); }
+.ln-pick { max-width: none; margin: 0; }
+.ln-pick .ow-pick-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); padding: 0 var(--s-4) var(--s-4); }
+.ln-notes { margin: var(--s-2) 0 var(--s-3); }
+.ln-notes .ow-note { margin: 0 0 var(--s-1); }
+.ak > .ln-notes { padding: 0 var(--s-4); }
 
 /* Papers (lib/owner_papers.js): bills, orders and slips sent as pages, and what does not add up put to the owner */
 .pp > .ws-card, .pp-asks > li { margin: 0 0 var(--s-4); }
@@ -2459,6 +2466,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* ── Today (lib/today_screen.js, lib/today_panes.js): the rows an owner works, on the frame above ── */
 .td-hi { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink); }
 .td-line1 { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; }
+.tp-line:has(> .td-line1 + .td-line1) { flex-direction: column; align-items: stretch; gap: var(--s-2); }
 .td-own { border-top: 1px solid var(--rule); }
 .td-own h2 { margin: 0; padding: var(--s-3) var(--s-4) 0; font: var(--strong) var(--t-12) / var(--l-12) var(--font); letter-spacing: 0; color: var(--ink-3); }
 .td-own .tp-f { padding-top: var(--s-1); }

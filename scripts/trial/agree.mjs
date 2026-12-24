@@ -16,11 +16,12 @@ import { fileURLToPath } from "node:url";
 import { assemble } from "../../lib/agent_store.js";
 import { ask } from "../../lib/ask.js";
 import { importBills } from "../../lib/bill_import.js";
-import { chargesCompany, truthOf } from "../../lib/charges_company.mjs";
+import { answersOf, chargesCompany, truthOf } from "../../lib/charges_company.mjs";
 import { DOCUMENTS, fillDocument } from "../../lib/document.js";
 import { kindOut, listOut } from "../../lib/get_out.js";
 import { importInvoices } from "../../lib/importer.js";
 import { everyGap } from "../../lib/map_gaps.js";
+import { query as mcpQuery } from "../../lib/mcp/data.js";
 import { objects } from "../../lib/mcp/objects.js";
 import { asOfOf, runQuery, checkQuery } from "../../lib/model.js";
 import { ontologyOf } from "../../lib/ontology.js";
@@ -49,16 +50,17 @@ export async function saysOf(byKind, { most = Infinity } = {}) {
   const byWho = (rows, who, usd) => { const m = new Map(); for (const r of rows) { const k = ont.same("customer", who(r)); m.set(k, round((m.get(k) ?? 0) + usd(r))); } return m; };
   const list = (inputs2) => runTool(recipe("late_invoices", inputs2).tool, ont, { whole: true }).blocks.find((b) => b.block === "table"), at = (t, p) => t.columns.findIndex((c) => c.property === p);
   const customers = kindOut(ont, "customer").tables[0], sheet = new Map(customers.rows.map((r) => [ont.same("customer", r[at(customers, "account")]), r]));
-  const late = dues ? { list: list({ by: "customer" }), invoices: list({}) } : null, lateBy = late && byWho(late.list.rows, (r) => r.values[0], (r) => r.values[at(late.list, "late_usd")]), lateIn = late && byWho(late.invoices.rows, (r) => r.values[at(late.invoices, "account")], (r) => r.values[at(late.invoices, "left_usd")]);
+  const late = dues ? { list: list({ by: "customer" }), invoices: list({}) } : null, lateBy = late && byWho(late.list.rows, (r) => r.values[0], (r) => r.values[at(late.list, "late_usd")]), lateIn = late && byWho(late.invoices.rows, (r) => r.values[at(late.invoices, "account")], (r) => r.values[at(late.invoices, "past_due_usd")]);
   const kept = { ...inputs, own: [readOwn({ name: "Who owes you past due", asked: "who owes me past due", every: "day", recipe: "late_invoices", inputs: { by: "customer" } }, { rows: inputs.rows }).own] }, file = dues ? listOut(kept, { tool: "Who owes you past due" }, { seat: SEAT, ont }).tables[0] : null, col = (p) => file.columns.findIndex((c) => c.label.toLowerCase() === propSaid(p).toLowerCase()), lateFile = file && byWho(file.rows, (r) => r[0], (r) => r[col("late_usd")]);
   const whole = dues && pays ? says("who owes us past due") : null, lateSaid = whole?.rows && byWho(whole.rows, (r) => r.title, (r) => r.cells[1]);
   const gaps = everyGap({ inputs, ont }).list, query = (q) => runQuery(checkQuery({ limit: 200, ...q }).query, inputs, asOf).rows;
-  const out = [];
+  const accounts = (await mcpQuery(ctx, { table: "accounts", fields: ["account", "last_order"], limit: 1 })).data, query1 = () => accounts;
+  const yearAgo = `${Number(asOf.slice(0, 4)) - 1}${asOf.slice(4)}`;   // the stretch search answers for when none is said
+  const out = [], sent = ont.things("return").length > 0, about = (xs) => Boolean(xs?.length), paper = kindOut(ont, "customer").notes, noted = (html) => /data-doubt/.test(html);
   for (const c of ont.things("customer").slice(0, most)) {
-    const who = c.account, key = c._key, x = { who, owes: {}, late: {}, last: {} };
-    const page = plain(thingTop(ont, ont, "customer", key, {}));
+    const who = c.account, key = c._key, x = { who, owes: {}, late: {}, last: {}, back: {}, notes: { last: {}, back: {} } }, top = thingTop(ont, ont, "customer", key, {}), page = plain(top), asked = says(`when did ${who} last order`);
     x.last.page = dayIn(/Last ordered (.{0,14})/.exec(page)?.[1]);
-    x.last.search = dayIn(says(`when did ${who} last order`).said);
+    x.last.search = asked.state === "answer" ? dayIn(asked.said) : asked.said;
     x.last.download = sheet.get(key)[at(customers, "last_order")];
     const ai = await objects(ctx, { kind: "customer", key });
     x.last.connector = ai.data.objects[0].last_order;
@@ -66,12 +68,20 @@ export async function saysOf(byKind, { most = Infinity } = {}) {
     x.last.orders = ont.linked(c, "places").reduce((d, o) => (o.date > d ? o.date : d), "") || null;
     const quiet = gaps.find((g) => g.kind === "quiet" && g.on.key === key);
     if (quiet) x.last.today = quiet.seen[0];
+    // whether each says that it rests on a name nobody has said for sure (lib/line_names.js); the last two are read by the rest and shown by none
+    x.notes.last = { page: noted(top), search: about(asked.doubts), download: about(paper), connector: about(ai.data.doubts), query: about(query1(who).doubts), orders: true, today: about(quiet?.doubts) };
+    if (sent) {
+      const s = says(`what did ${who} send back`), worth = /worth (\$[\d,.]*\d)/.exec(s.said);
+      x.back.search = worth ? money(worth[1]) : /^Nothing came back/.test(s.said) ? 0 : s.said;
+      x.back.returns = round(ont.things("return").filter((r) => ont.same("customer", r.account) === key && r.date > yearAgo).reduce((t, r) => t + (r.amount_usd ?? 0), 0));
+      x.notes.back = { search: about(s.doubts), returns: about(kindOut(ont, "return").notes) };
+    }
     if (pays) {
       const said = /(Owes you|You owe them) (Nothing|-?\$[\d,.]*\d)/.exec(page), put = (m) => (m == null ? null : m);
       x.owes.page = said ? (said[2] === "Nothing" ? 0 : money(said[2]) * (said[1] === "You owe them" ? -1 : 1)) : null;
       const s = says(`what does ${who} owe us`).said, owes = / owes you (\$[\d,.]*\d)/.exec(s), back = /You owe them (\$[\d,.]*\d)/.exec(s);
       x.owes.search = owes ? money(owes[1]) : back ? -money(back[1]) : /nothing unpaid|owes you nothing/.test(s) ? 0 : s;
-      const paper = fillDocument(DOCUMENTS.statement, ont, { key, business: "A business" }), total = (label) => paper.blocks?.find((b) => b.block === "total" && b.label === label)?.value;
+      const paper = fillDocument(DOCUMENTS.statement, ont, { key, business: "A business" }), total = (label) => paper.blocks?.find((b) => b.block === "total" && (b.label === label || b.label.startsWith(`${label},`)))?.value;
       x.owes.statement = put(paper.say ? 0 : total("Left to pay"));
       const batch = targetsOf("statement", "customer", [key], ont).targets[0];
       if (batch) x.owes.batch = batch.owed;
@@ -113,27 +123,42 @@ export function monthsOf(byKind) {
   return [...out.values()].filter((x) => x.sold.months != null || x.sold.item != null);
 }
 
+/** unsaid: with the owner's answers still to come, what is not true is held only where it is shown with no note. */
 /** Where two places differ, in words: "Two Bills Closets, owes: page 127, search 92". */
-export function apart(says, truth = null) {
+export function apart(says, truth = null, { unsaid = false } = {}) {
   const out = [];
   for (const x of says) {
     const t = truth?.(x.who);
-    for (const of of ["owes", "late", "last", "sold"]) {
+    for (const of of ["owes", "late", "last", "back", "sold"]) {
       if (!x[of]) continue;
-      const all = Object.entries(x[of]), first = t && all.length ? t[of] : all[0]?.[1];
+      // unsaid: only what is not so and has no note beside it
+      const all = Object.entries(x[of]).filter(([k, v]) => !unsaid || !x.notes?.[of]?.[k] || close(v, t[of])), first = t && all.length ? t[of] : all[0]?.[1];
       if (all.some(([, v]) => !close(v, first))) out.push(`${x.who}, ${of}: ${all.map(([k, v]) => `${k} ${v}`).join(", ")}${t ? `; in truth ${t[of]}` : ""}`);
     }
   }
   return out;
 }
 
+/** The same business once its owner has said what each name they were asked about is: { byKind, asked: [{ what, as, right }] }. */
+export function answered(byKind, raw) {
+  const asked = [], said = {};
+  let now = byKind;
+  for (;;) {
+    const names = ontologyOf(assemble(now)).doubts.names;
+    if (!names.length) return { byKind: now, asked };
+    const answers = answersOf(raw, names), at = `${raw.at(-1).when}T00:00:00.000Z`;
+    for (const x of names) { asked.push({ what: x.what, as: x.as, right: answers[x.key] }); said[x.key] = { as: answers[x.key], at }; }
+    now = { ...byKind, setup: file("setup", { ...byKind.setup.rows, line_names: { ...said } }) };
+  }
+}
+
 const file = (kind, rows, setup) => ({ kind, name: `${kind}.csv`, rows, ...(setup ? { setup } : {}) });
 const kinds = ({ rows, bills, setup, sheet, pos }) => Object.fromEntries([["invoices", rows], ["bills", bills], ["setup", setup], ["stock_count", sheet], ["purchase_orders", pos]].filter(([, r]) => r).map(([k, r]) => [k, file(k, r)]));
 /** Every invented company there is: { name, byKind, truth? }. */
 export function* companies(seeds = [911, 912]) {
-  for (const shop of ["goods", "freight", "service"]) for (const numbers of [true, false]) for (const codes of [true, false]) for (const bills of shop === "goods" ? [true, false] : [false]) {
+  for (const shop of ["goods", "freight", "service", "labor", "delivery", "terms"]) for (const numbers of [true, false]) for (const codes of [true, false]) for (const bills of shop === "goods" ? [true, false] : [false]) {
     const c = chargesCompany({ shop, numbers, codes, bills });
-    yield { name: `${shop}, ${numbers ? "" : "no "}numbers, ${codes ? "" : "no "}codes, ${bills ? "" : "no "}bills`, byKind: kinds({ rows: importInvoices(c.csv).rows, bills: c.billsCsv && importBills(c.billsCsv).rows, setup: {} }), truth: (who) => truthOf(c.raw, who, c.asOf) };
+    yield { name: `${shop}, ${numbers ? "" : "no "}numbers, ${codes ? "" : "no "}codes, ${bills ? "" : "no "}bills`, byKind: kinds({ rows: importInvoices(c.csv).rows, bills: c.billsCsv && importBills(c.billsCsv).rows, setup: {} }), raw: c.raw, truth: (who) => truthOf(c.raw, who, c.asOf) };
   }
   for (const numbers of [true, false]) yield { name: `returns, ${numbers ? "" : "no "}numbers`, byKind: kinds({ rows: returnsCompany({ numbers }).rows, setup: {} }) };
   for (const t of TRADES) yield { name: t, byKind: kinds(companyOf(t).inputs) };
@@ -143,13 +168,20 @@ export function* companies(seeds = [911, 912]) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf("--seeds"), only = process.argv.indexOf("--only");
   let read = 0, wrong = 0;
+  const names = { asked: 0, off: 0, most: 0 };
   for (const c of companies(i > 0 ? process.argv[i + 1].split(",").map(Number) : undefined)) {
     if (only > 0 && !c.name.startsWith(process.argv[only + 1])) continue;
-    const says = [...await saysOf(c.byKind)], months = monthsOf(c.byKind), bad = [...apart(says, c.truth), ...apart(months)], of = [...says, ...months].reduce((t, x) => t + [x.owes, x.late, x.last, x.sold].reduce((n, o) => n + Object.keys(o ?? {}).length, 0), 0);
-    read += of; wrong += bad.length;
-    console.log(`${c.name}: ${says.length} customers, ${of} figures and days read, ${bad.length ? `${bad.length} apart` : "all the same"}`);
-    for (const b of bad.slice(0, 12)) console.log(`  ${b}`);
+    // as the files are, with nothing answered: what isn't so has to say what it rests on. Then with the owner's answers: all of it is so
+    const said = c.raw ? answered(c.byKind, c.raw) : null;
+    if (said) { names.asked += said.asked.length; names.off += said.asked.filter((x) => x.as !== x.right).length; names.most = Math.max(names.most, said.asked.length); }
+    for (const [when, byKind, how] of [["", c.byKind, { unsaid: Boolean(c.raw) }], ...(said?.asked.length ? [[", answered", said.byKind, {}]] : [])]) {
+      const says = [...await saysOf(byKind)], months = monthsOf(byKind), bad = [...apart(says, c.truth, how), ...apart(months)], open = c.truth ? apart(says, c.truth).length : 0, of = [...says, ...months].reduce((t, x) => t + [x.owes, x.late, x.last, x.back, x.sold].reduce((n, o) => n + Object.keys(o ?? {}).length, 0), 0);
+      read += of; wrong += bad.length;
+      console.log(`${c.name}${when}: ${says.length} customers, ${of} figures and days read, ${bad.length ? `${bad.length} apart` : how.unsaid ? (open ? `${open} not so, each with its note` : "all so") : "all the same"}${!when && said ? `; asked about ${said.asked.length}${said.asked.length ? `: ${said.asked.map((x) => `${x.what} (${x.as}${x.as === x.right ? "" : `, is ${x.right}`})`).join(", ")}` : ""}` : ""}`);
+      for (const b of bad.slice(0, 12)) console.log(`  ${b}`);
+    }
   }
+  console.log(`names asked about: ${names.asked}, ${names.off} of them read wrong at first, at most ${names.most} at one business`);
   console.log(`${read.toLocaleString("en-US")} figures and days read, ${wrong} apart`);
   process.exit(wrong ? 1 : 0);
 }

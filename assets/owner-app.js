@@ -1267,6 +1267,24 @@ mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
     view = { ...data.view, ...(data.html ? { businessMap: { html: data.html } } : {}) }; draw(); scrollTo(0, 0);
     const said = $(data.id ? "[data-rule-said]" : "[data-yours-said]"); if (said) said.textContent = data.said;
   } });
+// what the names on their invoices are (lib/line_names.js): one press keeps every row as it stands
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest?.("form[data-names-form]");
+  if (!f) return;
+  e.preventDefault();
+  const button = f.querySelector("[type=submit]"), from = location.hash, said = f.querySelector("[data-names-said]");
+  button.disabled = true;
+  const { status, data } = await api("POST", { names: { set: Object.fromEntries(new FormData(f)), on: from.replace(/^#business\??/, "") } }).catch(() => ({ status: 0, data: {} }));
+  if (status === 401) return showSignin();
+  if (status !== 200) { button.disabled = false; if (said) said.textContent = data.say ?? "That didn't keep. Try again in a minute."; return; }
+  // moved to another screen while it was kept: it is kept, and that screen stays
+  const stays = location.hash === from;
+  view = { ...data.view, businessMap: stays ? { ...view.businessMap, html: data.html } : view.businessMap };
+  if (!stays) return;
+  draw();
+  const told = $("[data-names-said]") ?? $("[data-business-said]");
+  if (told) told.textContent = data.said;
+});
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;

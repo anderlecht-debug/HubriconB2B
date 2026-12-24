@@ -206,12 +206,26 @@ Today and in every kept list, and fails on one the files don't bear out: run it 
 `node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due and the day of their last
 order off each place an owner meets them: their page, search, the statement, the past due lists, Today, the downloads and the connector. It reads
 what was sold in each month by month, by item and by customer too, and fails where any two differ, or differ from the truth where the
-company marks its own lines (`lib/charges_company.mjs`). `--seeds 911` runs one seed of each large company, `--only freight` one shop. Run it after a
-change to `lib/orders.js`, `lib/owed.js`, `lib/past_due.js` or to a screen that says what is owed. `lib/agree.test.mjs` runs the small shops
+company marks its own lines (`lib/charges_company.mjs`). Each marked company is read twice: with no name on its invoices answered, where a figure
+that isn't so has to carry its note, and with its owner's true answers, where every figure has to be so. `--seeds 911` runs one seed of each large company, `--only freight` one shop. Run it after a
+change to `lib/line_kinds.js`, `lib/orders.js`, `lib/owed.js`, `lib/past_due.js` or to a screen that says what is owed. `lib/agree.test.mjs` runs the small shops
 in every `npm test`.
 
 On 24 invented companies it read 15,271 figures and days, and 0 differed [measured: 2026-12-23] [count] baseline: commit fcb105e0,
 which had 132 places apart on the 16 shops with charges alone [measured: 2026-12-23] [count].
+
+Widened on 2026-12-24 with shops that sell labor or deliveries, money off by the unit, deposits, and credits bigger than
+what is owed, it read 33,699 figures and days on 38 companies, and 0 were apart, before an answer and after [measured: 2026-12-24] [count].
+20 of the 28 marked by line were asked about 1 to 4 names each, the other 8 and the 10 unmarked about none [measured: 2026-12-24] [count].
+
+How often the first reading is right, on line names written for the test and never used before, each put on an invented
+shop's invoices with supplier bills and without:
+
+| Line names | Read right | Wrong and asked about | Wrong and said nothing of | Basis |
+|---|---|---|---|---|
+| The first 57, before the rules were changed on them | 91 of 114 | 11 | 12 | [measured: 2026-12-23] [count] |
+| The same 57 after | 97 of 114 | 17 | 0 | [measured: 2026-12-24] [count] |
+| 41 new ones after that | 69 of 82 | 13 | 0 | [measured: 2026-12-24] [count] |
 
 ### Goods sent back
 

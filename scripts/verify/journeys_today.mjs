@@ -3,6 +3,9 @@
  * wrong, two answers taken back, a list whose name follows its rule, and everything to press in sight at the two sizes most desks have.
  * Journeys of the signed-in app, in the shape journeys.mjs says.
  */
+import { chargesCompany } from "../../lib/charges_company.mjs";
+
+const APP = ".ow-app[data-room]";
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const API = "**/api/owner*";
 const said = (page) => page.locator("[data-td-said]").first().innerText();
@@ -241,6 +244,43 @@ export const TODAY = [
       await page.locator("[data-bs-rename]").click();
       for (let i = 0; i < 40 && (await own()).includes(NAMED); i++) await wait(150);
       check("one press changes it", (await own()).includes("Over 90 days, call them"), (await own()).join(", "));
+    },
+  },
+  {
+    surface: "app", name: "names", says: "an owner sends invoices with names nobody could be sure of: nothing waits, what rests on one says so, and one list and one press settle them everywhere",
+    world: { fresh: true, today: "2026-10-31" },
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, csv = chargesCompany({ shop: "terms", bills: false }).csv, motel = `${url}/#business?thing=customer&key=wired+late+motel`;
+      const open = async (at) => { await page.goto("about:blank"); await page.goto(at, { waitUntil: "load" }); await page.waitForSelector(APP); };
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+      await page.getByText("Open Today now").click();
+      const line = page.locator('[data-waits="names"]');
+      await line.waitFor();
+      check("Today opened without an answer, and says how many names wait", /^\d names on your invoices/.test(await line.innerText()), await line.innerText());
+      await shot("today");
+      await open(motel);
+      const note = page.locator("[data-doubt]").first();
+      check("a customer's page says what its last order rests on", /“Bank wire” is read as something you sell/.test(await note.innerText()), await note.innerText());
+      await shot("customer");
+      await open(`${url}/#business?q=when+did+wired+late+motel+last+order`);
+      check("and so does search", /“Bank wire” is read as/.test(await page.locator("[data-answer]").innerText()), await page.locator("[data-answer]").innerText());
+      await open(`${url}/#home`);
+      await line.getByRole("link").click();
+      const form = page.locator("[data-names-form]");
+      await form.waitFor();
+      check("our reading is already chosen in every row", (await form.locator("select").evaluateAll((all) => all.every((x) => x.value))) && (await form.locator("button").count()) === 1, await form.innerText());
+      await shot("list");
+      await form.getByLabel("What is Bank wire?").selectOption("fee");
+      await form.locator("button").click();
+      await page.getByText("Nothing waits.").waitFor();
+      check("one press kept them all", Object.keys((await store.inputs(id)).setup.line_names).length > 1, JSON.stringify((await store.inputs(id)).setup.line_names));
+      await open(motel);
+      const now = await page.locator("[data-room-body]").innerText();
+      check("their page has the day they really last ordered, and nothing left to say about it", /Jul 12, 2026/.test(now) && (await page.locator("[data-doubt]").count()) === 0, now.slice(0, 600));
+      await shot("answered");
+      await open(`${url}/#home`);
+      check("and Today asks nothing more", (await line.count()) === 0, "still asked");
     },
   },
 ];

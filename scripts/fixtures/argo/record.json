@@ -248,7 +248,8 @@
 "Query: items 4": {"name":"Query: items 4","asked":"The items, by item","query":{"table":"items","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","last_cost_usd","margin_pct","supplier"],"limit":10},"every":"day"},
 "Query: orders 2": {"name":"Query: orders 2","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","credited_usd","lines","units","due"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","paid","days_to_pay","open","left_usd"],"limit":10},"every":"day"},
-"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"}
+"Query: orders 4, as kept before": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"},
+"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due","past_due_usd"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Acme Foods: $2,852 in the last 4 weeks, against about $6,348 in a usual 4 weeks before (-55%).","digest":"c24c16d13c9729d0"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -388,7 +389,8 @@
 "Query: items 4": {"blocks":{"list":{"says":"18 rows, first Salsa, 1 gal, 4 ct: Last cost: $40.28; Margin %: 23%; Supplier: RIO GRANDE CANNING.","digest":"dd1517930b749ca5"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 2": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: Credited: $0; Lines: 5; Units: 18 units; Due: Jul 2, 2025.","digest":"a5ef93bc103a6ba2"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: Paid: Jun 20, 2025; Days to pay: 18 days; Open: no; Left to pay: $0.","digest":"76900c52cffc592d"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: Days past due: 0 days.","digest":"e6b77819864465a1"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: orders 4, as kept before": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: Days past due: 0 days.","digest":"e6b77819864465a1"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Diner: Days past due: 0 days; Past due: $0.","digest":"10d14afb003692df"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "metals": {
@@ -536,7 +538,8 @@
 "Query: items 4": {"name":"Query: items 4","asked":"The items, by item","query":{"table":"items","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","last_cost_usd","margin_pct","supplier"],"limit":10},"every":"day"},
 "Query: orders 2": {"name":"Query: orders 2","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","credited_usd","lines","units","due"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","paid","days_to_pay","open","left_usd"],"limit":10},"every":"day"},
-"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"}
+"Query: orders 4, as kept before": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"},
+"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due","past_due_usd"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Lone Star Ornamental Iron: $2,579 in the last 4 weeks, against about $6,310 in a usual 4 weeks before (-59%).","digest":"2d7c1b9136b93ac8"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -638,7 +641,7 @@
 "Late on their usual": {"blocks":{"list":{"says":"2 rows, first Lone Star Ornamental Iron: Last order Nov 12, 9 days past their usual. $79,140 with you in the last year.","digest":"f8ceb35c277d34bd"},"later":{"says":"0 rows","digest":"318a50c9abc8aa86"},"young":{"says":"0 rows","digest":"318a50c9abc8aa86"},"today":{"says":"2 rows, every day","digest":"396ddf1f8901ca80"}}},
 "Recipe: gone_quiet": {"blocks":{"list":{"says":"2 rows, first Lone Star Ornamental Iron: Last order Nov 12, 9 days past their usual. $79,140 with you in the last year.","digest":"f8ceb35c277d34bd"},"later":{"says":"0 rows","digest":"318a50c9abc8aa86"},"young":{"says":"0 rows","digest":"318a50c9abc8aa86"},"today":{"says":"2 rows, every day","digest":"396ddf1f8901ca80"}}},
 "Recipe: item_lapsed": {"blocks":{"list":{"says":"1 rows, first Bluebird Trailers: Last bought it 174 days ago, after 27 orders of it.","digest":"ef518c8812a11bf2"},"later":{"says":"23 rows, first Westpoint Fabricators: Last bought it 320 days ago, after 79 orders of it.","digest":"2131a108214996e8"},"young":{"says":"0 rows","digest":"ecd067ade1090ac6"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
-"Recipe: late_invoices": {"blocks":{"list":{"says":"3 rows, first Gulf Freeport Constructors · 51513: $976, due Nov 10: 20 days late on Nov 30.","digest":"a239c8a66fe672ef"},"later":{"says":"97 rows, first Gulf Freeport Constructors · 51513: $976, due Nov 10, 2026: 340 days late on Oct 16.","digest":"41b96f86df631767"},"young":{"says":"1 rows, first Gulf Freeport Constructors · 50005: $1,017, due Jul 2: 5 days late on Jul 7.","digest":"3512c3a4477893a4"},"today":{"says":"3 rows, every day","digest":"114ed2d5bfb4cfa4"}}},
+"Recipe: late_invoices": {"blocks":{"list":{"says":"3 rows, first Gulf Freeport Constructors · 51513: $131, due Nov 10: 20 days late on Nov 30.","digest":"594226cf43bfd5b7"},"later":{"says":"94 rows, first Gulf Freeport Constructors · 51513: $131, due Nov 10, 2026: 340 days late on Oct 16.","digest":"cb644cbfdfdcda9d"},"young":{"says":"1 rows, first Gulf Freeport Constructors · 50005: $855, due Jul 2: 5 days late on Jul 7.","digest":"6e424ad765d125c8"},"today":{"says":"3 rows, every day","digest":"114ed2d5bfb4cfa4"}}},
 "Recipe: prices_behind": {"blocks":{"list":{"says":"7 rows, first Coastal Tank & Vessel · Stainless flat, 1/8x2, 20 ft: Pays $93.60; others usually pay $99.20. About $890 over what they bought in the last year.","digest":"0e3cd02e8b585e1d"},"later":{"says":"0 rows","digest":"b42336a1e5598073"},"young":{"says":"0 rows","digest":"b42336a1e5598073"},"today":{"says":"7 rows, every day","digest":"266e9d0b08336ff2"}}},
 "Recipe: supplier_rises": {"blocks":{"list":{"says":"1 rows, first Bayou Aluminum · Aluminum sheet, .063, 4x8: $99.64 then, $105.62 now (up 6%). You've paid $1,214 more for it since Nov 2.","digest":"add81fbc09f8b802"},"later":{"says":"0 rows","digest":"7fbe1d72a185bcbb"},"young":{"says":"0 rows","digest":"7fbe1d72a185bcbb"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: running_low": {"blocks":{"list":{"says":"1 rows, first Aluminum sheet, .063, 4x8: 24 units on hand, about 42.8 units a week: 4 days left. An estimate, at its recent pace.","digest":"dc6d8f11750ae543"},"later":{"says":"0 rows","digest":"8677e594cbacc6cd"},"young":{"says":"needs a stock count","digest":"38d95bdee4e3c107"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
@@ -682,7 +685,8 @@
 "Query: items 4": {"blocks":{"list":{"says":"18 rows, first Tube end caps, 2 in, 50 ct: Last cost: $27.56; Margin %: 23%; Supplier: LONGVIEW GRATING.","digest":"f52ee4dae6a31552"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 2": {"blocks":{"list":{"says":"200 rows, first Joe's Ironworks: Credited: $0; Lines: 3; Units: 15 units; Due: Jul 2, 2025.","digest":"a952fa2ea04156c5"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Ironworks: Paid: Jun 25, 2025; Days to pay: 23 days; Open: no; Left to pay: $0.","digest":"13fb17ac0bbb8dcd"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Ironworks: Days past due: 0 days.","digest":"6fa3d4c3f970a6da"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: orders 4, as kept before": {"blocks":{"list":{"says":"200 rows, first Joe's Ironworks: Days past due: 0 days.","digest":"6fa3d4c3f970a6da"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Ironworks: Days past due: 0 days; Past due: $0.","digest":"ba5f032661e21223"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "packaging": {
@@ -830,7 +834,8 @@
 "Query: items 4": {"name":"Query: items 4","asked":"The items, by item","query":{"table":"items","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","last_cost_usd","margin_pct","supplier"],"limit":10},"every":"day"},
 "Query: orders 2": {"name":"Query: orders 2","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","credited_usd","lines","units","due"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","paid","days_to_pay","open","left_usd"],"limit":10},"every":"day"},
-"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"}
+"Query: orders 4, as kept before": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"},
+"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due","past_due_usd"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first Gulfgate Distribution Center: $2,794 in the last 4 weeks, against about $6,144 in a usual 4 weeks before (-55%).","digest":"7b3e0f3aa89f3ed7"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -932,7 +937,7 @@
 "Late on their usual": {"blocks":{"list":{"says":"2 rows, first Gulfgate Distribution Center: Last order Nov 12, 9 days past their usual. $80,716 with you in the last year.","digest":"e8140f29aafee433"},"later":{"says":"0 rows","digest":"318a50c9abc8aa86"},"young":{"says":"0 rows","digest":"318a50c9abc8aa86"},"today":{"says":"2 rows, every day","digest":"396ddf1f8901ca80"}}},
 "Recipe: gone_quiet": {"blocks":{"list":{"says":"2 rows, first Gulfgate Distribution Center: Last order Nov 12, 9 days past their usual. $80,716 with you in the last year.","digest":"e8140f29aafee433"},"later":{"says":"0 rows","digest":"318a50c9abc8aa86"},"young":{"says":"0 rows","digest":"318a50c9abc8aa86"},"today":{"says":"2 rows, every day","digest":"396ddf1f8901ca80"}}},
 "Recipe: item_lapsed": {"blocks":{"list":{"says":"1 rows, first Bayou City Bakery: Last bought it 174 days ago, after 27 orders of it.","digest":"76017ec4c3b8e180"},"later":{"says":"24 rows, first Northwest Cold Storage: Last bought it 320 days ago, after 79 orders of it.","digest":"a7bf3d1e911b5ef4"},"young":{"says":"0 rows","digest":"f4ed474c4781dae7"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
-"Recipe: late_invoices": {"blocks":{"list":{"says":"4 rows, first Clear Lake Medical Supply · 51475: $1,017, due Nov 2: 28 days late on Nov 30.","digest":"3872db0100d15450"},"later":{"says":"103 rows, first Clear Lake Medical Supply · 51475: $1,017, due Nov 2, 2026: 348 days late on Oct 16.","digest":"7506bc8a2991b975"},"young":{"says":"1 rows, first Clear Lake Medical Supply · 50005: $998, due Jul 2: 5 days late on Jul 7.","digest":"10c2058138d7db27"},"today":{"says":"4 rows, every day","digest":"2f6dafcbf048f0e6"}}},
+"Recipe: late_invoices": {"blocks":{"list":{"says":"4 rows, first Clear Lake Medical Supply · 51475: $418, due Nov 2: 28 days late on Nov 30.","digest":"f2d3783cf5956a60"},"later":{"says":"99 rows, first Clear Lake Medical Supply · 51475: $418, due Nov 2, 2026: 348 days late on Oct 16.","digest":"af83ff9753d67c76"},"young":{"says":"1 rows, first Clear Lake Medical Supply · 50005: $881, due Jul 2: 5 days late on Jul 7.","digest":"cd0729edd3b1d0eb"},"today":{"says":"4 rows, every day","digest":"2f6dafcbf048f0e6"}}},
 "Recipe: prices_behind": {"blocks":{"list":{"says":"11 rows, first Westheimer Taqueria · Stretch film, 18 in, 4 rolls: Pays $83.20; others usually pay $93.50. About $1,133 over what they bought in the last year.","digest":"8e7c95a126ec04b6"},"later":{"says":"0 rows","digest":"b42336a1e5598073"},"young":{"says":"0 rows","digest":"b42336a1e5598073"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Recipe: supplier_rises": {"blocks":{"list":{"says":"1 rows, first Gulf Film Co · Stretch film, 18 in, 4 rolls: $67.84 then, $71.91 now (up 6%). You've paid $1,160 more for it since Nov 2.","digest":"20fb8cb691d1bade"},"later":{"says":"0 rows","digest":"7fbe1d72a185bcbb"},"young":{"says":"0 rows","digest":"7fbe1d72a185bcbb"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: running_low": {"blocks":{"list":{"says":"1 rows, first Stretch film, 18 in, 4 rolls: 34 units on hand, about 58.8 units a week: 4 days left. An estimate, at its recent pace.","digest":"fdf0bd95394e24b1"},"later":{"says":"0 rows","digest":"8677e594cbacc6cd"},"young":{"says":"needs a stock count","digest":"38d95bdee4e3c107"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
@@ -976,7 +981,8 @@
 "Query: items 4": {"blocks":{"list":{"says":"18 rows, first Corner boards, 36 in, 50 ct: Last cost: $31.80; Margin %: 23%; Supplier: ALAMO PALLET.","digest":"685f3995c65e2750"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 2": {"blocks":{"list":{"says":"200 rows, first Joe's Fulfillment: Credited: $0; Lines: 5; Units: 14 units; Due: Jul 2, 2025.","digest":"a38b1105ac3b5a17"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Fulfillment: Paid: Jun 21, 2025; Days to pay: 19 days; Open: no; Left to pay: $0.","digest":"c18e435ad1612810"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Fulfillment: Days past due: 0 days.","digest":"03a718e9026632b1"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: orders 4, as kept before": {"blocks":{"list":{"says":"200 rows, first Joe's Fulfillment: Days past due: 0 days.","digest":"03a718e9026632b1"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Fulfillment: Days past due: 0 days; Past due: $0.","digest":"6d12d2825d311d7f"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 },
 "fabrication": {
@@ -1124,7 +1130,8 @@
 "Query: items 4": {"name":"Query: items 4","asked":"The items, by item","query":{"table":"items","where":[],"group_by":[],"measures":[],"sort":[],"fields":["item","last_cost_usd","margin_pct","supplier"],"limit":10},"every":"day"},
 "Query: orders 2": {"name":"Query: orders 2","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","credited_usd","lines","units","due"],"limit":10},"every":"day"},
 "Query: orders 3": {"name":"Query: orders 3","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","paid","days_to_pay","open","left_usd"],"limit":10},"every":"day"},
-"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"}
+"Query: orders 4, as kept before": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due"],"limit":10},"every":"day"},
+"Query: orders 4": {"name":"Query: orders 4","asked":"The orders, by account","query":{"table":"orders","where":[],"group_by":[],"measures":[],"sort":[],"fields":["account","days_past_due","past_due_usd"],"limit":10},"every":"day"}
 },
 "shown": {
 "Spending less": {"blocks":{"list":{"says":"4 rows, first San Jacinto Pump Co: $2,775 in the last 4 weeks, against about $6,046 in a usual 4 weeks before (-54%).","digest":"58d0998325824eca"},"later":{"says":"0 rows","digest":"b715b95194e11d3f"},"young":{"says":"0 rows","digest":"b715b95194e11d3f"},"today":{"says":"4 rows, on 2026-11-30","digest":"c0f58573b6380dba"}}},
@@ -1226,7 +1233,7 @@
 "Late on their usual": {"blocks":{"list":{"says":"2 rows, first San Jacinto Pump Co: Last order Nov 12, 9 days past their usual. $78,713 with you in the last year.","digest":"ec82e2a5bc76590f"},"later":{"says":"0 rows","digest":"318a50c9abc8aa86"},"young":{"says":"0 rows","digest":"318a50c9abc8aa86"},"today":{"says":"2 rows, every day","digest":"396ddf1f8901ca80"}}},
 "Recipe: gone_quiet": {"blocks":{"list":{"says":"2 rows, first San Jacinto Pump Co: Last order Nov 12, 9 days past their usual. $78,713 with you in the last year.","digest":"ec82e2a5bc76590f"},"later":{"says":"0 rows","digest":"318a50c9abc8aa86"},"young":{"says":"0 rows","digest":"318a50c9abc8aa86"},"today":{"says":"2 rows, every day","digest":"396ddf1f8901ca80"}}},
 "Recipe: item_lapsed": {"blocks":{"list":{"says":"1 rows, first Willis Trailer Works: Last bought it 174 days ago, after 27 orders of it.","digest":"4849aeeb4a15693b"},"later":{"says":"21 rows, first Plantersville Well Service: Last bought it 320 days ago, after 60 orders of it.","digest":"4d383ef7f41d2648"},"young":{"says":"0 rows","digest":"b23e6fff921775a9"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
-"Recipe: late_invoices": {"blocks":{"list":{"says":"4 rows, first Woodlands Energy Partners · 51478: $1,036, due Nov 2: 28 days late on Nov 30.","digest":"84eafcc2dc25770e"},"later":{"says":"97 rows, first Woodlands Energy Partners · 51478: $1,036, due Nov 2, 2026: 348 days late on Oct 16.","digest":"077c083aac03f1ee"},"young":{"says":"1 rows, first Woodlands Energy Partners · 50005: $1,024, due Jul 2: 5 days late on Jul 7.","digest":"5ac3d1e2e0a39462"},"today":{"says":"4 rows, every day","digest":"2f6dafcbf048f0e6"}}},
+"Recipe: late_invoices": {"blocks":{"list":{"says":"4 rows, first Woodlands Energy Partners · 51478: $584, due Nov 2: 28 days late on Nov 30.","digest":"5509b84656d670f3"},"later":{"says":"89 rows, first Woodlands Energy Partners · 51478: $584, due Nov 2, 2026: 348 days late on Oct 16.","digest":"48cc64cce1b4f44f"},"young":{"says":"1 rows, first Woodlands Energy Partners · 50005: $936, due Jul 2: 5 days late on Jul 7.","digest":"0fd88703e541c829"},"today":{"says":"4 rows, every day","digest":"2f6dafcbf048f0e6"}}},
 "Recipe: prices_behind": {"blocks":{"list":{"says":"12 rows, first Spring Creek Compression · Conveyor rollers, 4 ct: Pays $80.60; others usually pay $85.45. About $684 over what they bought in the last year.","digest":"cd1bd194307e557f"},"later":{"says":"0 rows","digest":"b42336a1e5598073"},"young":{"says":"0 rows","digest":"b42336a1e5598073"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Recipe: supplier_rises": {"blocks":{"list":{"says":"1 rows, first Gulf Coast Bronze · Bronze bushings, 2 in, 10 ct: $44.52 then, $47.19 now (up 6%). You've paid $1,001 more for it since Nov 2.","digest":"d3e2d807a72dd387"},"later":{"says":"0 rows","digest":"7fbe1d72a185bcbb"},"young":{"says":"0 rows","digest":"7fbe1d72a185bcbb"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
 "Recipe: running_low": {"blocks":{"list":{"says":"1 rows, first Bronze bushings, 2 in, 10 ct: 49 units on hand, about 84.5 units a week: 4 days left. An estimate, at its recent pace.","digest":"e6b98ee14f088dbb"},"later":{"says":"0 rows","digest":"8677e594cbacc6cd"},"young":{"says":"needs a stock count","digest":"38d95bdee4e3c107"},"today":{"says":"1 rows, every day","digest":"e7caacc9c1652d60"}}},
@@ -1270,7 +1277,8 @@
 "Query: items 4": {"blocks":{"list":{"says":"18 rows, first Mounting brackets, 20 ct: Last cost: $40.28; Margin %: 23%; Supplier: SAN JACINTO STEEL.","digest":"75e19f6fb4fc0636"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 2": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: Credited: $0; Lines: 3; Units: 10 units; Due: Jul 2, 2025.","digest":"ad4fd077e6dfb699"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
 "Query: orders 3": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: Paid: Jun 20, 2025; Days to pay: 18 days; Open: no; Left to pay: $0.","digest":"b334d00a4ab8f833"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
-"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: Days past due: 0 days.","digest":"fa8b8ad35a0fe109"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
+"Query: orders 4, as kept before": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: Days past due: 0 days.","digest":"fa8b8ad35a0fe109"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}},
+"Query: orders 4": {"blocks":{"list":{"says":"200 rows, first Joe's Well Service: Days past due: 0 days; Past due: $0.","digest":"19f9c7fcb12a4a9b"},"today":{"says":"10 rows, every day","digest":"87921c69fb96021f"}}}
 }
 }
 },
@@ -1373,6 +1381,7 @@
 "order.open": {"says":"1750 of 1750","digest":"2a8272822d8e67cd"},
 "order.left_usd": {"says":"1750 of 1750, adding to 139757.65","digest":"da1eb275a0d825cc"},
 "order.days_past_due": {"says":"1750 of 1750, adding to 1759","digest":"9a797b24af7eb36a"},
+"order.past_due_usd": {"says":"1750 of 1750, adding to 3822.5","digest":"2269886b97720441"},
 "order._cite": {"says":"1750 of 1750","digest":"1575659e8a3918dd"},
 "order places": {"says":"1750 links","digest":"025de01ae20d5155"},
 "order has_line": {"says":"7195 links","digest":"70a74d060e4267d4"},
@@ -1599,6 +1608,7 @@
 "item.last_cost_usd": {"says":"18 of 19, adding to 1286.46","digest":"d4e8a7956e073c8f"},
 "item.margin_pct": {"says":"18 of 19, adding to 414","digest":"5be304096c08e61d"},
 "item.supplier": {"says":"19 of 19","digest":"bb37fbb89754bf81"},
+"item._name": {"says":"14 of 19","digest":"e72012badf988752"},
 "item._cite": {"says":"19 of 19","digest":"307b60fccbf61c21"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
@@ -1645,6 +1655,7 @@
 "order.open": {"says":"1750 of 1750","digest":"b4f3f71c04037b8d"},
 "order.left_usd": {"says":"1750 of 1750, adding to 112009.4","digest":"34bd1d3d8273cbbb"},
 "order.days_past_due": {"says":"1750 of 1750, adding to 1754","digest":"ba80ed51980cbd53"},
+"order.past_due_usd": {"says":"1750 of 1750, adding to 2184.25","digest":"a3443b82f025a30b"},
 "order._cite": {"says":"1750 of 1750","digest":"37bab55bca9994ef"},
 "order places": {"says":"1750 links","digest":"025de01ae20d5155"},
 "order has_line": {"says":"6831 links","digest":"26cb769077ddec99"},
@@ -1879,6 +1890,7 @@
 "item.last_cost_usd": {"says":"18 of 19, adding to 835.11","digest":"d0d903e969cc68b5"},
 "item.margin_pct": {"says":"18 of 19, adding to 414","digest":"5be304096c08e61d"},
 "item.supplier": {"says":"19 of 19","digest":"c0cafcfa7bf9d34e"},
+"item._name": {"says":"14 of 19","digest":"4a04f81b47b6407f"},
 "item._cite": {"says":"19 of 19","digest":"fd7add6d47a60ab3"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
@@ -1925,6 +1937,7 @@
 "order.open": {"says":"1750 of 1750","digest":"e2da17a55252d569"},
 "order.left_usd": {"says":"1750 of 1750, adding to 121095.75","digest":"4680a0dc1004c651"},
 "order.days_past_due": {"says":"1750 of 1750, adding to 1738","digest":"7f4df2bc182c2a4b"},
+"order.past_due_usd": {"says":"1750 of 1750, adding to 3394.7","digest":"2b1b6b34cd01b525"},
 "order._cite": {"says":"1750 of 1750","digest":"eaf3fcd50a247db6"},
 "order places": {"says":"1750 links","digest":"025de01ae20d5155"},
 "order has_line": {"says":"7375 links","digest":"60d6f2e274497798"},
@@ -2159,6 +2172,7 @@
 "item.last_cost_usd": {"says":"18 of 19, adding to 924.87","digest":"47eac05c9c6c2448"},
 "item.margin_pct": {"says":"18 of 19, adding to 414","digest":"5be304096c08e61d"},
 "item.supplier": {"says":"19 of 19","digest":"acb7481236decb78"},
+"item._name": {"says":"14 of 19","digest":"ed53f9b94422dc57"},
 "item._cite": {"says":"19 of 19","digest":"dbf631ade12bae43"},
 "item.sold": {"says":"19 of 19","digest":"839b5ac2d3a9798e"},
 "item.product_line": {"says":"0 of 19","digest":"a5ea391525fa9278"},
@@ -2205,6 +2219,7 @@
 "order.open": {"says":"1751 of 1751","digest":"c4cc26d645fea76d"},
 "order.left_usd": {"says":"1751 of 1751, adding to 107835.95","digest":"6061d64ba97cb7da"},
 "order.days_past_due": {"says":"1751 of 1751, adding to 1735","digest":"54bc21af0712a572"},
+"order.past_due_usd": {"says":"1751 of 1751, adding to 3647.7","digest":"b103008b6b9b526a"},
 "order._cite": {"says":"1751 of 1751","digest":"29e864962c0a0d8d"},
 "order places": {"says":"1751 links","digest":"f5ebaffdc00ca1ae"},
 "order has_line": {"says":"7235 links","digest":"5fc47a877abb30b6"},
