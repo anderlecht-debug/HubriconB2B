@@ -2573,7 +2573,7 @@ await context.setOffline(true);
       await page.goto(`${url}/${list}`, { waitUntil: "load" });
       const bar = page.locator('form[data-work="many"]'), said = bar.locator("[data-work-said]"), ticks = page.locator("[data-work-tick]");
       await bar.waitFor();
-      const open = async () => { const m = (await page.locator(".wo-open").innerText()).match(/^([\d,]+) still open, left to pay \$([\d,.]+)/); return m ? m.slice(1).map((x) => Number(x.replace(/,/g, ""))) : [NaN, NaN]; };
+      const open = async () => { const m = (await page.locator(".wo-open").innerText()).match(/^([\d,]+) still open, past due \$([\d,.]+)/); return m ? m.slice(1).map((x) => Number(x.replace(/,/g, ""))) : [NaN, NaN]; };
       const [before, dollars] = await open();
       check("how many and how much is still open", before > 3 && dollars > 0, await page.locator(".wo-open").innerText());
       await bar.locator("button").click();

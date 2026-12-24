@@ -2553,6 +2553,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* on a computer whose letters are wider the day goes to a second line, and never the amount off the edge */
 .tp-r .td-some .td-t.is-tick td:is(:nth-child(3), :nth-child(4)) { white-space: normal; }
 .td-some { max-height: 124px; overflow-y: auto; }
+.tp-r .td-some .td-t.is-tick td > small { display: block; max-width: 72px; margin-left: auto; color: var(--ink-3); font-size: var(--t-12); white-space: normal; }
 .td-later summary { list-style: none; cursor: pointer; }
 .td-later summary::-webkit-details-marker { display: none; }
 .td-later[open] { flex-basis: 100%; }

@@ -104,7 +104,12 @@ const each = (what, said, truths) => same(what, N(said), truths, halfOf(said));
 const halfOf = (said) => 0.51 * 10 ** -Math.max(2, String(said).split(".")[1]?.length ?? 0);
 const paysIn = (f, who) => mid(f.orders(who).filter((o) => o.paid && o.paid <= f.end).slice(-6).map((o) => no(o.paid) - no(o.when)));
 /** What a customer owes past its due day on the last day in the files, the oldest first; with no due day in them, past what they usually take. */
-const pastDue = (f, who) => f.orders(who).filter((o, _i, all) => !o.paid && o.cents > 0 && (all.some((x) => x.due) ? o.due && o.due < f.end : f.ago(o.when) > Math.round(paysIn(f, who))));
+function pastDue(f, who) {
+  const late = f.orders(who).filter((o, _i, all) => !o.paid && o.cents > 0 && (all.some((x) => x.due) ? o.due && o.due < f.end : f.ago(o.when) > Math.round(paysIn(f, who))));
+  // the credits they have not used come off it, the oldest due first, so nobody is told they are behind on more than they owe
+  let spare = -add(f.papers(who).filter((o) => !o.paid && o.cents < 0).map((o) => o.cents));
+  return [...late].sort((a, b) => String(a.due ?? a.when).localeCompare(String(b.due ?? b.when))).map((o) => { const off = Math.min(spare, o.cents); spare -= off; return { ...o, cents: o.cents - off }; }).filter((o) => o.cents > 0);
+}
 const day = (what, said, truth, f) => { const d = dayIn(said, f); if (d !== truth) throw new Wrong(`${what}: says ${d}, the files say ${truth ?? "none"}`); };
 const holds = (what, yes) => { if (!yes) throw new Wrong(what); };
 const pctOf = (now, then) => (now / then - 1) * 100;
@@ -175,7 +180,7 @@ const SAID = [
   [/^((?:[A-Z][a-z]{2} \d{4}(?:, so far)?: (?:-?\$[\d,.]+|none); )+)In all: (\$[\d,.]+)\.$/, (f, c, ms, v) => { const all = f.allRows.filter((r) => low(r.who) === low(c.who)); for (const [, m, y, x] of ms.matchAll(/([A-Z][a-z]{2}) (\d{4})(?:, so far)?: (\S+);/g)) { const k = `${y}-${String(MONTHS.indexOf(m) + 1).padStart(2, "0")}`; usd(`${m} ${y}`, x, add(all.filter((r) => r.when.startsWith(k)).map((r) => r.cents)) / 100); } usd("in all", v, add(all.map((r) => r.cents)) / 100); }],
   [/^No (.+) on any invoice\. (\d+) of the (\d+) items? it buys again and again .+$/, (f, c, _item, _has, n) => { holds("no line of it", !boughtOn(f, c.who, c.code).length); same("items bought again and again", +n, [...Map.groupBy(f.mine(c.who), (r) => low(r.code ?? r.what)).values()].filter((ls) => new Set(ls.map((r) => r.when)).size >= 2).length, 0); }],
   // lists: invoices, prices, costs, stock
-  [/^(\$[\d,]+), due (.+): (\d+) days? late on (.+)\.$/, (f, c, v, due, n, on) => { const o = f.orders(c.who).filter((x) => low(x.no) === low(c.no)); holds("one such invoice", o.length === 1); usd("it", v, o[0].cents / 100); day("due", due, o[0].due, f); holds("not paid", !o[0].paid); const to = no(o[0].due) + +n, m = dayIn(on, { end: new Date((no(f.end) + 60) * DAY).toISOString().slice(0, 10) }); same("the day it is counted to", to, no(m), 0); same("the last day in the files", to, no(f.end), 0); }],
+  [/^(\$[\d,]+), due (.+): (\d+) days? late on (.+)\.$/, (f, c, v, due, n, on) => { const o = pastDue(f, c.who).filter((x) => low(x.no) === low(c.no)); holds("one such invoice past due", o.length === 1); usd("it", v, o[0].cents / 100); day("due", due, o[0].due, f); holds("not paid", !o[0].paid); const to = no(o[0].due) + +n, m = dayIn(on, { end: new Date((no(f.end) + 60) * DAY).toISOString().slice(0, 10) }); same("the day it is counted to", to, no(m), 0); same("the last day in the files", to, no(f.end), 0); }],
   [/^Owes (\$[\d,]+) past due on (\d+) invoices?, the oldest (\d+) days? late\.$/, (f, c, v, n, k) => { const os = pastDue(f, c.who); usd("past due", v, add(os.map((o) => o.cents)) / 100); same("invoices", +n, os.length, 0); }],
   [/^Pays (\$[\d,.]+); others usually pay (\$[\d,.]+)\.$/, (f, c, p, u) => { const ls = f.mine(c.who).filter((r) => low(r.code ?? r.what) === c.code && r.unitCents > 0); each("the price", p, one(last(ls))); c.gap = N(u) - N(p); const to = last(ls).when;
     // what the others paid that day (each one's last price by then, still buying it since), or what they pay now
