@@ -409,6 +409,12 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   set again with each word where it stood. Too wide for one sheet, it comes in parts that each repeat the names of the rows. Too small to read, it is a
   list that names the row and the column of each thing. What still isn't as on the screen is said at the top of the paper and before the print window, by
   the heading it stands under. The browser's own menu asks nobody: there it is said on the paper only.
+- **Paper is laid out for the paper's own width.** A part that fills the narrow sheet at the side is read as it stands with 700 px of room, and put back before
+  anything is drawn, so no column is as thin on paper as it was in there. A column is never narrower than a number or a day in it. Each `data-sign` has a line of its own.
+- **No two pieces of text stand over each other and none runs past the edge**, on any page of any piece. `assets/clash.js` measures every line of text by itself, and
+  knows nothing of tables or forms. It runs over the paper before it is printed: what fails is laid out plainly, and where even that fails the words are named in the
+  question before the print window. `software_check` runs it over what each look and check hands to `hub.print`, over the piece as it stands at the end of each, and
+  over the screens themselves, each also in a frame as wide as a 1,280 px screen leaves it. Words turned on their side aren't measured, nor on a screen what stands behind a sheet or a list that opened over it.
 - **Then every word on the paper is counted against the screen**, repeats too, and pages with nothing on them are looked for. Paper that says a line twice,
   loses one, or comes out with empty pages is laid out plainly instead, with nothing set again. What is still wrong is said before the print window.
 - **A form to fill in by hand is no blank page.** A row with nothing in it, or a table with a column to fill in, keeps a height a person can write in (28 px at
@@ -433,7 +439,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **Spreadsheet.** `hub.sheet` sends rows the piece has read to `made { do: "file" }`. The server checks the person may open the piece and makes the file
   (`lib/built/file.js`, `docs/build/OUT.md`). At most 20,000 rows and 60 columns. A time is written in words.
 - **Only on a press in the piece.** The frame tells the page of each press and key a person made in it, the piece has to be where the keys go, and the
-  browser has to agree somebody just pressed. One of each gets through every 5 seconds. The press in our own list that opened it doesn't count. A key typed in
+  browser has to agree somebody just pressed. One press is good for one print and one file, and the second half of a double press for neither. The press in our own list that opened it doesn't count. A key typed in
   the piece does, so a piece could open the print window while somebody types in it.
 - A run of the checks does neither, and says nothing is wrong.
 

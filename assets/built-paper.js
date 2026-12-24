@@ -187,6 +187,19 @@
   }
   const list = (what) => (Array.isArray(what) || what instanceof NodeList || what instanceof HTMLCollection ? [...what] : [what]).flatMap((x) => { if (typeof x !== "string") return [x]; const all = [...document.querySelectorAll(x)]; if (!all.length) throw new Error(`There is nothing at "${x}" to print.`); return all; });
 
+  /**
+   * A part that stands in the narrow sheet at the side is laid out as wide as the paper while it is read, where it fills that sheet and has no width of its
+   * own: paper is held against how it stands with room, and never against how it was squeezed. Nothing is drawn in between, and everything is put back.
+   */
+  const PAPER = 700;
+  function roomy(el, read) {
+    const side = el.closest(".k-side"); let fills = Boolean(side) && el.getBoundingClientRect().width < PAPER;
+    for (let x = el; fills && x !== side; x = x.parentElement) { const c = getComputedStyle(x.parentElement), room = x.parentElement.clientWidth - px(c.paddingLeft) - px(c.paddingRight); if (!/^(block|flow-root|table|flex|grid)$/.test(getComputedStyle(x).display) || Math.abs(x.getBoundingClientRect().width - room) > 2) fills = false; }
+    if (!fills) return read();
+    const was = el.getAttribute("style"), up = []; for (let x = el.parentElement; x; x = x.parentElement) if (x.scrollTop || x.scrollLeft) up.push([x, x.scrollTop, x.scrollLeft]);
+    for (const [k, v] of [["position", "fixed"], ["left", "0"], ["top", "0"], ["right", "auto"], ["bottom", "auto"], ["width", `${PAPER}px`], ["max-width", "none"], ["height", "auto"], ["max-height", "none"], ["overflow", "visible"], ["margin", "0"]]) el.style.setProperty(k, v, "important");
+    try { return read(); } finally { if (was === null) el.removeAttribute("style"); else el.setAttribute("style", was); for (const [x, y, z] of up) { x.scrollTop = y; x.scrollLeft = z; } }
+  }
   /** What is put in the page only while it is read for paper, and taken out again: no change to the piece. */
   const passing = new WeakSet();
   const mine = (m) => m.type === "childList" && (passing.has(m.target) || [...m.addedNodes, ...m.removedNodes].every((x) => passing.has(x)));
@@ -205,7 +218,7 @@
     const drawn = []; for (const el of els) if (el instanceof Element) for (const x of [el, ...el.querySelectorAll("*")]) if (x._rest) { const more = x._rest(); for (const e of more) passing.add(e); x.append(...more); drawn.push(...more); }
     try { const pages = els.map((el) => {
       if (!(el instanceof Element)) throw new Error("hub.print takes an element, a selector or a list of them.");
-      if (el.isConnected) return one(el);
+      if (el.isConnected) return roomy(el, () => one(el));
       // made for paper and never on the screen: laid out as wide as the paper, read, and taken away again before anything is drawn
       const stage = document.createElement("div"); passing.add(stage); stage.style.cssText = "position:absolute;top:0;left:0;width:700px"; stage.append(el); document.body.append(stage);
       try { return one(el); } finally { stage.remove(); el.remove(); }
