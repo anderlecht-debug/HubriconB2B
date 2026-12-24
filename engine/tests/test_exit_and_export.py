@@ -265,3 +265,47 @@ def test_a_data_request_is_named_the_day_it_opens_not_only_when_its_clock_is_sho
     ]
     assert p.warnings == []
     assert not any("sam@beta.test" in h or "old@delta.test" in h for h in p.human)
+
+
+# -- the hourly job's log is on a public repository: it names nobody --------------------------------
+
+def _pass_with_a_client(monkeypatch):
+    _mail(monkeypatch)
+    monkeypatch.delenv("FOUNDER_EMAIL", raising=False)
+    db = _db(data_requests=[_req("req-export-9", "access")])
+    db.storage = FakeStorage(fail=True)
+    monkeypatch.setattr(operator.dbmod, "connect", lambda: db)
+    monkeypatch.setattr(operator.Pass, "promises", lambda self: (_ for _ in ()).throw(RuntimeError("a@alpha.com broke it")))
+    return db
+
+
+def test_on_github_the_log_names_nobody_and_the_words_are_kept_privately(monkeypatch, capsys):
+    db = _pass_with_a_client(monkeypatch)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    text = operator.run(send=True, digest=True)
+    out = "".join(capsys.readouterr())
+    assert "a@alpha.com" in text and "a@alpha.com" in str(db.rows("funnel_events"))
+    assert "alpha" not in out.lower() and "Operator pass done" in out and "RuntimeError" in out
+
+
+def test_on_the_founders_own_machine_it_still_says_everything(monkeypatch, capsys):
+    _pass_with_a_client(monkeypatch)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    operator.run(send=True)
+    assert "a@alpha.com" in capsys.readouterr().out
+
+
+def test_an_email_that_fails_on_github_does_not_print_its_address(monkeypatch, capsys):
+    import io
+    import urllib.error
+    from hubricon_engine import notify
+
+    def refuse(*_a, **_k):
+        raise urllib.error.HTTPError("u", 403, "no", {}, io.BytesIO(b"a@alpha.com is not allowed"))
+    monkeypatch.setenv("RESEND_API_KEY", "x")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(notify.test_mode, "route_email", lambda to, subject: (to, subject))
+    monkeypatch.setattr(notify.urllib.request, "urlopen", refuse)
+    assert notify.send_email("a@alpha.com", "s", "t") is False
+    err = capsys.readouterr().err
+    assert "HTTP 403" in err and "alpha" not in err

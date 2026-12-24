@@ -22,6 +22,12 @@ def email_configured() -> bool:
     return bool(os.environ.get("RESEND_API_KEY"))
 
 
+def public_log() -> bool:
+    """The hourly job runs on GitHub, where anyone can open its log. Nothing that names a client is printed there: the
+    whole digest goes to the founder's email and to the operator_pass event, which are private."""
+    return os.environ.get("GITHUB_ACTIONS") == "true"
+
+
 def send_email(to: str, subject: str, text: str, html: str | None = None,
                sender: str | None = None, reply_to: str | None = None) -> bool:
     key = os.environ.get("RESEND_API_KEY")
@@ -60,10 +66,11 @@ def send_email(to: str, subject: str, text: str, html: str | None = None,
         # Say why in the log (wrong team's key, unverified sender domain…)
         # instead of failing silently; the sweep itself keeps going.
         body = err.read().decode(errors="replace")[:300]
-        print(f"  email to {to} failed: HTTP {err.code} {body}", file=sys.stderr)
+        said = f"an email failed: HTTP {err.code}" if public_log() else f"email to {to} failed: HTTP {err.code} {body}"
+        print(f"  {said}", file=sys.stderr)
         return False
     except (urllib.error.URLError, TimeoutError) as err:
-        print(f"  email to {to} failed: {err}", file=sys.stderr)
+        print(f"  {'an email' if public_log() else f'email to {to}'} failed: {err}", file=sys.stderr)
         return False
 
 
