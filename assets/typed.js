@@ -4,8 +4,10 @@
 //
 //   typing()          { heard(box), of(ops) }
 //       heard         box: { id, name, value, says, on, pick, form }, as it stands once they typed. says: the words of what they picked; on: a tick
-//       of(ops)       { typed: [[property]], back() }: which values of each change a person typed. One box says so of one change, the one with the
-//                     most of what was typed in it, and then no more until it is filled again. back(): the save was refused, so nothing is used up
+//       of(ops)       { typed: [[property]], hands: [[property]], back() }: which values of each change a person typed. One box says so of one change, the one with the
+//                     most of what was typed in it, and then no more until it is filled again. back(): the save was refused, so nothing is used up.
+//                     hands: every value that stands in a box they filled, a small count by itself too: what is theirs where the question is whether
+//                     the code could have taken it from something hidden
 //   hand()            { pressed(at), asked(at) -> done(at), near(at) }: whether what comes now follows a press closely. at: this page's clock, in ms
 //       near          less than FOLLOWS of the piece's own time since the press, and never more than AT_MOST whatever it was doing. While it waits for
 //                     an answer to something it asked in that time, its own time stands still: a slow line is no reason to say nobody pressed
@@ -35,7 +37,7 @@ export function typing() {
       if (boxes.size > MOST) boxes.delete(boxes.keys().next().value);
     },
     of(ops) {
-      const list = Array.isArray(ops) ? ops.slice(0, 200) : [], typed = list.map(() => []), used = [], open = new Set(list.flatMap((o, i) => (["add", "edit"].includes(o?.do) && o.values && typeof o.values === "object" ? [i] : [])));
+      const list = Array.isArray(ops) ? ops.slice(0, 200) : [], typed = list.map(() => []), used = [], hands = list.map((o) => (o?.values && typeof o.values === "object" ? Object.keys(o.values).filter((p) => [...boxes.values()].some((b) => isIn(o.values[p], { ...b, form: true }))) : [])), open = new Set(list.flatMap((o, i) => (["add", "edit"].includes(o?.do) && o.values && typeof o.values === "object" ? [i] : [])));
       while (open.size && boxes.size) {
         let best = null;
         for (const i of open) {
@@ -50,7 +52,7 @@ export function typing() {
         if (!best) break;
         open.delete(best.i); typed[best.i] = best.hits.map(([p]) => p); for (const [, id] of best.hits) { used.push([id, boxes.get(id)]); boxes.delete(id); }
       }
-      return { typed, back: () => { for (const [id, b] of used) if (!boxes.has(id)) boxes.set(id, b); } };
+      return { typed, hands, back: () => { for (const [id, b] of used) if (!boxes.has(id)) boxes.set(id, b); } };
     },
   };
 }
