@@ -8,7 +8,10 @@ import { checkManifest } from "../../lib/built/manifest.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf, listen } from "../trial/serve.mjs";
 import { openBrowser } from "./verify.mjs";
-import { pdfPages } from "./pdf_text.mjs";
+import { pdfPages as drawn } from "./pdf_text.mjs";
+
+/** The words of each page, with two letters a font draws as one (fl) said as two. */
+const pdfPages = (pdf) => drawn(pdf).map((x) => ({ ...x, text: x.text.normalize("NFKC") }));
 
 let app, server, url, browser, map, at = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -117,7 +120,7 @@ test("printed the moment after a change, a long piece has the change or says it 
 // ── long lists, through the browser's own printer ──
 /** The pages that come out of the printer: their words, and how many have none. */
 /** What stands in the edge of each page of a sheet that runs over several: its own heading, taken off here so a page with nothing else on it still counts as blank. */
-const topsOf = (p) => p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const got = [...document.querySelectorAll("body > .mdp [data-top]")].map((e) => e.dataset.top); dispatchEvent(new Event("afterprint")); return got; });
+const topsOf = (p) => p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const got = [...document.querySelectorAll("body > .mdp [data-top]")].map((e) => e.dataset.top.normalize("NFKC")); dispatchEvent(new Event("afterprint")); return got; });
 const printed = async (p) => { const tops = await topsOf(p), pages = pdfPages(await p.pdf({ format: "Letter" })).map((x) => { const t = tops.find((y) => x.text.startsWith(y)); return { ...x, top: t ?? null, text: t ? x.text.slice(t.length).trim() : x.text }; }); return { tops: pages.map((x) => x.top), pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
 /** A slow machine takes a while to describe a long piece, and paper printed before that says so. Printed again it has to be right: one that never catches up is still found out. */
 const caughtUp = async (p) => { for (const until = Date.now() + 15000; Date.now() < until; await wait(200)) { const got = await paper(p); if (!/still catching up|hadn't finished opening/.test(`${got.said.join(" ")} ${got.text}`)) return; } };
