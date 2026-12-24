@@ -495,7 +495,9 @@ test("money a sheet brings into a column nobody said is money is said with who c
   const after = await screen(pid, { as: "warehouse" }); await after.sees(/L3\s+\$75 a day\s+prepaid/); await after.close();
   // the answer stands there from then on, and the owner changes it whenever they like
   await box.locator(".md-stands").filter({ hasText: "bay" }).getByRole("button", { name: /^Hide it from/ }).click(); assert.ok(await s.until(async () => /Hidden from .*: money in one box of bay on loads/.test(await box.innerText())), await box.innerText());
-  const again = await screen(pid, { as: "warehouse" }); await again.sees(/L3\s+Hidden\s+prepaid/); await again.sees(/L1\s+North 4\s+\$61\.25/); assert.equal(await again.p.getByRole("region", { name: "Money a sheet brought in" }).count(), 0); await again.close();
+  const again = await screen(pid, { as: "warehouse" }); await again.sees(/L3\s+Hidden\s+prepaid/); await again.sees(/L1\s+North 4\s+\$61\.25/);
+  let paper = ""; const printed = async () => { paper = pdfPages(await again.p.pdf({ format: "Letter" })).map((x) => x.text).join(" "); assert.doesNotMatch(paper, /\$75/); return /L3\s+Hidden\s+prepaid/.test(paper); }; assert.ok(await again.until(printed), paper);
+  assert.equal(await again.p.getByRole("region", { name: "Money a sheet brought in" }).count(), 0); await again.close();
   // every column of figures is listed once, a count unticked: what is ticked is hidden, and the same heading isn't asked about as new
   const asked = await put("Tag,Bay,Balance\nL5,12,1450\nL6,14,980\n"); assert.match(asked, /Which of these are money\?[^]*Balance: "1450" on line 2 and 1 more\s+Bay: "12" on line 2 and 1 more/); const ticks = panel.locator("[data-cash]"); assert.deepEqual([await ticks.nth(0).isChecked(), await ticks.nth(1).isChecked()], [true, false]);
   await panel.getByRole("button", { name: "Add 2 loads" }).click(); await s.sees(/L6\s+14/); assert.ok(await s.until(async () => /Hidden from .*: 2 figures in (?:the )?balance on loads/.test(await box.innerText())), await box.innerText()); await s.close();
