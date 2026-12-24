@@ -3052,6 +3052,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-none { color: var(--ink-3); }
 .md-each { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-5); }
 .md-each .md-tick { margin-top: 0; }
+.md-sheet ul:has(> .md-each) { max-width: 1000px; }
 .md-wrote { display: block; color: var(--ink-2); white-space: pre-line; }
 .md-off td:not(:first-child) { color: var(--ink-3); text-decoration: line-through; }
 .md-off td .md-wrote, .md-off td .md-none { color: inherit; }
@@ -3059,6 +3060,16 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-sheet section > .md-line { margin-bottom: var(--s-2); }
 .md-sheet .ws-long, .md-same span { white-space: pre-line; }
 .md-sheet .md-at { white-space: nowrap; }
+.md-tables { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+.md-sheet .md-tables h3 { margin: 0; }
+.md-tables input[type="radio"] { margin: 0; }
+.md-tables .md-of { font-weight: 500; }
+.md-handed li { flex-wrap: wrap; }
+.md-handed li > details { flex: 1 0 100%; }
+.md-handed .md-tables { margin-top: var(--s-3); }
+.md-choice input { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
+.md-each > .md-picks, .md-each > .md-line { flex: 1 0 100%; }
+.md-each:has(> .md-picks) { gap: var(--s-2); padding-bottom: var(--s-2); }
 .md-sames { display: grid; gap: var(--s-3); }
 .md-sheet .md-sames h3 { margin: 0; }
 .md-sheet .md-sames ul { max-width: 1000px; gap: var(--s-2); }
