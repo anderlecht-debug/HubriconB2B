@@ -268,9 +268,9 @@ turns software on.
 | Tool | What it does |
 |---|---|
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
-| `software_list`, `software_read` | What this business has, and the files of any version |
+| `software_list`, `software_read` | What this business has, and the files of any version, exactly as they are. `find` searches them all and gives each line with its number and the lines round it; `line` gives a part of one |
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, the headings over its lines where it is in sections, each table on it and the same table read across, the settings beside it, and the boxes that don't belong with their column. No other line of one |
-| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
+| `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once (`all: true` changes every place). Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
 | `software_examples` | Puts made-up lines into a draft, marked as examples, or takes them all away: at most 40 at a time and 100 in a piece. Nothing the owner entered is touched, and it is refused where there is no draft |
 | `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
 
@@ -290,7 +290,7 @@ check too, and `software_sheets` says how long the longest words of a column are
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
 **It can be looked at, too.** With the words come pictures: the screen in a window 1,440 and 1,280 wide with their data in it, further down where it is longer, each sheet it prints,
-the screen as every look left it, and as each other role sees it: 16 at most, and what is left out is said. One answer has room for about eight (`from` gives the next).
+the screen as every look left it, and as each other role sees it: 16 at most, and what is left out is said. One answer to Claude Code holds 25,000 tokens, words and pictures together, so it carries as many as its words leave room for, eight at most (`from` gives the next).
 `assets/built-picture.js` makes them inside the closed frame: the page is written down as one drawing, the browser draws it, and what it drew is read off a canvas. Nothing is fetched,
 and a role's picture is drawn in that role's own frame, from what that role was given. Where a browser can't, or draws at another width than was asked, the answer says NOBODY HAS SEEN
 HOW IT LOOKS and why. A picture passes through `built_runs` for the one answer that waits for it: handed over once and gone, refused when nobody waits (55 seconds), cleared when the
