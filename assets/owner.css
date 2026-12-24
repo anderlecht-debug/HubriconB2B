@@ -2954,6 +2954,10 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-shut > * { margin: var(--s-2) 0 0; max-width: var(--measure); }
 .md-by summary, .md-shut summary { width: fit-content; cursor: pointer; list-style: none; }
 .md-shut summary { margin: 0; }
+.md-stands { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-3); }
+.md-shut .md-stands { max-width: 860px; }
+.md-stands p { margin: 0; }
+.md-shut details .md-stands { margin-top: var(--s-2); }
 .md-by summary::-webkit-details-marker, .md-shut summary::-webkit-details-marker { display: none; }
 .md-by summary span, .md-shut summary span { color: var(--ink-3); text-decoration: underline; text-underline-offset: 3px; }
 .md-by dl { display: grid; max-width: 860px; margin: var(--s-2) 0 0; }

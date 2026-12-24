@@ -99,7 +99,7 @@ function calendar(el, { rows, day: by, month, card, onOpen, onMove, onDay, close
  */
 function table(el, { rows: every, columns, onOpen, empty, most = 200, find = false, tone = null }) {
   const outer = at(el), box = find ? h("div") : outer, set = columns.some((c) => c.wide), whole = columns.reduce((t, c) => t + (c.wide ?? 1), 0); let rows = every, by = null, down = false, shown = most;
-  const val = (r, c) => (typeof c.of === "function" ? c.of(r) : r[c.of]), num = (c) => ["money", "number"].includes(c.type), look = (c, v) => (num(c) ? "is-num" : ["date", "time"].includes(c.type) ? "is-day" : typeof v === "string" && /\S{31}/.test(v) ? "is-long" : null);
+  const val = (r, c) => { drawn = r; try { return typeof c.of === "function" ? c.of(r) : r[c.of]; } finally { drawn = null; } }, num = (c) => ["money", "number"].includes(c.type), look = (c, v) => (num(c) ? "is-num" : ["date", "time"].includes(c.type) ? "is-day" : typeof v === "string" && /\S{31}/.test(v) ? "is-long" : null);
   const draw = () => {
     if (!rows.length) return box.replaceChildren(nothing(every.length ? "Nothing here goes by that." : empty));
     const list = by == null ? rows : [...rows].sort((a, b) => { const [x, y] = [val(a, columns[by]), val(b, columns[by])]; if (x == null || y == null) return x == null ? (y == null ? 0 : 1) : -1; const c = typeof x === "number" ? x - y : String(x).localeCompare(String(y), "en", { numeric: true }); return down ? -c : c; });
@@ -120,10 +120,12 @@ function table(el, { rows: every, columns, onOpen, empty, most = 200, find = fal
   } else draw();
 }
 /** What stands where somebody was asked and gave no answer, on the screen and on paper: a blank could be taken for a no, or for a fault. */
-const given = (v, type, name) => said(v, type) || (name != null ? (away(name) ? "Hidden" : "Not given") : type === "money" && [...unseen.values()].some((k) => k.hid.size) ? "Not given, or hidden from you" : "Not given");
+const given = (v, type, name) => said(v, type) || (name != null ? (away(name) || here(name) ? "Hidden" : partly(name) ? "Not given, or hidden from you" : "Not given") : type === "money" && [...unseen.values()].some((k) => k.hid.size || k.some.size) ? "Not given, or hidden from you" : "Not given");
 // Money whose property isn't named could be either, and says so. What this person may not see, by kind, as each read says it (built-frame.html). A property is hidden where a kind that has it hid it and none showed it.
 const unseen = new Map(), away = (p) => { const has = [...unseen.values()]; return has.some((k) => k.hid.has(p)) && !has.some((k) => k.shown.has(p)); };
-const hides = (kind, hidden, rows) => { const hid = new Set(hidden ?? []); unseen.set(kind, { hid, shown: new Set(Object.keys(rows?.[0] ?? {}).filter((p) => !hid.has(p))) }); };
+// Of some lines only one box is hidden, and the read says which: known where a table draws that line, and either one anywhere else
+let drawn = null; const partly = (p) => !drawn && [...unseen.values()].some((k) => k.some.has(p)), here = (p) => drawn?.["hidden here"]?.includes(p) === true;
+const hides = (kind, hidden, rows) => { const hid = new Set(hidden ?? []); unseen.set(kind, { hid, some: new Set((rows ?? []).flatMap((r) => r["hidden here"] ?? [])), shown: new Set(Object.keys(rows?.[0] ?? {}).filter((p) => !hid.has(p))) }); };
 /** A box for what this person may not see is shut, says so, and asks nothing: it can't be needed of them, and an empty one would be handed in as "none". */
 const cantSee = (f) => f.value == null && away(f.id);
 const picksTwo = (f) => f.type === "yes/no" && (Boolean(f.required) || f.last != null);

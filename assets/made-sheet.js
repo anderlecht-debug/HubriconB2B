@@ -2,6 +2,7 @@
 // outside the piece's closed frame. The server answers with what would be kept, line by line (lib/built/sheet.js), and nothing is kept until they
 // press the button that says how many. The same panel stands on the page where new software opens, to put a sheet there for their Claude to fit to.
 import { readBook } from "/assets/own-sheet.js";
+import { NOT_FOUND } from "/assets/made-on.js";
 import { dollars, keptSaid } from "/lib/built/amount.js";
 
 const LOST = "That didn't go through. Check your connection and try again.", UNSURE = "The connection dropped, so there is no telling if that went through. Open this page again and look before you try it again.", LISTED = 12;
@@ -66,12 +67,13 @@ export function handBox({ post }) {
 /** What stands above the lines of a list, and the rest one press away: nothing is kept that can't be read here first. */
 const listed = (title, items, more = null, why = null) => (items.length ? h("section", {}, h("h3", {}, title), why ? h("p", { class: "md-line" }, why) : null, h("ul", {}, items.slice(0, LISTED)), items.length > LISTED ? h("details", { "data-more": title }, h("summary", {}, `See the other ${n(items.length - LISTED)}`), h("ul", {}, items.slice(LISTED))) : null, more) : null);
 
-/** Money in a column nobody said is money: what it says, whom it is hidden from, and the owner's tick on one that is on. In a draft that is asked at Turn it on. */
+/** Money in something nobody said is money: what it says, whom it is hidden from, and the owner's tick on one that is on. In a draft that is asked at Turn it on. */
 function cashPart(l, put) {
   if (l.asks || !l.cash.length || !(l.could?.length || l.cash.some((x) => x.staff))) return null;
-  const who = l.could.length > 1 ? `${l.could.slice(0, -1).join(", ")} and ${l.could.at(-1)}` : l.could[0], where = (x) => `"${x.eg}" ${(l.where?.[x.line] ?? `Line ${n(x.line)}`).replace(/^/, "on ").replace("on Line", "on line")}${x.n > 1 ? ` and ${n(x.n - 1)} more like it` : ""}`, name = (x) => (x.words ? `What it says where ${x.word} stays empty` : x.word.charAt(0).toUpperCase() + x.word.slice(1));
+  const who = l.could.length > 1 ? `${l.could.slice(0, -1).join(", ")} and ${l.could.at(-1)}` : l.could[0], where = (x) => `"${x.eg}" ${(l.where?.[x.line] ?? `Line ${n(x.line)}`).replace(/^/, "on ").replace("on Line", "on line")}${x.n > 1 ? ` and ${n(x.n - 1)} more like it` : ""}`, name = (x) => (x.words ? `What it says where ${x.word} stays empty` : `${x.word.charAt(0).toUpperCase()}${x.word.slice(1)}${x.col ? ", all of it" : ", only where it says money"}`);
   const one = (x) => { if (x.hide === undefined) return h("li", {}, h("b", {}, name(x)), `: ${where(x)}.`); const i = h("input", { type: "checkbox", "data-cash": x.id, onChange: (e) => put(x.id, e.target.checked) }); i.checked = x.hide; return h("li", { class: "md-same" }, h("span", {}, h("b", {}, name(x)), `: ${where(x)}.`), h("label", { class: "md-tick" }, i, `Hide it from ${who}`)); };
-  return listed("Money in a column nobody said is money", l.cash.map(one), null, l.cash[0].hide !== undefined ? `${who} could read it here. It is hidden from them unless you untick it.` : l.cash[0].staff ? "It is hidden from whoever may not see costs and prices until the owner says." : `${who} could read it here, so it is hidden from them. You are asked about it at Turn it on.`);
+  const why = l.cash[0].hide !== undefined ? `${who} could read it here. It is hidden from them unless you untick it, and you can change that later.` : l.cash[0].staff ? "It is hidden from whoever may not see costs and prices until the owner says." : `${who} could read it here, so it is hidden from them. You are asked about it at Turn it on.`;
+  return listed("Money in this sheet", l.cash.map(one), l.cash[0].staff ? null : h("p", { class: "md-line" }, NOT_FOUND), why);
 }
 
 /**

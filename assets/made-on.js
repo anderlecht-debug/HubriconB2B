@@ -34,14 +34,20 @@ export function askedPart(a) {
 
 /** What nobody has seen yet: a role it is open to that it was never drawn as, or that it broke for. */
 const staffPart = (s) => (s ? [s.unseen.length ? warn(`This version hasn't been run as ${list(s.unseen)} yet, so nobody knows what ${s.unseen.length > 1 ? "they see" : "that role sees"}. Look yourself first, with See it as.`) : null, s.broke.length ? warn(`Something in it went wrong when it was run as ${list(s.broke)}.`) : null] : null);
-const egSaid = (x) => (x.eg ? `, such as ${quoted(x.eg)}` : "");
+const egSaid = (x) => (x.eg ? `, ${x.n === 1 ? "" : "such as "}${quoted(x.eg)}` : "");
 /** A number whose unit doesn't say, or money a sheet of theirs brought into something nobody said is money. */
-const askSaid = (x) => (x.words ? `${x.of}: what your sheet said where ${x.name} is empty${egSaid(x)}` : x.sheet ? `${x.of}: ${x.name}. Your sheet has money in it${egSaid(x)}` : `${x.of}: ${x.name}, counted in ${x.unit}${x.word ? ` (your Claude wrote ${quoted(x.word)} beside it)` : ""}`);
-/** On one that is on: money a sheet brought since, that nobody was asked about. It is hidden until they answer. */
+const askSaid = (x) => (x.words ? `${x.of}: what your sheet said where ${x.name} is empty${egSaid(x)}` : x.boxes ? `${x.of}: ${x.name}, only where it has money in it${egSaid(x)}` : x.sheet ? `${x.of}: ${x.name}, all of it. Your sheet has money there${egSaid(x)}` : `${x.of}: ${x.name}, counted in ${x.unit}${x.word ? ` (your Claude wrote ${quoted(x.word)} beside it)` : ""}`);
+/** What no reading of words finds (lib/built/figures.js), said wherever the owner answers. */
+export const NOT_FOUND = "Hubricon knows money by its sign, its currency, a rate, a word such as paid beside it, or the heading over it. It doesn't find a number by itself, \u201c5k\u201d, \u201c73 pounds\u201d, \u201c73 kr\u201d or a sum written in words. Look for those yourself.";
+/** On one that is on: the money sheets brought, whom each is hidden from, and the owner's to change at any time. What nobody was asked about comes first. */
 export function cashBox({ data, post, done, say }) {
-  const all = (data.said?.cash ?? []).filter((x) => x.could.length); if (data.draft || !all.length) return null;
+  const all = data.said?.cash ?? []; if (data.draft || !all.length) return null;
   const press = (x, a, label) => button(label, async () => { const { status, data: d } = await post({ do: "cash", piece: data.piece, answers: { [x.id]: a } }); if (status !== 200) return say(d?.say ?? LOST); done(d.said); });
-  return h("section", { class: "md-shut", "aria-label": "Money a sheet brought in" }, all.map((x) => h("div", {}, h("p", {}, `${x.words ? `A sheet said something with money in it where ${x.name} is empty` : `A sheet brought money into ${x.name}`}, on ${x.of.toLowerCase()}${egSaid(x)}. It is hidden from ${list(x.could)} until you say.`), h("div", { class: "md-acts" }, press(x, "hide", "Keep it hidden"), press(x, "show", `Let ${x.could.length === 1 ? x.could[0] : "them"} see it`)))));
+  const on = (x) => ` on ${x.of.toLowerCase()}`, them = (xs) => (xs.length === 1 ? xs[0] : "them"), what = (x) => (x.words ? `what a sheet said where ${x.name} is empty${on(x)}` : x.boxes ? `money in ${x.n === 1 ? "one box" : `${some(x.n)} boxes`} of ${x.name}${on(x)}` : `all of ${x.name}${on(x)}`);
+  const asked = (x) => h("div", {}, h("p", {}, `${x.words ? `A sheet said something with money in it where ${x.name} is empty` : x.boxes ? `A sheet brought money into ${x.n === 1 ? "one box" : `${some(x.n)} boxes`} of ${x.name}` : `A sheet brought money into ${x.name}`}${x.words ? "," : ""}${on(x)}${egSaid(x)}. ${x.words || x.boxes ? "Only that" : "All of it"} is hidden from ${list(x.from.length ? x.from : x.could)} until you say.`), h("div", { class: "md-acts" }, press(x, "hide", "Keep it hidden"), press(x, "show", `Let ${them(x.could)} see it`)));
+  const stands = (x) => h("div", { class: "md-stands" }, h("p", {}, x.state === "shown" ? `${list(x.could)} can see ${what(x)}${egSaid(x)}.` : x.state === "some" ? `Some of this is hidden from ${list(x.from)}: ${what(x)}.` : `Hidden from ${list(x.from)}: ${what(x)}${egSaid(x)}.`), x.state === "shown" ? null : press(x, "show", `Let ${them(x.could)} see it`), x.state === "shown" || x.state === "some" ? press(x, "hide", `Hide it from ${them(x.could)}`) : null);
+  const open_ = all.filter((x) => x.state === "open"), rest = all.filter((x) => x.state !== "open"), more = rest.slice(3);
+  return h("section", { class: "md-shut", "aria-label": "Money a sheet brought in" }, open_.map(asked), rest.slice(0, 3).map(stands), more.length ? h("details", {}, h("summary", {}, `Money in ${more.length === 1 ? "1 more place" : `${some(more.length)} more places`} `, h("span", {}, "See them")), more.map(stands)) : null, open_.length ? h("p", { class: "md-none" }, NOT_FOUND) : null);
 }
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
 export function onBox({ data, post, done, close, reminds = null }) {
@@ -62,7 +68,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),
       h("ul", {}, figs.map((f) => h("li", {}, quoted(f.words), f.same.length ? `, which is the ${f.same.join(" or the ")} of something in your books` : f.like ? `, which may be ${f.like} of something in your books` : "", h("span", {}, f.line ? ` (${f.file}, line ${f.line})` : " (what it says of itself)")))), read.el) : null,
-    asks.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Is this money? Untick what isn't"), asks.map((a) => a.el), brought ? h("span", {}, `What you untick, ${list(brought)} can see.`) : null) : null,
+    asks.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Is this money? Untick what isn't"), asks.map((a) => a.el), brought ? h("span", {}, `What you untick, ${list(brought)} can see. You can change it later.`) : null, (s.ask ?? []).some((x) => x.sheet) ? h("p", { class: "md-none" }, NOT_FOUND) : null) : null,
     h("dl", {},
       row("Reads", s.reads.length ? s.reads.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing from your files.")),
       row("Keeps", s.keeps.length ? s.keeps.map((x) => h("p", {}, h("b", {}, x.name), ": ", props(x))) : h("p", {}, "Nothing of its own.")),
