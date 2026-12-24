@@ -58,7 +58,7 @@ has, never what they meant, and real understanding is left to the owner's own AI
 
 Where no list or board goes by what they said, the heading is `There's no ready list for that` and the first thing on it is the blue button
 "Ask your Claude", with their words already in it. It is the one door Build uses, which says how to connect a Claude that isn't (`askClaude` in
-`lib/built_page.js`, the only place it is written). What may be near it comes after, under "Close to it". A list goes by an ask (`well` in
+`lib/built_page.js`, the only place it is written). What may be near it comes after, under "Close to it". Only the first of them decides it. A list goes by an ask (`well` in
 `lib/nearest.js`) where it uses nearly every word that asks for something and leaves out no more than a day, a number or an amount, which its row says. A
 plain question (`how much xylene did we buy this quarter`) gets the search box's answer, above the lists.
 

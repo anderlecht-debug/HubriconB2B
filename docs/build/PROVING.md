@@ -122,28 +122,28 @@ scored right or wrong. The old scores stand beside the new, not against them.
 
 | Of the sentences we have an answer for | Among the three | First | Nothing shown | Old measure: right, wrong | Basis |
 |---|---|---|---|---|---|
-| A tester's, 78 of 98 | 53 | 48 | 8 | 79, 0 | [measured: on invented sentences] [count] |
-| The builder's own, 83 of 99 | 69 | 67 | 7 | 81, 0 | [measured: on invented sentences] [count] |
-| Once unseen, 106 of 118 | 78 | 65 | 8 | 54, 5 | [measured: on invented sentences] [count] |
+| A tester's, 78 of 98 | 54 | 49 | 7 | 79, 0 | [measured: on invented sentences] [count] |
+| The builder's own, 83 of 99 | 69 | 67 | 6 | 81, 0 | [measured: on invented sentences] [count] |
+| Once unseen, 106 of 118 | 83 | 72 | 4 | 54, 5 | [measured: on invented sentences] [count] |
 
 The old right also counted a limit said plainly and a plan for something bigger, and both of those answers are gone. Of the sentences that
 want a list and nothing else, the right one was among the three for 159 of 165 and first for 146 before the change below. [measured: on invented sentences] [count]
 What is missed is nearly all asks for whole software. All three sets have been read and worked on since they were written, so none says how it hears a new
-sentence. Of the 48 sentences we have nothing for, 24 still show something near, 33 before. [measured: on invented sentences] [count]
+sentence. Of the 48 sentences we have nothing for, 33 still show something near, and it now stands under "Close to it". [measured: on invented sentences] [count]
 
 Since 2026-12-24 a list that doesn't go by what was said comes after "There's no ready list for that" and "Ask your Claude", so what counts is
 which of three things an owner meets. The asks are short and plain, written before the rules were worked on by the agent that built them.
 All 102 were scored once, unseen. [measured: on invented asks] [count]
 
-| Asks never tuned to | How many | Basis |
-|---|---|---|
-| The right list on screen, 50 of them first and offered as ready | 64 | [measured: on invented asks] [count] |
-| Handed over, saying there is no ready list | 26 | [measured: on invented asks] [count] |
-| Something else offered as if it were ready | 12 | [measured: on invented asks] [count] |
+| Asks never tuned to | First run, unseen | After the fixes below | Basis |
+|---|---|---|---|
+| The right list on screen | 64 | 64 | [measured: on invented asks] [count] |
+| Handed over, saying there is no ready list | 26 | 30 | [measured: on invented asks] [count] |
+| Something else offered as if it were ready | 12 | 8 | [measured: on invented asks] [count] |
 
-Of the 64, 12 stand under "Close to it", so the page says there is no ready list where there is one. [measured: on invented asks] [count]
-Of the 26, 6 have a list it did not find. Of the 12, 11 have no list at all: an ask about a sales rep is offered the biggest customers. [measured: on invented asks] [count]
-An ask about whom the owner owes was put right after the run, and the figures above are from before that.
+After the fixes, 17 of the 64 stand under "Close to it", so the page says there is no ready list where there is one. [measured: on invented asks] [count]
+Two things changed after the first run. What the owner owes is read apart, which came from reading its misses, so the second figure isn't fully unseen.
+And only the first list offered decides whether anything is ready, which came from the three sets above.
 
 The scores below are from the measure before.
 
