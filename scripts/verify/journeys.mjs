@@ -568,7 +568,7 @@ export const JOURNEYS = [
       await say(less);
       await near.waitFor();
       const no = await near.innerText();
-      check("one nothing here is near is said so, with their words kept and the way to have it built", /Nothing ready-made fits\. Your own AI can build it\./.test(no) && no.includes(less) && (await near.locator("[data-gap-open]").count()) === 0 && (await near.locator(".nr-none [data-mcp-open]").count()) === 1 && !ABOUT_WORDS.test(no), no);
+      check("one nothing here is near is said so, with their words kept and the way to have it built", /There's no ready list for that[\s\S]*Ask your Claude/.test(no) && no.includes(less) && (await near.locator("[data-gap-open]").count()) === 0 && (await near.locator(".nr-none [data-mcp-open]").count()) === 1 && !ABOUT_WORDS.test(no), no);
       for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
         await page.setViewportSize(size);
         await page.waitForTimeout(500);   // a new width draws the page again, once, 150 ms after it (assets/owner-app.js)
@@ -1275,7 +1275,7 @@ await context.setOffline(true);
       await page.click("[data-gap-form] button[type=submit]");
       await near.waitFor();
       const said = await near.innerText();
-      check("it says there is nothing ready, with their words on it", /Nothing ready-made fits\. Your own AI can build it\./.test(said) && said.includes(words) && !ABOUT_WORDS.test(said) && !/Running/.test(said), said);
+      check("it says there is nothing ready, with their words on it", /There's no ready list for that[\s\S]*Ask your Claude/.test(said) && said.includes(words) && !ABOUT_WORDS.test(said) && !/Running/.test(said), said);
       check("there is one way on, and nothing to open or turn on", (await near.locator(".nr-none button").count()) === 1 && (await near.locator("[data-gap-open], .hb-on, .hb-safe").count()) === 0, await near.locator(".nr-none").innerText());
       await shot("nothing", { fullPage: true });
       await near.locator(".nr-none [data-mcp-open]").click();

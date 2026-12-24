@@ -56,8 +56,17 @@ has, never what they meant, and real understanding is left to the owner's own AI
 - **"None of these is it"**, just as plain: their own AI builds the whole of it, with their words carried over. Where no AI of theirs may
   be connected, their words are kept and it says so.
 
-With nothing near it says `Nothing ready-made fits. Your own AI can build it.`, and that button is the blue one. A plain question (`how much xylene did we buy this
-quarter`) gets the search box's answer, above the lists.
+Where no list or board goes by what they said, the heading is `There's no ready list for that` and the first thing on it is the blue button
+"Ask your Claude", with their words already in it. It is the one door Build uses, which says how to connect a Claude that isn't (`askClaude` in
+`lib/built_page.js`, the only place it is written). What may be near it comes after, under "Close to it". A list goes by an ask (`well` in
+`lib/nearest.js`) where it uses nearly every word that asks for something and leaves out no more than a day, a number or an amount, which its row says. A
+plain question (`how much xylene did we buy this quarter`) gets the search box's answer, above the lists.
+
+- **Names come from their files** (`lib/their_names.js`). A customer, a supplier or an item said by part of its name, in the plural, spelled another
+  way or a letter out is the one in their files, and the list uses it ("What HALVARD ABRASIVES raised") or its row says it doesn't go by it. Two that fit
+  as well are both left as typed.
+- **The opposite is never held up as the answer.** Best and worst, up and down, buying and stopped buying, owed to us and owed by us are read as
+  opposites (`lib/shows.js`), and a list that says the other one is never ready for the ask.
 
 - **What a list doesn't go by.** Where part of what they asked was understood and the list can't go by it, its row says so before it
   is opened: "This one doesn't go by March." It names a day, a stretch of time, a percent, a top so many, an amount, a day of the week, or an item, a
@@ -68,8 +77,7 @@ quarter`) gets the search box's answer, above the lists.
 That line apart, no sentence of ours describes, judges or completes their words: not here, not on the draft once it opens, not in the connector's
 answers. What decides the order is never shown (`fitsWords` in `lib/shows.js`): said with a no, a list with none in its rule goes last,
 and a list of the shop's own shelf isn't shown for an ask about customers. The plain opposite of an ask is left out where these rules catch
-it, and they don't always, so it is sometimes shown. Its own sentence then says what it is, so nobody takes it for what
-they asked.
+it. They don't always, and its own sentence then says what it is.
 
 What stands beside "today" (`items on order today`) is what one row of the list is, from the kind of thing the list is of (`nounOf` in
 `lib/own_propose.js`), never a word picked from its sentence. "Since March" is counted from the first of that month to the last day of their

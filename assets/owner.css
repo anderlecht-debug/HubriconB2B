@@ -2781,6 +2781,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .nr .nr-n { color: var(--ink-2); }
 .nr-t { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .nr-none { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-4); font-size: var(--t-14); }
+.nr-close { margin: 0; padding: var(--s-4) var(--s-4) var(--s-2); border-top: 1px solid var(--rule); font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink-2); }
 .hb-missed { border-left: 3px solid var(--ws-orange); padding-left: var(--s-3); }
 .hb-wf p { flex: 1 1 240px; margin: 0; align-self: center; color: var(--ink-2); line-height: var(--l-run); }
 .hb-tb .is-here > * { background: var(--ws-blue-wash); }
