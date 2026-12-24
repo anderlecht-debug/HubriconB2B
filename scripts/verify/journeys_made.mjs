@@ -45,7 +45,7 @@ export const MADE = [
       await page.reload({ waitUntil: "load" }); check("and is there after a reload", await until(async () => /Tried truck/.test(await text())), await text());
       await press("Turn it on");
       const asks = await page.locator(".md-ask").innerText(); await shot("ask");
-      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your Claude describes it", "Hubricon hasn't checked that.", "Keep the one thing you entered"].every((w) => asks.includes(w)), asks);
+      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your Claude describes it", "Hubricon hasn't checked that.", "Keep 1 thing you entered"].every((w) => asks.includes(w)), asks);
       await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click();
       check("it is on", await until(async () => /Deliveries is on/.test(await said())), await page.locator("[data-made]").innerText());
       check("what they entered while trying is kept, as they left ticked", await until(async () => /Tried truck/.test(await text())), await text());

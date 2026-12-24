@@ -52,14 +52,14 @@ test("See it as, several times in a row with things entered: the draft is starte
 
 test("what was entered in a draft is there after a new version, a reload and See it as, and the owner is asked whether it stays", async () => {
   const { pid } = await write(...trucks("lorry_b")), s = await screen(pid);
-  await s.sees(/Seen by owner/); assert.equal(await s.p.getByRole("button", { name: "Clear what I entered" }).isVisible(), false);
+  await s.sees(/Seen by owner/); assert.equal(await s.p.getByRole("button", { name: "Clear", exact: true }).isVisible(), false);
   await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/); assert.ok(await s.until(async () => /Kept in this draft/.test(await s.said())));
   await s.p.locator(".md-as select").selectOption("warehouse"); await s.sees(/Seen by warehouse[^]*Lorry 1/);
   const v = await app.built.version(app.id, pid, 1), f = { ...v.files, "app.js": v.files["app.js"].replace("Seen by", "Now seen by") };
   await app.built.addVersion(app.id, { piece: pid, manifest: v.manifest, files: f, at: new Date().toISOString() });
   await s.sees(/Now seen by warehouse[^]*Lorry 1/); assert.match(await s.said(), /newer version/);
   await s.p.reload(); await s.sees(/Now seen by owner[^]*Lorry 1/);
-  await s.p.getByRole("button", { name: "Turn it on" }).click(); assert.match(await s.p.locator(".md-ask").innerText(), /Keep the one thing you entered while trying it/);
+  await s.p.getByRole("button", { name: "Turn it on" }).click(); assert.match(await s.p.locator(".md-ask").innerText(), /What is in it now\s+Keep 1 thing you entered/);
   await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\. 1 thing you entered is kept/.test(await s.said())), await s.said()); await s.sees(/Lorry 1/);
   await s.close();
 });
