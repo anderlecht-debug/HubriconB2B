@@ -583,7 +583,8 @@ first. With two orders of one item on one day and no number, a file with only on
 paid second is never taken for the first again. Where most of a file's numbers come back like that, the column is asked
 about, not the lines. Where most come back after half a year, numbers start again each year (`lib/model.js`).
 **An older export sent late.** The newest file sent wins. Where a file ends before what is here does and would change lines, they are
-named with both amounts and asked about once (`pick.back`). Every corrected line is named with both amounts on the file's own page.
+named with both amounts and asked about once (`pick.back`). So is one that ends the same day where
+every line it changes goes back to a figure that line had before it was put right. Every corrected line is named with both amounts on the file's own page.
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
 sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
 **Worked out afresh.** Where a column only may be the number, each line carries which line of which file said it (`h`, `lib/file_trail.js`), and
