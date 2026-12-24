@@ -38,8 +38,11 @@ It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only 
 ## What counts when two sources say the same thing
 
 - A table is what the software says today, so it stands over any file. Every row of every table counts.
-- Of files, the newest wins. An invoice, bill or order said again under its number, for the same customer near the same
-  day, counts once. A credit that names its invoice is its own document.
+- Of files, the newest wins. An invoice, bill or order said again under its number, for the same customer on the same
+  day, counts once; under a clear heading (`Invoice No`) also where the day moved by up to a week. A credit that names its invoice is its
+  own document. The same number and product farther off may be one put right or two, and nobody is there to ask: both count,
+  and the question stands beside the connection with its two answers (`pairs` in the setup). What a file said before it was sent again
+  under its own name is kept as an older source, so nothing it replaced is thrown away.
 - An export run again replaces the older one on the days it covers, so a voided invoice goes. A file that always
   holds the last thirty days does not take the older ones with it, and a file taken out of the folder keeps its lines.
 - The owner's own upload stands over any older file line by line: it corrects and it adds. It never takes a line out for
