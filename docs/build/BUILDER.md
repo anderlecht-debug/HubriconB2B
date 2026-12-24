@@ -282,6 +282,13 @@ second tab, or a rule on the owner's own lines, can be seen by whoever wrote it.
 check too, and `software_sheets` says how long the longest words of a column are, so a check can be written with names that long. With no screen open it says the piece has not been run, and with another piece on the open
 screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
 
+**It can be looked at, too.** With the words come pictures: the screen in a window 1,440 and 1,280 wide with their data in it, further down where it is longer, each sheet it prints,
+the screen as every look left it, and as each other role sees it: 16 at most, and what is left out is said. One answer has room for about eight (`from` gives the next).
+`assets/built-picture.js` makes them inside the closed frame: the page is written down as one drawing, the browser draws it, and what it drew is read off a canvas. Nothing is fetched,
+and a role's picture is drawn in that role's own frame, from what that role was given. Where a browser can't, or draws at another width than was asked, the answer says NOBODY HAS SEEN
+HOW IT LOOKS and why. A picture passes through `built_runs` for the one answer that waits for it: handed over once and gone, refused when nobody waits (55 seconds), cleared when the
+draft is asked for again. `lib/built/seen.js` takes only a PNG or a JPEG of a bounded size. The grey behind an opened dialog isn't drawn.
+
 ### What the owner asked for
 
 `lib/built/asked.js`. The request stays with the piece as it was written (`asked` on `built_pieces`), and each later one is added after it; none is ever
@@ -360,7 +367,7 @@ on with no policy, and is reached by the server only.
 | `built_reminded` | What each reminder last said of each thing: the day it was due, the morning, and whether it went to the outbox |
 | `built_numbers` | The next number of each kind Hubricon numbers |
 | `built_saves`, `built_changes` | Who saved what, and both sides of each change: the history, and undo |
-| `built_runs`, `built_held`, `built_sheets`, `built_failures` | What a check found, files held to be mended (the last 20), sheets handed over, what went wrong (the last 500) |
+| `built_runs`, `built_held`, `built_sheets`, `built_failures` | What a check found, with its pictures until the answer takes them, files held to be mended (the last 20), sheets handed over, what went wrong (the last 500) |
 
 - **One save is one database function**, `built_commit`. It waits its turn on the business's line, looks at the `rev` of every row, the numbers, the
   names and the piece, and then writes all of it or none. Of two at once, one wins and the other is told. A number is taken in the same step as the

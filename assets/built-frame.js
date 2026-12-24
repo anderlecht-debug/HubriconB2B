@@ -202,7 +202,7 @@ const words = (x, most) => (Array.isArray(x) ? x : []).filter((s) => typeof s ==
 /** What nobody could read on the paper a run would print: each part it gave to print, and the piece as it stands. The same paper is looked at once. */
 function onPaper(run, l, name, had) {
   const out = []; for (const [tree, given] of [...run.printed.map((t) => [t ?? l?.prints, true]), [l?.prints, false]]) {
-    if (!tree || typeof tree !== "object") continue; const key = JSON.stringify(tree); if (had.has(key)) continue; if (had.size > 40) break; had.set(key, { tree, given });
+    if (!tree || typeof tree !== "object") continue; const key = JSON.stringify(tree); if (had.has(key)) continue; if (had.size > 40) break; had.set(key, { tree, given, whole: had.size === 0 });
     const { say, torn } = paperFaults(tree, name); out.push(...(given || had.size === 1 ? say : torn));
   }
   return [...new Set(out)].slice(0, 8);
@@ -231,14 +231,15 @@ export async function reportOf({ data, post, aside, width }) {
   const until = performance.now() + CHECK.all, late = () => performance.now() > until || !aside.isConnected, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
   // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
   const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
-  if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; narrow.stop(); seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
+  if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
   const wrote = new Set(), shown = new Set(), papers = new Map(), shots = album(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
   const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; places(shown, drew?.shown);
   if (drew) for (const w of SHOTS.widths) {
     // as wide as it stands with the window that wide
-    const wide = Math.max(320, Math.round(width) + w - innerWidth); first.frame.style.width = `${wide}px`; let tall = 0;
-    for (let i = 0; i < SHOTS.down && (!i || i * SHOTS.high < tall - 8); i += 1) { const p = await shots.add(i ? 30 + i : 0, `the screen, ${w.toLocaleString("en-US")} px wide${i ? `, further down (${i + 1})` : ""}`, first, { wide, top: i * SHOTS.high }); if (!p?.src) break; tall = p.long; if (i === SHOTS.down - 1 && tall > SHOTS.down * SHOTS.high + 8) report.below = Math.max(report.below ?? 0, Math.round(tall - SHOTS.down * SHOTS.high)); }
-  }
+    const wide = Math.max(320, Math.round(width) + w - innerWidth), p_ = wide === Math.round(width) ? first : narrow && wide === less ? narrow : await run({ width: wide }); let tall = 0;
+    for (let i = 0; i < SHOTS.down && (!i || i * SHOTS.high < tall - 8); i += 1) { const p = await shots.add(i ? 30 + i : 0, `the screen, ${w.toLocaleString("en-US")} px wide${i ? `, further down (${i + 1})` : ""}`, p_, { wide, top: i * SHOTS.high }); if (!p?.src) break; tall = p.long; if (i === SHOTS.down - 1 && tall > SHOTS.down * SHOTS.high + 8) report.below = Math.max(report.below ?? 0, Math.round(tall - SHOTS.down * SHOTS.high)); }
+    if (p_ !== first) p_.stop();
+  } else narrow?.stop();
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
     const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && p.silent() > 3000; if (l) await shots.add(20, `the screen as ${as} sees it`, p, { top: 0 }); p.stop(); places(shown, was?.shown); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
@@ -253,7 +254,7 @@ export async function reportOf({ data, post, aside, width }) {
     if (look && r) await shots.add(10, `the screen when the look "${name.slice(0, 80)}" ended`, p); p.stop();
   }
   // what a press prints before what the browser's own Print would make of the whole
-  let sheets = 0; const given = [...papers.values()].sort((a, b) => b.given - a.given); if (drew) for (const [i, { tree, given: by }] of given.entries()) { const all = sheetsOf(tree, data.name); for (const [k, s] of all.entries()) { if ((sheets += 1) > SHOTS.sheets) break; await shots.add(1, `on paper${given.length > 1 ? `, ${by ? "one it prints" : "the browser's own Print"} (${i + 1})` : ""}, sheet ${k + 1} of ${all.length}`, first, s); } }
+  let sheets = 0; const given = [...papers.values()].filter((x) => x.given || x.whole).sort((a, b) => b.given - a.given); if (drew) for (const { tree, given: by } of given) { const all = sheetsOf(tree, data.name); for (const [k, s] of all.entries()) { if ((sheets += 1) > SHOTS.sheets) break; await shots.add(1, `on paper${given.length > 1 ? `, ${by ? "one it prints" : "all of it, as the browser prints it"}` : ""}, sheet ${k + 1} of ${all.length}`, first, s); } }
   first.stop(); const { pictures, ...rest } = shots.all();
   return aside.isConnected ? { report: { ...report, ...rest, ...(sheets > SHOTS.sheets ? { more_paper: true } : {}), wrote: [...wrote], shown: [...shown] }, pictures } : null;
 }

@@ -3,6 +3,8 @@
 // the picture, which holds what this frame was given and no more. A browser that won't let the canvas be read says so, and no picture is made up.
 (() => {
   const D = document, X = "http://www.w3.org/1999/xhtml", MOST = 8_000_000, BIG = 400_000, WAIT = 4000, NAME = /^[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?$/;
+  // what places a canvas, and stays with the picture that stands in for it
+  const PLACED = ["width", "height", "box-sizing", "display", "position", "top", "right", "bottom", "left", "margin", "padding", "border", "float", "transform", "z-index", "vertical-align", "opacity", "background-color"];
   const px = (v) => `${Math.round(v * 10) / 10}px`, el = (n) => D.createElementNS(X, n), text = (n) => new XMLSerializer().serializeToString(n).replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "");
   /** What a copy of the page would lose: what is in its boxes, what is drawn on a canvas, how far a part is scrolled, and what stands in front of everything. */
   function copy() {
@@ -13,7 +15,7 @@
       if (n === "input") { if (/^(checkbox|radio)$/.test(a.type)) b.toggleAttribute("checked", a.checked); else if (a.type !== "file") b.setAttribute("value", a.value); }
       else if (n === "textarea") b.textContent = a.value;
       else if (n === "option") b.toggleAttribute("selected", a.selected);
-      else if (n === "canvas") { const c = el("img"); try { c.setAttribute("src", a.toDataURL()); } catch { /* left empty */ } const r = getComputedStyle(a); c.setAttribute("class", a.getAttribute("class") ?? ""); c.setAttribute("style", `${a.getAttribute("style") ?? ""};width:${r.width};height:${r.height}`); b.replaceWith(c); }
+      else if (n === "canvas") { const c = el("img"); try { c.setAttribute("src", a.toDataURL()); } catch { /* left empty */ } const r = getComputedStyle(a); for (const k of ["id", "class"]) if (a.hasAttribute(k)) c.setAttribute(k, a.getAttribute(k)); c.setAttribute("style", `${a.getAttribute("style") ?? ""};${PLACED.map((k) => `${k}:${r.getPropertyValue(k)}`).join(";")}`); b.replaceWith(c); }
       if ((a.scrollTop || a.scrollLeft) && a.children.length) for (const k of b.children) k.style.translate = `${px(-a.scrollLeft)} ${px(-a.scrollTop)}`;
       if (a.matches(":modal, :popover-open")) { const r = a.getBoundingClientRect(); b.removeAttribute("popover"); Object.assign(b.style, { position: "fixed", inset: "auto", left: px(r.left), top: px(r.top), width: px(r.width), height: px(r.height), margin: "0", maxWidth: "none", maxHeight: "none", zIndex: "2147483647" }); }
     });
