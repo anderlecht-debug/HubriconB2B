@@ -4,7 +4,7 @@
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { hand, typing } from "/assets/typed.js";
-import { hold, paperFaults, pressed, printNow, save, saidYes } from "/assets/made-paper.js";
+import { hold, paperFaults, pressed, printNow, save, saidYes, sheetsOf } from "/assets/made-paper.js";
 
 const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,8 +32,8 @@ async function unwind(many) {
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, amount, kit, look, clash, seen, paper] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}`, look });
+  const [css, amount, kit, look, clash, seen, paper, picture] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js", "/assets/built-picture.js"].map(text));
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}\n${picture}`, look });
 }
 
 /**
@@ -113,7 +113,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (typeof m.tall === "number") return grow(m.tall);
     if (typeof m.redrawn === "boolean") return on.redrawn?.(m.redrawn);
     if (typeof m.refused === "string") return on.refused?.(m.refused.slice(0, 500), typeof m.code === "string" ? m.code.slice(0, 20) : undefined);
-    const key = m.home === true ? "home" : m.look ? `look${m.look}` : typeof m.check === "string" ? `check ${m.check}` : null;
+    const key = m.home === true ? "home" : m.look ? `look${m.look}` : m.picture ? `picture${m.picture}` : typeof m.check === "string" ? `check ${m.check}` : null;
     if (key && asked.has(key)) { asked.get(key)(m); asked.delete(key); }
   }
   /** A place in its own page is a step for Back to go through. The frame takes each back as it is made, and a piece that goes on making them is stopped, once those it made are gone. */
@@ -189,9 +189,10 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
   // taken off the page before it had loaded, it would never say it is up
   const up_ = () => Promise.race([ready, wait(15000).then(() => false)]);
-  let looks = 0;
+  let looks = 0, drawn = 0;
   return { stop, ready, frame, sight, printed, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await up_()) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
+    async picture(m = {}) { return (await up_()) ? ask(`picture${(drawn += 1)}`, { ...m, picture: drawn }, 9000) : null; },
     async check(name) { return (await up_()) ? ask(`check ${name}`, { check: name }, CHECK.one) : null; },
     /** What Today would say of what this run holds, and on which day. */
     async today() { const { status, data: got } = await post({ do: "today", piece: data.piece, n: data.n, ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) }); return status === 200 ? got.today : []; } };
@@ -201,10 +202,20 @@ const words = (x, most) => (Array.isArray(x) ? x : []).filter((s) => typeof s ==
 /** What nobody could read on the paper a run would print: each part it gave to print, and the piece as it stands. The same paper is looked at once. */
 function onPaper(run, l, name, had) {
   const out = []; for (const [tree, given] of [...run.printed.map((t) => [t ?? l?.prints, true]), [l?.prints, false]]) {
-    if (!tree || typeof tree !== "object") continue; const key = JSON.stringify(tree); if (had.has(key)) continue; had.add(key); if (had.size > 40) break;
+    if (!tree || typeof tree !== "object") continue; const key = JSON.stringify(tree); if (had.has(key)) continue; if (had.size > 40) break; had.set(key, { tree, given });
     const { say, torn } = paperFaults(tree, name); out.push(...(given || had.size === 1 ? say : torn));
   }
   return [...new Set(out)].slice(0, 8);
+}
+/**
+ * How a draft looks, for whoever wrote it and can't be at the screen: drawn in its closed frames and handed to software_check, which keeps none of them. The first
+ * page of the screen at both widths comes first, then each sheet it prints, then how each look and each role left it, then further down the screen.
+ */
+const SHOTS = { most: 16, sheets: 8, chars: 2_800_000, widths: [1440, 1280], down: 3, high: 800 }, PICTURE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
+function album() {
+  const got = [], no = new Set();
+  return { async add(rank, of, run, m) { const p = await run.picture(m); if (typeof p?.src === "string" && PICTURE.test(p.src) && p.width > 0 && p.height > 0) got.push({ rank, of, src: p.src, width: Math.round(p.width), height: Math.round(p.height) }); else no.add(typeof p?.no === "string" ? p.no.slice(0, 200) : "it didn't answer in time"); return p; },
+    all() { const out = []; let chars = 0, over = 0; got.sort((a, b) => a.rank - b.rank).forEach(({ rank, ...p }) => { if (out.length >= SHOTS.most || chars + p.src.length > SHOTS.chars) { over += 1; return; } chars += p.src.length; out.push(p); }); return { pictures: out, ...(over ? { over } : {}), ...(no.size ? { no: [...no].slice(0, 3) } : {}) }; } };
 }
 /** What was seen of what it keeps, by kind and property: put together over every frame of a run. */
 const places = (into, xs) => { for (const s of (Array.isArray(xs) ? xs : []).slice(0, 500)) if (typeof s === "string" && /^[\w*]{1,60}\.\w{1,60}$/.test(s) && into.size < 1000) into.add(s); };
@@ -221,11 +232,16 @@ export async function reportOf({ data, post, aside, width }) {
   // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
   const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; narrow.stop(); seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
-  const wrote = new Set(), shown = new Set(), papers = new Set(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
-  const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop(); places(shown, drew?.shown);
+  const wrote = new Set(), shown = new Set(), papers = new Map(), shots = album(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
+  const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; places(shown, drew?.shown);
+  if (drew) for (const w of SHOTS.widths) {
+    // as wide as it stands with the window that wide
+    const wide = Math.max(320, Math.round(width) + w - innerWidth); first.frame.style.width = `${wide}px`; let tall = 0;
+    for (let i = 0; i < SHOTS.down && (!i || i * SHOTS.high < tall - 8); i += 1) { const p = await shots.add(i ? 30 + i : 0, `the screen, ${w.toLocaleString("en-US")} px wide${i ? `, further down (${i + 1})` : ""}`, first, { wide, top: i * SHOTS.high }); if (!p?.src) break; tall = p.long; if (i === SHOTS.down - 1 && tall > SHOTS.down * SHOTS.high + 8) report.below = Math.max(report.below ?? 0, Math.round(tall - SHOTS.down * SHOTS.high)); }
+  }
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
-    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && p.silent() > 3000; p.stop(); places(shown, was?.shown); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
+    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && p.silent() > 3000; if (l) await shots.add(20, `the screen as ${as} sees it`, p, { top: 0 }); p.stop(); places(shown, was?.shown); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
   }));
   // the looks first: what the owner's own lines show matters most
   for (const [name, look] of [...(data.looks ?? []).map((x) => [x, true]), ...(data.checks ?? []).map((x) => [x, false])]) {
@@ -234,7 +250,10 @@ export async function reportOf({ data, post, aside, width }) {
     const began = performance.now(), how = look ? {} : { empty: true }; let ms = 0; const [p, q] = await Promise.all([run(how), slim && began < half ? run({ ...how, width: less }) : null]);
     const [r, there] = await Promise.all([p.check(name).then((x) => { ms = Math.round(performance.now() - began); return x; }), q?.check(name)]), hung = !r && p.silent() > 3000, cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop(); places(wrote, r?.wrote); places(shown, r?.shown);
     report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: [...words(r?.wide, 300), ...cut], paper: onPaper(p, r, data.name, papers), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
-    p.stop();
+    if (look && r) await shots.add(10, `the screen when the look "${name.slice(0, 80)}" ended`, p); p.stop();
   }
-  return aside.isConnected ? { ...report, wrote: [...wrote], shown: [...shown] } : null;
+  // what a press prints before what the browser's own Print would make of the whole
+  let sheets = 0; const given = [...papers.values()].sort((a, b) => b.given - a.given); if (drew) for (const [i, { tree, given: by }] of given.entries()) { const all = sheetsOf(tree, data.name); for (const [k, s] of all.entries()) { if ((sheets += 1) > SHOTS.sheets) break; await shots.add(1, `on paper${given.length > 1 ? `, ${by ? "one it prints" : "the browser's own Print"} (${i + 1})` : ""}, sheet ${k + 1} of ${all.length}`, first, s); } }
+  first.stop(); const { pictures, ...rest } = shots.all();
+  return aside.isConnected ? { report: { ...report, ...rest, ...(sheets > SHOTS.sheets ? { more_paper: true } : {}), wrote: [...wrote], shown: [...shown] }, pictures } : null;
 }

@@ -197,6 +197,28 @@ function laid(tree, name, mend) {
 /** What is wrong with the paper this would come out as, for software_check. torn: only the words nobody could read on it. */
 export function paperFaults(tree, name) { const no = (words) => ({ say: words, torn: words }); if (!tree || typeof tree !== "object") return no([]); if (typeof tree.say === "string") return no([tree.say]); const was = made; made = null; try { const got = prepare(tree, name); return got ? { say: got.say, torn: inWords([], { clash: got.clash }) } : no(["That is too much to print at once."]); } finally { made = was; } }
 
+/** What a sheet looks like comes along with it: the rules of this page that are about paper, or about plain tags alone. */
+let paperCss = null;
+const cssOf = () => (paperCss ??= [...document.styleSheets].flatMap((s) => { try { return [...s.cssRules]; } catch { return []; } }).filter((r) => r instanceof CSSStyleRule && (/\.mdp/.test(r.selectorText) ? !/is-laid/.test(r.selectorText) : r.selectorText === ":root" || (/^[a-z0-9*,:\s-]+$/.test(r.selectorText) && !/\bsvg\b/.test(r.selectorText)))).map((r) => r.cssText).join("\n"));
+/** The paper this would come out as, a sheet at a time, each a drawing to make a picture of (assets/built-picture.js). The browser breaks it as it breaks columns, so a row stays whole and a table says its headings again. */
+export function sheetsOf(tree, name) {
+  if (!tree || typeof tree !== "object" || typeof tree.say === "string") return [];
+  const was = made; made = null; let out = null; const boxes = [], GAP = 40, EDGE = 57.6;
+  try {
+    const got = prepare(tree, name); if (!got) return []; out = got.out; if (got.say.length) out.querySelector(".mdp-page")?.prepend(note(...got.say)); out.classList.add("is-laid"); document.body.append(out);
+    for (const p of [...out.children]) { const [w, h] = p.classList.contains("is-wide") ? [1056, 816] : [816, 1056], b = document.createElement("div"), iw = w - 2 * EDGE, ih = h - 2 * EDGE; b.style.cssText = `width:${iw}px;height:${ih}px;column-width:${iw}px;column-gap:${GAP}px;column-fill:auto;overflow:hidden;max-width:none`; p.replaceWith(b); b.append(p); for (const n of p.querySelectorAll(".mdp-next")) n.style.breakBefore = "column"; boxes.push({ b, w, h, iw, ih, top: p.dataset.top ?? "" }); }
+    return boxes.flatMap(({ b, w, h, iw, ih, top }) => {
+      const many = Math.max(1, Math.min(40, Math.round((b.scrollWidth + GAP) / (iw + GAP)))), text = (x) => new XMLSerializer().serializeToString(x).replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "");
+      return Array.from({ length: many }, (_, k) => {
+        const page = document.createElement("div"), css = document.createElement("style"), head = document.createElement("div"), room = document.createElement("div"), c = b.cloneNode(true); css.textContent = cssOf(); page.style.cssText = `position:relative;width:${w}px;height:${h}px;overflow:hidden;background:white`;
+        head.className = "mdp"; head.style.cssText = `display:block;position:absolute;left:${EDGE}px;top:24px;font-size:12px`; if (many > 1) head.textContent = top;
+        room.className = "mdp"; room.style.cssText = `display:block;position:absolute;left:${EDGE}px;top:${EDGE}px;width:${iw}px;height:${ih}px;overflow:hidden`; c.style.overflow = "visible"; c.style.marginLeft = `${-k * (iw + GAP)}px`; room.append(c); page.append(css, head, room);
+        return { width: w, height: h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" style="font-size:${getComputedStyle(document.documentElement).fontSize}"><foreignObject x="0" y="0" width="${w}" height="${h}">${text(page)}</foreignObject></svg>` };
+      });
+    });
+  } catch { return []; } finally { out?.remove(); made = was; }
+}
+
 let now = null, once = null, title = null, marked = "";
 /** Words every page has over it while they hold, whatever is printed from the piece: made-up lines are in it. Ours, and never the piece's. */
 export const markPaper = (words) => { marked = words ?? ""; };

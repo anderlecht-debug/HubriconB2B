@@ -160,6 +160,9 @@ create table if not exists public.built_runs (
   answered int not null default 0,
   asked_at timestamptz,
   report json,
+  -- how a draft looked, for the one answer that waits for it: taken away as it is handed over, and by the next look of an open screen where nobody took it
+  pictures json,
+  pictured_at timestamptz,
   primary key (client_id, piece_id, n)
 );
 create table if not exists public.built_held (
@@ -420,7 +423,7 @@ $$;
 -- A run of a draft's checks asked for -> which time it is.
 create or replace function public.built_ask(p_client uuid, p_piece text, p_n int, p_at timestamptz) returns int language sql set search_path = '' as $$
   insert into public.built_runs as r (client_id, piece_id, n, asked, asked_at) values (p_client, p_piece, p_n, 1, p_at)
-  on conflict (client_id, piece_id, n) do update set asked = r.asked + 1, asked_at = excluded.asked_at returning asked;
+  on conflict (client_id, piece_id, n) do update set asked = r.asked + 1, asked_at = excluded.asked_at, pictures = null, pictured_at = null returning asked;
 $$;
 -- Files that aren't a version yet. The last 20 stay.
 create or replace function public.built_hold(p_client uuid, p_piece text, p_files json) returns bigint language plpgsql set search_path = '' as $$

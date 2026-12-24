@@ -699,3 +699,12 @@ kit.form("#form", { fields: [{ id: "bearing", label: "Number" }, { id: "last_in"
   const s = await screen(pid); await s.sees(/Number/); const r = await ran(pid, n); assert.equal(r.checks[0].ok, true, JSON.stringify(r.checks[0])); assert.deepEqual([...r.wrote].sort(), ["bearing.bearing", "bearing.last_in", "bearing.left"], "the rack is the check's own doing"); assert.ok(["bearing.bearing", "bearing.rack", "bearing.last_in"].every((x) => r.shown.includes(x)), JSON.stringify(r.shown)); assert.ok(!r.shown.includes("bearing.left") || /12/.test(r.checks[0].drawn), "what stands only in the box somebody typed it into");
   await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const row = s.p.locator(".md-asked tbody tr").filter({ hasText: "the rack it is on" }); assert.match(await row.innerText(), /Hubricon finds nowhere this is kept or shown/); assert.doesNotMatch(await s.p.locator(".md-asked tbody tr").filter({ hasText: "Keep every bearing" }).innerText(), /finds nowhere/); await s.close();
 });
+
+test("what the check gives their Claude can be looked at: the screen at two widths with their data in it, each sheet of paper, and nothing kept once it is handed over", async () => {
+  const [m, f] = trucks("lorry_pix"), { pid, n } = await write(m, { ...f, "index.html": `<main><p id=who></p><label>Call it <input id=called value=""></label><div id=list></div><div id=go></div></main>`, "app.js": `${f["app.js"]}\ndocument.querySelector("#called").value = "Typed in";`, "style.css": "#who { background: rgb(200, 0, 0); height: 60px; }" });
+  const s = await screen(pid, { width: 1440, height: 900 }); await s.sees(/Seen by owner/); await ran(pid, n);
+  const r = await app.built.run(app.id, pid, n); assert.ok(r.pictured, JSON.stringify(r).slice(0, 3000)); assert.equal("pictures" in r, false, "a run says that pictures came, and never holds them");
+  const got = await app.built.pictures(app.id, pid, n);
+  assert.match(got[0].of, /1,440/); assert.match(got[1].of, /1,280/); assert.ok(got[0].width > got[1].width); assert.ok(got.some((x) => /on paper, sheet 1 of 1/.test(x.of)));
+  assert.deepEqual(await app.built.pictures(app.id, pid, n), []); await s.close();
+});

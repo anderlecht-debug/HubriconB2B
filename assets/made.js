@@ -235,7 +235,7 @@ export function mountMade({ api, signin }) {
     const width = Math.round(root().clientWidth), got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return;
     if (running && !(data?.draft && data.piece === run.piece)) return;   // something was opened meanwhile
     // never in the one on the screen: somebody may be halfway through something in it
-    const found = await reportOf({ data: got.data, post, aside, width }); if (found) await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: found });
+    const found = await reportOf({ data: got.data, post, aside, width }); if (found) await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, ...found });
   }
 
   /**
