@@ -164,6 +164,7 @@ function draw({ glide = false } = {}) {
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
   desk.drawn();
+  if (salesNow) salesAsked(salesNow);
   if (held) work.put(held);
   const box = $("[data-gap-words]");
   if (box && typed) box.value = typed;
@@ -387,7 +388,9 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
 }
 
 /** Sales that may be ones they had already, under what the file said: one press each (lib/one_sale.js). */
+let salesNow = "";   // until they leave the page it was dropped on: every drawing of it puts the question back
 function salesAsked(html) {
+  salesNow = html ?? "";
   $("[data-sales-read]")?.remove();
   if (html) saidAt()?.insertAdjacentHTML("afterend", `<div class="os-read" data-sales-read>${html}</div>`);
 }
@@ -574,6 +577,7 @@ new MutationObserver(foldActs).observe($("#app"), { childList: true, subtree: tr
 addEventListener("resize", foldActs);
 
 addEventListener("hashchange", async () => {
+  salesNow = "";
   if (!view) return;
   settle();
   const back = goingBack, move = ++moves, wasBuild = buildNow(shownAt), wasY = scrollY;
