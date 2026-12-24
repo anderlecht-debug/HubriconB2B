@@ -166,7 +166,8 @@ anyone while `HUBRIS_LIVE` is off:
 - `SAME_EXPORT` (`lib/live.js`) takes two exports for one and drops a line only one of them holds.
 - A folder's file with no invoice number counts a corrected line twice. An upload asks; a folder has nobody to ask, and has to leave
   the question on its own page.
-- One number more than 183 days apart, or in other letters (`INV-0102` and `102`), counts twice with nothing said.
+- One number more than 183 days apart, or with other letters in front (`N102` and `SO102`), counts twice with nothing said.
+  `INV-0102` sent again as `102` a week later is read right.
 
 Uploads by themselves lay their files down again in order (`lib/files_kept.js`). A folder's files carry their own order and could go
 through the same way, which would mend the first three.

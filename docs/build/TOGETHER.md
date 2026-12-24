@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/file_picture.js`, `lib/paid_day.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -39,6 +39,9 @@ nothing may read as if it were the newest. That the file came is remembered in s
 
 - Today says so first, in one line, with the days they hold and how many answers they wait on. So do setup and
   Settings. Beside it is the way to send the files again, where the question is asked, and the way to leave them out.
+- The page of what came in says how many files wait and names them. Several dropped at once are all read first, and those with a question
+  are asked about after the last one is in, so leaving at a question loses none of the others.
+- Every question starts with the name of its file.
 - Every other room says the day the invoices reach, and that files wait. So do a customer who owes nothing, a
   statement, a draft of the owner's AI, an answer to a question, and whatever their own AI reads.
 - Files that wait on the same column wait on one answer. Once it is given, the rest go in with nothing asked. They may
@@ -178,7 +181,7 @@ The press goes back from the version on that screen only, so two people pressing
 - What the net alone would catch, in a place no field marks and the two tests don't open: a short text, digits or one of our own phrases goes out bare there.
 - An order marked as come, or still coming, from an AI's proposal does not say on the order that the AI proposed it. The log does.
 - What was entered from an AI's proposal before 2026-12-23 does not say which words were the AI's.
-- A bill or purchase order file that waits is said on Today, and nowhere else.
+- A purchase order file that waits is said on Today and on the page of what came in, and nowhere else.
 - Live connections and paper bills are read, but write no passage yet.
 - Whether Vercel sends each stage as it happens has not been seen. If it holds them back, they all show at the end.
 - `mcp_own_swap` and `mcp_own_save` are still in the database, and nothing calls them.

@@ -403,7 +403,7 @@ test("a stock count from before the one in use does not take its place, unless t
   assert.equal((await at.post({ file: { name: "MADE-UP-count.csv", text: count(days.new, 9) } })).status, 200);
   const old = { name: "MADE-UP-count-old.csv", text: count(days.old, 40) }, r = await at.post({ file: old });
   assert.equal(r.status, 422);
-  assert.equal(r.data.say, "This count is from May 28, 2026. The one in use is newer, from June 4, 2026, so it stays and nothing changed.");
+  assert.equal(r.data.say, "MADE-UP-count-old.csv: this count is from May 28, 2026. The one in use is newer, from June 4, 2026, so it stays and nothing changed.");
   assert.deepEqual([held(), r.data.pick.older], [[[9, days.new]], true]);
   assert.equal((await at.post({ file: { ...old, picks: { older: "yes" } } })).status, 200);
   assert.deepEqual(held(), [[40, days.old]]);

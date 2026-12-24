@@ -177,7 +177,7 @@ work above.
 - Look: a late customer's invoices show twice on their page.
 - None of it has been tried on a real iPhone or Android phone, only on a phone-sized window.
 - A stock count, a purchase order file and an unpaid invoices report cannot be taken back once dropped in.
-- A file with no invoice numbers keeps a corrected line beside the old one.
+- A file with no invoice numbers that holds only some of its days keeps a corrected line beside the old one, and names both.
 - A supplier's cost loses parts of a cent, so a washer that costs under five cents shows rounded to a whole cent.
 - One item written with two spellings of its code is two rows.
 - "Usually every" and "Usual gap days" look at different numbers of past orders, so they can differ.

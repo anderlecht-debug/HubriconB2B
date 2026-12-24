@@ -314,16 +314,28 @@ async function take(files) {
   return sendPapers(papers);
 }
 /** Files chosen together (last year and this year) are read one after another, and what came of each is said by its name.
- *  One that has a question for the owner stops the line there: the rest go on once it is answered. */
-let rest = [], tellings = [], stillNeeds = null;
-async function sendAll(files) { rest = [...files]; tellings = []; stillNeeds = null; return sendNext(); }
+ *  One that has a question for the owner is set aside until every other is in, then asked about. */
+let rest = [], tellings = [], stillNeeds = null, asks = [], firstPass = false;
+async function sendAll(files) { rest = [...files]; tellings = []; stillNeeds = null; asks = []; firstPass = rest.length > 1; return sendNext(); }
 async function sendNext() {
   while (rest.length) {
-    const file = rest.shift(), many = rest.length || tellings.length;
-    await send(file);
-    if ($(".ow-pick")) return;
-    if (many) tellIt(file.name);
+    const file = rest.shift(), many = rest.length || tellings.length || asks.length, was = asks.length;
+    // one asked about before is read again as things stand now: an answer given since may have settled it
+    await (file.text && file.again ? read(file.name, file.text, { notes: file.notes }) : send(file));
+    if ($(".ow-pick")) { asksLeft(); return; }
+    if (many && asks.length === was) tellIt(file.name);
+    // every file is read first, and only then is anything asked, so leaving at a question loses none of the others
+    if (!rest.length && asks.length) { firstPass = false; rest = asks; asks = []; }
   }
+}
+/** How many more wait behind this question, and which. */
+function asksLeft() {
+  const form = $(".ow-pick");
+  if (!form || !rest.length) return;
+  const p = document.createElement("p");
+  p.className = "ow-note"; p.dataset.asksLeft = "";
+  p.textContent = `${rest.length.toLocaleString("en-US")} more ${rest.length === 1 ? "file waits" : "files wait"} after this one: ${rest.map((f) => f.name).join(", ")}.`;
+  form.append(p);
 }
 function tellIt(name) {
   const said = saidAt();
@@ -354,7 +366,8 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
     seen.stop();
     unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
-    if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
+    if (data.pick && !sittingOnly && firstPass) asks.push({ name, text, notes, again: true });
+    else if (data.pick && !sittingOnly) askColumns(name, text, data.pick, notes);
     return status >= 400 && status < 500;
   }
   view = data.view;
@@ -388,7 +401,7 @@ document.addEventListener("click", async (e) => {
  */
 function askColumns(name, text, pick, notes = []) {
   const at = saidAt();
-  if (!at || !(pick?.missing?.length || pick?.dates || pick?.older || pick?.numbers || pick?.fixes || pick?.back)) return;
+  if (!at || !(pick?.missing?.length || pick?.dates || pick?.older || pick?.numbers || pick?.fixes || pick?.back || pick?.whole)) return;
   const seen = (h) => (h && pick.examples?.[h]?.length ? `For example: ${pick.examples[h].join(" · ")}` : "");
   const row = (k, chosen, none) => `<label class="ob-in"><span class="ob-in-l">Which column ${escHtml(COLUMN[k] ?? `is ${k}`)}?</span><select name="${escHtml(k)}"${none ? "" : " required"}><option value="">${none ?? "Choose a column"}</option>${
     [...new Set(pick.headings)].map((h) => `<option value="${escHtml(h)}"${h === chosen ? " selected" : ""}>${escHtml(h)}</option>`).join("")}</select><span class="ow-help" data-seen>${escHtml(seen(chosen))}</span></label>`;
@@ -398,11 +411,13 @@ function askColumns(name, text, pick, notes = []) {
   // a line with no number that may correct one they sent before (lib/file_history.js)
   const many = (pick.fixes ?? []).length > 1 ? `<p class="ow-row" data-fix-all><button type="button" class="ow-save" value="yes">All ${pick.fixes.length.toLocaleString("en-US")} replace the old ones</button> <button type="button" class="ow-save" value="no">All ${pick.fixes.length.toLocaleString("en-US")} are second ones, count both</button></p>` : "";
   const fixes = many + (pick.fixes ?? []).map((f) => `<label class="ob-in"><span class="ob-in-l">${escHtml(f.said)}</span><select name="fix_${escHtml(f.line)}" required><option value="">Choose one</option>${f.of ? f.of.map((o) => `<option value="${escHtml(o.value)}">It replaces ${escHtml(o.said)}</option>`).join("") : '<option value="yes">The new one replaces the old one</option>'}<option value="no">${f.of ? "It is another one, count them all" : "They are two, count both"}</option><option value="old">${f.of ? `It is ${escHtml(f.of[0].said)}, and that figure is right` : "They are one, and the one I had is right"}</option></select></label>`).join("");
-  // a file that ends before what they have does: what it would change back, line by line, and one answer for all of it
-  const back = pick.back ? `<div class="ob-in"><span class="ob-in-l">${escHtml(pick.back.say)}</span>${pick.back.lines.map((x) => `<p class="ow-help">${escHtml(x)}</p>`).join("")}<select name="back" aria-label="Which figures stand?" required><option value="">Choose one</option><option value="yes">Use this file's figures</option><option value="no">Keep what I have, add only what is new</option></select></div>` : "";
+  // a file with no invoice numbers: whether it holds every sale of its days (lib/file_picture.js)
+  const whole = pick.whole ? `<label class="ob-in"><span class="ob-in-l">${escHtml(pick.whole.say.split("? ")[0])}?</span><select name="whole" required><option value="">Choose one</option><option value="yes">Yes, it takes the place of what I sent for those days</option><option value="no">No, only some of them, so add its lines</option></select></label>` : "";
+  // a file that would change back what they have: each line answered by itself, and one press for all of them
+  const back = pick.back ? `<div class="ob-in" data-back><span class="ob-in-l">${escHtml(pick.back.say)}</span>${pick.back.lines.length > 1 ? '<p class="ow-row"><button type="button" class="ow-save" value="yes">Use this file for all of them</button> <button type="button" class="ow-save" value="no">Keep what I have for all of them</button></p>' : ""}${pick.back.lines.map((x, i) => `<label class="ob-in"><span class="ow-help">${escHtml(x)}</span><select name="back_${escHtml(pick.back.keys[i])}" required><option value="">Choose one</option><option value="yes">This file is right</option><option value="no">What I have is right</option>${pick.back.two[i] ? '<option value="both">They are two sales, count both</option>' : ""}</select></label>`).join("")}</div>` : "";
   // left unanswered, nothing is decided for them, and the box says so
-  const unsaid = fixes || back ? `<p class="ow-note" data-unsaid>If you leave this unanswered, nothing in the file counts and what you had stays as it was. The file waits, and Today says so.</p>` : "";
-  form.innerHTML = dates + fixes + back + unsaid + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + (pick.numbers ? numberChoice(pick) : Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join(""))
+  const unsaid = fixes || back || whole ? `<p class="ow-note" data-unsaid>If you leave this unanswered, nothing in the file counts and what you had stays as it was. The file waits, and Today says so.</p>` : "";
+  form.innerHTML = dates + whole + fixes + back + unsaid + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + (pick.numbers ? numberChoice(pick) : Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join(""))
     // an older stock count: the newer one is in use unless they say this one is right
     + (pick.older ? '<input type="hidden" name="older" value="yes"><button type="submit" class="ws-btn">Use the older one</button> <button type="button" class="ws-btn ws-btn-1" data-pick-drop>Keep the newer one</button>'
       : `<div class="ow-pick-end"${(pick.fixes ?? []).length > 3 ? " data-stays" : ""}>${(pick.fixes ?? []).length > 1 ? '<p class="ow-note" role="status" data-left></p>' : ""}<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button></div>`);
@@ -413,6 +428,7 @@ function askColumns(name, text, pick, notes = []) {
   $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (pick.waits) leaveOut([pick.waits]); if (more) tellIt(name); sendNext(); });
   // one press for all the same: each stays there to be changed by itself
   form.querySelector("[data-fix-all]")?.addEventListener("click", (e) => { if (e.target.value) for (const s of form.querySelectorAll('select[name^="fix_"]')) s.value = e.target.value; left(); });
+  form.querySelector("[data-back]")?.addEventListener("click", (e) => { if (e.target.value && e.target.matches("button")) for (const s of form.querySelectorAll('select[name^="back_"]')) s.value = e.target.value; });
   form.addEventListener("change", (e) => {
     left(); const s = e.target.closest("label")?.querySelector("[data-seen]"); if (s) s.textContent = seen(e.target.value); });
   form.addEventListener("submit", async (e) => {

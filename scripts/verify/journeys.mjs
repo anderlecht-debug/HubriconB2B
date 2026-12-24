@@ -1373,7 +1373,7 @@ await context.setOffline(true);
       await page.locator("input[type=file]").first().setInputFiles({ name: "count-may.csv", mimeType: "text/csv", buffer: Buffer.from("Product Code,Product,On Hand,Count Date\nHX-1,Hex cap screw,90,2026-05-01\n") });
       await page.getByRole("button", { name: "Keep the newer one" }).waitFor();
       const older = await page.locator("[data-said]").first().innerText();
-      check("an older count is said to be older", older === "This count is from May 1, 2026. The one in use is newer, from June 1, 2026, so it stays and nothing changed.", older);
+      check("an older count is said to be older", older === "count-may.csv: this count is from May 1, 2026. The one in use is newer, from June 1, 2026, so it stays and nothing changed.", older);
       await shot("older");
       await page.getByRole("button", { name: "Use the older one" }).click();
       await page.waitForFunction(() => /I read 1 line of your stock count/.test(document.querySelector("[data-said]")?.textContent ?? ""));

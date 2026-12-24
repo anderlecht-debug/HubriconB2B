@@ -395,7 +395,8 @@ are shown along the top, and each is finished by something that happened (`lib/o
 - What could be read wrongly in silence is checked (`lib/importer.js`): the lines against the report's own total, an
   invoice's total repeated on each line, a customer's sub-customers, and dates that read either way, which the owner is
   asked about once. What was read opens to what they sold, a year at a time, for them to set against what they know.
-- Several files chosen together are read one after another. Words that ask for nothing ("no idea") are met with the lists
+- Several files chosen together are all read and kept first. Those with a question wait until the last is in, then are asked about one by
+  one, with how many wait and which. Leaving at a question loses none of the others. Words that ask for nothing ("no idea") are met with the lists
   made from their files, and the box is never the only way on.
 - "Open Today now" is there from the first file on. Nobody has to finish.
 - In a setup sitting (`lib/sitting.js`) the owner sends files and looks. Saying a gap, a join, Build and Turn it on wait

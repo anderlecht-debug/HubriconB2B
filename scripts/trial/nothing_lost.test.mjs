@@ -24,7 +24,7 @@ async function company() {
     const r = await app.fetch(new Request(`${AT}/api/owner`, { method: "POST", headers: { cookie, origin: AT, "content-type": "application/json" }, body: JSON.stringify(body) }));
     return { status: r.status, data: await r.json() };
   };
-  return { post, inputs: () => app.store.inputs(app.id) };
+  return { post, inputs: () => app.store.inputs(app.id), passed: async () => app.store.logs.filter((l) => l.what === "file_passed").map((l) => l.detail) };
 }
 
 /** What a column of theirs holds, by the week, the customer and the line: only the last is the invoice's number. */
@@ -70,19 +70,21 @@ async function shop(seed) {
       // the owner sees each line in doubt, and says of every one whether it is the same
       for (const x of pick?.fixes ?? []) { const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [0, x.line]; allowed.push({ line: (at ? took[at - 1] : f)[line - 2], yes }); picks[`fix_${x.line}`] = yes ? "yes" : "no"; }
       // and of a file that ends before what they have, whether its figures stand
+      // and of a file with no numbers, whether it holds every sale of its days
+      if (pick?.whole) picks.whole = yes ? "yes" : "no";
       if (pick?.back) { picks.back = yes ? "yes" : "no"; if (yes) allowed.push(...f.map((line) => ({ line, yes }))); else declined.push(...f); }
       r = await co.post({ file: { name, text, picks } });
     }
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
     sent.push(...f); took.push(f);
-    const { rows } = await co.inputs(), all = rows.flatMap((x) => [x, ...beside(x)]), clear = columns[0] === "Invoice No";
+    const { rows } = await co.inputs(), all = rows.flatMap((x) => [x, ...beside(x), ...(x.out ?? []).flatMap((o) => [o, ...beside(o)])]), clear = columns[0] === "Invoice No";
     for (const x of sent) if (!declined.some((y) => same(x, y))) assert.ok(all.some((y) => same(x, y)), `${told}, file ${n}: ${x.who}, ${x.when} for $${x.cents / 100} is nowhere`);
     for (const x of rows) {
       const chain = [x, ...beside(x)];
       for (let c = 1; c < chain.length; c++) {
         const took = chain[c - 1], o = chain[c], apart = Math.abs(Date.parse(took.when) - Date.parse(o.when)) / 86400000;
         const plain = took.invoice === o.invoice && took.who === o.who && (apart === 0 || (clear && apart <= 7));
-        assert.ok(plain || allowed.some((a) => a.yes && same(a.line, took)), `${told}, file ${n}: ${o.who}, ${o.when} for $${o.cents / 100} left the sums with no word`);
+        assert.ok(plain || (yes && !took.invoice) || allowed.some((a) => a.yes && same(a.line, took)), `${told}, file ${n}: ${o.who}, ${o.when} for $${o.cents / 100} left the sums with no word`);
       }
     }
   }
@@ -110,7 +112,7 @@ function books(seed) {
   let no = 1000, id = 0;
   const all = [], qtys = () => 2 + roll.of(20);
   for (let k = 0; k < 6; k++) for (const [i, who] of WHO.entries()) {
-    const when = later("2026-03-02", k * 7 + i), paid = roll.is(0.5) ? later(when, 2 + roll.of(6)) : null, inv = { no: `INV-${++no}`, who, when, mark: `C-10${i}` }, what = roll.one(THINGS);
+    const when = later("2026-03-02", k * 7 + i), paid = roll.is(0.5) ? later(when, 2 + roll.of(26)) : null, inv = { no: `INV-${++no}`, who, when, mark: `C-10${i}` }, what = roll.one(THINGS);
     const add = (x) => { const l = { ...inv, id: ++id, what, qty: qtys(), paid, at: k, ...x }; all.push(l); return l; }, first = add({});
     if (roll.is(0.2)) add({ qty: first.qty + 1 + roll.of(5) });                                  // the same item twice on it
     if (roll.is(0.3)) add({ what: THINGS[(THINGS.indexOf(what) + 1) % 3] });
@@ -118,9 +120,13 @@ function books(seed) {
     // one credit, or two on one invoice, under its number or one of their own, the same day or later
     if (roll.is(0.25)) for (let c = 0, n = roll.one([1, 1, 2]), own = roll.is(0.5); c < n; c++) add({ no: own ? `CR-${++no}` : inv.no, when: later(when, roll.of(3) + c * 3), qty: -1 - c, paid: null, credit: true });
     // put right the week after
-    if (plan !== "cut" && k < 5 && roll.is(0.2)) first.next = { qty: first.qty + 30 };
+    if (plan !== "cut" && k < 5 && roll.is(0.2)) {
+      first.next = { qty: first.qty + 30 };
+      // and, as often, the whole invoice dated again some days on
+      if (roll.is(0.5)) { const by = 1 + roll.of(12); for (const l of all) if (l.no === first.no && !l.credit) l.moved = by; }
+    }
   }
-  const on = (l, k) => ({ ...l, qty: l.next && k > l.at ? l.next.qty : l.qty, paid: l.paid });
+  const on = (l, k) => ({ ...l, qty: l.next && k > l.at ? l.next.qty : l.qty, when: l.moved && k > l.at ? later(l.when, l.moved) : l.when, paid: l.paid && l.moved && k > l.at ? later(l.paid, l.moved) : l.paid });
   const byDay = (xs) => xs.sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : a.no < b.no ? -1 : a.no > b.no ? 1 : a.id - b.id));
   let files;
   if (plan === "cut") {
@@ -128,37 +134,62 @@ function books(seed) {
     const list = byDay([...all]);
     files = []; for (let at = 0; at < list.length;) { const n = 6 + roll.of(9); files.push(list.slice(at, at + n)); at += n; }
   } else files = Array.from({ length: 7 }, (_, k) => {
-    const mine = all.filter((l) => (plan === "since" ? l.at === k || (all.some((x) => x.no === l.no && x.next) && l.at === k - 1) : l.at === k || l.at === k - 1 || (plan === "two" && l.at === k - 2)));
-    return byDay(mine.map((l) => on(l, k)));
+    // what changed since the last one, or every sale dated in the last weeks, by the day each has now
+    const first = later("2026-03-02", (k - (plan === "two" ? 2 : 1)) * 7), last = later("2026-03-02", k * 7 + 6), day = (l) => on(l, k).when;
+    const mine = all.filter((l) => l.at <= k && (plan === "since" ? l.at === k || (all.some((x) => x.no === l.no && x.next) && l.at === k - 1) : day(l) >= first && day(l) <= last));
+    return Object.assign(byDay(mine.map((l) => on(l, k))), { k });
   }).filter((f) => f.length);
+  /** Every sale there was between two days when file f was made. */
+  const then = (f, from, to) => (f.k == null ? all : all.filter((l) => l.at <= f.k).map((l) => on(l, f.k))).filter((l) => l.when >= from && l.when <= to);
   const heading = number === "clear" ? "Invoice No" : number === "weak" ? roll.one(["No", "Doc No"]) : null;
-  return { told: `books ${seed}: ${number}${other ? " and their customer number" : ""}, ${plan}`, heading, other, files, truth: all.map((l) => on(l, 9)), roll };
+  return { told: `books ${seed}: ${number}${other ? " and their customer number" : ""}, ${plan}`, heading, other, files, then, truth: all.map((l) => on(l, 9)), roll };
 }
+const AMOUNT = /(-?\$[\d,.]+\d)(?: on ([A-Z][a-z]{2} \d+, \d{4}))?/g, iso = (s) => new Date(`${s} 12:00 UTC`).toISOString().slice(0, 10);
 async function trueShop(seed) {
-  const { told, heading, other, files, truth } = books(seed), co = await company(), sent = [];
+  const { told, heading, other, files, truth, then, roll } = books(seed), co = await company(), sent = [], took = [];
   const head = ["Customer", "Invoice Date", "Paid Date", "Product", "Qty", "Unit Price", "Amount", ...(heading ? [heading] : []), ...(other ? ["Ref"] : [])];
-  for (const [n, f] of files.entries()) {
-    const name = `${n}.csv`, text = [head, ...f.map((x) => [x.who, x.when, x.paid ?? "", x.what, x.qty, 10, x.qty * 10, ...(heading ? [x.no] : []), ...(other ? [x.mark] : [])])].map((r) => r.join(",")).join("\n");
-    let r = await co.post({ file: { name, text } });
-    for (let t = 0; !r.data.moved && t < 6; t++) {
-      const { pick } = r.data, picks = { ...pick?.picks };
-      if (pick?.numbers) { picks.numbers = "yes"; if (heading && pick.headings.includes(heading)) picks[Object.keys(pick.also)[0]] = heading; }
-      for (const x of pick?.fixes ?? []) {
-        const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [n + 1, x.line], mine = files[at - 1][line - 2], had = /you had (.+?\d{4})\./.exec(x.said)[1];
-        const is = ([, was, on]) => { const day = new Date(`${on} 12:00 UTC`).toISOString().slice(0, 10); return sent.some((y) => y.id === mine.id && y.when === day && y.qty * 1000 === usd(was)); };
-        // of several it may be, the one it is
-        const one = (x.of ?? [{ value: "yes", said: had }]).find((o) => is(/(-?\$[\d,.]+\d) on ([A-Z][a-z]{2} \d+, \d{4})/.exec(o.said)));
-        picks[`fix_${x.line}`] = one?.value ?? "no";
-      }
-      if (pick?.back) picks.back = "yes";
-      r = await co.post({ file: { name, text, picks } });
+  const says = (l, m, day) => l.qty * 1000 === usd(m) && (!day || l.when === iso(day));
+  const text = (f) => [head, ...f.map((x) => [x.who, x.when, x.paid ?? "", x.what, x.qty, 10, x.qty * 10, ...(heading ? [x.no] : []), ...(other ? [x.mark] : [])])].map((r) => r.join(",")).join("\n");
+  const answers = (pick, f) => {
+    // each line as the newest of the files here has it
+    const picks = { ...pick?.picks }, now = new Map([...took, f].sort((a, b) => (a.k ?? 0) - (b.k ?? 0)).flatMap((x) => x.map((l) => [l.id, l]))), stands = (l) => { const n = now.get(l.id); return n.qty === l.qty && n.when === l.when; };
+    if (pick?.numbers) { picks.numbers = "yes"; if (heading && pick.headings.includes(heading)) picks[Object.keys(pick.also)[0]] = heading; }
+    if (pick?.whole) { const has = new Set(f.map((l) => l.id)); picks.whole = then(f, pick.whole.from, pick.whole.to).every((l) => has.has(l.id)) ? "yes" : "no"; }
+    for (const x of pick?.fixes ?? []) {
+      const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [0, x.line], mine = (at ? took[at - 1] : f)[line - 2], had = /you had (.+?\d{4})\./.exec(x.said)[1];
+      const is = ([[, was, on]]) => sent.some((y) => y.id === mine.id && says(y, was, on));
+      // of several it may be, the one it is
+      const one = (x.of ?? [{ value: "yes", said: had }]).find((o) => is([...o.said.matchAll(AMOUNT)]));
+      picks[`fix_${x.line}`] = !one ? "no" : stands(mine) ? one.value : "old";
     }
+    // a file that ends before what they have: each line by itself
+    pick?.back?.lines.forEach((s, i) => {
+      const [[, a, on], b] = [...s.matchAll(AMOUNT)], of = (l) => s.startsWith(`${l.who}, ${l.what}`) && (!/, [A-Z]+-\d+:/.test(s) || s.includes(`, ${l.no}:`)), was = sent.filter((l) => of(l) && says(l, a, on)), mine = b ? f.filter((l) => of(l) && says(l, b[1], b[2])) : [];
+      const good = mine.some(stands), kept = was.some((l) => stands(l) && !mine.some((m) => m.id === l.id));
+      picks[`back_${pick.back.keys[i]}`] = good && kept && pick.back.two[i] ? "both" : good ? "yes" : b || kept ? "no" : "yes";
+    });
+    return picks;
+  };
+  const send = async (f, n, wait) => {
+    const name = `${n}.csv`, body = text(f);
+    let r = await co.post({ file: { name, text: body } });
+    if (wait && !r.data.moved) return false;
+    for (let t = 0; !r.data.moved && t < 6; t++) r = await co.post({ file: { name, text: body, picks: answers(r.data.pick, f) } });
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
-    sent.push(...f);
-  }
-  const is = await co.inputs(), line = (x) => [x.who, x.when, x.what, x.cents ?? x.qty * 1000, x.paid ?? ""].join("|");
+    sent.push(...f); took.push(f);
+    return true;
+  };
+  // one after another, or all dropped at once: those asked about wait until every other is in
+  const left = [...files.entries()], once = roll.is(0.3), wait = [];
+  if (once) for (const [n, f] of left.splice(0)) if (!(await send(f, n, true))) wait.push([n, f]);
+  for (const [n, f] of [...left, ...wait]) await send(f, n);
+  const is = await co.inputs(), line = (x) => [x.who, x.when, x.what, x.cents ?? x.qty * 1000].join("|");
   const list = (xs) => xs.map(line).sort(), got = list(is.rows), want = list(truth), only = (a, b) => { const left = [...b]; return a.filter((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); return i < 0; }); };
-  assert.ok(String(got) === String(want), `${told}: too many ${only(got, want).slice(0, 3)}; missing ${only(want, got).slice(0, 3)}`);
+  // what no answer could settle is named, with its amounts, on the page of the file it came in
+  const named = new Set((await co.passed()).flatMap((p) => (p.beside?.twice ?? []).flatMap((x) => [...x.now, ...x.was].map((y) => line({ ...y, who: x.who, when: y.day })))));
+  const off = [...only(got, want), ...only(want, got)], quiet = heading ? off : off.filter((x) => !named.has(x));
+  assert.deepEqual(quiet, [], `${told}${once ? ", all at once" : ""}: wrong and nobody told`);
+  if (off.length) return;
   const owes = new Map(ontologyOf(is).things("customer").map((c) => [c._title, c.open_usd ?? 0]));
   for (const who of WHO) assert.equal(owes.get(who), owed(truth.filter((x) => x.who === who).map((x) => ({ ...x, cents: x.qty * 1000 }))), `${told}: what ${who} owes`);
 }
