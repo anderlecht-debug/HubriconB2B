@@ -88,8 +88,8 @@ dollars. One press opens every order on one screen.
     their usual order day has gone by. Then it asks what there is besides the orders on file. An answer holds the day it is
     given: a day later enough had been ordered since to put 1 shop in 40 wrong [measured: on invented shops] [count]. After that it
     is asked again, with what was said, and an old answer is never shown as what is on order.
-  - *The shelf*, once a count sheet, where it doesn't say its unit and holds what is bought by the case: whether the count is in
-    singles or in cases, with a few of its own lines read both ways. "It's mixed" opens those items only. A newer count is asked about
+  - *The shelf*, once a count sheet, where it doesn't say its unit and holds what is bought by the case, or sold by it: whether the
+    count is in singles or in cases, with a few of its own lines read both ways. "It's mixed" opens those items only. A newer count is asked about
     again. A "Count Unit" heading and "CS" are answers.
   - *The unit*, once an item. A column called Pack Size, Case Qty, Qty Per, Inner and the like is an answer. An item with plenty even
     if theirs hold the fewest they could is not asked about.
@@ -151,7 +151,7 @@ dollars. One press opens every order on one screen.
   to that bill. One never billed is held to the largest bill of its supplier.
 - **A count in another unit than the sales is named** [sourced: lib/stock.js countFits]. Going back from the count by what came and what sold says how many were there
   each evening before a lot came. Many lots and weeks of it left every time, and it was likely counted in smaller ones; far fewer than none, and more was
-  there than the count says. Goods sold by the case and counted in single ones, with nothing on the sheet that says so, can still pass unseen.
+  there than the count says. Where the sales name the case, a count that names no unit is asked about instead (above). Goods sold by the case on files that never name a unit can still pass unseen.
 - Where the owner sends no purchase orders for a supplier, one line says goods that came and aren't billed yet aren't counted,
   and goods billed after the count may be counted twice. The screen asks in that supplier's block, once, how many days after the goods they bill (`bill_days`, none for the same day). A line says it too
   only where goods that may be counted twice would change its order several times over [sourced: lib/stock.js TWICE], or have
