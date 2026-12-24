@@ -228,3 +228,16 @@ test("an invoice billed over two days, one of them paid, still owes the other", 
   await co.send("b.csv", csv(CLEAR, [bill("Ash Mill", 101, "2026-05-12", "Nut", 4), bill("Bay Cab", 105, "2026-05-13", "Pin", 1, "2026-05-14")]));
   assert.equal(owedOf(await co.inputs()), 40);
 });
+
+test("one export read by one column a week and by another the next is one export: a week in both files counts once", async () => {
+  // under No, a job four weeks long: alone each week holds, two weeks in one file don't, and Doc is read instead
+  const co = await company(), what = (k, i) => `J-24${i},,INV-${1000 + k * 10 + i}`.split(",,"), one = (k) => week(k, () => "").map((x, i) => ({ ...x, row: [...x.row.slice(0, 8), ...what(k, i)] }));
+  const head = [...SALES, "No", "Doc"], first = one(0), next = one(1);
+  await co.send("week-0.csv", csv(head, first.map((x) => x.row)));
+  assert.equal((await co.inputs()).rows[0].invoice, "J-240");
+  await co.send("weeks-0-1.csv", csv(head, [...first, ...next].map((x) => x.row)));
+  const { rows } = await co.inputs();
+  assert.equal(co.asked.length, 0);
+  assert.equal(rows.length, 8, "the first week is counted once");
+  assert.ok(rows.every((r) => /^INV-/.test(r.invoice)), "every line is read by the column that holds");
+});
