@@ -24,7 +24,7 @@ async function company() {
     const r = await app.fetch(new Request(`${AT}/api/owner`, { method: "POST", headers: { cookie, origin: AT, "content-type": "application/json" }, body: JSON.stringify(body) }));
     return { status: r.status, data: await r.json() };
   };
-  return { post, inputs: () => app.store.inputs(app.id), passed: async () => app.store.logs.filter((l) => l.what === "file_passed").map((l) => l.detail) };
+  return { post, inputs: () => app.store.inputs(app.id) };
 }
 
 /** What a column of theirs holds, by the week, the customer and the line: only the last is the invoice's number. */
@@ -177,7 +177,16 @@ async function trueShop(seed) {
     for (let t = 0; !r.data.moved && t < 6; t++) r = await co.post({ file: { name, text: body, picks: answers(r.data.pick, f) } });
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
     sent.push(...f); took.push(f);
+    for (const p of r.data.read.sales?.pairs ?? []) assert.equal((await co.post({ sale: { kind: "invoices", id: p.id, is: oneOrTwo(p), today: "2026-06-15" } })).status, 200);
     return true;
+  };
+  // of a sale that may be one they had: is any line of it the same line, on both days, and which of the two stands
+  const ids = (p, what, x) => sent.filter((l) => l.who === p.who && l.what === what && l.when === x.day && l.qty * 1000 === x.cents).map((l) => l.id), end = (id) => [...took].sort((a, b) => (a.k ?? 0) - (b.k ?? 0)).flat().findLast((l) => l.id === id);
+  const oneOrTwo = (p) => {
+    const both = (l, x) => { const now = ids(p, l.what, l.now); return ids(p, l.what, x).find((id) => now.includes(id)); }, or = (p.or ?? []).findIndex((x) => both(p.lines[0], x) != null);
+    if (or >= 0) return `or${or}`;
+    const l = p.lines.find((y) => both(y, y.was) != null);
+    return !l ? "two" : p.either && end(both(l, l.was)).when === l.was.day && end(both(l, l.was)).qty * 1000 === l.was.cents ? "old" : "one";
   };
   // one after another, or all dropped at once: those asked about wait until every other is in
   const left = [...files.entries()], once = roll.is(0.3), wait = [];
@@ -185,11 +194,12 @@ async function trueShop(seed) {
   for (const [n, f] of [...left, ...wait]) await send(f, n);
   const is = await co.inputs(), line = (x) => [x.who, x.when, x.what, x.cents ?? x.qty * 1000].join("|");
   const list = (xs) => xs.map(line).sort(), got = list(is.rows), want = list(truth), only = (a, b) => { const left = [...b]; return a.filter((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); return i < 0; }); };
-  // what no answer could settle is named, with its amounts, on the page of the file it came in
-  const named = new Set((await co.passed()).flatMap((p) => (p.beside?.twice ?? []).flatMap((x) => [...x.now, ...x.was].map((y) => line({ ...y, who: x.who, when: y.day })))));
-  const off = [...only(got, want), ...only(want, got)], quiet = heading ? off : off.filter((x) => !named.has(x));
-  assert.deepEqual(quiet, [], `${told}${once ? ", all at once" : ""}: wrong and nobody told`);
-  if (off.length) return;
+  // the one thing no file can show, and no question can ask without asking of every order: a sale of one item with no number, moved to
+  // another day and at another figure too, looks just like that customer's next one (docs/build/ONTOLOGY.md, "A file with no numbers")
+  const next = (x) => !heading && sent.some((l) => { const now = truth.find((t) => t.id === l.id); return line(l) === x && now.when !== l.when && now.qty !== l.qty && sent.every((y) => y.no !== l.no || y.credit || y.id === l.id || y.when !== l.when); });
+  const extra = only(got, want), cant = extra.filter(next), off = [...extra.filter((x) => !next(x)), ...only(want, got)];
+  assert.deepEqual(off, [], `${told}${once ? ", all at once" : ""}: wrong and nobody told`);
+  if (cant.length) return;
   const owes = new Map(ontologyOf(is).things("customer").map((c) => [c._title, c.open_usd ?? 0]));
   for (const who of WHO) assert.equal(owes.get(who), owed(truth.filter((x) => x.who === who).map((x) => ({ ...x, cents: x.qty * 1000 }))), `${told}: what ${who} owes`);
 }

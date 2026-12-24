@@ -589,9 +589,20 @@ more is left than is known, or stands over a payment known. Every corrected line
 **A file with no numbers** (`lib/file_picture.js`, 2026-12-24). Nothing in it says which line is which, so lines are not set against each
 other. It is a picture of its days, and they are asked once: "Does this file hold every sale from Feb 1 to Feb 28?" (`pick.whole`).
 Yes: it takes the place of what those days held, and the file's page lists what went and what came, by customer. No: its lines are added,
-one just the same counted once, and the page says which customers may be counted twice. The answer is remembered for files with the same
-headings (`setup.pictures`), and asked again where a yes would take a line out, or move one a week or more. No line outside the file's own days ever goes; one there that looks like the same sale is named. What went is kept with the
-file (`out`) and comes back when the file is taken out.
+and one just the same counted once. Under the question they are told the surest way: export every sale for those days and drop that in
+instead, or turn on the invoice number column. The answer is remembered for files with the same headings (`setup.pictures`), and asked again
+where a yes would take a line out, or move one a week or more. No line outside the file's own days ever goes. What went is kept with the file
+(`out`) and comes back when the file is taken out.
+**One sale, or two?** (`lib/one_sale.js`, `setup.sales`). A sale put right or moved in such a file can't be told from a new one, so of each
+new sale the likeliest one they had is asked about, the best fit of the whole file first (`twiceOf`). One press: "One sale" and the newer takes
+the place, with the payment known of the other, or "Two sales" and it is never asked again. Undo brings either back. Until then both count,
+and the question stands under the upload, on the file's page, on that customer's or supplier's page and beside their statement. "Who owes me
+money" and their own AI say in one line whose it is. Two amounts more than 12 times apart are never offered, unless the rest of that day's
+sale is there unchanged.
+What it can't see: one item sold by itself, moved some days and put right to another figure too, looks just like that customer's next order.
+It is asked about only in a file that has a likelier pair. Asking of each one would ask about every regular order.
+**An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
+are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
 sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
 **Worked out afresh.** Where a column only may be the number, each line carries which line of which file said it (`h`, `lib/file_trail.js`), and

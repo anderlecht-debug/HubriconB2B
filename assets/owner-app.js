@@ -346,6 +346,7 @@ function tellIt(name) {
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
 async function read(name, text, { sittingOnly = false, picks = null, notes = [] } = {}) {
   $(".ow-pick")?.remove();
+  $("[data-sales-read]")?.remove();
   saidAt()?.classList.remove("is-unread");
   const line = $("[data-live]");
   const count = $("[data-count]");
@@ -377,12 +378,31 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   seen.stand(data.moved, { open: !sitLoad() });   // a setup sitting looks at nothing of the map (lib/sitting.js), so it is offered no way there
   const told = saidAt();
   if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
+  salesAsked(data.read.sales?.html);
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
   if (told && stillNeeds && !rest.length && !tellings.length) told.textContent += ` ${stillNeeds}`;
   const c = $("[data-count]");
   if (c) c.textContent = `${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} read`;
   return true;
 }
+
+/** Sales that may be ones they had already, under what the file said: one press each (lib/one_sale.js). */
+function salesAsked(html) {
+  $("[data-sales-read]")?.remove();
+  if (html) saidAt()?.insertAdjacentHTML("afterend", `<div class="os-read" data-sales-read>${html}</div>`);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-sale]");
+  if (!b) return;
+  const read = Boolean(b.closest("[data-sales-read]")), at = () => $(read ? "[data-sales-read] [data-sale-said]" : "[data-sale-said]"), all = [...b.closest("[data-sales]").querySelectorAll("[data-sale]")];
+  for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", { sale: { kind: b.dataset.saleKind, id: b.dataset.sale, is: b.dataset.saleIs, today: today() } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); if (read) salesAsked(data.html); $("[data-sales] [data-sale]")?.focus({ preventScroll: true }); }
+  else for (const x of all) x.disabled = false;
+  const said = at();
+  if (said) { said.hidden = false; said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again."); }
+});
 
 const COLUMN = { who: "is the customer", when: "is the invoice date", what: "is the product", cents: "is the amount of the line", qty: "says how many were sold", unitCents: "is the price of one", invoice: "is the invoice number", bill: "is the bill number", po: "is the order number" };
 const escHtml = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -412,9 +432,9 @@ function askColumns(name, text, pick, notes = []) {
   const many = (pick.fixes ?? []).length > 1 ? `<p class="ow-row" data-fix-all><button type="button" class="ow-save" value="yes">All ${pick.fixes.length.toLocaleString("en-US")} replace the old ones</button> <button type="button" class="ow-save" value="no">All ${pick.fixes.length.toLocaleString("en-US")} are second ones, count both</button></p>` : "";
   const fixes = many + (pick.fixes ?? []).map((f) => `<label class="ob-in"><span class="ob-in-l">${escHtml(f.said)}</span><select name="fix_${escHtml(f.line)}" required><option value="">Choose one</option>${f.of ? f.of.map((o) => `<option value="${escHtml(o.value)}">It replaces ${escHtml(o.said)}</option>`).join("") : '<option value="yes">The new one replaces the old one</option>'}<option value="no">${f.of ? "It is another one, count them all" : "They are two, count both"}</option><option value="old">${f.of ? `It is ${escHtml(f.of[0].said)}, and that figure is right` : "They are one, and the one I had is right"}</option></select></label>`).join("");
   // a file with no invoice numbers: whether it holds every sale of its days (lib/file_picture.js)
-  const whole = pick.whole ? `<label class="ob-in"><span class="ob-in-l">${escHtml(pick.whole.say.split("? ")[0])}?</span><select name="whole" required><option value="">Choose one</option><option value="yes">Yes, it takes the place of what I sent for those days</option><option value="no">No, only some of them, so add its lines</option></select></label>` : "";
+  const whole = pick.whole ? `<label class="ob-in"><span class="ob-in-l">${escHtml(pick.whole.say.split("? ")[0])}?</span><select name="whole" required><option value="">Choose one</option><option value="yes">Yes, it takes the place of what I sent for those days</option><option value="no">No, only some of them, so add its lines</option></select><span class="ow-help">${escHtml(pick.whole.help)}</span></label>` : "";
   // a file that would change back what they have: each line answered by itself, and one press for all of them
-  const back = pick.back ? `<div class="ob-in" data-back><span class="ob-in-l">${escHtml(pick.back.say)}</span>${pick.back.lines.length > 1 ? '<p class="ow-row"><button type="button" class="ow-save" value="yes">Use this file for all of them</button> <button type="button" class="ow-save" value="no">Keep what I have for all of them</button></p>' : ""}${pick.back.lines.map((x, i) => `<label class="ob-in"><span class="ow-help">${escHtml(x)}</span><select name="back_${escHtml(pick.back.keys[i])}" required><option value="">Choose one</option><option value="yes">This file is right</option><option value="no">What I have is right</option>${pick.back.two[i] ? '<option value="both">They are two sales, count both</option>' : ""}</select></label>`).join("")}</div>` : "";
+  const back = pick.back ? `<div class="ob-in" data-back><span class="ob-in-l">${escHtml(pick.back.say)}</span>${pick.back.lines.length > 1 ? '<p class="ow-row"><button type="button" class="ow-save" value="yes">Use this file for all of them</button> <button type="button" class="ow-save" value="no">Keep what I have for all of them</button></p>' : ""}${pick.back.lines.map((x, i) => `<label class="ob-in"><span class="ow-help">${escHtml(x)}</span><select name="back_${escHtml(pick.back.keys[i])}" required><option value="">Choose one</option><option value="yes">This file is right</option><option value="no">What I have is right</option>${pick.back.two[i] ? '<option value="both">Both are real, count both</option>' : ""}</select></label>`).join("")}</div>` : "";
   // left unanswered, nothing is decided for them, and the box says so
   const unsaid = fixes || back || whole ? `<p class="ow-note" data-unsaid>If you leave this unanswered, nothing in the file counts and what you had stays as it was. The file waits, and Today says so.</p>` : "";
   form.innerHTML = dates + whole + fixes + back + unsaid + pick.missing.map((k) => row(k, pick.suggest?.[k])).join("") + (pick.numbers ? numberChoice(pick) : Object.entries(pick.also ?? {}).map(([k, h]) => row(k, h, "Leave it out")).join(""))

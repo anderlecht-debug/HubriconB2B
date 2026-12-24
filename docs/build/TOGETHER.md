@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/file_picture.js`, `lib/paid_day.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/file_picture.js`, `lib/one_sale.js`, `lib/paid_day.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched

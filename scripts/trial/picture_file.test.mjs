@@ -38,15 +38,57 @@ test("a file with no numbers is asked about once: yes takes the place of its day
   assert.equal((await co.lines()).length, 5);
 });
 
-test("no adds its lines, and says which customers may be counted twice; the answer is remembered for files laid out alike", async () => {
+/** Some sales of those days, Bay Cab's two days on at another figure. */
+const SOME = NOW.replace("02-09", "02-07");
+const waits = (r) => r.data.read.sales.pairs.map((p) => [p.who, ...p.lines.map((l) => `${l.what} ${l.was.day.slice(5)} ${l.was.cents / 100} > ${l.now.day.slice(5)} ${l.now.cents / 100}`)]);
+const said = (co, r, is, n = 0) => co.post({ sale: { kind: "invoices", id: r.data.read.sales.pairs[n].id, is, today: "2026-06-15" } });
+test("no adds its lines, and each sale that may be one they had is asked about on the page they are on; the answer is remembered for files laid out alike", async () => {
   const co = await company();
   await co.file("feb.csv", FEB);
-  const r = await co.file("some.csv", NOW, { whole: "no" });
+  const r = await co.file("some.csv", SOME, { whole: "no" });
   assert.equal(r.status, 200);
   assert.equal((await co.lines()).length, 8);
-  assert.match(r.data.read.notes.join(" "), /Your total may be too high\. These may be one sale, and both count: Bay Cab, \$70\.00 on Feb 5, 2026 and \$80\.00 on Feb 9, 2026/);
-  assert.deepEqual(co.passed().beside.twice.map((x) => x.who), ["Bay Cab"]);
+  assert.deepEqual(waits(r), [["Bay Cab", "Nut 02-05 70 > 02-07 80"]]);
+  assert.match(r.data.read.sales.html, /you had \$70\.00 on Feb 5, 2026, and some\.csv has \$80\.00 on Feb 7, 2026/);
   assert.equal((await co.file("more.csv", csv([line("Ash Mill", "02-10", "Bolt", 4), line("Cole Fab", "02-26", "Pin", 1)]))).status, 200, "not asked again");
+});
+
+test("the question stays on that customer's page and in who owes me money until it is answered: one press, and one to undo", async () => {
+  const co = await company();
+  const paid = (text) => text.replace("2026-02-02,,", "2026-02-02,2026-02-09,");   // one paid, so there is a statement to print
+  await co.file("feb.csv", paid(FEB));
+  const r = await co.file("some.csv", paid(SOME), { whole: "no" }), asks = "q=who owes me money", key = (who) => ontologyOf(inputs).things("customer").find((c) => c._title === who)._key, inputs = await co.inputs(), at = `thing=customer&key=${encodeURIComponent(key("Bay Cab"))}`;
+  const on = async (q) => /This may be one sale, counted twice\./.test(await co.page(q));
+  assert.deepEqual([await on(at), await on(`${at}&doc=statement`), await on(`thing=customer&key=${encodeURIComponent(key("Ash Mill"))}`), await on("moved=last")], [true, true, false, true]);
+  assert.match(await co.page(asks), /1 sale may be counted twice, for Bay Cab, so the total may be too high/);
+  const before = await co.owes(), one = await said(co, r, "one");
+  assert.equal(one.status, 200);
+  assert.match(one.data.said, /^One sale: Bay Cab, \$80\.00 on Feb 7, 2026\. \$70\.00 on Feb 5, 2026 no longer counts\.$/);
+  assert.equal(await co.owes(), before - 70);
+  assert.equal(await on(at), false);
+  assert.doesNotMatch(await co.page(asks), /counted twice/);
+  assert.equal((await said(co, r, "two")).status, 409, "answered already");
+  assert.equal((await said(co, r, "undo")).status, 200);
+  assert.deepEqual([await co.owes(), await on(at)], [before, true]);
+});
+
+test("two sales are kept, and never asked about again, whichever file brings them", async () => {
+  const co = await company();
+  await co.file("feb.csv", FEB);
+  const r = await co.file("some.csv", SOME, { whole: "no" });
+  assert.equal((await said(co, r, "two")).status, 200);
+  assert.equal((await co.lines()).length, 8);
+  for (const [name, text] of [["some again.csv", SOME], ["feb again.csv", FEB]]) { const x = await co.file(name, text); assert.deepEqual([x.status, x.data.read.sales?.pairs ?? []], [200, []]); }
+  assert.equal((await co.lines()).length, 8);
+});
+
+test("a sale they said is one stays one when the old file comes again", async () => {
+  const co = await company();
+  await co.file("feb.csv", FEB);
+  await said(co, await co.file("some.csv", SOME, { whole: "no" }), "one");
+  const had = await co.lines();
+  assert.equal((await co.file("feb again.csv", FEB)).status, 200);
+  assert.deepEqual(await co.lines(), had);
 });
 
 test("a yes is remembered, and asked again where it would take a line out", async () => {
@@ -60,13 +102,13 @@ test("a yes is remembered, and asked again where it would take a line out", asyn
   assert.ok(part.status === 422 && part.data.pick.whole, "a file of one customer is asked about again");
 });
 
-test("where a file has no numbers and a line outside its days looks like the same sale, that line stays and is named", async () => {
+test("where a file has no numbers and a sale outside its days looks like the same one, that sale stays and is asked about", async () => {
   const co = await company();
   await co.file("feb.csv", FEB);
-  const r = await co.file("late feb.csv", csv([line("Dell Works", "02-20", "Nut", 9), line("Cole Fab", "02-21", "Pin", 6), line("Ash Mill", "02-27", "Nut", 3)]), { whole: "yes" });
+  const r = await co.file("late feb.csv", csv([line("Dell Works", "02-20", "Nut", 9), line("Cole Fab", "02-13", "Pin", 6), line("Ash Mill", "02-27", "Nut", 3)]), { whole: "yes" });
   assert.equal(r.status, 200);
   assert.ok((await co.lines()).includes("Cole Fab 02-11 Pin 50"));
-  assert.match(r.data.read.notes.join(" "), /Cole Fab, \$50\.00 on Feb 11, 2026 and \$60\.00 on Feb 21, 2026/);
+  assert.deepEqual(waits(r), [["Cole Fab", "Pin 02-11 50 > 02-13 60"]]);
 });
 
 test("a paid sale is not carried over to another one the newer picture has as unpaid", async () => {
