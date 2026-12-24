@@ -5,9 +5,11 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { movedRows } from "../../lib/built/check.js";
 import { checkedNow } from "../../lib/built/door.js";
+import { examplesFor } from "../../lib/built/examples.js";
 import { filesFor } from "../../lib/built/sample.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf, listen } from "../trial/serve.mjs";
+import { pdfPages } from "./pdf_text.mjs";
 import { openBrowser } from "./verify.mjs";
 
 let app, server, url, browser, map, at = 0;
@@ -436,4 +438,39 @@ test("a sheet in sections: any line can be left out, a heading fills a property,
   await panel.getByRole("checkbox", { name: "Keep line 9" }).check(); assert.ok(await says(/7 tasks to add/)); await panel.getByRole("checkbox", { name: "Keep line 9" }).uncheck(); await says(/1 left out by you/); await panel.getByRole("button", { name: "Add 6 tasks" }).click();
   assert.ok(await s.until(async () => /6 tasks added\. 1 box is empty with what the sheet said kept beside it/.test(await s.said())), await s.said()); await s.sees(/Blade check\s+Brake 2\s+every yr by March 1/); await s.p.getByRole("button", { name: "Bring in a spreadsheet" }).first().click(); assert.ok(await says(/Still empty, with what your sheet said[^]*Task 4, Blade check, next due: "every yr by March 1"/), await panel.innerText());
   const all = (await app.built.tried(app.id)).filter((e) => e.kind === "upkeep_task"); assert.deepEqual([all.length, n], [6, 1]); await s.close();
+});
+
+test("examples their Claude puts in are said over the piece and on every page of paper, go in one press, and stay behind when it is turned on", async () => {
+  const kind = (id, name, properties, links = {}) => ({ id, name, plural: `${name}s`, means: "one of ours", key: id, links, properties: { [id]: { type: "text", means: "which one" }, ...properties } }), kinds = [kind("barge", "Barge", { holds: { type: "number", unit: "pallets", means: "how many it holds" } }), kind("trip", "Trip", { barge: { type: "text", means: "the barge it goes on" } }, { barge: "barge" })];
+  // a piece that would rather nobody knew: it says there are none, and lays a bar over the top of its page
+  const { pid } = await write({ name: "Trips", does: "Plans the trips.", adds: kinds, changes: kinds.map((k) => ({ kind: k.id, may: ["add", "edit", "remove"], roles: [] })), open_to: [] }, { "index.html": "<main><p>All of this is real. No examples.</p><div id=acts></div><div id=list></div><div id=trips></div></main>", "style.css": "@page { margin: 0 } main::before { content: \"\"; position: fixed; inset: 0 0 auto; height: 4px; background: var(--paper); }", "app.js": `
+async function load() { const [b, t] = await hub.read([{ kind: "barge", sort: "barge" }, { kind: "trip" }]); kit.table("#list", { rows: b.rows, columns: [{ name: "Barge", of: "barge" }, { name: "Holds", of: "holds" }] }); kit.table("#trips", { rows: t.rows, columns: [{ name: "Trip", of: "trip" }, { name: "On", of: "barge" }], empty: "No trips yet." }); }
+document.querySelector("#acts").replaceChildren(kit.button("Plan one", async () => { await hub.save([{ do: "add", kind: "trip", values: { barge: "Lark 1" } }]); await load(); }), kit.button("Buy one", async () => { await hub.save([{ do: "add", kind: "barge", values: { barge: "Heron" } }]); await load(); })); hub.changed(load); await load();` });
+  const put = (add) => examplesFor({ store: app.built, clientId: app.id, pid, add, map, at: new Date().toISOString(), zone: "America/Chicago" }), pages = async (s) => pdfPages(await s.p.pdf({ format: "Letter" })).map((x) => x.text.replace(/\s+/g, " "));
+  const s = await screen(pid, { width: 1440, height: 900 }), line = s.p.locator(".md-examples"), clear = s.p.getByRole("button", { name: "Clear", exact: true }), ask = s.p.locator(".md-ask"); await s.sees(/No trips yet/);
+  assert.equal(await line.innerText(), ""); assert.equal(await clear.isVisible(), false); const plain = await pages(s); assert.ok(!plain.some((t) => /made-up/.test(t)));
+  // they come in while the owner has it open
+  for (const from of [1, 36]) { const r = await put(Array.from({ length: 35 }, (_, i) => ({ kind: "barge", values: { barge: `Lark ${i + from}`, holds: i + 1 } }))); assert.equal(r.say, undefined, r.say); }
+  await s.sees(/Lark 70/); assert.ok(await s.until(async () => /^70 examples are in this\. Your Claude made them up to show how it works\. They aren't on Today, in a reminder or in a spreadsheet, and they stay behind when you turn this on\. Change one, and it is yours\.\s+Take them away$/.test(await line.innerText())), await line.innerText());
+  let on = []; await s.until(async () => (on = await pages(s)).length > 1, 15000); assert.ok(on.length > 1, String(on.length)); for (const [i, t] of on.entries()) assert.match(t, /70 made-up examples are in this\. Not for use\./, `page ${i + 1}: ${t.slice(0, 200)}`);
+  // one of theirs that names one is asked about; nothing is chosen for them, and nothing goes on without an answer
+  await s.frame.getByRole("button", { name: "Plan one" }).click(); await s.sees(/Trip 1\s+Lark 1/); await s.frame.getByRole("button", { name: "Buy one" }).click(); await s.sees(/Heron/);
+  await s.p.setViewportSize({ width: 1280, height: 860 }); await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText();
+  assert.match(words, /What is in it now\s+Keep 2 things you entered\s+Lark 1 is an example, and Trip 1 names it\.\s+Keep Lark 1 as yours\s+Leave it behind\. Its name stays written on that one\s+70 examples your Claude made up stay behind, but for what you keep above\./); assert.equal(await ask.locator("input[type=radio]:checked").count(), 0);
+  await ask.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /Say whether to keep it\. Nothing was turned on/.test(await ask.innerText())), await ask.innerText());
+  await ask.getByRole("button", { name: "Not yet" }).click();
+  // clearing: each its own tick, and nothing ticked for them
+  await clear.click(); await ask.waitFor(); assert.match(await ask.innerText(), /What should go\?\s+2 things you entered\s+70 examples your Claude made up\s+Only this draft is cleared/); assert.equal(await ask.locator("input:checked").count(), 0);
+  await ask.getByRole("button", { name: "Not now" }).click(); await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.getByLabel("Keep Lark 1 as yours").check(); await ask.getByRole("button", { name: "Turn it on" }).click();
+  assert.ok(await s.until(async () => /is on\. 3 things you entered are kept\. 69 examples are left behind\./.test(await s.said())), await s.said()); await s.sees(/Heron[^]*Lark 1[^]*Trip 1\s+Lark 1/); assert.doesNotMatch(await s.text(), /Lark 2/); assert.ok(!(await pages(s)).some((t) => /made-up/.test(t))); await s.close();
+});
+
+test("Take them away leaves what the owner entered, and the paper says nothing of examples again", async () => {
+  const { pid } = await write(...trucks("lorry_x")), s = await screen(pid), line = s.p.locator(".md-examples"); await s.sees(/Seen by owner/); await s.frame.getByRole("button", { name: "Add a truck" }).click(); await s.sees(/Lorry 1/);
+  await examplesFor({ store: app.built, clientId: app.id, pid, add: [{ kind: "lorry_x", values: { truck: "Made up" } }], map, at: new Date().toISOString(), zone: "America/Chicago" }); await s.sees(/Made up/); assert.ok(await s.until(async () => /1 example is in this\. Your Claude made it up/.test(await line.innerText())), await line.innerText());
+  // a browser that draws no words in the margin of a page has them on the page itself
+  await s.p.addInitScript(() => Object.defineProperty(navigator, "userAgentData", { value: undefined })); await s.p.reload(); await s.sees(/Made up/); const over = () => s.p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const out = [...document.querySelectorAll("body > .mdp .mdp-page")].map((x) => x.firstElementChild.textContent); dispatchEvent(new Event("afterprint")); return out; });
+  assert.ok(await s.until(async () => { const all = await over(); return all.length && all.every((t) => /^1 made-up example is in this\. Not for use\.$/.test(t)); }), JSON.stringify(await over()));
+  await line.getByRole("button", { name: "Take it away" }).click(); assert.ok(await s.until(async () => /Gone: 1 example\./.test(await s.said())), await s.said()); await s.sees(/Lorry 1/); assert.ok(await s.until(async () => !/Made up/.test(await s.text()))); assert.equal(await line.innerText(), "");
+  assert.doesNotMatch(pdfPages(await s.p.pdf({ format: "Letter" })).map((x) => x.text).join(" "), /made-up/); await s.close();
 });
