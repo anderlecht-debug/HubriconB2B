@@ -124,18 +124,26 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   the piece), and every read, sort and sum holds to that. **A role starts out ticked only when everybody in it sees that sort of money in this business
   already** (`startsHidden` in `manifest.js`). Seeing prices is enough only where its words plainly say, from end to end, that we charge, quote or sell it to
   a customer (`soldByUs`). Everything else may be a cost and takes both sights, and the screen says so beside the ticks, with who can't see it. What the owner
-  said before stands, and is asked again only of money that is new. The same holds for a column a spreadsheet brings in.
+  said before stands, and is asked again only of money that is new. The same holds for a whole column a spreadsheet brings in.
   - The people of a role that isn't ticked are named under "Who can still open it, with that left out?", ticked. That is the opening by name above, made in
     the same press, under the words that say it could write the money into a note they can read. Without that tick, or without the screen, it closes to them.
 - **What counts as money** is read from the unit: a currency by sign, code or name (`$`, `¢`, `MXN`, `pesos`, `bucks`), alone or per something.
   Where nobody could tell (a wage counted in pieces, a percent of margin), the owner is asked on the Turn it on screen, "Is this money?", and it
   is money until they say no. `hide_money` always applies to something or says that it doesn't. A question that rests on a word says which.
-- **Money a sheet brings into a column nobody called money** (`lib/built/cash.test.mjs`). A currency beside the figure, or a cell the spreadsheet itself
-  shows as money (`money_cells`, from `lib/formats.js`), in a property that is words or a count, and in the words kept beside an empty box. The look at the
-  sheet says it, with an example, and who could read it. In a draft Turn it on asks. On one that is on, it is hidden from whoever may not see costs and
-  prices, whoever brings the sheet, until the owner answers there or above the piece (`do: "cash"`). The kind keeps the mark (`cash:rate`, `cashw:rate` for
-  the words), and the version keeps the answer. **What it doesn't do:** money typed by hand into words isn't looked at, a figure with no currency
-  ("about 73") isn't seen in words, and on a piece that is on the column is hidden and the piece isn't closed, so its code could still copy the value.
+- **Money a sheet brings into something nobody called money** (`lib/built/cash.test.mjs`, `lib/built/money_words.test.mjs`). The look at the sheet says it, with
+  an example, and who could read it. In a draft Turn it on asks. On one that is on, it is hidden from whoever may not see costs and prices, whoever brings the
+  sheet, until the owner answers there or above the piece.
+  - **The heading says money** (`headsMoney` in `figures.js`): "Unit cost", "Quote ($)", "Shop rate" over bare figures. The whole property is hidden. A heading is read
+    wherever the tables are (section 9): lower down, down the side, in the line of units, the name of a price list or of its tab. "Quote no" and "Scrap rate" are no money, and
+    "Amount" and "Total" only over figures written to the cent. The kind keeps `cash:rate`.
+  - **Only some boxes say it** (`saysMoney`): a currency beside a figure, a rate, a word such as paid with a price after it, or a cell the spreadsheet shows as money
+    (`money_cells`, from `lib/formats.js`). Only those boxes are hidden; everybody reads and writes the rest. The entry keeps which value it was, by a
+    short code of it (`cashc:rate:<sheet>:<value>` in `books`, `cashw:` for words beside an empty box), so words written over a price are seen, another figure over it is
+    not, and a change taken back hides it again. `hub.read` names such boxes on their line as `"hidden here"`, and the kit says Hidden.
+  - **The owner's answer stands above the piece**, with whom it is hidden from and a button to change it at any time (`do: "cash"`, theirs alone). It is about the sheet it was given for: another that
+    brings money asks again. It is kept with the version, and goes along to the next one and back to the one before.
+  - **What it doesn't do:** money typed by hand into words isn't looked at. "45 an hour", "5k", "73 pounds", "73 kr", a sum in words and a number by itself aren't found, and the screens where the owner answers
+    say so. On a piece that is on, what is hidden this way doesn't close the piece, so its code, run by somebody who sees money, could still copy the value.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
   looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
   books closes the piece to whoever may not see that field, like reading it would. A cost counted in cents (4901), and one
@@ -173,7 +181,7 @@ What is the person's own stays theirs, whatever a piece does:
   one press, at most one step is left for Back: the page takes the others out before it opens anything.
 
 A form (`kit.form`) can show what was said last time (`last`) beside an empty box, with a button that takes it. It is an answer only once somebody presses that. What nobody
-answered comes as null, and `kit.given(value, type, property)` says it as "Not given", or as "Hidden" where this person may not see that property. Money without its property named says "Not given, or hidden from you" where something is hidden from them. A box named for a property they may not see is shut, says Hidden, and is not among the values, so the form can still be handed in. A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
+answered comes as null, and `kit.given(value, type, property)` says it as "Not given", or as "Hidden" where this person may not see that property, or that one box of it. Money without its property named says "Not given, or hidden from you" where something is hidden from them. A box named for a property they may not see is shut, says Hidden, and is not among the values, so the form can still be handed in. A yes/no is a tick; with `last`, or when it is required, it is a pick of Yes and No, so no answer is never read as a no.
 
 ## 4. What is refused
 
@@ -218,7 +226,7 @@ turns software on.
 |---|---|
 | `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
 | `software_list`, `software_read` | What this business has, and the files of any version |
-| `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, and the headings over its lines where it is in sections. Never a line of one |
+| `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, the headings over its lines where it is in sections, each table on it and the same table read across, the settings beside it, and the boxes that don't belong with their column. No other line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once. Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
 | `software_examples` | Puts made-up lines into a draft, marked as examples, or takes them all away: at most 40 at a time and 100 in a piece. Nothing the owner entered is touched, and it is refused where there is no draft |
 | `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
@@ -345,12 +353,18 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   A piece offers only the ones it could be filled from, by their headings.
 - **It fills the kinds the piece adds**, through the bridge's own save, so every rule of `hub.save` holds: types, choices, unique names, who may change
   what. `sheet` on a kind says which heading fills what. Without it the headings are matched by their words. The owner can change either.
-- **One table is read.** The separate tables on a sheet are found before any heading is matched (`lib/built/sheet_tables.js`): side by side, one under
-  another, a title over each. The one that fits best is read, the others are named with their lines, and the owner can pick. A heading never comes from
-  another table. Headings and page names that come round again are left out and said.
-  A sheet with its headings down the side isn't read, and how to turn it around is said.
+- **Every table on it is shown** (`lib/built/sheet_tables.js`, `sheet_ways.js`), found before any heading is matched: side by side, one under another, a title over each. The page lists
+  each with its headings and how many lines it has, and reads the one that fits best. The owner can pick another, say which line holds the headings (or that none does),
+  where another table starts, or that all of it is one. A heading never comes from another table. Headings and page names that come round again are left out and said.
+- **It can be read three ways**: a line each, a box each (sizes down the side and quantities across the top: `sheet` names "The heading across the top" and "What each box holds"), or a column
+  each, where the headings run down the side. The owner can change it, and what they say of a sheet handed over is kept with it (`areas`, `do: "hand_say"`), so their Claude sees the same tables.
+- **No line is out of reach.** Whatever isn't an entry is listed in its own words under "Left out". One tick makes it an entry, and "Type it in" gives it by hand
+  (`hand`). Lines the work goes by ("setup $45, smallest order $100") are listed apart, since the software needs a place for them.
+- **What doesn't belong with its column is said** (`lib/built/sheet_odd.js`): "lost??" among states, capitals among small letters, a word among days. There is no list of words: what sets a box apart is the
+  rest of its column. The owner sees each and can leave its line out, and their Claude is told to settle it.
 - **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
   out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
+  A day with a word before it ("done 2/20") is read as the day, and the words stay beside it.
 - **What stands in the sheet and is no value is said, by line** (`marks`, from `lib/formats.js`). A hidden line and one struck through aren't kept until
   the owner ticks them. A hidden column is read and said, a hidden sheet isn't read and is said, and colored lines are named, since a color isn't read. A
   formula that shows an error or was never worked out, and one box drawn over several lines, leave the box empty; the owner can have the box said on each.
