@@ -3060,7 +3060,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-tick { display: inline-flex; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 .md-none { color: var(--ink-3); }
 .md-each { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-5); }
-.md-each .md-tick { margin-top: 0; }
+.md-each .md-tick, .md-look li > .md-tick { margin-top: 0; }
+.md-look ul + .md-line { margin-top: var(--s-3); }
 .md-sheet ul:has(> .md-each) { max-width: 1000px; }
 .md-wrote { display: block; color: var(--ink-2); white-space: pre-line; }
 .md-off td:not(:first-child) { color: var(--ink-3); text-decoration: line-through; }

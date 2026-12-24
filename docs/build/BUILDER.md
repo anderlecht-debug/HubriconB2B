@@ -169,17 +169,24 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   an example, and who could read it. In a draft Turn it on asks. On one that is on, it is hidden from whoever may not see costs and prices, whoever brings the
   sheet, until the owner answers there or above the piece.
   - **The heading says money** (`headsMoney` in `figures.js`): "Unit cost", "Quote ($)", "Shop rate" over bare figures. The whole property is hidden. A heading is read
-    wherever the tables are (section 9): lower down, down the side, in the line of units, the name of a price list or of its tab. "Quote no" and "Scrap rate" are no money, and
-    "Amount" and "Total" only over figures written to the cent, and then those figures alone are hidden. The kind keeps `cash:rate`.
+    wherever the tables are (section 9): lower down, down the side, or in the line of units. The kind keeps `cash:rate`.
+  - **Every other column of figures is asked about once, and not guessed** (`holdsFigures` and `plainlyCounts` in `figures.js`). Where somebody here may not see money, the look lists each column that
+    holds figures under "Which of these are money?". What says money, and what may be ("Balance due", "Bid", "Amount", a heading we don't know), is ticked. What is plainly a count, a size, a
+    date or a number of the thing is listed unticked, to the owner alone. Unanswered, what is ticked is hidden. What the owner says of a heading holds for the next sheet with that heading in
+    the same place. Under a tab or title that says money ("Price list", "Invoices"), only what is surely a count is taken for one. A count under the very name the software gave its own count is left alone.
+    Where everybody may see costs and prices, nothing is asked.
   - **Only some boxes say it** (`saysMoney`): a currency beside a figure, a rate, a word such as paid with a price after it, or a cell the spreadsheet shows as money
     (`money_cells`, from `lib/formats.js`). Only those boxes are hidden; everybody reads and writes the rest. The entry keeps which value it was, by a
-    short code of it (`cashc:rate:<sheet>:<value>` in `books`, `cashw:` for words beside an empty box), so words written over a price are seen, another figure over it is
-    not, and a change taken back hides it again. `hub.read` names such boxes on their line as `"hidden here"`, and the kit says Hidden.
+    short code of it (`cashc:rate:<sheet>:<value>` in `books`, `cashw:` for words beside an empty box), and a change taken back hides it again. **A hidden box written over stays hidden**,
+    whatever is written ("agreed 7,319 with Ana"), until the owner says it is no money or somebody empties it first. A sheet that puts words with no figure there opens it. `hub.read` names such boxes on their line as `"hidden here"`, and the kit says Hidden.
+  - **A copy is hidden too** (`lib/built/hidden.js`, on every save, on the server). A value that holds a hidden box's words, or its figure said as money, takes the same mark in any kind and any piece,
+    its history too, whether a person or the code wrote it. So does a whole thing copied, small numbers included. It is held only against this business's hidden boxes that whoever saves can read, so
+    nobody learns from it that a guess was right. "PO 7319" and "7319 pcs" are no copy. A figure with nothing beside it is one from a thousand up, or with cents. The name a thing goes by can't carry the
+    figure: everybody reads it, so that save is refused and says why. **Not found:** a small bare price typed by itself somewhere else, one said another way ("7.3k", in words), and one put in the name of what a thing is linked to.
   - **The owner's answer stands above the piece**, with whom it is hidden from and a button to change it at any time (`do: "cash"`, theirs alone). It is about the sheet it was given for: another that
     brings money asks again. It is kept with the version, and goes along to the next one and back to the one before.
-  - **What it doesn't do:** money typed by hand into words isn't looked at. "45 an hour", "5k", "73 pounds", "73 kr", a sum in words and a number by itself aren't found, and the screens where the owner answers
-    say so. A single box hidden this way doesn't close the piece, so its code, run by somebody who sees
-    money, could still copy that one. A whole column does: it is closed to whoever may not see money until the owner answers, or opens it to them by name.
+  - **What it doesn't do:** money typed by hand into words isn't looked at, unless it is a copy of a hidden one. "45 an hour", "5k", "73 pounds", "73 kr", a sum in words and a number by itself aren't found, and the screens where the owner answers
+    say so. A single box hidden this way doesn't close the piece. A whole column does: it is closed to whoever may not see money until the owner answers, or opens it to them by name.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
   looked through for figures of money. Each is named with where it stands, and the owner has to confirm. One that equals a cost or price in their
   books closes the piece to whoever may not see that field, like reading it would. A cost counted in cents (4901), and one
