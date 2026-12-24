@@ -71,8 +71,8 @@ A plain question that a figure answers (`how much xylene did we buy this quarter
 `There's no ready list for that` is said only where nothing is near, and "Ask your Claude" is then the one blue button.
 
 **A question is never answered with an empty board.** "Which driver is always behind" wants an answer, and a board to type into is none
-(`onlyAsks` in `lib/nearest.js`). A question has a board only for what a job cost or why a machine stops, which no file of theirs holds, or
-for a kind of thing they keep already.
+(`onlyAsks` in `lib/nearest.js`). A question has a board only for what no file of theirs holds and we build whole: what a job cost, why a machine
+stops, and quotes where none is entered yet. A kind of thing they keep already has one too.
 
 - **Names come from their files** (`lib/their_names.js`). A customer, a supplier or an item said by part of its name, in the plural, spelled another
   way or a letter out is the one in their files, and the list uses it ("What HALVARD ABRASIVES raised") or its row says it doesn't go by it. Two that fit
