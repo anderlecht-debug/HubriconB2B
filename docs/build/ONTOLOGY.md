@@ -99,13 +99,15 @@ Later only a name nobody has answered is asked about.
 - **It holds nothing back.** Setup doesn't wait for it. Until there is an answer, a figure or a day that rests on a name in doubt
   says so where it shows, on the customer's page, search, lists, Today, downloads and the connector: "“Bank wire” is read as
   something you sell, so a bill for it alone counts as an order." There is one note to a screen, and only where the reading changes a
-  figure on it, so never on past due. Whoever may answer gets the way to.
+  figure on it, so never on past due. Whoever may answer gets the way to. Every row of Today about a customer carries the note their page
+  does (`restsOnThem`), and words written for a customer leave out the day, how often they order and the item till then (`daysWait`,
+  `lib/gap_work.js`). Their own Claude is held to the same (`lib/mcp/drafts.js`).
 - **Only what matters is asked, whatever the quantity:** a name whose other reading would change a customer's last order, how many
   orders they have, what came back or the best sellers, and that isn't plainly goods. Milk crates billed by the dozen and credited later
   are asked about the way a deposit billed once is. Billed alone and later credited is the strongest sign.
-- **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, or one several customers buy at a steady price with other
-  goods (`PLAIN` in `lib/line_kinds.js`). What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
-  real share of what they sell. At most 10 at once (`MOST_ASKED`) [sourced: lib/line_names.js] [count].
+- **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, one regularly bought by itself, or a big seller with a size
+  in its name (`ITSELF`, `STAPLE` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
+  real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
 - **Only the owner or a manager answers,** for it changes every figure.
 
 Each line of an invoice is one thing, decided once for the whole file and read by everything else:

@@ -2770,7 +2770,10 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-not { margin: 0 0 var(--s-4); }
 .hb-not summary { width: fit-content; min-height: 32px; display: flex; align-items: center; color: var(--blue-ink); cursor: pointer; list-style: none; }
 .hb-not summary::-webkit-details-marker { display: none; }
-/* "The nearest I have ready" (lib/built_page.js nearList, noneOf): each said by what it shows, then the way on. */
+/* "Is it one of these?" (lib/built_page.js nearBody): the nearest lists, each said by what it shows, and their own Claude beside them. */
+.nr-two { display: grid; grid-template-columns: minmax(0, 1fr) 256px; gap: var(--s-4); align-items: start; }
+.nr-two > .nr-none { border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+@media (max-width: 900px) { .nr-two { grid-template-columns: minmax(0, 1fr); } }
 .nr { list-style: none; margin: 0; padding: 0; font-size: var(--t-14); }
 .nr li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-5); padding: var(--s-4); border-bottom: 1px solid var(--rule); }
 .hb-app .nr li:last-child { border-bottom: 0; }
@@ -2781,7 +2784,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .nr .nr-n { color: var(--ink-2); }
 .nr-t { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .nr-none { display: grid; gap: var(--s-3); justify-items: start; padding: var(--s-4); font-size: var(--t-14); }
-.nr-close { margin: 0; padding: var(--s-4) var(--s-4) var(--s-2); border-top: 1px solid var(--rule); font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink-2); }
+.nr-is { margin: var(--s-6) 0 var(--s-3); font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .hb-missed { border-left: 3px solid var(--ws-orange); padding-left: var(--s-3); }
 .hb-wf p { flex: 1 1 240px; margin: 0; align-self: center; color: var(--ink-2); line-height: var(--l-run); }
 .hb-tb .is-here > * { background: var(--ws-blue-wash); }

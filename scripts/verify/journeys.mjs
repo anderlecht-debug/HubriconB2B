@@ -472,9 +472,9 @@ export const JOURNEYS = [
       // the nearest there is, said by what each shows, before any of it opens (lib/nearest.js)
       await page.locator("[data-near-screen]").waitFor();
       const held = await page.locator("[data-near-screen]").innerText(), first = page.locator("[data-near]").first();
-      check("their words are on it, and up to three to open, each with what it shows and who is on it today", held.includes(words) && /The nearest I have ready/.test(held) && (await page.locator("[data-near]").count()) <= 3 && /Suppliers that went up\s+Items whose cost on your supplier bills rose[\s\S]*\d+ items? today: /.test(await first.innerText()), held);
+      check("their words are on it, and up to three to open, each with what it shows and who is on it today", held.includes(words) && /Is it one of these\?/.test(held) && !/no ready list/.test(held) && (await page.locator("[data-near]").count()) <= 3 && /Suppliers that went up\s+Items whose cost on your supplier bills rose[\s\S]*\d+ items? today: /.test(await first.innerText()), held);
       check("nothing is open, and no sentence is about their words", (await page.locator("[data-build], [data-bs-table], [data-bs-on]").count()) === 0 && !ABOUT_WORDS.test(held), held);
-      check("each has the one button, and under them is the way to have it built whole", (await page.locator("[data-near] button").allInnerTexts()).every((t) => t === "Open this one") && /None of these is it|This isn't it/.test(await page.locator(".nr-none").innerText()) && (await page.locator(".nr-none [data-mcp-open]").getAttribute("data-words")) === words, await page.locator(".nr-none").innerText());
+      check("each has the one button, and beside them, in sight without a scroll and no louder, is their own AI with their words", (await page.locator("[data-near] button").allInnerTexts()).every((t) => t === "Open this one") && /Or have it built[\s\S]*Ask your Claude/.test(await page.locator(".nr-none").innerText()) && (await page.evaluate(() => { const a = document.querySelector(".nr").getBoundingClientRect(), b = document.querySelector(".nr-none").getBoundingClientRect(), c = document.querySelector(".nr-none button"), d = document.querySelector("[data-near] button"); return b.left >= a.right && b.bottom <= innerHeight && getComputedStyle(c).backgroundColor === getComputedStyle(d).backgroundColor; })) && (await page.locator(".nr-none [data-mcp-open]").getAttribute("data-words")) === words, await page.locator(".nr-none").innerText());
       await shot("held-up");
       await openNear(page, name);
       await at.waitFor();
@@ -577,9 +577,15 @@ export const JOURNEYS = [
       }
       await shot("asked");
       check("their words are in the box to change", (await page.inputValue("[data-gap-words]")) === less, await page.inputValue("[data-gap-words]"));
+      // an ask that is that list and nothing more opens it straight away, still off, with the way back to the others
       await say("which items sell slowest");
-      await openNear(page, "Slowest sellers");
-      await page.locator('[data-build="Slowest sellers"]').waitFor();
+      const slow = page.locator('[data-build="Slowest sellers"]');
+      await slow.waitFor();
+      check("a list that is all of what they said opens straight away, and is not on", (await slow.getAttribute("data-build-state")) === "ready" && (await page.locator(".tp-l .hb-said").first().innerText()).includes("which items sell slowest"), await slow.getAttribute("data-build-state"));
+      await shot("straight");
+      await page.getByRole("link", { name: "See the others I have ready" }).click();
+      await near.waitFor();
+      check("the others are one press away", /Is it (?:one of these|this one)\?/.test(await near.innerText()), await near.innerText());
       await back();
       check("the first way of saying it is gone", !(await page.locator(".bt-all").innerText()).includes("packing"), "both kept");
       check("each thing they said is a row of the one table", (await page.locator(".bt-all").innerText()).includes("which items sell slowest"), await page.locator(".bt-all").innerText());
@@ -1292,7 +1298,6 @@ await context.setOffline(true);
       check("its row in Build opens the same screen", page.url() === at, `${page.url()} and ${at}`);
       await page.fill("[data-gap-words]", "which items sell slowest");
       await page.click("[data-gap-form] button[type=submit]");
-      await openNear(page, "Slowest sellers");
       await page.locator('[data-build="Slowest sellers"]').waitFor();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       await page.locator(".bt-all").waitFor();

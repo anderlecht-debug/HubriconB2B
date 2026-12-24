@@ -57,8 +57,8 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 
 ## When it is bigger than a list
 
-An ask nothing here builds shows the nearest we have ready, or says there is nothing ready, and either way their own AI can build the
-whole of it (`docs/build/BUILD.md`, "Nothing opens before their press"). The eight plans written by hand are gone (2026-12-23): they were the
+An ask Hubris isn't sure of shows the nearest lists with their own AI beside them, and says there is nothing ready only where nothing is
+near. Either way their own AI can build the whole of it (`docs/build/BUILD.md`, "Sure, or it asks"). The eight plans written by hand are gone (2026-12-23): they were the
 same for every business, and what a sentence meant can't be told from word rules.
 
 ## How true it is

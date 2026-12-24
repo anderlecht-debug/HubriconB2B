@@ -292,7 +292,7 @@ it makes the list meant for 45, where the rules alone made it for 2 (`docs/build
 Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs` and `node scripts/trial/said_bench.mjs`.
 
 **The nearest, never a verdict (2026-12-23).** What they type is kept, and up to three lists or boards near it are shown by what each
-shows, with a button to open one. No sentence of ours says what theirs meant (`lib/nearest.js`, `docs/build/BUILD.md`). To know something
+shows, with a button to open one and their own Claude beside them. A list opens by itself only where it is all of what they said. No sentence of ours says what theirs meant (`lib/nearest.js`, `docs/build/BUILD.md`). To know something
 from files they already send is a list. To keep track of something, plan it or run it is a piece of software, and so is a thing named with
 the steps it moves through (`lib/takes.js` namesSteps): that only decides which is shown first. A plain question gets the search box's
 answer. Where nothing is near it says so, and their own AI can build it. The app and the

@@ -35,38 +35,50 @@ Read this before touching `lib/build_map.js`, `lib/build_trace.js`, `lib/build_s
 | `#business?build=<name>&box=b&row=<key>` | "How it's built", with that box pressed and that row followed back |
 | `#business?app=new&words=<words>` | A whole piece of software made from their words (`docs/build/SOFTWARE.md`), to try before it is turned on |
 | `#business?build=ai:<id>` | A list their own AI built, waiting for their yes (`docs/build/TOGETHER.md`): the same drawing, what Argo checked, and the one it would replace beside it |
-| `#business?build=gap:<id>` | "The nearest I have ready" for something they typed. Once one is opened from it, it opens the build |
+| `#business?build=gap:<id>` | "Is it one of these?" for something they typed. Once one is opened from it, it opens the build |
 | `#built` | Build before anything is said: the box on the left, one table of their software on the right, and one drawing of it all under "How it all connects" |
 
 Telling Hubris a gap (`POST /api/owner { gap: { do: "say", words } }`) keeps the words and answers with `open`, one of these
 addresses, and the browser goes there. "Open this one" sends `{ gap: { do: "open", id, key } }`, and `key` is worked out again from the
 same words, so a request never carries a list. If the list has changed since, nothing opens and they are told to say it again.
 
-## Nothing opens before their press
+## Sure, or it asks
 
-Three rounds of tests showed that word rules can't say truthfully what a sentence meant. So the page no longer tries: it says what it
-has, never what they meant, and real understanding is left to the owner's own AI. "The nearest I have ready"
-(`lib/nearest.js`, `nearScreen` in `lib/build_stage.js`) shows:
+Four rounds of tests showed that word rules can't say truthfully what a sentence meant, and that adding words each round doesn't carry over to
+the next. So the page no longer guesses. It is sure of a list, or it asks (`sureOf` in `lib/nearest.js`).
+
+**Sure: the list opens straight away**, still off, with "See the others I have ready" beside it. That takes all of these:
+
+- one ask in one breath, and no ask for software;
+- nothing they said is left unread (`unread` in `lib/left_out.js`). A name, an item, a person, a date, a number or any other word the list
+  has no use for leaves it unsure. So does a word that turns an ask around ("barely", "never", "off", "late") unless the list turns the
+  same way, and "this year" on a list of the last 365 days [sourced: lib/left_out.js] [count];
+- the list was found by a name in their files, or both of Hubris's ears hear that very list.
+
+A plain question that a figure answers (`how much xylene did we buy this quarter`) shows the search box's answer first and opens nothing.
+
+**Not sure: "Is it one of these?"** (`nearBody` in `lib/built_page.js`), a heading that is true whether or not one of them is it. On it:
 
 - **Their own words**, as typed, in the box to change.
 - **Up to three lists or boards**, best first. Each has its name, one sentence of what it shows, how many it finds today with the
   first two names, and "Open this one". The sentence is made from the list's own rule (`lib/shows.js`), with the item, the amount and
   the days it is set to, in 25 words at most [sourced: lib/shows.js] [count]. The same list says the same thing whatever was typed. The rule to the letter, with every
   limit, column and field, is under "How it's built".
-- **"None of these is it"**, just as plain: their own AI builds the whole of it, with their words carried over. Where no AI of theirs may
-  be connected, their words are kept and it says so.
+- **"Ask your Claude"** beside them, no louder and no quieter than a list's own button, with their words already in it. It is the one door
+  Build uses, which says how to connect a Claude that isn't (`askClaude` in `lib/built_page.js`, the only place it is written). Where no AI
+  of theirs may be connected, their words are kept and it says so.
 
-Where no list or board goes by what they said, the heading is `There's no ready list for that` and the first thing on it is the blue button
-"Ask your Claude", with their words already in it. It is the one door Build uses, which says how to connect a Claude that isn't (`askClaude` in
-`lib/built_page.js`, the only place it is written). What may be near it comes after, under "Close to it". Only the first of them decides it. A list goes by an ask (`well` in
-`lib/nearest.js`) where it uses nearly every word that asks for something and leaves out no more than a day, a number or an amount, which its row says. A
-plain question (`how much xylene did we buy this quarter`) gets the search box's answer, above the lists.
+`There's no ready list for that` is said only where nothing is near, and "Ask your Claude" is then the one blue button.
+
+**A question is never answered with an empty board.** "Which driver is always behind" wants an answer, and a board to type into is none
+(`onlyAsks` in `lib/nearest.js`). A question has a board only for what a job cost or why a machine stops, which no file of theirs holds, or
+for a kind of thing they keep already.
 
 - **Names come from their files** (`lib/their_names.js`). A customer, a supplier or an item said by part of its name, in the plural, spelled another
   way or a letter out is the one in their files, and the list uses it ("What HALVARD ABRASIVES raised") or its row says it doesn't go by it. Two that fit
   as well are both left as typed.
 - **The opposite is never held up as the answer.** Best and worst, up and down, buying and stopped buying, owed to us and owed by us are read as
-  opposites (`lib/shows.js`), and a list that says the other one is never ready for the ask.
+  opposites (`lib/shows.js`), and a list that says the other one never opens straight away.
 
 - **What a list doesn't go by.** Where part of what they asked was understood and the list can't go by it, its row says so before it
   is opened: "This one doesn't go by March." It names a day, a stretch of time, a percent, a top so many, an amount, a day of the week, or an item, a
@@ -89,7 +101,7 @@ An item asked for by part of its name is every item that part fits when it is so
 several names end on it ("primer"). Pressing a second one keeps the first where it was, so the browser's Back lands on it.
 
 The asks we wrote ourselves (`BY_HAND`, `lib/own_tries.js`) are tested against the list they make, and open directly.
-`lib/nearest.test.mjs` puts every ask we have through the app. It fails if one opens before a press, or if the page holds a word that
+`lib/nearest.test.mjs` puts every ask we have through the app. It fails if one Hubris isn't sure of opens before a press, or if the page holds a word that
 isn't theirs, a list's own sentence or one of the page's fixed words.
 
 ## A name follows its rule

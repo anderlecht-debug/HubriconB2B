@@ -7,7 +7,7 @@
 const APP = ".ow-app[data-room]";
 const open = async (page, url, hash) => { await page.goto(`${url}/#${hash}`, { waitUntil: "load" }); await page.waitForSelector(APP); };
 const sayGap = async (page, url, words) => { await open(page, url, "built"); await page.locator("[data-gap-words]").fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); };
-/** "The nearest I have ready", before any of it opens (lib/nearest.js): their press on the one of this name. */
+/** "Is it one of these?", before any of it opens (lib/nearest.js): their press on the one of this name. */
 export const openNear = (page, name) => page.locator("[data-near-screen] [data-near]", { has: page.getByRole("heading", { name, exact: true }) }).locator("[data-gap-open]").click();
 /** A sentence of ours about their words: no screen may hold one. */
 export const ABOUT_WORDS = /\bto mean\b|leaves? (?:it )?out|left out|asked for this|more than you asked|you meant|don't say that|^Heard\b|what I made of it/im;

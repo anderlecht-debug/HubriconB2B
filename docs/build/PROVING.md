@@ -113,7 +113,7 @@ rules were tuned on the same sentences.
 
 ### Hears the gap
 
-`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to "The nearest I have ready" as the app does [measured]
+`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to "Is it one of these?" as the app does [measured]
 (`lib/nearest.js`) and sets the lists and boards shown beside the right one: whether it is among the three, whether it is first, and
 whether nothing was shown though we have it. Nothing shown is ever called right on the page, so there is no "wrong" to count. No AI is asked.
 
@@ -129,21 +129,25 @@ scored right or wrong. The old scores stand beside the new, not against them.
 The old right also counted a limit said plainly and a plan for something bigger, and both of those answers are gone. Of the sentences that
 want a list and nothing else, the right one was among the three for 159 of 165 and first for 146 before the change below. [measured: on invented sentences] [count]
 What is missed is nearly all asks for whole software. All three sets have been read and worked on since they were written, so none says how it hears a new
-sentence. Of the 48 sentences we have nothing for, 33 still show something near, and it now stands under "Close to it". [measured: on invented sentences] [count]
+sentence. Of the 48 sentences we have nothing for, 33 still show something near. [measured: on invented sentences] [count]
 
-Since 2026-12-24 a list that doesn't go by what was said comes after "There's no ready list for that" and "Ask your Claude", so what counts is
-which of three things an owner meets. The asks are short and plain, written before the rules were worked on by the agent that built them.
-All 102 were scored once, unseen. [measured: on invented asks] [count]
+Since 2026-12-24 a list opens straight away only where Hubris is sure, and otherwise the page asks (`docs/build/BUILD.md`, "Sure, or it asks").
+So what counts is how often what opened was wrong, which may be at most 1 in 20 [sourced: the bar set for this change] [count]. Three sets of asks were written, each with the
+right list for every ask before it was run, by the agent that built the rules. Each was scored once.
 
-| Asks never tuned to | First run, unseen | After the fixes below | Basis |
-|---|---|---|---|
-| The right list on screen | 64 | 64 | [measured: on invented asks] [count] |
-| Handed over, saying there is no ready list | 26 | 30 | [measured: on invented asks] [count] |
-| Something else offered as if it were ready | 12 | 8 | [measured: on invented asks] [count] |
+| Asks never seen, first run | First set | Second set | Third set, on the rule as it ships | Basis |
+|---|---|---|---|---|
+| Asks in it | 184 | 142 | 123 | [measured: on invented asks] [count] |
+| Opened straight away | 44 | 58 | 27 | [measured: on invented asks] [count] |
+| Of those, the wrong list | 1 | 2 | 0 | [measured: on invented asks] [count] |
+| Of those, "this year" shown as the last 365 days | 3 | 1 | 0 | [measured: on invented asks] [count] |
+| Not sure, the right list among the near ones | 73 | 41 | 47 | [measured: on invented asks] [count] |
+| Not sure, and the right list missed | 23 | 17 | 11 | [measured: on invented asks] [count] |
+| Nothing of ours answers it, and nothing opened | 44 | 26 | 38 | [measured: on invented asks] [count] |
 
-After the fixes, 17 of the 64 stand under "Close to it", so the page says there is no ready list where there is one. [measured: on invented asks] [count]
-Two things changed after the first run. What the owner owes is read apart, which came from reading its misses, so the second figure isn't fully unseen.
-And only the first list offered decides whether anything is ready, which came from the three sets above.
+Each wrong one was read afterwards, and what it left unread now counts ("we billed" on a supplier's bill, "never" on a list of the last few months, "this year"
+on a list that goes back a whole year), so those open nothing now. Between the first two sets "buy" and "bought" became one word, which opens more. After the second,
+a day of the week and "than last year" count as unread too. The 9 in 10 asked for on screen is not reached: where Hubris isn't sure, it asks. [inference: from the table]
 
 The scores below are from the measure before.
 
@@ -169,11 +173,11 @@ The other two sets were in view while the reader was built, so they show only th
 The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
 A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
 
-### Nothing opens before their press
+### What opens by itself
 
 `node --test lib/nearest.test.mjs` puts the 281 asks in `scripts/trial/whole_asks.json` and the three sets above to the gap box as the app does [measured] [count]
-(`docs/build/BUILD.md`). It fails if a list or a board opens before a press, or if the page holds a word that isn't theirs, a list's own
-sentence or one of the page's fixed words. It fails too if a list's sentence changes with what was typed. None opens today, and 17 of the 281 are told we have nothing ready. [measured: on invented sentences] [count]
+(`docs/build/BUILD.md`). It fails if a list Hubris isn't sure of, or any board, opens before a press, or if the page holds a word that isn't theirs, a list's own
+sentence or one of the page's fixed words. It fails too if a list's sentence changes with what was typed. 33 of the 281 open by themselves, and 17 are told we have nothing ready. [measured: on invented sentences] [count]
 
 `node --test lib/in_the_last.test.mjs` holds "in the last N days" to the raw lines at both edges, on both invented companies, for the lists,
 the search box and the nearest list. The last day counts as one of the N, so there is one way to count them (`lib/last_day.js` `inLast`).
