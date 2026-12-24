@@ -70,6 +70,10 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **Turn it on asks whether to keep those entries.** One that somebody changed meanwhile, or whose name is taken, is left out and
   counted out loud. The draft can also be cleared.
 - **A check keeps nothing.** What it saves goes with its own next calls, and the server works it out on a copy.
+- **A name may change on the way, and what names it follows.** What was taken out holds no name, so a thing entered again keeps the name it was given.
+  Two that come to go by one name, a number given out meanwhile, a version that has things go by another property: in each case the links
+  follow the thing itself (`follow` in `lib/built/tried.js`, the one place). A link to something that is left out is counted before the press
+  (`lib/built/names.test.mjs`).
 - **A draft can read what another draft keeps.** The one it needs goes on first. Two that each need the other are refused.
 
 ### Who may open it
