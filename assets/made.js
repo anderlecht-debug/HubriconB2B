@@ -2,8 +2,9 @@
 // goes on, Undo, and what to do when it breaks. The piece runs in its closed frame (assets/built-frame.js). Every press here is the person's own:
 // nothing the piece says turns anything on, takes it out or undoes it.
 import { reportOf, runPiece } from "/assets/built-frame.js";
-import { backBox, onBox, quoted } from "/assets/made-on.js";
+import { backBox, clearBox, onBox, quoted } from "/assets/made-on.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
+import { markPaper } from "/assets/made-paper.js";
 
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
 const ITS = ["asked", "undeclared"];
@@ -14,7 +15,7 @@ const hash = (p) => `#business?${new URLSearchParams(p)}`;
 const flag = (id) => ({ key: `hub-made-${id}`, get() { try { return sessionStorage.getItem(this.key); } catch { return null; } }, set(v) { try { if (v) sessionStorage.setItem(this.key, v); else sessionStorage.removeItem(this.key); } catch { /* a private window */ } } });
 
 export function mountMade({ api, signin }) {
-  let asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {};
+  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {};
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
@@ -81,7 +82,7 @@ export function mountMade({ api, signin }) {
     const mine = turn, got = await post({ do: "open", piece: data.piece, draft: true }); if (mine !== turn || !root()) return;
     if (got.status !== 200) return say(got.data?.say ?? LOST);
     if (got.data.n !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(); }
-    data.said = got.data.said; data.tried = got.data.tried; data.reminders = got.data.reminders; data.team = got.data.team;
+    data.said = got.data.said; data.tried = got.data.tried; data.came = got.data.came; examples(); data.reminders = got.data.reminders; data.team = got.data.team;
     ask(onBox({ data, post, reminds: data.reminders?.length ? remindBox() : null, done: (d) => went(d.said, { piece: data.piece }), close: () => { parts.ask.replaceChildren(); parts.on?.focus(); } }));
   }
   /** The version before: what that would change, read before the press, and the way forward again after it. One that was taken out comes back as it was. */
@@ -129,7 +130,7 @@ export function mountMade({ api, signin }) {
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
     if (got.data.out) { data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }) }; plain(data.name, "It is taken out. What was entered in it is kept, and comes back with it.", h("div", { class: "md-acts" }, data.can.back ? button("Put it back", act("back"), true) : null, data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null), parts.said); say(after); after = null; return look(); }
-    data = got.data; seen = as; parts = { said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
+    data = got.data; seen = as; stamp = null; parts = { made: h("div", { class: "md-examples", "aria-live": "polite" }), said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
     // a sheet they keep, brought in around the piece, with a way back: into the draft like anything else entered in it, or into the one that is on
     if (data.sheet && !as) parts.sheet = sheetBox({ post, data, out: went, kept: (d) => went(d.said, null, button("Take it back out", async () => { const r = await post({ do: "sheet_out", piece: data.piece, n: data.n, save: d.save }); if (r.status === 200) went(r.data.said); else say(r.data?.say ?? LOST); })) });
@@ -137,14 +138,14 @@ export function mountMade({ api, signin }) {
       h("div", { class: "md-acts" },
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
         data.sheet && !as ? button("Bring in a spreadsheet", () => parts.sheet.open()) : null,
-        data.draft ? (parts.clear = button("Clear what I entered", act("clear"))) : null,
+        data.draft ? (parts.clear = button("Clear", clearAsk)) : null,
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
         !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     by(), shutBox(), remindsBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
-    parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
+    parts.ask, parts.said, parts.made, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? "Your Claude wrote a newer version. It waits for you to try it." : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
@@ -153,7 +154,18 @@ export function mountMade({ api, signin }) {
   }
 
   /** There is something to clear only once something was entered. */
-  const cleared = () => { if (parts.clear) parts.clear.hidden = !data.tried; };
+  const cleared = () => { if (parts.clear) parts.clear.hidden = !data.came || !(data.came.typed || data.came.sheets.length || data.came.examples); examples(); };
+  /** Made-up lines their Claude put into the draft: said over the piece by us, however the piece draws them, and on every page printed from it. */
+  function examples() {
+    const n = data?.draft ? data.came?.examples ?? 0 : 0, one = n === 1; markPaper(n ? `${one ? "1 made-up example is" : `${n.toLocaleString("en-US")} made-up examples are`} in this. Not for use.` : ""); if (!parts.made) return;
+    parts.made.replaceChildren(...(n ? [h("p", {}, h("b", {}, one ? "1 example is in this." : `${n.toLocaleString("en-US")} examples are in this.`), ` Your Claude made ${one ? "it" : "them"} up to show how it works. ${one ? "It isn't" : "They aren't"} on Today, in a reminder or in a spreadsheet, and ${one ? "it stays" : "they stay"} behind when you turn this on. Change one, and it is yours.`),
+      button(one ? "Take it away" : "Take them away", async () => { const { status, data: d } = await post({ do: "clear", piece: data.piece, what: ["examples"] }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); })] : []));
+  }
+  /** What they typed, each sheet by its name, and the examples: any of them, and nothing until it is ticked. */
+  async function clearAsk() {
+    const mine = turn, got = await post({ do: "open", piece: data.piece, draft: true }); if (mine !== turn || !root()) return; if (got.status !== 200) return say(got.data?.say ?? LOST); data.came = got.data.came; data.tried = got.data.tried; cleared();
+    ask(clearBox({ came: data.came, piece: data.piece, post, done: (d) => went(d.said), close: () => { parts.ask.replaceChildren(); parts.clear?.focus(); } }));
+  }
   /** A draft with lines for Today: what they would say of what is entered in it now. */
   async function today() {
     const mine = turn; if (!data?.draft || !data.today || !data.said) return;
@@ -173,7 +185,7 @@ export function mountMade({ api, signin }) {
       // asked for wrongly by its own code: its writer reads what, ids and all, and the owner that something is off
       refused(words, code) { if (ITS.includes(code)) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); return no(data.draft ? "Its code asked for something in a way that can't be answered, so part of it may not work. Your Claude can see what." : "Something in this one went wrong, so part of it may not work.", backOffer()); }
         if (over && code !== "newer") return; over = code === "newer"; no(words, code === "newer" ? button("Open it again", () => open()) : null); },
-      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); else if (!over && parts.said.classList.contains("is-no")) say(""); },
+      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; data.came = got.came ?? data.came; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : "Kept.", undoes(got.save)); else if (!over && parts.said.classList.contains("is-no")) say(""); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
       left() { failed("left", "It tried to leave its frame."); running = null; stopped("It tried to open something outside Hubricon, so I stopped it."); },
@@ -185,7 +197,7 @@ export function mountMade({ api, signin }) {
     // it has drawn and still answers after a moment: it can be started by itself next time
     setTimeout(() => { if (p.frame.isConnected) held.set(null); }, 7000);
   }
-  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; cleared(); today(); } running?.changed(); } });
+  const undoes = (save) => button("Undo", async () => { const { status, data: d } = await post({ do: "undo", piece: data.piece, n: data.n, save }); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; data.came = d.came; cleared(); today(); } running?.changed(); } });
 
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
   function look() { clearTimeout(timer); timer = setTimeout(looked, LOOK); }
@@ -193,12 +205,14 @@ export function mountMade({ api, signin }) {
     const el = root(), mine = turn; if (!el) return;
     // a member of the team has nothing to look for: a draft is the owner's
     if (data && !data.said && !["all", "new"].includes(el.dataset.made)) return;
-    const id = el.dataset.made, { status, data: d } = await post({ do: "look", piece: id, ...(id === "new" ? { since } : {}) }).catch(() => ({ status: 0 }));
+    const id = el.dataset.made, { status, data: d } = await post({ do: "look", piece: id, ...(id === "new" ? { since } : {}), ...(stamp ? { stamp } : {}) }).catch(() => ({ status: 0 }));
     if (mine !== turn || root() !== el) return;
     if (status === 401 || status === 403) return;
     if (status === 200) {
       if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
       else if (id !== "all" && data && !over) {
+        // examples came in, or went, through the connector: the piece draws again and the line over it says how many
+        if (data.draft && d.stamp) { stamp = d.stamp; if (d.draft === data.n && d.examples !== data.came?.examples) { data.came = { ...data.came, examples: d.examples }; cleared(); running?.changed(); } }
         if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(seen); }
         if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ piece: id, draft: 1 }) }, "Try it")); }
       }

@@ -154,6 +154,9 @@ def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_enter
         {"client_id": "c2", "seq": 9999, "kind": "job", "key": "x", "name": "Not yours", "row": {}}]
     db.store["built_entries"].append({"client_id": "c1", "seq": 3000, "kind": "task", "key": "t1", "name": "Blade check", "row": {"due": None},
                                       "wrote": {"due": "every yr by March 1"}})
+    db.store["built_tried"] = [
+        {"client_id": "c1", "seq": 1, "kind": "task", "key": "x1", "name": "Made up leak", "row": {}, "came": {"way": "claude"}},
+        {"client_id": "c1", "seq": 2, "kind": "task", "key": "x2", "name": "Now theirs", "row": {}, "came": {"way": "claude", "changed": True}}]
     db.store["built_changes"] = [{"client_id": "c1", "seq": 1, "save_n": 1, "kind": "job", "key": "k1", "after": {"row": {}}}]
     db.store["built_reminded"] = [{"client_id": "c1", "seq": 1, "piece_id": "p1", "rule": "r", "subject": "k1", "due": "2026-06-05"}]
     z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
@@ -164,6 +167,8 @@ def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_enter
     assert entered[1].endswith(",J-1,,,1")                             # in order, over the page of 1,000
     assert next(line for line in entered if ",J-7," in line).split(",")[4] == "2026-06-05"      # taken out, and still theirs
     assert "every yr by March 1" in z.read("software/entered/task.csv").decode()             # the words their sheet had, beside the empty box
+    tried = z.read("tables/built_tried.csv").decode()                                         # an example is in no export, and that is said
+    assert "Now theirs" in tried and "Made up leak" not in tried and "1 made-up example(s)" in z.read("MANIFEST.txt").decode()
     assert {"tables/built_changes.csv", "tables/built_reminded.csv"} <= set(z.namelist())
     assert not any(b"secret" in z.read(n) or b"Not yours" in z.read(n) for n in z.namelist())
     assert "1 piece(s) of your own software" in z.read("MANIFEST.txt").decode()

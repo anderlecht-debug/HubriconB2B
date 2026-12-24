@@ -24,6 +24,7 @@ export function onBox({ data, post, done, close, reminds = null }) {
   const apart_ = s.typed && s.changes.length ? s.shut.staff.filter((p) => !s.shut.people.some((x) => x.id === p.id && (!x.typed || x.open || x.lost))).map((p) => ({ ...tick(`md-w-${p.id}`, true, p.name), p })) : [], without = apart_.length ? h("fieldset", { class: "md-pick" }, h("legend", {}, "Who can still open it, with that left out?"), apart_.map((a) => a.el)) : null;
   /** What is typed in and still counts as money, and the roles it is hidden from, as the ticks stand. */
   const typed = () => (s.typed ? s.typed.ids.filter((id) => !asks.some((a) => a.id === id && !a.box.checked)) : []), marks = (role) => typed().map((id) => `role:${role}:${id}`), off = () => (typed().length ? roles.filter((r) => !r.box.checked).map((r) => r.id) : []);
+  const entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
   const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`),
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
@@ -39,13 +40,12 @@ export function onBox({ data, post, done, close, reminds = null }) {
       reminds ? row("Reminds", reminds.el) : null,
       row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       row("How your Claude describes it", [data.does, ...s.not].map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
-    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, live, s.loses.map(warn),
-    data.tried ? h("label", { class: "md-keep" }, keep, data.tried === 1 ? "Keep the one thing you entered while trying it" : `Keep the ${data.tried} things you entered while trying it`) : null,
+    s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, live, s.loses.map(warn), entered.el,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
       const lets = again.filter((a) => a.box.checked).map(({ p }) => ({ id: p.id, of: [...p.of, ...(off().includes(p.role) ? marks(p.role) : [])] })).concat(apart_.filter((a) => off().includes(a.p.role) && a.box.checked).map(({ p }) => ({ id: p.id, of: [...(s.shut.people.find((x) => x.id === p.id)?.of ?? []), ...marks(p.role)] })));
-      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...(data.tried ? { keep: keep.checked } : {}), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
-      if (status !== 200) return refuse(el, d?.say); done(d);
+      const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...entered.picked(), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
+      if (status !== 200) { if (d?.points) entered.ask(d.points); return refuse(el, d?.say); } done(d);
     }, true), button("Not yet", close)));
   // whom it is closed to follows the ticks: money hidden from a role could be written into words that role reads
   const closed = () => {
@@ -56,6 +56,30 @@ export function onBox({ data, post, done, close, reminds = null }) {
       ...opened.map((x) => `${x} You opened it to ${people.filter((p) => p.open).length === 1 ? "them" : "these people"}.`), ...closes.map((c) => `Turning this on also closes ${c.name} to ${list(c.who)}. ${c.says.join(" ")}`)].filter(Boolean).map(warn));
   };
   for (const t of [...roles, ...asks, ...again, ...apart_]) t.box.addEventListener("change", closed); closed();
+  return el;
+}
+
+const some = (n) => n.toLocaleString("en-US"), things = (n) => (n === 1 ? "1 thing you entered" : `${some(n)} things you entered`), lines_ = (n, name) => `${n === 1 ? "1 line" : `${some(n)} lines`} from ${name}`;
+/** What was put into the draft, by whom, and which of it stays: theirs and their sheets' if they say so, and no example but one they answer for. */
+function enteredBox(came, keep) {
+  const own = came.typed - came.began.n, mine = [own ? things(own) : "", ...came.sheets.map((x) => lines_(x.n, x.name))].filter(Boolean), began = h("input", { type: "checkbox", checked: true }), n = came.began.n;
+  // an example that something of theirs names: asked, and nothing chosen for them
+  const box = h("div"), picks = new Map(), ask = (points) => { for (const x of points) if (!picks.has(x.id)) {
+    const radio = (value, label) => h("label", {}, h("input", { type: "radio", name: `md-x-${x.id}`, value }), label), el = h("fieldset", { class: "md-pick" }, h("legend", {}, `${x.name} is an example, and ${x.n === 1 ? `${x.by[0]} names` : `${some(x.n)} things of yours name`} it${x.n > 1 ? `: ${list([...x.by, ...(x.n > x.by.length ? [`${some(x.n - x.by.length)} more`] : [])])}` : ""}.`),
+      radio("keep", `Keep ${x.name} as yours${x.and.length ? `, with ${list(x.and)}, which it names` : ""}`), radio("leave", `Leave it behind. Its name stays written on ${x.n === 1 ? "that one" : "those"}`)); picks.set(x.id, el); box.append(el);
+  } };
+  ask(came.points); const shown = () => { box.hidden = !((mine.length && keep.checked) || (n && began.checked)); }; for (const t of [keep, began]) t.addEventListener("change", shown); shown();
+  const el = mine.length || n || came.examples ? h("section", { class: "md-news" }, h("h3", {}, "What is in it now"),
+    mine.length ? h("label", {}, keep, `Keep ${list(mine)}`) : null,
+    n ? h("label", {}, began, `Keep ${n === 1 ? "1 example" : `${some(n)} examples`} you changed: ${list([...came.began.names, ...(n > came.began.names.length ? [`${some(n - came.began.names.length)} more`] : [])])}`) : null,
+    box, came.examples ? h("p", {}, `${came.examples === 1 ? "1 example" : `${some(came.examples)} examples`} your Claude made up ${came.examples === 1 ? "stays" : "stay"} behind${came.points.length ? ", but for what you keep above" : ""}.`) : null) : null;
+  return { el, ask, picked: () => (mine.length || n ? { keep: mine.length > 0 && keep.checked, began: n && began.checked ? "keep" : "leave", examples: Object.fromEntries([...picks].map(([id, e]) => [id, e.querySelector("input:checked")?.value]).filter(([, v]) => v)) } : {}) };
+}
+/** Clearing a draft: what they typed, a sheet by its name, and the examples, each its own tick. */
+export function clearBox({ came, piece, post, done, close }) {
+  const all = [came.typed ? ["typed", things(came.typed)] : null, ...came.sheets.map((x) => [`sheet:${x.name}`, lines_(x.n, x.name)]), came.examples ? ["examples", came.examples === 1 ? "1 example your Claude made up" : `${some(came.examples)} examples your Claude made up`] : null].filter(Boolean).map(([id, words], i) => ({ id, ...tick(`md-c-${i}`, false, words) }));
+  const go = button("Clear what is ticked", async () => { const what = all.filter((x) => x.box.checked).map((x) => x.id); if (!what.length) return refuse(el, "Tick what should go."); const { status, data: d } = await post({ do: "clear", piece, what }); if (status !== 200) return refuse(el, d?.say); done(d); }, true);
+  const el = h("section", { class: "md-ask", "aria-label": "Before anything is cleared" }, h("h2", {}, "What should go?"), h("div", { class: "md-pick" }, all.map((x) => x.el)), came.typed && came.sheets.length ? h("p", {}, "A line of a sheet that you changed by hand counts as entered by you.") : null, h("p", {}, "Only this draft is cleared. It can't be brought back."), h("div", { class: "md-acts" }, go, button("Not now", close)));
   return el;
 }
 

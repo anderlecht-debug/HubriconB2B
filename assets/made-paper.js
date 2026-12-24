@@ -170,7 +170,14 @@ function laid(tree, name, mend) {
   return { out, say, wrong };
 }
 
-let now = null, once = null, title = null;
+let now = null, once = null, title = null, marked = "";
+/** Words every page has over it while they hold, whatever is printed from the piece: made-up lines are in it. Ours, and never the piece's. */
+export const markPaper = (words) => { marked = words ?? ""; };
+/** In the margin, which the browser draws on each sheet of paper; and over each page the piece made, for a browser that draws no words there. */
+function marks(out) {
+  if (!marked) return; const s = document.createElement("style"); s.className = "mdp-late"; const words = JSON.stringify(marked).replace(/\\n/g, " "); s.textContent = `@page { @top-center { content: ${words}; font: 600 10pt sans-serif; color: black; } }`; out.prepend(s);
+  if (!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium")) for (const p of out.querySelectorAll(".mdp-page")) p.prepend(note(marked));
+}
 /** The piece on the screen: its paper as it last said it stood. frame: it holds only while that is there. */
 export const hold = (frame, name, tree) => { const mine = now?.frame === frame ? now : null; now = tree?.late === true ? { frame, name, tree: mine?.tree ?? null, late: true } : { frame, name, tree: tree ?? mine?.tree ?? null, late: tree ? false : mine?.late ?? false }; };
 const clear = () => { document.querySelectorAll("body > .mdp").forEach((e) => e.remove()); if (title != null) { document.title = title; title = null; } };
@@ -182,7 +189,7 @@ addEventListener("beforeprint", () => {
   // the name a saved copy is offered under
   title = document.title; document.title = now.name;
   const top = [...(!once && !say && now.late ? [LATE] : []), ...(got?.say ?? [])]; if (top.length) out.querySelector(".mdp-page")?.prepend(note(...top));
-  document.body.append(out);
+  marks(out); document.body.append(out);
 });
 addEventListener("afterprint", () => { once = null; clear(); });
 

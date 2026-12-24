@@ -2987,7 +2987,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-today li b { display: inline-block; min-width: 110px; font-weight: 500; color: var(--ink); }
 .md-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; padding: var(--s-3) 0 0; border: 0; border-top: 1px solid var(--rule); }
 .md-pick legend { float: left; width: 100%; padding: 0; font-weight: 500; }
-.md-ask .md-keep { display: flex; align-items: center; gap: var(--s-2); }
+.md-examples { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-3); border-left: 3px solid var(--blue); background: var(--paper-3); font-size: var(--t-14); line-height: var(--l-14); }
+.md-examples p { margin: 0; }
+.md-examples .ws-btn { flex: none; }
 .md-pick label { display: inline-flex; align-items: center; gap: var(--s-2); }
 .md-ask .md-warn { background: var(--paper); }
 .md-remind { display: grid; gap: var(--s-2); padding: var(--s-3) 0; border-top: 1px solid var(--rule); }

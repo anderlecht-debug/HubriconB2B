@@ -74,7 +74,8 @@ def _write_software(z, tables: dict[str, list[dict]], manifest: list[str]) -> No
             **(e.get("row") or {}), "_name": e["name"], "_entered_by": e.get("made_by"),
             "_entered_at": e.get("made_at"), "_taken_out_at": e.get("gone_at"),
             "_signed": e.get("signed"),
-            **({"_as_written": e["wrote"]} if e.get("wrote") else {})})   # what their sheet said where a box is empty
+            **({"_as_written": e["wrote"]} if e.get("wrote") else {}),   # what their sheet said where a box is empty
+            **({"_came_from": f"{e['came'].get('name')}"} if (e.get("came") or {}).get("way") == "sheet" else {})})
     for kind, rows in sorted(kinds.items()):
         z.writestr(f"software/entered/{re.sub(r'[^A-Za-z0-9_-]', '_', kind)}.csv", _rows_to_csv(rows))
     if names:
@@ -146,6 +147,12 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
             except Exception as err:
                 manifest.append(f"  {table}: unavailable ({str(err)[:80]})")
                 continue
+            if table == "built_tried":
+                # lines their own Claude made up to show a draft at work are nothing of the business's
+                made_up = [r for r in software[table] if (r.get("came") or {}).get("way") == "claude" and not r["came"].get("changed")]
+                software[table] = [r for r in software[table] if r not in made_up]
+                if made_up:
+                    manifest.append(f"  {len(made_up)} made-up example(s) in software not turned on yet: left out")
             if software[table]:
                 z.writestr(f"tables/{table}.csv", _rows_to_csv(software[table]))
                 manifest.append(f"  tables/{table}.csv — {len(software[table])} row(s)")

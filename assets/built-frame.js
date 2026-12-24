@@ -5,7 +5,7 @@
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { hold, pressed, printNow, save } from "/assets/made-paper.js";
 
-const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
+const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 24000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20, ENTERED = 15000;   // ENTERED: a save this long after the last press or key is the code's own
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 let shell = null;
 
@@ -84,7 +84,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
     if (!size || size > CHARS) return no(id, "That is more than one call can hold.");
-    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
+    const { status, data: got } = await post({ do: call, piece: data.piece, n: data.n, ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(data.draft && as ? { as } : {}), ...(call === "save" && data.draft && !trial && now - press > ENTERED ? { pressed: false } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
     if (over) return;
     if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
     if (call === "save") { trial?.push(arg); on.saved?.(got); return answer(id, { ok: got.saved }); }

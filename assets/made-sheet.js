@@ -57,7 +57,7 @@ export function sheetBox({ post, data, kept, out }) {
     held = null; turn += 1;
     const said = h("p", { class: "md-line", role: "status" }), { el: box, take } = taker((name, sheets) => look({ name, sheets }), (w) => said.replaceChildren(w));
     const s = drops(shell("Bring in a spreadsheet", h("p", { class: "md-line" }, `${S.kinds.length > 1 ? `Your ${S.kinds.map((k) => k.name.toLowerCase()).join(" or ")}` : `Your ${S.kinds[0].name.toLowerCase()}`}, from the sheet you already keep. You see every line before anything is kept.`), box, said,
-      S.handed.length ? h("div", { class: "md-acts" }, S.handed.map((x) => button(`Use ${x.name}`, () => look({ name: x.name, from: x.id })))) : null,
+      S.handed.some((x) => x.fits) ? h("div", { class: "md-acts" }, S.handed.filter((x) => x.fits).map((x) => button(`Use ${x.name}`, () => look({ name: x.name, from: x.id })))) : null,
       listed("Brought in before", S.kept.map((k) => h("li", { class: "md-was" }, h("span", {}, h("b", {}, k.name), ` ${daySaid(k.at)}${k.by ? `, by ${k.by}` : ""}: ${[k.added ? `${n(k.added)} added` : "", k.changed ? `${n(k.changed)} changed` : "", k.dropped ? `${n(k.dropped)} taken out` : ""].filter(Boolean).join(", ")}`), button("Take it back out", async () => { const { status, data: d } = await send({ do: "sheet_out", save: k.save }); if (status === 200) out(d.said); else said.replaceChildren(d?.say ?? (status === 0 ? UNSURE : LOST)); })))),
       h("div", { class: "md-acts" }, button("Close", rest))), take);
     s.focus({ preventScroll: true }); s.scrollIntoView({ block: "nearest" });
