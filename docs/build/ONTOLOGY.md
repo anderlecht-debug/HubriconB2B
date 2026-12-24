@@ -574,7 +574,8 @@ is written, and a paid date is taken. A word with no figure in it (`CASH`) is no
 same; under a clear heading (`Invoice No`), also where the day moved by up to seven days. That wins over the place it has in the
 file: last week's last invoice at the top of this week's file is that invoice put right. Everything else that could be a correction or a
 second order is asked before a line is kept, line by line, with one press where the answer is the same for them all: the same number farther
-off, or under a heading that only suggests a number, or no number and the same item within a week. Where most of a file's numbers come back
+off, or under a heading that only suggests a number, or no number and the same item within a week. More than a week off, other
+letters before the figures make it another number (`N9802` and `9802`). Where most of a file's numbers come back
 like that, the column is asked about, not the lines. Where most come back after half a year, numbers start again each year, and they are new
 orders: the earlier one is called by its first day too (`lib/model.js`).
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every

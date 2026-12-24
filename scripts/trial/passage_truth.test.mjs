@@ -22,9 +22,11 @@ const flat = (x) => JSON.stringify(Object.entries(x).filter(([k]) => k !== "_cit
 
 async function company(key, fresh) {
   const app = await appOf({ key, day: 12, fresh }), { server, url } = await listen(app, 0), base = url.slice(0, -1), cookie = (await fetch(base + "/")).headers.get("set-cookie").split(";")[0];
-  const send = async (name, text) => {
-    const seen = [], r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json", "x-watch": "1" }, body: JSON.stringify({ file: { name, text } }) });
+  const send = async (name, text, { redated = false, picks = null } = {}) => {
+    const seen = [], r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json", "x-watch": "1" }, body: JSON.stringify({ file: { name, text, ...(picks ? { picks } : {}) } }) });
     const end = (r.headers.get("content-type") ?? "").startsWith("application/x-ndjson") ? await stagesIn(r, (x) => seen.push(x)) : { status: r.status, data: await r.json() };
+    // a number that comes back more than a week off is asked about line by line, and here every one is the old one put right
+    if (redated && end.status === 422 && !picks) { assert.ok(end.data.pick.fixes.length, end.data.say); return send(name, text, { redated, picks: Object.fromEntries(end.data.pick.fixes.map((f) => [`fix_${f.line}`, "yes"])) }); }
     assert.equal(end.status, 200, `${name}: ${end.data.say}`);
     return { ...Object.fromEntries(seen.map((x) => [x.stage, x])), kept: end.data.moved };
   };
@@ -33,8 +35,8 @@ async function company(key, fresh) {
 }
 
 /** One file sent, and every figure said of it checked. Returns what was said, in words. */
-async function check(co, name, text) {
-  const was = await co.inputs(), said = await co.send(name, text), is = await co.inputs(), day = lastDay(is.rows, is.today) || null;
+async function check(co, name, text, o) {
+  const was = await co.inputs(), said = await co.send(name, text, o), is = await co.inputs(), day = lastDay(is.rows, is.today) || null;
   const A = ["rows", "bills", "pos", "sheet"].some((k) => was[k]?.length) ? ontologyOf(was, day) : null, B = ontologyOf(is, day), at = (k) => `${name}, ${k}`;
   for (const k of said.map.kinds) {
     if (RAW[k.kind]) {
@@ -126,10 +128,10 @@ test("orders and bills sent again under another day are the lines they were, cha
   try {
     const week = await co.file("next-invoices.csv"), [head, ...lines] = week.trim().split("\n"), on = (l) => l.replace(/2026-0[56]-\d\d/, "2026-06-12");
     await check(co, "MADE-UP-week.csv", week);
-    await check(co, "MADE-UP-redated.csv", [head, ...lines.slice(0, 59).map(on)].join("\n") + "\n");
+    await check(co, "MADE-UP-redated.csv", [head, ...lines.slice(0, 59).map(on)].join("\n") + "\n", { redated: true });
     const bills = await co.file("next-bills.csv");
     await check(co, "MADE-UP-bills.csv", bills);
-    await check(co, "MADE-UP-bills-redated.csv", bills.split("\n").map(on).join("\n"));
+    await check(co, "MADE-UP-bills-redated.csv", bills.split("\n").map(on).join("\n"), { redated: true });
   } finally { co.stop(); }
 });
 
