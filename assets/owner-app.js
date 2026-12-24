@@ -341,7 +341,7 @@ function asksLeft() {
 function tellIt(name) {
   const said = saidAt();
   if (!said) return;
-  tellings.push(`${name}: ${said.textContent}`);
+  tellings.push(said.textContent.startsWith(`${name}: `) ? said.textContent : `${name}: ${said.textContent}`);
   said.innerHTML = tellings.concat(!rest.length && stillNeeds ? stillNeeds : []).map((t) => `<span class="ow-told">${escHtml(t)}</span>`).join("");
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
@@ -366,6 +366,8 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   if (status === 401) { showSignin(); return true; }
   if (status !== 200) {
     seen.stop();
+    // one that was not added: the page says so from now on, until a file covers its days
+    if (data.away) { const at = await api("GET").catch(() => null); if (at?.status === 200 && at.data.view) { view = at.data.view; draw(); } }
     unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
     if (data.pick && !sittingOnly && firstPass) asks.push({ name, text, notes, again: true });
@@ -435,7 +437,7 @@ function askColumns(name, text, pick, notes = []) {
   const many = (pick.fixes ?? []).length > 1 ? `<p class="ow-row" data-fix-all><button type="button" class="ow-save" value="yes">All ${pick.fixes.length.toLocaleString("en-US")} replace the old ones</button> <button type="button" class="ow-save" value="no">All ${pick.fixes.length.toLocaleString("en-US")} are second ones, count both</button></p>` : "";
   const fixes = many + (pick.fixes ?? []).map((f) => `<label class="ob-in"><span class="ob-in-l">${escHtml(f.said)}</span><select name="fix_${escHtml(f.line)}" required><option value="">Choose one</option>${f.of ? f.of.map((o) => `<option value="${escHtml(o.value)}">It replaces ${escHtml(o.said)}</option>`).join("") : '<option value="yes">The new one replaces the old one</option>'}<option value="no">${f.of ? "It is another one, count them all" : "They are two, count both"}</option><option value="old">${f.of ? `It is ${escHtml(f.of[0].said)}, and that figure is right` : "They are one, and the one I had is right"}</option></select></label>`).join("");
   // a file with no invoice numbers: whether it holds every sale of its days (lib/file_picture.js)
-  const whole = pick.whole ? `<label class="ob-in"><span class="ob-in-l">${escHtml(pick.whole.say.split("? ")[0])}?</span><select name="whole" required><option value="">Choose one</option><option value="yes">Yes, it takes the place of what I sent for those days</option><option value="no">No, only some of them, so add its lines</option></select><span class="ow-help">${escHtml(pick.whole.help)}</span></label>` : "";
+  const whole = pick.whole ? `<label class="ob-in"><span class="ob-in-l">${escHtml(pick.whole.say.split("? ")[0])}?</span><select name="whole" required><option value="">Choose one</option><option value="yes">Yes, it takes the place of what I sent for those days</option><option value="no">No, it holds only some of them</option></select><span class="ow-help">${escHtml(pick.whole.help)}</span></label>` : "";
   // a file that would change back what they have: each line answered by itself, and one press for all of them
   const back = pick.back ? `<div class="ob-in" data-back><span class="ob-in-l">${escHtml(pick.back.say)}</span>${pick.back.lines.length > 1 ? '<p class="ow-row"><button type="button" class="ow-save" value="yes">Use this file for all of them</button> <button type="button" class="ow-save" value="no">Keep what I have for all of them</button></p>' : ""}${pick.back.lines.map((x, i) => `<label class="ob-in"><span class="ow-help">${escHtml(x)}</span><select name="back_${escHtml(pick.back.keys[i])}" required><option value="">Choose one</option><option value="yes">This file is right</option><option value="no">What I have is right</option>${pick.back.two[i] ? '<option value="both">Both are real, count both</option>' : ""}</select></label>`).join("")}</div>` : "";
   // left unanswered, nothing is decided for them, and the box says so

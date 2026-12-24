@@ -588,19 +588,22 @@ the same day where every line it changes goes back to a figure that line had bef
 more is left than is known, or stands over a payment known. Every corrected line is named with both amounts on the file's own page.
 **A file with no numbers** (`lib/file_picture.js`, 2026-12-24). Nothing in it says which line is which, so lines are not set against each
 other. It is a picture of its days, and they are asked once: "Does this file hold every sale from Feb 1 to Feb 28?" (`pick.whole`).
-Yes: it takes the place of what those days held, and the file's page lists what went and what came, by customer. No: its lines are added,
-and one just the same counted once. Under the question they are told the surest way: export every sale for those days and drop that in
-instead, or turn on the invoice number column. The answer is remembered for files with the same headings (`setup.pictures`), and asked again
-where a yes would take a line out, or move one a week or more. No line outside the file's own days ever goes. What went is kept with the file
-(`out`) and comes back when the file is taken out.
-**One sale, or two?** (`lib/one_sale.js`, `setup.sales`). A sale put right or moved in such a file can't be told from a new one, so of each
-new sale the likeliest one they had is asked about, the best fit of the whole file first (`twiceOf`). One press: "One sale" and the newer takes
-the place, with the payment known of the other, or "Two sales" and it is never asked again. Undo brings either back. Until then both count,
-and the question stands under the upload, on the file's page, on that customer's or supplier's page and beside their statement. "Who owes me
-money" and their own AI say in one line whose it is. Two amounts more than 12 times apart are never offered, unless the rest of that day's
-sale is there unchanged.
-What it can't see: one item sold by itself, moved some days and put right to another figure too, looks just like that customer's next order.
-It is asked about only in a file that has a likelier pair. Asking of each one would ask about every regular order.
+Yes: it takes the place of what those days held, and the file's page lists what went and what came, by customer. No: it is not added. Without
+numbers a new sale can't be told from a changed one, so the answer names the file and its days and the surest way in: export every sale of those
+days, or include the invoice number column. Today keeps one line of it until a file covers those days or they let it go (`lib/waiting.js`, `away`).
+A file whose days hold nothing yet is added with nothing asked. A yes is remembered for files with the same headings (`setup.pictures`), and asked
+again where it would take a line out, or move one a week or more. No line outside the file's own days ever goes. What went is kept with the file
+(`out`) and comes back when the file is taken out. So an export of only what changed since the last one, or one month cut in two files that share
+a day, is turned away where it has no numbers.
+**One sale, or two?** (`lib/one_sale.js`, `setup.sales`). A sale can still be there twice where it moved over the edge of a file with no numbers: the
+earlier one stands on a day outside the file. Two ways of saying so. **Asked:** of each new sale the likeliest earlier one, the best fit of the
+whole file first (`twiceOf`), stands as a question under the upload, on the file's page, on that customer's or supplier's page and above their
+statement, never printed on it. "Who owes me money" and their own AI say in one line whose it is. **Named quietly:** one that moved and changed, of
+the same customer and the same items, within 31 days [count] [sourced: lib/file_picture.js] (`mayBeOf`), is one line on that customer's page and above their
+statement, folded where there are more than two, and "maybe twice" beside them under "who owes me money". It is never asked on Today or on the
+file's page. One press on either: "One sale" and the newer takes the place, with the payment known of the other, or "Two sales" and it is never
+said again. Undo brings either back. Until then both count. It goes by itself when a file has both sales, or holds every sale of the days of the
+quiet one (`toldApart`).
 **An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
 are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every

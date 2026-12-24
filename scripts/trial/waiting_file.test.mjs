@@ -135,3 +135,20 @@ test("supplier bills that wait are said where what they buy is said, and on what
   const css = readFileSync(new URL("../../assets/owner.css", import.meta.url), "utf8");
   assert.match(css, /@media print \{[^@]*\.ow-app:has\(\.dc-paper\)[^@]*\.ow-main > \.ow-reach \{ display: none; \}/, "never on paper a customer is given");
 });
+
+test("a file that was not added is said by name until a file covers its days, and it never waits on an answer", () => {
+  const row = (when, cents = 1000) => ({ who: "Ash Mill", when, what: "Bolt", cents }), got = (name, rows) => ({ kind: "invoices", name, text: name, rows });
+  const mark = (name, rows) => ({ ...waitMark({ ...got(name, rows), at: "2026-06-15" }), away: true });
+  const setup = withWait(withWait({}, mark("a.csv", [row("2026-04-02"), row("2026-04-20", 2000)])), mark("b.csv", [row("2026-05-03", 3000), row("2026-05-09", 4000)])), view = waitingView(setup);
+  assert.equal(view.line, "a.csv and b.csv weren't added.");
+  assert.equal(view.help, "Without invoice numbers, we can't tell a new sale from a changed one. Export every sale from Apr 2 to May 9 and drop it in.");
+  assert.deepEqual([view.press, view.out], ["Send that export", "Let it go"]);
+  const after = (rows) => waitingView(withoutWait(setup, got("c.csv", rows)))?.line ?? null;
+  assert.equal(after([row("2026-04-05", 5), row("2026-04-30", 6)]), view.line, "days that only touch its own");
+  assert.equal(after([row("2026-04-01", 5), row("2026-04-30", 6)]), "b.csv wasn't added.");
+  assert.equal(after([row("2026-04-01", 5), row("2026-05-30", 6)]), null);
+  assert.equal(waitingView(withoutWait(setup, view.files.map((f) => f.id))), null, "let go");
+  // beside one that does wait on an answer, each keeps its own words
+  const both = waitingView(withWait(setup, waitMark({ ...got("d.csv", [row("2026-06-01")]), at: "2026-06-15" })));
+  assert.match(both.line, /waiting on one answer/); assert.match(both.help, /Send d\.csv again and answer there\. a\.csv and b\.csv weren't added\./);
+});

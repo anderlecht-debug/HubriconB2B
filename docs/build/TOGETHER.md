@@ -49,6 +49,8 @@ nothing may read as if it were the newest. That the file came is remembered in s
 - One that waits is settled when its lines are in: up to 100 [count] [sourced: lib/waiting.js] of them are remembered by a short mark, and each has to be among the
   lines kept, or said again at a newer figure by the file just kept. Its days alone prove nothing: another customer's month covers
   them too. Else the owner leaves it out.
+- A file with no invoice numbers and only some of the sales of days they have is not added at all (`docs/build/ONTOLOGY.md`, "A file with no
+  numbers"). It stands in the same line on Today, by name, with the one export that settles it, until a file covers its days or they press "Let it go".
 - While a file of supplier bills waits, a supplier's and an item's own page and an answer about bills say so. A download says it on its
   last sheet and a morning note at its end. It is never printed on a customer's statement.
 

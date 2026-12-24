@@ -6,6 +6,7 @@
 // of a day, one item twice on an invoice cut across two files, corrections, and shops whose files hold no number at all.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { openSales } from "../../lib/one_sale.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf } from "./serve.mjs";
 
@@ -75,6 +76,8 @@ async function shop(seed) {
       if (pick?.back) { picks.back = yes ? "yes" : "no"; if (yes) allowed.push(...f.map((line) => ({ line, yes }))); else declined.push(...f); }
       r = await co.post({ file: { name, text, picks } });
     }
+    // one with only some of the sales of days they have is not added, and says so
+    if (r.data.away) { assert.match(r.data.say, /wasn't added and nothing changed/); continue; }
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
     sent.push(...f); took.push(f);
     const { rows } = await co.inputs(), all = rows.flatMap((x) => [x, ...beside(x), ...(x.out ?? []).flatMap((o) => [o, ...beside(o)])]), clear = columns[0] === "Invoice No";
@@ -171,10 +174,13 @@ async function trueShop(seed) {
     return picks;
   };
   const send = async (f, n, wait) => {
-    const name = `${n}.csv`, body = text(f);
-    let r = await co.post({ file: { name, text: body } });
+    let name = `${n}.csv`, body = text(f), r = await co.post({ file: { name, text: body } });
     if (wait && !r.data.moved) return false;
-    for (let t = 0; !r.data.moved && t < 6; t++) r = await co.post({ file: { name, text: body, picks: answers(r.data.pick, f) } });
+    for (let t = 0; !r.data.moved && t < 6; t++) {
+      // told that a file with only some of the sales can't be added: every sale of those days, as their books have them that day
+      if (r.data.away) { const { from, to } = r.data.away; f = Object.assign(then(f, from, to).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : a.id - b.id)), { k: f.k }); name = `${n} whole.csv`; body = text(f); r = await co.post({ file: { name, text: body } }); }
+      else r = await co.post({ file: { name, text: body, picks: answers(r.data.pick, f) } });
+    }
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
     sent.push(...f); took.push(f);
     for (const p of r.data.read.sales?.pairs ?? []) assert.equal((await co.post({ sale: { kind: "invoices", id: p.id, is: oneOrTwo(p), today: "2026-06-15" } })).status, 200);
@@ -194,12 +200,11 @@ async function trueShop(seed) {
   for (const [n, f] of [...left, ...wait]) await send(f, n);
   const is = await co.inputs(), line = (x) => [x.who, x.when, x.what, x.cents ?? x.qty * 1000].join("|");
   const list = (xs) => xs.map(line).sort(), got = list(is.rows), want = list(truth), only = (a, b) => { const left = [...b]; return a.filter((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); return i < 0; }); };
-  // the one thing no file can show, and no question can ask without asking of every order: a sale of one item with no number, moved to
-  // another day and at another figure too, looks just like that customer's next one (docs/build/ONTOLOGY.md, "A file with no numbers")
-  const next = (x) => !heading && sent.some((l) => { const now = truth.find((t) => t.id === l.id); return line(l) === x && now.when !== l.when && now.qty !== l.qty && sent.every((y) => y.no !== l.no || y.credit || y.id === l.id || y.when !== l.when); });
-  const extra = only(got, want), cant = extra.filter(next), off = [...extra.filter((x) => !next(x)), ...only(want, got)];
+  // a sale that moved over the edge of a file with no numbers can still be there twice: then it is named, on that customer's page
+  const named = new Set(openSales(is.rows, is.setup?.sales, "invoices").flatMap((p) => p.lines.flatMap((l) => [l.was, l.now].map((x) => line({ who: p.who, when: x.day, what: l.what, cents: x.cents })))));
+  const all = [...only(got, want), ...only(want, got)], off = all.filter((x) => !named.has(x));
   assert.deepEqual(off, [], `${told}${once ? ", all at once" : ""}: wrong and nobody told`);
-  if (cant.length) return;
+  if (all.length) return;
   const owes = new Map(ontologyOf(is).things("customer").map((c) => [c._title, c.open_usd ?? 0]));
   for (const who of WHO) assert.equal(owes.get(who), owed(truth.filter((x) => x.who === who).map((x) => ({ ...x, cents: x.qty * 1000 }))), `${told}: what ${who} owes`);
 }
