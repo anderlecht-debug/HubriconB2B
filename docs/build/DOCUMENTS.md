@@ -76,6 +76,11 @@ look them all over on one screen, and print them together, each on its own sheet
 (`docs/build/HANDS.md`), when there is something to order, for the owner and a manager: a row a supplier, how many items, when they would arrive, how many to check, and no
 dollars. One press opens every order on one screen.
 
+- **Amounts are off until they are switched on** (`lib/order_amounts.js`, one setting for everybody). Off, the screen is
+  called "Running low": what is low, by supplier, with every amount left empty for the owner to type and nothing ticked. No
+  suggested amount is on Today, in the owner's own AI, on paper or in a file taken out. `lib/order_amounts.test.mjs` holds
+  both. The rest of this part is how it works when it is on. After changing it, run `node scripts/demo-view.mjs`. In
+  `scripts/verify/journeys.mjs` a journey marked `amounts: true` runs with it on, and every other one as it ships.
 - It is worked out for someone who orders once a week: each order lasts until next week's would arrive, with spare for a
   bad week 19 times in 20 [sourced: lib/stock.js THIS_WEEK, RUNNING_LOW]. Days since the files ended are made up for. Only the sales are estimated:
   what came in and what is on order are read to the real day, and once the sales are some days old the screen says so.

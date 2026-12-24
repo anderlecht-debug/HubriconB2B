@@ -19,6 +19,10 @@ import { COMPANIES } from "./companies.mjs";
 import { stockOf } from "../../lib/stock.js";
 import { buyingOf, lineOf, weekOf } from "../../lib/buying.js";
 import { ontologyOf } from "../../lib/ontology.js";
+import { AMOUNTS } from "../../lib/order_amounts.js";
+
+// what is held here is the amounts to order, which are off until they are switched on
+AMOUNTS.on = true;
 
 const here = fileURLToPath(import.meta.url), WEEKS = 26, LAST = WEEKS * 7, PAST = -112;
 export const SHELVES = [1, 2, 4];

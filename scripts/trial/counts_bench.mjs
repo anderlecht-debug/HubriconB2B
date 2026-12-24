@@ -34,6 +34,10 @@ import { buyingOf, weekOf } from "../../lib/buying.js";
 import { withMade } from "../../lib/made_orders.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { mapFor } from "../../lib/owner_business.js";
+import { AMOUNTS } from "../../lib/order_amounts.js";
+
+// what is held here is the amounts to order, which are off until they are switched on
+AMOUNTS.on = true;
 
 const here = fileURLToPath(import.meta.url), DAY = 864e5, END = Date.parse("2026-05-29T00:00:00Z");
 /** Days are numbers from the last invoice's: 0 is Friday May 29, 2026. */

@@ -1658,7 +1658,35 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "this-week", says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
+    surface: "app", name: "running-low", says: "with no amounts given (lib/order_amounts.js), what is running low is listed by supplier and every amount is the owner's to type; the pages carry what was typed and nothing else",
+    async go({ page, url, world, check, shot }) {
+      const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
+      const sold = new Map();
+      for (const r of had.rows) if (r.when > back(end, 112) && r.qty > 0) sold.set(r.code, (sold.get(r.code) ?? 0) + r.qty / 16);
+      const items = [...new Map(had.bills.filter((b) => !b.credit && sold.get(b.code) > 5).map((b) => [b.code, b])).values()].slice(0, 6);
+      await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="card:orders"]').click();
+      await page.waitForSelector("[data-buying=orders]");
+      const card = await page.locator("[data-buying]").innerText();
+      check("Today says what is running low and that the owner says how many", /Running low/i.test(card) && /You say how many of each\./.test(card) && !/number/.test(card), card);
+      await shot("today");
+      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.waitForSelector("form[data-paperwork]");
+      const boxes = () => page.$$eval("[data-pw-row]", (rs) => rs.map((r) => [r.querySelector("[name=qty]").value, r.querySelector("[data-pw-tick]").checked]));
+      check("every box is empty and nothing is ticked", (await boxes()).length > 1 && (await boxes()).every(([q, on]) => q === "" && !on), JSON.stringify(await boxes()));
+      check("the screen says to type how many", /Type how many you want of each\./.test(await page.locator(".ws-tool-w").innerText()), await page.locator(".ws-tool-w").innerText());
+      await shot("list", { fullPage: true });
+      await page.locator("[data-pw-row] [name=qty]").first().fill("37");
+      await page.locator("[data-pw-make]").click();
+      await page.waitForSelector(".dc-paper");
+      const paper = await page.$$eval(".dc-table tbody tr:not([class])", (rs) => rs.map((r) => r.cells[2].textContent.trim()));
+      check("the order carries what was typed and no other item", paper.length === 1 && paper[0] === "37", paper.join(", "));
+      await shot("made", { fullPage: true });
+    },
+  },
+  {
+    surface: "app", name: "this-week", amounts: true, says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), DAY = 86400000;
       const back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
@@ -1727,7 +1755,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "no-number", says: "a number the files can't give is not made up: an item says what is missing, a small doubt is one press away, and sales over 14 days old give no numbers at all and say what to send",
+    surface: "app", name: "no-number", amounts: true, says: "a number the files can't give is not made up: an item says what is missing, a small doubt is one press away, and sales over 14 days old give no numbers at all and say what to send",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
       const sold = new Map();
@@ -1833,7 +1861,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "on-its-way", says: "a shop that keeps no purchase orders: what is on order says it isn't known, each supplier's order asks once what is already on its way, and the answer takes it off the number until their next bill",
+    surface: "app", name: "on-its-way", amounts: true, says: "a shop that keeps no purchase orders: what is on order says it isn't known, each supplier's order asks once what is already on its way, and the answer takes it off the number until their next bill",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
@@ -1877,7 +1905,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "paperwork", says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
+    surface: "app", name: "paperwork", amounts: true, says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");

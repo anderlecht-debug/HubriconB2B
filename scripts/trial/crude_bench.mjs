@@ -15,6 +15,10 @@ import { withMade } from "../../lib/made_orders.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { stock } from "../../lib/stock.js";
 import { judge, shopOf } from "./counts_bench.mjs";
+import { AMOUNTS } from "../../lib/order_amounts.js";
+
+// what is held here is the amounts to order, which are off until they are switched on
+AMOUNTS.on = true;
 
 const here = fileURLToPath(import.meta.url), TIMES = [1 / 100, 1 / 30, 1 / 12, 1 / 4, 4, 12, 30, 100], WRONG = 3;
 /** One item's lines as a mistake would have them. */
