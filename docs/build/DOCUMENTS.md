@@ -242,20 +242,24 @@ One file reads it for every screen (`lib/came.js`), by one rule for the owner's 
   last year than its weeks swing by themselves, the line says so.
 
 `node scripts/trial/counts_bench.mjs` makes small shops at random with all of this in their files, works out the right
-order from what really happened, and sets the app's beside it. The figures are of 2026-12-23, on 2,000 shops a column [measured] [count], `--from 8200001`: shops not looked
-at while the rules were made. The right order reads how often a supplier is ordered from off every order, not only the ones marked in. `--units` adds
+order from what really happened, and sets the app's beside it. The figures are of 2026-12-23, on 2,000 shops a column [measured] [count], `--from 8700001`: shops not looked
+at while the rules were made. Their owners answer what is asked, truly. The right order reads how often a supplier is ordered from off every order, not only the ones marked in. `--units` adds
 prices by the hundred and thousand, bills with no amount and suppliers who changed to boxes. `--trades` adds materials bought by the
 bag and used by the pound, and goods sold by the dozen or the pair. `--before` leaves out boxes, blank quantities, part deliveries, new suppliers, second codes, late seasons and
 files that stop. `--easy` leaves out late bills, two days running and second counts too:
 
 | Of the made-up shops | With all of it | `--before` | `--easy` | `--units` | `--trades` | Basis |
 |---|---|---|---|---|---|---|
-| Every quantity right, to the unit | 28.8% | 36.5% | 45.5% | 25.7% | 18.1% | [measured: on invented shops] |
-| Wrong or left open somewhere, and said so | 65.0% | 55.0% | 46.6% | 68.0% | 76.4% | [measured: on invented shops] |
-| Wrong by less than a quarter or a case, with nothing said | 5.5% | 8.1% | 7.6% | 5.4% | 4.6% | [measured: on invented shops] |
-| Wrong by a quarter and a case, with nothing said | 0.8% | 0.5% | 0.4% | 0.9% | 0.9% | [measured: on invented shops] |
-| Right items with "Check the number" or named as open | 38.4% | 35.9% | 33.7% | 39.5% | 39.5% | [measured: on invented shops] |
-| The same, with "About" counted | 42.7% | 40.4% | 38.5% | 43.4% | 43.2% | [measured: on invented shops] |
+| Every quantity right, to the unit | 30.6% | 37.1% | 48.5% | 28.3% | 23.3% | [measured: on invented shops] |
+| Wrong or left open somewhere, and said so | 62.1% | 54.9% | 43.4% | 64.5% | 71.2% | [measured: on invented shops] |
+| Wrong by any amount, with nothing said anywhere | 7.3% | 8.0% | 8.2% | 7.3% | 5.5% | [measured: on invented shops] |
+| The same, counting only what is said on the line itself | 14.1% | 15.3% | 14.6% | 13.1% | 10.3% | [measured: on invented shops] |
+| Wrong by a tenth or more, with nothing said anywhere | 3.3% | 2.9% | 3.0% | 3.5% | 2.9% | [measured: on invented shops] |
+| The same, counting only what is said on the line itself | 8.4% | 8.9% | 8.6% | 8.1% | 6.4% | [measured: on invented shops] |
+| Wrong by a quarter and a case, with nothing said anywhere | 1.1% | 0.6% | 0.4% | 1.4% | 1.3% | [measured: on invented shops] |
+| The same, counting only what is said on the line itself | 4.3% | 4.1% | 4.0% | 4.3% | 3.5% | [measured: on invented shops] |
+| Right items with "Check the number" or named as open | 35.8% | 33.3% | 30.3% | 37.0% | 38.5% | [measured: on invented shops] |
+| The same, with what is only in how it was worked out counted | 42.2% | 40.2% | 38.0% | 42.9% | 44.1% | [measured: on invented shops] |
 
 These shops carry far more trouble than a real one. `node scripts/trial/ordinary_bench.mjs` makes the plain kind and holds
 the orders to a bar (`docs/build/PROVING.md`). What is left silent is mostly what no file says: a supplier changed

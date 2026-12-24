@@ -48,6 +48,9 @@ A list opens for a person only if nothing hidden from them decides who is on it 
   it is for those who see costs and prices. Making, changing and giving a page is the owner's and a full manager's.
 - **What is not worked out on their map is worked out on blinded files** (`blind`): every hidden price or cost made a
   dollar a unit first, so a tie, an order or a sentence nobody thought of has nothing to give away.
+- **This week's orders** are worked out for them from those same blinded files, so no mark, question, amount or place in the
+  list can rest on money they may not see (`lib/hidden_money.test.mjs` changes only the costs and compares all they are sent).
+  What a price would have proven, such as how many are in a case, is not known there: more items wait for an answer than on the owner's screen.
 - **The owner's words on a list are never shown** to them. A list named by a figure ("Over 5,000 a month", not "Quiet 45
   days") is for those who see both, and a number typed into a formula is held back unless its unit says it is not money.
 - **A list that is hidden and one that is not there read the same**, so nobody learns which lists the owner keeps.

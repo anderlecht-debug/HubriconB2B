@@ -216,7 +216,8 @@ if (process.argv[1] === here) {
     for (const x of judge(s)) console.log(`${x.item}: right ${x.right}, said ${x.got ?? "asks"}${x.stop && !x.check ? " STOPPER" : ""} [${x.tags.join(", ")}] ${x.ask?.says ?? x.says ?? ""}`);
   } else {
     const t = run({ shops: arg("--shops", 1000), from: arg("--from", 1), said, boxes }), both = [["with orders kept", t.kept], ["with none kept  ", t.unkept]], eg = (xs) => xs.slice(0, 14).map((x) => `${x.seed} ${x.item} ${x.right}/${x.got} $${x.off} [${x.tags.slice(1).join(", ")}]`).join("; ");
-    const worst = Object.entries(t.by).filter(([, x]) => x.lines + x.left >= 5).map(([s, x]) => [s, (x.stop + x.left) / (x.lines + x.left)]).sort((a, b) => b[1] - a[1])[0];
+    // of every time it was low: an amount, a question, or left off with nothing said
+    const worst = Object.entries(t.by).filter(([, x]) => x.lines + x.left + x.asked >= 5).map(([s, x]) => [s, (x.stop + x.left) / (x.lines + x.left + x.asked)]).sort((a, b) => b[1] - a[1])[0];
     console.log(`${path.basename(here)}: ${t.shops} ordinary shops, ${t.kept.items + t.unkept.items} items${said == null ? ", at first sight" : `, the owner said what is on its way and what the count is in ${said ? `${said} days ago` : "today"}`}${boxes ? ", and how many are in one" : ""}`);
     console.log(`  1. shops with a stopper                    ${t.stopShops}  ${pct(t.stopShops, t.shops)}   (at most 1%)`);
     for (const [k, g] of both) console.log(`       ${k}  ${g.stopShops} of ${g.shops}, ${pct(g.stopShops, g.shops)}: ${g.stop.length} amounts, and ${g.left.length} left off with nothing said`);
