@@ -76,6 +76,21 @@ test("software_check names the figures and totals on the screen that stand in no
   assert.deepEqual(await at(drops(1, "<p>Call the yard first.</p>")), []); assert.deepEqual(await at("<h1>nothing marked</h1><p>Total 14</p>"), []);
 });
 
+test("software_check says which words stand over each other: on the screen, on one 1,280 px wide, and on paper nobody has printed yet", async () => {
+  const label = (x, words) => `<text x="${x}" y="20">${words}</text>`, picture = (...all) => `<svg width="500" height="40">${all.join("")}</svg>`;
+  const of = async (html, checks = {}) => { const { pid, n } = await write({ name: "Bays", does: "Shows the bays.", checks: Object.keys(checks) }, { "index.html": `<main><h1>Bays today</h1>${html}<div id="out"></div></main>`, "app.js": "// nothing", "checks.js": Object.entries(checks).map(([k, v]) => `check(${JSON.stringify(k)}, async (t) => { ${v} });`).join("\n") }), s = await screen(pid, { width: 1440, height: 900 }); await s.sees(/Bays today/); const r = await ran(pid, n); await s.close(); return r; };
+  // nothing said of a piece that is fine, a sheet at the side over it included
+  const fine = await of(picture(label(5, "Bay one"), label(200, "Bay two")) + "<table><tr><td>Rack</td><td>14</td></tr></table>", { "opens a sheet": `kit.open({ title: "Rack", fill: (el) => el.append(kit.h("p", {}, "Fourteen on it")) }); await t.still(); t.sees("Fourteen on it");` });
+  assert.deepEqual([fine.wide, fine.paper, fine.checks[0].ok, fine.checks[0].wide, fine.checks[0].paper], [[], [], true, [], []]);
+  const drawn = await of(picture(label(5, "Bay one is full"), label(20, "Bay two is free"))); assert.match(drawn.wide.join(), /"Bay one is full" and "Bay two is free" are written over each other/); assert.match(drawn.paper.join(), /"Bay one is full" and "Bay two is free" are printed over each other/);
+  // only in what a button hands over to be printed, which a check presses and nobody has seen
+  const slip = await of("<p>One slip a bay.</p>", { "prints the slip": `const e = document.createElement("section"); e.innerHTML = ${JSON.stringify(`<h2>Slip</h2>${picture(label(5, "Signed by the yard"), label(30, "Signed by the driver"))}`)}; await hub.print(e); t.sees("One slip a bay");` });
+  assert.deepEqual(slip.paper, []); assert.equal(slip.checks[0].ok, true); assert.match(slip.checks[0].paper.join(), /"Signed by the yard" and "Signed by the driver" are printed over each other/);
+  // only where the screen is a small one, and only after something was pressed
+  const small = await of("<p>Press on.</p>", { "shows the two": `document.querySelector("#out").innerHTML = '<div style="position:relative;height:30px"><span style="position:absolute;left:0;white-space:nowrap">Everything that left the yard</span><span style="position:absolute;left:calc(100vw - 1100px);white-space:nowrap">by noon</span></div>'; t.sees("by noon");` });
+  assert.deepEqual([small.wide, small.checks[0].ok, small.checks[0].wide], [[], true, ['on a screen 1,280 px wide, "Everything that left the yard" and "by noon" are written over each other']]);
+});
+
 test("before yes, a sheet shows each figure as it will be kept, says who removed what, and which column it didn't find", async () => {
   const order = { id: "slip", name: "Shop order", plural: "Shop orders", means: "one order", key: "slip", properties: { slip: { type: "text", means: "its number" }, who: { type: "text", means: "who for" }, qty: { type: "number", unit: "pieces", means: "how many" }, price: { type: "number", unit: "$", means: "what each costs them" } }, sheet: { slip: "Order", who: "Customer", qty: "Qty", price: "Price" } };
   const { pid } = await write({ name: "Slips", does: "Keeps the orders.", adds: [order], changes: [{ kind: "slip", may: ["add", "edit", "remove"], roles: ["office"] }], open_to: ["office"] }, { "index.html": "<main><h1>Slips</h1><p>Every order in the shop.</p></main>", "app.js": "// nothing" }), s = await screen(pid, { width: 1440, height: 900 }), panel = s.p.locator(".md-sheets"), put = async (text, name = "orders.csv") => { await s.p.getByRole("button", { name: "Bring in a spreadsheet" }).first().click(); await panel.locator("input[type=file]").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) }); await panel.locator(".md-look").waitFor(); return panel.innerText(); };

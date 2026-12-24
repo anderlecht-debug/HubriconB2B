@@ -29,13 +29,17 @@ async function piece({ html, css = "", js = "", settled = 700, spoil = null }) {
   await f.waitForFunction(() => document.body.innerText.includes("done"), null, { timeout: 15000 }); await wait(settled); return { p, f, close: () => ctx.close() };
 }
 /** Every run of words on the paper and where it stands, on a sheet as wide as the paper's own. */
-const paper = (p) => p.evaluate(() => {
+const MEASURE = () => {
   dispatchEvent(new Event("beforeprint")); const out = document.querySelector("body > .mdp"); out.style.cssText = "display:block;position:absolute;top:0;left:0";
   for (const q of out.children) q.style.width = `calc(${q.classList.contains("is-wide") ? "9.8in" : "7.3in"} / ${Number(q.style.zoom || 1)})`;
   const all = [], w = document.createTreeWalker(out, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode, r = document.createRange(); r.selectNodeContents(t); const b = r.getBoundingClientRect(); const home = t.parentElement.closest(":not(span.mdp-n)"), last = all.at(-1); if (!t.data.trim() || !b.width) continue; if (last?.home === home && (t.parentElement !== home || t.previousSibling?.className === "mdp-n")) { last.t = `${last.t} ${t.data.trim()}`; last.r = b.right; last.b = Math.max(last.b, b.bottom); } else all.push({ home, t: t.data.replace(/\s+/g, " ").trim(), x: b.left, y: b.top, r: b.right, b: b.bottom }); }
   const got = { all, text: all.map((x) => x.t).join(" "), said: [...out.querySelectorAll(".mdp-late p")].map((e) => e.textContent), pages: out.children.length, wide: Math.max(...[...out.children].map((q) => q.scrollWidth - q.clientWidth)) };
   for (const x of all) delete x.home; dispatchEvent(new Event("afterprint")); return got;
-});
+}, paper = (p) => p.evaluate(MEASURE);
+/** What a button in the piece prints, pressed: the same as paper() of what it handed over. */
+async function pressed(w, name) { await w.p.evaluate(`window.print = () => { window.got = (${MEASURE})(); }; window.got = null;`); await w.f.getByRole("button", { name, exact: true }).click(); await w.p.waitForFunction(() => window.got || document.querySelector("dialog.md-paper"), null, { timeout: 8000 }); return w.p.evaluate(() => window.got ?? { asked: document.querySelector("dialog.md-paper").innerText }); }
+/** Two pieces of text over each other, measured here and not by the code that is tried. */
+const overEachOther = (got) => got.all.flatMap((a, i) => got.all.slice(i + 1).filter((b) => Math.min(a.r, b.r) - Math.max(a.x, b.x) > 3 && Math.min(a.b, b.b) - Math.max(a.y, b.y) > 0.45 * Math.min(a.b - a.y, b.b - b.y)).map((b) => `"${a.t}" over "${b.t}"`));
 const one = (got, t) => { const all = got.all.filter((x) => x.t === t); assert.equal(all.length, 1, `"${t}" is on the paper ${all.length} times: ${got.text.slice(0, 400)}`); return all[0]; };
 /** Under this heading and no other of them, and in this row. */
 function stands(got, thing, under, heads, beside = null) {
@@ -43,6 +47,30 @@ function stands(got, thing, under, heads, beside = null) {
   assert.equal(mine?.h, under, `${thing} stands under ${mine?.h}, not ${under}`); assert.ok(x.y >= mine.b - 6, `${thing} isn't below ${under}`);
   if (beside) { const row = one(got, beside); assert.ok(Math.min(x.b, row.b) - Math.max(x.y, row.y) > 5, `${thing} isn't in the row of ${beside}`); }
 }
+
+test("a sheet printed from the panel at the side is laid out for the paper: days beside their figures, a line for each who signs, and no words over others", async () => {
+  const w = await piece({ html: `<div id=go></div>`, js: `const rows = [["2026-06-13T08:00-05:00", 4.2, "", "Rosa"], ["2026-06-13T09:00-05:00", 3.9, "2 qt vinegar", "Rosa"]].map(([at, ph, added, by], i) => ({ key: String(i), at, ph, added, by }));
+document.querySelector("#go").append(kit.button("Open it", () => kit.open({ title: "Batch 7", fill: (el) => { const sheet = kit.h("div", {}); el.append(sheet, kit.button("Print it", () => hub.print(sheet))); sheet.append(kit.h("h2", {}, "Batch 7, House Hot"), kit.h("dl", {}, kit.h("dt", {}, "Made"), kit.h("dd", {}, "Sat Jun 13, 2026")));
+  for (const name of ["Every test", "Every reading"]) { const t = kit.h("div", {}); sheet.append(kit.h("h3", {}, name), t); kit.table(t, { rows, columns: [{ name: "Taken", of: "at", type: "time" }, { name: "Reading", of: "ph", type: "number" }, { name: "Added since the one before", of: "added", wide: 2 }, { name: "Taken by", of: "by" }, { name: "", of: () => kit.button("Typed wrong", () => {}) }] }); }
+  sheet.append(kit.h("p", { "data-sign": "Kettle cook" }), kit.h("p", { "data-sign": "Quality" })); } })));` });
+  await w.f.getByRole("button", { name: "Open it" }).click(); await wait(400); const got = await pressed(w, "Print it"); assert.equal(got.asked, undefined, got.asked); assert.deepEqual(got.said, []); assert.deepEqual(overEachOther(got), []); assert.equal(got.pages, 1);
+  const cook = one(got, "Kettle cook"), qc = one(got, "Quality"); assert.ok(qc.y - cook.b > 20 || qc.x - cook.r > 20, "each signs on a line of their own"); const by = got.all.filter((x) => x.t === "Taken by")[0]; assert.ok(by.x > 380, `the table is as wide as the paper, not as the panel: ${by.x}`);
+  // and nothing was changed on the screen by it
+  assert.equal(await w.f.evaluate(() => { const s = document.querySelector(".k-side"); return s.scrollWidth <= s.clientWidth + 1 && !document.querySelector(".k-side [style*=fixed]"); }), true); await w.close();
+});
+
+test("whatever a table holds and however narrow its place is, nothing on paper stands over anything else or runs off", async () => {
+  let seed = 7, bad = 0; const r = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return Math.floor((seed / 2147483648) * n); }, pick = (xs) => xs[r(xs.length)];
+  const CELLS = [() => `Sat Jun ${1 + r(28)}, 2026, ${1 + r(12)}:0${r(9)} ${pick(["am", "pm"])}`, () => `$${1 + r(900)},${100 + r(899)}.${10 + r(89)}`, () => pick(["Rosa", "Northgate Fabrication", "two quarts of cider vinegar", "", "a very long remark that somebody wrote about this one"]), () => `${r(400)} \u00b0F`, () => `LOT-${"X".repeat(r(20))}${r(99999)}`, () => String(r(9999))];
+  const table = () => { const many = 2 + r(7), kinds = Array.from({ length: many }, () => pick(CELLS)), set = r(3); return `<table style="border-collapse:collapse;${set === 1 ? "table-layout:fixed;width:100%" : set === 2 ? "width:100%" : ""}"><tr>${kinds.map((_, i) => `<th>${pick(["Taken", "Reading", "Added since the test before", "By"])} ${i}</th>`).join("")}</tr>${Array.from({ length: 1 + r(5) }, () => `<tr>${kinds.map((k) => `<td>${k()}</td>`).join("")}</tr>`).join("")}</table>`; };
+  const signs = () => ["", `<div data-sign="Cook"></div><div data-sign="Quality"></div>`, `<div style="display:flex;gap:12px"><div data-sign="Cook"></div><div data-sign="Quality"></div><p>Date</p></div>`, `<span data-sign="Cook"></span> <span data-sign="Quality"></span><p>Keep this sheet two years.</p>`][r(4)];
+  for (let i = 0; i < 30; i += 1) {
+    const wide = pick([180, 260, 340, 420, 600, 900, 1240]), html = `<div style="width:${wide}px${pick(["", ";overflow:auto"])}"><h2>Sheet ${i}</h2>${pick(["", `<div style="display:flex;justify-content:space-between"><b>Made</b><span>Sat Jun 13, 2026</span></div>`])}${table()}${pick(["", `<div style="display:grid;grid-template-columns:1fr 1fr">${table()}${table()}</div>`])}${signs()}</div>`, w = await piece({ html, settled: 300 }), got = await paper(w.p), torn = await w.f.evaluate(() => [...document.querySelectorAll("td, th")].some((c) => c.scrollWidth > c.clientWidth + 1)); await w.close();
+    // where the piece itself lets words run out of their cells on the screen, a word of warning is right; words over each other on paper never are
+    const over = overEachOther(got); if (over.length || got.wide > 1 || (got.said.length && !torn)) { bad += 1; console.log(`sheet ${i}, ${wide} px: ${over.slice(0, 3).join("; ")} | wide ${got.wide} | said ${got.said.join(" / ")}`); }
+  }
+  assert.equal(bad, 0, "none of these has to be printed that way");
+});
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu"], GRID = "display:grid;grid-template-columns:120px repeat(4,90px);grid-auto-rows:26px";
 test("a job stands under the same day and beside the same press on paper, whatever put it there on the screen", async () => {

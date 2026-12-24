@@ -4,7 +4,7 @@
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
 import { typing } from "/assets/typed.js";
-import { hold, pressed, printNow, save } from "/assets/made-paper.js";
+import { hold, paperFaults, pressed, printNow, save } from "/assets/made-paper.js";
 
 const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -32,8 +32,8 @@ async function unwind(many) {
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, amount, kit, look, seen, paper] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/built-seen.js", "/assets/built-paper.js"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${seen}\n${paper}`, look });
+  const [css, amount, kit, look, clash, seen, paper] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js"].map(text));
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}`, look });
 }
 
 /**
@@ -43,7 +43,7 @@ async function shellOf() {
 export async function runPiece({ box, data, post, as = null, apart = false, empty = false, width = null, on = {} }) {
   const trial = apart || empty ? [] : null;
   narrow();
-  const given = await shellOf(), frame = document.createElement("iframe"), calls = [], asked = new Map(), filled = typing();
+  const given = await shellOf(), frame = document.createElement("iframe"), calls = [], printed = [], asked = new Map(), filled = typing();
   let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, inIt = -Infinity, stepped = 0, taken = false;
   const began = history.length, topped = tops();
   const ready = new Promise((r) => { up = r; });
@@ -66,7 +66,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (calls.length >= (trial ? PER.apart : PER.calls)) return no(id, `That is more than ${PER.calls} calls in 10 seconds. Ask for more in each read: one trip holds 12.`, "rate");
     calls.push(now);
     if (call === "print" || call === "sheet") {
-      if (trial) return answer(id, { ok: true });   // a check presses by itself: it finds out that this can be done, and nothing is done
+      if (trial) { if (call === "print" && printed.length < 6) printed.push(arg && typeof arg === "object" ? arg : null); return answer(id, { ok: true }); }   // a check presses by itself: nothing is printed, and what would be is looked over
       const say = await pressed(call, frame, press); if (over) return; if (say) return no(id, say, "press");
       if (call === "print") { printNow(arg); return answer(id, { ok: true }); }
       if (JSON.stringify(arg ?? null).length > FILE) return no(id, "That is more than one file holds. Save fewer lines at a time.");
@@ -186,7 +186,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   // taken off the page before it had loaded, it would never say it is up
   const up_ = () => Promise.race([ready, wait(15000).then(() => false)]);
   let looks = 0;
-  return { stop, ready, frame, sight, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
+  return { stop, ready, frame, sight, printed, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await up_()) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
     async check(name) { return (await up_()) ? ask(`check ${name}`, { check: name }, CHECK.one) : null; },
     /** What Today would say of what this run holds, and on which day. */
@@ -194,6 +194,14 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
 }
 
 const words = (x, most) => (Array.isArray(x) ? x : []).filter((s) => typeof s === "string").slice(0, 20).map((s) => s.slice(0, most));
+/** What nobody could read on the paper a run would print: each part it gave to print, and the piece as it stands. The same paper is looked at once. */
+function onPaper(run, l, name, had) {
+  const out = []; for (const [tree, given] of [...run.printed.map((t) => [t ?? l?.prints, true]), [l?.prints, false]]) {
+    if (!tree || typeof tree !== "object") continue; const key = JSON.stringify(tree); if (had.has(key)) continue; had.add(key); if (had.size > 40) break;
+    const { say, torn } = paperFaults(tree, name); out.push(...(given || had.size === 1 ? say : torn));
+  }
+  return [...new Set(out)].slice(0, 8);
+}
 const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), unprinted: words(l.unprinted, 160), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
 
 /**
@@ -205,9 +213,10 @@ const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: 
 export async function reportOf({ data, post, aside, width }) {
   const until = performance.now() + CHECK.all, late = () => performance.now() > until || !aside.isConnected, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
   // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
-  const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), seen = seenIn(await first.look()) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
+  const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; narrow.stop(); seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
-  const report = { n: data.n, width: Math.round(width), ...seen, ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
+  const papers = new Set(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
+  const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] }; first.stop();
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
     const p = await run({ as }, got.data), l = seenIn(await p.look()), hung = !l && p.silent() > 3000; p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
@@ -215,8 +224,10 @@ export async function reportOf({ data, post, aside, width }) {
   // the looks first: what the owner's own lines show matters most
   for (const [name, look] of [...(data.looks ?? []).map((x) => [x, true]), ...(data.checks ?? []).map((x) => [x, false])]) {
     if (late()) { report.checks.push({ name, ...(look ? { look } : {}), ok: null, said: "the ones before it took all the time there is" }); continue; }
-    const began = performance.now(), p = await run(look ? {} : { empty: true }), r = await p.check(name), hung = !r && p.silent() > 3000, ms = Math.round(performance.now() - began);
-    report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: words(r?.wide, 300), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
+    // each beside itself as a smaller screen draws it, while there is time: what is cut off there only once something is pressed is seen too
+    const began = performance.now(), how = look ? {} : { empty: true }; let ms = 0; const [p, q] = await Promise.all([run(how), slim && began < half ? run({ ...how, width: less }) : null]);
+    const [r, there] = await Promise.all([p.check(name).then((x) => { ms = Math.round(performance.now() - began); return x; }), q?.check(name)]), hung = !r && p.silent() > 3000, cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop();
+    report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: [...words(r?.wide, 300), ...cut], paper: onPaper(p, r, data.name, papers), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
     p.stop();
   }
   return aside.isConnected ? report : null;

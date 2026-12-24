@@ -3,10 +3,12 @@
 // the two: is each word there, is it still in the same row and under the same heading, does nothing lie over anything else. A part that fails is set
 // again word by word where it stood on the screen. Where that would be too small to read it becomes a list that names the row and the column of each
 // thing. What still can't be put right is said, in words. All of it is this page's own work: the frame's list is numbers and words, checked here.
+import "/assets/clash.js";
+
 const list = (v, most = 60000) => (Array.isArray(v) ? v.slice(0, most) : []), fin = (v, min = -1e6, max = 1e6) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0);
 const rect = (p) => { const [x, y, w, h] = [0, 1, 2, 3].map((i) => fin(p?.[i])); return { x, y, w: Math.max(0, w), h: Math.max(0, h) }; }, NONE = { x: 0, y: 0, w: 0, h: 0 };
 const right = (b) => b.x + b.w, foot = (b) => b.y + b.h, over = (a1, a2, b1, b2) => Math.min(a2, b2) - Math.max(a1, b1), acrossOf = (a, b) => over(a.x, right(a), b.x, right(b)), downOf = (a, b) => over(a.y, foot(a), b.y, foot(b));
-const INLINE = new Set(["span", "b", "strong", "em", "i", "small", "sup", "sub"]), MANY = 12000, SMALL = 4.5, PAGE = 620;
+const INLINE = new Set(["span", "b", "strong", "em", "i", "small", "sup", "sub"]), MANY = 12000, SMALL = 4.5, PAGE = 620, SIGN = { w: 326, h: 72, line: 28 };
 
 /** The frame's list, as numbers and words and nothing else. */
 export const seenIn = (tree) => new Map(list(tree?.seen).filter((e) => Number.isInteger(e?.i)).map((e) => [e.i, { i: e.i, p: Array.isArray(e.p) ? rect(e.p) : null, z: fin(e.z, 1, 200), b: e.b === true, m: e.m === true, u: e.u === true, a: fin(e.a, -360, 360), t: e.t === true, s: e.s === true, lost: e.lost === true, about: e.about === true, k: ["tick", "picture", "sign", "box"].includes(e.k) ? e.k : null, w: typeof e.w === "string" ? e.w.slice(0, 4000) : null, l: list(e.l, 6000).filter((x) => typeof x?.[0] === "string" && Array.isArray(x[1])).map((x) => [x[0].slice(0, 4000), rect(x[1])]) }]));
@@ -29,7 +31,7 @@ export function checker(tree, seen, on) {
   const units = [], tops = new Map();
   const add = (u) => { units.push(u); for (let x = u.node; x; x = info.get(x).up) info.get(x).units += u.count ?? 1; };
   for (const x of order) if (info.get(x).rigid && info.get(x).r) { let y = info.get(x).up; while (y && !info.get(y).rigid) y = info.get(y).up; if (!y) add({ node: x, box: info.get(x).r, whole: x, count: 2 }); }
-  for (const [id, x] of at) { const e = seen.get(id); if (!e?.p || e.about || chain(x.node).some((y) => info.get(y).rigid)) continue; add({ id, node: x.node, item: x, box: e.p }); }
+  for (const [id, x] of at) { const e = seen.get(id); if (!e?.p || e.about || (e.k === "sign" && e.p.h <= 6) || chain(x.node).some((y) => info.get(y).rigid)) continue; add({ id, node: x.node, item: x, box: e.p }); }
   for (const u of units) {
     if (u.whole) { u.top = u.whole; continue; }
     // its cell: the widest box around it that holds nothing else, as long as it stands in that box
@@ -122,6 +124,8 @@ export function checker(tree, seen, on) {
     }
     for (const x of order) if (inIt(x) || x === top) { const o = info.get(x); if (o.rigid && o.r && on.nodes.get(x) && !chain(o.up).some((y) => info.get(y).rigid && under(y, top))) atoms.push({ ...o.r, keep: on.nodes.get(x), table: x.real === true ? x : null, rigid: true }); else if (o.r && !o.rigid && x !== top && o.r.w > 2 && o.r.h > 2 && !["tick", "box", "img", "sign"].includes(x.t)) { const rule = Array.isArray(x.s?.rule) ? x.s.rule.map((w) => fin(w, 0, 4)) : null; if (rule?.some(Boolean) || (x.shade === true && !x.bar) || x.bar) boxes.push({ ...o.r, rule: rule?.some(Boolean) ? rule : x.bar ? null : [1, 1, 1, 1], full: Boolean(x.bar) }); } }
     for (const x of order) if (inIt(x) || x === top) for (const id of list(x.more)) { const e = seen.get(id); if (e?.p && e.w && !e.lost && !e.t) { const rows = linesOf(e, e.w); for (const [w, p] of rows) atoms.push({ ids: [id], ...p, words: w, run: rows.length === 1 && p.h > e.z * 2.2, lines: true, z: e.z, b: e.b, m: e.m, u: e.u, a: e.a }); } }
+    // a place to sign takes no room on the screen and an inch on paper: what stands under it moves down, and two of them stand one under the other
+    for (const s of atoms.filter((a) => a.box === "sign" && a.h <= 6).sort((a, b) => a.y - b.y || a.x - b.x)) { const y = s.y; for (const a of [...atoms, ...boxes]) if (a !== s && (a.y > y - 1 || (a.y === y && a.x > s.x)) && !a.signed) a.y += SIGN.h; Object.assign(s, { y: y + SIGN.h - SIGN.line, w: SIGN.w, h: SIGN.line - 4, signed: true }); }
     return { atoms, boxes };
   }
   const div = (css, ...kids) => { const e = document.createElement("div"); e.style.cssText = css; e.append(...kids); return e; };
@@ -194,6 +198,8 @@ export function checker(tree, seen, on) {
       const first = [...home.childNodes].find((e) => old.includes(e)); first.before(...spare); for (const e of old) e.remove();
       for (const x of order) if (kids.some((k) => under(x, k))) info.get(x).set = top; me.was = { kids, els: spare };
     } else { for (const k of ["display", "padding", "border", "gridTemplateColumns", "textIndent"]) home.style[k] = ""; home.style.display = "block"; home.style.whiteSpace = "normal"; home.replaceChildren(...spare); me.set = top; }
+    // a column is as wide as it was, and never less than what stands in it: a number on paper isn't broken in two
+    for (const x of spare) for (const t of x.querySelectorAll("table")) if (t.style.tableLayout === "fixed" && [...t.rows].some((r) => [...r.cells].some((c) => c.scrollWidth > c.clientWidth + 1))) t.style.tableLayout = "auto";
     // the words as long as they were on the screen, whatever letters they were in there
     const runs = spare.flatMap((x) => [...x.querySelectorAll("span[data-w]")]), size = () => runs.map((e) => e.getBoundingClientRect().width);
     size().forEach((was, i) => { const e = runs[i], w = Number(e.dataset.w); if (was > w * 1.15 && w) e.style.fontSize = `${parseFloat(e.style.fontSize) * Math.max(0.5, w / was)}px`; });
@@ -256,9 +262,15 @@ export function hollow(page, high) {
   return gap > high * 0.9 || (all > high * 3 && all > full * 8);
 }
 
+/** Words written over each other, or past the edge of the paper, on any page of it as it lies there. */
+export function clashOf(out) {
+  const got = { over: [], off: [] }; for (const p of out.children) { const b = p.getBoundingClientRect(), one = clashIn(p, { edge: { left: b.left, right: b.left + p.clientWidth } }); got.over.push(...one.over); got.off.push(...one.off); } return got;
+}
 /** What still isn't as on the screen, for the person who is about to print it. found: [{ check, gone, bad }] */
-export function inWords(found, { twice = [], missing = [], empty = false } = {}) {
+export function inWords(found, { twice = [], missing = [], empty = false, clash = null } = {}) {
   const say = [], once = (all, one, many) => { if (all.length) say.push(all.length > 1 ? `${many} The first is "${all[0].slice(0, 60)}".` : `"${all[0].slice(0, 60)}" ${one}`); }, near = (c, id) => { const h = c.called(id); return h ? ` under "${h}"` : ""; };
+  const over = clash?.over ?? [], off = clash?.off ?? []; if (over.length) say.push(`${over.slice(0, 3).map(([a, b]) => `"${a.slice(0, 40)}" and "${b.slice(0, 40)}"`).join(", ")}${over.length > 3 ? `, and ${over.length - 3} more pairs,` : ""} are printed over each other.`);
+  once(off, "runs off the edge of the paper.", `${off.length} pieces of text run off the edge of the paper.`);
   once(twice, "is on the paper more often than on the screen.", `${twice.length} pieces of text are on the paper more often than on the screen.`);
   once(missing, "is on the screen and not on the paper.", `${missing.length} pieces of text are on the screen and not on the paper.`);
   if (empty) say.push("It comes out with empty pages.");

@@ -3,12 +3,12 @@
 // be markup, an address or code out here. The browser's own Print and hub.print both print this and nothing of Hubricon's. A frame can't press for a
 // person: whether somebody pressed is asked of the browser, on this side. Before it is printed the paper is held against the screen it came from
 // (assets/made-check.js), what came apart is set again, and what can't be is said at the top of the paper and before the print window.
-import { checker, counted, hollow, inWords, seenIn } from "/assets/made-check.js";
+import { checker, clashOf, counted, hollow, inWords, seenIn } from "/assets/made-check.js";
 
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
 const NUMBERS = /^[-+\d.,\s%eE]{1,60000}$/, SHAPES = { path: ["d"], rect: ["x", "y", "width", "height", "rx", "ry"], line: ["x1", "x2", "y1", "y2"], circle: ["cx", "cy", "r"], ellipse: ["cx", "cy", "rx", "ry"], polyline: ["points"], polygon: ["points"] }, PLACES = { d: /^[-+\d.,\sMmLlHhVvCcSsQqTtAaZzeE]{1,60000}$/, transform: /^matrix\([-+\d.,\seE]+\)$/ };
 const ALIGN = /^(normal|start|end|center|stretch|baseline|flex-start|flex-end|space-between|space-around|space-evenly|left|right)$/, PICTURE = /^data:image\/(png|jpeg|gif|webp);base64,[A-Za-z0-9+/=]+$/;
-const MOST = 70000, BIG = 400, DEEP = 120, TALL = 3000, WIDE = 8, WINDOW = 5000;
+const MOST = 70000, BIG = 400, DEEP = 120, TALL = 3000, WIDE = 8, WINDOW = 5000, AGAIN = 600;
 const PAPER = { page: "7.3in", wide: "9.8in", least: 0.5 }, LATE = "This was still catching up with a change when it was printed, so it may be out of date. Close this and print it again.";
 const MARKS = /^(none|disc|circle|square|decimal|decimal-leading-zero|(lower|upper)-(alpha|latin|roman))$/;
 const num = (v, min, max) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0), list = (v, most = 60) => (Array.isArray(v) ? v.slice(0, most) : []);
@@ -159,8 +159,10 @@ let made = null;
 function prepare(tree, name) {
   if (made && made.tree === tree) return made;
   // what came apart is set again as it stood. Should that lose a line, say one twice or leave pages empty, it is laid out plainly, and what isn't as on the screen is said
-  let got = laid(tree, name, true); if (!got) return null; if (got.wrong) got = laid(tree, name, false) ?? got;
-  return (made = { tree, out: got.out, say: got.say });
+  // and so it is where words come out over each other or past the edge. If even then they do, that is said before anything else: such paper can't be read
+  let got = laid(tree, name, true); if (!got) return null; const bad = (x) => x.clash.over.length + x.clash.off.length;
+  if (got.wrong || bad(got)) { const flat = laid(tree, name, false); if (flat && (!bad(got) || bad(flat) < bad(got))) got = flat; }
+  return (made = { tree, out: got.out, say: [...inWords([], { clash: got.clash }), ...got.say].slice(0, 8), clash: got.clash });
 }
 /** One way of laying it out: with what came apart set again (mend), or plainly. wrong: a line lost or doubled, or empty pages. */
 function laid(tree, name, mend) {
@@ -172,7 +174,7 @@ function laid(tree, name, mend) {
     const first = page && [page.querySelector("h1, h2, h3"), [...page.querySelectorAll("*")].find((e) => !e.children.length && flat(e.textContent))];
     if (page && !first.some((e) => e && flat(e.textContent) === flat(name))) { const h = document.createElement("h1"); h.dataset.ours = ""; h.textContent = name; page.prepend(h); }
   }
-  out.classList.add("is-laid"); document.body.append(out); let say = [], wrong = false;
+  out.classList.add("is-laid"); document.body.append(out); let say = [], wrong = false, clash = { over: [], off: [] };
   try {
     fit(out);
     if (Array.isArray(tree.seen)) {
@@ -185,12 +187,15 @@ function laid(tree, name, mend) {
       const high = (e) => { const p = e.closest(".mdp-page"); return (p.classList.contains("is-wide") ? SHEET.wide : SHEET.page) / Number(p.dataset.z || 1); }, times = counted(out, tree, seen, new Set(found.flatMap((f) => f.gone)), high), empty = [...out.children].some((p) => hollow(p, high(p)));
       wrong = times.twice.length > 0 || times.missing.length > 0 || empty; say = inWords(found, { ...times, empty });
     }
+    clash = clashOf(out);
     for (const p of out.children) if (p.scrollHeight > (p.classList.contains("is-wide") ? SHEET.wide : SHEET.page) / Number(p.dataset.z || 1) || p.querySelector(".mdp-next")) p.dataset.top = topOf(p, name);
     for (const p of out.children) { const z = Number(p.dataset.z); p.style.width = ""; delete p.dataset.z; if (z < 1) p.style.zoom = String(Math.floor(z * 1000) / 1000); if (z < 0.35) say.push(`${tree.whole === true || !p.querySelector("h1, h2") ? "This" : `"${p.querySelector("h1, h2").textContent.slice(0, 80)}"`} is so wide that it comes out very small on paper.`); }
   } catch { say = ["Hubricon couldn't compare this paper with the screen. Look it over before you use it."]; for (const p of out.children) p.style.width = ""; }
   finally { out.remove(); out.classList.remove("is-laid"); }
-  return { out, say, wrong };
+  return { out, say, wrong, clash };
 }
+/** What is wrong with the paper this would come out as, for software_check. torn: only the words nobody could read on it. */
+export function paperFaults(tree, name) { const no = (words) => ({ say: words, torn: words }); if (!tree || typeof tree !== "object") return no([]); if (typeof tree.say === "string") return no([tree.say]); const was = made; made = null; try { const got = prepare(tree, name); return got ? { say: got.say, torn: inWords([], { clash: got.clash }) } : no(["That is too much to print at once."]); } finally { made = was; } }
 
 let now = null, once = null, title = null, marked = "";
 /** Words every page has over it while they hold, whatever is printed from the piece: made-up lines are in it. Ours, and never the piece's. */
@@ -217,14 +222,15 @@ addEventListener("afterprint", () => { once = null; clear(); });
 
 const used = { print: -WINDOW, sheet: -WINDOW }, NO = { print: "It tried to print and nobody had pressed for it, so nothing was printed.", sheet: "It tried to save a file and nobody had pressed for it, so nothing was saved." };
 /**
- * A person's press inside the piece is good for one of each, and no longer than a browser counts it: asked for in a loop, the rest get nowhere. The press
+ * A person's press inside the piece is good for one of each, and no longer than a browser counts it: asked for in a loop, the rest get nowhere, and so does
+ * the second half of a double press. Pressed again after that, it prints again. The press
  * that opened the piece was made in our own list, and is none of its presses. last: when the frame last told of one. -> words when it isn't
  */
 export async function pressed(kind, frame, last) {
   // the frame's own word of a press can be here a moment before the browser's: then the browser's is waited for, and without it nothing is done
   const told = () => navigator.userActivation?.isActive && document.activeElement === frame; for (let i = 0; i < 25 && !told() && performance.now() - last < 1000; i += 1) await new Promise((r) => setTimeout(r, 20));
   const at = performance.now(); if (!told() || at - last > WINDOW) return NO[kind];
-  if (at - used[kind] < WINDOW) return "One at a time. Press it again in a moment.";
+  if (last <= used[kind] + AGAIN) return "That was pressed twice at once, so it was done once.";
   used[kind] = at; return null;
 }
 const make = (t, props, ...kids) => { const e = Object.assign(document.createElement(t), props); e.append(...kids); return e; };

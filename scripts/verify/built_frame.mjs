@@ -364,6 +364,14 @@ test("a press the browser tells this page of a moment later than the frame does 
   await wait(5200); await w.p.evaluate(() => again(1e9)); await w.frame().getByRole("button", { name: "Print it" }).click(); assert.ok(await until(/nobody had pressed/), await w.text()); assert.equal(await w.p.evaluate(() => window.asked), 1); await w.close();
 });
 
+test("pressed again a second later it prints again; a double press prints once and says so, and one press never prints twice", async () => {
+  const pid = await kept({ "app.js": `${TRY}let n = 0; out.append(kit.button("Print it", () => { const i = n += 1; return go("print " + i, () => hub.print()); }), kit.button("Print it twice", async () => { await go("one", () => hub.print()); await new Promise((r) => setTimeout(r, 1500)); await go("two", () => hub.print()); })); say("all", "done");` }, { name: "Print again", does: "Prints." }), w = await opened(pid, { before: counted });
+  const asked = () => w.p.evaluate(() => window.asked), press = (name) => w.frame().getByRole("button", { name, exact: true }).click(), until = async (re) => { for (let i = 0; i < 50; i += 1) { if (re.test(await w.text())) return true; await wait(100); } return false; };
+  await press("Print it"); assert.ok(await until(/print 1: /), await w.text()); assert.equal(await asked(), 1); await wait(900); await press("Print it"); assert.ok(await until(/print 2: /)); assert.equal(await asked(), 2, await w.text());
+  await wait(900); await press("Print it"); await press("Print it"); assert.ok(await until(/print 4: .*pressed twice at once/), await w.text()); assert.equal(await asked(), 3);
+  await wait(900); await press("Print it twice"); assert.ok(await until(/two: /)); assert.equal(await asked(), 4, "one press is good for one"); await w.close();
+});
+
 test("no number, day or amount is broken in two on paper, whatever the columns, and nothing runs off it", async () => {
   const names = ["Order", "Customer", "Part", "Qty", "Price", "Total", "Cost", "Margin", "Due", "Status"], made = (cols, word) => `const N = ${JSON.stringify(cols)}, rows = Array.from({ length: 24 }, (_, i) => Object.fromEntries(N.map((n, c) => [n, c === 0 ? "SO-" + (10480 + i) : { Customer: "Kettle Brothers Brewing", Part: ${JSON.stringify(word)}, Due: "2026-06-2" + (i % 9), Status: "In progress" }[n] ?? (9876543 - i * 37) * 1.12]))); const type = (n) => ({ Due: "date", Order: "text", Customer: "text", Part: "text", Status: "text" }[n] ?? "money"); kit.table("#out", { rows, columns: N.map((n) => ({ name: n, of: n, type: type(n) })) }); document.body.append(" done");`;
   for (const [cols, word] of [[names, "Bronze flange bushing 3/4 x 1"], [names, "W".repeat(180)], [["Order", "Part", ...Array.from({ length: 20 }, (_, i) => `M${i}`)], "Bushing"], [["Order", "Part", ...Array.from({ length: 34 }, (_, i) => `M${i}`)], "Bushing"]]) {
