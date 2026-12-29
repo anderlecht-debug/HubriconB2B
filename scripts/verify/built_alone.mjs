@@ -24,11 +24,11 @@ kit.form("#form", { fields: [{ id: "${id}", label: "Van", required: true }, { id
 hub.changed(load); await load();`, "checks.js": `check("a van can be put in", async (t) => { await t.fill("Van", "Van 1"); await t.press("Put it in"); await t.still(); const { rows } = await hub.read({ kind: "${id}" }); t.is(rows.map((r) => r.${id}), ["Van 1"], "vans"); });` });
 
 test("from Build to software that is on: typed, given to their Claude, checked while they stay on that page, tried, turned on and shown as built, with no word of staff or lists", async () => {
-  const s = await page("#built"); await s.p.locator("[data-gap-words]").fill("Keep track of when each van is due for a service and what it cost"); await s.shot("01-build-typed"); await s.p.getByRole("button", { name: "Build it" }).click();
+  const s = await page("#built"); await s.p.locator("[data-gap-words]").fill("Keep track of when each van is due for a service and what it cost"); await s.shot("01-build-typed"); await s.p.getByRole("button", { name: "Build it", exact: true }).first().click();
   await s.p.locator("[data-give]").waitFor(); assert.doesNotMatch(await s.p.locator("[data-give]").innerText(), /\blist/i); await s.shot("02-give-it-to-your-claude"); await s.p.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
   await s.p.getByRole("button", { name: "Copy your request" }).click(); assert.ok(await s.until(async () => /Copied\. Paste it to your LLM/.test(await s.text()))); const copied = await s.p.evaluate(() => window.copied), id = /request ([0-9a-f]+)\)/.exec(copied)[1]; assert.match(copied, /^Build this for me in Hubricon:\n\nKeep track of when each van/);
   const wrote = await ai.use("software_write", { files: SERVICE("van_service"), asked: "Keep track of when each van is due for a service and what it cost", request: id }), piece = /piece (p\d+)/.exec(wrote.says)[1]; assert.ok(wrote.ok, wrote.says);
-  assert.ok(await s.until(async () => /Your Claude wrote it\. Open it/.test(await s.text()), 15000), await s.text()); await s.shot("03-written");
+  assert.ok(await s.until(async () => /Your LLM wrote it\. Open it/.test(await s.text()), 15000), await s.text()); await s.shot("03-written");
   // the check runs from this page, though no piece is on it, and nothing of it shows
   const checked = await ai.use("software_check", { piece }); assert.match(checked.says, /FINISHED, as far as/, checked.says); assert.match(checked.says, /passed/); assert.doesNotMatch(checked.says, /NOBODY HAS SEEN/); assert.equal(await s.p.locator("[data-give]").count(), 1);
   await s.p.getByRole("link", { name: "Open it" }).click(); await s.frame.getByText("No vans yet.").waitFor(); assert.doesNotMatch(await s.text(), STAFF); await s.shot("04-draft");
@@ -56,5 +56,6 @@ test("a page rests while nothing is being built, and looks often again once some
   const [{ id: piece }] = await app.built.pieces(app.id), s = await page("#built"); let looks = 0, soon = false;
   await s.p.route("**/api/owner", async (route) => { const made = route.request().method() === "POST" && route.request().postDataJSON()?.made; if (made?.do !== "look") return route.continue(); looks += 1; await route.fulfill({ json: { piece: made.piece || null, draft: null, on: 1, run: null, ran: 0, soon } }); });
   await s.p.goto(`${url}/#business?piece=${piece}`); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); await wait(3000); looks = 0; await wait(7000); assert.ok(looks <= 1, `${looks} looks in seven seconds at rest`);
-  soon = true; await s.p.reload(); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); assert.ok(await s.until(async () => looks >= 1, 32000)); looks = 0; await wait(7000); assert.ok(looks >= 3, `${looks} looks in seven seconds while something is built`); await s.close();
+  looks = 0; await s.p.evaluate(() => { dispatchEvent(new Event("focus")); dispatchEvent(new Event("focus")); }); await wait(1500); assert.equal(looks, 1, "back from another window: it looks at once, and once");
+  soon = true; await s.p.reload(); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); assert.ok(await s.until(async () => looks >= 1, 6000), "a page just opened looks soon after"); looks = 0; await wait(7000); assert.ok(looks >= 3, `${looks} looks in seven seconds while something is built`); await s.close();
 });

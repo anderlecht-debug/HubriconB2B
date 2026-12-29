@@ -28,7 +28,7 @@ const day = "2026-06-13", ids = /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|\b[
 
 /** One company, everything their AI can write planted and said yes to, and every way out read. */
 async function world(w) {
-  const app = await appOf({ key: "ashgrove", day: 12 }), { store, id } = app, got = new Map(), broke = [], S = () => store.inputs(id);
+  const app = await appOf({ key: "ashgrove", day: 12, lists: true }), { store, id } = app, got = new Map(), broke = [], S = () => store.inputs(id);
   let at = "";
   const put = (way, said, how = {}) => { const k = `${at}${way}`; got.set(k, [...(got.get(k) ?? []), { said: String(said ?? ""), ...how }]); };
   const h = hands(app, put, { broke, whole: () => !at }), owner = await h.signedIn("the owner"), use = await h.connect(owner);

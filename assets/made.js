@@ -24,7 +24,7 @@ function loose() {
 
 /** builds(): whether their own Claude may write software here and is connected, so a check of it may be asked for on any page they have open. */
 export function mountMade({ api, signin, builds = () => false }) {
-  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0;
+  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0, first = true, last = -Infinity, due = false;
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
@@ -142,12 +142,12 @@ export function mountMade({ api, signin, builds = () => false }) {
     const el = root(); if (!el) return;
     halt(); over = false;
     const mine = turn, id = el.dataset.made;
-    if (id === "all") { await all(); return look(); }
+    if (id === "all") { await all(); return look(true); }
     if (id === "new") {
       // from when it waits is settled before it says so: one written a moment after is then never missed
       if (since === undefined) { const { status, data: d } = await post({ do: "look", piece: id }).catch(() => ({ status: 0 })); if (mine !== turn || !root()) return; if (status === 200) since = d.since; }
       plain("New software", "Waiting for your Claude to write it. It opens here by itself, on your own business.", handBox({ post }));
-      return look();
+      return look(true);
     }
     const got = await post({ do: "open", piece: id, draft: el.hasAttribute("data-made-draft"), ...(as ? { as } : {}) });
     if (mine !== turn || !root()) return;
@@ -176,7 +176,7 @@ export function mountMade({ api, signin, builds = () => false }) {
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
     if (held.get() === key) stopped("It stopped answering last time, so it wasn't started again."); else await start(as);
-    if (mine === turn) look();
+    if (mine === turn) look(true);
   }
 
   /** There is something to clear only once something was entered. */
@@ -227,8 +227,10 @@ export function mountMade({ api, signin, builds = () => false }) {
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
   // often while their own Claude is at work, or while they wait for something it has not written yet; else at rest
   const waited = (is) => { if (!is) { waitedFrom = 0; return false; } waitedFrom ||= performance.now(); return performance.now() - waitedFrom < BUSY; };
-  function look() { clearTimeout(timer); const often = waited(root()?.dataset.made === "new") || soon; timer = setTimeout(looked, often ? LOOK : REST); }
+  // a page just opened looks soon after, whatever was known before: only an answer says that nothing is being built
+  function look(opened = false) { clearTimeout(timer); const often = waited(root()?.dataset.made === "new") || soon || opened; timer = setTimeout(looked, often ? LOOK : REST); due = true; }
   async function looked() {
+    last = performance.now(); due = false;
     const el = root(), mine = turn; if (!el) return;
     // a member of the team has nothing to look for: a draft is the owner's
     if (data && !data.said && !["all", "new"].includes(el.dataset.made)) return;
@@ -253,12 +255,16 @@ export function mountMade({ api, signin, builds = () => false }) {
   const take = (run) => { if (run && !reporting && !loose()) { reporting = true; report(run).catch(() => {}).finally(() => { reporting = false; }); } };
   // ── on any other page of theirs: a check their Claude asks for runs there too, out of sight, and what they wait for in Build is said when it is written ──
   let shelf = null, waits = null;
-  const away = () => { clearTimeout(timer); timer = null; if (root() || !builds()) return; const often = waited(Boolean(document.querySelector("[data-give-said]"))) || soon; timer = setTimeout(awayLook, often ? AWAY : REST); };
+  const away = () => { clearTimeout(timer); timer = null; if (root() || !builds()) return; const often = waited(Boolean(document.querySelector("[data-give-said]"))) || soon || first; first = false; timer = setTimeout(awayLook, often ? AWAY : REST); due = true; };
+  // back from their own Claude's window: look now, and not at the end of a rest. A press inside a piece's frame and out again counts as coming back too, so never twice in five seconds
+  const back = () => { if (document.hidden || !timer || !due || performance.now() - last < AWAY) return; clearTimeout(timer); timer = setTimeout(root() ? looked : awayLook, 0); };
+  addEventListener("focus", back); document.addEventListener("visibilitychange", back);
   async function awayLook() {
+    last = performance.now(); due = false;
     if (root() || !builds()) return away();
     const said = document.querySelector("[data-give-said]"), request = said?.closest("[data-give]")?.dataset.give, { status, data: d } = await api("POST", { made: { do: "look", piece: said ? "new" : "", ...(said ? { request, ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
     if (root() || status === 401 || status === 403 || status === 404) return;   // signed out, or it is not theirs: nothing here asks again
-    if (status === 200) { soon = d.soon === true; waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { said.replaceChildren("Your Claude wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); }
+    if (status === 200) { soon = d.soon === true; waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { said.replaceChildren("Your LLM wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); }
     away();
   }
   /**

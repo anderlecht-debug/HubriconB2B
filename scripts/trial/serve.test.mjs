@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { appOf, listen } from "./serve.mjs";
 
-const app = await appOf({ key: "ashgrove", day: 12, built: null });   // software their Claude writes is switched off, as it is until it is released
+const app = await appOf({ key: "ashgrove", day: 12, lists: true, built: null });   // software their Claude writes is switched off, as it is until it is released
 const { server, url } = await listen(app, 0);
 after(() => server.close());
 const at = (p) => url.slice(0, -1) + p;
@@ -45,27 +45,19 @@ test("the route is the real one: no session is a 401, and the owner's sees their
   assert.equal(r.status, 200);
   const { view } = await r.json();
   assert.equal(view.business, "Ashgrove Industrial Supply");
-  // after the call: its three answers, each built, and the four lists the product made from them kept (one answer asks for two things)
-  assert.deepEqual(view.yours.gaps.list.map((g) => [g.when, g.state, g.name]), [["On the call", "built", "Prices left behind"], ["On the call", "built", "Late on their usual"], ["On the call", "built", "Cutting fluid watch"]]);
+  // after the call: its three answers wait to be built, and the lists kept before there were none ready-made still work
+  assert.deepEqual(view.yours.gaps.list.map((g) => [g.when, g.state, g.name]), [["On the call", "heard", null], ["On the call", "heard", null], ["On the call", "heard", null]]);
   assert.deepEqual(view.yours.lists.map((l) => l.name), ["Prices left behind", "Late on their usual", "Past due", "Cutting fluid watch"]);
 });
 
-test("the click-through a film makes: a gap said is kept and opens nothing, their press on the nearest opens it, Keep turns it on, and it is on Yours", async () => {
-  const said = await owner({ gap: { do: "say", words: "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?" } });
+test("the click-through a film makes: a gap said is kept in their words, waits in Build with Build it, and no ready-made list answers it", async () => {
+  const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?", said = await owner({ gap: { do: "say", words } });
   assert.equal(said.status, 200);
-  const a = await said.json();
-  assert.equal(a.said, "Kept in your words. Nothing opens until you press it.");
-  assert.match(a.open, /^#business\?build=gap%3A/);
-  const gap = a.view.yours.gaps.list.at(-1);
-  assert.deepEqual([gap.mine, gap.state, gap.name ?? null], [true, "heard", null]);
+  const a = await said.json(), gap = a.view.yours.gaps.list.at(-1);
+  assert.deepEqual([gap.mine, gap.state, gap.words, gap.name ?? null], [true, "heard", words, null]);
   const { html } = await (await fetch(at(`/api/owner?business=${encodeURIComponent(`build=gap:${gap.id}`)}`), { headers: { cookie } })).json();
-  const opened = (await (await owner({ gap: { do: "open", id: gap.id, key: /data-gap-open="([^"]+)"/.exec(html)[1] } })).json()).view.yours.gaps.list.at(-1);
-  assert.deepEqual([opened.state, opened.name], ["ready", "Suppliers that went up"]);
-  const kept = await owner({ own: { do: "keep", key: `g:${gap.id}` } });
-  assert.equal(kept.status, 200);
-  const b = await kept.json();
-  assert.equal(b.view.yours.gaps.list.at(-1).state, "built");
-  assert.equal(b.view.yours.lists.at(-1).name, "Suppliers that went up");
+  assert.match(html, new RegExp(`data-give="${gap.id}"`)); assert.doesNotMatch(html, /data-gap-open|data-own-keep/);
+  assert.equal((await owner({ own: { do: "keep", key: `g:${gap.id}` } })).status, 409, "there is no list of it to keep");
   // the plan has no Stripe behind it here, and says so rather than breaking
   assert.equal((await (await fetch(at("/api/owner?plan=1"), { headers: { cookie } })).json()).plan, null);
 });
@@ -77,7 +69,17 @@ test("--new: an owner who has sent nothing starts on the first step, with the co
   const ask = async (body) => (await get("/api/owner", { method: body ? "POST" : "GET", headers: { cookie: c, host: "127.0.0.1", origin: "http://127.0.0.1", "content-type": "application/json" }, body: body ? JSON.stringify(body) : undefined })).json();
   assert.equal((await ask()).view.path.stage, "file");
   const text = await (await get("/files/invoices.csv")).text();
-  assert.equal((await ask({ file: { name: "invoices.csv", text } })).view.path.stage, "gap");
+  assert.equal((await ask({ file: { name: "invoices.csv", text } })).view.path.stage, "map");
   assert.equal((await get("/files/setup.csv")).status, 404);
   assert.equal((await app.fetch(new Request("http://127.0.0.1/files/invoices.csv"))).status, 404, "only with --new");
+});
+
+test("the company as it opens now: no list of Hubris's, and one piece its owner's LLM wrote, on, with today's drops on Today", async () => {
+  const now = await appOf({ key: "ashgrove", day: 12, piece: true });
+  const cookie = (await now.fetch(new Request("http://127.0.0.1/"))).headers.get("set-cookie").split(";")[0];
+  const { view } = await (await now.fetch(new Request("http://127.0.0.1/api/owner", { headers: { cookie } }))).json();
+  assert.deepEqual(view.yours.lists, []);
+  assert.equal(view.lists?.length ?? 0, 0);
+  const { pieces } = await (await now.fetch(new Request("http://127.0.0.1/api/owner", { method: "POST", headers: { cookie, origin: "http://127.0.0.1", "content-type": "application/json" }, body: JSON.stringify({ made: { do: "list" } }) }))).json();
+  assert.deepEqual(pieces.map((p) => p.name), ["Deliveries"]);
 });

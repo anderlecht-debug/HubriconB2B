@@ -72,7 +72,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
 | `recall` | Reads | What the owner has told Hubris (`lib/memory.js`, `docs/build/MEMORY.md`): the passages that answer a question, quoted with where each was said, or that nothing told answers it |
 | `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
-| `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
+| `try_list` | Reads | A list worked out once, kept nowhere: a composed tool, a measure, a query or a reading the assistant puts together. Words alone, or a recipe by name, are refused: no ready-made list is offered (2026-12-29) |
 | `keep_list` | Writes, Hubricon only | Leaves a list as a draft in the owner's app; it is not on until they turn it on there (since 2026-12-22); caps: 60 lists, as in the app, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Asks the owner to take a list out; it stays on until they say yes in the app |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today, said to be the AI's words and beside what that customer owes by the owner's files, for the owner to copy and send themselves, or drop |
@@ -109,6 +109,8 @@ The draft and ask stores (`supabase/migrations/20261212000002_connector_parts.sq
 
 ## Ready on day one, with or without the owner's AI (2026-12-13)
 
+The lists proposed on day one are gone since 2026-12-29: nobody is offered a list we made. What stands below still runs for lists already kept.
+
 Decided by Hagen, 2026-12-13: "Works without AI; the owner's AI amplifies." Fewer than one US firm in five used AI as of
 May 2026 [sourced: Census, as Hagen cited it], wholesale lower. So the owner's lists and the morning's finds work with no
 AI at all; connecting their own AI stays the creative-freedom layer. Two tabs since 2026-12-19 (Today and
@@ -117,30 +119,12 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 
 | Piece | What it does | Where |
 |---|---|---|
-| Built is ready before the owner lifts a finger | Proposed lists, each one of lib/own.js's kinds, checked by readOwn and worked out by ownResult on the owner's own file, with today's names. First what the owner told Hagen on the demo (where their software makes them work its way, what they still do by hand, what they'd have built), read by the ear ("The ear", below), each thing asked for its own list, six at most; then, up to three in all, what Hubris found in the files and their own top items ("Who usually buys fryer oil and hasn't in over 14 days?", twice the gap most of its buyers keep); then accounts spending less. Proposals until the owner taps **Turn it on** (`POST /api/owner { own: { do: "keep", key } }`, signed in only, built as Take it out is): the request names a key and nothing else, and the server works the proposals out again from the owner's files, so no words or conditions come from the request (the red team's fix). Today shows "READY FOR YOU · 3" until one is kept | `lib/own_propose.js`, `lib/owner_yours.js`, `lib/built_table.js`, `lib/owner_page.js` readyCard, `lib/owner_route.js` |
 | The demo's answers reach the client | Hagen saves the discovery answers on the Meet (`demo_done`, for a booked Meet). The pay link carries only the business (`hubricon_business`). When that Checkout Session sets the client up, the newest `demo_done` from the last 30 days for the same business (by `paySlug`) is written for the client as a `demo_carried` funnel event, once; the owner app reads it. No setup row is written before a file (it would put the client in the agent's hourly pass with nothing to read, reported broken every hour), and no migration (funnel_events takes any kind) | `lib/discovery_carry.js`, `lib/provision.js`, `lib/agent_store.js` discovery |
-| The first morning names the lists ready | One push the first morning after Today opens (7:00 to 11:59 where the owner is) names the lists ready in Build; by email when no device takes pushes, once the owner has signed in. Until 2026-12-20 it led with an account that had stopped buying an item, from Hubris's own moves, which are gone | `lib/owner.js`, `lib/owner_mornings.js` firstMorning |
 | The Monday push | Each Monday morning, one push with what the owner's kept lists show on their latest files; none when no list is kept or none shows anybody | `lib/owner_mornings.js` mondayLists, `scripts/hubris-catchup.mjs` |
 | The weekly report | The owner picks lists and a morning; that morning Today shows it, one push says it is ready (in place of Monday's when it is a Monday), and it opens as a page to print and a spreadsheet (`docs/build/OUT.md`) | `lib/weekly_report.js`, `lib/report_page.js`, `lib/owner_mornings.js` weeklyReport |
 | What Hubris watches | Once each morning, every kept list due that day is set beside what it held at its last look. Who came onto it goes out as one push that names them; nobody new, no push, and none beside Monday's. Today marks each new name for a week, puts it first, and says who is no longer on the list; a file that lands later in the day marks its new names at once. On a Monday, Monday's own push names them. An item is known by its code and a business by its key, so a changed spelling is not somebody new. A query list that reaches the 200 rows a query hands back is not watched. The first look only learns the list. The memory is one `lists_watched` line in the client's log, written only when something moved, so there is no migration. One name is one entry: a second late invoice from an account already on the list is not told as new. `lib/ontology_alerts.js` does the same for a built tool's check, and joins this pass once tools are kept per business (ARGO.md, step two) | `lib/own_watch.js`, `lib/owner_mornings.js` newOnLists |
 | The inbox | Everything that waits for the owner's yes is one card on Today: a list their own AI built or asks to take out, each opening on its own screen (`docs/build/TOGETHER.md`); a change to the map it proposed, with Keep it and No; a draft it kept, whole, with Copy it, I sent it and Drop it; and two names that may be one thing, three at a time, with The same and Not the same. Until 2026-12-21 a draft was on no screen, and the names were only on Your business. Hubricon sends none of it: the owner copies a draft and sends it from their own email, and "I sent it" is their word, kept in the log. A manager's card holds the names and the lists only: what the owner's AI drafted or proposed is the owner's alone (`docs/build/ACCESS.md`). A list built from their own words and not kept yet changes nothing, so it is named in one line at the card's foot, each opening the list, and not counted (2026-12-22). Hubris's own suggested lists stay out of the card, as Hagen asked ("Only what owners name or keep") | `lib/owner_needs.js`, `lib/owner_needs_card.js`, `lib/owner_route.js` (`draft`, `join`) |
 | No AI needed anywhere in this path | The "Try next" (paste into your AI) is gone; connecting an AI is one line in Build leading to Settings, and Settings says "If you use one". /offer's What you get ("Your lists, ready the first morning"; "Ask your AI, if you use one"), /how-it-works (its steps, and "Do I need an AI app?", which said "yes" and named the Ask box that went on 2026-12-12, now "No"), the demo's fifth piece and the card-saved page say the same | `scripts/pages-v2.mjs`, `lib/demo.js`, `lib/paid.js`, `lib/demo_script.js`, `lib/demo_page.js` |
-
-What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.
-Where no demo answers were carried (a card saved on /start, a Meet nobody saved answers for, a pay link whose business
-was typed differently from the booked Meet's), the lists come from the owner's top items.
-
-## Signing in through the company (2026-12-18)
-
-Decided by Hagen, 2026-12-18 ("Sign-in now, connections next"): each company gets its own Hubris, reached with the work account it already has. The plan, with the shape and the screens, is the Claude Doc "Hubris: what the system looks like".
-
-| Piece | State | Where |
-|---|---|---|
-| Hubricon's own sign-in (2026-12-19, replacing Google, Microsoft and the emailed link): a passkey opens the app, an emailed code lets a new device make one, sessions of 12 hours at most. See `docs/build/SIGN_IN.md` | Built; Hagen applies the migration and sets `SIGN_IN_SECRET` (HAGEN.md) | `lib/sign_in_server.js`, `assets/sign-in.js`, `app.html` |
-| The company workspace made from the email domain; Today cut by role | Next | |
-| People and roles (owner, manager, sales, office, warehouse), costs and prices held back, a log of who saw what, and staff's own Today and lists (`docs/build/ACCESS.md`) | Built | `lib/access.js`, `lib/people.js`, `lib/access_lists.js`, `lib/staff_today.js` |
-| Read-only connections, never the bank; the site's promise and the terms change the day the first ships | Built, not switched on: QuickBooks Online, a storage folder, Postgres | `docs/build/LIVE.md` |
-| The shape: the H mark in five states (quiet, reading, waiting on you, acting, measured) in the top bar and on pushes | Four states built in the top bar (below); measured and the pushes next | `lib/hubris_state.js`, `lib/owner_page.js` topBar |
 
 ## What the signed-in screen shows (2026-12-18)
 
@@ -179,59 +163,27 @@ The ordering page, the buyers' bookings, standing orders and their emails were t
 (Hagen: "After 275 and 276 merge"), and Hubris's own moves on 2026-12-20 (Hagen, on a card: "Rewrite the demo, then
 remove moves"). The Meet demo's sample screens are drawn from kept lists.
 
-## Your gaps: the owner says one any day (2026-12-19)
+## Your gaps: the owner says one any day (2026-12-19, changed 2026-12-29)
 
-Hagen, 2026-12-19, on what the product is: the owner tells us their gaps and Hubricon builds into their business, with
-nothing ready-made. Round three of the proving ground (`docs/build/PROVING.md`) found the product read three answers
-typed on the call and nothing after it. So the Build tab opens with the box they say one in. Where the words make a list, or a bigger ask with a plan, its own screen opens (`docs/build/BUILD.md`).
+The owner tells us their gaps, and their own LLM builds what closes them, with nothing ready-made. A gap is one they say, in the box under the
+map in setup or in Build, or one the map found (`docs/build/GAPS.md`).
 
 | Piece | What it does | Where |
 |---|---|---|
-| The gaps | In Build's one table, with the lists. The call's three answers are marked "on the call", and each gap said in the app has its day. A gap a list was made from is that list's row, with the owner's words under the name, **Ready to turn on** until they do and **Running** after. One nothing is built from yet has a row of its own in their words, **Not built yet**, with what would move it. Only the owner turning it on makes a gap built: a list the owner has not looked at is never called running, because the ear can still take the words for another list than the one meant (PROVING.md) | `lib/owner_gaps.js` gapsView, `lib/built_table.js`, `assets/owner.css` |
-| Tell Hubris | A box at the top of Built: the owner types a sentence (12 to 300 characters, at most 24 gaps [count]) and presses Tell Hubris. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped. The same ear that reads the call's answers reads them; where it is sure and the owner's files make a list, it is ready to turn on, outside the limit of three proposals; where it is not sure, the closest choices are offered to pick from. The answer carries `open`, the address of what was built or of the plan, and the browser goes there; with neither, it says the gap is kept and cannot be built from the owner's files today. No screen says anyone is working on it | `lib/owner_route.js`, `lib/own_propose.js` proposeForGaps, `assets/owner-app.js` |
-| Turn it on | A list made from a gap is turned on as every list is (`own: { do: "keep", key }`), with a key `g:<the gap's id>`. The server works the list out again from the stored words and the owner's files, so nothing in the request carries words or conditions | `lib/owner_route.js` |
-| Set it up first | Where a gap asks which of a thing the map has none of yet ("which machines need a service"), it says so and links to the screen where the owner sets that kind up, its name filled in. So does a gap whose list the ear is unsure of ("which machines are down? I walk the floor" alone reads as stock running low). A thing their invoices already sell is never offered. Once it is on the map and filled, the same gap is read again | `lib/owner_gaps.js` (`missing`), `lib/own_kind_lists.js` notOnMap, `lib/own_kind.js` |
-| Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_route.js`, `lib/owner_gaps.js` dropGap |
-| Where it is kept | In the client's setup, as `setup.gaps`: `hubris_inputs.kind` takes no new kind without a migration. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
-| What Hagen reads | Each gap said goes in the log (`gap_said`, with the words and the list made from it or none; `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
+| The box | A sentence of 12 to 300 characters, at most 24 gaps [count]. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped | `lib/owner_route.js`, `lib/owner_gaps.js` sayGap |
+| Build it | The one button on every gap, in setup, on Today and in Build. It opens "Your LLM builds this": their words to copy into their LLM, and how to connect one that isn't yet. `{ gap: { do: "build", id } }` finds a gap of the map again by its id, so the request carries no words | `lib/built_page.js` giveClaude, `lib/gaps_now.js` |
+| Connect your LLM | A button in the top bar until one is connected. There is no sign-in to Claude inside our app and we never ask for their Claude login, which Anthropic does not allow: they copy a line or an address into their own | `lib/owner_page.js`, `lib/mcp/keys.js` |
+| Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_gaps.js` dropGap |
+| Where it is kept | In the client's setup, as `setup.gaps`. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
+| What Hagen reads | Each gap goes in the log (`gap_said`, `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
 
-Nothing here sends. A list kept from a gap is kept as any list is, and counts toward nothing.
+Nothing here sends. **No list is made from the words** (2026-12-29): the ear (`lib/ear.js`), the reader of one business's own kinds
+(`lib/own_kind_lists.js`) and the recipe book (`lib/tool_recipes.js`) are still in the code, because plain questions in the search box and lists already
+kept use parts of them. No owner and no AI of theirs is offered a list by them. How each scored is in `docs/build/PROVING.md`.
 
-**The ear (2026-12-21).** What a sentence asks for is learned, not matched: `lib/ear.js` weighs its words, its pairs of
-words and what the word rules heard against about 2,200 invented sentences in `data/ear.json`, each under what it [measured] [count]
-means or under none. It uses no AI service and no customer's words, and gives the same answer every time. Then three
-things of the owner's own settle what the words leave open (`lib/own_propose.js`): an item, a customer or a supplier
-they name, and a material they buy and never sell. The numbers they say are put in the list and in its name (`lib/figures_said.js`), on the side of the line they said:
-"in under ten days" is never shown as "over ten days", and where no part draws that side no list is offered.
-What comes out is one of the recipe book's lists, a reading, a measure or a query. On 72 sentences it was never taught [measured] [count]
-it makes the list meant for 45, where the rules alone made it for 2 (`docs/build/PROVING.md`, "The ear"). [measured: on invented sentences] [count]
-Teach it by adding a sentence where one is misheard, then run `node scripts/trial/ear.mjs` and `node scripts/trial/said_bench.mjs`.
-
-**The nearest, never a verdict (2026-12-23).** What they type is kept, and up to three lists or boards near it are shown by what each
-shows, with a button to open one and their own Claude beside them. A list opens by itself only where it is all of what they said. No sentence of ours says what theirs meant (`lib/nearest.js`, `docs/build/BUILD.md`). To know something
-from files they already send is a list. To keep track of something, plan it or run it is a piece of software, and so is a thing named with
-the steps it moves through (`lib/takes.js` namesSteps): that only decides which is shown first. A plain question gets the search box's
-answer. Where nothing is near it says so, and their own AI can build it. The app and the
-owner's own AI go through the same choice, and a test holds them to one answer. In a sentence that asks for
-two or three things, a list near any of them can be shown.
-
-**What only one business has (2026-12-22).** No lesson can teach the ear a press or a bee yard, because each business names
-its own kinds and what is kept on them (`setup.kinds`). `lib/own_kind_lists.js` reads those sentences against that one
-business's map: which kind is asked for, then a state, a yes or no, a customer, a day, a number, something missing, or the
-most or least of something, each matched to a property by its name, its unit and what it means. The list is a tool of
-that kind, checked and kept like any other. A sentence that names the kind and asks for a cost, a cause or a thing done
-gets no list, and no list of customers in its place. Where any word that asks is left out of the list it is not sure: the
-list's own line names the word, and the AI builder is asked once it is on. Days are counted from today where the
-business is (`lib/local_time.js` `withDay`), because a permit runs out on the calendar and not on the last invoice day.
-A condition on a thing one link away is read there: trucks asked for by their driver's license are the trucks, by
-the day kept on each one's driver, and where nothing kept on the driver answers, no list is made from the truck's own days.
-On 80 sentences it had never seen it made the right list for 57 (`docs/build/PROVING.md`, "Their own kinds"). [measured: on invented sentences] [count]
-Asked in a roundabout way, a story and then the ask, it made 1 of 70: those are the AI builder's to read. [measured: on invented sentences] [count]
-
-**Built, opened (2026-12-21).** Every list, kept or only ready, opens from Today and Built as a screen of its own at
+**Built, opened (2026-12-21).** Every list they keep opens from Today and Build as a screen of its own at
 `#business?tool=<its name>`: its figures and charts, every row, filters, and the chosen row's details with what can be
-done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). A list that is only ready has "Turn it on" on it, so the owner
-sees what they are turning on. What it stands on, and one of its rows followed back to their files, is the screen before it, `#business?build=<its name>` (`docs/build/BUILD.md`). On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
+done about it (`lib/owner_tool.js`, drawn by `lib/tool_page.js`). What it stands on, and one of its rows followed back to their files, is the screen before it, `#business?build=<its name>` (`docs/build/BUILD.md`). On a kept list each row can be given to someone, marked waiting or done, dated and noted, and
 it closes by itself when a new file settles it (`docs/build/WORK.md`). A rule the owner sets does it for them each time something new matches
 (`docs/build/RULE_BOOK.md`).
 What each month came to is a page of its own (`docs/build/MONTH.md`).
@@ -253,81 +205,45 @@ drawn on their own files within a moment and nothing is kept until they say so.
 - Conditions are all met; beside them, one group of which any one is enough (`any` in the spec).
 - A worked-out column may go through two links (a supplier: the order lines of the items it supplies). A thing two ways
   lead to counts once.
-- A new tool can start from a recipe in the book, a list that is only ready, or a copy of one they keep. Untouched, it stays
-  the recipe it was; what it started from never changes.
+- A new tool starts empty or from a copy of one they keep. What it started from never changes.
 - Several of them go on one screen, a page, given to a person or left open on the shop wall (`docs/build/PAGES.md`).
-- Not yet: starting from a recipe that asks for one item first (the item's own list, once ready, can be started from).
-
-**Two parts added for gaps that had none (2026-12-19),** built once for every owner, as the one rule asks
-(`lib/own.js`). Each is a part a list is made of, reached through `try_list` and `keep_list` like the others:
-
-- `reading: "supplier_rises"`: each item a supplier put up lately and kept there, from the owner's supplier bills, with
-  the cost before and after and an estimate of what it adds in a year. The line is the one `lib/defense.js` already
-  draws for a price that crept.
-- `measure: "item_fit_pct"` with an `item`: accounts with none of that item on any invoice, whose own
-  repeat buying is mostly what the item's buyers buy and other accounts mostly do not. No trade is stored for an
-  account; the item's buyers stand in for it.
-
-A supplier's rises said in the owner's words now become the recipe of that name, which shows every item whose cost rose.
-An item named with words that ask who never bought it makes the second; words that say an account once bought it ("any
-more", "stopped", "lately") make the watch on who stopped. How each did against what is true on the invented companies
-is in `docs/build/PROVING.md`.
 
 **Nothing built is counted toward a month (2026-12-21).** The rule that read a kept list's month off the owner's files
 (`lib/own_proof.js`), the result each thing built named for the count (`lib/results.js`), the calls the agent sealed for
 them, the month's line on Today and the Record went with the plan's proof step: one monthly fee, and Hubris builds what
 the owner names or keeps (`docs/history/DECISIONS.md`, 2026-12-21).
 
-## The first hour: one path from sign-in to the first thing built (2026-12-21)
+## The first hour: from sign-in to the map (2026-12-29)
 
-Hagen: "make it easy for client onboarding and the foundation of their business" (project message, 2026-12-21). Setup was one
-file and a door: the owner reached Today without having seen what was read, said a gap or kept a list. It became four steps, and
-on 2026-12-22 three, when Hagen saw his own test company's sales added up on the second one: "all this is stuff that they
-already would have in their QuickBooks anyway. So we're just regurgitating information that's not helping them." They
-are shown along the top, and each is finished by something that happened (`lib/onboarding.js` `pathOf`, drawn by
-`lib/onboarding_page.js`):
+Hagen, 2026-12-29: what they have, mapped, and from there the gaps. So there are two screens and no steps (`lib/onboarding.js` `pathOf`, drawn by
+`lib/onboarding_page.js`). Which one they are on is worked out from their files on every view, so a closed browser opens on the same one.
 
-| Step | What the owner does | Finished when |
+| Screen | What the owner sees | Next |
 |---|---|---|
-| Your books | Connects what the business runs on, or sends their sales file | Its lines are in |
-| What's missing | Reads what their books don't tell them (`lib/unseen.js`), each named in one line with what to do now, Build, and a picture drawn from their own orders and bills (`lib/unseen_pic.js`: two short bars: their usual wait and this one, or a price and a cost). Once built, its first row keeps its picture. Under it, says what they still do outside their books, in their own words. A gap said on the sales call already counts | One is built, or a list is ready from their words |
-| Built for you | Looks at the list, with today's names, and turns it on or says it another way. The next ones are offered under it | They turn one on |
+| The file | One box to drop a file in. Where QuickBooks is on offer, Connect QuickBooks is the filled button above it (`docs/build/LIVE.md`; off for now) | Its lines are in, and the map opens by itself |
+| The map | Their business as Poneglyph draws it, everything on it opening. Under it what is missing, the most pressing first, each with **Build it**, and the box to say one in their own words | Build it hands the gap to their own LLM. "Open Today now" is always there |
 
-- **What may be on that screen.** Only what no list of papers can show: something that did not happen (an item missing
-  from an order that came, an order that never came), two papers nothing puts side by side (a supplier's bill and a
-  customer's price), or a paper against months of its own past. What is overdue, what was sold and who buys the most are
-  in every accounting program, so they are never on it. Where nothing qualifies, the question leads and nothing is made up.
-- **Build builds what was shown.** Each is one of the lists of `lib/own.js`, worked out again on the server from the owner's own
-  files, so the names on the kept list are the names on the screen.
-- What was read is one line at the foot, and opens to the figures and the map for whoever wants to check it. No yes is asked for.
-- The step is worked out from their files on every view, so a closed browser opens on the same one.
-- A gap the files can't answer is kept in their words and says so. What Hubris found in their files is offered beside
-  the box, so nobody is stuck. A list that needs another file names the file.
+- **It offers no list of ours,** and nobody has to finish anything.
+- What was read is one line, for them to set against what they know: how many lines, which days, and their biggest customers by name.
 - A file that is not a sales file is named for what it is, with the one report to run instead (`lib/file_kind.js`): a
   summary, a P&L, a customer or item list, a PDF, a Numbers file, an old or locked workbook. A report of purchases is
   kept as supplier bills, and lines typed as estimates or payments are left out of sales and said.
 - What could be read wrongly in silence is checked (`lib/importer.js`): the lines against the report's own total, an
   invoice's total repeated on each line, a customer's sub-customers, and dates that read either way, which the owner is
-  asked about once. What was read opens to what they sold, a year at a time, for them to set against what they know.
+  asked about once.
 - Several files chosen together are all read and kept first. Those with a question wait until the last is in, then are asked about one by
-  one, with how many wait and which. Leaving at a question loses none of the others. Words that ask for nothing ("no idea") are met with the lists
-  made from their files, and the box is never the only way on.
-- "Open Today now" is there from the first file on. Nobody has to finish.
-- In a setup sitting (`lib/sitting.js`) the owner sends files and looks. Saying a gap, a join, Build and Turn it on wait
-  for their own sign-in, one button away, and they come back to the same step.
-- A manager the owner added (`docs/build/ACCESS.md`) sends files, answers joins, says gaps and keeps lists on the same path.
-  Opening Today stays the owner's: the server refuses it, and the page says whose it is.
-- The map is the ontology, and the lists come from their words and files. The four looks in `lib/unseen.js` are the same for every
-  owner and are a way in, never the offer: what is on them is only ever this owner's own, and the box under them, for what only this
-  business does, is what the company sells (`docs/foundation/COMPANY.md`, no ready-made templates).
+  one, with how many wait and which. Leaving at a question loses none of the others.
+- In a setup sitting (`lib/sitting.js`) the owner sends files and looks. Build it and saying a gap wait for their own sign-in, one button away.
+- A manager the owner added (`docs/build/ACCESS.md`) sends files and says gaps on the same path. Opening Today stays the owner's: the server refuses
+  it, and the page says whose it is.
 
-To walk it: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
-`/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`. Reading paper and PDFs joins at
-the first step, in `readAnyFile`, and needs no change to the path.
+`npm run verify -- app/click-file app/click-quickbooks app/click-build app/click-nothing-ready` walks it and prints how long each part took.
+To walk it by hand: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
+`/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`.
 
 ## The introduction: getting used to it (2026-12-22)
 
-Once Today is open, four short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
+Once Today is open, three short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
 and what was looked at first: `docs/build/INTRO.md`.
 
 ## The ontology (2026-12-19)
@@ -343,28 +259,20 @@ owner sees. All of it is in `docs/build/ONTOLOGY.md`.
 What the owner has told Hubris and the documents they gave it, found again by asking and quoted with where each came
 from: `lib/memory.js`, all of it in `docs/build/MEMORY.md`.
 
-## Hubris builds on Hagen's key, inside $50 a business a month (2026-12-19)
+## What runs on Hagen's key, inside $50 a business a month (2026-12-19, changed 2026-12-29)
 
-Hagen, 2026-12-19, on a voice call: Hubris's builder runs on his own hosted API key (open-sourced later, at a few
-hundred clients), with "the limit to $50" a business a month, cost he can see, and built work that looks like the rest
-of the software. Off until `HUBRIS_BUILDER=on` and `ANTHROPIC_API_KEY` are both set in Vercel (`docs/build/HAGEN.md`).
+Hubris's own builder, which made a list from a gap on Hagen's key, is deleted: the owner's own LLM builds, on the owner's plan. What is
+left on the key reads papers (`docs/build/PAPER.md`) and says which column is which (`lib/ai_columns.js`). Both are off until Hagen switches them on
+(`docs/build/HAGEN.md`), and both count toward one limit.
 
 | Piece | What it does | Where |
 |---|---|---|
-| When it runs | Only for a gap said in Yours that the ear makes no list from, or is less sure of than `SURE`. The ear goes first and costs nothing. Where the model says no part shows what was asked, the ear's guess is not offered either | `lib/owner_route.js` (gap say), `lib/ai_build.js` buildForGap |
-| What it builds | One list from the connector's own parts (`lib/mcp/server.js` TRY_SCHEMA): a recipe with its inputs, a measure, a query, a reading, or a tool composed from the owner's map. It writes no code, page or style: readOwn checks the list, ownResult works it out, and the app's own panels draw it, so a built list looks like every other. A list readOwn refuses gets one more try with readOwn's words, then the gap stays Heard | `lib/ai_build.js` buildGap, `lib/own_propose.js` proposeForGaps (`g.spec`) |
-| What the model is sent | The fixed parts (the same bytes every time, cached by the API), then the owner's sentence, the files' last day, which files are in and up to 40 item names, and the kinds of thing the business set up for itself (names, what is kept on each, units and choices). No account name, no amount and nothing entered under those kinds | `lib/ai_build.js` buildPrompt |
-| Where a build is kept | On the gap, `setup.gaps[].spec`, beside its words: checked again on every view and when it is turned on, never built twice. The request never carries it | `lib/owner_route.js` |
-| The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business (component `builder`), the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
-| The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business (the builder's and the engine's). A build starts only if its worst case (every turn at the token cap, input counted at a token for each 3 characters) still fits, so the month is never passed. A spend that cannot be read builds nothing. At the limit the owner reads "I can't build more for you this month; say it again after the 1st." | `data/ai.json`, `lib/ai_budget.js` |
-| What Hagen sees | The private page (`/admin`), Money: "AI THIS MONTH", each client's spend of $50, builds made, and "near the limit" from $40. Each build is also in the log (`gap_said`, `detail.ai`: state, cost, the month so far) | `lib/admin_rooms.js` moneyView, `lib/admin_page.js` moneyRoom |
-| The cost | Model `claude-opus-5-6` at low effort, 4,000 tokens out at most, two tries at most. One build at its worst is about $0.25; a usual one, with the fixed part cached, a few cents [inference: from the prompt's size and the list prices in `data/ai.json`; no build has run on a real key]. A business can hold 24 gaps, so the builder alone cannot near $50 | `data/ai.json` |
+| The count | Every reply's tokens, as the API reports them, written to `usage_events` against the business, the same rows the engine's meter writes | `lib/ai_budget.js` recordUsage |
+| The limit | $50 a business per calendar month in Chicago, counting every Anthropic event of that business. A call starts only if its worst case still fits, so the month is never passed. A spend that cannot be read starts nothing | `data/ai.json`, `lib/ai_budget.js` |
+| What Hagen sees | The private page (`/admin`), Money: "AI THIS MONTH", each client's spend of $50, and "near the limit" from $40 | `lib/admin_rooms.js` moneyView, `lib/admin_page.js` moneyRoom |
 
-Two builds started in the same instant for one business could each see room the other then uses: the overrun is at
-most one build's worst case. The engine makes no Anthropic call of its own.
-
-The same key, setting, limit and count cover the paper reader (component `paper`, `docs/build/PAPER.md`), so what one
-spends leaves less for the other.
+Two calls started in the same instant for one business could each see room the other then uses: the overrun is at
+most one call's worst case. The engine makes no Anthropic call of its own.
 
 ## Next action
 

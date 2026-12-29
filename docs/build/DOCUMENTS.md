@@ -323,7 +323,7 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
 ## Not built yet
 
 - **Changing a quote once it is kept.** Today the owner writes it again.
-- **A document from the owner's own words.** The builder (`lib/ai_build.js`) makes tools today, not documents.
+- **A document from the owner's own words.** Nothing makes one yet.
 - **The business's logo.** It is not on file, so the top of the page carries the name and the address the owner typed.
 - **An order's own changes once made.** Today the owner takes it back and makes it again.
 - **A letter or a form of the owner's own**, filled in their own layout.

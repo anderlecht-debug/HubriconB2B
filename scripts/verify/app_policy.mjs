@@ -10,7 +10,7 @@ import { appOf, listen } from "../trial/serve.mjs";
 import { openBrowser } from "./verify.mjs";
 
 let app, server, url, browser;
-before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, "").replace("127.0.0.1", "localhost");  /* a passkey is made for a name, never for a number */ browser = await openBrowser(); });
+before(async () => { app = await appOf({ key: "ashgrove", lists: true }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, "").replace("127.0.0.1", "localhost");  /* a passkey is made for a name, never for a number */ browser = await openBrowser(); });
 after(async () => { await browser?.close(); server?.close(); });
 const shipped = JSON.parse(readFileSync(new URL("../../vercel.json", import.meta.url), "utf8")).headers.find((h) => h.source === "/app").headers;
 

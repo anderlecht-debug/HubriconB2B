@@ -18,7 +18,7 @@ looks wrong, first: `npm run verify -- doctor`.
 ```
 npm run verify -- list                      every journey and what it proves
 npm run verify -- demo                      one surface: site, book, demo, app or admin
-npm run verify -- app/gap site/page-argo    named journeys
+npm run verify -- app/kept-list site/page-argo    named journeys
 npm run verify -- site --width phone        one width (desktop or phone)
 npm run verify                              all of it, about a minute
 ```

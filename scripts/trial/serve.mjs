@@ -2,16 +2,17 @@
 /**
  * The signed-in product, live, on a proving-ground company: for looking at it and for filming it.
  *
- *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--gaps] [--drafts] [--proposals] [--slips] [--papers] [--new] [--mcp-key]
+ *   node scripts/trial/serve.mjs [ashgrove|corvale] [--day 12] [--port 4173] [--lists] [--gaps] [--drafts] [--proposals] [--slips] [--papers] [--new] [--mcp-key]
  *
  * Prints one address. Opening it signs that browser in as the invented owner and lands on /app: the real page (app.html,
  * assets/owner-app.js) asking the real route (lib/owner_route.js handleOwner), whose store is the trial's own
- * (scripts/trial/trial.mjs) on that day, held in this process's memory. Tabs switch, Tell Hubris keeps a gap and makes
- * its list ready, Keep puts it on Today, Take it out removes it, the Record opens. Nothing is sent or charged, and
+ * (scripts/trial/trial.mjs) on that day, held in this process's memory. Tabs switch, Build it keeps a gap and hands it
+ * to an LLM, Take it out removes it. Nothing is sent or charged, and
  * nothing outlives the process: stop it and start it again, and the company is as it was.
  *
- * The owner starts as they are after the call: its three answers carried, and the lists the product built from them
- * kept. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
+ * The owner starts as they are after the call: its three answers carried, one piece of software their own LLM wrote turned on (Deliveries), and
+ * no list. With --lists they also keep the lists Hubris made from those answers before 2026-12-29, which nobody is offered now: only what
+ * was kept then is tried that way. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
  * as the stills show them (scripts/trial/still.mjs). With --drafts their own AI has kept a price change and an order for
  * them, made from the company's own invoices and bills (lib/owner_needs.js). With --proposals their own AI has proposed
  * three changes, which wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
@@ -31,7 +32,8 @@
  * to be chosen by hand). No model is called: a stand-in knows those papers and answers with what is printed on them.
  * Every company, owner and sentence is invented, and the screens say so.
  *
- *   appOf({ key, day, gaps, drafts, folder, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *   appOf({ key, day, lists, piece, gaps, drafts, folder, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
+ *     lists: true, the lists kept from before; piece: true, Deliveries written through the connector, on, with three drops going out today
  *     quickbooks: true, an invented company's QuickBooks answered here (lib/qbo_fakes.mjs), returned as `intuit`
  *     database: true, an invented shop's database answered here (lib/live_database_fakes.mjs). Its password is "right"
  *     folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on (docs/build/LIVE.md; off
@@ -65,6 +67,7 @@ import { lookAt } from "../../lib/own_watch.js";
 import { mcpAnswer } from "../../lib/owner_mcp.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { RATE as MADE_RATE } from "../../lib/built/door.js";
+import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { keptBy } from "../../lib/built/kept.js";
 import { isShared } from "../../lib/built/live.js";
 import { memoryBuilt } from "../../lib/built/store.js";
@@ -139,7 +142,7 @@ function invented(today) {
   return { Item: things.map((t) => t.it), Invoice, Payment, Bill: [bought(200, "Quickstep Metals", back(40), [[things[0].of, 500, 0.9]])], PurchaseOrder: [bought(210, "Quickstep Metals", back(6), [[things[1].of, 900, 0.3]], { DocNumber: "QB-PO-7", POStatus: "Open" })] };
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt(undefined, { sharing: isShared(process.env) }) } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, lists = false, piece = false, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt(undefined, { sharing: isShared(process.env) }) } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, months: 0, days: day });
@@ -152,13 +155,13 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
 
   if (slips && !fresh) await slipInto(store, at);
 
-  // the owner after the call: the three answers carried, and each list the product built from them kept
+  // the owner after the call: the three answers carried, and, where asked for, each list the product used to build from them kept
   if (!fresh) {
     const inputs = await store.inputs(ID), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
     const discovery = { bend: company.heard.bend, gaps: company.heard.gaps, wish: company.heard.wish };
-    const proposals = proposeLists({ inputs, asOf, discovery, kept: [] });
+    const proposals = lists ? proposeLists({ inputs, asOf, discovery, kept: [] }) : [];
     let kept = [], said = [];
-    for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
+    if (lists) for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
     if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
     await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
     await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
@@ -261,6 +264,16 @@ location.replace("/app" + location.hash);
     const key = /hbr_mcp_[\w-]+/.exec(r.body?.mcp?.link ?? "")?.[0];
     return key ? `${origin}/mcp/${key}` : null;
   };
+  // a piece their own LLM wrote and they turned on, through the same two doors: the connector, then the owner's own press
+  if (piece && madeWith && !fresh) {
+    const at_ = "http://127.0.0.1", link = await connect(at_), cookie = (await fetchApp(new Request(`${at_}/`))).headers.get("set-cookie").split(";")[0];
+    const post = async (to, body, more = {}) => { const r = await fetchApp(new Request(to, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...more }, body: JSON.stringify(body) })), said = await r.text(); if (!r.ok || /"isError":true/.test(said)) throw new Error(`the piece didn't go on: ${said.slice(0, 300)}`); return said; };
+    const made = (body) => post(`${at_}/api/owner`, { made: body }, { cookie, origin: at_, "sec-fetch-site": "same-origin" });
+    const wrote = await post(link, { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "software_write", arguments: { files: EXAMPLES.deliveries } } }, { "mcp-protocol-version": "2025-06-18" });
+    const id = /piece (p\d+)/.exec(wrote)[1], who = ontologyOf(await store.inputs(ID)).things("customer").slice(0, 3).map((c) => c._title);
+    await made({ do: "on", piece: id, n: 1 });
+    await made({ do: "save", piece: id, n: 1, ops: [{ do: "add", kind: "truck", values: { truck: "Blue truck", pallets: 12 } }, ...who.map((customer, i) => ({ do: "add", kind: "drop", values: { drop: `Drop ${i + 1}`, customer, truck: "Blue truck", goes: at.slice(0, 10), pallets: 2 + i, step: "Planned" } }))] });
+  }
   return { fetch: fetchApp, connect, built, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit };
 }
 
@@ -293,7 +306,7 @@ export async function listen(app, port = 4173) {
 if (process.argv[1] && path.resolve(process.argv[1]) === here) {
   const args = process.argv.slice(2), opt = (k, d) => (args.includes(k) ? args[args.indexOf(k) + 1] : d);
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
-  const app = await appOf({ key, day: Number(opt("--day", 12)), gaps: args.includes("--gaps"), drafts: args.includes("--drafts"), proposals: args.includes("--proposals"), slips: args.includes("--slips"), papers: args.includes("--papers"), fresh: args.includes("--new") });
+  const app = await appOf({ key, day: Number(opt("--day", 12)), lists: args.includes("--lists"), piece: true, gaps: args.includes("--gaps"), drafts: args.includes("--drafts"), proposals: args.includes("--proposals"), slips: args.includes("--slips"), papers: args.includes("--papers"), fresh: args.includes("--new") });
   if (args.includes("--papers")) {
     const dir = path.join(root, ".cache/trial/papers");
     mkdirSync(dir, { recursive: true });

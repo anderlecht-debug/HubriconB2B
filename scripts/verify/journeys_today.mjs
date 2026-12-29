@@ -4,6 +4,7 @@
  * Journeys of the signed-in app, in the shape journeys.mjs says.
  */
 import { chargesCompany } from "../../lib/charges_company.mjs";
+import { hadSoftware } from "./world.mjs";
 
 const APP = ".ow-app[data-room]";
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -46,7 +47,7 @@ const IN_SIGHT = () => {
 
 export const TODAY = [
   {
-    surface: "app", name: "today-slow", says: "on a slow line two rows answered one after the other are both kept, a button pressed twice counts once, and going back is as it was left; an answer lost on the way is asked about, never guessed",
+    surface: "app", name: "today-slow", world: { lists: true }, says: "on a slow line two rows answered one after the other are both kept, a button pressed twice counts once, and going back is as it was left; an answer lost on the way is asked about, never guessed",
     allow: [/ERR_FAILED/, /Failed to load resource/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, handled = async () => ((await store.inputs(id)).setup.handled ?? []);
@@ -105,7 +106,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-kept", says: "one that wasn't kept is named and stays until it is read, though a later one goes through; a step in their own software whose answer was lost can still be taken back",
+    surface: "app", name: "today-kept", world: { lists: true }, says: "one that wasn't kept is named and stays until it is read, though a later one goes through; a step in their own software whose answer was lost can still be taken back",
     allow: [/ERR_FAILED/, /Failed to load resource/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, post = (r) => r.request().method() === "POST" && r.request().postDataJSON?.(), fails = page.locator("[data-td-failed]");
@@ -142,7 +143,7 @@ export const TODAY = [
       // a step in software of their own, kept, and the answer lost on the way
       const send = (body) => page.evaluate(async (b) => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })).json(), body);
       const today = await page.evaluate(async () => (await (await fetch("/api/owner")).json()).view.calendar), day = (k) => new Date(Date.parse(today) + k * 864e5).toISOString().slice(0, 10);
-      await send({ software: { do: "on", words: "I want to see which job runs on which press and when", answers: { start: "none", places: "Press 1, Press 2" }, today } });
+      await hadSoftware(world.app, "I want to see which job runs on which press and when", { start: "none", places: "Press 1, Press 2" }, today);
       const app = (await store.inputs(id)).setup.apps[0].id, state = async () => (await store.inputs(id)).setup.entered.shop_job[0].state;
       await send({ software: { do: "rows", id: app, lines: [{ shop_job: "1046", customer: "Kestrel Machine", press: "Press 2", run_day: day(-3), hours: "5", due: day(-1) }], today } });
       await page.reload({ waitUntil: "load" });
@@ -160,7 +161,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-price", says: "a price that isn't one is refused in a plain sentence, one ten times off waits for a yes, and both answers to a bill that looks billed twice, or a price that looks wrong, can be taken back",
+    surface: "app", name: "today-price", world: { lists: true }, says: "a price that isn't one is refused in a plain sentence, one ten times off waits for a yes, and both answers to a bill that looks billed twice, or a price that looks wrong, can be taken back",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, setup = async () => (await store.inputs(id)).setup;
       await page.goto(`${url}/#home`, { waitUntil: "load" });
@@ -195,7 +196,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-fits", says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Build",
+    surface: "app", name: "today-fits", world: { lists: true }, says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Build",
     async go({ page, url, world, check, shot }) {
       const own = (await world.app.store.inputs(world.app.id)).own.filter((o) => o.every !== 0).map((o) => o.name);
       for (const [width, height] of [[1280, 800], [1440, 900]]) {
@@ -254,7 +255,7 @@ export const TODAY = [
       const open = async (at) => { await page.goto("about:blank"); await page.goto(at, { waitUntil: "load" }); await page.waitForSelector(APP); };
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-      await page.getByText("Open Today now").click();
+      await page.locator("button[data-open]").first().click();
       const line = page.locator('[data-waits="names"]');
       await line.waitFor();
       check("Today opened without an answer, and says how many names wait", /^\d names on your invoices/.test(await line.innerText()), await line.innerText());

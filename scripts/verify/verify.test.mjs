@@ -42,6 +42,6 @@ test("every public page has a journey, names are unique, and a name that means n
   assert.equal(new Set(ids).size, ids.length);
   for (const p of PAGES.filter((x) => x.sitemap !== false)) assert.ok(JOURNEYS.some((j) => j.says.startsWith(`${cleanUrl(p.file)} opens`)), p.file);
   assert.equal(pick(["demo"]).every((j) => j.surface === "demo"), true);
-  assert.equal(pick(["app/gap", "app"]).filter((j) => j.name === "gap").length, 1);
+  assert.equal(pick(["app/kept-list", "app"]).filter((j) => j.name === "kept-list").length, 1);
   assert.throws(() => pick(["nothing"]), /No journey called "nothing"/);
 });

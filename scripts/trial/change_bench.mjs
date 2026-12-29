@@ -46,7 +46,7 @@ export const UNSEEN = [
 const same = (got, want, own) => Object.keys(want).every((k) => (k === "only" ? want.only.every(([p, op], i) => got.only?.[i]?.property === p && got.only[i].op === op) && got.only?.length === want.only.length : want[k] === "up" ? got[k] > own[k] : String(got[k]) === String(want[k]))) && Object.keys(got).every((k) => Object.hasOwn(want, k));
 
 export async function scored(sentences = SENTENCES) {
-  const app = await appOf({ key: "ashgrove" }), inputs = await app.store.inputs(app.id), who = OWNER_ID;
+  const app = await appOf({ key: "ashgrove", lists: true }), inputs = await app.store.inputs(app.id), who = OWNER_ID;
   return sentences.map(([of, words, want]) => {
     const own = readOwn({ name: "The list", asked: "a list", ...of }, { rows: inputs.rows }).own, picks = picksOf(own, inputs, { me: { id: who, name: app.owner }, people: PEOPLE }), knobs = knobsOf(own, { inputs, picks, who }), at = Object.fromEntries(knobs.map((k) => [k.id, k.value]));
     const r = changeSaid(words, { own, as: {}, knobs, inputs, picks }), holds = !r.as || !turned(own, r.as, { inputs, picks, who }).say;

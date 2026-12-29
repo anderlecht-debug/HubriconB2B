@@ -8,7 +8,7 @@ import { ACTIONS, WRONGS, ontologyOf } from "../../lib/ontology.js";
 import { assistant } from "./connector.mjs";
 import { appOf, listen } from "./serve.mjs";
 
-const app = await appOf({ key: "ashgrove", day: 12 }), { server, url } = await listen(app, 0), base = url.slice(0, -1), { store, id } = app;
+const app = await appOf({ key: "ashgrove", day: 12, lists: true }), { server, url } = await listen(app, 0), base = url.slice(0, -1), { store, id } = app;
 after(() => { server.closeAllConnections?.(); server.close(); });
 const cookie = (await fetch(base + "/")).headers.get("set-cookie").split(";")[0];
 const post = async (body) => { const r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: JSON.stringify(body) }); return { status: r.status, data: await r.json() }; };
