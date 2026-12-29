@@ -118,6 +118,8 @@ export const MADE = [
       check("the same sheet again has nothing to keep", await until(async () => /40 stops already here and the same/.test(await panel.innerText()) && /nothing here to keep/.test(await panel.innerText())), await panel.innerText());
       await panel.getByRole("button", { name: "Close" }).click(); await press("Bring in a spreadsheet"); await put("Stops week 24.xlsx", stopBook({ moved: true }));
       check("a day later: one more and one changed", await until(async () => /1 stop to add/.test(await panel.innerText()) && /1 stop already here with something different/.test(await panel.innerText())), await panel.innerText()); await both("again");
+      check("what is here already stays until they say so", (await panel.getByRole("button", { name: "Add 1 stop", exact: true }).count()) === 1 && !(await panel.getByLabel("Change this one").isChecked()), await panel.innerText());
+      await panel.getByLabel("Change this one").check();
       await panel.getByRole("button", { name: "Add 1 stop and change 1" }).click(); check("both are in", await until(async () => /41 stops,/.test(await text())), await text());
       await page.locator(".md-said").getByRole("button", { name: "Take it back out" }).click(); check("one press takes that sheet back out", await until(async () => /40 stops,/.test(await text())), await page.locator("[data-made]").innerText());
       await press("Bring in a spreadsheet"); await panel.getByRole("button", { name: "Take it back out" }).first().click();
@@ -197,7 +199,7 @@ export const MADE = [
       await held.getByLabel("Sam Invented").check(); check("and ticking them ends that", !/won't hear it: they may not/.test(await limit.innerText()) && !(await office.isDisabled()) && await limit.locator(".md-who").getByLabel("Sam Invented").isChecked(), await limit.innerText()); await box.getByRole("button", { name: "Save who hears" }).click();
       check("the words are opened to that person", await until(async () => (await post({ do: "open", piece: "p1" })).reminders[1].held.people.some((p) => p.id === "staff-office" && p.open)), await page.locator("[data-made]").innerText());
       // somebody it was chosen for, on their own Today
-      await page.goto(`${url}/as/warehouse`, { waitUntil: "load" }); check("the warehouse finds theirs on their Today, and not the owner's", await until(async () => /Dock 4 lease/.test(await desk())) && !/racks come to/.test(await desk()), await desk()); await both("reminds-warehouse");
+      await page.goto(`${url}/as/warehouse`, { waitUntil: "load" }); await until(async () => folder.isVisible()); await folder.click(); check("the warehouse finds theirs on their Today, and not the owner's", await until(async () => /Dock 4 lease/.test(await desk())) && !/racks come to/.test(await desk()), await desk()); await both("reminds-warehouse");
       const theirs = (await onPaper()).join(" "); check("theirs prints too, without the buttons", /Dock 4 lease/.test(theirs) && /Forklift service/.test(theirs) && !/Mark done|Ask a question|Your business/.test(theirs), theirs.slice(0, 500));
       await page.getByRole("button", { name: "Mark done" }).first().click(); check("and can mark it done", await until(async () => /marked done/.test(await desk())), await desk());
     },

@@ -122,7 +122,7 @@ test("what a draft says will be on Today is there once it is on, for each person
   assert.equal((await post(s.p, { do: "on", piece: pid, n, keep: true })).say, undefined); await s.close();
   const home = async (as) => { const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), p = await ctx.newPage(); await p.goto(`${url}/${as ? `as/${as}` : ""}#home`); const body = () => p.locator("body").innerText(), until = async (re) => { for (let i = 0; i < 100; i += 1) { if (re.test(await body())) return true; await wait(100); } return false; }; return { p, body, until, close: () => ctx.close() }; };
   const o = await home(); assert.ok(await o.until(/Walls/), await o.body()); await o.p.getByRole("button", { name: /^Walls/ }).first().click(); assert.ok(await o.until(/\u201cNorth wall was due [^\n]+\u201d/), await o.body()); assert.doesNotMatch(await o.body(), /South wall/, "its day hasn't come"); assert.match(await o.body(), /What stands in quotes was typed into it/);
-  const w = await home("warehouse"); assert.ok(await w.until(/\u201cNorth wall was due/), await w.body()); await w.close();
+  const w = await home("warehouse"); assert.ok(await w.until(/Walls/), await w.body()); await w.p.getByRole("button", { name: /^Walls/ }).first().click(); assert.ok(await w.until(/\u201cNorth wall was due/), await w.body()); await w.close();
   const [e] = (await app.built.entries(app.id, ["wall"])).filter((x) => x.name === "North wall"); await post(o.p, { do: "save", piece: pid, n, ops: [{ do: "edit", kind: "wall", key: e.key, values: { step: "Painted" }, was: { step: "Bare" } }] });
   await o.p.reload(); await wait(2500); assert.doesNotMatch(await o.body(), /North wall/); await o.close();
 });
