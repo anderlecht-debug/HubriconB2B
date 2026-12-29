@@ -503,6 +503,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pl-ask-h { margin: 0; padding: var(--s-2) var(--s-4); max-width: none; border-top: 1px solid var(--rule); font-size: var(--t-14); font-weight: var(--strong); }
 .pl-asks { list-style: none; margin: 0; padding: 0; max-width: none; }
 .pl-ask { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); }
+.pl-first > .pl-ask:first-child { border-top: 0; }
 .pl-ask p { margin: 0; max-width: none; font-size: var(--t-14); }
 .pl-ask .ws-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s-2); margin: 0; padding: 0; border: 0; }
 .pl-ask .ws-btn, .pl-ask .ow-later { min-height: 30px; }
