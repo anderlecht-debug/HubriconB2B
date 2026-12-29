@@ -27,6 +27,7 @@ import { MAX_OWN } from "../../lib/own.js";
 import { ABOUT_WORDS, BUILD } from "./journeys_build.mjs";
 import { clickJourneys } from "./journeys_click.mjs";
 import { pileJourneys } from "./journeys_pile.mjs";
+import { boardJourneys } from "./journeys_boards.mjs";
 import { TODAY } from "./journeys_today.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
@@ -3216,6 +3217,7 @@ await context.setOffline(true);
   },
   ...clickJourneys({ intuitPage }),
   ...pileJourneys,
+  ...boardJourneys,
   ...BUILD,
   ...TODAY,
   ...TOGETHER,

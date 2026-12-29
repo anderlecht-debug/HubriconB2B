@@ -96,7 +96,7 @@ export function mountPile({ api, saidAt, landed, signin }) {
       }
       if (answer.status === 401) { signin(); return null; }
       if (answer.status !== 200) { head(answer.data.say ?? "That didn't go through. Send it all again: nothing is counted twice."); return null; }
-      kept = false; box.remove(); await landed(answer.data);
+      kept = false; box.remove(); box = null; await landed(answer.data);   // gone for good: the page drawn next doesn't get it back
       return answer.data;
     } finally { busy = false; pulse?.classList.remove("is-reading"); }
   }
