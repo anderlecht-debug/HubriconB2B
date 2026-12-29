@@ -27,9 +27,9 @@ Say which of the four steps it makes better for an owner whose business we have 
 ## In order
 
 1. **Their data in with one drop,** and the map as the very next thing they see. Connect QuickBooks is built and stays off
-   until the company is formed, because Intuit approves companies.
+   until Intuit has approved it and Hagen says so.
 2. **The release:** the path working from end to end on the live site, then Hagen building something from their own Claude.
-3. **Before the first client:** deleting a client's data when it is due, and backups.
+3. **Before the first client:** deleting a client's data when it is due.
 4. **Parts their Claude lacks,** in the order real owners ask for them. `ask_for_a_part` counts the asks (`npm run part-asks`).
    Expected first [inference]: photos and files on an entry, labels and scanning, pieces that share kinds, a shared screen on
    the shop floor.
