@@ -43,7 +43,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 - `rules` say once what may not be saved, `{ kind: "job_bar", never: [{ property: "bar.cert", op: "empty" }], say: "A bar with no cert can't be put
   in a job." }` (`lib/built/rules.js`). `never` is 1 to 6 conditions, as `where` has them, that may not all be true of one thing. A property is its
   own or `link.property` of what it names, and a condition can be a total, as on Today. The server looks at what a save leaves, and refuses all of
-  it: from any form of any piece, by the owner too, through a change to the other end of the link, a sheet (those lines stay out, each named), an
+  it: from any form of any piece, by the owner too, through a change to the other end of the link, a sheet (those lines stay out, each named with the rule it broke itself), an
   example, an undo, a sheet taken back out, and Turn it on. Two people saving at once can't go round one between them. With `ask: ["office"]` it is
   asked first, by the page around the piece and after a person's press, which code can't answer; only those roles and the owner can say yes, and
   who did is kept on the entry (`agreed`) and shown in its history. What was so before the rule stays, and can be changed in every other way: the
