@@ -64,7 +64,7 @@ It names the check that proves the work, says how to brief another agent, and ho
 - While you work: `npm run t`. It runs only the test files whose recorded reads hold a file you changed (2 to 10 s). `--dry`
   says what would run, `-- --all` runs everything.
 - Then the bench for what you changed, once (`.claude/rules/product-code.md`), and `npm run verify` for what people see.
-- Both suites once, at the end: `npm run check`, which is `npm test` (Node, about 40 s) and `npm run test:engine` (about
+- Both suites once, at the end: `npm run check`, which is `npm test` (Node, about 28 minutes on four cores, so leave it to CI) and `npm run test:engine` (about
   50 s). `python3 -m pytest -q tools` when you changed `tools/`. A test that passed is not run again until something it
   reads changes: repeats cost usage and prove nothing new.
 - `npm test` takes no folders: `node --test lib/ scripts/` fails on Node 22. A new clone runs `npm ci` once first.
