@@ -165,7 +165,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await give.locator("[data-mcp-copy]").waitFor();
       console.log(`     from its first call to the gap handed over: ${((Date.now() - from) / 1000).toFixed(1)} s; Build it to connected: ${presses} presses of ours, one of them a copy`);
       check("the panel closed by itself and the same place hands the same gap over", !(await dialog.evaluate((d) => d.open)) && (await row.locator("h3").first().innerText()) === title && (await give.locator("[data-mcp-copy]").getAttribute("data-mcp-copy")).includes(title), await give.innerText());
-      check("it says plainly that their LLM builds it", /Paste this to your own Claude or other LLM\. It builds it on your files/.test(await give.innerText()), await give.innerText());
+      check("it says plainly that their LLM builds it", /Paste this to your LLM\. It builds it on your files/.test(await give.innerText()), await give.innerText());
       check("the bar says it is connected, in plain words", /^Your LLM/.test(await bar.innerText()) && (await bar.evaluate((b) => b.matches(".is-on:not(.is-quiet)"))), await bar.innerText());
       await atBoth(page, async (w) => { await give.locator("[data-mcp-copy]").waitFor(); await give.scrollIntoViewIfNeeded(); await shot(`handed-${w}`); });
       await give.locator("[data-mcp-copy]").click();

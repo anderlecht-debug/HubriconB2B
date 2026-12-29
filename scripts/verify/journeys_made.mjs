@@ -33,7 +33,7 @@ export const MADE = [
       const press = (name) => page.locator(".md-top").getByRole("button", { name }).click();
       await ai.start();
       await page.goto(`${url}/#business?piece=new`, { waitUntil: "load" });
-      await page.getByText("Waiting for your Claude to write it").waitFor(); await wait(2500);
+      await page.getByText("Waiting for your LLM to write it").waitFor(); await wait(2500);
       const wrote = await ai.use("software_write", { files: EXAMPLES.deliveries });
       check("the connector took it as a draft", wrote.ok && /version 1/.test(wrote.says), wrote.says);
       check("it opened by itself on the waiting screen", await until(async () => /Plan a drop/.test(await text())), await page.locator("[data-made]").innerText());
@@ -45,7 +45,7 @@ export const MADE = [
       await page.reload({ waitUntil: "load" }); check("and is there after a reload", await until(async () => /Tried truck/.test(await text())), await text());
       await press("Turn it on");
       const asks = await page.locator(".md-ask").innerText(); await shot("ask");
-      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your Claude describes it", "Hubricon hasn't checked that.", "Keep 1 thing you entered"].every((w) => asks.includes(w)), asks);
+      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your LLM describes it", "Hubricon hasn't checked that.", "Keep 1 thing you entered"].every((w) => asks.includes(w)), asks);
       await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click();
       check("it is on", await until(async () => /Deliveries is on/.test(await said())), await page.locator("[data-made]").innerText());
       check("what they entered while trying is kept, as they left ticked", await until(async () => /Tried truck/.test(await text())), await text());
@@ -172,7 +172,7 @@ export const MADE = [
       await page.reload({ waitUntil: "load" }); await until(async () => /Dock 4 lease/.test(await frame.locator("body").innerText()));
       check("a draft puts nothing on Today", !(await post({ do: "reminders" })).reminders?.on.length, "");
       await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText(); await ask.locator(".md-remind").first().scrollIntoViewIfNeeded(); await both("reminds-ask");
-      for (const [what, re] of [["what each rule says, in our words", /60 days before the "last day" of each contract\./], ["how many go the first morning", /2 to say on [^\n]*in one alert: “Dock 4 lease” and “Forklift service”/], ["the next", /Then “Yard lease”, /], ["the limit", /When racks come to more than 40 pallets for one customer/], ["whose words they are", /Your Claude's words with it/], ["what has no day", /No "last day" on 1 contract[^\n]*Shed lease/], ["when they go out", /once, in the morning/]]) check(`before it goes on it says ${what}`, re.test(words), words);
+      for (const [what, re] of [["what each rule says, in our words", /60 days before the "last day" of each contract\./], ["how many go the first morning", /2 to say on [^\n]*in one alert: “Dock 4 lease” and “Forklift service”/], ["the next", /Then “Yard lease”, /], ["the limit", /When racks come to more than 40 pallets for one customer/], ["whose words they are", /Your LLM's words with it/], ["what has no day", /No "last day" on 1 contract[^\n]*Shed lease/], ["when they go out", /once, in the morning/]]) check(`before it goes on it says ${what}`, re.test(words), words);
       const you = ask.locator(".md-remind").nth(1).getByLabel("You"); await you.uncheck(); check("with nobody ticked it says so", await until(async () => /Nobody hears this one/.test(await ask.innerText())), await ask.innerText()); await you.check();
       await ask.getByRole("button", { name: "Turn it on" }).click(); check("it is on", await until(async () => /is on/.test(await said())), await page.locator("[data-made]").innerText());
       // Today, with the software closed
