@@ -45,7 +45,11 @@ def test_send_email_reports_http_failures_and_is_a_noop_without_a_key(monkeypatc
 
     monkeypatch.setattr(notify.urllib.request, "urlopen", blocked)
     monkeypatch.setenv("RESEND_API_KEY", "re_test")
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)   # a private log: the public one names nobody and gives no reason
     assert notify.send_email("to@x.com", "s", "t") is False
     assert "HTTP 403 error code: 1010" in capsys.readouterr().err
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    assert notify.send_email("to@x.com", "s", "t") is False
+    assert capsys.readouterr().err == "  an email failed: HTTP 403\n"
 
 
