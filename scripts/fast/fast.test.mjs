@@ -122,6 +122,12 @@ test("the clock job's shift moves every clock a test reads, and only when asked"
   assert.match(read(".github/workflows/ci.yml"), /TZ: Pacific\/Kiritimati/);
 });
 
+test("CI's machines share out every test file between them, and no part is left out", () => {
+  const ci = read(".github/workflows/ci.yml"), parts = [...ci.matchAll(/part: \[([\d, ]+)\]/g)].map((m) => m[1].split(",").map(Number)), of = [...ci.matchAll(/--test-shard=\$\{\{ matrix\.part \}\}\/(\d+)/g)].map((m) => Number(m[1]));
+  assert.equal(of.length, 2, "the Node tests, and the same on another day");
+  assert.deepEqual(parts, of.map((n) => Array.from({ length: n }, (_, i) => i + 1)));
+});
+
 test("the pre-push hook runs the affected tests of both suites, and everything on the way to main", () => {
   const hook = read(".githooks/pre-push");
   assert.match(hook, /node scripts\/fast\/t\.mjs/);
