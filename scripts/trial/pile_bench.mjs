@@ -1,9 +1,11 @@
 /**
  * Everything a shop keeps in spreadsheets, dropped in one go, and what the reader of it (lib/pile.js) makes of each table beside what is true:
- * node scripts/trial/pile_bench.mjs [--why] [--seed 1] [--fresh-only | --known-only]
- * 44 invented shops of 22 trades (./pile/shops.mjs), then 20 from a generator written by somebody who hadn't seen the reader (./pile/fresh.mjs), reported by
- * itself and never tuned on. The bars: wrong without saying at most 1 in 100 tables and never a figure or a day; 85 in 100 of the tables that belong on the
- * map are there with no question; at most 5 questions a shop. Leaves with 1 where the first set misses one.
+ * node scripts/trial/pile_bench.mjs [--why] [--said] [--seed 1] [--only first|second|exam]
+ * Three sets, each reported by itself. 44 invented shops of 22 trades (./pile/shops.mjs). 20 more from a generator written by somebody who hadn't seen the
+ * reader (./pile/fresh.mjs): it began as the unseen set, and was then worked on too, so it proves nothing about files nobody has seen. And 20 from
+ * ./pile/exam.mjs, written the same way later and run once when the reader was done: docs/build/ONTOLOGY.md, "Everything at once", gives that first score.
+ * The bars: wrong without saying at most 1 in 100 tables and never a figure or a day; 85 in 100 of the tables that belong on the map are there with no
+ * question; at most 5 questions a shop. Leaves with 1 where one of the first two sets misses one.
  */
 import { judge, readShop } from "./pile/judge.mjs";
 import { pileShops } from "./pile/shops.mjs";
@@ -15,7 +17,7 @@ async function run(name, shops) {
   for (const s of shops) {
     const got = await readShop(s), j = judge(s, got); ms = Math.max(ms, got.ms); all.push(...j.rows.map((r) => ({ ...r, shop: s.name }))); asks.push(got.asks.length);
     links.said += j.links.said; links.found += j.links.found; links.odd.push(...j.links.odd); links.missed.push(...j.links.missed);
-    if (arg("--why")) for (const r of j.rows) if (r.got === "wrong") console.log(`  ${s.name} | ${r.table} | ${r.what}: ${r.why}`);
+    if (arg("--why")) for (const r of j.rows) if (r.got === "wrong" || (r.got === "asked" && arg("--said"))) console.log(`  ${r.got === "asked" ? "said " : ""}${s.name} | ${r.table} | ${r.what}: ${r.why}`);
     if (arg("--asks")) for (const a of got.asks) console.log(`  ${s.name} ? ${a.q}`);
   }
   const of = (g) => all.filter((r) => r.got === g), belongs = all.filter((r) => !["nothing", "copy"].includes(r.what)), wrong = of("wrong"), share = (a, b) => `${a} of ${b} (${(100 * a / b).toFixed(1)}%)`;
@@ -32,5 +34,8 @@ async function run(name, shops) {
   return out;
 }
 const bars = (o) => [["wrong unsaid at most 1 in 100", o.wrong <= 0.01], ["none of them a figure", o.figures === 0], ["85 in 100 with no question", o.plain >= 0.85], ["at most 5 questions a shop", o.most <= 5]];
-if (!arg("--fresh-only")) { const a = bars(await run("Worked on", pileShops({ seed }))); for (const [w, ok] of a) console.log(`  ${ok ? "holds " : "MISSED"} ${w}`); if (a.some(([, ok]) => !ok)) process.exitCode = 1; }
-if (!arg("--known-only")) for (const [w, ok] of bars(await run("Never seen", freshShops(20, 1)))) console.log(`  ${ok ? "holds " : "missed"} ${w}`);
+const only = arg("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
+for (const [k, name, shops, must] of [["first", "Worked on", () => pileShops({ seed }), true], ["second", "Worked on too", () => freshShops(20, seed), true], ["exam", "The exam", async () => (await import("./pile/exam.mjs")).examShops(20, seed), false]]) {
+  if (only && only !== k) continue;
+  const a = bars(await run(name, await shops())); for (const [w, ok] of a) console.log(`  ${ok ? "holds " : "MISSED"} ${w}`); if (must && a.some(([, ok]) => !ok)) process.exitCode = 1;
+}

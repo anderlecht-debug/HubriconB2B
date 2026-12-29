@@ -1,5 +1,6 @@
 /**
- * The honest exam for the reader of a pile: invented shops written by somebody who has not seen the reader (the format is book.mjs's).
+ * Invented shops for the reader of a pile, written by somebody who had not seen it (the format is book.mjs's). Once the exam; the reader has since been
+ * worked on against these too, so the exam is ./exam.mjs.
  *
  *   freshShops(n = 20, seed = 1)               -> [{ name, trade, files, truth }], the same for the same seed
  *   node scripts/trial/pile/fresh.mjs          builds 40 shops from two seeds, sets every truth line beside the cell standing there, and counts

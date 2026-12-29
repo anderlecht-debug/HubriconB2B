@@ -1,6 +1,6 @@
 /**
  * Forty-odd invented shops, each with everything it keeps in spreadsheets, and what is true of every table (the format: ./book.mjs). The reader of a pile
- * (lib/pile.js) is worked on against these. ./fresh.mjs is the other set, written by somebody who had not seen the reader, and is never tuned on.
+ * (lib/pile.js) is worked on against these. ./fresh.mjs is a second set, by another hand; ./exam.mjs is the one it was not worked on against.
  *
  *   pileShops({ seed })   -> [{ name, trade, files, truth }]
  */
