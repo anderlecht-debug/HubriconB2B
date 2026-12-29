@@ -72,6 +72,8 @@
   const into = function scrollIntoView() { const r = apply(rect, this, []); for (let p = this.parentElement; p && p !== D.body && p !== D.documentElement; p = p.parentElement) { const q = apply(rect, p, []); if (p.scrollHeight > p.clientHeight) p.scrollTop += r.top < q.top ? r.top - q.top : Math.max(0, r.bottom - q.bottom); if (p.scrollWidth > p.clientWidth) p.scrollLeft += r.left < q.left ? r.left - q.left : Math.max(0, r.right - q.right); }
     const page = D.scrollingElement; if (page.scrollHeight > page.clientHeight) page.scrollTop += r.top < 0 ? r.top : Math.max(0, r.bottom - page.clientHeight); };
   for (const n of ["scrollIntoView", "scrollIntoViewIfNeeded"]) if (n in Element.prototype) put(Element.prototype, n, into);
+  // A box of a form of ours that must be filled in, with nothing in it: into sight in here, and the page around is told where it stands (assets/built-frame.js bring)
+  G.addEventListener("k-need", (e) => { const el = e.target; if (!(el instanceof Element)) return; apply(into, el, []); const r = apply(rect, el, []); send({ bring: { top: r.top, bottom: r.bottom } }); });
   // The browser's own words on a box that isn't right would scroll to it: they are used where it is in sight, and are said over the piece where it isn't
   let view = null;
   for (const P of [HTMLFormElement, HTMLInputElement, HTMLSelectElement, HTMLTextAreaElement, HTMLButtonElement, HTMLFieldSetElement, HTMLOutputElement, HTMLObjectElement]) {
@@ -237,7 +239,7 @@
   }
   const rest = (ms) => new Promise((r) => setTimeout(r, ms));
   /** Until nothing has been asked for or drawn for a moment. */
-  async function still(most = 6000) { const t0 = performance.now(); while (performance.now() - t0 < most) { await rest(60); if (!busy && performance.now() - moved > 250) return true; } return false; }
+  async function still(most = 6000) { const t0 = performance.now(); if (D.hidden) most *= 2; while (performance.now() - t0 < most) { await rest(60); if (!busy && performance.now() - moved > 250) return true; } return false; }
 
   // ── the checks written with the piece ──
   const checks = new Map();

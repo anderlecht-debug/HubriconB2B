@@ -44,7 +44,18 @@ hub.changed(load); await load();` }];
 const namedTrucks = (id) => { const [m, f] = trucks(id); return [m, { ...f, "index.html": f["index.html"].replace("<div id=go>", "<label>Call it <input id=called></label><div id=go>"), "app.js": f["app.js"].replace('truck: "Lorry " + (total + 1)', 'truck: document.querySelector("#called").value || "Lorry " + (total + 1)') }]; }, addNamed = async (s, name) => { await s.frame.getByLabel("Call it").pressSequentially(name); await s.frame.getByRole("button", { name: "Add a truck" }).click(); };
 
 /** What software_check is told: the open screen is asked, through the store, and its answer waited for. */
-async function ran(pid, n) { const turn = await app.built.ask(app.id, pid, n, new Date().toISOString()); for (const t = Date.now(); Date.now() - t < 45000; await wait(200)) { const r = await app.built.run(app.id, pid, n); if (r?.answered >= turn) return r.report; } assert.fail("the screen never answered"); }
+async function ran(pid, n, most = 45000) { const turn = await app.built.ask(app.id, pid, n, new Date().toISOString()); for (const t = Date.now(); Date.now() - t < most; await wait(200)) { const r = await app.built.run(app.id, pid, n); if (r?.answered >= turn) return r.report; } assert.fail("the screen never answered"); }
+
+test("a heavy check run in a page behind another window has its time counted slower, one in sight keeps its ten seconds, and one that hangs is stopped in both", async () => {
+  // what a browser does to a page behind another window: it says it is hidden, and lets its timers go once a second
+  const behind = `if (!window.hid) { window.hid = true; const real = setTimeout; Object.defineProperty(Document.prototype, "hidden", { get: () => true }); Object.defineProperty(Document.prototype, "visibilityState", { get: () => "hidden" }); window.setTimeout = (f, ms, ...a) => real(f, Math.max(1000, ms ?? 0), ...a); }`;
+  const heavy = (id, ms, end) => { const [m, f] = trucks(id); return [{ ...m, checks: ["it adds up"] }, { ...f, "checks.js": `check("it adds up", async (t) => { const from = performance.now(); while (performance.now() - from < ${ms}) await new Promise((r) => setTimeout(r, 200)); ${end} t.sees("No trucks yet."); });` }]; };
+  const run = async (piece, hidden) => { const s = await screen(piece.pid); await s.sees(/Seen by owner/); await s.p.goto("about:blank"); if (hidden) await s.p.addInitScript(behind); await s.p.goto(`${url}/#business?piece=${piece.pid}`); await s.p.waitForSelector(".md-box iframe"); const r = await ran(piece.pid, piece.n, 78000); await s.close(); assert.equal(r.behind, hidden ? true : undefined); return r.checks[0]; };
+  const slow = await write(...heavy("lorry_slow", 12000, "")), hangs = await write(...heavy("lorry_hang", 100, "for (;;) {}"));
+  const [seen, unseen, stuck] = [await run(slow, false), await run(slow, true), await run(hangs, true)];
+  assert.equal(seen.ok, null); assert.match(seen.said, /it wasn't done after 10 seconds/);
+  assert.equal(unseen.ok, true, unseen.said); assert.equal(stuck.ok, false); assert.match(stuck.said, /it stopped answering/);
+});
 
 test("See it as, several times in a row with things entered: the draft is started every time", async () => {
   const { pid } = await write(...trucks("lorry_a")), s = await screen(pid);
@@ -725,6 +736,18 @@ test("a form shows what was said last time beside an empty box, and what nobody 
   // what is wrong moves the page to be in sight, and Chrome takes no press in a frame that moved in the last half second: nobody reads and presses that fast
   // a yes/no that is needed is a pick, and nobody passes it by
   const need = await write({ name: "Needed", does: "Asks." }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": form(', { id: "ok", label: "Safe to run", type: "yes/no", required: true }'), "checks.js": "" }), t = await screen(need.pid); await t.sees(/Safe to run/); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/Safe to run is needed/); await wait(900); await t.frame.getByLabel("Safe to run", { exact: true }).selectOption("No"); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/"ok":false/); await t.close();
+});
+
+test("a box that must be filled in says so where it stands, and a press with one empty takes them to it, though it is far above the button", async () => {
+  const many = Array.from({ length: 16 }, (_, i) => `{ id: "n${i}", label: "Note ${i + 1}", type: "long" }`).join(", "), fields = `[{ id: "part", label: "Part number", required: true }, { id: "bench", label: "Bench", choices: ["A", "B"], required: true }, ${many}]`;
+  const { pid } = await write({ name: "Job card", does: "Asks." , checks: [] }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": `kit.form("#f", { fields: ${fields}, onSave: (v) => { document.querySelector("#o").textContent = "kept " + v.part + " on " + v.bench; } });`, "checks.js": "" }), s = await screen(pid);
+  await s.sees(/Part number\s+Needed/); assert.match(await s.text(), /Bench\s+Needed/); assert.doesNotMatch(await s.text(), /Note 1\s+Needed/);
+  const go = s.frame.getByRole("button", { name: "Save", exact: true }), part = s.frame.getByLabel("Part number", { exact: true }), inSight = async (l) => { const b = await l.boundingBox(); return b.y >= 0 && b.y + b.height <= 860; };
+  await go.scrollIntoViewIfNeeded(); await s.p.mouse.wheel(0, 3000); await wait(800); assert.equal(await inSight(part), false, "the box is far above the button"); await go.click();
+  await s.sees(/Part number\s+Needed\s+Fill this in\./); assert.match(await s.text(), /Bench\s+Needed[^]*Pick one\./); assert.ok(await s.until(() => inSight(part)), "they are taken to it"); assert.ok(await part.evaluate((e) => document.activeElement === e));
+  await wait(900); await s.p.keyboard.type("AX-9"); assert.doesNotMatch(await s.text(), /Fill this in\./); await s.frame.getByLabel("Bench", { exact: true }).selectOption("B"); await go.click(); await s.sees(/kept AX-9 on B/);
+  // code of the piece can't move the page with it: nobody pressed
+  await s.p.evaluate(() => scrollTo(0, 9999)); await wait(1800); const top = await s.p.evaluate(() => scrollY); assert.ok(top > 100); await s.frame.locator("#f").evaluate((f) => f.querySelector("input").dispatchEvent(new CustomEvent("k-need", { bubbles: true }))); await wait(400); assert.equal(await s.p.evaluate(() => scrollY), top); await s.close();
 });
 
 test("a rule that asks first is asked by the page, after a press alone, and one that refuses refuses; the owner reads both before Turn it on", async () => {
