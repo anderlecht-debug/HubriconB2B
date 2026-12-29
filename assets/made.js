@@ -9,6 +9,8 @@ import { markPaper, saidYes } from "/assets/made-paper.js";
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
 const ITS = ["asked", "undeclared"];
 const LOST = "The connection dropped. Try it again.", LOOK = 2000, AWAY = 5000;
+/** How often a page looks when nothing was written or checked for ten minutes: every look costs a call, and a page may stay open all day (lib/built/door.js, soon). */
+const REST = 30000, BUSY = 10 * 60000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
 const hash = (p) => `#business?${new URLSearchParams(p)}`;
@@ -22,7 +24,7 @@ function loose() {
 
 /** builds(): whether their own Claude may write software here and is connected, so a check of it may be asked for on any page they have open. */
 export function mountMade({ api, signin, builds = () => false }) {
-  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {};
+  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0;
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
@@ -223,7 +225,9 @@ export function mountMade({ api, signin, builds = () => false }) {
   const undoes = (save) => button("Undo", async () => { const send = (yes) => post({ do: "undo", piece: data.piece, n: data.n, save, ...(yes ? { yes } : {}) }); let { status, data: d } = await send(); if (status !== 200 && d?.code === "ask" && (await saidYes(d.asks))) ({ status, data: d } = await send(d.asks.map((x) => x.say))); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; data.came = d.came; cleared(); today(); } running?.changed(); } });
 
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
-  function look() { clearTimeout(timer); timer = setTimeout(looked, LOOK); }
+  // often while their own Claude is at work, or while they wait for something it has not written yet; else at rest
+  const waited = (is) => { if (!is) { waitedFrom = 0; return false; } waitedFrom ||= performance.now(); return performance.now() - waitedFrom < BUSY; };
+  function look() { clearTimeout(timer); const often = waited(root()?.dataset.made === "new") || soon; timer = setTimeout(looked, often ? LOOK : REST); }
   async function looked() {
     const el = root(), mine = turn; if (!el) return;
     // a member of the team has nothing to look for: a draft is the owner's
@@ -232,6 +236,7 @@ export function mountMade({ api, signin, builds = () => false }) {
     if (mine !== turn || root() !== el) return;
     if (status === 401 || status === 403) return;
     if (status === 200) {
+      soon = d.soon === true;
       if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
       else if (id !== "all" && data && !over) {
         // examples came in, or went, through the connector: the piece draws again and the line over it says how many
@@ -248,12 +253,12 @@ export function mountMade({ api, signin, builds = () => false }) {
   const take = (run) => { if (run && !reporting && !loose()) { reporting = true; report(run).catch(() => {}).finally(() => { reporting = false; }); } };
   // ── on any other page of theirs: a check their Claude asks for runs there too, out of sight, and what they wait for in Build is said when it is written ──
   let shelf = null, waits = null;
-  const away = () => { clearTimeout(timer); timer = !root() && builds() ? setTimeout(awayLook, AWAY) : null; };
+  const away = () => { clearTimeout(timer); timer = null; if (root() || !builds()) return; const often = waited(Boolean(document.querySelector("[data-give-said]"))) || soon; timer = setTimeout(awayLook, often ? AWAY : REST); };
   async function awayLook() {
     if (root() || !builds()) return away();
     const said = document.querySelector("[data-give-said]"), request = said?.closest("[data-give]")?.dataset.give, { status, data: d } = await api("POST", { made: { do: "look", piece: said ? "new" : "", ...(said ? { request, ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
     if (root() || status === 401 || status === 403 || status === 404) return;   // signed out, or it is not theirs: nothing here asks again
-    if (status === 200) { waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { said.replaceChildren("Your Claude wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); }
+    if (status === 200) { soon = d.soon === true; waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { said.replaceChildren("Your Claude wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); }
     away();
   }
   /**
