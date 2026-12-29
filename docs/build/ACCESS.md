@@ -81,9 +81,7 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   cost in their own words, and a change tried (`lib/what_if.js`) is worked out from both, so only the owner, or a
   manager who sees both, opens them. The same holds for a paper (`docs/build/PAPER.md`): a bill or an order is costs or
   prices from its first line to its last. A document (`lib/document.js`) prints only for someone who may see every figure on
-  it: a packing list for the warehouse, a quote for sales, the four-week report for a full seat.
-- **What a month came to** (`lib/month.js`, `docs/build/MONTH.md`) reads every list, invoice and person together, so only
-  the owner, or a manager who sees both, opens it or sees its card on Today.
+  it: a packing list for the warehouse, a quote for sales.
 - **A download is made from the same map** (`docs/build/OUT.md`), so nothing hidden on a person's screen is in their
   file. The weekly report is for a full seat. Each download is logged with what it was.
 - **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
