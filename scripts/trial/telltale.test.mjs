@@ -80,10 +80,10 @@ const LISTS = {
     { id: "rows", block: "table", show: ["account", "kind", "zebracol_owed", "zebracolinner_quotes"], sort: [{ by: "zebracol_owed", dir: "desc" }], limit: 8 }, { id: "d", block: "details", show: ["account", "zebracol_owed"] }] } },
   "a board": { asked: `${W("askboard")} by kind`, name: W("board", " wall"), tool: { name: W("board", " wall"), of: "customer", blocks: [calc("f1", "zebracol_board", times(P("open_usd"))), { id: "bd", block: "board", by: "kind", show: ["account", "zebracol_board"], measure: { op: "sum", property: "zebracol_board" } }] } },
   "a table alone": { asked: `${W("asktable")} by balance`, name: W("table", " owing"), tool: { name: W("table", " owing"), of: "customer", blocks: [calc("f1", "zebracol_table", times(P("open_usd"))), { id: "rows", block: "table", show: ["account", "zebracol_table"], sort: [{ by: "zebracol_table", dir: "desc" }], limit: 8 }] } },
+  "a reading": { asked: `${W("askreading")} who slipped`, name: "Slipping", reading: "slipping" },
   "a query": { asked: `${W("askquery")} what sold`, name: W("query", " sales"), query: { table: "invoice_lines", where: [{ field: "item", op: "!=", value: W("qval", " thing") }], measures: [{ op: "sum", field: "amount_usd" }], group_by: ["account"], limit: 10 } },
-  "a recipe": { asked: `${W("askrecipe")} who slipped`, name: W("recipe", " list"), recipe: "ordering_less" },
 };
-const NAME = LISTS["a composed list"].name, STARTS = ["", `build=${NAME}`, `tool=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, `q=${NAME}`, "q=who owes", "report=1", "month=1", "pages=1", "pages=new", "rule=1", "rule=new", "shape=1", `shape=1&from=copy:${NAME}`, `shape=${NAME}`, `pages=new&add=${NAME}`, "moved=1", "papers=1",
+const DROPPED = "Slipping", NAME = LISTS["a composed list"].name, STARTS = ["", `build=${NAME}`, `tool=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, `q=${NAME}`, "q=who owes", "report=1", "month=1", "pages=1", "pages=new", "rule=1", "rule=new", "shape=1", `shape=1&from=copy:${NAME}`, `shape=${NAME}`, `pages=new&add=${NAME}`, "moved=1", "papers=1",
   ...["customer", "supplier", "item", "quote", "job", "correction", "answer", "agreed_price", "material", "purchase_order"].flatMap((k) => [`thing=${k}`, `thing=${k}&file=1`]), "thing=quote&view=board&by=status", "thing=job&view=calendar&by=due", "thing=customer&sheet=1", "define=1&name=x", "app=new&words=who owes&gap=none", "app=none&place=none&lane=none", "tool=Past due&batch=statement&made=1&one=1",
   `build=${NAME}&tab=map&row=none`, `build=${NAME}&as=${encodeURIComponent('{"every":"1"}')}`, `tool=${NAME}&price=5&cost=5`, `thing=item&key=${encodeURIComponent(coded._key)}&price=5&cost=5`];
 
@@ -150,7 +150,7 @@ test("what every press answers", async () => {
   await owner.post({ build: { at: LISTS["a board"].name, do: "off" } });
   for (const q of [`build=${LISTS["a board"].name}`, `tool=${LISTS["a board"].name}`, "pages=1", ""]) await owner.screen(q);
   await owner.post({ build: { at: LISTS["a board"].name, do: "on", as: {} } });
-  await owner.post({ own: { do: "drop", name: LISTS["a recipe"].name } });
+  await owner.post({ own: { do: "drop", name: DROPPED } });
   // a new version of a list they have, and one asked to be taken out: seen waiting, then no
   const list = LISTS["a composed list"], next = { ...list, asked: `${W("asknext")} again`, tool: { ...list.tool, words: W("nextheading") } };
   assert.ok((await use("keep_list", next)).ok);

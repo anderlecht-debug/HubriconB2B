@@ -21,11 +21,11 @@ import { importInvoices } from "../../lib/importer.js";
 import { importBills } from "../../lib/bill_import.js";
 import { joinedRows } from "../../lib/resolve.js";
 import { unseenOf } from "../../lib/unseen.js";
-import { pathOf } from "../../lib/onboarding.js";
+import { pathOf, readSaid } from "../../lib/onboarding.js";
+import { ontologyOf } from "../../lib/ontology.js";
 import { gapsOf } from "../../lib/map_gaps.js";
 import { LIST_READINGS, MEASURES, ownResult, readOwn } from "../../lib/own.js";
 import { RECIPES } from "../../lib/tool_recipes.js";
-import { proposeLists } from "../../lib/own_propose.js";
 
 // ── the files, worked out again from their lines ──
 const DAY = 86400000, no = (d) => Math.round(Date.parse(`${d}T00:00:00Z`) / DAY);
@@ -320,13 +320,14 @@ export function readScreens(f) {
     });
     const [r] = u.rows; see(at, u.title, r.says, about(r, f, {}));
   }
-  const { map } = pathOf({ setup: {}, inputs: { ...inputs, setup: {}, own: [] } });
-  if (map) must("first read", "what was read", JSON.stringify(map.read), () => {
-    const m = map.read, rs = inputs.rows, days = rs.map((r) => r.when).sort();
-    same("lines", m.lines, rs.length, 0); same("sold", m.cents, add(rs.map((r) => r.cents)), 0); same("sent back", m.back, add(rs.filter((r) => r.cents < 0).map((r) => r.cents)), 0);
-    if (m.from !== inWords(days[0]) || m.to !== inWords(last(days))) throw new Wrong(`from ${m.from} to ${m.to}`);
-    same("months", m.months, [last(days), f.end].map((d) => (no(d) - no(days[0])) / 30.44), 0.51);
-    for (const y of m.years) same(y.year, y.cents, add(rs.filter((r) => r.when.startsWith(y.year)).map((r) => r.cents)), 0);
+  const bare = { ...inputs, setup: {}, own: [] }, first = readSaid({ rows: bare.rows, inputs: bare, ont: ontologyOf(bare) });
+  // the one line under the map: how many lines, over which days, and the customers it names as the biggest
+  must("first read", "what was read", first, () => {
+    const rs = inputs.rows, days = rs.map((r) => r.when).sort(), [, lines, from, to, customers] = /^([\d,]+) invoice lines? read, (\w+ \d+, \d{4}) to (\w+ \d+, \d{4}): ([\d,]+) customers?/.exec(first) ?? [];
+    holds("the first screen says it", pathOf({ setup: {}, inputs: bare }).map.includes(first.split(".")[0]));
+    same("lines", N(lines), rs.length, 0);
+    if (from !== `${inWords(days[0])}` || to !== inWords(f.end)) throw new Wrong(`from ${from} to ${to}`);
+    same("customers", N(customers), new Set(f.allRows.map((r) => low(r.who))).size, 0);
   });
 
   for (const g of gapsOf({ inputs, all: true })) {
@@ -339,9 +340,6 @@ export function readScreens(f) {
       holds(`${said} is in its sentence`, g.says.includes(String(said)));
     });
   }
-
-  // with the bills and without: the lists that come from the bills are offered first, and there is room for three
-  for (const i of [inputs, { ...inputs, bills: [] }]) for (const p of proposeLists({ inputs: i, asOf })) see("first offered list", p.name, p.why, { code: p.key.startsWith("p:item:") ? low(p.key.slice(7)) : undefined, days: p.own.value });
 
   const top = [...f.byId].filter(([, ls]) => ls[0].code).sort((a, b) => b[1].length - a[1].length)[0][1][0].code;
   const lists = [...Object.keys(LIST_READINGS).map((k) => ({ reading: k })), ...Object.keys(MEASURES).map((k) => ({ measure: k, op: "over", value: -100, ...(MEASURES[k].needs === "item" ? { item: top } : {}) })),

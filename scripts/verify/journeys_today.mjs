@@ -4,6 +4,7 @@
  * Journeys of the signed-in app, in the shape journeys.mjs says.
  */
 import { chargesCompany } from "../../lib/charges_company.mjs";
+import { hadSoftware } from "./world.mjs";
 
 const APP = ".ow-app[data-room]";
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -142,7 +143,7 @@ export const TODAY = [
       // a step in software of their own, kept, and the answer lost on the way
       const send = (body) => page.evaluate(async (b) => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) })).json(), body);
       const today = await page.evaluate(async () => (await (await fetch("/api/owner")).json()).view.calendar), day = (k) => new Date(Date.parse(today) + k * 864e5).toISOString().slice(0, 10);
-      await send({ software: { do: "on", words: "I want to see which job runs on which press and when", answers: { start: "none", places: "Press 1, Press 2" }, today } });
+      await hadSoftware(world.app, "I want to see which job runs on which press and when", { start: "none", places: "Press 1, Press 2" }, today);
       const app = (await store.inputs(id)).setup.apps[0].id, state = async () => (await store.inputs(id)).setup.entered.shop_job[0].state;
       await send({ software: { do: "rows", id: app, lines: [{ shop_job: "1046", customer: "Kestrel Machine", press: "Press 2", run_day: day(-3), hours: "5", due: day(-1) }], today } });
       await page.reload({ waitUntil: "load" });
@@ -254,7 +255,7 @@ export const TODAY = [
       const open = async (at) => { await page.goto("about:blank"); await page.goto(at, { waitUntil: "load" }); await page.waitForSelector(APP); };
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-      await page.getByText("Open Today now").click();
+      await page.locator("button[data-open]").first().click();
       const line = page.locator('[data-waits="names"]');
       await line.waitFor();
       check("Today opened without an answer, and says how many names wait", /^\d names on your invoices/.test(await line.innerText()), await line.innerText());

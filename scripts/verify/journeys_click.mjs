@@ -74,6 +74,9 @@ export const clickJourneys = ({ intuitPage }) => [
       await page.goto(url, { waitUntil: "load" });
       await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
       check("where QuickBooks is not on offer the file button is the filled one", (await page.locator(".ow-file.is-main").count()) === 1 && (await page.locator("[data-books-go]:visible").count()) === 0, (await filled(page)).join("|"));
+      const start = await wordsOf(page);
+      check("with no live connection on, a file is the one way in: no QuickBooks button, no line about other ways", !/Connect QuickBooks|Other ways to connect|Postgres|storage/i.test(start) && (await filled(page)).length === 1, start);
+      await atBoth(page, (w) => shot(`first-${w}`));
       const text = await (await fetch(`${url}/files/invoices.csv`)).text(), from = Date.now();
       await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
       await graph(page).waitFor();
@@ -87,6 +90,13 @@ export const clickJourneys = ({ intuitPage }) => [
       check("no dash, no exclamation mark", !RULES.test(said), said.match(RULES)?.[0]);
       await mapSeen(page, { check, shot, name: "map" });
       await shot("whole", { fullPage: true });
+      // the map is theirs to open before anything else is: a box on it, one customer, and back
+      await graph(page).getByText("Customers", { exact: true }).click();
+      await page.locator("[data-room=business] .ws-table tbody a").first().click();
+      await page.waitForFunction(() => /key=/.test(location.hash) && document.querySelector(".om-thing-h"));
+      check("a box on the map opens, and a customer in it", /Order/.test(await wordsOf(page)), (await wordsOf(page)).slice(0, 400));
+      await page.getByRole("link", { name: "← Back to your map" }).click();
+      await graph(page).waitFor();
     },
   },
   {

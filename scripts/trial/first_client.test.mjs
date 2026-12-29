@@ -87,20 +87,14 @@ step("their files are read, whole", async () => {
   assert.equal((await owner({ open: true })).status, 200);
 });
 
-step("a gap in their words is a list, and the list is kept", async () => {
-  const said = await owner({ gap: { do: "say", words: "Which suppliers went up on me, and on what?" } });
-  assert.equal(said.said ?? said.say, "Kept in your words. Nothing opens until you press it.");
-  assert.equal(said.view.yours.proposed.find((p) => p.from === "gap"), undefined, "nothing opens by itself");
-  const id = said.view.yours.gaps.list.at(-1).id, { html } = await owner(null, `/api/owner?business=${encodeURIComponent(`build=gap:${id}`)}`);
-  assert.match(html, /<h3>Suppliers that went up<\/h3>/, "the first of the nearest");
-  const opened = await owner({ gap: { do: "open", id, key: /data-gap-open="([^"]+)"/.exec(html)[1] } });
-  assert.equal(opened.status, 200, opened.say);
-  const list = opened.view.yours.proposed.find((p) => p.from === "gap");
-  assert.equal(list.name, "Suppliers that went up");
-  assert.ok(list.rows.length, "it shows rows from their own bills");
-  const kept = await owner({ own: { do: "keep", key: list.key } });
-  assert.equal(kept.status, 200, kept.say);
-  assert.deepEqual(kept.view.yours.lists.map((l) => l.name), ["Suppliers that went up"]);
+step("a gap in their words is kept for their own LLM to build, and no ready-made list answers it", async () => {
+  const words = "Which suppliers went up on me, and on what?", said = await owner({ gap: { do: "say", words } });
+  assert.equal(said.status, 200, said.say);
+  const gap = said.view.yours.gaps.list.at(-1); assert.deepEqual([gap.words, gap.state], [words, "heard"]); assert.equal(said.view.yours.proposed, undefined);
+  const { html } = await owner(null, `/api/owner?business=${encodeURIComponent(`build=gap:${gap.id}`)}`);
+  assert.match(html, new RegExp(`data-give="${gap.id}"`)); assert.doesNotMatch(html, /data-gap-open|data-own-keep/);
+  assert.equal((await owner({ own: { do: "keep", key: `g:${gap.id}` } })).status, 409);
+  assert.deepEqual((await owner()).view.yours.lists, []);
 });
 
 step("they add what no file says, on a customer's own page, and it is still there on the next look", async () => {
@@ -192,10 +186,10 @@ step("their own AI, with the key they made, reads the business, and what it buil
   await tool("keep_list", { name: "Biggest accounts", asked: "Who are my biggest accounts?", query: { table: "accounts", sort: [{ by: "spend_usd", dir: "desc" }], limit: 5 } });
   const names = async () => (await owner()).view.yours.lists.map((l) => l.name), waits = async () => (await pg.sql("select id, change from public.mcp_changes where status = 'waiting' order by created_at"));
   const lists = async () => (await pg.sql("select rows from public.hubris_inputs where kind = 'own'"))[0].rows.map((o) => o.name);
-  assert.deepEqual(await names(), ["Suppliers that went up"], "nothing their AI builds is on by itself");
+  assert.deepEqual(await names(), [], "nothing their AI builds is on by itself");
   const [first] = await waits(), yes = await owner({ proposal: { id: first.id, yes: true } });
   assert.equal(yes.status, 200, yes.say);
-  assert.deepEqual(await names(), ["Suppliers that went up", "Biggest accounts"]);
+  assert.deepEqual(await names(), ["Biggest accounts"]);
   assert.match(await tool("describe"), /Biggest accounts.*turned it on/);
   // two answers in the same moment, one taking a list out and one turning another on: on the real database, both hold
   await tool("drop_list", { name: "Biggest accounts" });
@@ -204,7 +198,7 @@ step("their own AI, with the key they made, reads the business, and what it buil
   const screen = (await owner(null, "/api/owner?business=")).html, over = (id) => screen.match(new RegExp(`data-proposal="${id}" data-proposal-yes="1" data-over="([^"]*)"`))[1];
   const both = await Promise.all((await waits()).map((w) => owner({ proposal: { id: w.id, yes: true, over: over(w.id) } })));
   assert.deepEqual(both.map((r) => r.status), [200, 200]);
-  assert.deepEqual([await lists(), await waits()], [["Suppliers that went up", "Smallest accounts"], []]);
+  assert.deepEqual([await lists(), await waits()], [["Smallest accounts"], []]);
   const rpc = pg.db.rpc;
   // the database's own guard, which no tool of theirs calls any more: two saves worked out from one read, the second waits for the first, then writes nothing
   const { inputs } = (await rpc("mcp_hubris", { p_token_hash: hashKey(r.mcp.link.split("/mcp/")[1]) })).data, own = inputs.find((i) => i.kind === "own");
@@ -212,12 +206,12 @@ step("their own AI, with the key they made, reads the business, and what it buil
   const swap = (c, rows) => c.query("select public.mcp_own_swap($1, $2, $3) as r", [hashKey(r.mcp.link.split("/mcp/")[1]), JSON.stringify(rows), own.updated_at]).then((x) => x.rows[0].r);
   try {
     await one.query("begin");
-    assert.deepEqual(await swap(one, [...own.rows, { name: "From one" }]), { saved: 3 });
+    assert.deepEqual(await swap(one, [...own.rows, { name: "From one" }]), { saved: 2 });
     const second = swap(two, [...own.rows, { name: "From two" }]);
     await one.query("commit");
     assert.deepEqual(await second, { changed: true });
   } finally { await one.end(); await two.end(); }
-  assert.deepEqual(await lists(), ["Suppliers that went up", "Smallest accounts", "From one"]);
+  assert.deepEqual(await lists(), ["Smallest accounts", "From one"]);
   await tool("draft", { kind: "note", to: (await pg.sql("select rows from public.hubris_inputs where kind = 'invoices'"))[0].rows[0].who, words: "A made-up note." });
   await tool("ask_for_a_part", { words: "A made-up part" });
 });

@@ -8,10 +8,10 @@ import { PLANTED } from "../trial/next_files.mjs";
 const APP = ".ow-app[data-room]", FILE = "MADE-UP-invoices-this-week.csv";
 const nextFile = async (url, kind) => (await fetch(`${url}/files/next-${kind}.csv`)).text();
 /** Sends a file the way an owner does, and keeps the order the stages were drawn in. */
-async function sendWatched(page, name, text) {
+async function sendWatched(page, name, text, then = '[data-passing] a[href*="moved="]') {
   await page.evaluate(() => { window.__stages = []; new MutationObserver(() => { const at = document.querySelector("[data-passing]")?.className.match(/at-(\w+)/)?.[1]; if (at && window.__stages.at(-1) !== at) window.__stages.push(at); }).observe(document.body, { subtree: true, childList: true }); });
   await page.locator("input[data-upload]").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
-  await page.locator('[data-passing] a[href*="moved="]').first().waitFor();
+  await page.locator(then).first().waitFor();
   return page.evaluate(() => window.__stages);
 }
 const late = (days) => ({ table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: days }] });
@@ -108,19 +108,16 @@ export const TOGETHER = [
     },
   },
   {
-    surface: "app", name: "first-file-watched", says: "a new client sends their first file and sees it read, joined and laid on a map that was empty",
+    surface: "app", name: "first-file-watched", says: "a new client sends their first file and sees it read and joined, and then the map of their own business",
     world: { fresh: true },
     async go({ page, url, check, shot }) {
       await page.goto(url, { waitUntil: "load" });
       await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
-      const stages = await sendWatched(page, "MADE-UP-first.csv", await (await fetch(`${url}/files/invoices.csv`)).text()), words = await page.locator("[data-passing]").innerText();
-      check("every stage was reached", stages.at(-1) === "today" && stages.includes("map"), stages.join(" "));
-      check("nothing is called changed on a first file", !/updated|came on|went off/.test(words), words);
-      const card = await page.locator("[data-passing]").boundingBox(), next = page.locator(".ow-setup-grid"), wide = (await page.locator(".ow-setup").boundingBox()).width;
-      check("it is as wide as the page, over what was found in the file", card.width > wide * 0.95 && card.y < (await next.boundingBox()).y, `${Math.round(card.width)} of ${Math.round(wide)}`);
+      const stages = await sendWatched(page, "MADE-UP-first.csv", await (await fetch(`${url}/files/invoices.csv`)).text(), "[data-gap-form]");
+      check("it was seen read and joined, and then the map itself is on the screen", stages.length > 1 && (await page.locator("[data-passing]").count()) === 0 && /invoice lines read/.test(await page.locator(APP).innerText()), stages.join(" "));
       await shot("first", { fullPage: true });
       await page.reload({ waitUntil: "load" });
-      await page.getByRole("link", { name: "See how MADE-UP-first.csv went through" }).click();
+      await page.getByRole("link", { name: "What came in" }).click();
       await page.locator(".ob-moved .mv-s").first().waitFor();
       check("and it opens again before setup is over", (await page.locator(".ob-moved").innerText()).includes("MADE-UP-first.csv"), page.url());
       await shot("again", { fullPage: true });
