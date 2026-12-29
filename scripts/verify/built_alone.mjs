@@ -52,3 +52,9 @@ test("Today says a reminder is stopped, never who hears it, and a spreadsheet is
   await s.p.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; }); await s.p.getByRole("button", { name: "Copy for your Claude" }).click(); assert.ok(await s.until(async () => /Copied\. Now paste it to your Claude/.test(await s.text()))); assert.match(await s.p.evaluate(() => window.copied), /^Build software for me in Hubricon from the spreadsheet I put there: What you pasted\./);
   await s.shot("08-start-from-a-spreadsheet"); await s.close();
 });
+test("a page rests while nothing is being built, and looks often again once something is", async () => {
+  const [{ id: piece }] = await app.built.pieces(app.id), s = await page("#built"); let looks = 0, soon = false;
+  await s.p.route("**/api/owner", async (route) => { const made = route.request().method() === "POST" && route.request().postDataJSON()?.made; if (made?.do !== "look") return route.continue(); looks += 1; await route.fulfill({ json: { piece: made.piece || null, draft: null, on: 1, run: null, ran: 0, soon } }); });
+  await s.p.goto(`${url}/#business?piece=${piece}`); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); await wait(3000); looks = 0; await wait(7000); assert.ok(looks <= 1, `${looks} looks in seven seconds at rest`);
+  soon = true; await s.p.reload(); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); assert.ok(await s.until(async () => looks >= 1, 32000)); looks = 0; await wait(7000); assert.ok(looks >= 3, `${looks} looks in seven seconds while something is built`); await s.close();
+});

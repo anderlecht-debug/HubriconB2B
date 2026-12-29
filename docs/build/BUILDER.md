@@ -322,7 +322,7 @@ turns software on.
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, the headings over its lines where it is in sections, each table on it and the same table read across, the settings beside it, and the boxes that don't belong with their column. No other line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once (`all: true` changes every place). Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
 | `software_examples` | Puts made-up lines into a draft, marked as examples, or takes them all away: at most 40 at a time and 100 in a piece. Nothing the owner entered is touched, and it is refused where there is no draft |
-| `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for a page of Hubricon the owner has open to run that version |
+| `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 80 seconds for a page of Hubricon the owner has open to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything that doesn't fit (wider than the screen, columns
 and buttons past the edge of a table that rolls sideways, words cut off in their box; at 1,280 px too when their window is wider), each written check
@@ -376,7 +376,7 @@ changed. What the owner reads as "You typed this in Build" is the kept Build ent
 while the welcome is still up.
 
 **Any page of theirs runs a check** (`mountMade` in `assets/made.js`). Every page of the owner's looks every 5 seconds for a check their Claude asked for (every 2 on
-a piece's own page), and runs it out of sight at the width a piece's own page has. What they have open, and what they were typing in it, stays as it was. A browser too old to close the frame runs nothing.
+a piece's own page). That is only while something was written or checked in the last ten minutes, or while they wait for its first version: else a page looks every 30 seconds, because every look costs a call and a page may stay open all day. A page behind another window is let look about once a minute by the browser, so one seen in the last 75 seconds counts as open, and runs it out of sight at the width a piece's own page has. What they have open, and what they were typing in it, stays as it was. A browser too old to close the frame runs nothing.
 
 **What they asked for in Build, and the software for it** (`lib/built/requests.js`). What they type in Build is kept, and with software on there is one way from there:
 "Copy for your Claude" gives their words with "(Hubricon request id)" under them, says how to connect a Claude that isn't, and "Start from a spreadsheet" leads to the page that takes
