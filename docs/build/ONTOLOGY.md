@@ -785,6 +785,10 @@ here what one client's source teaches is kept for all of them.
   row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
 - **Also learned in this round, for everyone**: dates written with dots, day first (31.01.2026), as European systems
   write them (`lib/bank.js` parseDate).
+- **The order of slashed dates** (`lib/importer.js` `dayOrder`, sales and bills alike): a number over 12 among the invoice, due or
+  paid dates proves it; else the order of the files before it (`setup.day_order`), unless this file's own dates sit plainly the
+  other way round; else how its own dates sit; else the owner is asked and nothing is kept until they answer. One file is never
+  read both ways. Stock counts, purchase orders and lists of what is owed are still read month first.
 
 Measured on the proving ground, twelve invented clients one after another, each sending an invoice export from one
 of three invented systems whose column names the importer has never seen [measured: layout_bench, 2026-12-20]:

@@ -1388,6 +1388,26 @@ await context.setOffline(true);
     allow: [/422/],
   },
   {
+    surface: "app", name: "first-words", says: "a first-time owner says what they still do by hand, and what is near it stands in one card with their words",
+    world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      const lines = Array.from({ length: 24 }, (_, i) => [["Alder Fabrication", "Corbin Hardware", "Delmar Pump"][i % 3], 500 + i, `2026-0${1 + (i % 5)}-${10 + i % 9}`, i % 2 ? "Hex bolt" : "Anchor chain", 10, "2.00", "20.00"].join(","));
+      await page.goto(`${url}/`, { waitUntil: "load" });
+      await page.waitForSelector('[data-state="setup"]');
+      await page.locator("[data-upload]").first().setInputFiles({ name: "MADE-UP-sales.csv", mimeType: "text/csv", buffer: Buffer.from(["Customer,Invoice No,Invoice Date,Product,Qty,Unit Price,Amount", ...lines].join("\n")) });
+      await page.waitForSelector("[data-gap-form]");
+      await page.fill("[data-gap-words]", "I check every Monday who hasn't ordered in 3 weeks");
+      await page.click("[data-gap-form] button[type=submit]");
+      await page.waitForSelector("[data-near-for] .nr-none");
+      const heard = await page.locator("[data-near-for]").first().evaluate((card) => {
+        const c = card.getBoundingClientRect(), left = (q) => { const el = card.querySelector(q), r = document.createRange(); r.selectNodeContents(el); return Math.round(r.getBoundingClientRect().left - c.left); }, none = getComputedStyle(card.querySelector(".nr-none"));
+        return { lefts: [".yr-asked", ".nr h3", ".nr-none p"].map(left), sides: [none.borderLeftWidth, none.borderRightWidth, none.borderTopWidth].join() };
+      });
+      check("what they said, the list near it and the line under it are rows of one card, on one left edge inside it", new Set(heard.lefts).size === 1 && heard.lefts[0] >= 12 && heard.sides === "0px,0px,0px", JSON.stringify(heard));
+      await shot("heard");
+    },
+  },
+  {
     surface: "app", name: "stock-count", says: "a stock count dropped in is named for what it is",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/`, { waitUntil: "load" });
