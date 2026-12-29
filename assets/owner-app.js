@@ -14,6 +14,7 @@ import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
 import { mountSheet } from "/assets/owner-sheet.js";
+import { chosen, filesIn, mountPile } from "/assets/pile.js";
 import { dressToday, mountToday } from "/assets/owner-today.js";
 import { mountDesk } from "/assets/today-desk.js";
 import { mountBoard } from "/assets/board.js";
@@ -218,7 +219,7 @@ function draw({ glide = false } = {}) {
   if (glide && !(camera && fig.querySelector("svg[data-level=close]"))) beat($(".ow"), "is-gliding", 320);
   ownKind?.again();
   document.title = "Hubricon.com";
-  intro.drawn();
+  intro.drawn(); pile.back();
   if (roomNow() === "wiring") { loadPlan(); loadAlerts(); loadPasskeys(); loadPeople(); }
   live?.back();
   if (roomNow() === "wiring" || view.state === "setup") live?.load();
@@ -315,7 +316,7 @@ async function send(file) {
   return read(file.name, got.text, { notes: got.notes });
 }
 /** Where what came of a file is said: the line of the screen they are on. */
-const saidAt = () => $("[data-said]") ?? $("[data-yours-said]");
+const saidAt = () => $("[data-said]") ?? $("[data-yours-said]") ?? $("[data-business-said]");
 /** A file that was not read: the ring rests, the line says what it said before, and the reason is on the page. */
 function unread(say) {
   $(".ow-pulse")?.classList.remove("is-reading");
@@ -325,6 +326,57 @@ function unread(say) {
   if (count) count.textContent = "";
   if (said) { said.textContent = say; said.classList.add("is-unread"); said.scrollIntoView({ block: "nearest" }); }   // on a phone it sits under the fold
 }
+/**
+ * Everything sent at once (assets/pile.js): on the map in one go. A question Hubris asks of one file by its own form (which column is which) comes up after,
+ * one at a time, and holds nothing else back.
+ */
+const pile = mountPile({ api, saidAt, signin: () => showSignin(), landed: async (data) => {
+  view = data.view;
+  if (view.state !== "setup" && businessNow() !== "") { history.pushState(null, "", "#business"); shownAt = location.href; }
+  if (businessNow() != null) await loadBusiness();
+  draw(); scrollTo({ top: 0, behavior: "instant" });
+  if (data.said && saidAt()) saidAt().textContent = data.said;
+  await askAfter(data.waits);
+} });
+function askAfter(waits = []) { tellings = []; stillNeeds = null; asks = []; firstPass = false; rest = waits.map((w) => ({ name: w.name, text: w.text, notes: [], again: true })); return sendNext(); }
+/** One file by itself is read as it always was. Several, a workbook of several filled tabs, or one Hubris has no reader for go in as a pile. */
+async function takeAll(list) {
+  if (!list.length) return;
+  if (list.length > FEW || (list.length > 1 && (view?.state === "setup" || sitLoad()))) return pile.send(list);
+  if (list.length > 1) return week(list);
+  const [{ file, name }] = list;
+  if (isPaper(file)) return take([file]);
+  reading(name); await painted();
+  const got = await pile.sheets(file); $(".ow-pulse")?.classList.remove("is-reading");
+  if (got.filled > 1) return pile.send(list, { opened: { name, got } });
+  turned = false; await take([file]);
+  if (!turned) return;
+  // what its own reader said of it stands where there is nothing of theirs on it either
+  const first = saidAt()?.textContent ?? ""; turned = false; saidAt()?.classList.remove("is-unread");
+  const got_ = await pile.send(list, { opened: { name, got } }); if (got_?.nothing && first) { saidAt().textContent = first; saidAt().classList.add("is-unread"); }
+}
+/** This week's two or three files, once the business is up: each read as it is alone, so Today says what it changed, and lists of their own beside them go in together after. */
+const FEW = 3;
+async function week(list) {
+  const opened = new Map();
+  for (const x of list) if (!isPaper(x.file)) opened.set(x, await pile.sheets(x.file));
+  if ([...opened.values()].some((got) => got.filled > 1)) return pile.send(list);
+  theirs = []; await take(list.map((x) => x.file));
+  const own = list.filter((x) => theirs.includes(x.file.name)); theirs = null; if (own.length) await pile.send(own);
+}
+let theirs = null;   // of those, the ones that are lists of their own
+let turned = false;   // the last file sent alone had no reader of its own
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-pile-ask], [data-pile-out]"); if (!b) return;
+  const all = [...b.closest("[data-pile]").querySelectorAll("button")], say = $("[data-pile-said]"), out = "pileOut" in b.dataset; for (const x of all) x.disabled = true; if (say) say.textContent = "One moment.";
+  const { status, data } = await api("POST", { drop: out ? { do: "out" } : { do: "answer", id: b.dataset.pileAsk, value: b.value } });
+  if (status === 401) return showSignin();
+  if (status !== 200) { for (const x of all) x.disabled = false; if (say) say.textContent = data.say ?? "That didn't go through. Try it again."; return; }
+  view = data.view; if (businessNow() != null) await loadBusiness(); draw();
+  const told = $("[data-pile-said]") ?? saidAt(); if (told) told.textContent = data.said ?? "";
+  $("[data-pile-ask]")?.focus({ preventScroll: true });
+  await askAfter(data.waits);
+});
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
   const papers = files.filter(isPaper);
@@ -344,7 +396,7 @@ async function sendNext() {
     // one asked about before is read again as things stand now: an answer given since may have settled it
     await (file.text && file.again ? read(file.name, file.text, { notes: file.notes }) : send(file));
     if ($(".ow-pick")) { asksLeft(); return; }
-    if (many && asks.length === was) tellIt(file.name);
+    if (many && asks.length === was && !theirs?.includes(file.name)) tellIt(file.name);
     // every file is read first, and only then is anything asked, so leaving at a question loses none of the others
     if (!rest.length && asks.length) { firstPass = false; rest = asks; asks = []; }
   }
@@ -388,6 +440,8 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
     seen.stop();
     // one that was not added: the page says so from now on, until a file covers its days
     if (data.away) { const at = await api("GET").catch(() => null); if (at?.status === 200 && at.data.view) { view = at.data.view; draw(); } }
+    turned = status === 422 && !data.pick && !data.away;
+    if (theirs && data.theirs) { theirs.push(name); return false; }
     unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
     if (data.pick && !sittingOnly && firstPass) asks.push({ name, text, notes, again: true });
@@ -472,12 +526,14 @@ function askColumns(name, text, pick, notes = []) {
     // an older stock count: the newer one is in use unless they say this one is right
     + (set ? '<button type="submit" class="ws-btn ws-btn-1">Use this file</button> <button type="button" class="ws-btn" data-pick-drop>Keep what I have</button>'
       : pick.older ? '<input type="hidden" name="older" value="yes"><button type="submit" class="ws-btn">Use the older one</button> <button type="button" class="ws-btn ws-btn-1" data-pick-drop>Keep the newer one</button>'
-      : `<div class="ow-pick-end"${(pick.fixes ?? []).length > 3 ? " data-stays" : ""}>${(pick.fixes ?? []).length > 1 ? '<p class="ow-note" role="status" data-left></p>' : ""}<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button></div>`);
+      : `<div class="ow-pick-end"${(pick.fixes ?? []).length > 3 ? " data-stays" : ""}>${(pick.fixes ?? []).length > 1 ? '<p class="ow-note" role="status" data-left></p>' : ""}<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>${pick.missing.length ? ' <button type="button" class="ow-later" data-pick-own>It\'s a list of our own</button>' : ""}</div>`);
   // how many lines still need an answer, beside the way on, in sight however long the list is
   const left = () => { const at = form.querySelector("[data-left]"), all = [...form.querySelectorAll('select[name^="fix_"]')], open = all.filter((s) => !s.value).length; if (at) at.textContent = open ? `${open.toLocaleString("en-US")} of ${all.length.toLocaleString("en-US")} still ${open === 1 ? "needs" : "need"} an answer.` : `All ${all.length.toLocaleString("en-US")} are answered.`; };
   left();
   at.after(form);
   $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (pick.waits) leaveOut([pick.waits]); if (more) tellIt(name); sendNext(); });
+  // no export at all, but a list they keep: it goes on the map as that
+  form.querySelector("[data-pick-own]")?.addEventListener("click", async () => { form.remove(); at.textContent = ""; at.classList.remove("is-unread"); if (pick.waits) await leaveOut([pick.waits]); await pile.send([{ file: null, name }], { opened: { name, got: pile.asText(text) } }); });
   // one press for all the same: each stays there to be changed by itself
   form.querySelector("[data-fix-all]")?.addEventListener("click", (e) => { if (e.target.value) for (const s of form.querySelectorAll('select[name^="fix_"]')) s.value = e.target.value; left(); });
   form.querySelector("[data-back]")?.addEventListener("click", (e) => { if (e.target.value && e.target.matches("button")) for (const s of form.querySelectorAll('select[name^="back_"]')) s.value = e.target.value; });
@@ -539,15 +595,15 @@ document.addEventListener("click", (e) => {
   // onboarding (lib/onboarding.js): in a sitting, the way to the owner's own sign-in
   if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
-document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) take([...e.target.files]); });
+document.addEventListener("change", (e) => { if (!e.target.matches("[data-upload]") || !e.target.files[0]) return; const list = chosen(e.target.files); e.target.value = ""; takeAll(list); });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
-document.addEventListener("dragleave", (e) => e.target.closest?.("[data-drop]")?.classList.remove("is-over"));
+document.addEventListener("dragleave", (e) => { const z = e.target.closest?.("[data-drop]"); if (z && !z.contains(e.relatedTarget)) z.classList.remove("is-over"); });
 document.addEventListener("drop", (e) => {
   const z = e.target.closest?.("[data-drop]");
   if (!z) return;
   e.preventDefault();
   z.classList.remove("is-over");
-  if (e.dataTransfer.files[0]) take([...e.dataTransfer.files]);
+  filesIn(e.dataTransfer).then(takeAll);
 });
 
 // ── moving between rooms, and Today's moves (task 7c) ──
