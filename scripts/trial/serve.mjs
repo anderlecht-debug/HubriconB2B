@@ -50,7 +50,7 @@ import { SIGNUP } from "./world.mjs";
 import { GAPS } from "./gaps.mjs";
 import { memoryStore } from "../../lib/agent_store.js";
 import { answer as bareOnly } from "../../middleware.js";
-import { handleOwner } from "../../lib/owner_route.js";
+import { handleOwner, ownerOfSession } from "../../lib/owner_route.js";
 import { handleSignIn, startSession } from "../../lib/sign_in_server.js";
 import { memorySignInStore } from "../../lib/sign_in_fakes.mjs";
 import { fakeDb } from "../../lib/checkout_fakes.mjs";
@@ -66,6 +66,8 @@ import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 import { mcpAnswer } from "../../lib/owner_mcp.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
+import { handleConnect } from "../../lib/connect.js";
+import { knownClient } from "../../lib/client_document.js";
 import { RATE as MADE_RATE } from "../../lib/built/door.js";
 import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { keptBy } from "../../lib/built/kept.js";
@@ -81,10 +83,10 @@ const DAY = 86400000, ID = "trial";
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
   ".json": "application/json", ".webmanifest": "application/manifest+json", ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".woff2": "font/woff2" };
 /** What is served beside /assets and /lib: the page itself and what its head names. */
-const ROOT_FILES = { "/app": "app.html", "/built-frame": "built-frame.html", "/app.webmanifest": "app.webmanifest", "/favicon.svg": "favicon.svg", "/apple-touch-icon.png": "apple-touch-icon.png" };
+const ROOT_FILES = { "/app": "app.html", "/connect": "connect.html", "/built-frame": "built-frame.html", "/app.webmanifest": "app.webmanifest", "/favicon.svg": "favicon.svg", "/apple-touch-icon.png": "apple-touch-icon.png" };
 const FOLDERS = ["assets", "lib"];
 /** The headers production sends with a page, read from the file that sets them, so a policy is tried here as it ships. */
-const HEADERS = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8")).headers;
+const { headers: HEADERS, rewrites: REWRITES } = JSON.parse(readFileSync(path.join(root, "vercel.json"), "utf8"));
 const headersFor = (p) => Object.fromEntries(HEADERS.filter((h) => h.source === p).flatMap((h) => h.headers.map((x) => [x.key.toLowerCase(), x.value])));
 
 const notHere = () => new Response("Not here.", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
@@ -215,6 +217,7 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   // the software the owner's own Claude writes (docs/build/BUILDER.md): held in memory, one store for the app and the connector
   const madeWith = built && { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
 
+  const app = { client: (id) => knownClient(id) };
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");
 location.replace("/app" + location.hash);
@@ -229,6 +232,10 @@ location.replace("/app" + location.hash);
     // the owner's own AI, with the key they made in the app: the real connector over this company's store (scripts/trial/connector.mjs), so
     // any AI on this machine can be connected to the invented business with the link the app gives
     if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), built: madeWith, now });
+    // the owner's LLM signing in (lib/connect.js), at the addresses vercel.json gives it. client: a stand-in for reading an app's own file
+    const to = REWRITES.find((r) => r.source === p && r.destination.startsWith("/api/connect?"))?.destination ?? (p === "/api/connect" ? p + url.search : null);
+    if (to) return handleConnect(new Request(url.origin + to, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }),
+      { env: { ...env, ...signInEnv }, db, signIn, store, who: (r, at) => ownerOfSession(db, signIn, r, at), client: (id) => app.client(id), now });
     if (p === "/api/signin") return handleSignIn(request, { env: signInEnv, store: signIn, now, mail });
     if (request.method !== "GET") return notHere();
     const role = p.match(/^\/as\/([a-z]+)$/)?.[1];
@@ -260,7 +267,7 @@ location.replace("/app" + location.hash);
   const saw = (l) => (db.store.access_log ??= []).push({ client_id: ID, user_id: owner.id, email: owner.email, role: "owner", kind: null, key: null, hidden: [], ...l });
   /** The connector's link, as the owner copies it from Settings: made with the owner's own yes, here by whoever runs this. */
   const connect = async (origin) => {
-    const r = await mcpAnswer({ db, store, clientId: ID, business: setup.business, body: { do: "key" }, now: now() });
+    const r = await mcpAnswer({ db, store, clientId: ID, body: { do: "key" }, now: now() });
     const key = /hbr_mcp_[\w-]+/.exec(r.body?.mcp?.link ?? "")?.[0];
     return key ? `${origin}/mcp/${key}` : null;
   };
@@ -274,7 +281,8 @@ location.replace("/app" + location.hash);
     await made({ do: "on", piece: id, n: 1 });
     await made({ do: "save", piece: id, n: 1, ops: [{ do: "add", kind: "truck", values: { truck: "Blue truck", pallets: 12 } }, ...who.map((customer, i) => ({ do: "add", kind: "drop", values: { drop: `Drop ${i + 1}`, customer, truck: "Blue truck", goes: at.slice(0, 10), pallets: 2 + i, step: "Planned" } }))] });
   }
-  return { fetch: fetchApp, connect, built, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit };
+  Object.assign(app, { fetch: fetchApp, connect, built, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit });
+  return app;
 }
 
 /** The app behind a socket on this machine only. Port 0 takes any free one. -> { server, url } */

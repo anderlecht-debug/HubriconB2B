@@ -824,6 +824,17 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .mcp-dialog .mcp-step p { margin: 0; }
 .mcp-dialog .mcp-lead { font-size: var(--t-14); line-height: var(--l-run); }
 .mcp-dialog .mcp-code { white-space: pre-wrap; }
+.mcp-dialog .mcp-line > button { flex: none; }
+.mcp-dialog .mcp-go { justify-self: start; }
+/* the page their LLM opens to be let in (connect.html) */
+.cn-panel { width: min(460px, 100%); }
+.cn-host { overflow-wrap: anywhere; }
+.cn-can { display: grid; gap: var(--s-1); margin: 0; font-size: var(--t-14); line-height: var(--l-run); color: var(--ink-2); }
+.cn-can dt { font-weight: var(--strong); color: var(--ink); }
+.cn-can dd + dt { margin-top: var(--s-2); }
+.cn-can dd { margin: 0; }
+.cn-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
+.cn-home { display: grid; place-items: center; text-decoration: none; }
 .ow-app .st-row > .ow-said:empty { display: none; }
 @media (max-width: 760px) {
   .lv-one > .ow-row { grid-column: 1; grid-row: auto; }

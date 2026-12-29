@@ -5,6 +5,8 @@
  *
  * Desktop only, at the two sizes the map has to be seen whole without a scroll: 1440 by 900 and 1280 by 800.
  */
+import { BACK, DOCS, appOf as llmApp, standIn } from "../../lib/connect_fakes.mjs";
+
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }];
 /** What a screen that offered a list of ours used to say. */
 export const READY_MADE = /ready to turn on|ready for you|I have ready|Is it (?:one of these|this one)\?|ready list|recipe book|"recipes?"|nearest Hub|Or start from one of these|Catch the next one for me|Build it with/i;
@@ -33,6 +35,13 @@ const filled = (page) => page.evaluate(() => [...document.querySelectorAll(".ow-
 const noted = (page) => page.addInitScript(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
 /** One request to the real connector here, as an LLM's app sends it. */
 const ask = async (url, key, method, params) => { const r = await fetch(`${url}/mcp/${key}`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), t = await r.text(); return JSON.parse(t.startsWith("{") ? t : t.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+/** claude.ai, stood in for: this machine never reaches it. The page its button opens, and the address our page sends the owner back to. */
+async function claudePage(page, world) {
+  world.app.client = standIn(DOCS);
+  const back = [];
+  await page.context().route("https://claude.ai/**", (r) => { if (r.request().url().startsWith(BACK)) back.push(new URL(r.request().url())); return r.fulfill({ contentType: "text/html", body: "<!doctype html><html lang=en><title>A stand-in</title><p>A stand-in for Claude's page.</p></html>" }); });
+  return back;
+}
 async function firstFile(page, url) {
   await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
   await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(await (await fetch(`${url}/files/invoices.csv`)).text()) });
@@ -115,24 +124,46 @@ export const clickJourneys = ({ intuitPage }) => [
       await press(row.locator("[data-gap-build]"));
       await give.waitFor();
       const before = await give.innerText();
-      check("in that gap's own place: connect, with the one line under it", /Connect your LLM\s+Claude, ChatGPT or another AI you already use\. The building uses your own plan\./.test(before), before);
+      check("in that gap's own place: connect, with the one line under it", /Connect your LLM\s+Works with the Claude you already use\. The building uses your own plan\./.test(before), before);
       check("it is the one filled button on the screen", (await filled(page)).join("|") === "Connect your LLM", (await filled(page)).join("|"));
       await atBoth(page, async (w) => { await give.waitFor(); await give.scrollIntoViewIfNeeded(); await shot(`pressed-${w}`); });
+      const back = await claudePage(page, world);
       await press(give.locator("[data-mcp-open]"));
       const code = dialog.locator(".mcp-step:visible .mcp-code").first();
       await code.waitFor();
-      const panel = await dialog.innerText(), key = (await code.innerText()).match(/mcp\/([\w-]+)/)?.[1] ?? (await code.innerText()).match(/Bearer ([\w-]+)/)?.[1];
-      check("it says which LLM we have built with, and asks for no login", /Claude is the one we have built with\. We have not built with the others yet\./.test(panel) && !/sign in|log in|your password/i.test(panel) && (await dialog.locator("input[type=password], input[type=email]").count()) === 0, panel);
+      const panel = await dialog.innerText();
+      check("Claude is chosen, with one address and no key in it", (await dialog.locator("input[name=mcp-app]:checked + span").innerText()) === "Claude" && (await code.innerText()) === `${url}/mcp` && !/hbr_|Bearer|terminal/.test(panel), panel);
+      check("it asks for no login, and has one filled button", !/log in|your password/i.test(panel) && (await dialog.locator("input[type=password], input[type=email]").count()) === 0 && (await dialog.locator(".ow-yes:visible").count()) === 1, panel);
       check("no dash, no exclamation mark", !RULES.test(panel), panel.match(RULES)?.[0]);
-      await atBoth(page, (w) => shot(`connect-${w}`));
+      await atBoth(page, async (w, size) => { const r = await dialog.boundingBox(); check(`at ${w} the panel is whole`, r.y >= 0 && r.y + r.height <= size.height && (await dialog.evaluate((d) => d.scrollHeight <= d.clientHeight + 1)), JSON.stringify(r)); await shot(`connect-${w}`); });
+      await dialog.locator("text=Claude Code").first().click(); await shot("connect-claude-code");
+      const inTerminal = await dialog.locator(".mcp-step:visible").innerText();
+      check("Claude Code's command has no key in it", /claude mcp login hubricon/.test(inTerminal) && !/hbr_|Bearer/.test(inTerminal), inTerminal);
+      await dialog.locator("input[name=mcp-app] + span").first().click();
       await press(dialog.locator(".mcp-step:visible [data-mcp-copy]").first());
-      check("what was copied is the whole of it", (await page.evaluate(() => window.copied)) === (await code.innerText()) && /\n/.test(await code.innerText()), await page.evaluate(() => window.copied));
-      // pasted: their LLM says hello, which is its first call
-      const hello = await ask(url, key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } });
+      check("what was copied is the address", (await page.evaluate(() => window.copied)) === `${url}/mcp`, await page.evaluate(() => window.copied));
+      const [claude] = await Promise.all([page.context().waitForEvent("page"), press(dialog.locator(".mcp-go"))]);
+      check("Claude's own page opens beside this one", /^https:\/\/claude\.ai\/customize\/connectors/.test(claude.url()), claude.url());
+      // pasted there: their Claude finds its way from the address, and opens our page, coming from another site
+      const llm = llmApp(url); await llm.begin();
+      await claude.setViewportSize(SIZES[0]);
+      await claude.evaluate((to) => { location.href = to; }, `${url}/connect?${llm.asked}`);
+      const allow = claude.locator('[data-do="allow"]');
+      await allow.waitFor();
+      const asks = await claude.locator("#connect").innerText();
+      check("signed in already, the page says who asks, by its address, and what it may do", /Connect claude\.ai to /.test(asks) && /It calls itself “Claude”/.test(asks) && /Nothing it makes is on until you say yes/.test(asks) && /Send anything, charge anyone or change your books/.test(asks), asks);
+      check("no dash, no exclamation mark on it", !RULES.test(asks), asks.match(RULES)?.[0]);
+      for (const size of SIZES) { await claude.setViewportSize(size); await claude.waitForTimeout(200); await claude.screenshot({ path: await shot.path(`allow-${size.width}`) }); }
+      await claude.waitForTimeout(700);
+      await press(allow);
+      await claude.waitForURL(`${BACK}?**`);
+      check("Allow goes back to Claude with its own state", back.length === 1 && back[0].searchParams.get("state") === llm.state && Boolean(back[0].searchParams.get("code")), String(back[0]?.pathname));
+      const got = await llm.swap(back[0].searchParams.get("code")), hello = await (await llm.call("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } }, got.access_token)).json();
       check("their LLM reaches Hubricon", Boolean(hello.result), JSON.stringify(hello).slice(0, 300));
+      await claude.close(); await page.bringToFront();
       const from = Date.now();
       await give.locator("[data-mcp-copy]").waitFor();
-      console.log(`     from its first call to the gap handed over: ${((Date.now() - from) / 1000).toFixed(1)} s; Build it to connected: ${presses} presses, the last a copy, and one paste`);
+      console.log(`     from its first call to the gap handed over: ${((Date.now() - from) / 1000).toFixed(1)} s; Build it to connected: ${presses} presses of ours, one of them a copy`);
       check("the panel closed by itself and the same place hands the same gap over", !(await dialog.evaluate((d) => d.open)) && (await row.locator("h3").first().innerText()) === title && (await give.locator("[data-mcp-copy]").getAttribute("data-mcp-copy")).includes(title), await give.innerText());
       check("it says plainly that their LLM builds it", /Paste this to your own Claude or other LLM\. It builds it on your files/.test(await give.innerText()), await give.innerText());
       check("the bar says it is connected, in plain words", /^Your LLM/.test(await bar.innerText()) && (await bar.evaluate((b) => b.matches(".is-on:not(.is-quiet)"))), await bar.innerText());
@@ -143,7 +174,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await give.getByText("Copied.").waitFor();
       check("and it says what happens next", /Copied\. Paste it to your LLM\. What it builds shows up here\./.test(await give.innerText()), await give.innerText());
       await bar.click();
-      check("the bar opens the same panel, with its state and how to change it or turn it off", /Connected\./.test(await dialog.innerText()) && (await dialog.locator("[data-mcp-make]").isVisible()) && (await dialog.locator("[data-mcp-off]").isVisible()), await dialog.innerText());
+      check("the bar opens the same panel, with its state and how to add another or turn it off", /Connected\./.test(await dialog.innerText()) && (await dialog.locator("summary", { hasText: "Connect another" }).isVisible()) && (await dialog.locator("[data-mcp-off]").isVisible()), await dialog.innerText());
       await atBoth(page, (w) => shot(`connected-${w}`));
       page.on("dialog", (d) => d.accept());
       await dialog.locator("[data-mcp-off]").click();
@@ -157,6 +188,40 @@ export const clickJourneys = ({ intuitPage }) => [
       await shot("said");
       const { gaps } = (await world.app.store.inputs(world.app.id)).setup;
       check("both are kept in their words", gaps.length === 2 && gaps.some((g) => /whiteboard/.test(g.words)), JSON.stringify(gaps));
+    },
+  },
+  {
+    surface: "app", name: "click-allow", says: "the page an LLM opens: signed out, the owner signs in there and is back on the same question; staff are told no, a bad link says so, No goes back as a no, and no other site can frame it",
+    world: { fresh: true },
+    // the answers it asks for on purpose: signed out, staff, and a link that is refused
+    allow: [/^40[0134] \/api\/(?:connect|sign-in|owner)/, /Failed to load resource.*40[0134].*\/api\/(?:connect|sign-in|owner)/],
+    async go({ page, url, world, check, shot }) {
+      const back = await claudePage(page, world), llm = llmApp(url), at = `${url}/connect?`; await llm.begin();
+      await page.context().route(`${url.replace("127.0.0.1", "localhost")}/**`, (r) => r.continue());   // this machine too, by its name
+      const device = await page.context().newCDPSession(page);
+      await device.send("WebAuthn.enable");
+      await device.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+      const local = at.replace("127.0.0.1", "localhost");   // a passkey needs a name, not a number
+      await page.goto(local + llm.asked, { waitUntil: "load" });
+      await page.locator("#signin-passkey").waitFor();
+      check("signed out, it is the sign-in screen, and says nothing of who asks", !/claude/i.test(await page.locator("body").innerText()), await page.locator("body").innerText());
+      await shot("signed-out");
+      await page.fill("#email", "owner@invented.example"); await page.click("#signin-form button"); await page.locator("#code").waitFor();
+      await page.fill("#code", world.mails.at(-1).text.match(/\b(\d{6})\b/)[1]); await page.click("#signin-code-form button"); await page.click("#signin-make");
+      await page.locator('[data-do="allow"]').waitFor();
+      check("signed in, the same question, at the same address", page.url() === local + llm.asked && !(await page.locator("#signin").isVisible()), page.url());
+      await page.locator('[data-do="no"]').click(); await page.waitForURL(`${BACK}?**`);
+      check("No goes back as a no, with no code", back[0].searchParams.get("error") === "access_denied" && !back[0].searchParams.has("code"), back[0].search);
+      const says = async (asked, name) => { await page.goto(at + asked, { waitUntil: "load" }); await page.locator(".cn-panel h1").waitFor(); if (name) await shot(name); return page.locator("#connect").innerText(); };
+      await page.goto(`${url}/as/manager`, { waitUntil: "load" }); await page.waitForURL(`${url}/app`);
+      check("staff are told who can", /Only the owner can connect an LLM/.test(await says(llm.asked, "staff")) && (await page.locator('[data-do="allow"]').count()) === 0, "");
+      await page.goto(url, { waitUntil: "load" }); await page.waitForURL(`${url}/app`);
+      const elsewhere = new URLSearchParams(llm.asked); elsewhere.set("redirect_uri", "https://evil.example/");
+      check("a link that would send them elsewhere is refused, and sends them nowhere", /isn't allowed to be/.test(await says(elsewhere, "refused")) && page.url().startsWith(at), page.url());
+      const headers = (await page.goto(at + llm.asked)).headers();
+      check("no other site can put it in a frame", /frame-ancestors 'none'/.test(headers["content-security-policy"]) && headers["x-frame-options"] === "DENY", JSON.stringify(headers));
+      const here = llmApp(url, { id: "https://claude.ai/oauth/claude-code-client-metadata", back: "http://localhost:51234/callback" }); await here.begin();
+      check("an app on this computer is said to be one", /a program on this computer \(localhost\)\. Press it only if you started this yourself just now/.test(await says(here.asked, "this-computer")), "");
     },
   },
   {
