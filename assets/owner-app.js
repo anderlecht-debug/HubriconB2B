@@ -1550,3 +1550,18 @@ document.addEventListener("submit", (e) => {
   const to = f.dataset.to ? Object.fromEntries(new URLSearchParams(f.dataset.to.replace(/^#?business\??/, ""))) : { thing: f.dataset.kind, key: f.dataset.key };
   location.hash = `business?${new URLSearchParams({ ...to, ...said })}`;
 });
+
+/** Pointing at a box of the map, or at what is built on it, lights what it is joined to and quiets the rest (lib/ontology_page.js). */
+const lightMap = (e) => {
+  const map = $(".om-graph"), on = e.target.closest?.(".om-node, [data-reads]");
+  if (!map) return;
+  const lit = on?.dataset.k ? [on.dataset.k] : on?.dataset.reads?.split(" ") ?? [], near = new Set(lit), one = Boolean(on?.dataset.k);
+  for (const x of map.querySelectorAll("[data-a]")) {
+    const { a, b } = x.dataset, yes = one ? lit.includes(a) || lit.includes(b) : lit.includes(a) && lit.includes(b);
+    x.classList.toggle("om-on", yes);
+    if (yes) near.add(a).add(b);
+  }
+  for (const x of map.querySelectorAll("[data-k]")) x.classList.toggle("om-on", near.has(x.dataset.k));
+  map.classList.toggle("om-on", lit.some((k) => map.querySelector(`[data-k="${CSS.escape(k)}"]`)));
+};
+for (const what of ["pointerover", "focusin"]) document.addEventListener(what, lightMap);

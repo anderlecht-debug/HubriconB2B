@@ -249,12 +249,18 @@ so a bill of materials can reach it.
 
 ## The map, drawn (`lib/ontology_page.js`)
 
-Laid out as the object-type screens in the guide: a side list of what the map holds with its counts and where each
-kind stands, a drawing of how the kinds connect (grouped as selling, items, buying, making; a link in use is a solid
-line, one with nothing in it yet is dotted, and each says its pairs on hover), a card for each kind (its count, its
-links and actions, what it means or the file it needs), and one kind's own page with its properties (the one that
-names it marked), its actions and its links. The screen says "Your business, mapped": things, links and actions, in
-plain words.
+The first screen of Your business is the drawing (Hagen, 2026-12-29: "look for what ontology looks like", and fix what
+Poneglyph looks like). Before that it was a page of paragraphs with the drawing last. Down the side, every kind with its
+count. In the middle, a box for each kind that holds something and a line for each link in use, with the link's own word
+on it, laid out as work runs: customers on the left, what is sold between, items, then suppliers on the right. The
+business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
+the fewest boxes, and each word stands where it covers nothing (`lib/ontology_page.test.mjs` measures it). Pointing at a
+box, or at a piece of software, lights what it is joined to (`lightMap` in `assets/owner-app.js`).
+
+Under the drawing: **Built on it**, every list and piece of software with the kinds it stands on, and **Not on your map
+yet**, the kinds with nothing in them and whether a file or a form fills them. Below those, what waits for the owner's word,
+then what is worth a look. One kind's own page has its properties (the one that names it marked), its actions and its
+links.
 
 ## One thing's page, search and where it comes from
 
@@ -410,7 +416,7 @@ The map is the owner's own, in their app: the tab Your business opens it (`#busi
 built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 
-- **The map** (`#business`): the drawing and cards above, with the top bar's search box across everything on it. With no file yet
+- **The map** (`#business`): the drawing above, with the top bar's search box across everything on it. With no file yet
   it says the map fills from the first file, and shows nothing invented.
 - **One kind** (`#business?thing=customer`): the object explorer's list first, every customer (or item, supplier,
   order) in a table, biggest first by the first dollar column, at most fifty rows, each opening its own page;
