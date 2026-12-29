@@ -387,7 +387,7 @@ one. `software_write` takes that id as `request`, and `build_guide` lists the re
 request whose very words stand in what the piece was asked is tied too. Build then shows the row as a draft or as running, with a link. Where neither happened,
 the piece's page asks "Did you ask for this in Build?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
 A request is the person's who typed it (`whose` in `lib/owner_gaps.js`): the owner's is taken out by the owner alone, a manager's by that manager or the owner, asked
-first, with Undo beside what is said. Somebody on the team is shown their own requests only, and one that is built only where they may open the software. Software that is on, or a
+first, with Undo beside what is said. After that it waits in their table as "Taken out" with "Put it back", for as long as they like (`outView`), and comes back with its words, its place and its software. Somebody on the team is shown their own requests only, and one that is built only where they may open the software. Software that is on, or a
 draft, stands in the owner's table with or without a request (`besides` in `lib/owner_route.js`).
 
 ## 6. Turning it on, putting it back, and when it breaks
