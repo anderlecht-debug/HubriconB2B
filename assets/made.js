@@ -27,7 +27,7 @@ function loose() {
 export function mountMade({ api, signin, builds = () => false }) {
   let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0, first = true, last = -Infinity, due = false;
   const root = () => document.querySelector("[data-made]");
-  const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); if (r.status === 200) named(r.data?.llm); return r; };
+  const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); if (r.status === 200 && ["open", "list"].includes(made.do)) named(r.data?.llm ?? null); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);
   // The mark says "started, and never seen to run". The tab closed while it was answering: somebody going elsewhere, so it starts by itself next time.
   addEventListener("pagehide", () => { if (running && running.silent() < 4000) running.held.set(null); });
