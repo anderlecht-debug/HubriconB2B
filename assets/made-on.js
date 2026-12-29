@@ -75,7 +75,7 @@ export function besideBox({ data, post, done, say, go, held = false }) {
   const b = data.said?.beside; if (data.draft || !b || held) return null;
   const open_ = b.ask.filter((x) => x.state === "open"), rest = b.ask.filter((x) => x.state !== "open"), ok = rest.filter((x) => x.state === "show"), them = list(b.who);
   const saves = (part) => button("Save", async () => { const { status, data: d } = await post({ do: "cash", piece: data.piece, answers: part.picked() }); if (status !== 200) return say(d?.say ?? LOST); done(d.said); }, true), asked = open_.length ? besidePart(b, open_) : null, old = rest.length ? besidePart(b, rest) : null;
-  return h("section", { class: "md-shut", "aria-label": "What its code writes beside prices" }, asked ? [asked.el, h("div", { class: "md-acts" }, saves(asked), old ? null : seeAs(b, go))] : null,
+  return h("section", { class: "md-shut", "aria-label": `What its code writes beside ${money(b)}` }, asked ? [asked.el, h("div", { class: "md-acts" }, saves(asked), old ? null : seeAs(b, go))] : null,
     old ? h("details", {}, h("summary", {}, ok.length ? `Of what its code writes beside ${money(b)}, ${them} may read ${names(ok.map((x) => x.name))}. ` : `${them} may read nothing its code writes beside ${money(b)}. `, h("span", {}, "Change it")), old.el, h("div", { class: "md-acts" }, saves(old))) : null, old || !asked ? h("div", { class: "md-acts" }, seeAs(b, go)) : null);
 }
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
