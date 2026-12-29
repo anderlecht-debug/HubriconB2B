@@ -1,6 +1,6 @@
 # Documents out
 
-What leaves Hubris on paper: a quote, a packing list, a report, each filled from the map (`docs/build/ONTOLOGY.md`)
+What leaves Hubris on paper: a quote, a packing list, a statement, each filled from the map (`docs/build/ONTOLOGY.md`)
 for the owner to print, or save as a PDF and send themselves. It is the "Documents out" section of the build catalog
 (Hagen, 2026-12-21): "make it easy for client onboarding and the foundation of their business." (Hagen, 2026-12-21)
 
@@ -41,11 +41,10 @@ look them all over on one screen, and print them together, each on its own sheet
 
 | From | It makes |
 |---|---|
-| Stock, items, suppliers | One purchase order a supplier, for what is running low |
+| Stock, items, suppliers | One purchase order a supplier. No screen offers it since 2026-12-29 (`paperLinks`); the page still opens by its address |
 | Customers, orders | One statement a customer, for its open invoices |
 | Orders | One packing list each |
 | Quotes | The quotes themselves, printed together |
-| The prices set on Today or on an item | One undated price list, every item with a price of its own (`lib/document.js` price_sheet) |
 | Jobs | One job sheet each |
 | A kind of the business's own | One sheet each, of its own fields |
 
@@ -72,9 +71,8 @@ look them all over on one screen, and print them together, each on its own sheet
 - If what is on order moved while the screen was open, nothing is made and the owner is asked to look again. Two people
   pressing at once make one set.
 
-**This week's orders** (`lib/buying.js`, `lib/buying_card.js`). On Today, under "This week"
-(`docs/build/HANDS.md`), when there is something to order, for the owner and a manager: a row a supplier, how many items, when they would arrive, how many to check, and no
-dollars. One press opens every order on one screen.
+**This week's orders** (`lib/buying.js`, `lib/buying_card.js`). Off the screens since 2026-12-29: working out what
+to buy is not what we build (`docs/foundation/COMPANY.md`, "Not the offer"). The page of every order still opens by its address, for a set already made.
 
 - **Amounts are off until they are switched on** (`lib/order_amounts.js`, one setting for everybody). Off, the screen is
   called "Running low": what is low, by supplier, with every amount left empty for the owner to type and nothing ticked. No
@@ -312,7 +310,7 @@ A customer's page has "Write a quote": the owner says what and how many, a line 
 ## What the owner sees
 
 - An order's page has "Print packing list", a quote's has "Print quote", a customer's has "Print statement", a job's has
-  "Print job sheet", and the map has "Print four-week report".
+  "Print job sheet".
 - The page as it will print, with the owner's business at the top. Hubricon's name is not on it.
 - Beside it, never printed: what is missing (a line with no quantity), what was left off (a credit, another customer's line under the same number), and the lines of
   the owner's file it rests on.

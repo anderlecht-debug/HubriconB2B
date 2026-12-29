@@ -25,19 +25,18 @@ when you open it" stays in Build.
 
 | Row | What it opens on | The choice | What the press keeps | Where it shows after |
 |---|---|---|---|---|
-| Gone quiet | Twelve months of what they bought, their usual order, a note | Order's coming, Slow right now, Buying elsewhere, No answer yet | An answer (`heard_from`) | On the customer; they are off everyone's open rows until the day |
+| Gone quiet | Twelve months of what they bought, their usual order | Order's coming, Slow right now, Buying elsewhere, No answer yet | An answer (`heard_from`) | On the customer; they are off everyone's open rows until the day |
 | Behind on paying | Their usual days to pay beside now, each invoice past its day with a tick, what is still to come apart and unticked, a note naming the ticked ones | Paying this week, Something's wrong with it, No answer yet | An answer | On the customer; off everyone's open rows until the day |
-| Stopped an item | That item month by month, what they last paid beside what it costs now, a note | Ordering again, Buying elsewhere, Don't need it now, No answer yet | An answer, with the item | On the customer |
-| Cost went up | Cost, the rise and what they keep; a price to slide; who buys it | Use this price | The new price of each item (`set_price`) | On the item, filled in on a new quote, and on the price list to print |
-| Never came | The order's days against that supplier's usual, what was on it, a note | It came, Still coming on a day, Mark it canceled | A mark on the order (`mark_order`) | What is on order, and what to order this week |
+| Stopped an item | That item month by month, what they last paid beside what it costs now | Ordering again, Buying elsewhere, Don't need it now, No answer yet | An answer, with the item | On the customer |
+| Cost went up | Cost, the rise and what they keep; a price to slide; who buys it | Use this price | The new price of each item (`set_price`) | On the item, filled in on a new quote, |
+| Never came | The order's days against that supplier's usual, what was on it, a note | It came, Still coming on a day, Mark it canceled | A mark on the order (`mark_order`) | What is on order |
 | Billed twice | The two bills side by side, a note that asks which it was and says nothing of how many deliveries came | One, I'll pay it once; Two, both are right | A bill to put right (`dispute_bill`), or that the line is right | On the supplier, under "Bills to put right" |
 | Price looks wrong | The usual price beside this one | It should be the usual, or this one is right | An invoice to fix (`fix_invoice`), or that the line is right | On the customer, under "Invoices to put right" |
 
 An invoice sent twice works as Billed twice does, and a supplier's price that looks wrong as Price looks wrong does. A late
 job, a quote with no answer and a job not invoiced open on their own page, or are marked handled.
 
-A row of a list they built gets the same work, whatever the list is about: a customer or a supplier a note, a call and what
-they said; an item its price or who stopped buying it; an order what became of it (`panesFor` in `lib/today_lists.js`). It is
+A row of a list they built gets the same work, whatever the list is about: a customer a call and what they said; a supplier a note; an item its price or who stopped buying it; an order what became of it (`panesFor` in `lib/today_lists.js`). It is
 answered, put off and undone as a gap is, and the list says how many nobody has answered. Where none of that fits, the row
 shows its own figures and the form its kind of thing has in Build (`lib/row_work.js`). A row in a whole piece of software carries the
 step that moves it on, with Undo (`lib/software.js` needsToday).
@@ -72,7 +71,8 @@ The press and the entry are kept in one save (`lib/today_press.js`), so the two 
 
 - Nothing is sent, and nothing in their accounting changes. A button says what it does, and the line after it says what is
   left for them to do.
-- A note opens in their own email or is copied. An address stands on it only where their files hold one; none is made up.
+- For the owner a gap opens on its facts and one filled button, Build it. What this table lists is under it, closed until it is pressed (`gapPane`).
+- A note is about an invoice, a bill or an order. None is written to win a customer back. It opens in their own email or is copied. An address stands on it only where their files hold one; none is made up.
 - Every figure is worked out from their files. No figure is typed into a screen.
 
 - What must be pressed is on the screen when a row opens, with nothing to scroll for, at the two sizes most desks have: 1280 by 800 and 1440 by 900 pixels. [inference: the two sizes tested] [count]

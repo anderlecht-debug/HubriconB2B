@@ -50,8 +50,8 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 - **Days are counted to the real day.** An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
   "You've been billed for it" is said only where a bill names that order, or bills since cover its items past what that
   supplier's other orders account for.
-- **What to order is not a gap.** This week's orders have their own folder on Today (`docs/build/DOCUMENTS.md`). An order that never
-  came is said once, here, with what to do; the orders say only which items still rest on it.
+- **What to order is not a gap, and no screen says it** (2026-12-29). Something running low is a gap, said from their own count. An order
+  that never came is said once, here, with what to do.
 - **It is not the pitch.** The gaps are where the building starts. No page, script or email sells them as a menu
   (`docs/foundation/COMPANY.md`, "Not the offer").
 

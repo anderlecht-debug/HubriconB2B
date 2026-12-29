@@ -255,9 +255,13 @@ count. In the middle, a box for each kind that holds something and a line for ea
 on it, laid out as work runs: customers on the left, what is sold between, items, then suppliers on the right. The
 business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
 the fewest boxes, and each word stands where it covers nothing (`lib/ontology_page.test.mjs` measures it). Pointing at a
-box, or at a piece of software, lights what it is joined to (`lightMap` in `assets/owner-app.js`).
+box, or at a piece of software, lights what it is joined to (`lightMap` in `assets/owner-app.js`). Pressing one keeps it
+lit, quiets the rest and opens a panel under the drawing: a few of its things by name, its links in words, and the gaps
+about it (`picked`). A box with gaps about it carries a small mark with how many. What the owner's software keeps is on the
+map too, with its counts and links (`lib/built/on_map.js`, `lib/with_built.js`), as far as that person's role allows.
 
-Under the drawing: **Built on it**, every list and piece of software with the kinds it stands on, and **Not on your map
+Under the drawing: **What's missing**, every gap with Build it, in setup and after it (`missingCard` in
+`lib/onboarding_page.js`; Build shows the same card first). Then **Built on it**, every list and piece of software with the kinds it stands on, and **Not on your map
 yet**, the kinds with nothing in them and whether a file or a form fills them. Below those, what waits for the owner's word,
 then what is worth a look. One kind's own page has its properties (the one that names it marked), its actions and its
 links.
@@ -449,8 +453,8 @@ and the app only shows it, so nothing about the map lives in the browser.
 - **A board or a calendar** (`#business?thing=machine&view=board&by=state`, `view=calendar&by=next_service`, with `at` and
   `span` for another month or week): the kind's things moved by hand, "A board and a calendar" above. The buttons that open them are on the
   kind's page once it holds something. A move is `POST { move }`.
-- **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
-  a four-week report, each filled from the map.
+- **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list and a quote as a quote, each filled from
+  the map.
 - **As a spreadsheet** (`docs/build/OUT.md`): every one of a kind, or a view of its fill-in sheet, with every row.
 - **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every
   customer, item or supplier in one table with a box for what the files cannot say, because a list such as machine
