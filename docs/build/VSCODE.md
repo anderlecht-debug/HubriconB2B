@@ -188,7 +188,7 @@ work above.
 **What to build next** is `docs/build/NEXT.md`, in its order, with the test every piece of work has to pass.
 
 **The AI tests, which Hagen will run here.** They spend real credits, so start them only when Hagen says to, in this
-session. The line on scoring the AI builder in `docs/build/HAGEN.md` has the commands in order, the spending limit
+session. The line on scoring the AI in `docs/build/HAGEN.md` has the commands in order, the spending limit
 Hagen set for all of them together, and the check of the billing page that comes first. They run on free credits only. A
 step that lands below its bar stays off. Never lower a bar.
 

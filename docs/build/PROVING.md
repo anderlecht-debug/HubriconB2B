@@ -29,7 +29,7 @@ here is a customer's result. Every company, owner and sentence is invented.
   behind, who really pays slowly. What a list shows is set beside it.
 - **It can be looked at live** (`serve.mjs`). `node scripts/trial/serve.mjs ashgrove` prints one address on this
   machine. Opening it signs the browser in as the invented owner, on the real page and the real route, from the
-  trial's own store: tabs switch, a gap typed in Build opens what was built from it, and "Turn it on" puts it on Today. Nothing
+  trial's own store: tabs switch, a gap typed in Build is kept in their words. Nothing
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
 - **The first client, on the real database's shape** (`first_client.test.mjs`, `pg_db.mjs`). The other rounds keep
@@ -94,7 +94,7 @@ The lessons and the test sentences were written by the same AI model, so this sa
 them. Owners' own words replace them once owners agree to it. [inference]
 
 A number said out loud is in the list (`lib/figures_said.js`): days, a percent, how many to show, a
-weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure, and an unsure ear asks the AI builder once Hagen turns it on.
+weekday ("every Friday" shows on Fridays), and a customer named is the only one on it. A number a list has no place for makes the ear unsure.
 
 ### Says what to change
 
@@ -113,74 +113,13 @@ rules were tuned on the same sentences.
 
 ### Hears the gap
 
-`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to "Is it one of these?" as the app does [measured]
-(`lib/nearest.js`) and sets the lists and boards shown beside the right one: whether it is among the three, whether it is first, and
-whether nothing was shown though we have it. Nothing shown is ever called right on the page, so there is no "wrong" to count. No AI is asked.
+Deleted on 2026-12-29 with what it scored (`said_bench`, `lib/nearest.js`): an owner's words are no longer read to guess a list. They go to their
+own LLM as typed (`docs/build/BUILD.md`). Its last scores are in git: on 123 asks never seen it opened 27 straight away, none wrong, and asked about the rest. [measured: on invented asks] [count]
 
-The measure changed on 2026-12-23. Until then one answer was held up as the one, with what we took their words to mean, and that was
-scored right or wrong. The old scores stand beside the new, not against them.
-
-| Of the sentences we have an answer for | Among the three | First | Nothing shown | Old measure: right, wrong | Basis |
-|---|---|---|---|---|---|
-| A tester's, 78 of 98 | 54 | 49 | 7 | 79, 0 | [measured: on invented sentences] [count] |
-| The builder's own, 83 of 99 | 69 | 67 | 6 | 81, 0 | [measured: on invented sentences] [count] |
-| Once unseen, 106 of 118 | 83 | 72 | 4 | 54, 5 | [measured: on invented sentences] [count] |
-
-The old right also counted a limit said plainly and a plan for something bigger, and both of those answers are gone. Of the sentences that
-want a list and nothing else, the right one was among the three for 159 of 165 and first for 146 before the change below. [measured: on invented sentences] [count]
-What is missed is nearly all asks for whole software. All three sets have been read and worked on since they were written, so none says how it hears a new
-sentence. Of the 48 sentences we have nothing for, 33 still show something near. [measured: on invented sentences] [count]
-
-Since 2026-12-24 a list opens straight away only where Hubris is sure, and otherwise the page asks (`docs/build/BUILD.md`, "Sure, or it asks").
-So what counts is how often what opened was wrong, which may be at most 1 in 20 [sourced: the bar set for this change] [count]. Three sets of asks were written, each with the
-right list for every ask before it was run, by the agent that built the rules. Each was scored once.
-
-| Asks never seen, first run | First set | Second set | Third set, on the rule as it ships | Basis |
-|---|---|---|---|---|
-| Asks in it | 184 | 142 | 123 | [measured: on invented asks] [count] |
-| Opened straight away | 44 | 58 | 27 | [measured: on invented asks] [count] |
-| Of those, the wrong list | 1 | 2 | 0 | [measured: on invented asks] [count] |
-| Of those, "this year" shown as the last 365 days | 3 | 1 | 0 | [measured: on invented asks] [count] |
-| Not sure, the right list among the near ones | 73 | 41 | 47 | [measured: on invented asks] [count] |
-| Not sure, and the right list missed | 23 | 17 | 11 | [measured: on invented asks] [count] |
-| Nothing of ours answers it, and nothing opened | 44 | 26 | 38 | [measured: on invented asks] [count] |
-
-Each wrong one was read afterwards, and what it left unread now counts ("we billed" on a supplier's bill, "never" on a list of the last few months, "this year"
-on a list that goes back a whole year), so those open nothing now. Between the first two sets "buy" and "bought" became one word, which opens more. After the second,
-a day of the week and "than last year" count as unread too. The 9 in 10 asked for on screen is not reached: where Hubris isn't sure, it asks. [inference: from the table]
-
-The scores below are from the measure before.
-
-This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
-One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]
-
-| Sentences never seen | Before: right / wrong / unsure | Now: right / wrong / unsure | Basis |
-|---|---|---|---|
-| All 119 | 46 / 27 / 46 | 55 / 16 / 48 | [measured: on invented sentences] [count] |
-| 76 that want a list | 36 / 11 / 29 | 38 / 9 / 29 | [measured: on invented sentences] [count] |
-| 31 that want a piece of software | 5 / 13 / 13 | 9 / 6 / 16 | [measured: on invented sentences] [count] |
-| 8 that want a limit said | 3 / 2 / 3 | 7 / 0 / 1 | [measured: on invented sentences] [count] |
-| 4 that ask for nothing | 2 / 1 / 1 | 1 / 1 / 2 | [measured: on invented sentences] [count] |
-| Unsure, with the right one among the choices | 15 of 46 | 33 of 48 | [measured: on invented sentences] [count] |
-| 15 with two or three asks: every one found | 3 | 5 | [measured: on invented sentences] [count] |
-| 8 with a condition no list draws: said to be left out | 0 | 4 | [measured: on invented sentences] [count] |
-
-So of ten sentences it has never seen, it still claims a wrong answer for more than one. [inference: from the table] Its misses have been read since and one
-cause fixed (an item named is not yet who quit buying it), which takes wrong to 12 and shows only what was fixed. [measured: on invented sentences] [count]
-
-The other two sets were in view while the reader was built, so they show only that nothing is lost: a tester's 98 went from [measured] [count]
-51 / 22 / 25 to 80 / 0 / 18, and the builder's own 99 from 55 / 14 / 30 to 79 / 0 / 20. [measured: on invented sentences] [count]
-The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
-A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
-
-### What opens by itself
-
-`node --test lib/nearest.test.mjs` puts the 281 asks in `scripts/trial/whole_asks.json` and the three sets above to the gap box as the app does [measured] [count]
-(`docs/build/BUILD.md`). It fails if a list Hubris isn't sure of, or any board, opens before a press, or if the page holds a word that isn't theirs, a list's own
-sentence or one of the page's fixed words. It fails too if a list's sentence changes with what was typed. 33 of the 281 open by themselves, and 17 are told we have nothing ready. [measured: on invented sentences] [count]
+### Counting days
 
 `node --test lib/in_the_last.test.mjs` holds "in the last N days" to the raw lines at both edges, on both invented companies, for the lists,
-the search box and the nearest list. The last day counts as one of the N, so there is one way to count them (`lib/last_day.js` `inLast`).
+and the search box. The last day counts as one of the N, so there is one way to count them (`lib/last_day.js` `inLast`).
 
 ### Their own kinds
 
@@ -201,7 +140,7 @@ learned from these too, and now gets 78 of the 80 and 39 of the 40, which shows 
 
 Those sentences ask fairly directly. The third set, `roundabout`, is 90 more, by an agent that had not seen the reader: [measured] [count]
 a story and then the ask, as in "Which house is standing bare?". The reader gets 1 of the 70 that something kept answers, and nothing for most. [measured: on invented sentences] [count]
-So the words of an owner who talks that way are the AI builder's to read (`lib/ai_build.js`), and the reader's part is to know when it has not understood.
+So the words of an owner who talks that way are their own LLM's to read.
 
 | `roundabout`: lists said to be sure enough that nothing asks again (2026-12-22) | Before | Now | Basis |
 |---|---|---|---|
@@ -391,11 +330,10 @@ the app, and the owner turning it on puts it on Today. On the first run the prod
 ## Built since the first run
 
 **Your gaps, in the signed-in app** (`lib/owner_gaps.js`, the Build tab). The owner types what their software leaves
-them doing by hand and presses Tell Hubris. The gap is kept in their words beside the three answers of the call, and
-each is a row of Built's one table. Not built yet: kept as said. Ready to turn on: a list was made from the words and its
-own screen opened. Running: the owner turned that list on and it is on Today (`docs/build/BUILD.md`). Nothing in it uses an AI or sends, and saying a gap seals nothing.
+them doing by hand. It is kept in their words beside the three answers of the call, and handed to their own LLM to build
+(`docs/build/BUILD.md`). Nothing in it uses an AI of ours or sends.
 
-**Hagen's list of what was said.** Every gap goes in the log with the list made from it, or none, and
+**Hagen's list of what was said.** Every gap goes in the log, and
 `npm run part-asks` prints them newest first with each business's name. That is the count the one rule of
 `docs/build/FDE.md` asks for. The owner is told only what is true: that the gap is kept, and that it cannot be built
 from their files today. No screen says anyone is working on it.
@@ -418,19 +356,16 @@ materials running short. Every list opens as a full screen with its filters (`li
 
 ## What the test says to build next, in order
 
-1. **A score for the AI builder,** which takes the sentences the ear is unsure of. It waits for Hagen's yes to a run of
-   about $2 [inference] (`docs/build/AI_TESTS.md`) and then the switch (`docs/build/HAGEN.md`).
-2. **Files for what is entered by hand now:** what a product is made of, and quotes. A new kind of file is a database
+1. **Files for what is entered by hand now:** what a product is made of, and quotes. A new kind of file is a database
    change, which is Hagen's yes.
-3. **Lists that put what is new first.**
 
 ## The offer, part by part
 
 | The offer | Today, on the test companies | Basis |
 |---|---|---|
 | We embed in the owner's own business and learn it from its records | **Holds for reading.** Both companies' files were read as they came and one data model was built from them | [measured: three rounds] |
-| The owner tells us their gaps in their own words | **Holds on invented owners.** A gap can be said any day in the signed-in app and is kept as said. The right list comes back for all 17 of these sentences, which it was built with in view, and for 50 of 72 it was never shown | [measured] [count] |
-| We build each gap into their business, with nothing ready-made | **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 3 of them empty until the owner gives a fact, and quotes answered with software to keep them in.** Nothing was written for one company | [measured] [count] |
+| The owner tells us their gaps in their own words | **Holds on invented owners.** A gap can be said any day in the signed-in app and is kept as said. In round three the right list came back for all 17 of these sentences, which it was built with in view, and for 50 of 72 it was never shown | [measured] [count] |
+| We build each gap into their business, with nothing ready-made | **Their own LLM builds since 2026-12-29, not scored here.** Round three, by code no longer offered: **17 of 17 by the product from the owner's words: 7 on the call and 10 said later in the app, 3 of them empty until the owner gives a fact, and quotes answered with software to keep them in.** Nothing was written for one company | [measured] [count] |
 | Alongside the software they run | **By files the owner exports.** On the accounting system's own sales report the past due and slow to pay lists are empty and name the export they need | [measured: seed 101] [count] |
 | Each customer makes the platform better for the next | **Counted, and nothing built from the count yet.** A gap said in the app goes in the log with what was made from it, and `npm run part-asks` lists them for Hagen. The parts for these 17 gaps were built once, for everyone | [measured] [count] |
 
@@ -442,8 +377,8 @@ the lines it rests on [inference].
 
 ## Open, for Hagen
 
-1. **A scored run of the AI builder, about $2 [inference],** and then the switch (`docs/build/AI_TESTS.md`, `docs/build/HAGEN.md`).
+Nothing.
 
 ## Next action
 
-- Score the AI builder on its 40 cases, once Hagen says yes to the spend. [measured] [count]
+- `docs/build/NEXT.md`.

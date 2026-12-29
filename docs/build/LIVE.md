@@ -1,7 +1,8 @@
 # Live connections
 
 Poneglyph's fourth section: a business's QuickBooks Online, drop folder or read-only database, read every hour, only what
-changed. Built 2026-12-21, QuickBooks 2026-12-22, and switched off. Nothing here runs until Hagen says yes (`docs/build/HAGEN.md`, "Live connections"), and
+changed. Built 2026-12-21, QuickBooks 2026-12-22, and switched off. QuickBooks waits until
+the company is formed, because Intuit approves companies (2026-12-29), so for now a file is the one way in. Nothing here runs until Hagen says yes (`docs/build/HAGEN.md`, "Live connections"), and
 until then every page keeps saying Hubricon reads only the files a customer sends. The ideas (a read-only Postgres
 source, a storage-bucket source, incremental reads) are from Palantir's public catalogue; the code is ours. Hagen
 took QuickBooks out on 2026-12-20 and said yes to it on 2026-12-22, for a customer who uses it. Never the bank.
@@ -92,11 +93,11 @@ Intuit's limits above are from its own documents, read 2026-12-22 [sourced: deve
 
 ## The owner's screen: Connect your business
 
-One list of every way in, each row saying what it needs: QuickBooks Online, Amazon S3 storage, a Postgres database, and
-sending a file, which is always there. It heads Settings, and the first three stand under the file box on a new client's
-first day. The owner's alone (`docs/build/ACCESS.md`): nobody they add sees the first three or may ask for them, and they
-are hidden, and their requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set where the app runs
-(QuickBooks also needs Intuit's keys).
+On a new client's first screen, Connect QuickBooks is the filled button where it is on offer, with the file box under it. A storage folder and
+a database stand behind one line, "Other ways to connect". Where nothing is on offer neither shows, and the file box is the one filled way in.
+Settings keeps one list of all of them, each row saying what it needs. The owner's alone (`docs/build/ACCESS.md`): nobody they add sees
+a connection or may ask for one. They are hidden, and their requests turned away, until `HUBRIS_LIVE` is `on` and `LIVE_KEY` is set where the app
+runs. QuickBooks also needs Intuit's keys, and a folder or a database also needs `HUBRIS_LIVE_OTHER` set to `on`.
 
 - **A database**: the owner gives its address, name, login and password, or pastes the one line that has all four, and
   nothing else. We open it, turn away a login that can change anything, and look through every table and view it may
@@ -158,19 +159,16 @@ connection on, that stops being true, so each needs Hagen's yes to new words bef
 Words that would be true: we have no sign-in to your bank. We hold the files you send, and, only if you turn it on, what we
 read from your QuickBooks, a storage folder or the database tables you choose. We only read, and you can take it back any day.
 
-Four faults of a folder beside uploads must be fixed first too. All were found on invented shops on 2026-12-23, and none can reach
-anyone while `HUBRIS_LIVE` is off:
+What is left of the four faults found on invented shops on 2026-12-23, and none can reach anyone while `HUBRIS_LIVE` is off:
 
-- An upload sent after a folder's file undoes what the folder said: all uploads are kept as one source, dated by the last of
-  them, so an old line of theirs counts as the newest word. 73 of 245 shops that used both ended wrong.
-- `SAME_EXPORT` (`lib/live.js`) takes two exports for one and drops a line only one of them holds.
-- A folder's file with no invoice number counts a corrected line twice. An upload asks; a folder has nobody to ask, and has to leave
-  the question on its own page.
-- One number more than 183 days apart, or with other letters in front (`N102` and `SO102`), counts twice with nothing said.
-  `INV-0102` sent again as `102` a week later is read right.
+- **An upload sent after a folder's file undoes what the folder said,** because all uploads are kept as one source, dated by the last of
+  them. 73 of 245 shops that used both ended wrong. [measured: on invented shops] [count] This is why a folder and a database wait on `HUBRIS_LIVE_OTHER`.
+  It can't happen with QuickBooks, whose lines stand over any upload. Laying a folder's files down in order, as uploads are (`lib/files_kept.js`), would mend it.
+- **`SAME_EXPORT` (`lib/live.js`) can drop a line only one file holds,** where most of an older file's lines (`SAME_EXPORT`) are said again on the days a newer source covers.
+  With QuickBooks, that is a sale the books don't have, on days they cover. The owner isn't told.
+- **One number said again more than half a year on (`ANOTHER_YEAR`) counts as two,** with nothing asked.
 
-Uploads by themselves lay their files down again in order (`lib/files_kept.js`). A folder's files carry their own order and could go
-through the same way, which would mend the first three.
+A corrected line with no invoice number, and one number with other letters in front (`N102` and `SO102`), are read right beside QuickBooks.
 
 ## Next action
 

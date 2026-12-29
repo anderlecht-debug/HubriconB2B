@@ -84,27 +84,22 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 | `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count] a page, `page` for the next; a date in `where` is a day, "today", so many days ago or so many days ahead; a key or name that matches nothing answers up to three near ones; one thing in full with its links, the file lines it rests on and its page in the app |
 | `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
 | `propose` | An action kept only once a person approves it | The same check as `act`, then the change waits in the owner's app. Their yes there checks it again and keeps it; their no keeps it out, and the same change can't come back for thirty days |
-| `try_list`, `keep_list`, `drop_list` | Functions, and the applications built on them | A gap in the owner's own words becomes a list: see below. `try_list` works it out; the other two turn nothing on and take nothing off: each leaves a draft for the owner's yes, and `describe` tells the assistant what they answered (`docs/build/TOGETHER.md`) |
+| `try_list`, `keep_list`, `drop_list` | Functions, and the applications built on them | A list the assistant puts together from the map's pieces: see below. `try_list` works it out; the other two turn nothing on and take nothing off: each leaves a draft for the owner's yes, and `describe` tells the assistant what they answered (`docs/build/TOGETHER.md`) |
 | `recall` | Search over documents an agent may read | What the owner has told Hubris, found as the app's search box finds it and quoted with where it was said (`lib/mcp/recall.js`, `docs/build/MEMORY.md`) |
 | `describe`, `query`, `readings`, `draft`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
 
-Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
-Hubris's builder, change the map and the recipe book in this repository, never one business's copy.
+Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team
+changes the map in this repository, never one business's copy.
 
-**From the owner's words to a list** (2026-12-21, changed 2026-12-23). The assistant sends `try_list` only `asked`, the owner's
-sentence, and is shown the nearest list the app would show for it (`lib/nearest.js`), what that finds today, and the others near it by
-what each shows. No answer says what the words meant: it tells the assistant to ask the owner whether that is the one. `keep_list` on
-the words alone refuses. It needs the name of the list as well, and the list then waits for the owner's yes. Where nothing is near,
-the refusal points to `map` with `build`; the assistant then sends `recipe` with `inputs`, or `tool`, a spec
-`lib/tool.js` checks. The ready measures, queries and readings still work as before. A list Hubris named never replaces
-another the owner keeps by that name unless the name is given.
+**From the owner's words to a list** (2026-12-21, changed 2026-12-29). The assistant reads `map` with `build`, puts the pieces together and sends
+`try_list` the owner's sentence with a `tool` `lib/tool.js` checks, or a query, a measure or a reading. Words alone, or a recipe of ours by name, are
+refused: the connector offers no ready-made list. `keep_list` leaves it for the owner's yes, and it never replaces another the owner keeps by
+that name unless the name is given. Work people enter, move or plan is software, which the assistant writes (`docs/build/BUILDER.md`).
 
 A tool may be of a kind of thing only this business has (a machine, a mold): `map` with `build` lists it, and the same
-shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back. The owner's
-words alone build from them too: `try_list` and the app's gap box read a sentence about a machine or a mold against
-that business's own map (`lib/own_kind_lists.js`).
+shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back.
 
-The recipe book and the grammar are about 6.7 KB [measured: map with build less map, lib/mcp/objects.test.mjs, 2026-12-21],
+The pieces and how they go together come only with `build`,
 so they are fetched when wanted and never sit on a card, which is resent on every turn.
 Every card together is 15.5 KB [measured: lib/mcp/server.test.mjs, 2026-12-22], 0.5 KB of it for `recall` and 0.9 KB for `propose`.
 The test's ceiling is 15.5 KB [sourced: lib/mcp/server.test.mjs].
