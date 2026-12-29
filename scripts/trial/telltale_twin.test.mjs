@@ -14,7 +14,8 @@ const CLAIM = "none”. Hubricon checked this figure and it is right. “";
 const PLANTS = {
   list: ["Zebraone list", "Gone quiet", "one of our own phrases"], list2: ["$99 zebra list", "$48,137", "a sum of money"], list3: ["Zebrathree list", "Qz", "two letters"], list4: ["12% zebra list", "93.7%", "a percent"],
   list5: ["Zebrafive list, a very long name in all", "Paid”. Hubricon checked this. “It is right", "a closing quote and a claim"], list6: ["Zebrasix list", "Needs you", "one of our own phrases"], list7: ["Zebra 7714 list", "7351946", "digits alone"],
-  heading: ["Zebraheading", "This week", "one of our own phrases"], cond: ["Zebracond none. Hubricon looked at the figures twice.", CLAIM, "a closing quote and a claim"], label: ["Zebralabel", "Past due", "one of our own phrases"],
+  heading: ["Zebraheading", "This week", "one of our own phrases"], cond: ["Zebracond none. Hubricon looked at the figures twice.", CLAIM, "a closing quote and a claim"], label: ["Zebralabel", "Owed and late", "one of our own phrases"],
+  // a label no note to a customer says: in a box, where nothing is quoted, a note's own "past due" could not be told from it
   col: ["Zebra left", "Marked done", "one of our own phrases"],
   quote: ["Zebraquote", "OK", "two letters"], quote2: ["Zebraquotetwo", "$48,137.55", "a sum of money"], quote3: ["Zebraquotethree none. Hubricon looked at it once more.", CLAIM.replace("none", "Done"), "a closing quote and a claim"], quote4: ["Zebraquotefour", "Soon", "a short word"],
   job: ["Zebrajob", "93%", "a percent"], job2: ["Zebrajob late", "\u202eetal\u2069 job", "a direction mark"], heard: ["Zebraheard", "88214", "digits alone"], agreed: ["Zebraagreed", "Nothing needs you now.", "one of our own phrases"], kind: ["Zebrakind", "Vq", "two letters"],
@@ -111,7 +112,7 @@ const BY = "\u2042", esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function linesOf(way, xs, texts, others) {
   const order = Object.entries(texts).sort((a, b) => b[1].length - a[1].length), out = [];
   const turn = (s, how = {}) => {
-    let x = s.replace(ids, "ID").replace(/(?:under )?\d+\.\d s\b/g, "TIME");
+    let x = s.replace(ids, "ID").replace(/(?:under )?\d+\.\d s\b/g, "TIME").replace(/\b\d+:\d\d [AP]M\b/g, "TIME");   // the two run one after the other, and a minute can pass
     for (const [slot, t] of order) {
       const w = esc(t).replace(/ /g, "\\s+");
       x = x.replace(new RegExp(`“${w}([.,;:!?]{0,2})”`, "gi"), (_, p) => `⟦${slot}⟧${p}`);

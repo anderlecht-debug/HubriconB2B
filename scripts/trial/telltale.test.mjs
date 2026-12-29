@@ -125,7 +125,7 @@ test("what every press answers", async () => {
   const page = (await S()).setup.pages?.[0]?.id;
   if (page) for (const q of [`page=${page}`, `page=${page}&wall=1`, `pages=${page}`]) await owner.screen(q);
   await owner.post({ report: { do: "save", lists: [NAME, LISTS["a query"].name], day: 1 } });
-  for (const q of ["report=1", "report=1&print=1", "report=1&file=1"]) await owner.screen(q);
+  for (const q of ["names=1", "report=1", "report=1&print=1", "report=1&file=1"]) await owner.screen(q);
   for (const [name, what] of [["New on it", "tell"], ["Give it", "give"]]) { const f = { name, about: `l:${NAME}`, what, who: "owner", now: true }; await owner.post({ rule: { do: "look", form: f } }); await owner.post({ rule: { do: "keep", form: f } }); }
   await owner.crawl(["rule=1", "rule=r1", "rule=r1&edit=1", `rule=new&list=${NAME}`], 20);
   const { data: { html = "" } } = await owner.screen(`build=${NAME}`);

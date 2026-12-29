@@ -1431,14 +1431,14 @@ await context.setOffline(true);
       await page.click('.ow-pick button[type="submit"]');
       await page.waitForFunction(() => !document.querySelector(".ow-pick") && /two\.csv wasn't added, and nothing changed\. It has no invoice numbers/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
       check("a file with no invoice numbers and only some of the sales is not added, and nothing changed", (await pegs()) === "55", await pegs());
-      check("Today says both weren't added", /one\.csv and two\.csv weren't added\./.test(await page.locator("[data-waits]").innerText()), await page.locator(APP).innerText());
+      check("Today says both weren't added", /one\.csv and two\.csv weren't added\./.test(await page.locator(".ow-hold[data-waits]").innerText()), await page.locator(APP).innerText());
       await shot("not-added");
       const next = `Invoice No,${bare}\n990004,${who},${day(4)},Made-up peg,6,11,66`;
       await page.locator("input[type=file]").first().setInputFiles([f("four.csv", next)]);
       await page.waitForFunction(() => /1 line/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
-      check("the line stays while no file covers those days", await page.locator("[data-waits]").count() === 1);
+      check("the line stays while no file covers those days", await page.locator(".ow-hold[data-waits]").count() === 1);
       await page.click("[data-wait-out]");
-      await page.waitForFunction(() => !document.querySelector("[data-waits]"), null, { timeout: 60000 });
+      await page.waitForFunction(() => !document.querySelector(".ow-hold[data-waits]"), null, { timeout: 60000 });
       check("let go, the line is gone", (await pegs()) === "55,66", await pegs());
     },
     allow: [/422/],

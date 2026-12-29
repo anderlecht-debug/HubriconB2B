@@ -12,9 +12,11 @@ import { stagesOf } from "../../lib/passage_page.js";
 import { listRows } from "../../lib/work.js";
 import { appOf, listen } from "./serve.mjs";
 
-const RAW = { supplier_bill: ["bills", (r) => [r.supplier, r.bill, r.code, r.what, r.when, r.qty, r.cents]], purchase_order: ["pos", (r) => [r.supplier, r.po, r.code, r.what, r.ordered, r.qty, r.received]], order_line: ["rows", (r) => [r.who, r.invoice, r.code, r.what, r.when, r.qty, r.cents, r.paid, r.due, r.open]] };
+const SOLD = (r) => [r.who, r.invoice, r.code, r.what, r.when, r.qty, r.cents, r.paid, r.due, r.open];
+/** What each kind is made of. A line that gives money back is a return or a credit on the map, and never a line of an order (lib/line_kinds.js). */
+const RAW = { supplier_bill: ["bills", (r) => [r.supplier, r.bill, r.code, r.what, r.when, r.qty, r.cents]], purchase_order: ["pos", (r) => [r.supplier, r.po, r.code, r.what, r.ordered, r.qty, r.received]], order_line: ["rows", SOLD, (r) => !(r.cents < 0)], return: ["rows", SOLD, (r) => r.cents < 0] };
 /** Which line it is, whatever it says now: whose, on which paper and for what, and its day only where the paper has no number. */
-const WHICH = { supplier_bill: (r) => [r.supplier, r.bill || r.when, r.code, r.what], purchase_order: (r) => [r.supplier, r.po || r.ordered, r.code, r.what], order_line: (r) => [r.who, r.invoice || r.when, r.code, r.what] };
+const WHICH = { supplier_bill: (r) => [r.supplier, r.bill || r.when, r.code, r.what], purchase_order: (r) => [r.supplier, r.po || r.ordered, r.code, r.what], order_line: (r) => [r.who, r.invoice || r.when, r.code, r.what], return: (r) => [r.who, r.invoice || r.when, r.code, r.what] };
 const bag = (xs) => { const m = new Map(); for (const x of xs) m.set(x, (m.get(x) ?? 0) + 1); return m; };
 /** How many of these are in one and not in the other, each as often as it is there. */
 const extra = (a, b) => { const left = bag(b); let n = 0; for (const x of a) { const k = left.get(x) ?? 0; if (k) left.set(x, k - 1); else n++; } return n; };
@@ -40,12 +42,12 @@ async function check(co, name, text, o) {
   const A = ["rows", "bills", "pos", "sheet"].some((k) => was[k]?.length) ? ontologyOf(was, day) : null, B = ontologyOf(is, day), at = (k) => `${name}, ${k}`;
   for (const k of said.map.kinds) {
     if (RAW[k.kind]) {
-      const [file, sign] = RAW[k.kind], a = (was[file] ?? []).map((r) => JSON.stringify(sign(r))), b = (is[file] ?? []).map((r) => JSON.stringify(sign(r)));
+      const [file, sign, one = () => true] = RAW[k.kind], of = (x) => (x[file] ?? []).filter(one), a = of(was).map((r) => JSON.stringify(sign(r))), b = of(is).map((r) => JSON.stringify(sign(r)));
       assert.equal(k.now, b.length, at(`${k.kind} now`));
       assert.equal(k.news + k.touched, extra(b, a), at(`${k.kind} new or changed`));
       assert.equal(k.touched, extra(a, b) - Math.max(0, a.length - b.length + k.news), at(`${k.kind} changed`));
       const which = (rows) => (rows ?? []).map((r) => JSON.stringify(WHICH[k.kind](r)));
-      assert.equal(k.news, extra(which(is[file]), which(was[file])), at(`${k.kind} new`));
+      assert.equal(k.news, extra(which(of(is)), which(of(was))), at(`${k.kind} new`));
       const no = k.kind === "supplier_bill" ? "bill" : "po";
       if (k.docs) assert.equal(k.docs.now, new Set(is[file].map((r) => `${r.supplier}|${r[no]}`)).size, at(`${k.kind} papers`));
       continue;
