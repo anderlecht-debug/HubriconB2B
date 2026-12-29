@@ -112,7 +112,7 @@ export const pileJourneys = [
       await page.locator("[data-join-yes='1']").click(); await page.waitForFunction(() => !document.querySelector("[data-join]"));
       check("one yes makes them one, and the invoice one order", before.join() === "4,5" && (await count("Customers")) === "3" && (await count("Orders")) === "4", `${before} then ${await count("Customers")}, ${await count("Orders")}`);
       const drawn = await graph(page).innerHTML();
-      check("a job's link says the word its column does", />for</.test(drawn) && !/goes with/.test(drawn), drawn.match(/om-word[^<]*/g)?.join("|"));
+      check("a job's link says the word its column does", />for</.test(drawn) && />bolt</.test(drawn) && !/goes with/.test(drawn), drawn.match(/om-word[^<]*/g)?.join("|"));
       // Your business
       await page.getByRole("button", { name: "Open Today" }).click(); await page.waitForFunction(() => !document.querySelector("[data-open]"));
       await page.goto(`${url}#business`, { waitUntil: "load" }); await graph(page).waitFor();
