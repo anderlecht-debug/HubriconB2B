@@ -13,7 +13,7 @@ const RULES = /[–—!]|\brecords?\b/i;
 /** The page at both sizes, each settled: a new width draws it again, once, 150 ms after it (assets/owner-app.js). */
 async function atBoth(page, act) {
   for (const size of SIZES) { await page.setViewportSize(size); await page.waitForTimeout(500); await act(`${size.width}`, size); }
-  await page.setViewportSize(SIZES[0]);
+  await page.setViewportSize(SIZES[0]); await page.waitForTimeout(500);
 }
 const graph = (page) => page.locator('[data-stage="map"] .om-graph');
 /** The map, their name on it, whole on the screen with nothing scrolled, and the first thing missing under it with its button. */

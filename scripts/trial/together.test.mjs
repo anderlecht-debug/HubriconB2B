@@ -8,7 +8,7 @@ import { assistant } from "./connector.mjs";
 import { PLANTED } from "./next_files.mjs";
 import { appOf, listen } from "./serve.mjs";
 
-const app = await appOf({ key: "ashgrove", day: 12 }), { server, url } = await listen(app, 0), origin = url.slice(0, -1);
+const app = await appOf({ key: "ashgrove", day: 12, lists: true }), { server, url } = await listen(app, 0), origin = url.slice(0, -1);
 const closing = [server];
 after(() => closing.forEach((s) => { s.closeAllConnections?.(); s.close(); }));
 /** One person signed in at one address: what they ask for, what they send, and a file they watch go through. */
@@ -287,7 +287,7 @@ test("a business with nothing sent has no picture, and its first file is told as
 });
 
 test("a list that can no longer be worked out is named and drawn as held, and one with an earlier version shows that", async () => {
-  const b = await appOf({ key: "ashgrove", day: 12 }), at = await listen(b, 0), base = at.url.slice(0, -1);
+  const b = await appOf({ key: "ashgrove", day: 12, lists: true }), at = await listen(b, 0), base = at.url.slice(0, -1);
   closing.push(at.server);
   const { own } = await b.store.inputs(b.id), query = { table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: 30 }], group_by: [], measures: [], sort: [] };
   const gone = { name: "Old reading", asked: "an old one", every: "day", reading: "gone_reading" };
@@ -333,7 +333,7 @@ test("a file that never arrived is said to be not here, and only once the server
 });
 /** One more business of its own, with a list from their AI waiting. */
 async function another() {
-  const w = await appOf({ key: "ashgrove", day: 12 }), s = await listen(w, 0), at = await signedIn("/", s.url.slice(0, -1)); closing.push(s.server);
+  const w = await appOf({ key: "ashgrove", day: 12, lists: true }), s = await listen(w, 0), at = await signedIn("/", s.url.slice(0, -1)); closing.push(s.server);
   let n = 0;
   const asks = () => { const id = `made-up-${++n}`; w.store.proposed.push({ id, client_id: w.id, status: "waiting", created_at: "2026-06-12T00:00:00Z", change: { action: "keep_list", target: { kind: "list", key: `Big ones ${n}` }, args: { asked: "who spends most", every: "day", query: { table: "accounts", fields: ["account", "spend_usd"], where: [{ field: "spend_usd", op: ">", value: 1000 + n }], group_by: [], measures: [], sort: [], limit: 20 } } } }); return id; };
   const stands = (id) => { const i = w.store.inputsOf[w.id], row = w.store.proposed.find((p) => p.id === id); return { on: (i.own?.rows ?? []).some((o) => o.proposed === `ai:${id}`), told: (i.setup?.ai_answers ?? []).find((x) => x.id === id)?.said ?? null, row: row.status }; };
@@ -387,7 +387,7 @@ test("a log that is down when a file comes in costs nobody the file, and the pag
 });
 
 test("storage that fails just after the lines are saved: the owner is told the lines are saved", async () => {
-  const w = await appOf({ key: "ashgrove", day: 12 }), s = await listen(w, 0);
+  const w = await appOf({ key: "ashgrove", day: 12, lists: true }), s = await listen(w, 0);
   closing.push(s.server);
   const at = await signedIn("/", s.url.slice(0, -1)), put = w.store.putInput, had = w.store.inputsOf[w.id].invoices.rows.length;
   w.store.putInput = async function (id, kind, x) { if (kind === "setup" && x.rows.last_files) throw new Error("made-up: storage is down"); return put.call(this, id, kind, x); };

@@ -124,7 +124,7 @@ export const TOGETHER = [
     },
   },
   {
-    surface: "app", name: "ai-builds", says: "the owner's own AI, over the real connector, builds a list while they watch: it arrives as a draft, they turn it on, change it, put it back and say no, and their AI is told each time",
+    surface: "app", name: "ai-builds", world: { lists: true }, says: "the owner's own AI, over the real connector, builds a list while they watch: it arrives as a draft, they turn it on, change it, put it back and say no, and their AI is told each time",
     allow: [/^40[19] \/api\/owner$/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, lists = async () => ((await store.inputs(id)).own ?? []).map((o) => o.name), NAME = "Owed over a month";

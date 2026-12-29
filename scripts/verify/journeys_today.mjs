@@ -47,7 +47,7 @@ const IN_SIGHT = () => {
 
 export const TODAY = [
   {
-    surface: "app", name: "today-slow", says: "on a slow line two rows answered one after the other are both kept, a button pressed twice counts once, and going back is as it was left; an answer lost on the way is asked about, never guessed",
+    surface: "app", name: "today-slow", world: { lists: true }, says: "on a slow line two rows answered one after the other are both kept, a button pressed twice counts once, and going back is as it was left; an answer lost on the way is asked about, never guessed",
     allow: [/ERR_FAILED/, /Failed to load resource/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, handled = async () => ((await store.inputs(id)).setup.handled ?? []);
@@ -106,7 +106,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-kept", says: "one that wasn't kept is named and stays until it is read, though a later one goes through; a step in their own software whose answer was lost can still be taken back",
+    surface: "app", name: "today-kept", world: { lists: true }, says: "one that wasn't kept is named and stays until it is read, though a later one goes through; a step in their own software whose answer was lost can still be taken back",
     allow: [/ERR_FAILED/, /Failed to load resource/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, post = (r) => r.request().method() === "POST" && r.request().postDataJSON?.(), fails = page.locator("[data-td-failed]");
@@ -161,7 +161,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-price", says: "a price that isn't one is refused in a plain sentence, one ten times off waits for a yes, and both answers to a bill that looks billed twice, or a price that looks wrong, can be taken back",
+    surface: "app", name: "today-price", world: { lists: true }, says: "a price that isn't one is refused in a plain sentence, one ten times off waits for a yes, and both answers to a bill that looks billed twice, or a price that looks wrong, can be taken back",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, setup = async () => (await store.inputs(id)).setup;
       await page.goto(`${url}/#home`, { waitUntil: "load" });
@@ -196,7 +196,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-fits", says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Build",
+    surface: "app", name: "today-fits", world: { lists: true }, says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Build",
     async go({ page, url, world, check, shot }) {
       const own = (await world.app.store.inputs(world.app.id)).own.filter((o) => o.every !== 0).map((o) => o.name);
       for (const [width, height] of [[1280, 800], [1440, 900]]) {

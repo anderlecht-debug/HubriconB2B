@@ -13,7 +13,7 @@ import { ourWords } from "../../lib/our_words.js";
 import { O, hands } from "./telltale_hands.mjs";
 import { appOf } from "./serve.mjs";
 
-const app = await appOf({ key: "ashgrove", day: 12 }), { store, id } = app, S = () => store.inputs(id);
+const app = await appOf({ key: "ashgrove", day: 12, lists: true }), { store, id } = app, S = () => store.inputs(id);
 const ways = new Set(), faults = [], asked = { params: new Set(), press: new Set() }, broke = [], ran = [];
 let values = [];
 /** Every text their AI is made to write below, whole: a mark has to stand on all of it. */

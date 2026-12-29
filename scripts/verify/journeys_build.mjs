@@ -19,7 +19,7 @@ const NARROW = () => {
 
 export const BUILD = [
   {
-    surface: "app", name: "build-walk", says: "an owner opens a list they have, moves two controls and sees the rows change, turns that on, finds it on Today, says a change, turns that on, and puts the version before back",
+    surface: "app", name: "build-walk", world: { lists: true }, says: "an owner opens a list they have, moves two controls and sees the rows change, turns that on, finds it on Today, says a change, turns that on, and puts the version before back",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, NAME = "Suppliers that went up", kept = async () => (await store.inputs(id)).own.find((o) => o.name === NAME);
       await world.app.keep({ name: NAME, asked: "Suppliers put prices up and I only see it when the bill comes. Tell me when one goes up.", recipe: "supplier_rises", inputs: {}, every: "monday" });
@@ -62,7 +62,7 @@ export const BUILD = [
     },
   },
   {
-    surface: "app", name: "build-labels", says: "no label in Build's left column is narrower than its own longest word, at 1440 and at 1280",
+    surface: "app", name: "build-labels", world: { lists: true }, says: "no label in Build's left column is narrower than its own longest word, at 1440 and at 1280",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
       await world.app.keep({ name: "Quotes and what they became", asked: "which quotes turned into orders", recipe: "quotes", inputs: {} });
