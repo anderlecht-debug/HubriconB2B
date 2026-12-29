@@ -19,7 +19,6 @@ import { COMPANIES } from "./companies.mjs";
 import { importInvoices } from "../../lib/importer.js";
 import { importBills } from "../../lib/bill_import.js";
 import { proposeForGaps } from "../../lib/own_propose.js";
-import { nearestTo } from "../../lib/nearest.js";
 
 /** What was meant, then the sentences. a: said at the wholesaler (Ashgrove); c: at the maker (Corvale). */
 export const TAUGHT = [
@@ -204,7 +203,7 @@ export function hear(set, files) {
   return set.map(([meant, at, words], i) => {
     const { inputs, asOf } = withQuote(files[at]), p = proposeForGaps({ inputs, asOf, gaps: [{ id: `g${i}`, words }] })[0] ?? null;
     const got = p ? kindOf(p.own) : null;
-    return { words, meant, got, near: p ? [] : nearestTo({ words }, { inputs, asOf }).filter((x) => x.own).map((x) => kindOf(x.own)), name: p?.name ?? null, guess: Boolean(p?.guess), as: got === meant ? "right" : got == null ? "nothing" : "another" };
+    return { words, meant, got, name: p?.name ?? null, guess: Boolean(p?.guess), as: got === meant ? "right" : got == null ? "nothing" : "another" };
   });
 }
 export const count = (rows) => ({ said: rows.length, ...Object.fromEntries(["right", "another", "nothing"].map((k) => [k, rows.filter((r) => r.as === k).length])) });
@@ -216,9 +215,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === here) {
     const rows = hear(set, files), built = rows.filter((r) => r.meant), not = rows.filter((r) => !r.meant);
     const a = count(built), b = count(not);
     console.log(`${name}: of ${a.said} sentences asking for something the book builds, ${a.right} heard right, ${a.another} as another thing, ${a.nothing} as nothing; of ${b.said} asking for something it does not build, ${b.right} heard as nothing, ${b.another} as something; ${rows.filter((r) => r.as === "another" && !r.guess).length} wrong ones claimed, the rest asked back as a guess`);
-    // what the app shows for a sentence the ear makes nothing of (lib/nearest.js)
-    const asked = built.filter((r) => !r.got);
-    if (asked.length) console.log(`  of the ${asked.length} heard as nothing, the right list is among the three shown in ${asked.filter((r) => r.near.includes(r.meant)).length}`);
     if (process.argv.includes("--misses") && name === "taught") for (const r of rows) if (r.as !== "right") console.log(`  meant ${r.meant ?? "nothing"}, got ${r.got ?? "nothing"}: ${r.words}`);
   }
 }

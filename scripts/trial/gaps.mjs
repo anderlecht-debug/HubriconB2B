@@ -36,7 +36,6 @@ import { importBills } from "../../lib/bill_import.js";
 import { memoryStore } from "../../lib/agent_store.js";
 import { MAX_SHOWN, ownResult, ownSaid, readOwn } from "../../lib/own.js";
 import { keepProposal, proposeForGaps, proposeLists, regularItems } from "../../lib/own_propose.js";
-import { nearestTo } from "../../lib/nearest.js";
 import { sayGap } from "../../lib/owner_gaps.js";
 import { nameSaid } from "../../lib/notes.js";
 import { MAX_ROWS, runQuery } from "../../lib/model.js";
@@ -173,7 +172,7 @@ export const GAPS = {
         query: { table: "orders", where: [{ field: "date", op: ">=", value: "90 days ago" }], group_by: ["account"], measures: [{ op: "sum", field: "total_usd" }], sort: [{ by: "sum_total_usd", dir: "desc" }] } }) },
     { id: "quotes", when: 6, problem: "reports",
       said: "I send quotes out of Word and never find out which ones turned into orders.",
-      fits: (o) => o.recipe === "quotes", kept: "somewhere to keep each quote",
+      fits: (o) => o.recipe === "quotes",
       short: "No file carries a quote: the owner logs each one on the customer's page, and until one is logged it shows nothing.",
       spec: (g) => ({ name: "Quotes and what they became", asked: g.said, recipe: "quotes", every: "monday" }) },
   ],
@@ -300,9 +299,7 @@ export async function runGaps({ company, seed = 101, format = "full", months = M
         const heard = alone.some((p) => g.fits(p.own)) ? "the thing meant" : alone.length ? "another thing" : "nothing";
         // and said in the signed-in app (lib/owner_gaps.js), where a gap can be said any day: the list made ready from it
         const made = proposeForGaps({ inputs, asOf, gaps: [sayGap([], g.said, at).gap] })[0] ?? null;
-        // an ask for what nobody has entered yet is answered with software to keep it in, not with an empty list
-        const kept = !made && g.kept && nearestTo({ words: g.said }, { inputs, asOf })[0]?.kind === "software";
-        const inApp = kept ? { name: "Software of its own", software: true, meant: true, needs: g.kept } : made ? { name: made.name, meant: Boolean(g.fits(made.own)), needs: made.needs ?? null } : null;
+        const inApp = made ? { name: made.name, meant: Boolean(g.fits(made.own)), needs: made.needs ?? null } : null;
         const hand = readOwn(g.spec(g, c), { rows: inputs.rows });
         const row = { id: g.id, when: g.when, problem: g.problem, said: g.said, heard, heard_as: alone.map((p) => p.name), in_app: inApp, on_call: mine ? mine.name : null, by_another_answer: lucky ? lucky.name : null,
           hand: hand.own ? ownSaid(hand.own) : null, refused: hand.say ?? null, short: g.short ?? null, weeks: {} };
@@ -399,7 +396,7 @@ if (main && process.argv[2] === "--one") {
       console.log(`\n[${typeof g.when === "string" ? `call, ${g.when}` : `month ${g.when}`}] ${g.problem}: "${g.said}"`);
       console.log(`  word rules, given this sentence alone: built ${g.heard}${g.heard_as.length ? ` (${g.heard_as.join(", ")})` : ""}`);
       console.log(`  ${typeof g.when === "string" ? `on the call: ${g.on_call ? `the product built it (${g.on_call})` : g.by_another_answer ? `not from this answer; the list it made from another answer serves it (${g.by_another_answer})` : "the product did not build it"}`
-        : `said in the app: ${g.in_app?.software ? `software of its own is the answer, and it needs ${g.in_app.needs}` : g.in_app ? `a list is ready, ${g.in_app.meant ? "the thing meant" : "another thing"} (${g.in_app.name})${g.in_app.needs ? `, and it needs ${g.in_app.needs}` : ""}` : "heard, kept as said, nothing built"}`}`);
+        : `said in the app: ${g.in_app ? `a list is ready, ${g.in_app.meant ? "the thing meant" : "another thing"} (${g.in_app.name})${g.in_app.needs ? `, and it needs ${g.in_app.needs}` : ""}` : "heard, kept as said, nothing built"}`}`);
       console.log(`  from the parts, by hand: ${g.hand ?? `refused: ${g.refused}`}${g.short ? ` Short of what was said: ${g.short}` : ""}`);
       if (needs) console.log(`  it shows nothing: it needs ${needs}`);
       else if (who && by(who, (r) => r.shown_right) != null) {

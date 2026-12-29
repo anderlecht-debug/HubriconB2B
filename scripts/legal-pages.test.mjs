@@ -218,7 +218,7 @@ const PROVIDERS = {
   Resend: ["lib/tool_email.js", /api\.resend\.com/],
   "Your browser's push service": ["lib/push.js", /./],
   Stripe: ["lib/checkout.js", /stripe/i],
-  Anthropic: ["lib/ai_build.js", /anthropic|claude-/i, "api/owner.js", /@anthropic-ai\/sdk/],
+  Anthropic: ["lib/paper_read.js", /anthropic|claude-/i, "api/owner.js", /@anthropic-ai\/sdk/],
   GitHub: [".github/workflows/operator.yml", /cron/],
 };
 /** Companies a page could name by habit. None may appear outside the policy's table. */

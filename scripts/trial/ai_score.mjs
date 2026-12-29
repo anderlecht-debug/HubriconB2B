@@ -6,7 +6,7 @@
  *   node scripts/trial/ai_score.mjs                    where each step stands, and what the product does with no model.
  *                                                      Free: no model is called
  *   node scripts/trial/ai_score.mjs --cases            the same, and every case with its mark
- *   node scripts/trial/ai_score.mjs --run builder      asks the model every case and records the score. It spends on
+ *   node scripts/trial/ai_score.mjs --run columns      asks the model every case and records the score. It spends on
  *                                                      ANTHROPIC_API_KEY, so it waits for Hagen's yes
  *        --max-usd 5     required with --run: the most it may spend. An ask starts only when its worst case still fits
  *        --runs 3        how many times each case is asked (a model does not answer the same way every time). A run that

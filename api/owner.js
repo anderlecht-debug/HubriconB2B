@@ -21,7 +21,7 @@ const deps = async () => {
   const db = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY
     ? createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } }) : null;
   const key = stripeKey(process.env);
-  // Hubris's builder (lib/ai_build.js) runs on Hagen's own key only when HUBRIS_BUILDER is exactly "on": the key alone
+  // the AI that reads a paper (lib/paper_read.js) runs on Hagen's own key only when HUBRIS_BUILDER is exactly "on": the key alone
   // may already be set for other work, and nothing spends without his yes
   const aiKey = process.env.HUBRIS_BUILDER === "on" ? process.env.ANTHROPIC_API_KEY : null;
   // the AI that says which column is which (lib/ai_columns.js) has a switch of its own, off until it has been scored

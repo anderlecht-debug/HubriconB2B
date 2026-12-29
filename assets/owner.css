@@ -1783,7 +1783,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-app .ow-home .ow-line { max-width: 90ch; }
 .ow-app .ow-home .ow-said:empty { display: none; }
 
-/* Today's gaps (lib/gaps_card.js): the control room Hagen chose, rows on the left, the open one on the right */
+/* Today's gaps: the control room Hagen chose, rows on the left, the open one on the right */
 .gp-b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); border-bottom: 1px solid var(--rule); }
 .gp-l { min-width: 0; border-right: 1px solid var(--rule); }
 .gp ul { margin: 0; padding: 0; list-style: none; }

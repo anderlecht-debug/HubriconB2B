@@ -13,16 +13,14 @@
  * list that is not what was asked is said to be sure (0.6 and over), because then nobody asks again.
  *
  *   node scripts/trial/own_kinds.mjs             each set: right, another list, nothing (about 2 seconds)
- *   node scripts/trial/own_kinds.mjs --misses    each miss, by its sentence, but for the even positions of `roundabout`:
- *                                                the AI builder's scored test holds those back (scripts/trial/ai/own_kinds.mjs)
+ *   node scripts/trial/own_kinds.mjs --misses    each miss, by its sentence, but for the even positions of `roundabout`
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { proposeForGaps } from "../../lib/own_propose.js";
+import { SURE_ENOUGH, proposeForGaps } from "../../lib/own_propose.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { runTool } from "../../lib/tool.js";
-import { SURE } from "../../lib/ai_build.js";
 
 export const SETS = JSON.parse(readFileSync(new URL("./own_kinds.json", import.meta.url), "utf8"));
 SETS.roundabout.businesses = SETS.practice.businesses;
@@ -57,7 +55,7 @@ export function score({ businesses, sentences }) {
 }
 /** The lists said with enough sureness that nothing asks again, and how many of them are not what was asked. */
 export function surely(rows) {
-  const sure = rows.filter((r) => r.name && r.sure >= SURE);
+  const sure = rows.filter((r) => r.name && r.sure >= SURE_ENOUGH);
   return { said: sure.length, wrong: sure.filter((r) => r.as !== "right").length, wrongOfTheirs: sure.filter((r) => r.as !== "right" && r.got).length };
 }
 export function count(rows) {

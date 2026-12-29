@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { INTENTS } from "../../lib/own_intents.js";
 import { hears, teach } from "../../lib/ear.js";
-import { SURE } from "../../lib/ai_build.js";
+import { SURE_ENOUGH } from "../../lib/own_propose.js";
 import { COMPANIES } from "./companies.mjs";
 import { KEPT, TAUGHT, count, hear, inputsOf } from "./ear.mjs";
 
@@ -44,5 +44,5 @@ test("the same words are heard the same way each time, and what it never met is 
   const again = teach(said), words = "He drags his feet every single month before he pays";
   assert.deepEqual(again(words), hears(words));
   const odd = hears("Zebra marmalade perpendicular");
-  assert.ok(odd.key === null || odd.sure < SURE, JSON.stringify(odd));
+  assert.ok(odd.key === null || odd.sure < SURE_ENOUGH, JSON.stringify(odd));
 });
