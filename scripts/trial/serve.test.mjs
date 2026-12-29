@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { appOf, listen } from "./serve.mjs";
 
-const app = await appOf({ key: "ashgrove", day: 12 });
+const app = await appOf({ key: "ashgrove", day: 12, built: null });   // software their Claude writes is switched off, as it is until it is released
 const { server, url } = await listen(app, 0);
 after(() => server.close());
 const at = (p) => url.slice(0, -1) + p;
