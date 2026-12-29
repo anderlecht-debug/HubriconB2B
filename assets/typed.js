@@ -56,15 +56,15 @@ function byThem(st, { value: v, at, put, number }) {
   const { mid, by } = turned(st, v, mine, at ?? undefined), step = number && put === null && st.v !== "" && Math.abs(Number(v) - Number(st.v)) <= 1, odd = !step && mid !== "" && !mine(mid) && /[\p{L}\p{N}]/u.test(mid); return { v, by, base: odd ? null : st.base };
 }
 
-/** Which values each stand in a box of their own: first those whose box goes by the property's name, then the others as they come. */
-function filledIn(list, boxes) {
+/** Which values each stand in a box of their own: first those whose box goes by the property's name, then the others as they come. took(box): it has said so of one. */
+function filledIn(list, boxes, took) {
   const out = list.map(() => ({})), howOf = (b, was, v) => (b.pick && typeof v !== "boolean" ? "pick" : b.its === null ? "over" : !b.its ? "own" : b.base !== null && isIn(was, { value: b.base, says: null, on: null, pick: false, form: true }) ? "over" : "mixed"), left = new Set(boxes), all = list.flatMap((o, i) => (o?.values && typeof o.values === "object" ? Object.keys(o.values).filter((p) => !(o.was && typeof o.was === "object" && own(o.was, p) && o.was[p] === o.values[p])).map((p) => ({ i, p, v: o.values[p], was: o.was && typeof o.was === "object" && own(o.was, p) ? o.was[p] : null })) : []));
-  for (const byName of [true, false]) for (const x of all) { if (x.done) continue; const b = [...left].find((y) => (!byName || y.name === x.p.toLowerCase()) && isIn(x.v, { ...y, form: true })); if (b) { x.done = true; left.delete(b); out[x.i][x.p] = howOf(b, x.was, x.v); } }
+  for (const byName of [true, false]) for (const x of all) { if (x.done) continue; const b = [...left].find((y) => (!byName || y.name === x.p.toLowerCase()) && isIn(x.v, { ...y, form: true })); if (b) { x.done = true; left.delete(b); took(b); out[x.i][x.p] = howOf(b, x.was, x.v); } }
   return out;
 }
 
 export function typing() {
-  const boxes = new Map(), stood = new Map();
+  const boxes = new Map(), stood = new Map(), told = new WeakSet();   // told: the boxes that said how a value was put in, and say no more of it until they are filled again
   /** null: whoever told of the box doesn't say how it came to hold this. */
   const madeOf = (b) => {
     if (typeof b.stood !== "string" || typeof b.on === "boolean" || b.pick === true) return { its: null };
@@ -78,7 +78,7 @@ export function typing() {
       if (boxes.size > MOST) boxes.delete(boxes.keys().next().value);
     },
     of(ops) {
-      const list = Array.isArray(ops) ? ops.slice(0, 200) : [], typed = list.map(() => []), used = [], how = filledIn(list, [...boxes.values()]), hands = how.map((x) => Object.keys(x).filter((p) => x[p] !== "mixed")), open = new Set(list.flatMap((o, i) => (["add", "edit"].includes(o?.do) && o.values && typeof o.values === "object" ? [i] : [])));
+      const list = Array.isArray(ops) ? ops.slice(0, 200) : [], typed = list.map(() => []), used = [], took = [], how = filledIn(list, [...boxes.values()].filter((b) => !told.has(b)), (b) => { took.push(b); told.add(b); }), hands = how.map((x) => Object.keys(x).filter((p) => x[p] !== "mixed")), open = new Set(list.flatMap((o, i) => (["add", "edit"].includes(o?.do) && o.values && typeof o.values === "object" ? [i] : [])));
       while (open.size && boxes.size) {
         let best = null;
         for (const i of open) {
@@ -93,7 +93,7 @@ export function typing() {
         if (!best) break;
         open.delete(best.i); typed[best.i] = best.hits.map(([p]) => p); for (const [, id] of best.hits) { used.push([id, boxes.get(id)]); boxes.delete(id); }
       }
-      return { typed, hands, how, back: () => { for (const [id, b] of used) if (!boxes.has(id)) boxes.set(id, b); } };
+      return { typed, hands, how, back: () => { for (const b of took) told.delete(b); for (const [id, b] of used) if (!boxes.has(id)) boxes.set(id, b); } };
     },
   };
 }

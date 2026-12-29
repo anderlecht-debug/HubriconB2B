@@ -116,7 +116,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
   that a press changes, with nothing typed, stays an example.
 - **What this can't tell**: what code does within 2 seconds of a press that was for something else counts as following it. That is why every value is shown.
   An AI that has the owner's own browser and presses in it is the owner, as far as the server knows; the guide tells their Claude never to do that and gives
-  it the place above. And a box that a piece fills itself and a person then types one letter into holds what they typed.
+  it the place above. And in a draft a box that a piece fills itself and a person then types one letter into holds what they typed. Beside hidden money it doesn't
+  ("Who put it in", below).
 - **Turn it on asks whether to keep what is theirs**, with the counts: what they entered, the lines of each sheet, and the examples they changed. Examples stay
   behind. One that something of theirs names is asked about, keep it or leave it, and nothing goes on until they have said. One that somebody changed
   meanwhile, or whose name is taken, is left out and counted out loud.
@@ -143,8 +144,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
     from a role.
   - It is judged by the people on the owner's list and what each of them sees, not by what their role usually sees, and asked again at every
     open and every call. The server refuses them. The page only says so.
-- **The owner opens it to somebody by name**, in one press, under the words that say what could happen: "This software can read costs, and it could
-  write one into a note Sam can read." That is kept on the piece (`let_in`) for exactly the fields named then, and for the role and sight that
+- **The owner opens it to somebody by name**, in one press, under the words that say what could happen: "This software can read costs. A box you tick
+  for Sam could hold a figure worked out from one." That is kept on the piece (`let_in`) for exactly the fields named then, and for the role and sight that
   person had.
   - A version that reads another money field closes it to them again. Turn it on says so before the press, by name, with a tick that opens it.
   - **"See it as Sam"** stands in that box, and beside the standing line afterwards. It is the piece as that very person would have it, with what is hidden from
@@ -187,32 +188,44 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
     note is its code's own, and so is all that was saved before notes were kept (2026-12-24):** in a property the owner left unticked it is hidden, what people typed there then too, until the
     owner ticks it or it is typed again as something else. One property of one thing keeps 200 notes. Past that, money is noted for the whole box, and what a person types there counts as the code's.
   - **A copy goes with its price** (`lib/built/hidden.js`, on every save, on the server). A value that holds the words of a box with money in it, or its figure said as money, is noted as a repeat in any
-    kind and any piece, whether a person or the code wrote it, and is hidden while that money is. So is a whole thing copied, small numbers included. It is held only against money in this business that whoever saves can read, so
+    kind and any piece, whether a person or the code wrote it, and is hidden while that money is. A cost or price in the owner's own files counts the same, in a piece that reads it (`lib/built/book_money.js`). So is a whole thing copied, small numbers included. It is held only against money in this business that whoever saves can read, so
     nobody learns from it that a guess was right. "PO 7319" and "7319 pcs" are no copy. A figure with nothing beside it is one from a thousand up, or with cents. The owner can show the copies in one place by themselves:
     that speaks of those there are, and ends when the price is hidden again. The name a thing goes by can't carry the
     figure while it is hidden: everybody reads it, so that save is refused and says why. A bare number is refused too ("J1 7500") where it is hidden money of that thing, of what it is made from, or of what the name
     names. A name in a sheet isn't refused, nor one a thing had before its price was typed or hidden. **Not found:** a small bare price typed by itself somewhere else, and one said another way ("7.3k", in words).
   - **What the code writes beside hidden money is hidden by default**, as no search finds every way to say a price. In a save that writes
-    hidden money, or is made from or linked to something that holds it, each number and each line of words the code wrote is hidden, matching or not, until the owner answers the question below. Left
-    alone: what a person typed or picked in that very box (`hands`, which says it value by value: a price typed once and saved in two places was typed in one; a save that says nothing is the code's own),
+    hidden money, or is made from or linked to something that holds it, each number and each line of words the code wrote is hidden, matching or not, until the owner answers the question below.
+    **In a piece that reads a cost or price from the owner's files, that is every save**, near the item or not: hidden from whoever may not see that cost, and read by whoever may. The same goes for a piece that reads what such a piece wrote, through any number of them (`booksIn` in `manifest.js`). Left
+    alone: what a person put in that very box (next line; said value by value: a price typed once and saved in two places was typed in one; a save that says nothing is the code's own),
     dates, times, choices, links, yes or no, our own numbering, and what staff read
     already: words that repeat, whole and to the letter, a box they read on what the save is made from or names, and a number they read on the thing that holds the money, for as long as they may read it there. Part of a box, or two put
     together, isn't that. Nor is it where a piece shows them what was written and not where it stood before. What their own screen writes is theirs to read as well, as nothing hidden could be in
     it, until the owner hides something more: what it wrote before then could hold that. A repeat of hidden money stays hidden all the same.
+  - **Who put it in: only what a person puts in counts as typed** (`how` in `assets/typed.js`, `whose` in `lib/built/bridge.js`). The frame says of each box what stood in it, what of that was selected and what went in, and the page
+    keeps which of its letters are the person's. All of them theirs: read. **Anything in it that the piece put there**, before they came to the box, between two letters or as they typed: the code's. **Added to what is kept there**: it goes by
+    what was there, so words added to a line its code wrote are hidden as that line is, and words added to their own are read. Written afresh over what its code wrote, it is theirs only where the server finds nothing of the old value left in it
+    (a figure, a number in words, three words together: `leftIn` in `hidden.js`). A pick from what the piece offers is theirs unless it holds a figure that could be money. A page that doesn't say is taken as "added to". A box says so of one save, and of no other until it is filled again.
+  - **They are told as they save.** Where somebody who may open the piece can't read what a person just put in, the page says so once after "Kept.": "Sam can't see the note you put in, because it holds what your software wrote." It names nobody to
+    anybody but the owner, and gives no reason that tells the person saving of money they may not see. In a draft nothing is said, as nobody else reads it, nor of somebody the piece is closed to, which stands above it.
   - **One question settles it.** The box that opens a piece to somebody who may not see money lists by property what its code writes there (`besideIn` in `manifest.js`): "Its code writes these
-    beside prices. Which may Sam read?" Ticked at the start: a number whose unit says it counts something other than money. Not ticked: any other number, and all words. One press answers all of it.
+    beside costs. Which may Sam read?", or beside prices, or both. It is asked too where Sam reads those lines in another piece. Ticked at the start: a number whose unit says it counts something other than money. Not ticked: any other number, and all words. One press answers all of it.
     **Left unticked, all that its code writes there is hidden, near a price or not**: a log line saved by itself, a note saved first and linked later. What a person typed there is read as before.
     The answer is kept on the property, holds for what was written and what will be, goes along to the next version while the property means the same, and is changed on the standing line. A
     property that is new is asked about, and only that. Until it is answered, the rule above holds, and a line written far from any price is read. **Ticked or not, a value that repeats hidden money beside it stays hidden**, of any size.
-    Measured on nine example pieces (17 saves, 44 values their code writes, links left out): of those warehouse staff need, 13 hidden before the answer, 2 after one press with the ticks as offered, both of them words.
+    A closed piece says both on the screen, each with its own press: whom it is closed to, and what of its code's they may read once it is open.
+    Counted on twenty saves in the shape nine example pieces make them, three of them edit forms (`lib/built/lost.test.mjs`): of the values warehouse staff work from, 17 are hidden before the answer and **3 after one press with the ticks as offered**, all words:
+    a customer's name its code spelled another way, a lot its code added to a list of lots, and a note its code wrote that a person added to. In a piece that reads a cost from the files it is 18 and the same 3. The test fails if a fourth is lost.
   - **What a tick lets through:** a figure worked out from a price and put in a count that is ticked (half of it, in thousands, in cents, a dollar more). So a ticked property is the owner's word that its code
-    puts no such figure there. Asked or not, a date can carry a figure, a price spelled out in a name
+    puts no such figure there. The same holds for a cost in the files. Asked or not, a date can carry a figure, a price spelled out in a name
     ("seventy three hundred") isn't found, and nor, in a ticked property, is a total or a price under a thousand written on something linked to nothing that holds the money. Words its code puts in a link that names nothing are hidden
     only beside a price, as links are not asked about. A number that became money in a later version was no money when it was copied, so those copies are hidden only where the property is unticked. The other way, money whose list is taken out counts as hidden,
     so its copies elsewhere are hidden from staff until it is put back or the owner shows them.
   - **The owner's answer stands above the piece**, with whom it is hidden from and a button to change it at any time (`do: "cash"`, theirs alone). It is about the sheet it was given for: another that
     brings money asks again. It is kept with the version, and goes along to the next one and back to the one before. Show and Hide are about the same boxes, those of every sheet, and what is said
     after the press counts them, and the boxes elsewhere that repeat them or were written from them, by where they are.
+  - **What this can't tell:** whether a person was led to put a figure in. A piece that shows somebody who sees costs "type 4901 here" gets what they typed, as theirs. An order or a choice its code makes (which line comes first, which step it is at, which day)
+    is read by everybody and can carry a little.
+    Money typed into software isn't followed as far as a cost from the files: before the question is answered, a line written far from it is read.
   - **What it doesn't do:** money typed by hand into words isn't looked at, unless it is a copy of a hidden one. "45 an hour", "5k", "73 pounds", "73 kr", a sum in words and a number by itself aren't found, and the screens where the owner answers
     say so. A single box hidden this way doesn't close the piece. A whole column does: it is closed to whoever may not see money until the owner answers, or opens it to them by name.
 - **A figure written into the code** (`lib/built/figures.js`). At write and at Turn it on, the code of a piece open to anyone who doesn't see costs is
