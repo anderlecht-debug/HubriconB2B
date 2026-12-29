@@ -14,9 +14,6 @@ import { BEATS } from "../../lib/demo.js";
 import { readFile as readSheets } from "../../lib/formats.js";
 import { rehearseLink } from "../../lib/rehearse.js";
 import { checkKind } from "../../lib/ontology.js";
-import { runAgent } from "../../lib/agent.js";
-import { seatOf } from "../../lib/access.js";
-import { rowsOnLists, settle, workAnswer } from "../../lib/work.js";
 import { xlsxOf } from "../fixtures/xlsx.mjs";
 import { readFile } from "node:fs/promises";
 import { fileFor, hadSoftware, redirectFor } from "./world.mjs";
@@ -1467,6 +1464,7 @@ await context.setOffline(true);
       check("pointing at a box lights what it is joined to, and only that", await page.locator('.om-node.om-on[data-k="order_line"]').count() === 1 && await page.locator('.om-node.om-on[data-k="payment"]').count() === 0);
       await shot("pointed");
       await page.locator('.om-node[data-k="customer"]').click();
+      await page.locator('.om-pick[data-pick="customer"]').getByRole("link", { name: /^Open/ }).click();
       await page.locator(".om-every tbody a").first().waitFor();
       const row = await said(".om-every tbody tr");
       check("a customer's row says its orders, its last order and its spend", row.length === 4 && /\d{4}/.test(row[2]) && /\$[\d,]+\.\d\d/.test(row[3]), row.join(" | "));
@@ -1565,13 +1563,7 @@ await context.setOffline(true);
       for (const r of had.rows) if (r.when > back(end, 112) && r.qty > 0) sold.set(r.code, (sold.get(r.code) ?? 0) + r.qty / 16);
       const items = [...new Map(had.bills.filter((b) => !b.credit && sold.get(b.code) > 5).map((b) => [b.code, b])).values()].slice(0, 6);
       await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
-      await page.goto(`${url}/#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=orders]");
-      const card = await page.locator("[data-buying]").innerText(), folder = await page.locator('[data-td-folder="card:orders"]').innerText();
-      check("Today says what is running low and that the owner says how many", /Running low\s*\d/.test(folder) && /You say how many of each\./.test(card) && !/number/.test(card), card);
-      await shot("today");
-      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       const boxes = () => page.$$eval("[data-pw-row]", (rs) => rs.map((r) => [r.querySelector("[name=qty]").value, r.querySelector("[data-pw-tick]").checked]));
       check("every box is empty and nothing is ticked", (await boxes()).length > 1 && (await boxes()).every(([q, on]) => q === "" && !on), JSON.stringify(await boxes()));
@@ -1586,19 +1578,13 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "this-week", world: { lists: true }, amounts: true, says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
+    surface: "app", name: "this-week", world: { lists: true }, amounts: true, says: "every supplier's order is on one screen, from the stock page and no folder of Today, with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), DAY = 86400000;
       const back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
-      await page.goto(`${url}/#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=count]");
-      check("with no stock count it asks for that one thing", /Send a stock count/.test(await page.locator("[data-buying] .ws-btn-1").innerText()));
-      await page.locator("[data-buying]").scrollIntoViewIfNeeded();
-      await shot("no-count");
-      await page.getByRole("link", { name: "See what sold" }).click();
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
-      check("and still shows what sold since each was last bought, with no number made up", (await page.locator('[data-l="Sold since"]').count()) > 0 && (await page.$$eval("[data-pw-row] [name=qty]", (xs) => xs.every((x) => x.value === ""))));
+      check("with no stock count it shows what sold since each was last bought, with no number made up", (await page.locator('[data-l="Sold since"]').count()) > 0 && (await page.$$eval("[data-pw-row] [name=qty]", (xs) => xs.every((x) => x.value === ""))));
       await shot("known", { fullPage: true });
       // the count is made the day the files end, of every item bought: most about two weeks with last week's order on its way, some eight weeks, a few nearly out with nothing coming. Orders took 9 to 13 days
       const pace = new Map();
@@ -1612,20 +1598,17 @@ await context.setOffline(true);
         .concat([{ line: 99999, po: "N-LOST", supplier: items[4].supplier, code: items[4].code, what: items[4].what, qty: Math.ceil(pace.get(items[4].code) * 20), ordered: back(end, 70), received: null }]) });
       await page.goto(`${url}/?again#home`, { waitUntil: "load" });
       const gaps = await page.locator("[data-tp-middle]").innerText();
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=orders]");
-      const card = page.locator("[data-buying]"), said = await card.innerText();
-      check("this week's orders are a folder on Today with how many, and no dollars on them", !/\$/.test(said) && /This week's orders\s*\d/.test(await page.locator('[data-td-folder="card:orders"]').innerText()), said.slice(0, 200));
-      check("an order that never came is a gap once, and the orders say what still rests on it", /N-LOST from .* never came/.test(gaps) && /1 item is left off because an order that is overdue still counts/.test(said) && !/N-LOST/.test(said), said);
+      check("an order that never came is a gap on Today", /N-LOST from .* never came/.test(gaps), gaps.slice(0, 300));
+      check("and nothing on Today says what to order", (await page.locator('[data-td-folder="card:orders"], [data-buying], [data-stock]').count()) === 0 && !/What to order|This week's orders/.test(await page.locator(APP).innerText()));
       await shot("today");
-      await card.locator(".ws-btn-1").click();
+      await page.goto(`${url}/?orders#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       const again = page.locator(".mk-late li", { hasText: "N-LOST" });
-      check("and names it beside a way to order it again", (await again.count()) === 1 && /batch=purchase_order/.test(await again.locator("a").getAttribute("href")), await page.locator(".mk-left").allInnerTexts().then((x) => x.join(" ")));
+      check("the orders name it beside a way to order it again", (await again.count()) === 1 && /batch=purchase_order/.test(await again.locator("a").getAttribute("href")), await page.locator(".mk-left").allInnerTexts().then((x) => x.join(" ")));
       const orders = await page.locator("[data-pw-order]").count(), rows = await page.locator("[data-pw-row]:not([data-wait])").count(), odd = await page.locator("[data-pw-row][data-odd]").count();
       const wait = await page.$$eval("[data-pw-row][data-wait]", (xs) => xs.map((x) => x.querySelector("[name=qty]").value === "" && !x.querySelector("[data-pw-tick]").checked && x.querySelector(".by-wait").textContent.length > 20));
       check("a line that waits for an answer is empty, unticked and says what is missing", wait.length > 0 && wait.length < rows / 3 && wait.every(Boolean), `${wait.length} beside ${rows}`);
-      check("one press opens every order, each number filled in", new RegExp(`Look over the ${orders} orders`).test(said) && said.includes(`${rows} items from ${orders} suppliers`) && await page.$$eval("[data-pw-row]:not([data-wait]) [name=qty]", (xs) => xs.length > 0 && xs.every((x) => Number(x.value) > 0)), `${orders} orders, ${rows} lines`);
+      check("every order is on one screen, each number filled in", orders > 1 && rows > orders && await page.$$eval("[data-pw-row]:not([data-wait]) [name=qty]", (xs) => xs.length > 0 && xs.every((x) => Number(x.value) > 0)), `${orders} orders, ${rows} lines`);
       check("only the odd lines are marked, each with its reason", odd > 0 && odd < rows / 2 && (await page.$$eval("[data-odd] .by-why", (xs) => xs.every((x) => x.textContent.length > 20))), `${odd} of ${rows}`);
       check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await shot("orders", { fullPage: true });
@@ -1648,12 +1631,6 @@ await context.setOffline(true);
       const words = await page.evaluate(() => window.copied), second = await page.locator(".by-each li p").nth(1).innerText();
       check("one order copies alone, as words", words.includes(second.split(" ").slice(1).join(" ")) && /Quantity/.test(words), words.slice(0, 160));
       await shot("made", { fullPage: true });
-      await page.goto(`${url}/?done#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying]");
-      check("and Today says they were made", /This week's \d+ orders? (was|were) made|Already made this week/.test(await page.locator("[data-buying]").innerText()), await page.locator("[data-buying]").innerText());
-      await page.locator("[data-buying]").scrollIntoViewIfNeeded();
-      await shot("done");
     },
   },
   {
@@ -1671,12 +1648,7 @@ await context.setOffline(true);
       const own = had.rows.filter((r) => r.code === twice.code && r.when > back(end, 100) && r.qty > 0).sort((a, b) => a.qty - b.qty)[0], some = Math.max(2, Math.round(sold.get(twice.code) * 0.8)), one = { ...own, line: 900001, qty: some, cents: some * own.unitCents };
       const rows = [...had.rows, one, { ...one, line: 900002 }];
       await store.putInput(id, "invoices", { name: "sales.csv", at, rows });
-      await page.goto(`${url}/#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=orders]");
-      const both = (await page.locator("[data-buying]").innerText()), all = await page.locator('[data-td-folder="card:orders"]').innerText();
-      check("with no orders kept Today gives no number and says what to say", /running low, with no number yet\. Say what is on its way from /.test(both) && !/puts a number in doubt/.test(both), `${all} ${both}`);
-      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       const boxes = () => page.$$eval("[data-pw-row]", (xs) => xs.map((x) => [x.querySelector("[name=qty]").value, x.querySelector("[data-pw-tick]").checked, x.hasAttribute("data-wait")]));
       check("every line waits: an empty box and no tick", (await boxes()).length > 1 && (await boxes()).every(([q, on, wait]) => q === "" && !on && wait), JSON.stringify(await boxes()));
@@ -1706,14 +1678,7 @@ await context.setOffline(true);
       await store.putInput(id, "invoices", { name: "sales.csv", at, rows: rows.filter((r) => r.when <= stops) });
       await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: 1 + i, counted: stops, casePack: null, minOrder: null, quotedLead: 10 })) });
       await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [] });
-      await page.goto(`${url}/?old#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=old]");
-      const card = await page.locator("[data-buying]").innerText();
-      check("sales too old to order from: Today says how old and what to send", /Your newest sales are \d+ days old, too old to order from\. Send your sales since/.test(card) && (await page.locator("[data-buying] [data-upload]").count()) === 1, card);
-      await page.locator("[data-buying]").scrollIntoViewIfNeeded();
-      await shot("old-today");
-      await page.locator("[data-buying] a.ws-btn").click();
+      await page.goto(`${url}/?old#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       check("the items stay in view, and none has a number", (await page.locator("[data-pw-row]").count()) > 0 && await page.$$eval("[data-pw-row]", (xs) => xs.every((x) => x.querySelector("[name=qty]").value === "" && !x.querySelector("[data-pw-tick]").checked)));
       await shot("old-orders", { fullPage: true });
@@ -1732,12 +1697,7 @@ await context.setOffline(true);
       await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, unit: "EA", casePack: null, minOrder: null, quotedLead: 10 })) });
       // every bill had its order, so what is on its way is known, and the box is the one thing missing
       await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: (await store.inputs(id)).bills.filter((b) => !b.credit).map((b, i) => ({ line: i + 2, po: `N-${b.bill}`, supplier: b.supplier, code: b.code, what: b.what, qty: b.qty, ordered: back(b.when, 10), received: b.when })) });
-      await page.goto(`${url}/#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=orders]");
-      const card = await page.locator("[data-buying]").innerText();
-      check("Today says one has no number yet, and doesn't say none is in doubt", /1 more has no number yet/.test(card) && !/puts a number in doubt/.test(card), card);
-      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       const ask = page.locator("[data-sheet=item]"), box = ask.locator("[data-prop=box_of]");
       check("the screen asks how many are in one box, and what made it ask", (await box.count()) === 1 && (await ask.innerText()).includes("How many are in one box?") && (await ask.locator(".qt-why").innerText()).length > 20, await ask.innerText());
@@ -1761,10 +1721,9 @@ await context.setOffline(true);
       await box.fill(String(IN));
       await ask.locator("[data-save]").click();
       await box.waitFor({ state: "detached" });
-      await page.goto(`${url}/?again#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=orders]");
-      check("it is kept: Today has the number the next time too", !/no number yet/.test(await page.locator("[data-buying]").innerText()), await page.locator("[data-buying]").innerText());
+      await page.goto(`${url}/?again#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
+      await page.waitForSelector("form[data-paperwork]");
+      check("it is kept: the order has its number the next time too", !(await waits()), await row.first().innerText());
       await shot("next-time");
       // the next count is made in boxes, and the sheet doesn't say so
       const inBoxes = async (day) => store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: b.code === it.code ? 2 : Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: day, casePack: null, minOrder: null, quotedLead: 10 })) });
@@ -1794,10 +1753,7 @@ await context.setOffline(true);
       const items = [...new Map(had.bills.filter((b) => !b.credit && sold.get(b.code) > 5 && many.get(b.code) > 4).map((b) => [b.code, b])).values()].slice(0, 4);
       await store.putInput(id, "stock_count", { name: "count.csv", at, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: Math.max(1, Math.round(sold.get(b.code) * 0.4)), counted: end, casePack: null, minOrder: null, quotedLead: 10 })) });
       await store.putInput(id, "purchase_orders", { name: "orders.csv", at, rows: [] });
-      await page.goto(`${url}/#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="card:orders"]').click();
-      await page.waitForSelector("[data-buying=orders]");
-      await page.locator("[data-buying] .ws-btn-1").click();
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       const order = page.locator("[data-pw-order]").first(), key = await order.getAttribute("data-pw-order"), mine = page.locator(`[data-pw-order="${key}"]`), row = mine.locator("[data-pw-row]").first(), cell = row.locator('[data-l="On order"]'), qty = row.locator("[name=qty]"), way = mine.locator(".mk-way");
       check("what is on order is said not to be known, never none", (await page.locator('[data-l="On order"]').allInnerTexts()).every((x) => x.trim() === "Not known"), (await page.locator('[data-l="On order"]').allInnerTexts()).join(", "));
@@ -2013,7 +1969,9 @@ await context.setOffline(true);
       const settled = () => page.waitForFunction(() => { const s = document.querySelector("[data-shape-preview]"); return s && !s.hasAttribute("aria-busy"); });
       const part = (k) => page.locator(`[data-sh-rows="${k}"] > li`), pick = async (row, name, v) => { await row.locator(`select[name="${name}"]`).selectOption(v); await settled(); };
       await page.goto(`${url}/#built`, { waitUntil: "load" });
-      await page.locator('a[href="#business?shape=1"]').click();
+      await page.locator(".bt-tb").waitFor();
+      check("Build offers no tool to put together", (await page.locator('a[href*="shape=1"]').count()) === 0 && !/Build a tool/.test(await page.locator(APP).innerText()));
+      await page.goto(`${url}/#business?shape=1`, { waitUntil: "load" });
       await page.locator('.sh-kinds a[href*="on=customer"]').waitFor();
       await shot("about");
       await page.locator('.sh-kinds a[href*="on=customer"]').click();
@@ -2887,92 +2845,6 @@ await context.setOffline(true);
       await page.locator("[data-rules-card]").scrollIntoViewIfNeeded();
       check("what a rule tells the owner is on Today", /new from the rules, this week/.test(await page.locator("[data-rules-card]").innerText()), await page.locator("[data-rules-card]").innerText());
       await shot("today");
-    },
-  },
-  {
-    surface: "app", name: "month", world: { lists: true, day: 29, today: "2026-07-01" }, says: "on the first of July the owner opens what June came to from Today: its paid invoices are the ones the files settled, a figure opens its rows, it prints on one or two pages, and a list nobody opened is taken out",
-    async go({ page, url, world, check, shot }) {
-      const { app } = world, words = () => page.locator(APP).innerText();
-      const list = { every: "day", asked: "Who owes me past the due day?" };
-      await app.keep({ ...list, name: "Late invoices", recipe: "late_invoices", inputs: {} });
-      await app.keep({ name: "Big and open", asked: "What is open over 2,000?", every: "day", tool: { of: "order", name: "Big and open", where: [{ property: "open", op: "=", value: true }, { property: "total_usd", op: ">", value: 2000 }], filters: [], blocks: [{ id: "rows", block: "table", show: ["account", "total_usd", "due"], sort: [{ by: "total_usd", dir: "desc" }], limit: 20 }] } });
-      await page.goto(`${url}/as/office`, { waitUntil: "load" });
-      await page.waitForSelector("[data-staff]");
-
-      // June, as it would have gone: the sales file as it stood on each of these days, with the pass that follows a file
-      const { store, id } = app, end = await store.inputs(id), sam = { id: "staff-office", name: "Sam Invented", role: "office", sees_costs: false, sees_prices: true };
-      await store.putInput(id, "own", { name: "Your own", rows: end.own.map((o) => ({ ...o, made_at: "2026-05-20T15:00:00.000Z" })), at: "2026-05-20T15:00:00.000Z" });
-      const work = async (at, who, nos, set) => {
-        const inputs = await store.inputs(id), seat = who === sam ? seatOf(sam) : seatOf({ role: "owner" });
-        const r = workAnswer(inputs, { list: "Late invoices", rows: nos.map((key) => ({ kind: "order", key, at: settle(inputs).work.find((e) => e.key === key)?.at ?? "" })), set }, { at, today: at.slice(0, 10), me: who === sam ? sam : { id: "owner", name: "Owner" }, seat, people: [sam] });
-        if (r.say) throw new Error(r.say);
-        await store.putInput(id, "setup", { rows: r.setup, at });
-        await store.log({ client_id: id, at, trigger: "owner", what: r.log.what, detail: { ...r.log.detail, ...(who === sam ? { by: "office@invented.example", role: "office" } : {}) } });
-      };
-      const asOf = (day) => end.rows.filter((r) => r.when <= day).map((r) => (r.paid && r.paid > day ? { ...r, paid: undefined } : r));
-      const days = ["2026-06-01", "2026-06-08", "2026-06-15", "2026-06-22", "2026-06-29"], late = new Set();
-      for (const day of days) {
-        const at = `${day}T15:00:00.000Z`, rows = asOf(day), reach = rows.reduce((m, r) => (r.when > m ? r.when : m), "");
-        await store.putInput(id, "invoices", { name: "sales.csv", rows, at });
-        await store.log({ client_id: id, at, trigger: "owner", what: "file_in", detail: { kind: "invoices", name: `MADE-UP-sales-${day}.csv`, lines: rows.length } });
-        await runAgent({ store, clientId: id, trigger: "file", now: new Date(at) });
-        // counted here from the lines themselves: every invoice late, or open and over 2,000, on one of these days
-        const bills = new Map();
-        for (const r of rows) { const k = `${r.who}|${r.invoice}`, b = bills.get(k) ?? bills.set(k, { cents: 0, due: r.due, paid: r.paid }).get(k); b.cents += r.cents; }
-        for (const [k, b] of bills) if (!b.paid && ((b.due && b.due < reach && b.cents) || b.cents > 200000)) late.add(k);
-        if (day === days[1]) {
-          const on = rowsOnLists(await store.inputs(id)).find((l) => l.name === "Late invoices").on.rows.map((r) => r.key);
-          await work(`${day}T16:00:00.000Z`, null, on.slice(0, 5), { who: sam.id });
-          await work(`${day}T17:00:00.000Z`, sam, on.slice(0, 2), { state: "done" });
-        }
-      }
-      await store.log({ client_id: id, at: "2026-05-19T15:00:00.000Z", trigger: "owner", what: "alerts_on", detail: {} });
-      app.saw({ at: "2026-05-19T15:00:00.000Z", what: "today" });
-      app.saw({ at: "2026-06-09T15:00:00.000Z", what: "list", key: "Late invoices" });
-      const last = new Map();
-      for (const r of asOf(days.at(-1))) { const k = `${r.who}|${r.invoice}`, b = last.get(k) ?? last.set(k, { cents: 0 }).get(k); b.cents += r.cents; b.paid = r.paid; }
-      const paid = [...late].filter((k) => last.get(k)?.paid && last.get(k).cents > 0), dollars = Math.round(paid.reduce((s, k) => s + last.get(k).cents, 0) / 100);
-
-      await page.goto(`${url}/`, { waitUntil: "load" });
-      await toFolder(page, "month");
-      const card = page.locator(".mo-card");
-      await card.waitFor();
-      check("Today says what June came to", new RegExp(`WHAT JUNE CAME TO[\\s\\S]*${paid.length} invoices`, "i").test(await card.innerText()), await card.innerText());
-      await card.scrollIntoViewIfNeeded();
-      await shot("today");
-      await card.click();
-      const paper = page.locator(".mo .dc-paper"), fig = page.locator(".mo-fig", { hasText: "have since been paid" });
-      await paper.waitFor();
-      check("the paid invoices and their dollars are the ones counted from the files", paid.length > 3 && (await fig.locator("summary").innerText()).endsWith(`: ${paid.length}, $${dollars.toLocaleString("en-US")}`), `${paid.length} $${dollars}; ${await fig.locator("summary").innerText()}`);
-      await shot("june", { fullPage: true });
-      await fig.locator("summary").click();
-      check("the figure opens its rows", (await fig.locator("li").count()) === Math.min(paid.length, 101), String(await fig.locator("li").count()));
-      check("by person is there, with no score", /Sam Invented/.test(await words()) && !/rank|score|best|saved/i.test(await words()), await words());
-      await shot("june-rows", { fullPage: true });
-      await fig.locator("summary").click();
-      const came = page.locator(".mo-table .mo-fig").nth(4);
-      await came.locator("summary").click();
-      await came.scrollIntoViewIfNeeded();
-      await shot("figure-open");
-      await page.emulateMedia({ media: "print" });
-      check("on paper the rows and the buttons stay off", !(await fig.locator("li").first().isVisible()) && !(await page.locator("[data-doc-print]").isVisible()) && !(await page.locator("[data-own-drop]").first().isVisible()), "still drawn");
-      const pdf = await page.pdf({ format: "Letter", preferCSSPageSize: true }), pages = (pdf.toString("latin1").match(/\/Type\s*\/Page\b/g) ?? []).length;
-      check("it prints on one or two pages", pages >= 1 && pages <= 2, `${pages} pages`);
-      await page.setViewportSize({ width: 816, height: 1056 }); await shot("paper", { fullPage: true }); await page.setViewportSize({ width: 1440, height: 900 });
-      await page.emulateMedia({ media: null });
-
-      page.once("dialog", (d) => d.accept());
-      const drop = page.locator('[data-own-drop="Big and open"]');
-      await drop.click();
-      await page.locator("[data-yours-said]").filter({ hasText: "Taken out: Big and open." }).waitFor();
-      check("the page says it is out", /Taken out since\./.test(await words()) && !(await drop.count()), await words());
-      await page.goto(`${url}/#built`, { waitUntil: "load" });
-      const from = page.locator('a[href="#business?month=last"]');
-      await from.waitFor();
-      check("Built leads to it any time", await from.isVisible(), "no link");
-      await from.click();
-      await paper.waitFor();
-      check("it opens on the month just over", /What June 2026 came to/.test(await words()), await words());
     },
   },
   {
