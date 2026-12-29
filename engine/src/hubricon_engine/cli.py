@@ -83,6 +83,31 @@ def _write_software(z, tables: dict[str, list[dict]], manifest: list[str]) -> No
                         f"{sum(map(len, kinds.values()))} thing(s) entered in them, taken out or not")
 
 
+def _write_lists(z, held: list[dict], manifest: list[str]) -> None:
+    """What they sent through the app: the lines of each kind of file as they were
+    read, and every list of their own (docs/build/ONTOLOGY.md, "Everything at
+    once"), a sheet each with a column for each thing kept, taken out or not."""
+    slug = lambda name: re.sub(r"[^a-z0-9]+", "-", str(name).lower()).strip("-") or "list"
+    setup = next((h.get("rows") for h in held if h.get("kind") == "setup"), None) or {}
+    for h in held:
+        if h.get("kind") != "setup" and isinstance(h.get("rows"), list) and h["rows"]:
+            z.writestr(f"sent/{slug(h['kind'])}.csv", _rows_to_csv([r for r in h["rows"] if isinstance(r, dict)]))
+            manifest.append(f"  sent/{slug(h['kind'])}.csv — {len(h['rows'])} line(s) read from your files")
+    kinds = {**{k: (o or {}).get("spec") or {} for k, o in (setup.get("kinds_off") or {}).items()}, **(setup.get("kinds") or {})}
+    used: set[str] = set()
+    out = setup.get("taken_out") or {}
+    for kind, rows in (setup.get("entered") or {}).items():
+        gone = [{**(o.get("row") or {}), "_taken_out": True} for o in out.get(kind) or [] if isinstance(o, dict)]
+        rows = [{k: v for k, v in r.items() if k != "_is"} for r in [*(rows or []), *gone] if isinstance(r, dict)]
+        if not rows:
+            continue
+        name = slug((kinds.get(kind) or {}).get("plural") or kind)
+        name = f"{name}-{slug(kind)}" if name in used else name
+        used.add(name)
+        z.writestr(f"lists/{name}.csv", _rows_to_csv(rows))
+        manifest.append(f"  lists/{name}.csv — {len(rows)} line(s) of a list kept in Hubricon")
+
+
 def _rows_to_csv(rows: list[dict]) -> str:
     import csv
     import io
@@ -137,6 +162,11 @@ def build_export(db, client_id: str, files: bool = True) -> bytes:
                 continue
             z.writestr(f"tables/{table}.csv", _rows_to_csv(rows))
             manifest.append(f"  tables/{table}.csv — {len(rows)} row(s)")
+
+        try:
+            _write_lists(z, dbmod.fetch_all(db, "hubris_inputs", client_id, page=20, order="kind"), manifest)
+        except Exception as err:
+            manifest.append(f"  sent and lists: unavailable ({str(err)[:80]})")
 
         software: dict[str, list[dict]] = {}
         for table, order in SOFTWARE_TABLES.items():
