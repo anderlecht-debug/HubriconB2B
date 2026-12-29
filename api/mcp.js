@@ -7,8 +7,8 @@ import { handleMcp } from "../lib/mcp/routes.js";
  * business as Hubricon holds it, with nine building blocks (docs/build/FDE.md, "The connector's building blocks
  * (2026-12-12)").
  *
- *   POST https://www.hubricon.com/mcp            Authorization: Bearer hbr_mcp_…
- *   POST https://www.hubricon.com/mcp/hbr_mcp_…  the same, with the key in the link
+ *   POST https://www.hubricon.com/mcp            Authorization: Bearer <key>. An LLM gets its own by the owner's Allow (lib/connect.js)
+ *   POST https://www.hubricon.com/mcp/hbr_mcp_…  the same, with a key made by hand in the link: old links go on working
  *                                                (vercel.json rewrites both here)
  *
  * The logic and its tests live in lib/mcp/. Every block only reads but five, which write inside Hubricon only (lib/mcp/server.js
