@@ -3,6 +3,15 @@
 Each item says what it unblocks. Nothing here stops the build: each is built against a placeholder
 or a mock until it arrives.
 
+- [ ] Several LLMs connected at once (2026-12-29; `docs/build/SIGN_IN.md`, "Their LLM signs in"). An owner now connects their own Claude by pressing Allow on a
+  Hubricon page. Without this step the first one connects and a second is asked to turn the first off. Once it is on `main`: in Supabase, SQL Editor, paste
+  the whole of `supabase/migrations/20261229000001_connect_by_signing_in.sql` and press Run. It adds two functions and changes one, touches no table, and running
+  it twice does no harm. To see it took: `select count(*) from pg_proc where proname in ('mcp_connect_key', 'mcp_revoke_key')` says 2 · unblocks an owner having
+  Claude and Claude Code connected together
+- [ ] One look with a real Claude account, once it is live (2026-12-29): from the app's Connect your LLM, add the address in Claude and press Allow. Only the
+  real Claude can show that its form, its window and its servers take ours · unblocks telling a client it works
+- [ ] A word on `privacy.html` (2026-12-29): it says "If you make a key in your app to connect an AI app". Owners now press Allow and see no key · your yes
+  to change that public page
 - [ ] The tables for the software an owner's own Claude writes (2026-12-23; `docs/build/BUILDER.md`). Built, tested on invented companies and off on
   the live site: no tool, no door, no screen. This is what turns it on. A production change, so it waits for your yes. Two steps, in this order,
   once it is on `main`: (1) in Supabase, SQL Editor, paste the whole of `supabase/migrations/20261223000002_owner_software.sql` and press Run. It only adds

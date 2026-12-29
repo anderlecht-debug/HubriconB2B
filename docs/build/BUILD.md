@@ -118,7 +118,7 @@ two businesses that differ only in what is hidden and fails if the screens diffe
 
 ## Checks
 
-`npm run verify -- app/click-file app/click-build app/click-nothing-ready app/kept-list app/gap-again app/build-walk app/build-labels
+`npm run verify -- app/click-file app/click-build app/click-allow app/click-nothing-ready app/kept-list app/gap-again app/build-walk app/build-labels
 app/build-waits app/shape app/shelf app/ai-builds app/today-names`, at a desktop, and
 `node scripts/trial/big_bench.mjs` for the time each screen takes on 120,000 lines. [sourced: scripts/trial/big_bench.mjs] [count]
 

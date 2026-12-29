@@ -96,13 +96,11 @@ tools/list is about 12 KB and the instructions keep only the rules. On the live 
 from about 14,900 tokens to 5,600, each counted once, and a modelled 8-turn session from about 87,600 to 36,100
 [inference: characters / 4, `scripts/mcp-tokens.mjs`; docs/history/PROGRESS.md has the table].
 
-The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_mcp.js`): Claude Code first (since 2026-12-24, when Hagen decided the owner's own Claude
-Code builds with everything Hubricon knows of the business; before that no line for it was shown): one line to paste in a terminal, the key in a request
-header and never in an address, `claude mcp get hubricon` to check it, and the line that takes an older key off. It is named in plain words, with no mark of
-theirs and no sign-in of theirs in our app. Then Claude (Customize → Connectors → + → Add custom
-connector; the Free plan allows one custom connector), ChatGPT (chatgpt.com, Plugins → + → Add custom MCP server, on plans
-that allow custom connectors; no developer mode), Gemini (Settings → Connected Apps → Add a custom app; a personal Google
-account, in the US, 18 or over, in English) and any other assistant that takes a custom connector. No Cursor lines.
+The connect steps an owner sees (`lib/mcp/keys.js`, `lib/owner_page.js` mcpDialog, `assets/your-llm.js`), since 2026-12-29: Claude first and chosen. Copy one
+address, paste it in Claude (Add, then Add custom connector, then Continue and Add), press Allow on the Hubricon page that opens. The panel turns to
+connected by itself. Claude Code second: one line for a terminal, with no key in it, that opens the same page. ChatGPT, Gemini and any other are
+behind one quiet line that says Claude is the one we have built with. No key is made or shown on any screen (`docs/build/SIGN_IN.md`, "Their LLM signs in").
+Each is named in plain words, with no mark of theirs and no sign-in of theirs in our app.
 
 The draft and ask stores (`supabase/migrations/20261212000002_connector_parts.sql`) have been in production since
 2026-12-13. A draft waits on Today for the owner ("The inbox", below); no screen sends one.
@@ -172,7 +170,7 @@ map in setup or in Build, or one the map found (`docs/build/GAPS.md`).
 |---|---|---|
 | The box | A sentence of 12 to 300 characters, at most 24 gaps [count]. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped | `lib/owner_route.js`, `lib/owner_gaps.js` sayGap |
 | Build it | The one button on every gap, in setup, on Today and in Build. It opens "Your LLM builds this": their words to copy into their LLM, and how to connect one that isn't yet. `{ gap: { do: "build", id } }` finds a gap of the map again by its id, so the request carries no words | `lib/built_page.js` giveClaude, `lib/gaps_now.js` |
-| Connect your LLM | A button in the top bar until one is connected. There is no sign-in to Claude inside our app and we never ask for their Claude login, which Anthropic does not allow: they copy a line or an address into their own | `lib/owner_page.js`, `lib/mcp/keys.js` |
+| Connect your LLM | A button in the top bar until one is connected. There is no sign-in to Claude inside our app and we never ask for their Claude login, which Anthropic does not allow: they copy one address into their own and press Allow on our page | `lib/owner_page.js`, `lib/connect.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_gaps.js` dropGap |
 | Where it is kept | In the client's setup, as `setup.gaps`. Setup is read and written whole in one request, so two saves in the same instant could lose one. A row of its own is the fix and needs a migration, which is Hagen's yes | `lib/owner_route.js` |
 | What Hagen reads | Each gap goes in the log (`gap_said`, `gap_dropped`). `npm run part-asks` prints them newest first with each business's name | `scripts/part-asks.mjs` |
@@ -237,7 +235,7 @@ Hagen, 2026-12-29: what they have, mapped, and from there the gaps. So there are
 - A manager the owner added (`docs/build/ACCESS.md`) sends files and says gaps on the same path. Opening Today stays the owner's: the server refuses
   it, and the page says whose it is.
 
-`npm run verify -- app/click-file app/click-quickbooks app/click-build app/click-nothing-ready` walks it and prints how long each part took.
+`npm run verify -- app/click-file app/click-quickbooks app/click-build app/click-allow app/click-nothing-ready` walks it and prints how long each part took.
 To walk it by hand: `node scripts/trial/serve.mjs --new` starts an invented company that has sent nothing, with its exports at
 `/files/invoices.csv`, `/files/bills.csv` and `/files/statement.csv`.
 

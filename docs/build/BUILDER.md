@@ -312,7 +312,8 @@ network, pop-ups, downloads, forms or way to move the page around it. What it pr
 holds is a query or a list, and anything people will work in (enter, move, plan, tick, follow up) is software, starting at
 `build_guide`. `ask_for_a_part` is for what neither can do. A connector with no store for pieces says nothing of software.
 
-`lib/mcp/software.js`. **The connector has no idea of roles, so these are for the owner's own key only.** Nothing here
+`lib/mcp/software.js`. **The connector has no idea of roles, so these are for the owner's own LLM only**: only the
+owner can press Allow for one (`docs/build/SIGN_IN.md`, "Their LLM signs in"). Nothing here
 turns software on.
 
 | Tool | What it does |
