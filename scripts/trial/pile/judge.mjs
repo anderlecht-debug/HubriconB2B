@@ -23,7 +23,9 @@ export async function readShop(shop, answers = {}) {
   return { tables: sorted.tables, known: sorted.known, kinds: own.kinds, asks: [...sorted.asks, ...own.asks], ms: performance.now() - t };
 }
 const num = (v) => { const s = String(v).replace(/[$,%\s]/g, "").replace(/^\((.*)\)$/, "-$1"), x = Number(s); return s !== "" && Number.isFinite(x) ? x : null; };
-const same = (kept, is) => { if (typeof is === "boolean") return kept === is || (is ? /^(?:y|yes|x|true|✓)$/i : /^(?:n|no|false)$/i).test(String(kept)); if (typeof is === "number") return num(kept) != null && Math.abs(num(kept) - is) < 0.006; return fold(kept) === fold(is) || (num(kept) != null && num(is) != null && num(kept) === num(is)) || fold(kept).replace(/[^\p{L}\p{N}]/gu, "") === fold(is).replace(/[^\p{L}\p{N}]/gu, ""); };
+/** "4 in" kept word for word says the 4 its column is in, and a 4 kept in ft says the "4 ft" on the sheet: nothing is lost either way. */
+const bare = (v) => { const m = /^([\d,.]+) ?(?:in|ft|mm|cm|cs|bu|lbs?|oz|gal|yd|ea|ncm|nm|hrs?|")$/i.exec(String(v)); return m ? num(m[1]) : null; };
+const same = (kept, is) => { if (typeof is === "number" && typeof kept === "string" && bare(kept) != null) return bare(kept) === is; if (typeof kept === "number" && typeof is === "string" && bare(is) != null) return bare(is) === kept; if (typeof is === "boolean") return kept === is || (is ? /^(?:y|yes|x|true|✓)$/i : /^(?:n|no|false)$/i).test(String(kept)); if (typeof is === "number") return num(kept) != null && Math.abs(num(kept) - is) < 0.006; return fold(kept) === fold(is) || (num(kept) != null && num(is) != null && num(kept) === num(is)) || fold(kept).replace(/[^\p{L}\p{N}]/gu, "") === fold(is).replace(/[^\p{L}\p{N}]/gu, ""); };
 const coSaid = (s) => fold(s).replace(/&/g, "and").replace(/\b(?:inc|llc|ltd|co|corp|company)\b\.?/g, "").trim();
 const headKey = (h) => fold(h).replace(/[^\p{L}\p{N}#%$]+/gu, "");
 
@@ -51,7 +53,7 @@ export function judge(shop, got) {
     }
     const kinds = new Set();
     for (const l of T.lines) {
-      const mine = own.filter((x) => x.r.from.line === l.at && Object.keys(l.cells).filter((h) => colFor(x.k, h)).length * 2 >= Object.keys(l.cells).length), x = mine[0];
+      const mine = own.filter((x) => x.r.from.line === l.at && Object.keys(l.cells).filter((h) => colFor(x.k, h)).length * 2 >= Object.keys(l.cells).length).map((x) => [x, Object.keys(l.cells).filter((h) => colFor(x.k, h)).length]).sort((a, b) => b[1] - a[1]).map(([x]) => x), x = mine[0];
       if (!x) { if (!own.some((y) => y.k.notes.some((s) => /twice, word for word|differ/.test(s)))) fail(`line ${l.at} is lost`); continue; } kinds.add(x.k);
       for (const [h, is] of Object.entries(l.cells)) {
         const c = colFor(x.k, h), told = () => x.k.notes.some((s) => s.startsWith(`${c?.said ?? h}:`) || /differ/.test(s)) || asked.length > 0;
