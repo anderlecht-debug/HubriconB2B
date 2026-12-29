@@ -39,7 +39,14 @@ async function boxPicked(page, kind, { check, shot, name }) {
   check("it says what it is: some of them by name, its links in words", /Some of them/.test(said) && (await panel.locator("[data-pick-go]").count()) > 0 && (await panel.locator("dd a, dd li").count()) > 0, said);
   const gaps = await panel.locator("[data-pick-gap]").count(), mark = await box.locator(".om-node-g").count();
   check("its mark says how many gaps are about it, and they are named", mark === (gaps ? 1 : 0) && (!gaps || Number(await box.locator(".om-node-g text").textContent()) === gaps), `${gaps} named, ${mark} marks`);
-  await atBoth(page, (w) => shot(`${name}-${w}`));
+  // pressed at each size, the panel comes whole into the window
+  await atBoth(page, async (w, size) => {
+    await page.keyboard.press("Escape"); await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await box.click(); await panel.waitFor(); await page.mouse.move(2, 300); await page.waitForTimeout(900);
+    const at = await panel.evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+    check(`at ${w} what it is stands whole in the window`, at[0] >= 0 && at[1] <= size.height, at.join(" to "));
+    await shot(`${name}-${w}`);
+  });
   return { panel, gaps };
 }
 const wordsOf = (page) => page.locator(".ow-app[data-room]").innerText();
@@ -118,6 +125,7 @@ export const clickJourneys = ({ intuitPage }) => [
       const { panel, gaps } = await boxPicked(page, "customer", { check, shot, name: "picked" });
       check("some of what is missing is about their customers", gaps > 0, await panel.innerText());
       await panel.locator("[data-pick-gap]").first().click();
+      await page.waitForTimeout(900); // the page glides there
       check("one of them pressed leads to its Build it", await page.evaluate(() => document.activeElement.matches("[data-gap-build]")) && await inSight(page.locator("[data-gap-build]:focus")), "not there");
       await page.keyboard.press("Escape");
       check("Escape puts it away", !(await panel.isVisible()) && !(await page.locator(".om-graph.om-on").count()), "still lit");
@@ -292,7 +300,8 @@ export const clickJourneys = ({ intuitPage }) => [
       none("Build with it in", await text("built"));
       const row = page.locator("[data-missing] [data-gap-row]", { hasText: words });
       const order = await page.evaluate(() => ["[data-missing]", "[data-gap-form]", "[data-shelf]"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [Math.round(r.top), Math.round(r.left)] : null; }));
-      check("Build has the gaps first, the box for their own words beside them, then their software", order.every(Boolean) && order[0][0] <= order[2][0] && order[0][1] < order[1][1] && Math.abs(order[0][0] - order[1][0]) < 200 && order[2][0] > order[0][0], JSON.stringify(order));
+      check("Build has the gaps first, the box for their own words beside them, then their software", order.every(Boolean) && order[1][1] < order[0][1] && order[0][1] === order[2][1] && order[2][0] > order[0][0], JSON.stringify(order));
+      check("Build has one filled button, the first gap's", (await filled(page)).length === 1 && (await page.locator("[data-gap-form] .ow-yes").count()) === 0, (await filled(page)).join("|"));
       const on = page.locator("[data-built-row]", { hasText: "Deliveries" });
       check("and what is on says what it holds today", /\d/.test(await on.locator("td").first().innerText()), await on.innerText());
       const count = async () => (await on.locator("td").first().innerText()).match(/\d+/)[0], here = await count();

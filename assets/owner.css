@@ -1746,6 +1746,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* ── The bar's search and Today's first card (2026-12-22; lib/owner_page.js FIND, lib/owner_first_card.js, lib/customers_table.js) ── */
 .ow-app .ow-top:has(.ow-find) { grid-template-columns: auto auto minmax(0, 1fr) auto; }
+.ow-app.is-setup .ow-top:has(.ow-find) { grid-template-columns: auto minmax(0, 1fr) auto; }
 .ow-find { display: flex; align-items: center; justify-self: end; width: 100%; max-width: 320px; }
 .ow-find input { width: 100%; min-width: 0; height: 28px; padding: 0 var(--s-3); border: 1px solid var(--ws-bar-rule); border-radius: 3px; background: color-mix(in srgb, var(--ws-bar-ink) 10%, transparent); color: var(--ws-bar-ink); font: var(--t-14) / 1 var(--font); }
 .ow-find input::placeholder { color: var(--ws-bar-ink-2); opacity: 1; }
