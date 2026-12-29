@@ -333,6 +333,7 @@ const pile = mountPile({ api, saidAt, signin: () => showSignin(), landed: async 
   if (view.state !== "setup" && businessNow() !== "") { history.pushState(null, "", "#business"); shownAt = location.href; }
   if (businessNow() != null) await loadBusiness();
   draw(); scrollTo({ top: 0, behavior: "instant" });
+  if (data.said && saidAt()) saidAt().textContent = data.said;
   await askAfter(data.waits);
 } });
 function askAfter(waits = []) { tellings = []; stillNeeds = null; asks = []; firstPass = false; rest = waits.map((w) => ({ name: w.name, text: w.text, notes: [], again: true })); return sendNext(); }
@@ -508,12 +509,14 @@ function askColumns(name, text, pick, notes = []) {
     // an older stock count: the newer one is in use unless they say this one is right
     + (set ? '<button type="submit" class="ws-btn ws-btn-1">Use this file</button> <button type="button" class="ws-btn" data-pick-drop>Keep what I have</button>'
       : pick.older ? '<input type="hidden" name="older" value="yes"><button type="submit" class="ws-btn">Use the older one</button> <button type="button" class="ws-btn ws-btn-1" data-pick-drop>Keep the newer one</button>'
-      : `<div class="ow-pick-end"${(pick.fixes ?? []).length > 3 ? " data-stays" : ""}>${(pick.fixes ?? []).length > 1 ? '<p class="ow-note" role="status" data-left></p>' : ""}<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button></div>`);
+      : `<div class="ow-pick-end"${(pick.fixes ?? []).length > 3 ? " data-stays" : ""}>${(pick.fixes ?? []).length > 1 ? '<p class="ow-note" role="status" data-left></p>' : ""}<button type="submit" class="ws-btn ws-btn-1">Read it</button> <button type="button" class="ow-later" data-pick-drop>It's the wrong file</button>${pick.missing.length ? ' <button type="button" class="ow-later" data-pick-own>It\'s a list of our own</button>' : ""}</div>`);
   // how many lines still need an answer, beside the way on, in sight however long the list is
   const left = () => { const at = form.querySelector("[data-left]"), all = [...form.querySelectorAll('select[name^="fix_"]')], open = all.filter((s) => !s.value).length; if (at) at.textContent = open ? `${open.toLocaleString("en-US")} of ${all.length.toLocaleString("en-US")} still ${open === 1 ? "needs" : "need"} an answer.` : `All ${all.length.toLocaleString("en-US")} are answered.`; };
   left();
   at.after(form);
   $("[data-pick-drop]", form).addEventListener("click", () => { const more = rest.length || tellings.length; form.remove(); at.textContent = `Left out: ${name}. Nothing of it was kept.`; if (pick.waits) leaveOut([pick.waits]); if (more) tellIt(name); sendNext(); });
+  // no export at all, but a list they keep: it goes on the map as that
+  form.querySelector("[data-pick-own]")?.addEventListener("click", async () => { form.remove(); at.textContent = ""; at.classList.remove("is-unread"); if (pick.waits) await leaveOut([pick.waits]); await pile.send([{ file: null, name }], { opened: { name, got: pile.asText(text) } }); });
   // one press for all the same: each stays there to be changed by itself
   form.querySelector("[data-fix-all]")?.addEventListener("click", (e) => { if (e.target.value) for (const s of form.querySelectorAll('select[name^="fix_"]')) s.value = e.target.value; left(); });
   form.querySelector("[data-back]")?.addEventListener("click", (e) => { if (e.target.value && e.target.matches("button")) for (const s of form.querySelectorAll('select[name^="back_"]')) s.value = e.target.value; });

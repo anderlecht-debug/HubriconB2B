@@ -19,6 +19,15 @@ async function drop(page, files) {
   await at.dispatchEvent("dragover", { dataTransfer: data }); await at.dispatchEvent("drop", { dataTransfer: data });
 }
 
+/** An invented drapery shop's own sheets, as its people keep them. */
+const SHEETS = {
+  "Job board.csv": "Job,For,What,Bolt,Panels,Yds needed,Due,Stage,Who is sewing,Hours\nJ-610,Larkmoor High School,Main traveler,B-201,4,48,2026-07-08,Sewing,Ines,22\nJ-611,Orrin Valley Schools,Navy valance,B-203,3,40,2026-07-06,Cutting,Marcus,18\nJ-612,Tollgate Playhouse,Legs x6,B-208,6,54,2026-06-28,Not started,Dolores,12\nJ-613,Orrin Valley Schools,Border,B-201,2,20,2026-07-20,Not started,Ines,6\n",
+  "Sales by invoice.csv": "Inv #,Inv Date,Sold To,Item,Description,Qty,Rate,Amount\n4146,4/2/2026,Orrin Valley Schools,CY-30,Cyclorama 30 ft,1,1420.00,1420.00\n4147,4/6/2026,Tollgate Playhouse,LG-06,Leg 6 ft,4,265.00,1060.00\n4148,4/10/2026,Larkmoor H.S.,BD-20,Border 20 ft,2,310.00,620.00\n4148,4/10/2026,Larkmoor High School,LG-06,Leg 6 ft,2,265.00,530.00\n4149,4/14/2026,Larkmoor High School,BD-20,Border 20 ft,1,310.00,310.00\n",
+  "Fabric rack.csv": "Bolt,Fabric,Color,Dye lot,Yds left,Cert good until\nB-201,Velour 16oz,Burgundy,7741,62,2027-02-01\nB-203,Velour 16oz,Navy,7802,38,2026-05-30\nB-208,Commando,Black,1190,120,2027-06-11\n",
+  "Vendor bills.csv": "Vendor,Bill no.,Bill date,Item no,What we bought,Qty,Unit cost,Total\nVandermeer Mills,V7007,03/18/26,VEL16,Velour 16oz,95,11.20,1064.00\nVandermeer Mills,V7007,03/18/26,VEL22,Velour 22oz,93,16.40,1525.20\nOxbow Textile,881,03/22/26,MUS,Muslin wide,90,4.10,369.00\n",
+  "POs open.csv": "PO,Vendor,Item no,What,Qty,Ordered,Promised,Came in\nPO-551,Vandermeer Mills,VEL16,Velour 16oz navy,60,4/1/2026,4/15/2026,\nPO-552,Oxbow Textile,MUS,Muslin wide,200,4/3/2026,4/18/2026,\n",
+};
+
 export const pileJourneys = [
   {
     surface: "app", name: "pile", says: "a new client drops in twelve spreadsheets at once: the map comes up with their own lists on it, one opens, a line of it leads to a customer, a question is answered with one press, and one press takes it all back out",
@@ -73,6 +82,46 @@ export const pileJourneys = [
       await page.locator("input[webkitdirectory]").waitFor({ state: "attached" });
       check("one press takes it all back out", /Taken out: 12 files/.test(await wordsOf(page)), (await wordsOf(page)).slice(0, 500));
       await shot("8-out");
+    },
+  },
+  {
+    surface: "app", name: "pile-one", says: "the shop's own sheets sent one at a time, at each place a file goes in: a job board is its Jobs and never asked for an invoice date, one customer under two names is asked about once, a purchase order file goes in from Settings, and bills are counted as bills",
+    world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      await page.goto(url, { waitUntil: "load" });
+      await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      const send = (name) => page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(SHEETS[name]) });
+      const count = (kind) => page.locator(".om-side li", { has: page.locator(".om-side-n", { hasText: new RegExp(`^${kind}$`) }) }).first().locator(".ws-num").innerText();
+      const asked = () => page.getByText("Which column is the customer?").count();
+      // the first screen
+      await send("Job board.csv"); await graph(page).waitFor();
+      check("a job board alone is the shop's Jobs, with nothing asked", (await count("Jobs")) === "4" && !(await asked()), await wordsOf(page));
+      check("no second kind called Jobs", (await page.locator(".om-side-n", { hasText: "Jobs" }).count()) === 1, await page.locator(".om-side").innerText());
+      // the map after setup
+      await send("Sales by invoice.csv"); await page.locator("[data-join]").first().waitFor();
+      const offer = await page.locator(".pl-ask", { has: page.locator("[data-join]") }).innerText();
+      check("both names are said, with why", /Larkmoor H\.S\./.test(offer) && /Larkmoor High School/.test(offer) && /invoice 4148/.test(offer), offer);
+      check("asked once", (await page.locator("[data-join-yes='1']").count()) === 1, offer);
+      check("the invoice number was not asked about", (await page.locator(".ow-nums").count()) === 0, await wordsOf(page));
+      const before = [await count("Customers"), await count("Orders")];
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`1-same-${w}`); });
+      await page.locator("[data-join-yes='1']").click(); await page.waitForFunction(() => !document.querySelector("[data-join]"));
+      check("one yes makes them one, and the invoice one order", before.join() === "4,5" && (await count("Customers")) === "3" && (await count("Orders")) === "4", `${before} then ${await count("Customers")}, ${await count("Orders")}`);
+      const drawn = await graph(page).innerHTML();
+      check("a job's link says the word its column does", />for</.test(drawn) && !/goes with/.test(drawn), drawn.match(/om-word[^<]*/g)?.join("|"));
+      // Your business
+      await page.getByRole("button", { name: "Open Today" }).click(); await page.waitForFunction(() => !document.querySelector("[data-open]"));
+      await page.goto(`${url}#business`, { waitUntil: "load" }); await graph(page).waitFor();
+      await send("Fabric rack.csv"); await page.locator(".om-side-n", { hasText: /^Fabric racks?$|^Racks$/ }).waitFor();
+      check("a rack list goes in from Your business", !(await asked()), await wordsOf(page));
+      await send("Vendor bills.csv"); await page.locator(".om-side-n", { hasText: "Supplier bills" }).waitFor();
+      check("two bills of three lines are two bills", (await count("Supplier bills")) === "2", await count("Supplier bills"));
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`2-business-${w}`); });
+      // Settings
+      await page.goto(`${url}#wiring`, { waitUntil: "load" }); await page.locator("[data-room=wiring] input[data-upload]").first().waitFor({ state: "attached" });
+      await send("POs open.csv"); await page.locator(".om-side-n", { hasText: "Purchase orders" }).waitFor();
+      check("purchase orders go in from Settings", (await count("Purchase orders")) === "2" && !(await asked()), await page.locator(".om-side").innerText());
+      await shot("3-orders");
     },
   },
 ];

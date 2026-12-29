@@ -75,7 +75,7 @@ export function mountPile({ api, saidAt, landed, signin }) {
       open(files);
       const sent = []; let chars = 0;
       for (const [i, { file, name }] of files.entries()) {
-        const x = { name, at: file.lastModified ?? null, sheets: [], i };
+        const x = { name, at: file?.lastModified ?? null, sheets: [], i };
         if (i >= MOST_FILES) { x.ask = TOO_MANY; row(i, TOO_MANY, "out"); sent.push(x); continue; }
         if (PAPER.test(name)) { x.ask = "A page or a picture, not a spreadsheet. Send it by itself once your map is up, and Hubris reads it as a paper."; row(i, x.ask, "out"); sent.push(x); continue; }
         row(i, "Reading", "now"); head(`Reading ${n(i + 1)} of ${n(files.length)}: ${name}`);
@@ -100,7 +100,7 @@ export function mountPile({ api, saidAt, landed, signin }) {
       return answer.data;
     } finally { busy = false; pulse?.classList.remove("is-reading"); }
   }
-  return { send, sheets, back: () => { if (box && !box.isConnected && (busy || kept)) stand(); } };
+  return { send, sheets, asText: (text) => ({ sheets: [{ name: "", text, marks: {} }], filled: 1, lines: lines(text), ask: null }), back: () => { if (box && !box.isConnected && (busy || kept)) stand(); } };
 }
 const sizeOf = (x) => x.sheets.reduce((t, s) => t + s.text.length, 0);
 const pileOf = (sent) => ({ drop: { do: "in", files: sent.map(({ name, at, ask, sheets: s }) => ({ name, at, ...(ask ? { ask } : {}), sheets: s })) } });
