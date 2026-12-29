@@ -340,15 +340,29 @@ function askAfter(waits = []) { tellings = []; stillNeeds = null; asks = []; fir
 /** One file by itself is read as it always was. Several, a workbook of several filled tabs, or one Hubris has no reader for go in as a pile. */
 async function takeAll(list) {
   if (!list.length) return;
-  if (list.length > 1) return pile.send(list);
+  if (list.length > FEW || (list.length > 1 && (view?.state === "setup" || sitLoad()))) return pile.send(list);
+  if (list.length > 1) return week(list);
   const [{ file, name }] = list;
   if (isPaper(file)) return take([file]);
   reading(name); await painted();
   const got = await pile.sheets(file); $(".ow-pulse")?.classList.remove("is-reading");
   if (got.filled > 1) return pile.send(list, { opened: { name, got } });
   turned = false; await take([file]);
-  if (turned) { turned = false; saidAt()?.classList.remove("is-unread"); await pile.send(list, { opened: { name, got } }); }
+  if (!turned) return;
+  // what its own reader said of it stands where there is nothing of theirs on it either
+  const first = saidAt()?.textContent ?? ""; turned = false; saidAt()?.classList.remove("is-unread");
+  const got_ = await pile.send(list, { opened: { name, got } }); if (got_?.nothing && first) { saidAt().textContent = first; saidAt().classList.add("is-unread"); }
 }
+/** This week's two or three files, once the business is up: each read as it is alone, so Today says what it changed, and lists of their own beside them go in together after. */
+const FEW = 3;
+async function week(list) {
+  const opened = new Map();
+  for (const x of list) if (!isPaper(x.file)) opened.set(x, await pile.sheets(x.file));
+  if ([...opened.values()].some((got) => got.filled > 1)) return pile.send(list);
+  theirs = []; await take(list.map((x) => x.file));
+  const own = list.filter((x) => theirs.includes(x.file.name)); theirs = null; if (own.length) await pile.send(own);
+}
+let theirs = null;   // of those, the ones that are lists of their own
 let turned = false;   // the last file sent alone had no reader of its own
 document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-pile-ask], [data-pile-out]"); if (!b) return;
@@ -380,7 +394,7 @@ async function sendNext() {
     // one asked about before is read again as things stand now: an answer given since may have settled it
     await (file.text && file.again ? read(file.name, file.text, { notes: file.notes }) : send(file));
     if ($(".ow-pick")) { asksLeft(); return; }
-    if (many && asks.length === was) tellIt(file.name);
+    if (many && asks.length === was && !theirs?.includes(file.name)) tellIt(file.name);
     // every file is read first, and only then is anything asked, so leaving at a question loses none of the others
     if (!rest.length && asks.length) { firstPass = false; rest = asks; asks = []; }
   }
@@ -425,6 +439,7 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
     // one that was not added: the page says so from now on, until a file covers its days
     if (data.away) { const at = await api("GET").catch(() => null); if (at?.status === 200 && at.data.view) { view = at.data.view; draw(); } }
     turned = status === 422 && !data.pick && !data.away;
+    if (theirs && data.theirs) { theirs.push(name); return false; }
     unread(data.say ?? "That didn't go through. Try it again.");
     // a file that only needs to be told which column is which: the owner says, once, and every file after reads by it
     if (data.pick && !sittingOnly && firstPass) asks.push({ name, text, notes, again: true });
