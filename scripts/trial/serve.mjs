@@ -189,7 +189,7 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
   // (lib/people.js). A Supabase token is no session here: only the cookie is
   const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
   const signIn = memorySignInStore({ users: db.users });
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks || database ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}) };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks || database ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}), ...(folder || database ? { HUBRIS_LIVE_OTHER: "on" } : {}) };
   const intuit = quickbooks ? fakeIntuit({ now, books: invented(at.slice(0, 10)), company: "Ledger Test Works" }) : null;
   const live = memoryLiveStore(), reach = { ...(intuit ? { fetch: intuit.fetch } : {}), ...(database ? { openDatabase: fakeDatabase({ tables: shopTables() }).openDatabase } : {}), ...(folder ? {
     listFolder: async (s) => {
