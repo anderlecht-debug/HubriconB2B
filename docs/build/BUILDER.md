@@ -328,7 +328,7 @@ answer, so nothing in it can close them and pass for ours. **A look** is a check
 really in the draft, the lines of a brought in sheet with their `as_written` and what other pieces keep, and gives the whole screen back as it left it. So a
 second tab, or a rule on the owner's own lines, can be seen by whoever wrote it. Like a check it keeps nothing. What is cut off or too wide is said of each
 check too, and `software_sheets` says how long the longest words of a column are, so a check can be written with names that long. With no screen open it says the piece has not been run, and with another piece on the open
-screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
+screen it names that one. A check can read an entry's history. Code that broke and checks that failed come first, under "To put right"; what doesn't fit or was refused stands under "Worth a look".
 
 **A figure that goes stale** (`lib/built/stale.js`). The guide has their Claude ask of each figure and word what later makes it untrue, and write a check that does it and reads the figure again. The frame notes, for each check,
 the kinds it changed once it had looked or kept something, and the days before today it kept, each only if it looked again after. `software_check` then says, in a plain line and never as a fault: that no check
@@ -350,19 +350,16 @@ changed. What the owner reads as "You typed this in Build" is the kept Build ent
 
 - **Their Claude answers it in `answers.json`**, a file of the version: each thing asked, quoted in the owner's own words, with one of `how` and the name of the
   check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.
-- **The server looks at what can be looked at.** Each quote stands in the request. Nothing of the request is left without a line, but for small words. A quote that
-  takes in several things at once has to be taken apart. Each named check is in the manifest, ended well in the last run of this version, and set something from the screen or from hub beside something else.
-- **An answer has a place** (`lib/built/claims.js`). `in` on a line names where the thing is kept or shown: a property (`batch.mixed_by`), "today",
-  "reminders", "rules", or words on the screen. It is looked for in the manifest and in what the last run wrote and drew (`report.wrote`, `report.shown`: what the
-  piece's own form saved, not what a check saved itself). A name the owner used and the piece has nowhere is said, unless `called` says what it goes by there
-  or why it has none. Two answers that can't both be so are set beside each other until `both` says how. Words like "never" and "only" in what a piece says of
-  itself need a rule or a role behind them. A box of the owner's sheet that says something odd needs a line in `odd`: how the piece takes it, or
-  what to ask. Only a sheet this piece names more columns of than any other piece is asked about (`sheetsFor`), and two answers are set beside each other only where they share more than one word. These read words, and can be wrong both ways: they send their Claude back to look, and the owner is told what stayed open.
-- **Nine questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
-  says, what is closed, all about one thing, what a printed page belongs to, three times the size, what the lists of choices leave out, a mistake. Each is answered yes, no or doesn't apply, in a line.
-- **Until all of that holds, `software_check` says NOT FINISHED** and what is open. It says the same when the piece could not be run.
-- **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, what nothing is said about, then what it does with how its check went,
-  then each answer among the eight that has a no in it, in whatever words, uncut; the rest open with a press. It is marked as their Claude's own account. Open lines never stop the owner.
+- **Only what is certain says a piece isn't finished** (`stopsOf` in `lib/mcp/software.js`): its code broke, or a check of theirs failed. A draft that was never run is said to be
+  just that, and one that reads or adds what doesn't exist never becomes a version. Everything else `software_check` gives is worth a look and stops nothing.
+- **What is read out of words is advice** (`tips` in `lib/built/asked.js`): a quote that isn't in the request, a part of it no line speaks of, a check nobody wrote, a box of the
+  owner's sheet unlike the rest of its column (only of a sheet this piece names more columns of than any other, `sheetsFor`). It goes to their Claude once, never holds a piece up, and
+  the owner never sees it. Until 2026-12-29 we also guessed whether a word of the request stood on the screen, whether two sentences were about one thing, and whether a "never"
+  had a rule behind it. Two real pieces were held up by those guesses and none was right, so they are gone.
+- **Nine questions are put to their Claude with the first version**, whatever the piece is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
+  says, what is closed, all about one thing, what a printed page belongs to, three times the size, what the lists of choices leave out, a mistake. Each may be answered yes, no or doesn't apply, in a line. One left out is nobody's fault.
+- **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, then what it does with how its check went, then each of the nine
+  answered no; the rest open with a press. It is marked as their Claude's own account, and it never stops them.
 - **What this can't see**: whether a check is a good one, whether an answer is true, and whether the words passed on by their Claude are all the owner said.
 
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
