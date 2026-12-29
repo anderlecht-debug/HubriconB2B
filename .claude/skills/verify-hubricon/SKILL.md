@@ -28,11 +28,21 @@ While you work, run the surface you changed. Run all of it once before the pull 
 
 To look around by hand: `node scripts/trial/serve.mjs` opens the signed-in app and prints its address.
 
+## As an owner would
+
+A journey clicks what it was told to. For a review, also use the screen like a person who has never seen it: move a real
+mouse, drag a card to an exact day, type and change your mind, press Undo, reload. Then compare:
+
+1. Name the picture the screen should match: a drawing, a screenshot, or the last version Hagen said yes to.
+2. Take the same screen at the same width, with the same data.
+3. Set the two side by side and list every difference: missing, moved, reworded, another size. Say which are meant.
+4. Fix what isn't meant, take the picture again, and compare again. Two rounds, then report what is left.
+
 ## Evidence
 
 Pictures and `result.json` are in `.cache/verify/<run>/`, and stay after the run. **Look at the pictures.** A pass says
 nothing is broken; it does not say the page is good. For a claim in a pull request, name the journey and paste its line.
-To show Hagen, copy the picture to `/mnt/project-files/<topic>/`: `.cache` is not kept.
+To show Hagen, give the picture's full path, or copy it somewhere that is kept: `.cache` is not.
 
 ## What each surface covers
 
