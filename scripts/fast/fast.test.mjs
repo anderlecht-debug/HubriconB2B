@@ -139,6 +139,14 @@ test("a test that asks git for the file list runs on any change (visuals.test.mj
   assert.match(execFileSync("cat", [execFileSync("sh", ["-c", `ls ${dir}/node-*.txt`], { encoding: "utf8" }).trim()], { encoding: "utf8" }), /^list\t\*$/m);
 });
 
+test("a program run and waited for answers the same traced as not: { stdout, stderr }", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "trace-"));
+  const probe = path.join(dir, "probe.test.mjs");
+  writeFileSync(probe, 'import { execFile } from "node:child_process"; import { promisify } from "node:util"; const got = await promisify(execFile)(process.execPath, ["-p", "7"]); process.stdout.write(String(got.stdout));');
+  const said = execFileSync(process.execPath, ["--import", path.join(root, "scripts/fast/node-trace.mjs"), probe], { env: { ...clean(), NODE_OPTIONS: "", HUBRICON_TRACE: dir }, encoding: "utf8" });
+  assert.equal(said.trim(), "7");
+});
+
 test("a rename counts its old path too: git diff runs with --no-renames", () => {
   assert.equal(read("scripts/fast/t.mjs").match(/"diff", "--name-only", "--no-renames"/g)?.length, 2);
 });
