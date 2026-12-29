@@ -34,7 +34,7 @@
   ["freight is killing us, we eat it half the time", "a", "none", "none,limit,software"],
   ["who are my best customers", "a", "biggest", "list"],
   ["how much money is tied up in inventory", "a", "none", "none,limit"],
-  ["returns are out of control", "a", "none", "none,software"],
+  ["returns are out of control", "a", "returns", "list,software"],
   ["the steel tariff is killing me and i dont know which customers to raise", "a", "stale|cost_up|supplier", "list"],
   ["bees keep dying in the north yard and I don't write down which hives i treated", "a", "none", "software"],
   ["I need my halal certificates to not expire", "a", "none", "software"],

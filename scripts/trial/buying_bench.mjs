@@ -40,6 +40,8 @@ export function runShelf(world, shelf, policy) {
     if (v.day >= 0 && v.day < LAST) (byDay.get(v.day) ?? byDay.set(v.day, []).get(v.day)).push(v);
     if (v.day >= PAST && v.day < 0) for (const l of v.lines) for (const [m, per] of usesOf(world, l.code)) pace.set(m, (pace.get(m) ?? 0) + (l.qty * per) / -PAST);
   }
+  // what is sent back goes on the shelf again, as much of it as had been sent. A maker's comes back made, and is not its materials again
+  const back = world.credits.filter((v) => !world.items.get(v.lines[0].code).bom), sent = new Map(), line = (v, l, day) => ({ no: v.no, day, who: v.who, code: l.code, qty: l.qty, unit: l.unit });
   // before the first day the world bought once a week and it all came: those are its past orders, still on their way or in
   const pos = [], bills = [], hand = new Map(), out = new Map();
   let no = 1000;
@@ -50,7 +52,7 @@ export function runShelf(world, shelf, policy) {
   for (const i of items) hand.set(i.code, Math.ceil((pace.get(i.code) ?? 0) * 7 * shelf));
   // the shelf holds what the supplier's wait takes as well, less what is already on its way
   for (const i of items) hand.set(i.code, Math.max(0, hand.get(i.code) + Math.ceil((pace.get(i.code) ?? 0) * (6 + 18 * world.u("buy", "lead", i.supplier))) - pos.filter((p) => p.code === i.code && p.came >= 0).reduce((t, p) => t + p.qty, 0)));
-  const count = new Map(hand), sales = world.invoices.filter((v) => v.day < 0).flatMap((v) => v.lines.map((l) => ({ no: v.no, day: v.day, who: v.who, code: l.code, qty: l.qty, unit: l.unit })));
+  const count = new Map(hand), sales = [...world.invoices, ...back].filter((v) => v.day < 0).sort((a, b) => a.day - b.day).flatMap((v) => v.lines.map((l) => line(v, l, v.day)));
   const t = { said: [], asked: 0, short: 0, worth: 0, lost: 0, orders: 0, lines: 0, odd: 0, shelfDays: 0, end: 0, reads: [], looks: [], abouts: [], facts: [] };
   const arrive = (d) => { for (const p of pos) if (p.came === d) hand.set(p.code, (hand.get(p.code) ?? 0) + p.qty); };
   for (let d = 0; d < LAST; d++) {
@@ -66,6 +68,11 @@ export function runShelf(world, shelf, policy) {
       t.asked++; t.worth += l.qty * l.unit;
       if (can < l.qty) { t.short++; t.lost += (l.qty - can) * l.unit; }
       if (can > 0) sales.push({ no: v.no, day: d, who: v.who, code: l.code, qty: can, unit: l.unit });
+      sent.set(`${v.no}|${l.code}`, can);
+    }
+    for (const v of back) if (v.day === d) for (const l of v.lines) {
+      const qty = Math.min(-l.qty, sent.get(`${v.of}|${l.code}`) ?? -l.qty);
+      if (qty > 0) { hand.set(l.code, hand.get(l.code) + qty); sales.push(line(v, { ...l, qty: -qty }, d)); }
     }
     const worth = items.reduce((s, i) => s + hand.get(i.code) * world.cost(i.code, d), 0);
     t.shelfDays += worth / LAST;

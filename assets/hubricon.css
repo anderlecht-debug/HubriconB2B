@@ -2157,7 +2157,7 @@ a.ow-yes { text-decoration: none; }
 /* Connect your AI (SPEC section 15, task 13b): the panel the button in Settings and in Yours opens. Ink and paper only:
    blue stays for money. */
 .mcp-dialog {
-  box-sizing: border-box; margin: auto; width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 48px); overflow: auto; padding: var(--s-4) var(--s-5);
+  margin: auto; box-sizing: border-box; width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100vh - 48px); overflow: auto; padding: var(--s-4) var(--s-5);
   color: var(--ink); background: var(--paper); border: var(--line-hair) solid var(--rule-2); border-radius: var(--radius);
 }
 .mcp-dialog[open] { display: grid; gap: var(--s-3); }

@@ -19,7 +19,7 @@ import { COMPANIES } from "./companies.mjs";
 import { importInvoices } from "../../lib/importer.js";
 import { importBills } from "../../lib/bill_import.js";
 import { proposeForGaps } from "../../lib/own_propose.js";
-import { nearOf } from "../../lib/owner_gaps.js";
+import { nearestTo } from "../../lib/nearest.js";
 
 /** What was meant, then the sentences. a: said at the wholesaler (Ashgrove); c: at the maker (Corvale). */
 export const TAUGHT = [
@@ -176,6 +176,9 @@ export function kindOf(own) {
     never_bought: "never", biggest: "biggest", quotes: "quotes", margin_fell: "margin", slow_payers: "slowpay", ordering_less: "less", opened: "opened", cost_up_price_not: "margin" }[own.recipe] ?? "other";
   if (own.reading) return { slipping: "quiet", lapsed: "quiet", stale_prices: "margin", slow_payers: "slowpay", supplier_rises: "supplier", running_low: "stock", dropped: "dropped" }[own.reading] ?? "other";
   if (own.measure) return { days_past_usual: "quiet", days_since_order: "quiet", spend_change_pct: "less", days_to_pay: "slowpay", days_since_item: "item", item_fit_pct: "never", days_of_stock: "stock" }[own.measure] ?? "other";
+  // "no welding wire since June 1" and "no order since June 1", read off what the list goes by
+  if (own.tool?.where?.some((c) => /_since$/.test(c.property) && c.op === "=" && c.value === 0)) return "item";
+  if (own.tool?.of === "customer" && own.tool.where?.length === 1 && own.tool.where[0].property === "last_order" && own.tool.where[0].op === "<") return "quiet";
   if (own.tool) return JSON.stringify(own.tool.blocks).includes("margin_pct") && own.name.startsWith("Margin") ? "margin" : "other";   // lib/own_asks.js
   // the two lists a number said out loud becomes a query for (lib/own_propose.js carrying)
   if (own.query) return own.query.where.some((w) => w.field === "margin_pct") ? "margin" : own.query.table === "accounts" && own.query.where.some((w) => w.field === "orders") ? "opened" : "other";
@@ -201,7 +204,7 @@ export function hear(set, files) {
   return set.map(([meant, at, words], i) => {
     const { inputs, asOf } = withQuote(files[at]), p = proposeForGaps({ inputs, asOf, gaps: [{ id: `g${i}`, words }] })[0] ?? null;
     const got = p ? kindOf(p.own) : null;
-    return { words, meant, got, near: p ? [] : (nearOf(words).near ?? []).map((x) => kindOf(proposeForGaps({ inputs, asOf, gaps: [{ id: "n", words, means: x.key }] })[0]?.own)), name: p?.name ?? null, guess: Boolean(p?.guess), as: got === meant ? "right" : got == null ? "nothing" : "another" };
+    return { words, meant, got, near: p ? [] : nearestTo({ words }, { inputs, asOf }).filter((x) => x.own).map((x) => kindOf(x.own)), name: p?.name ?? null, guess: Boolean(p?.guess), as: got === meant ? "right" : got == null ? "nothing" : "another" };
   });
 }
 export const count = (rows) => ({ said: rows.length, ...Object.fromEntries(["right", "another", "nothing"].map((k) => [k, rows.filter((r) => r.as === k).length])) });
@@ -213,9 +216,9 @@ if (process.argv[1] && path.resolve(process.argv[1]) === here) {
     const rows = hear(set, files), built = rows.filter((r) => r.meant), not = rows.filter((r) => !r.meant);
     const a = count(built), b = count(not);
     console.log(`${name}: of ${a.said} sentences asking for something the book builds, ${a.right} heard right, ${a.another} as another thing, ${a.nothing} as nothing; of ${b.said} asking for something it does not build, ${b.right} heard as nothing, ${b.another} as something; ${rows.filter((r) => r.as === "another" && !r.guess).length} wrong ones claimed, the rest asked back as a guess`);
-    // a sentence nothing was built from asks the owner which list they meant (lib/owner_gaps.js nearOf)
+    // what the app shows for a sentence the ear makes nothing of (lib/nearest.js)
     const asked = built.filter((r) => !r.got);
-    if (asked.length) console.log(`  of the ${asked.length} heard as nothing, the owner is offered the right list to pick in ${asked.filter((r) => r.near.includes(r.meant)).length}`);
+    if (asked.length) console.log(`  of the ${asked.length} heard as nothing, the right list is among the three shown in ${asked.filter((r) => r.near.includes(r.meant)).length}`);
     if (process.argv.includes("--misses") && name === "taught") for (const r of rows) if (r.as !== "right") console.log(`  meant ${r.meant ?? "nothing"}, got ${r.got ?? "nothing"}: ${r.words}`);
   }
 }

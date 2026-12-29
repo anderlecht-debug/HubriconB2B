@@ -89,8 +89,14 @@ step("their files are read, whole", async () => {
 
 step("a gap in their words is a list, and the list is kept", async () => {
   const said = await owner({ gap: { do: "say", words: "Which suppliers went up on me, and on what?" } });
-  assert.match(said.said ?? said.say, /A list is ready from it: Suppliers that went up/);
-  const list = said.view.yours.proposed.find((p) => p.from === "gap");
+  assert.equal(said.said ?? said.say, "Kept in your words. Nothing opens until you press it.");
+  assert.equal(said.view.yours.proposed.find((p) => p.from === "gap"), undefined, "nothing opens by itself");
+  const id = said.view.yours.gaps.list.at(-1).id, { html } = await owner(null, `/api/owner?business=${encodeURIComponent(`build=gap:${id}`)}`);
+  assert.match(html, /<h3>Suppliers that went up<\/h3>/, "the first of the nearest");
+  const opened = await owner({ gap: { do: "open", id, key: /data-gap-open="([^"]+)"/.exec(html)[1] } });
+  assert.equal(opened.status, 200, opened.say);
+  const list = opened.view.yours.proposed.find((p) => p.from === "gap");
+  assert.equal(list.name, "Suppliers that went up");
   assert.ok(list.rows.length, "it shows rows from their own bills");
   const kept = await owner({ own: { do: "keep", key: list.key } });
   assert.equal(kept.status, 200, kept.say);

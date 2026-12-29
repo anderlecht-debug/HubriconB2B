@@ -113,10 +113,43 @@ rules were tuned on the same sentences.
 
 ### Hears the gap
 
-`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to the gap box as the app does and sets the answer [measured]
-beside the right one: a list, a piece of
-software, a limit said plainly, or a question back with choices (`lib/owner_gaps.js`). Right, wrong and unsure are never
-added up: wrong is another answer claimed as the one, unsure claims nothing. No AI is asked.
+`node scripts/trial/said_bench.mjs` (about 4 seconds) puts an owner's sentence to "Is it one of these?" as the app does [measured]
+(`lib/nearest.js`) and sets the lists and boards shown beside the right one: whether it is among the three, whether it is first, and
+whether nothing was shown though we have it. Nothing shown is ever called right on the page, so there is no "wrong" to count. No AI is asked.
+
+The measure changed on 2026-12-23. Until then one answer was held up as the one, with what we took their words to mean, and that was
+scored right or wrong. The old scores stand beside the new, not against them.
+
+| Of the sentences we have an answer for | Among the three | First | Nothing shown | Old measure: right, wrong | Basis |
+|---|---|---|---|---|---|
+| A tester's, 78 of 98 | 54 | 49 | 7 | 79, 0 | [measured: on invented sentences] [count] |
+| The builder's own, 83 of 99 | 69 | 67 | 6 | 81, 0 | [measured: on invented sentences] [count] |
+| Once unseen, 106 of 118 | 83 | 72 | 4 | 54, 5 | [measured: on invented sentences] [count] |
+
+The old right also counted a limit said plainly and a plan for something bigger, and both of those answers are gone. Of the sentences that
+want a list and nothing else, the right one was among the three for 159 of 165 and first for 146 before the change below. [measured: on invented sentences] [count]
+What is missed is nearly all asks for whole software. All three sets have been read and worked on since they were written, so none says how it hears a new
+sentence. Of the 48 sentences we have nothing for, 33 still show something near. [measured: on invented sentences] [count]
+
+Since 2026-12-24 a list opens straight away only where Hubris is sure, and otherwise the page asks (`docs/build/BUILD.md`, "Sure, or it asks").
+So what counts is how often what opened was wrong, which may be at most 1 in 20 [sourced: the bar set for this change] [count]. Three sets of asks were written, each with the
+right list for every ask before it was run, by the agent that built the rules. Each was scored once.
+
+| Asks never seen, first run | First set | Second set | Third set, on the rule as it ships | Basis |
+|---|---|---|---|---|
+| Asks in it | 184 | 142 | 123 | [measured: on invented asks] [count] |
+| Opened straight away | 44 | 58 | 27 | [measured: on invented asks] [count] |
+| Of those, the wrong list | 1 | 2 | 0 | [measured: on invented asks] [count] |
+| Of those, "this year" shown as the last 365 days | 3 | 1 | 0 | [measured: on invented asks] [count] |
+| Not sure, the right list among the near ones | 73 | 41 | 47 | [measured: on invented asks] [count] |
+| Not sure, and the right list missed | 23 | 17 | 11 | [measured: on invented asks] [count] |
+| Nothing of ours answers it, and nothing opened | 44 | 26 | 38 | [measured: on invented asks] [count] |
+
+Each wrong one was read afterwards, and what it left unread now counts ("we billed" on a supplier's bill, "never" on a list of the last few months, "this year"
+on a list that goes back a whole year), so those open nothing now. Between the first two sets "buy" and "bought" became one word, which opens more. After the second,
+a day of the week and "than last year" count as unread too. The 9 in 10 asked for on screen is not reached: where Hubris isn't sure, it asks. [inference: from the table]
+
+The scores below are from the measure before.
 
 This table is 119 sentences written and judged by an agent that saw neither the reader nor its lessons, scored once, unseen (2026-12-22). [measured] [count]
 One of the 119 turned out to be a lesson word for word ("who owes us money right now", right before and now). It is counted here and left out of the file. [measured] [count]
@@ -139,6 +172,15 @@ The other two sets were in view while the reader was built, so they show only th
 51 / 22 / 25 to 80 / 0 / 18, and the builder's own 99 from 55 / 14 / 30 to 79 / 0 / 20. [measured: on invented sentences] [count]
 The invented files have one quote logged, since with none an ask about quotes is answered with software to keep them in.
 A test holds the wrong ones where they are, and holds the app and the owner's own AI to the same answer.
+
+### What opens by itself
+
+`node --test lib/nearest.test.mjs` puts the 281 asks in `scripts/trial/whole_asks.json` and the three sets above to the gap box as the app does [measured] [count]
+(`docs/build/BUILD.md`). It fails if a list Hubris isn't sure of, or any board, opens before a press, or if the page holds a word that isn't theirs, a list's own
+sentence or one of the page's fixed words. It fails too if a list's sentence changes with what was typed. 33 of the 281 open by themselves, and 17 are told we have nothing ready. [measured: on invented sentences] [count]
+
+`node --test lib/in_the_last.test.mjs` holds "in the last N days" to the raw lines at both edges, on both invented companies, for the lists,
+the search box and the nearest list. The last day counts as one of the N, so there is one way to count them (`lib/last_day.js` `inLast`).
 
 ### Their own kinds
 
@@ -177,6 +219,52 @@ The bench also puts a few asks for a board or a calendar to the same shops (`vie
 figures and how each is judged are in `docs/build/GAPS.md`.
 `node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
 Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
+
+### Every screen says the same
+
+`node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due and the day of their last
+order off each place an owner meets them: their page, search, the statement, the past due lists, Today, the downloads and the connector. It reads
+what was sold in each month by month, by item and by customer too, and fails where any two differ, or differ from the truth where the
+company marks its own lines (`lib/charges_company.mjs`). Each marked company is read twice: with no name on its invoices answered, where a figure
+that isn't so has to carry its note, and with its owner's true answers, where every figure has to be so. `--seeds 911` runs one seed of each large company, `--only freight` one shop. Run it after a
+change to `lib/line_kinds.js`, `lib/orders.js`, `lib/owed.js`, `lib/past_due.js` or to a screen that says what is owed. `lib/agree.test.mjs` runs the small shops
+in every `npm test`.
+
+On 24 invented companies it read 15,271 figures and days, and 0 differed [measured: 2026-12-23] [count] baseline: commit fcb105e0,
+which had 132 places apart on the 16 shops with charges alone [measured: 2026-12-23] [count].
+
+Widened on 2026-12-24 with shops that sell labor or deliveries, money off by the unit, deposits, and credits bigger than
+what is owed, it read 33,699 figures and days on 38 companies, and 0 were apart, before an answer and after [measured: 2026-12-24] [count].
+20 of the 28 marked by line were asked about 1 to 4 names each, the other 8 and the 10 unmarked about none [measured: 2026-12-24] [count].
+
+How often the first reading is right, on line names written for the test and never used before, each put on an invented
+shop's invoices with supplier bills and without:
+
+| Line names | Read right | Wrong and asked about | Wrong and said nothing of | Basis |
+|---|---|---|---|---|
+| The first 57, before the rules were changed on them | 91 of 114 | 11 | 12 | [measured: 2026-12-23] [count] |
+| The same 57 after | 97 of 114 | 17 | 0 | [measured: 2026-12-24] [count] |
+| 41 new ones after that | 69 of 82 | 13 | 0 | [measured: 2026-12-24] [count] |
+
+### Goods sent back
+
+Until 2026-12-23 no invented company ever had a return, so no bench could see one counted as an order (`docs/build/ONTOLOGY.md`, "What an
+order is"). Now about one order in seventeen has some of one line sent back within weeks, on a credit of its own number [sourced: scripts/trial/world.mjs] [count],
+and every bench reads them. Truths are worked out from the raw lines by the same definition, not by the product's own reader. Each was run three ways on one
+machine: before; the product as it was with returns in the files; and as it is now [measured: 2026-12-23] [count]:
+
+| Bench | Before (the baseline) | As it was, with returns | Now | Why it moved [inference] | Basis |
+|---|---|---|---|---|---|
+| `truth_bench`, texts wrong | 0 of 7,948 | 505 | 0, after the two below | Returns counted as orders. It also found money short on an item not taking its returns off (`lib/defense.js`), and its own reading of an open balance leaving unused credits out | [measured] [count] baseline: before |
+| `ask_bench`, right of 206 | 206 | 200 | 206 | The same | [measured] [count] baseline: before |
+| `gaps_bench`, quiet, true | 84% | 87% | 83% | A customer whose return hid a silence is raised again, a few of them back the next week | [measured] [count] baseline: before |
+| `gaps_bench`, dropped an item, true | 91% | 90% | 90% | The files differ | [measured] [count] baseline: before |
+| `ontology_bench`, who has stopped, holds | 41% | 36% | 41% | Returns had hidden customers who left | [measured] [count] baseline: before |
+| `pipeline_bench`, gone quiet, true and holds | 93%, 42% | 94%, 40% | 92%, 42% | The same | [measured] [count] baseline: before |
+| `buying_bench`, short days, one week spare | 1.5% | 1.7% | 1.7% | Returned goods go back on the shelf, so a pace read from what is sold less what comes back is a little lower | [measured] [count] baseline: before |
+| `odd_bench`, untidy, price with the decimal moved left | 86% | 78% | 78% | The mistakes land on other lines of a file that is not the same | [measured] [count] baseline: before |
+
+`flow_bench`, `said_bench`, `search_bench`, `twins_bench` and `ear` did not move.
 
 ### This week's orders
 

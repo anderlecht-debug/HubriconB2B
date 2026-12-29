@@ -56,13 +56,19 @@ class Files {
   }
   ago(day) { return no(this.end) - no(day); }
   mine(who) { return this.byWho.get(low(who)) ?? []; }
-  /** A customer's invoices, credits and all, oldest first: { when, cents, due, paid, lines }. */
-  orders(who) {
+  /**
+   * A customer's orders, oldest first: { when, cents, due, paid, n }. Worked out here from the raw lines, not by the
+   * product's own reader: an invoice is an order when a line of it charged for something, on the first day one did. It
+   * comes to all its lines, what came back on it included. An invoice of returns or credits alone is no order.
+   */
+  orders(who) { return this.papers(who).filter((o) => o.when); }
+  /** Every invoice and credit of theirs: a credit nobody has used yet comes off what they owe. */
+  papers(who) {
     const k = low(who);
     if (!this.kept.has(k)) {
       const by = new Map();
-      for (const r of this.mine(who)) { const key = r.invoice ?? r.when, o = by.get(key) ?? { no: r.invoice, when: r.when, cents: 0, due: r.due, paid: r.paid, open: r.open, n: 0 }; o.cents += r.cents; o.n += 1; o.due ??= r.due; o.paid ??= r.paid; by.set(key, o); }
-      this.kept.set(k, [...by.values()]);
+      for (const r of this.mine(who)) { const key = r.invoice ?? r.when, o = by.get(key) ?? { no: r.invoice, when: null, cents: 0, due: r.due, paid: r.paid, open: r.open, n: 0 }; if (r.cents > 0) o.when ??= r.when; o.cents += r.cents; o.n += 1; o.due ??= r.due; o.paid ??= r.paid; by.set(key, o); }
+      this.kept.set(k, [...by.values()].sort((a, b) => String(a.when ?? "").localeCompare(String(b.when ?? ""))));
     }
     return this.kept.get(k);
   }
@@ -96,6 +102,14 @@ const usd = (what, said, truths) => same(what, N(said), truths, 1);
 /** A price is right to the last figure it is said with: "$19.19" to half a cent, "$0.0345" to half of that last 5. */
 const each = (what, said, truths) => same(what, N(said), truths, halfOf(said));
 const halfOf = (said) => 0.51 * 10 ** -Math.max(2, String(said).split(".")[1]?.length ?? 0);
+const paysIn = (f, who) => mid(f.orders(who).filter((o) => o.paid && o.paid <= f.end).slice(-6).map((o) => no(o.paid) - no(o.when)));
+/** What a customer owes past its due day on the last day in the files, the oldest first; with no due day in them, past what they usually take. */
+function pastDue(f, who) {
+  const late = f.orders(who).filter((o, _i, all) => !o.paid && o.cents > 0 && (all.some((x) => x.due) ? o.due && o.due < f.end : f.ago(o.when) > Math.round(paysIn(f, who))));
+  // the credits they have not used come off it, the oldest due first, so nobody is told they are behind on more than they owe
+  let spare = -add(f.papers(who).filter((o) => !o.paid && o.cents < 0).map((o) => o.cents));
+  return [...late].sort((a, b) => String(a.due ?? a.when).localeCompare(String(b.due ?? b.when))).map((o) => { const off = Math.min(spare, o.cents); spare -= off; return { ...o, cents: o.cents - off }; }).filter((o) => o.cents > 0);
+}
 const day = (what, said, truth, f) => { const d = dayIn(said, f); if (d !== truth) throw new Wrong(`${what}: says ${d}, the files say ${truth ?? "none"}`); };
 const holds = (what, yes) => { if (!yes) throw new Wrong(what); };
 const pctOf = (now, then) => (now / then - 1) * 100;
@@ -154,20 +168,20 @@ const SAID = [
   [/^(\$[\d,]+) in the last 4 weeks, against about (\$[\d,]+) in a usual 4 weeks before \(([+-]?\d+)%\)\.$/, (f, c, a, b, p) => { const now = f.spent(c.who, 28), base = (f.spent(c.who, 112) - now) / 3; usd("the last 4 weeks", a, now); usd("a usual 4 weeks", b, base); same("the change", N(p), pctOf(now, base)); }],
   [/^Pays in about (\d+) days(?: on (\d+)-day terms)?, over its last (\d) paid invoices\.$/, (f, c, n, t, k) => { const ps = paidLast(f, c.who, +k); same("days to pay", +n, mid(ps.map((o) => no(o.paid) - no(o.when)))); if (t) same("terms", +t, mid(ps.map((o) => no(o.due) - no(o.when)))); }],
   [/^Pays in about (\d+) days?\.$/, (f, c, n) => same("days to pay", +n, mid(paidLast(f, c.who, 6).map((o) => no(o.paid) - no(o.when))))],
-  [/^(\$[\d,]+) open now\.$/, (f, c, v) => usd("open", v, add(f.orders(c.who).filter((o) => !o.paid).map((o) => o.cents)) / 100)],
+  [/^(\$[\d,]+) open now\.$/, (f, c, v) => usd("open", v, add(f.papers(c.who).filter((o) => !o.paid).map((o) => o.cents)) / 100)],
   [/^Last bought it (today|\d+ days? ago), on (.+)\.$/, (f, c, n, on) => { const d = boughtOn(f, c.who, c.code); same("days since", n === "today" ? 0 : parseInt(n, 10), f.ago(last(d)), 0); day("last bought", on, last(d), f); }],
-  [/^(\d+) orders? of it in your invoices\.$/, (f, c, n) => same("times bought", +n, boughtOn(f, c.who, c.code).length, 0)],
-  [/^Last bought it (\d+) days? ago, after (\d+) orders? of it\.$/, (f, c, n, k) => { same("days since", +n, f.ago(last(boughtOn(f, c.who, c.code))), 0); same("times bought", +k, f.mine(c.who).filter((r) => low(r.code) === c.code).length, 0); }],
+  [/^(\d+) orders? of it in your invoices\.$/, (f, c, n) => same("times bought", +n, ordersOfIt(f, c.who, c.code), 0)],
+  [/^Last bought it (\d+) days? ago, after (\d+) orders? of it\.$/, (f, c, n, k) => { same("days since", +n, f.ago(last(boughtOn(f, c.who, c.code))), 0); same("times bought", +k, ordersOfIt(f, c.who, c.code), 0); }],
   [/^Last order (.+), (\d+) days? past their usual\.$/, (f, c, on, n) => { const l = last(f.orders(c.who)).when; day("the last order", on, l, f); same("days past it", +n, [f.ago(l) - Math.round(usualGap(f, c.who, 9)), f.ago(l) - Math.round(mid(gapsIn(f.orders(c.who).slice(-9).map((o) => o.when))))], 1); }],
-  [/^First order (.+); (\d+) orders? since the start, (\$[\d,]+) in all\.$/, (f, c, on, n, v) => { const os = f.orders(c.who); day("the first order", on, os[0].when, f); same("orders", +n, [os.length, f.bought(c.who).length], 0); usd("in all", v, add(os.map((o) => o.cents)) / 100); }],
+  [/^First order (.+); (\d+) orders? since the start, (\$[\d,]+) in all\.$/, (f, c, on, n, v) => { const os = f.orders(c.who); day("the first order", on, os[0].when, f); same("orders", +n, [os.length, f.bought(c.who).length], 0); usd("in all", v, add(f.mine(c.who).map((r) => r.cents)) / 100); }],
   [/^Never bought it\. (\$[\d,]+) with you so far, last order (.+)\.$/, (f, c, v, on) => { holds("no line of it", !boughtOn(f, c.who, c.code).length); usd("in all", v, [f.orders(c.who), f.allRows.filter((r) => low(r.who) === low(c.who))].map((x) => add(x.map((o) => o.cents)) / 100)); day("the last order", on, last(f.orders(c.who)).when, f); }],
   [/^(\$[\d,]+), (?:against (\$[\d,]+) before \(([+-]?[\d.]+)%\)|with nothing in the days before)\.$/, (f, c, a, b, p) => { const now = [f.spent(c.who, 90), f.spent(c.who, 91)], was = [f.spent(c.who, 180) - now[0], f.spent(c.who, 181) - now[1]]; usd("the last 90 days", a, now); usd("the 90 before", b ?? "0", was); if (p) same("the change", N(p), now.map((x, i) => pctOf(x, was[i])), Math.abs(N(p)) >= 10 ? 0.51 : 0.06); }],
-  [/^(\$[\d,]+) lately, against a usual (\$[\d,]+) \(-?([\d.]+)%\)\.$/, (f, c, a, b, p) => { const now = f.spent(c.who, 85), base = (f.spent(c.who, 365) - now) / (280 / 84); usd("the last 12 weeks", a, now); usd("a usual 12 weeks", b, base); same("the change", N(p), Math.abs(pctOf(now, base)), 1); }],
+  [/^(\$[\d,]+) lately, against a usual (\$[\d,]+) \(-?([\d.]+)%\)\.$/, (f, c, a, b, p) => { const now = f.spent(c.who, 84), base = (f.spent(c.who, 364) - now) / (280 / 84); usd("the last 12 weeks", a, now); usd("a usual 12 weeks", b, base); same("the change", N(p), Math.abs(pctOf(now, base)), 1); }],
   [/^((?:[A-Z][a-z]{2} \d{4}(?:, so far)?: (?:-?\$[\d,.]+|none); )+)In all: (\$[\d,.]+)\.$/, (f, c, ms, v) => { const all = f.allRows.filter((r) => low(r.who) === low(c.who)); for (const [, m, y, x] of ms.matchAll(/([A-Z][a-z]{2}) (\d{4})(?:, so far)?: (\S+);/g)) { const k = `${y}-${String(MONTHS.indexOf(m) + 1).padStart(2, "0")}`; usd(`${m} ${y}`, x, add(all.filter((r) => r.when.startsWith(k)).map((r) => r.cents)) / 100); } usd("in all", v, add(all.map((r) => r.cents)) / 100); }],
   [/^No (.+) on any invoice\. (\d+) of the (\d+) items? it buys again and again .+$/, (f, c, _item, _has, n) => { holds("no line of it", !boughtOn(f, c.who, c.code).length); same("items bought again and again", +n, [...Map.groupBy(f.mine(c.who), (r) => low(r.code ?? r.what)).values()].filter((ls) => new Set(ls.map((r) => r.when)).size >= 2).length, 0); }],
   // lists: invoices, prices, costs, stock
-  [/^(\$[\d,]+), due (.+): (\d+) days? late on (.+)\.$/, (f, c, v, due, n, on) => { const o = f.orders(c.who).filter((x) => low(x.no) === low(c.no)); holds("one such invoice", o.length === 1); usd("it", v, o[0].cents / 100); day("due", due, o[0].due, f); holds("not paid", !o[0].paid); const to = no(o[0].due) + +n, m = dayIn(on, { end: new Date((no(f.end) + 60) * DAY).toISOString().slice(0, 10) }); same("the day it is counted to", to, no(m), 0); holds("counted no further than the last thing in the files", to <= Math.max(no(f.end), ...f.rows.filter((r) => r.paid).map((r) => no(r.paid)))); }],
-  [/^Owes (\$[\d,]+) past due on (\d+) invoices?, the oldest (\d+) days? late\.$/, (f, c, v, n, k) => { const paidTo = Math.max(no(f.end), ...f.rows.filter((r) => r.paid).map((r) => no(r.paid))), os = f.orders(c.who).filter((o) => !o.paid && o.due && o.cents !== 0 && no(o.due) < paidTo); usd("past due", v, add(os.map((o) => o.cents)) / 100); same("invoices", +n, os.length, 0); }],
+  [/^(\$[\d,]+), due (.+): (\d+) days? late on (.+)\.$/, (f, c, v, due, n, on) => { const o = pastDue(f, c.who).filter((x) => low(x.no) === low(c.no)); holds("one such invoice past due", o.length === 1); usd("it", v, o[0].cents / 100); day("due", due, o[0].due, f); holds("not paid", !o[0].paid); const to = no(o[0].due) + +n, m = dayIn(on, { end: new Date((no(f.end) + 60) * DAY).toISOString().slice(0, 10) }); same("the day it is counted to", to, no(m), 0); same("the last day in the files", to, no(f.end), 0); }],
+  [/^Owes (\$[\d,]+) past due on (\d+) invoices?, the oldest (\d+) days? late\.$/, (f, c, v, n, k) => { const os = pastDue(f, c.who); usd("past due", v, add(os.map((o) => o.cents)) / 100); same("invoices", +n, os.length, 0); }],
   [/^Pays (\$[\d,.]+); others usually pay (\$[\d,.]+)\.$/, (f, c, p, u) => { const ls = f.mine(c.who).filter((r) => low(r.code ?? r.what) === c.code && r.unitCents > 0); each("the price", p, one(last(ls))); c.gap = N(u) - N(p); const to = last(ls).when;
     // what the others paid that day (each one's last price by then, still buying it since), or what they pay now
     const others = [...Map.groupBy((f.byId.get(c.code) ?? []).filter((r) => low(r.who) !== low(c.who) && r.unitCents > 0), (r) => low(r.who)).values()];
@@ -192,7 +206,7 @@ const SAID = [
   [/^(.+) stopped buying (.+) from you$/, (f, c, who, item) => { c.who = who; const id = theirItem(f, c, item), l = last(f.mine(who).filter((r) => low(r.code ?? r.what) === id && r.cents > 0)).when; holds("past twice its usual", f.ago(l) > itemGap(f, c)); }],
   [/^None since (.+), and they used to buy it about every (\d+) days?\.$/, (f, c, on, n) => { day("last bought", on, last(boughtOn(f, c.who, c.code, true)), f); same("the usual gap", +n, itemGap(f, c)); }],
   [/^They still order other things from you\.$/, (f, c) => holds("they have ordered since", lastOrder(f, c.who).when > last(boughtOn(f, c.who, c.code, true)))],
-  [/^(\$[\d,]+) of it in their last year of buying it$/, (f, c, v) => { const ls = f.mine(c.who).filter((r) => low(r.code ?? r.what) === c.code && r.cents > 0), end = f.ago(last(ls).when); usd("bought of it in the year up to the last time", v, add(ls.filter((r) => f.ago(r.when) - end < 365).map((r) => r.cents)) / 100); }],
+  [/^(\$[\d,]+) of it in their last year of buying it$/, (f, c, v) => { const ls = f.mine(c.who).filter((r) => low(r.code ?? r.what) === c.code), end = f.ago(last(ls.filter((r) => r.cents > 0)).when); usd("bought of it in the year up to the last time", v, add(ls.filter((r) => f.ago(r.when) - end < 365).map((r) => r.cents)) / 100); }],
   [/^(.+) has gone quiet$/, (f, c, who) => { c.who = who; holds("past their usual gap", f.ago(last(f.orders(who)).when) > usualGap(f, who, 9)); }],
   [/^Last order (.+)\. They order about every (\d+) days?, so they are (\d+) days? past it\.$/, (f, c, on, n, past) => { const l = last(f.orders(c.who)).when; day("the last order", on, l, f); same("the usual gap", +n, [usualGap(f, c.who, 9), mid(gapsIn(f.orders(c.who).slice(-9).map((o) => o.when)))]); same("days past it", +past, f.ago(l) - +n, 0); }],
   [/^(\$[\d,]+) bought in the last year$/, (f, c, v) => usd("sold in the last year", v, [f.spent(c.who, 365), f.spent(c.who, 366)])],
@@ -202,13 +216,16 @@ const SAID = [
   [/^(\d+) customers? buy (?:it|them)$/, (f, c, n) => same("customers", +n, new Set((c.names ?? []).flatMap((x) => (f.byId.get(f.item(x, f.rows)) ?? []).map((r) => low(r.who)))).size, 0)],
   [/^Next order due about (.+)$/, (f, c, on) => { const os = f.orders(c.who); same("the next order", no(ahead(on, f)) - no(last(os).when), usualGap(f, c.who, 9), 1); }],
   [/^(.+) (?:is behind on paying you|hasn't paid you)$/, (f, c, who) => { c.who = who; holds("they owe something", f.orders(who).some((o) => !o.paid && o.cents > 0)); }],
-  [/^(\d+) invoices? (?:past when they usually pay\. They usually take (\d+) days?|waiting longer than (?:they have ever taken|your customers usually take)); the oldest has waited (\d+) days?\.$/, (f, c, n, u, w) => { const open = f.orders(c.who).filter((o) => !o.paid && o.cents > 0); holds(`${n} of the ${open.length} open`, open.length >= +n); c.open = +n; const to = Math.max(no(f.end), ...f.rows.filter((r) => r.paid).map((r) => no(r.paid))); holds("the oldest open one", open.some((o) => Math.abs(to - no(o.when) - +w) <= 45)); if (u) { const all = f.orders(c.who).filter((o) => o.paid).map((o) => no(o.paid) - no(o.when)); same("they usually take", +u, [mid(all), mid(all.slice(-6)), mid(all.slice(-12))], 5); } }],
-  [/^(\$[\d,]+) unpaid past their usual$/, (f, c, v) => { const open = f.orders(c.who).filter((o) => !o.paid && o.cents > 0).map((o) => o.cents / 100); holds(`some ${c.open} of what is open`, N(v) <= add(open) + 1 && N(v) >= add([...open].sort((a, b) => a - b).slice(0, c.open)) - 1); }],
+  [/^(\d+) invoices? (past due|past when they usually pay)\. (?:They usually take (\d+) days? to pay|One has waited longer than (?:they have ever taken|your customers usually take)|(No payment from them is in your files yet), so this goes by the due day); by (.+) the oldest had waited (\d+) days?\.$/, (f, c, n, kind, u, none, on, w) => { const os = pastDue(f, c.who); same("past due", +n, os.length, 0); day("the day it is counted to", on, f.end, f); same("the oldest has waited", +w, f.ago(os[0].when), 0); if (u) same("they usually take", +u, paysIn(f, c.who), 1); if (/past due/.test(kind)) holds("each has a due day", os.every((o) => o.due)); if (none) holds("none of theirs is paid", f.orders(c.who).every((o) => !o.paid || o.paid > f.end)); }],
+  [/^They also owe you (\$[\d,]+) past due\.$/, (f, c, v) => usd("past due", v, add(pastDue(f, c.who).map((o) => o.cents)) / 100)],
+  [/^(\$[\d,]+) (?:past due|unpaid past their usual)$/, (f, c, v) => usd("past due", v, add(pastDue(f, c.who).map((o) => o.cents)) / 100)],
   [/^(.+) may have been invoiced twice$/, (f, c, who) => { c.who = who; }],
   [/^The invoice (.+) of (.+) matches (.+) of (.+) line for line: (\d+) lines?, (\$[\d,.]+)\.$/, (f, c, a, da, b, db, n, v) => { const [x, y] = [[a, da], [b, db]].map(([k, d]) => { const o = f.orders(c.who).find((i) => low(i.no) === low(k)); holds(`invoice ${k}`, o); day(`invoice ${k}`, d, o.when, f); return o; }); same("lines", +n, x.n, 0); holds("alike", x.cents === y.cents && x.n === y.n); usd("it", v, x.cents / 100); }],
   [/^(\$[\d,]+) charged twice if it's one order$/, (f, c, v) => holds("an invoice of that much", f.orders(c.who).some((o) => Math.abs(o.cents / 100 - N(v)) <= 1))],
   [/^(\d+) of (\d+) items on (.+) from (.+) never came$|^(.+) from (.+) never came$/, (f, c, part, all, no1, s1, no2, s2) => { c.no = no1 ?? no2; c.supplier = s1 ?? s2; const ps = f.pos.filter((p) => low(p.po) === low(c.no)); holds("on the purchase orders, not in", ps.some((p) => !p.received)); if (part) { same("not in", +part, ps.filter((p) => !p.received).length, 0); same("ordered", +all, ps.length, 0); } }],
-  [/^Ordered (.+), (\d+) days ago\.(?: (They|Your orders) usually takes? (\d+) days?\.)?(?: You've been billed for .+ since\.)?$/, (f, c, on, n, whose, u) => { const ps = f.pos.filter((p) => low(p.po) === low(c.no)); day("ordered", on, ps[0].ordered, f); same("days ago", +n, f.ago(ps[0].ordered), 1); if (whose === "They") same("they usually take", +u, leadOf(f, ps[0].supplier), 2); }],
+  [/^Ordered (.+), and still not in (\d+) days? later, on (.+?)\.(?: (They|Your orders) usually takes? (\d+) days?\.)?(?: You've been billed for (.+) since\.)?$/, (f, c, on, n, to, whose, u, billed) => { const ps = f.pos.filter((p) => low(p.po) === low(c.no)); day("ordered", on, ps[0].ordered, f); day("the day it is counted to", to, f.end, f); same("days later", +n, f.ago(ps[0].ordered), 0); if (whose === "They") same("they usually take", +u, leadOf(f, ps[0].supplier), 2);
+    // a bill is for this order only where bills for the item since come to more than the supplier's other orders for it
+    if (billed) holds("a bill for that many, over what their other orders were billed for", ps.some((p) => !p.received && (f.billsById.get(low(p.code ?? p.what)) ?? []).filter((b) => low(b.supplier) === low(p.supplier) && !b.credit && b.when >= p.ordered).reduce((t, b) => t + b.qty, 0) - f.pos.filter((o) => o !== p && o.received && low(o.supplier) === low(p.supplier) && low(o.code ?? o.what) === low(p.code ?? p.what) && no(o.ordered) >= no(p.ordered) - 60).reduce((t, o) => t + o.qty, 0) > 0)); }],
   // a list Hubris offers
   [/^(\d+) of your accounts buy (.+) again and again(, more than buy any other item)?\.$/, (f, c, n, item, most) => { c.code ??= f.item(item, f.rows); same("accounts that bought it on three days or more", +n, regulars(f, c.code).length, 0); if (most) holds("no other item has as many", [...f.byId.keys()].every((id) => id === c.code || regulars(f, id).length < +n)); }],
   [/^They usually buy it about every (\d+) days; this shows who has gone over (?:twice that|(\d+) days)\.$/, (f, c, n, days) => { same("the usual gap", +n, mid(regulars(f, c.code).map((ds) => mid(gapsIn(ds.slice(-10)))))); same("the list's own days", days ? +days : +n * 2, c.days, 0); }],
@@ -216,7 +233,7 @@ const SAID = [
   [/^(.+), ([A-Z][a-z]{2} \d+), (bill|invoice) (.+)\.$/, (f, c, item, on, kind, no) => { const all = kind === "bill" ? f.allBills : f.allRows; c.line = all.filter((r) => low(r.bill ?? r.invoice) === low(no) && low(r.what) === low(item)); holds("a line of that paper", c.line.length); holds("of that day", c.line.some((r) => inWords(r.when).startsWith(`${on},`)));
     c.past = all.filter((r) => low(r.code ?? r.what) === low(c.line[0].code ?? c.line[0].what) && r.when < c.line[0].when && r.unitCents > 0 && r.cents > 0 && low(r.supplier ?? r.who) === low(c.line[0].supplier ?? c.line[0].who)).sort(byDay); }],
   [/^([\d,.]+) at (\$[\d,.]+) each\.$/, (f, c, q, p) => { c.odd = c.line.find((r) => Math.abs(r.qty - N(q)) < 0.01); holds("that many on it", c.odd); each("the price on it", p, one(c.odd)); }],
-  [/^(.+) (?:charged|paid) (\$[\d,.]+)(?: to (\$[\d,.]+))? the last (\d+) times\.$/, (f, c, who, a, b, n) => { holds("theirs", low(who) === low(c.odd.supplier ?? c.odd.who)); const ps = c.past.slice(-n).map(one); same("so many times", +n, ps.length, 0); each("the least", a, Math.min(...ps)); each("the most", b ?? a, Math.max(...ps)); }],
+  [/^(.+) (?:charged|paid) (\$[\d,.]+)(?: to (\$[\d,.]+))? the last (\d+) times\.$/, (f, c, who, a, b, n) => { holds("theirs", low(who) === low(c.odd.supplier ?? c.odd.who)); const papers = [...new Set(c.past.map(paperOf))].slice(-n), ps = c.past.filter((r) => papers.includes(paperOf(r))).map(one); same("so many times", +n, papers.length, 0); each("the least", a, Math.min(...ps)); each("the most", b ?? a, Math.max(...ps)); }],
   [/^It reads like a slipped decimal\.$/, (f, c) => holds("ten or a hundred times off", [0.1, 10, 0.01, 100].some((x) => Math.abs(Math.log(one(c.odd) / one(last(c.past)) / x)) < 0.25))],
   [/^At (\$[\d,.]+) the line would come to (\$[\d,.]+) (less|more)\.$/, (f, c, p, v, way) => { each("a price they paid", p, c.past.map(one).concat(mid(c.past.map(one)))); const off = (one(c.odd) - N(p)) * c.odd.qty; holds(way, way === "less" ? off > 0 : off < 0); usd("the difference", v, Math.abs(off)); c.off = Math.abs(off); }],
   [/^(\$[\d,]+) off on one (?:bill|invoice)$/, (f, c, v) => usd("the difference", v, c.off)],
@@ -224,7 +241,10 @@ const SAID = [
   [/^(\$[\d,]+) still on order$/, (f, c, v) => usd("what is not in, at its last cost", v, add(f.pos.filter((p) => low(p.po) === low(c.no) && !p.received).map((p) => (p.qty ?? 0) * (last((f.billsById.get(low(p.code ?? p.what)) ?? []).filter((b) => !b.credit && b.unitCents > 0))?.unitCents ?? 0))) / 100)],
 ];
 const each2 = (cents, said) => Math.abs(cents / 100 - N(said)) < halfOf(said);
-function boughtOn(f, who, id, year = false) { return [...new Set(f.mine(who).filter((r) => low(r.code ?? r.what) === id && (!year || (r.cents > 0 && f.ago(r.when) < 365))).map((r) => r.when))]; }
+function boughtOn(f, who, id, year = false) { return [...new Set(f.mine(who).filter((r) => low(r.code ?? r.what) === id && r.cents > 0 && (!year || f.ago(r.when) < 365)).map((r) => r.when))]; }
+/** An order is an invoice, however many of its lines name the item; a file with no invoice numbers has one a day. */
+function paperOf(r) { return low(r.bill ?? r.invoice ?? r.when); }
+function ordersOfIt(f, who, id) { return new Set(f.mine(who).filter((r) => low(r.code ?? r.what) === id && r.cents > 0).map(paperOf)).size; }
 function itemGap(f, c) { return mid(gapsIn(boughtOn(f, c.who, c.code, true))); }
 function costThen(f, c, now, then) { const bs = (f.billsById.get(c.code) ?? []).filter((b) => !b.credit && b.unitCents > 0); firm(bs.filter((b) => f.ago(b.when) <= 150)); each("what it costs now", now, one(last(bs))); each("what it cost, a price on a bill", then, bs.filter((b) => f.ago(b.when) > 89).map((b) => one(b))); c.now = N(now); c.then = N(then); }
 function onHand(f, id) { const s = f.sheet.filter((x) => low(x.code) === id && x.counted <= f.end).sort((a, b) => (a.counted < b.counted ? -1 : 1)).at(-1), after = (r) => r.when > s.counted; return s.onHand + add((f.billsById.get(id) ?? []).filter((b) => after(b) && !b.credit).map((b) => b.qty ?? 0)) - add((f.byId.get(id) ?? []).filter(after).map((r) => r.qty ?? 0)); }
@@ -244,10 +264,21 @@ function sentences(text) {
   for (let i = 0; i < parts.length;) { let j = i + 1; while (j < parts.length && !known(parts.slice(i, j).join(" "))) j += 1; if (!known(parts.slice(i, j).join(" "))) j = i + 1; out.push(parts.slice(i, j).join(" ")); i = j; }
   return out;
 }
+/**
+ * What a sentence says came off its figure ("$2,111 in the last 4 weeks, after $19 returned, against ..."): the figure is
+ * checked with every return off, and this clause by itself, against what that customer (or everyone) gave back.
+ */
+const OFF = /,? after (\$[\d,]+) (?:returned|credited)\b/g;
+function offRight(f, c, said) {
+  const mine = (c.who && f.byWho.has(low(c.who)) ? f.mine(c.who) : c.code ? f.byId.get(c.code) ?? [] : f.rows).filter((r) => r.cents < 0), sums = [28, 84, 90, 112, 364, 365, 366, Infinity].map((n) => -add(mine.filter((r) => f.ago(r.when) < n).map((r) => r.cents)) / 100);
+  for (const ls of [...Map.groupBy(mine, (r) => low(r.invoice)).values(), ...Map.groupBy(mine, (r) => low(r.code ?? r.what)).values()]) sums.push(-add(ls.map((r) => r.cents)) / 100);
+  usd("given back", said, sums);
+}
 /** Each thing wrong with one text; c is what it is about, filled in as it is read. */
 export function wrongIn(text, f, c = {}) {
   const out = [];
-  for (const s of sentences(text)) {
+  for (const m of String(text).matchAll(OFF)) try { offRight(f, c, m[1]); } catch (err) { out.push({ says: m[0], why: err.message }); }
+  for (const s of sentences(String(text).replace(OFF, ""))) {
     const hit = SAID.filter(([re]) => re.test(s));
     if (!hit.length) { if (/\d/.test(s)) out.push({ says: s, why: "nothing here works this out" }); continue; }
     const tries = hit.map(([re, check]) => { try { check(f, c, ...re.exec(s).slice(1)); return null; } catch (err) { return err instanceof Wrong ? err.message : `could not be worked out: ${err.message}`; } });

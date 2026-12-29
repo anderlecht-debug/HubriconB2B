@@ -8,6 +8,7 @@
 import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
 import { ROLES } from "/lib/access.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
+import { filledIn } from "/lib/blanks.js";
 import { beat, breathe } from "/lib/motion.js";
 import { eventsBetween, seenOf, stepsOf } from "/lib/tree_events.js";
 import { treeCamera } from "/assets/owner-tree.js";
@@ -806,8 +807,7 @@ document.addEventListener("click", async (e) => {
       if (status === 200 && name && $("[data-build]")?.dataset.build === name) $("[data-wiring]")?.classList.add("is-on-now");
     } else { keep.disabled = false; keep.textContent = label; }
     const said = $("[data-yours-said]");
-    // where its question is asked on the page, the line under the box only says it was heard
-  if (said) said.textContent = status === 200 ? ($(".yr-last") ? "Heard, and kept in your words." : data.said) : (data.say ?? "That didn't go through. Try it again.");
+    if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
     return;
   }
   // an answer kept as a list (lib/ask.js): the question alone goes, and the server works the list out again
@@ -828,6 +828,7 @@ document.addEventListener("click", async (e) => {
     back.disabled = true;
     const { status, data } = await api("POST", { own: { do: "put_back", name: back.dataset.ownBack } });
     if (status === 401) return showSignin();
+    if (status === 200 && data.open) { view = data.view; history.replaceState(null, "", data.open); }
     if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
     else back.disabled = false;
     const said = $("[data-yours-said]");
@@ -858,13 +859,14 @@ document.addEventListener("submit", async (e) => {
   const words = box.value.trim();
   if (!words) { box.focus(); return; }
   button.disabled = true;
-  button.textContent = "Building it…";
+  const label = button.textContent;
+  button.textContent = "Looking…";
   const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
   if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); }
-  else { button.disabled = false; button.textContent = "Build it"; if (landOn(data.open)) return; }   // said before: what it became opens
+  else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; }   // said before: where it is opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
@@ -912,25 +914,28 @@ buildHere = mountBuild({ api, showSignin,
     const said = $("[data-yours-said]");
     if (said && data.said) said.textContent = data.said;
   } });
-/** What was built from their words opens by itself (docs/build/BUILD.md), from Build; setup shows its own next step. */
+/** Where they land, from Build: the nearest to their words, or what they pressed (docs/build/BUILD.md); setup shows its own next step. */
 function landOn(address) {
-  if (!address || (roomNow() !== "built" && !$("[data-bs]")) || view.state === "setup") return false;
+  return address && (roomNow() === "built" || $("[data-bs]")) && view.state !== "setup" ? goTo(address) : false;
+}
+function goTo(address) {
   // the same address answers something else now: asked for again where they are
   if (location.hash === address) loadBusiness().then((got) => { if (got === 200) draw(); }); else location.hash = address;
   return true;
 }
 document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });
-// which list a gap meant, picked from the ones its words could have (lib/owner_gaps.js nearOf)
+// one of the nearest to what they said, pressed (lib/built_page.js nearList)
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-gap-mean]");
+  const b = e.target.closest?.("[data-gap-open]");
   if (!b) return;
-  b.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: "mean", id: b.dataset.gapOf, key: b.dataset.gapMean } });
+  const all = document.querySelectorAll("[data-gap-open]");
+  for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", { gap: { do: "open", id: b.dataset.gapOf, key: b.dataset.gapOpen } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; if (landOn(data.open)) return; draw(); }
-  else b.disabled = false;
-  const said = $("[data-gap-said]");
-  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+  if (status === 200) { view = data.view; if (view.state !== "setup" || /[?&]app=new/.test(data.open)) return void goTo(data.open); return draw(); }
+  for (const x of all) x.disabled = false;
+  const said = $("[data-gap-said], [data-yours-said]");
+  if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
 });
 document.addEventListener("click", async (e) => {
   const out = e.target.closest?.("[data-gap-drop]");
@@ -1019,7 +1024,11 @@ function mcpShow() {
   if (!d.open) d.showModal();
 }
 document.addEventListener("click", async (e) => {
-  if (e.target.closest?.("[data-mcp-open]")) {
+  const door = e.target.closest?.("[data-mcp-open]");
+  if (door) {
+    // what they said goes with them, ready to paste into their own AI
+    const box = $("[data-mcp-words]"), words = door.dataset.words ?? "";
+    if (box) { box.hidden = !words; $("code", box).textContent = words; $("button", box).dataset.mcpCopy = words; }
     mcpShow();
     // no key on, and none made in this page yet: make it now
     if (!mcpLast && !mcpMaking && !(mcpOnNow ?? $("[data-mcp-dialog]")?.dataset.mcpOn === "1")) await mcpKey();
@@ -1094,7 +1103,7 @@ document.addEventListener("click", async (e) => {
   if (status === 200 && data.open && buildNow()?.startsWith("ai:")) { if (data.view) view = data.view; bring = { said: data.said, on: true }; location.hash = data.open; answeredAt = performance.now(); return; }
   if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, gaps: data.view.gaps, handled: data.view.handled, moreGaps: data.view.moreGaps } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, ...Object.fromEntries(["gaps", "restGaps", "unpaidMore", "moreGaps", "handled", "away", "lists", "stale"].map((k) => [k, data.view[k]])) } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
     const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
@@ -1208,9 +1217,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-doc-share]");
   if (!b) return;
   const typed = [...document.querySelectorAll("[data-doc] [data-doc-slot]")].map((s) => s.textContent.trim());
-  const text = b.dataset.docShare.split("\n").filter((l) => { const at = l.match(/\{\{slot (\d+)\}\}$/); return !at || typed[at[1]]; })
-    .map((l) => l.replace(/\{\{(?:slot|gap) (\d+)\}\}/g, (_, i) => typed[i] || "____")).join("\n");
-  try { await navigator.share({ title: document.querySelector("[data-doc]").dataset.doc, text }); } catch { /* they closed the sheet */ }
+  try { await navigator.share({ title: document.querySelector("[data-doc]").dataset.doc, text: filledIn(b.dataset.docShare, typed) }); } catch { /* they closed the sheet */ }
 });
 // a blank emptied again shows its hint, and is left off the printed page
 document.addEventListener("input", (e) => {
@@ -1278,6 +1285,24 @@ mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
     view = { ...data.view, ...(data.html ? { businessMap: { html: data.html } } : {}) }; draw(); scrollTo(0, 0);
     const said = $(data.id ? "[data-rule-said]" : "[data-yours-said]"); if (said) said.textContent = data.said;
   } });
+// what the names on their invoices are (lib/line_names.js): one press keeps every row as it stands
+document.addEventListener("submit", async (e) => {
+  const f = e.target.closest?.("form[data-names-form]");
+  if (!f) return;
+  e.preventDefault();
+  const button = f.querySelector("[type=submit]"), from = location.hash, said = f.querySelector("[data-names-said]");
+  button.disabled = true;
+  const { status, data } = await api("POST", { names: { set: Object.fromEntries(new FormData(f)), on: from.replace(/^#business\??/, "") } }).catch(() => ({ status: 0, data: {} }));
+  if (status === 401) return showSignin();
+  if (status !== 200) { button.disabled = false; if (said) said.textContent = data.say ?? "That didn't keep. Try again in a minute."; return; }
+  // moved to another screen while it was kept: it is kept, and that screen stays
+  const stays = location.hash === from;
+  view = { ...data.view, businessMap: stays ? { ...view.businessMap, html: data.html } : view.businessMap };
+  if (!stays) return;
+  draw();
+  const told = $("[data-names-said]") ?? $("[data-business-said]");
+  if (told) told.textContent = data.said;
+});
 // what the owner tells Hubris to remember (lib/memory.js): a note, a document, or one taken out
 async function sendMemory(memory, button) {
   if (button) button.disabled = true;

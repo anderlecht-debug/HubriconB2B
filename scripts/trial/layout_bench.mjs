@@ -26,7 +26,7 @@ import { norm } from "../../lib/importer.js";
 
 const here = fileURLToPath(import.meta.url);
 const AT = 120;
-const usd = (c) => `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
+const usd = (c) => `${c < 0 ? "-" : ""}${Math.floor(Math.abs(c) / 100)}.${String(Math.abs(c) % 100).padStart(2, "0")}`;
 const cell = (v) => { const s = String(v ?? ""); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 const dmy = (d) => { const [y, m, dd] = dateOf(d).split("-"); return `${dd}.${m}.${y}`; };
 
@@ -46,7 +46,7 @@ export const SYSTEMS = {
 /** One client's export in its system's layout, with the truth of every line. */
 function exportOf(world, sys) {
   const s = SYSTEMS[sys], rows = [s.cols], truth = new Map();
-  for (const v of world.invoices.filter((x) => x.day <= AT - 1)) for (const l of v.lines) {
+  for (const v of world.papers(AT - 1)) for (const l of v.lines) {
     rows.push(s.row(v, l, world.items.get(l.code)));
     truth.set(rows.length, { day: dateOf(v.day), cents: l.qty * l.unit, what: world.items.get(l.code).name, who: v.who });
   }

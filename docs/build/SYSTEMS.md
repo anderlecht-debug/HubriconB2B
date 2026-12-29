@@ -91,11 +91,10 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team, and
 Hubris's builder, change the map and the recipe book in this repository, never one business's copy.
 
-**From the owner's words to a list in one call** (2026-12-21). The assistant sends `try_list` only `asked`, the owner's
-sentence, and Hubris picks the list with the same ear the app uses (`lib/own_propose.js` `proposeForGaps`), names it and
-says what it shows today. The answer carries `pieces`, exactly what to send `keep_list`, so the list tried is the list
-put to the owner even if the ear learns something in between. Where the ear is under 60% sure [sourced: lib/ai_build.js `SURE`] the
-answer says so and asks for the owner's yes, and `keep_list` on the words alone refuses. Where the words pick nothing
+**From the owner's words to a list** (2026-12-21, changed 2026-12-23). The assistant sends `try_list` only `asked`, the owner's
+sentence, and is shown the nearest list the app would show for it (`lib/nearest.js`), what that finds today, and the others near it by
+what each shows. No answer says what the words meant: it tells the assistant to ask the owner whether that is the one. `keep_list` on
+the words alone refuses. It needs the name of the list as well, and the list then waits for the owner's yes. Where nothing is near,
 the refusal points to `map` with `build`; the assistant then sends `recipe` with `inputs`, or `tool`, a spec
 `lib/tool.js` checks. The ready measures, queries and readings still work as before. A list Hubris named never replaces
 another the owner keeps by that name unless the name is given.

@@ -68,8 +68,8 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | Part | What it is |
 |---|---|
-| `THINGS` | Seventeen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Seven are filled by what is entered in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet; and answer (what a customer said when asked) and correction (a bill or an invoice to put right), both kept from Today (`docs/build/HANDS.md`) |
-| `LINKS` | Twenty-eight links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `THINGS` | Eighteen kinds of thing [count]. Eleven come from files: customer, item, price, order, order line, return, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Seven are filled by what is entered in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet; and answer (what a customer said when asked) and correction (a bill or an invoice to put right), both kept from Today (`docs/build/HANDS.md`) |
+| `LINKS` | Thirty links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
 | `ACTIONS` | Twenty actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, keep what a customer said, keep a supplier's bill or an invoice of their own that is wrong, mark that put right, set the price an item sells at, say what became of an order, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
 | `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)`, `dayOf(kind)` (the day its dates are counted from) and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
@@ -84,6 +84,81 @@ a table of its own needs a migration, which is Hagen's yes.
 
 The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
 `lib/ontology.test.mjs` holds it under two seconds.
+
+## What an order is (`lib/orders.js`)
+
+### What a line is (`lib/line_kinds.js`, `lib/line_names.js`)
+
+No name says by itself whether somebody sells it: "Delivery" is a fee at one shop and the whole business at the next. So
+Hubris reads each name first, from what the files show of it, uses that reading, and asks the owner once about the ones it can't be
+sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many bills it is on, what
+it comes to, and four choices with our reading chosen (something we sell, a fee or freight, money off, a deposit). One press
+keeps them all. The answer is kept by name (`setup.line_names`), decides everywhere, and is changed on the item's own page.
+Later only a name nobody has answered is asked about.
+
+- **It holds nothing back.** Setup doesn't wait for it. Until there is an answer, a figure or a day that rests on a name in doubt
+  says so where it shows, on the customer's page, search, lists, Today, downloads and the connector: "“Bank wire” is read as
+  something you sell, so a bill for it alone counts as an order." There is one note to a screen, and only where the reading changes a
+  figure on it, so never on past due. Whoever may answer gets the way to. Every row of Today about a customer carries the note their page
+  does (`restsOnThem`), and words written for a customer leave out the day, how often they order and the item till then (`daysWait`,
+  `lib/gap_work.js`). Their own Claude is held to the same (`lib/mcp/drafts.js`).
+- **Only what matters is asked, whatever the quantity:** a name whose other reading would change a customer's last order, how many
+  orders they have, what came back or the best sellers, and that isn't plainly goods. Milk crates billed by the dozen and credited later
+  are asked about the way a deposit billed once is. Billed alone and later credited is the strongest sign.
+- **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, one regularly bought by itself, or a big seller with a size
+  in its name (`ITSELF`, `STAPLE` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
+  real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
+- **Only the owner or a manager answers,** for it changes every figure.
+
+Each line of an invoice is one thing, decided once for the whole file and read by everything else:
+
+| The line | What it is | How it is told |
+|---|---|---|
+| Bought | An item or work they sell | An amount above zero, on something that is no charge |
+| Sent back | Goods returned | A quantity below zero, of something they sell, bill or count. Anything else is money off, whatever the quantity |
+| Money off | A discount, a coupon, a credit for no goods. Never "returned" | Money below zero with the quantity above zero, or a name that is no item of theirs |
+| A charge | Freight, a fee, a late fee, a finance charge, tax | Named as one, or small, always one of it and unlike their goods |
+| A deposit | Money down, and the same money used later | Named as one, or billed once and taken off a later bill of goods. Neither end is an order or a return |
+| Nothing | A free sample, a voided line | No amount |
+
+A shop that sells freight, labor or deliveries bills for them again and again, so there they are bought: a charge counts as
+something they sell where it is a real share of their sales, is on most of their bills, or stands alone on many of its own
+(`SOLD`), or where it is on the stock count. A late fee, a finance charge, a restocking fee, a surcharge and tax never are. A customer who
+only ever buys the delivery has ordered it.
+
+An order is an invoice with something bought on it. A return, a credit and a bill of charges alone are things of their own,
+linked to their customer and never an order. Everything that counts orders, says the last one's day, a
+usual gap, who went quiet, who ordered once, an average order, a new customer, who buys an item or at what price reads orders only. Every sum of
+money sold takes in the charges and takes off the returns and the money off, on the day each was written, so a month comes to
+the same by month, by item and by customer. Where that makes a figure look odd beside the orders, the row says so:
+"after $52 returned" or "after $20 credited" [count]. Best sellers, slowest sellers and items not sold leave charges out. One file decides it, so no list decides it for itself.
+
+| The hard case | What it is, and why |
+|---|---|
+| Bought and returned on one invoice | One order, on the day something was bought. It comes to what the invoice does, and `returned_usd` says how much came back |
+| An invoice that comes to zero or less, with something bought on it | An order: they did order that day |
+| Billed again under another number | Two orders. No file says one invoice stands in for the other. Sent again under its own number, it is one |
+| A credit with no invoice number | A credit on its own day, never taken off an order nothing ties it to |
+| A credit or a charge written later on an invoice's own number | Its own paper, on the day it was written. The order keeps its day and its amount |
+| A discount on an invoice | Comes off that invoice and is no return. Alone, it is a credit |
+| A bill with only freight or a fee on it | A bill they owe, and no order: nobody bought anything that day |
+| A restocking fee on a credit | Part of the credit |
+| A quantity of zero | At no charge, a free sample or voided: neither bought nor returned. With an amount above zero, it is bought |
+
+"Who bought" lists hold buyers only: a customer whose only paper in those days is a return is not on them. `scripts/fixtures/returns.mjs`
+puts returns in the invented companies every bench runs on, `lib/charges_company.mjs` makes six shops, whose main line is goods, freight, repairs, labor, delivery or goods on terms, with fees, finance charges,
+money off by the unit, deposits and credits bigger than what is owed, and `lib/orders.test.mjs` sets every
+line, count and day of them beside its own mark. The way QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is
+checked there with a stand-in file, never a real account.
+
+### What is owed (`lib/owed.js`, `lib/past_due.js`)
+
+What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
+used. Past due is what is left on the ones past their due day, less those same credits, the oldest due first (`past_due_usd`), so it is
+never more than what they owe. An invoice the credits cover is no days past due, and a customer whose credits cover all of
+it is never chased. A credit has no due day. Where the credits come to more than the bills, their page and search say "You owe them" and
+the amount, and "who owes us money" adds up only customers who owe and names the others apart. The page, search, the statement, the past due lists, Today, the downloads
+and the connector all read it from there, and `node scripts/trial/agree.mjs` reads it back off each of them.
 
 ## Tools (`lib/tool.js`, `lib/tool_page.js`)
 
@@ -520,7 +595,8 @@ Every list on the messy report now reads as it does on clean files. What changed
 1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
    suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
    line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
-   product name where its Memo/Description column holds the rest.
+   product name where its Memo/Description column holds the rest, and a file with only the code under Item goes by the
+   name under Memo/Description where every line of an item says the same one.
 2. `lib/bill_import.js`: bills, one supplier however typed, each unit cost to the part of a cent the file gives
    (`lib/unit_cost.js`). A cost kept only to the cent where the line's amount shows it had more says `cost_rounded` on
    its bill, and no rise is read from it. `lib/photo_import.js`: the photo copy. Both moved out of
@@ -625,7 +701,7 @@ of three invented systems whose column names the importer has never seen [measur
 | | Asked which column is which | Lines read exactly |
 |---|---|---|
 | Alone, as the importer read before | 12 of 12 [measured] | none read until answered [measured] |
-| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured] |
+| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured]; with returns in the files, 127,314 of 127,314 [measured: 2026-12-23] |
 
 The book held twelve names after the twelve clients, and no value from any client's file [measured]. What this does
 not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
@@ -746,6 +822,9 @@ finish, finished jobs to invoice. A step with nothing in it is not shown.
 - **Past the usual** is set by that customer's or supplier's own last year where 5 or more of theirs are done, else by
   everyone's, and by the due date where that is later: a quarter longer than 9 in 10 of theirs took, and a week at least.
   One with neither a usual of their own nor a due date is named only at twice everyone's.
+- **A customer is judged by how they pay lately** (2026-12-23). Where the longest of their last 8 is well under what the year allowed, that [inference] [count]
+  is what they are held to, so one who used to be slow and got better is named sooner. One with too few paid to have a usual is held to
+  the due day, and a new customer's unpaid invoices are never taken for ones nobody marked. The card says it goes by the due day.
 - **What was never marked is not late.** It reads the same as what never happened, so the card says these apart: weeks in
   which many were never marked, a customer with nothing marked at all, anything open over a year, and, where it happens
   often, ones that later ones have overtaken. Days are counted to the last day anything was marked, so an old export is
@@ -768,13 +847,16 @@ were set: how many were said within 16 weeks, and the days until half of those w
 
 | Planted stall | Regular | Uneven |
 |---|---|---|
-| A customer stops paying | 18 of 18, 21 days | 17 of 18, 36 days [measured: flow_bench] [count] |
-| A customer pays twice as late | 12 of 18, 22 days | 6 of 18, 37 days [measured: flow_bench] [count] |
+| A customer stops paying | 18 of 18, 19 days | 18 of 18, 35 days [measured: flow_bench] [count] |
+| A customer pays twice as late | 16 of 18, 22 days | 11 of 18, 34 days [measured: flow_bench] [count] |
 | A purchase order never comes | 18 of 18, 13 days | 18 of 18, 19 days [measured: flow_bench] [count] |
 | A supplier takes twice as long | 15 of 18, 22 days | 12 of 18, 46 days [measured: flow_bench] [count] |
 | Every customer pays a third later | 6 of 6, 51 days | 6 of 6, 61 days [measured: flow_bench] [count] |
-| Invoices named with no stall there, every 4 weeks | 0.5 | 1.0 [measured: flow_bench] [count] |
+| Invoices named with no stall there, every 4 weeks | 2.1 | 4.2 [measured: flow_bench] [count] |
 | Purchase orders named with no stall there, every 4 weeks | 0.0 | 0.1 [measured: flow_bench] [count] |
+
+Before customers too new to judge were held to their terms (2026-12-23) the invoices named with no stall were 0.5 and 1.4. [measured: flow_bench] [count]
+On seed 6001 they went from 17 to 66, nearly all of the new ones on customers with too few paid to have a usual, and every one at least 8 days past its due day. [measured] [count]
 
 ## Next action
 

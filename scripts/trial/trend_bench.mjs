@@ -31,7 +31,7 @@ export function runTrend({ company, seed, days = [0, 28, 56, 84, 112, 140] }) {
   }
   // what then happened, off the files of 12 weeks after the last day
   const last = mapOn(days.at(-1) + 85), sums = new Map();
-  for (const [kind, on] of Object.entries(TREND_ON)) for (const l of last.things(on.from)) {
+  for (const [kind, on] of Object.entries(TREND_ON)) for (const l of [...last.things(on.from), ...last.back(on.from)]) {
     const k = `${kind}\u0000${on.key(last, l)}`;
     (sums.get(k) ?? sums.set(k, []).get(k)).push([noOf(l.date), l.amount_usd, l.qty]);
   }
