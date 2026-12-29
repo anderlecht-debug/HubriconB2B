@@ -65,6 +65,7 @@ import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 import { mcpAnswer } from "../../lib/owner_mcp.js";
+import { LISTS_BEFORE } from "../../lib/mcp/lists_before.mjs";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { handleConnect } from "../../lib/connect.js";
 import { knownClient } from "../../lib/client_document.js";
@@ -231,7 +232,7 @@ location.replace("/app" + location.hash);
     if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, built: madeWith, now });
     // the owner's own AI, with the key they made in the app: the real connector over this company's store (scripts/trial/connector.mjs), so
     // any AI on this machine can be connected to the invented business with the link the app gives
-    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), built: madeWith, now });
+    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), built: madeWith, more: lists ? LISTS_BEFORE : [], now });
     // the owner's LLM signing in (lib/connect.js), at the addresses vercel.json gives it. client: a stand-in for reading an app's own file
     const to = REWRITES.find((r) => r.source === p && r.destination.startsWith("/api/connect?"))?.destination ?? (p === "/api/connect" ? p + url.search : null);
     if (to) return handleConnect(new Request(url.origin + to, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }),

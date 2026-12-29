@@ -61,7 +61,7 @@ made from the recipe book). Argo, as designed:
 | Release channels | Three: the proving ground (invented companies that answer back, `docs/build/PROVING.md`), preview (Vercel's preview link, looked at before the merge), production (`main`, merged only by Hagen) | In use, by hand |
 | Health promotion criteria | Each channel's bar, as numbers: CI green (Node, engine, agent tools, four hundred days ahead); the bench a change touches holds its bar, as `docs/build/ONTOLOGY.md` "The goal" sets them (lists true, real lines read exactly, the layout book asking no more than before) [sourced: docs/build/ONTOLOGY.md] | Benches exist; the gate is a person reading them. Next: one script that runs the benches a change touches and fails under a bar |
 | Reported state | Each business's kept lists, worked out on its own files on every run of the agent and logged once a day and on any change: the release, the files' last day, each list's state (shows, quiet, needs a file, recalled, held), names and counts only | Built (`lib/argo.js` listHealth, logged as `argo`); shown in the Argo room of Hagen's private page |
-| Constraints | A kept list moves to a new version only by the owner's own press. What their AI builds (Hermes `keep_list`, `drop_list`) waits as a draft, with what Argo checked beside it, until then; the one it replaced is kept | Built |
+| Constraints | A kept list moves to a new version only by the owner's own press. A list their AI proposed before 2026-12-29, and taking one out (Hermes `drop_list`), wait as a draft, with what Argo checked beside it, until then; the one it replaced is kept | Built |
 | Recall and rollback | A list whose latest version this release cannot work out shows the version before its last change, said so; with none that works it is held, never dropped. "Put it back" on the Argo card of that list's own screen restores the newest that works. Production: revert the merge | Built |
 
 Before a change merges, the release check (`scripts/argo.mjs`, `scripts/argo.test.mjs`) works out every recipe tool,
@@ -80,31 +80,24 @@ Hermes is the consumer side, on the owner's own key, for the owner's own assista
 
 | Block | Palantir's equivalent | What it does |
 |---|---|---|
-| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, the business's own kinds beside every map's, the inputs each action takes, and the interfaces. With `build`: also the recipe book (each recipe, what it shows, its inputs and defaults) and how a tool is composed (`lib/mcp/build.js`) |
-| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count] a page, `page` for the next; a date in `where` is a day, "today", so many days ago or so many days ahead; a key or name that matches nothing answers up to three near ones; one thing in full with its links, the file lines it rests on and its page in the app |
+| `map` | The ontology's types, as tools see them | Each kind with its count, properties, links and actions, the business's own kinds beside every map's, the inputs each action takes, and the interfaces. |
+| `objects` | Reading objects and object sets | Things of a kind or an interface, by key, by name, filtered, walked along links, sorted, at most fifty [count] a page, `page` for the next; a date in `where` is a day, "today", so many days ago or so many days ahead; a key or name that matches nothing answers up to three near ones; one thing in full with every figure the map holds of it, its links, the file lines it rests on and its page in the app |
 | `act` | Executing an action | The action checked exactly as the app checks it. It writes nothing: it answers the app page where the owner takes it. Palantir's controlled writes are the owner's own tap here, as every draft already is (FDE.md) |
 | `propose` | An action kept only once a person approves it | The same check as `act`, then the change waits in the owner's app. Their yes there checks it again and keeps it; their no keeps it out, and the same change can't come back for thirty days |
-| `try_list`, `keep_list`, `drop_list` | Functions, and the applications built on them | A list the assistant puts together from the map's pieces: see below. `try_list` works it out; the other two turn nothing on and take nothing off: each leaves a draft for the owner's yes, and `describe` tells the assistant what they answered (`docs/build/TOGETHER.md`) |
+| `drop_list` | An action kept only once a person approves it | Asks to take out a list they have on: it stays until the owner's yes, and `describe` tells the assistant what they answered (`docs/build/TOGETHER.md`) |
 | `recall` | Search over documents an agent may read | What the owner has told Hubris, found as the app's search box finds it and quoted with where it was said (`lib/mcp/recall.js`, `docs/build/MEMORY.md`) |
-| `describe`, `query`, `readings`, `draft`, `ask_for_a_part` | Queries, functions and the owner's lists | As before (`docs/build/FDE.md`) |
+| `describe`, `query`, `readings`, `draft`, `ask_for_a_part` | Queries, functions and the owner's lists | As `docs/build/FDE.md` says. `readings` gives the gaps the owner's own screens draw, from the same place |
 
 Each action's `means` is its agent tool description. The builder side (Palantir MCP) is Hubricon's own: the team
 changes the map in this repository, never one business's copy.
 
-**From the owner's words to a list** (2026-12-21, changed 2026-12-29). The assistant reads `map` with `build`, puts the pieces together and sends
-`try_list` the owner's sentence with a `tool` `lib/tool.js` checks, or a query, a measure or a reading. Words alone, or a recipe of ours by name, are
-refused: the connector offers no ready-made list. `keep_list` leaves it for the owner's yes, and it never replaces another the owner keeps by
-that name unless the name is given. Work people enter, move or plan is software, which the assistant writes (`docs/build/BUILDER.md`).
+**No list through Hermes** (2026-12-29). The connector offers, tries and proposes no list: `try_list`, `keep_list` and `map` with `build` are gone.
+Work people enter, move or plan is software, which the assistant writes (`docs/build/BUILDER.md`); a question is `query`, `objects` or `readings`.
+A list proposed before that still waits in the app and is answered there, and one that is on stays on.
 
-A tool may be of a kind of thing only this business has (a machine, a mold): `map` with `build` lists it, and the same
-shape (`lib/ontology.js` `mapShape`) checks the list wherever it is kept, shown, opened or put back.
+Every card together is under 11 KB [measured: lib/mcp/server.test.mjs, 2026-12-29], and is resent on every turn.
 
-The pieces and how they go together come only with `build`,
-so they are fetched when wanted and never sit on a card, which is resent on every turn.
-Every card together is 15.5 KB [measured: lib/mcp/server.test.mjs, 2026-12-22], 0.5 KB of it for `recall` and 0.9 KB for `propose`.
-The test's ceiling is 15.5 KB [sourced: lib/mcp/server.test.mjs].
-
-A write through Hermes (the owner's assistant logging a quote, or building a list) is a proposal: `propose` since 2026-12-21, `keep_list` and `drop_list` since 2026-12-22
+A write through Hermes (the owner's assistant logging a quote, or asking to take a list out) is a proposal: `propose` since 2026-12-21, `drop_list` since 2026-12-22
 (`lib/mcp/proposals.js`, `lib/owner_proposals.js`): the assistant proposes and the owner's tap keeps. It needs the table
 in `supabase/migrations/20261221000002_connector_proposals.sql` (`mcp_changes`), applied to production on Hagen's yes
 on 2026-12-21. `mcp_proposals` there is an earlier offer's table and nothing reads it now.

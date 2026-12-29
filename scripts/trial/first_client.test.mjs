@@ -17,6 +17,7 @@ import { supabaseStore } from "../../lib/agent_store.js";
 import { runAll } from "../../lib/agent.js";
 import { morningPushes } from "../../lib/owner_mornings.js";
 import { deliverPushes } from "../../lib/owner_push.js";
+import { LISTS_BEFORE } from "../../lib/mcp/lists_before.mjs";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { hashKey } from "../../lib/mcp/keys.js";
 import { NO_TABLES, liveBuilt } from "../../lib/built/live.js";
@@ -170,13 +171,13 @@ step("switched on, their Claude writes software, they try it, turn it on, somebo
   const other = await software("on"); assert.equal((await other.made({ do: "open", piece })).out, true); assert.match((await other.made({ do: "back", piece })).said, /with what was entered in it/); assert.equal((await other.made({ do: "read", piece, n: 1, asks: { kind: "delivery" } })).read.total, 2);
 });
 
-step("their own AI, with the key they made, reads the business, and what it builds is on their Today once they say yes", async () => {
+step("their own AI, with the key they made, reads the business, and a list it proposed before 2026-12-29 is still on their Today once they say yes", async () => {
   const r = await owner({ mcp: { do: "key" } });
   assert.equal(r.status, 200, r.say);
   const tool = async (name, args = {}) => {
     const res = await handleMcp(new Request(r.mcp.link.replace("/mcp/", "/api/mcp?k="), {   // the rewrite in vercel.json
       method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) }), { env: ENV, makeDb: () => pg.db, now });
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args } }) }), { env: ENV, makeDb: () => pg.db, now, more: LISTS_BEFORE });
     const said = await res.json();
     assert.ok(res.status === 200 && !said.error && !said.result.isError, JSON.stringify(said).slice(0, 400));
     return said.result.content[0].text;

@@ -75,11 +75,11 @@ theirs to open isn't there (`seenPassage`, `docs/build/ACCESS.md`).
 
 | What it does through Hermes | What happens |
 |---|---|
-| Reads, tries a list (`describe`, `query`, `map`, `objects`, `readings`, `recall`, `try_list`, `act`) | An answer. Nothing is kept |
-| `keep_list`, `drop_list` | A draft in the app. Nothing is on, changed or gone until the owner presses |
+| Reads (`describe`, `query`, `map`, `objects`, `readings`, `recall`, `act`) | An answer. Nothing is kept |
+| `drop_list` | A draft in the app. The list stays on until the owner presses |
 | `propose`, `draft` | Waits on Today, as before |
 
-Until 2026-12-22 `keep_list` and `drop_list` changed the owner's lists themselves, on a yes said in the chat that Hubricon could not see.
+Since 2026-12-29 their AI proposes no list: it writes software (`docs/build/BUILDER.md`). A list one proposed before (`keep_list`) still waits, and what follows is how it is answered.
 
 The draft shows up on whatever screen they are on, within seconds, and opens on the build screen: the words their AI says they
 used, what it reads, what it shows on their files today, what Argo checked, and the one it would replace beside it. Turn it

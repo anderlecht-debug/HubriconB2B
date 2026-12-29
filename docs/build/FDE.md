@@ -65,15 +65,13 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 
 | Block | Reads or writes | What it is for |
 |---|---|---|
-| `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, the lists kept; with `table`, one table's fields in full, each with its unit and meaning |
+| `describe` | Reads | The owner's tables in a line each (rows, days covered, fields by type), which files are missing, any lists they have on; with `table`, one table's fields in full, each with its unit and meaning |
 | `query` | Reads | A JSON query (never SQL) on one table: where, group_by (a date by week or month too), count, sum, avg, median, min, max, sort, fields; 10 rows unless `limit` asks for up to 200; each row cites its file lines; checked by `lib/mcp/schema.js` and `lib/model.js` checkQuery |
 | `map` | Reads | The owner's map: each kind of thing with its count, properties, links and actions, and the interfaces (party, line, deal) |
 | `objects` | Reads | Things of a kind or interface: by key (one in full, with its links, the file lines it rests on and its page in the app), by name, filtered, walked along links, sorted; at most 50 |
 | `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
 | `recall` | Reads | What the owner has told Hubris (`lib/memory.js`, `docs/build/MEMORY.md`): the passages that answer a question, quoted with where each was said, or that nothing told answers it |
-| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
-| `try_list` | Reads | A list worked out once, kept nowhere: a composed tool, a measure, a query or a reading the assistant puts together. Words alone, or a recipe by name, are refused: no ready-made list is offered (2026-12-29) |
-| `keep_list` | Writes, Hubricon only | Leaves a list as a draft in the owner's app; it is not on until they turn it on there (since 2026-12-22); caps: 60 lists, as in the app, 10 rows shown, a kept query at most 6 conditions and 2 KB |
+| `readings` | Reads | What Hubris reads in the files, picked with `which`: `gaps`, what is wrong today, the very list the map, setup and Today draw, in the same words (`lib/gaps_now.js`), then what can't be told from the files sent; and `stock`, as Today's stock card has it. 10 rows each unless `limit` asks for up to 200; `as_of` reads them as the files stood on a day. One customer in full is `objects` with its key |
 | `drop_list` | Writes, Hubricon only | Asks the owner to take a list out; it stays on until they say yes in the app |
 | `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today, said to be the AI's words and beside what that customer owes by the owner's files, for the owner to copy and send themselves, or drop |
 | `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
@@ -83,8 +81,8 @@ What was removed from the connector, with its code and tests (git keeps them): t
 (`money_moves`, `every_check`, `check_a_deal`, `can_i_afford_this`, `money_on_the_table`, `what_my_changes_did`,
 `this_week`, `my_reading`, `my_files`, `check_my_files`, `read_bank_statement`, `read_invoices`, `compare_months`,
 `get_lines`, `size_a_raise`), `get_call`, `check_seal` and `my_proof` (with the sealed proof, 2026-12-21), `slipping_accounts`,
-`account_rhythm`, `stale_prices` and `stock` (folded into `readings`), `todays_orders` and every read of the ordering
-page's orders, `make_my_own`, `my_own` and `drop_my_own` (now `try_list`, `keep_list` and `drop_list`), `propose_move`
+`account_rhythm` and `stale_prices` (gone: they contradicted the owner's own screens, 2026-12-29), `stock` (in `readings`), `todays_orders` and every read of the ordering
+page's orders, `make_my_own`, `my_own`, `try_list`, `keep_list` and how to compose a list (no list is offered to anybody since 2026-12-29; `lib/mcp/lists_before.mjs` keeps them for tests of lists that already wait), `drop_my_own` (now `drop_list`), `propose_move`
 (`scripts/mcp-proposals.mjs`, which read the proposals stored before, went on 2026-12-20), the seven prompts, the `hubricon://rules`,
 `hubricon://grading` and `hubricon://seal` documents, and the trades instructions. `lib/checks.js` and `lib/deal.js` went with them: nothing else used them.
 tools/list went from about 41 KB to under 19 KB.

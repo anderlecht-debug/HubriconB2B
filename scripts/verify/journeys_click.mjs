@@ -259,10 +259,10 @@ export const clickJourneys = ({ intuitPage }) => [
       // the same through the connector, as an owner's LLM asks
       const { key } = await page.evaluate(async () => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "key" } }) }); return { key: JSON.stringify(await r.json()).match(/mcp\/([\w-]+)/)[1] }; });
       const hello = await ask(url, key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } }), tools = await ask(url, key, "tools/list", {}), use = async (name, args) => JSON.stringify(await ask(url, key, "tools/call", { name, arguments: args }));
-      for (const [what, said] of [["the connector's own rules", JSON.stringify(hello)], ["its tools", JSON.stringify(tools)], ["describe", await use("describe", {})], ["map, to build", await use("map", { build: true })]]) check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
+      for (const [what, said] of [["the connector's own rules", JSON.stringify(hello)], ["its tools", JSON.stringify(tools)], ["describe", await use("describe", {})], ["map", await use("map", {})]]) check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
       for (const name of ["try_list", "keep_list"]) for (const args of [{ asked: "what is running low" }, { asked: "who went quiet", recipe: "gone_quiet" }, { asked: "who went quiet", name: "Gone quiet" }]) {
         const said = await use(name, args);
-        check(`${name} takes no list by ${args.recipe ? "a recipe" : "words alone"}`, /"isError":true|"error"/.test(said) && !READY_MADE.test(said.replace(/no ready-made lists/g, "")), said.slice(0, 300));
+        check(`${name} is gone, by ${args.recipe ? "a recipe" : "words alone"}`, /"isError":true|"error"/.test(said) && !READY_MADE.test(said.replace(/no ready-made lists/g, "")), said.slice(0, 300));
       }
       check("nothing waits for a yes and nothing was turned on", (await world.app.store.proposals(world.app.id)).length === 0, "something waits");
     },

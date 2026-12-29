@@ -42,7 +42,7 @@ Two kinds of thing reach a business, and Argo watches both:
   when the hourly job runs it, "local" elsewhere).
 - **What a business keeps.** Today that is its kept lists (`lib/own.js`: a recipe, a composed tool, a measure, a query, a shared reading), saved
   per business in `hubris_inputs` kind `own` and changed only by the owner's press: by hand in Build, or their yes to what their own AI built
-  through Hermes (`keep_list`). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
+  through Hermes (`keep_list`, until 2026-12-29). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
 
 ## The pieces
 
@@ -90,7 +90,7 @@ come back different. Those steps have their own gate, scored on questions with k
 
 ## Argo and Hermes
 
-Hermes is the connector an owner's AI reaches the business through (`lib/mcp/server.js`). A list its `keep_list`
+Hermes is the connector an owner's AI reaches the business through (`lib/mcp/server.js`). A list its `keep_list` (gone since 2026-12-29)
 builds turns nothing on: Argo works it out on the owner's files, sets it beside the one it would replace, and both wait on
 the list's own screen for the owner's yes (`lib/ai_draft.js`, `docs/build/TOGETHER.md`). The same card then says which version is
 on, what happened to it, who asked, and what was checked, held or put back (`lib/argo_page.js`, `lib/build_history.js`).
