@@ -646,25 +646,26 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
 - **Gaps from their own sheets** (`lib/sheet_gaps.js`): a day its heading calls the last one that has gone by, and a due day gone by on a
   line that says "Not started". Two lines on one day for one truck, and a count nobody gave a least to, are left alone: the sheet
   can't say whether those are wrong.
-- **Limits, said on the file's own line:** 200 files a drop, 30 million letters, and 4.4 MB once squeezed. A PDF or a picture is sent by
+- **Limits, said on the file's own line:** 200 files a drop, 30 million letters, and 4.4 MB once squeezed [measured: `assets/pile.js`] [count]. A PDF or a picture is sent by
   itself. A file with a password, a Numbers file and an old .xls are refused with what to do instead.
 
-**Measured on invented shops** [measured, 2026-12-29], by a careful person's reading of each table. The bars: at most 1 table in 100
-wrong without saying and none a figure or a day, 85 in 100 on the map with no question, at most 5 questions a shop.
+**Measured on invented shops** [measured, 2026-12-29], by a careful person's reading of each table. The bars, given with the task [inference]: at most 1% of tables wrong
+without saying and none a figure or a day, 85% on the map with no question, at most 5 questions a shop [inference] [count].
 
 | Set | The first time it was read | Now |
 |---|---|---|
-| 44 shops worked on | | 100% right, 0 wrong of 453 |
-| 20 from a second generator | 49.7% right, 128 wrong of 403 | 89.7% right, 0 wrong (83.6% with seed 2: under the bar) |
-| 20 from an exam | 74.5% right, 52 wrong of 292 | 93.6% right, 0 wrong |
-| 20 from a last exam | 69.2% right, 58 wrong of 255, 1 a figure | 79.5% right, 15 wrong, 1 a figure |
+| 44 shops worked on | | 100% right, 0 wrong of 453 [measured] [count] |
+| 20 from a second generator | 49.7% right, 128 wrong of 403 | 89.7% right, 0 wrong (83.6% with seed 2: under the bar) [measured] [count] |
+| 20 from an exam | 74.5% right, 52 wrong of 292 | 93.6% right, 0 wrong [measured] [count] |
+| 20 from a last exam | 69.2% right, 58 wrong of 255, 1 a figure | 79.5% right, 15 wrong, 1 a figure [measured] [count] |
 
-**The middle column is what to expect of files nobody has seen: it misses the first two bars.** The last column says only that what
+**The middle column is what to expect of files nobody has seen: it misses every bar but the one on questions.** The last column says only that what
 was found was fixed. Most of the wrong ones were sales, bills or counts under unusual headings, kept as a list with nothing
-said; nothing was lost. The 20 job boards (`scripts/trial/pile/boards.mjs`) were ten to work on and ten written afterwards: of those, 6
-were right the first time, and all 20 are now from every place a file goes in (`scripts/verify/journeys_boards.mjs`).
+said; nothing was lost.
+The 20 job boards (`scripts/trial/pile/boards.mjs`) were ten to work on and ten written afterwards [measured] [count]: of those, 6
+were right the first time, and all 20 are now from every place a file goes in [measured] [count] (`scripts/verify/journeys_boards.mjs`).
 
-20 files with 30,006 lines are on the map 5.2 seconds after they are let go of [measured on Hagen's Mac].
+20 files with 30,006 lines are on the map 5 to 7 seconds after they are let go of [measured] [count].
 
 ## Any export, whatever its format (`lib/formats.js`)
 
