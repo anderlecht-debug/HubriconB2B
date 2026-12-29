@@ -12,11 +12,13 @@
 import { KEPT, giveClaude } from "/lib/built_page.js";
 import { llmButton, mcpMade } from "/lib/owner_page.js";
 
-const LOOK = 2500, FAIL = "That didn't go through. Try it again.";
+/** How often the open panel looks for their first call, and for how many looks at most: ten minutes. Every look costs a call. */
+const LOOK = 2500, LOOKS = 240, FAIL = "That didn't go through. Try it again.";
 const $ = (s, from = document) => from.querySelector(s);
 const html = (s) => { const t = document.createElement("template"); t.innerHTML = s; return t.content.firstElementChild; };
 
 export function mountLlm({ api, view, took, showSignin }) {
+  let left = 0;            // the looks this opening of the panel still has
   let last = null, making = false, copied = false, asking = false, placing = false;
   const open = new Map();   // the gaps handed over in this page, by the id on their button
   let under = null;         // the last thing said in a box that has no row of its own yet
@@ -84,11 +86,12 @@ export function mountLlm({ api, view, took, showSignin }) {
     last = null;
     if (give) { $("button, a", give)?.focus({ preventScroll: true }); const r = give.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) give.scrollIntoView({ block: "center" }); }
   }
-  // asked only while they wait for it: a key is on and nothing has used it, with the panel or a hand-over in front of them
+  // asked only while the panel is open, for a key nothing has used yet, and ten minutes at most: closed, nothing is asked
   setInterval(async () => {
     const a = ai();
-    if (asking || document.hidden || !a?.on || a.used || !(dialog()?.open || $("[data-give]"))) return;
+    if (asking || document.hidden || !a?.on || a.used || !dialog()?.open || left <= 0) return;
     asking = true;
+    if (--left === 0) state("Nothing has connected yet. Once it has, close this and open it again.");
     const { status, data } = await api("GET", null, "?ai=1").catch(() => ({ status: 0, data: {} }));
     asking = false;
     if (status === 200 && data.ai?.on && data.ai.seen && ai()?.on && !ai().used) seen();
@@ -108,6 +111,7 @@ export function mountLlm({ api, view, took, showSignin }) {
       return $(`[data-give="${CSS.escape(data.give.id)}"] :is(button, a)`)?.focus({ preventScroll: true });
     }
     if (e.target.closest?.("[data-mcp-open]")) {
+      left = LOOKS;
       show();
       // no key on: made now, so there is no step of its own for it. One made and not used yet, on a page opened since: its words can't be shown again
       if (!last && !making && !ai()?.on) await key();
