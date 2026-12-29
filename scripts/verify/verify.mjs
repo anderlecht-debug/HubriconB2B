@@ -7,7 +7,7 @@
  *   npm run verify -- list                every journey and what it proves
  *   npm run verify                        every journey; the public pages and booking at phone width too
  *   npm run verify -- demo                one surface: site, book, demo, app or admin
- *   npm run verify -- app/gap site/page-argo --width desktop   named journeys, one width
+ *   npm run verify -- app/kept-list site/page-argo --width desktop   named journeys, one width
  *   npm run verify -- --json              the verdict as JSON on stdout
  *
  * Exit 0 when every check held, 1 when one failed, 2 when it could not run. Evidence is in .cache/verify/<run>/ (out
