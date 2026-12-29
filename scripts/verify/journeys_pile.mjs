@@ -24,6 +24,7 @@ const SHEETS = {
   "Job board.csv": "Job,For,What,Bolt,Panels,Yds needed,Due,Stage,Who is sewing,Hours\nJ-610,Larkmoor High School,Main traveler,B-201,4,48,2026-07-08,Sewing,Ines,22\nJ-611,Orrin Valley Schools,Navy valance,B-203,3,40,2026-07-06,Cutting,Marcus,18\nJ-612,Tollgate Playhouse,Legs x6,B-208,6,54,2026-06-28,Not started,Dolores,12\nJ-613,Orrin Valley Schools,Border,B-201,2,20,2026-07-20,Not started,Ines,6\n",
   "Sales by invoice.csv": "Inv #,Inv Date,Sold To,Item,Description,Qty,Rate,Amount\n4146,4/2/2026,Orrin Valley Schools,CY-30,Cyclorama 30 ft,1,1420.00,1420.00\n4147,4/6/2026,Tollgate Playhouse,LG-06,Leg 6 ft,4,265.00,1060.00\n4148,4/10/2026,Larkmoor H.S.,BD-20,Border 20 ft,2,310.00,620.00\n4148,4/10/2026,Larkmoor High School,LG-06,Leg 6 ft,2,265.00,530.00\n4149,4/14/2026,Larkmoor High School,BD-20,Border 20 ft,1,310.00,310.00\n",
   "Fabric rack.csv": "Bolt,Fabric,Color,Dye lot,Yds left,Cert good until\nB-201,Velour 16oz,Burgundy,7741,62,2027-02-01\nB-203,Velour 16oz,Navy,7802,38,2026-05-30\nB-208,Commando,Black,1190,120,2027-06-11\n",
+  "Sewing machines.csv": "Machine,Make,Bought,Last serviced,Who runs it\nM-1,Juki,2019-03-04,2026-02-11,Ines\nM-2,Consew,2021-08-19,2026-01-20,Marcus\n",
   "Vendor bills.csv": "Vendor,Bill no.,Bill date,Item no,What we bought,Qty,Unit cost,Total\nVandermeer Mills,V7007,03/18/26,VEL16,Velour 16oz,95,11.20,1064.00\nVandermeer Mills,V7007,03/18/26,VEL22,Velour 22oz,93,16.40,1525.20\nOxbow Textile,881,03/22/26,MUS,Muslin wide,90,4.10,369.00\n",
   "POs open.csv": "PO,Vendor,Item no,What,Qty,Ordered,Promised,Came in\nPO-551,Vandermeer Mills,VEL16,Velour 16oz navy,60,4/1/2026,4/15/2026,\nPO-552,Oxbow Textile,MUS,Muslin wide,200,4/3/2026,4/18/2026,\n",
 };
@@ -97,7 +98,10 @@ export const pileJourneys = [
       await send("Job board.csv"); await graph(page).waitFor();
       check("a job board alone is the shop's Jobs, with nothing asked", (await count("Jobs")) === "4" && !(await asked()), await wordsOf(page));
       check("no second kind called Jobs", (await page.locator(".om-side-n", { hasText: "Jobs" }).count()) === 1, await page.locator(".om-side").innerText());
-      // the map after setup
+      // the map after setup: what is wrong on a sheet by its own words is a gap, with no sales in yet
+      await send("Fabric rack.csv"); await page.locator(".om-side-n", { hasText: /^Fabric racks$/ }).waitFor();
+      check("a certificate past its own day is said, from the sheet", /1 fabric rack past its .cert good until. day/i.test(await wordsOf(page)) && /B-203 \(May 30, 2026\)/.test(await wordsOf(page)) && !(await asked()), await wordsOf(page));
+      await shot("0-gap");
       await send("Sales by invoice.csv"); await page.locator("[data-join]").first().waitFor();
       const offer = await page.locator(".pl-ask", { has: page.locator("[data-join]") }).innerText();
       check("both names are said, with why", /Larkmoor H\.S\./.test(offer) && /Larkmoor High School/.test(offer) && /invoice 4148/.test(offer), offer);
@@ -112,8 +116,8 @@ export const pileJourneys = [
       // Your business
       await page.getByRole("button", { name: "Open Today" }).click(); await page.waitForFunction(() => !document.querySelector("[data-open]"));
       await page.goto(`${url}#business`, { waitUntil: "load" }); await graph(page).waitFor();
-      await send("Fabric rack.csv"); await page.locator(".om-side-n", { hasText: /^Fabric racks?$|^Racks$/ }).waitFor();
-      check("a rack list goes in from Your business", !(await asked()), await wordsOf(page));
+      await send("Sewing machines.csv"); await page.locator(".om-side-n", { hasText: /^Sewing machines$/ }).waitFor();
+      check("a machine list goes in from Your business", !(await asked()), await wordsOf(page));
       await send("Vendor bills.csv"); await page.locator(".om-side-n", { hasText: "Supplier bills" }).waitFor();
       check("two bills of three lines are two bills", (await count("Supplier bills")) === "2", await count("Supplier bills"));
       await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`2-business-${w}`); });
