@@ -210,7 +210,7 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
   }
 
   // the software the owner's own Claude writes (docs/build/BUILDER.md): held in memory, one store for the app and the connector
-  const madeWith = { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
+  const madeWith = built && { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
 
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");

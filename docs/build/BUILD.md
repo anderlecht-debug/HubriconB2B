@@ -69,6 +69,9 @@ A plain question that a figure answers (`how much xylene did we buy this quarter
   software their Claude writes is switched off (`OWNER_SOFTWARE`), the same door opens and says only that it can make a list. Where no AI
   of theirs may be connected, their words are kept and it says so.
 
+**With software on (`OWNER_SOFTWARE`) none of this is shown**, but for a list that answers their words for certain, which opens at once. There is one panel, "Your Claude builds this":
+their words to their own Claude in one press, how to connect one that isn't, and "Start from a spreadsheet" (`giveClaude` in `lib/built_page.js`, docs/build/BUILDER.md, section 5).
+
 `There's no ready list for that` is said only where nothing is near, and "Ask your Claude" is then the one blue button.
 
 **A question is never answered with an empty board.** "Which driver is always behind" wants an answer, and a board to type into is none

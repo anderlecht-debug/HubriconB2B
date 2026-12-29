@@ -26,7 +26,7 @@ hub.changed(load); await load();`,
 export const MADE = [
   {
     surface: "app", name: "own-software", says: "the owner's own Claude writes a delivery planner; it opens by itself, the owner tries it, turns it on, works in it, undoes, takes it out and puts it back, and the warehouse works in it too",
-    widths: ["desktop"], world: { sharing: true },
+    widths: ["desktop"], world: { builder: true, sharing: true },
     async go({ page, url, world, check, shot }) {
       const ai = assistant(await world.app.connect(url)), said = () => page.locator(".md-said").innerText(), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText();
       const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
@@ -84,7 +84,7 @@ export const MADE = [
   },
   {
     surface: "app", name: "own-software-sheet", says: "the messy spreadsheet a dispatcher already keeps: put here first, the software written to fit it, brought into the draft, kept when it goes on, sent again without doubling, and taken back out",
-    widths: ["desktop"], world: { sharing: true },
+    widths: ["desktop"], world: { builder: true, sharing: true },
     async go({ page, url, world, check, shot }) {
       const ai = assistant(await world.app.connect(url)), said = () => page.locator(".md-said").innerText(), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText(), panel = page.locator(".md-sheet");
       const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
@@ -133,7 +133,7 @@ export const MADE = [
   },
   {
     surface: "app", name: "own-software-sheet-changed", says: "the sheet a day later, changed the way people change them: a line moved to another day is asked about, what was emptied, hidden, struck through or taken out is said, and only what the owner says is kept",
-    widths: ["desktop"],
+    widths: ["desktop"], world: { builder: true },
     async go({ page, url, world, check, shot }) {
       const ai = assistant(await world.app.connect(url)), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText(), panel = page.locator(".md-sheet");
       const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
@@ -159,7 +159,7 @@ export const MADE = [
   },
   {
     surface: "app", name: "own-software-reminders", says: "a reminder their Claude wrote: read before it goes on, with who hears it; then it waits on Today, prints as a list with nobody in the software, is marked done there, undone, and changed",
-    widths: ["desktop"], world: { sharing: true },
+    widths: ["desktop"], world: { builder: true, sharing: true },
     async go({ page, url, world, check, shot }) {
       const ai = assistant(await world.app.connect(url)), said = () => page.locator(".md-said").innerText(), frame = page.frameLocator(".md-box iframe"), ask = page.locator(".md-ask"), desk = () => page.locator("body").innerText();
       const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
@@ -206,7 +206,7 @@ export const MADE = [
   },
   {
     surface: "app", name: "own-software-paper", says: "a 40-line stop sheet prints whole on letter paper from its own button and from the browser's Print, with none of Hubricon's screen on it, and is saved as a spreadsheet",
-    widths: ["desktop"],
+    widths: ["desktop"], world: { builder: true },
     async go({ page, url, world, check, shot }) {
       const ai = assistant(await world.app.connect(url)), frame = page.frameLocator(".md-box iframe"), text = () => frame.locator("body").innerText(), panel = page.locator(".md-sheet");
       const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
