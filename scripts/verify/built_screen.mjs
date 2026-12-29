@@ -745,7 +745,9 @@ test("a box that must be filled in says so where it stands, and a press with one
   const go = s.frame.getByRole("button", { name: "Save", exact: true }), part = s.frame.getByLabel("Part number", { exact: true }), inSight = async (l) => { const b = await l.boundingBox(); return b.y >= 0 && b.y + b.height <= 860; };
   await go.scrollIntoViewIfNeeded(); await s.p.mouse.wheel(0, 3000); await wait(800); assert.equal(await inSight(part), false, "the box is far above the button"); await go.click();
   await s.sees(/Part number\s+Needed\s+Fill this in\./); assert.match(await s.text(), /Bench\s+Needed[^]*Pick one\./); assert.ok(await s.until(() => inSight(part)), "they are taken to it"); assert.ok(await part.evaluate((e) => document.activeElement === e));
-  await wait(900); await s.p.keyboard.type("AX-9"); assert.doesNotMatch(await s.text(), /Fill this in\./); await s.frame.getByLabel("Bench", { exact: true }).selectOption("B"); await go.click(); await s.sees(/kept AX-9 on B/);
+  await wait(900); await s.p.keyboard.type("AX-9"); assert.doesNotMatch(await s.text(), /Fill this in\./); await s.frame.getByLabel("Bench", { exact: true }).selectOption("B");
+  // Chrome takes no press in a frame that moved in the last half second: scrolled there first, as a person does
+  await go.scrollIntoViewIfNeeded(); await wait(900); await go.click(); await s.sees(/kept AX-9 on B/);
   // code of the piece can't move the page with it: nobody pressed
   await s.p.evaluate(() => scrollTo(0, 9999)); await wait(1800); const top = await s.p.evaluate(() => scrollY); assert.ok(top > 100); await s.frame.locator("#f").evaluate((f) => f.querySelector("input").dispatchEvent(new CustomEvent("k-need", { bubbles: true }))); await wait(400); assert.equal(await s.p.evaluate(() => scrollY), top); await s.close();
 });
