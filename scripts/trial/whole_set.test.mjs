@@ -193,3 +193,23 @@ test("which files are taken whole: by their numbers and their days only", () => 
   assert.equal(setOf(null, rows(["2026-02-05"]), { beside: true }).beside, true, "a connection's sales can't be replaced by a file");
   assert.equal(mixedFiles(had), 0);
 });
+
+test("a number column whose heading suggests nothing, picked by the owner or taught by its layout, still joins the files after it", async () => {
+  const co = await company(), ref = (rows, from) => csv(rows.map((r, i) => `${from + i},${r}`), "Inv ref,Purchaser,Day billed,Paid Date,Goods sold,Pcs,Ea,Ext"), feb = ref(OLD, 100), week = ref(WEEK.split("\n").slice(1), 105);
+  const q = await co.file("feb.csv", feb);
+  assert.equal((await co.file("feb.csv", feb, { ...q.data.pick.suggest, ...q.data.pick.also, who: "Purchaser", when: "Day billed", what: "Goods sold", cents: "Ext", invoice: "Inv ref" })).status, 200);
+  assert.deepEqual((await co.lines()).slice(0, 1), ["Ash Mill 02-02 Bolt 100 #100"]);
+  let r = await co.file("week.csv", week);
+  assert.equal(r.data.pick?.set ?? r.data.away, undefined, "it has numbers, so it is never told it has none");
+  if (r.data.pick?.numbers) r = await co.file("week.csv", week, { ...r.data.pick.picks, numbers: "yes", invoice: "Inv ref" });
+  assert.equal(r.status, 200);
+  assert.deepEqual((await co.lines()).slice(-2), ["Bay Cab 03-04 Bolt 10 #105", "Dell Works 03-06 Nut 80 #106"]);
+  assert.equal((await co.file("feb.csv", feb)).status, 200, "and the first one again changes nothing");
+  assert.equal((await co.lines()).length, 7);
+});
+
+test("one sale typed for next year is not a day a whole export has to run to", async () => {
+  const co = await company();
+  await co.file("feb.csv", csv([...OLD, line("Cole Fab", "03-01", "Pin", 1).replace("2026-03-01", "2027-03-01")]));
+  assert.ok((await co.file("all.csv", NOW)).data.pick.set.lines.some((x) => /Cole Fab, \$10\.00 on Mar 1, 2027/.test(x)), "asked about, and the one that goes is named");
+});
