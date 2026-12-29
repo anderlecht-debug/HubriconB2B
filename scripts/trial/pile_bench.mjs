@@ -1,6 +1,6 @@
 /**
  * Everything a shop keeps in spreadsheets, dropped in one go, and what the reader of it (lib/pile.js) makes of each table beside what is true:
- * node scripts/trial/pile_bench.mjs [--why] [--said] [--seed 1] [--only first|second|exam]
+ * node scripts/trial/pile_bench.mjs [--why] [--said] [--seed 1] [--only first|second|exam|exam2]
  * Three sets, each reported by itself. 44 invented shops of 22 trades (./pile/shops.mjs). 20 more from a generator written by somebody who hadn't seen the
  * reader (./pile/fresh.mjs): it began as the unseen set, and was then worked on too, so it proves nothing about files nobody has seen. And 20 from
  * ./pile/exam.mjs, written the same way later and run once when the reader was done: docs/build/ONTOLOGY.md, "Everything at once", gives that first score.
@@ -35,7 +35,7 @@ async function run(name, shops) {
 }
 const bars = (o) => [["wrong unsaid at most 1 in 100", o.wrong <= 0.01], ["none of them a figure", o.figures === 0], ["85 in 100 with no question", o.plain >= 0.85], ["at most 5 questions a shop", o.most <= 5]];
 const only = arg("--only") ? process.argv[process.argv.indexOf("--only") + 1] : null;
-for (const [k, name, shops, must] of [["first", "Worked on", () => pileShops({ seed }), true], ["second", "Worked on too", () => freshShops(20, seed), true], ["exam", "The exam", async () => (await import("./pile/exam.mjs")).examShops(20, seed), false]]) {
+for (const [k, name, shops, must] of [["first", "Worked on", () => pileShops({ seed }), true], ["second", "Worked on too", () => freshShops(20, seed), true], ["exam", "The exam", async () => (await import("./pile/exam.mjs")).examShops(20, seed), false], ["exam2", "The last exam", async () => (await import("./pile/exam2.mjs")).exam2Shops(20, seed), false]]) {
   if (only && only !== k) continue;
   const a = bars(await run(name, await shops())); for (const [w, ok] of a) console.log(`  ${ok ? "holds " : "MISSED"} ${w}`); if (must && a.some(([, ok]) => !ok)) process.exitCode = 1;
 }
