@@ -23,7 +23,7 @@ import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
 import { ABOUT_WORDS, BUILD } from "./journeys_build.mjs";
 import { clickJourneys } from "./journeys_click.mjs";
-import { TODAY } from "./journeys_today.mjs";
+import { TODAY, byHand } from "./journeys_today.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
 
@@ -955,6 +955,7 @@ await context.setOffline(true);
       // with the keyboard, and the connection lost midway
       await row("unpaid").locator("[data-td-row]").focus();
       await page.keyboard.press("Enter");
+      await byHand(page);
       const note = page.locator("[data-td-note]");
       await note.fill(`${await note.inputValue()}\n\nThanks, "Marcus" & the counter.`);
       const href = decodeURIComponent(await page.locator("[data-td-mail]").getAttribute("href"));
@@ -993,13 +994,13 @@ await context.setOffline(true);
     surface: "app", name: "worked", world: { lists: true }, says: "an owner works one row of each kind on Today, and each press shows somewhere else in the app",
     async go({ page, url, check, shot }) {
       const kept = () => page.waitForResponse((r) => r.request().method() === "POST"), words = () => page.locator(APP).innerText();
-      const open = async (kind) => { await page.goto(`${url}/?${kind}#home`, { waitUntil: "load" }); const b = page.locator(`[data-td-of^="${kind}."] [data-td-row]`).first(); await b.waitFor(); await b.click(); await page.locator("[data-td-pane]:visible").waitFor(); return page.locator("[data-tp-title]").innerText(); };
+      const open = async (kind) => { await page.goto(`${url}/?${kind}#home`, { waitUntil: "load" }); const b = page.locator(`[data-td-of^="${kind}."] [data-td-row]`).first(); await b.waitFor(); await b.click(); await page.locator("[data-td-pane]:visible").waitFor(); await byHand(page); return page.locator("[data-tp-title]").innerText(); };
       const press = async (go) => { const r = kept(); await go(); await r; await page.locator(".td-ok").waitFor(); return page.locator(".td-ok").innerText(); };
       const goto = async (href, wait) => { await page.goto(`${url}/?at=${Date.now()}${href}`, { waitUntil: "load" }); await page.locator(wait).first().waitFor(); };
-      const href = () => page.locator("[data-tp-right] .tp-t a, [data-tp-title] a").first().getAttribute("href");
+      const href = () => page.locator("[data-td-open]").getAttribute("href");
 
       await open("quiet");
-      check("gone quiet opens on what they bought, their usual order and a note", (await page.locator(".td-ms .td-m").count()) === 12 && /Their usual order/.test(await words()) && /Your last order was/.test(await page.locator("[data-td-note]").inputValue()));
+      check("gone quiet opens on what they bought and their usual order, and no note to win them back", (await page.locator(".td-ms .td-m").count()) === 12 && /Their usual order/.test(await words()) && (await page.locator("[data-td-note]").count()) === 0);
       await shot("quiet");
       let at = await href(), said = await press(() => page.getByRole("button", { name: "Order's coming" }).click());
       check("it says what was kept and the day it comes back", /Order's coming/.test(said) && /Back here/.test(said), said);
@@ -1066,6 +1067,7 @@ await context.setOffline(true);
       await shot("waiting");
       check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.locator('[data-td-of^="billed_twice."] [data-td-row]').first().click();
+      await byHand(page);
       said = await press(() => page.locator("[data-tp-right]").getByRole("button", { name: "Yes, it's put right" }).click());
       check("put right, it is handled", /Put right/.test(said), said);
     },

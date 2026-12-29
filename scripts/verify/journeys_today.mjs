@@ -16,7 +16,9 @@ async function settled(page) {
   return said(page);
 }
 const right = (page, name) => page.locator("[data-tp-right] button", { hasText: name }).first();
-async function openRow(page, id) { await page.locator(`[data-td-of="${id}"] [data-td-row]`).click(); await page.locator(`[data-td-pane="${id}"]`).waitFor(); }
+/** What can be done by hand on a gap is closed under its Build it: opened with a press, as a person would. */
+export async function byHand(page) { const shut = page.locator("[data-tp-right] [data-td-hand]:not([open]) > summary"); if (await shut.count()) await shut.click(); }
+async function openRow(page, id, { hand = true } = {}) { await page.locator(`[data-td-of="${id}"] [data-td-row]`).click(); await page.locator(`[data-td-pane="${id}"]`).waitFor(); if (hand) await byHand(page); }
 const idsOf = (page, kind) => page.locator(`[data-td-of^="${kind}."]`).evaluateAll((all) => all.map((t) => t.dataset.tdOf));
 
 /** Words drawn under a button, and words past the edge: what is hidden, clipped away or in a closed part is left out. */
@@ -42,7 +44,7 @@ const UNDER = () => {
 /** Is each thing to press on the open row on the screen, with nothing over it? */
 const IN_SIGHT = () => {
   const p = document.querySelector("[data-tp-right]"), out = (e) => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2); return !(b.top >= 0 && b.bottom <= innerHeight && (e === t || e.contains(t))); };
-  return [...p.querySelectorAll("[data-td-mail], [data-td-foot] :is(button, summary)")].filter((b) => b.checkVisibility() && out(b)).map((b) => b.innerText.trim() || b.className);
+  return [...p.querySelectorAll("[data-td-main], [data-td-mail], [data-td-foot] :is(button, summary)")].filter((b) => b.checkVisibility() && out(b)).map((b) => b.innerText.trim() || b.className);
 };
 
 export const TODAY = [
@@ -206,7 +208,7 @@ export const TODAY = [
         await page.waitForSelector("[data-td-of]");
         await wait(400);
         for (const id of await page.locator("[data-td-of]").evaluateAll((all) => all.map((t) => t.dataset.tdOf))) {
-          await openRow(page, id);
+          await openRow(page, id, { hand: false });
           const out = await page.evaluate(IN_SIGHT);
           check(`${at}, ${id.split(".")[0]}: what to press is in sight`, !out.length, out.join(", "));
           const cut = await page.evaluate(() => [...document.querySelectorAll("[data-tp-right] *")].filter((e) => /auto|scroll|hidden/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth + 1 && !e.matches("textarea, .sr-only")).map((e) => e.className));
