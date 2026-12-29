@@ -1386,26 +1386,23 @@ await context.setOffline(true);
       const open = async () => { await page.goto(`${url}/`, { waitUntil: "load" }); await page.waitForSelector(APP); }, { store, id } = world.app;
       await open();
       const had = (await store.inputs(id)).rows, last = had.reduce((m, r) => (r.when > m ? r.when : m), ""), who = `"${had.at(-1).who}"`, day = (n) => new Date(Date.parse(`${last}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
-      const f = (name, ...lines) => ({ name, mimeType: "text/csv", buffer: Buffer.from(lines.join("\n")) }), bare = "Customer,Date,Item,Qty,Unit Price,Amount";
-      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", bare, `${who},${day(-9)},Made-up peg,1,11,11`, `${who},${day(-6)},Made-up peg,2,11,22`), f("two.csv", bare, `${who},${day(-5)},Made-up peg,3,11,33`, `${who},${day(-1)},Made-up peg,4,11,44`), f("three.csv", `Invoice No,${bare}`, `990003,${who},${day(1)},Made-up peg,5,11,55`)]);
+      const f = (name, ...lines) => ({ name, mimeType: "text/csv", buffer: Buffer.from(lines.join("\n")) }), bare = "Customer,Date,Item,Qty,Unit Price,Amount", refs = `${bare},Ref`;
+      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", refs, `${who},${day(-9)},Made-up peg,1,11,11,KM`, `${who},${day(-6)},Made-up peg,2,11,22,KM`), f("two.csv", refs, `${who},${day(-5)},Made-up peg,3,11,33,KM`, `${who},${day(-1)},Made-up peg,4,11,44,KM`), f("three.csv", `Invoice No,${bare}`, `990003,${who},${day(1)},Made-up peg,5,11,55`)]);
       await page.waitForSelector(".ow-pick");
       const pegs = async () => (await store.inputs(id)).rows.filter((r) => r.what === "Made-up peg").map((r) => r.cents / 100).sort((x, y) => x - y).join();
       check("the last file is in before the first question", (await pegs()) === "55", await pegs());
       const asked = await page.locator("[data-said]").first().innerText(), box = await page.locator(".ow-pick").innerText();
-      check("the question names its file, and the one behind it is named", /^one\.csv: Does this file hold every sale/.test(asked) && /1 more file waits after this one: two\.csv\./.test(box), `${asked} / ${box}`);
+      check("the question names its file, and the one behind it is named", /^one\.csv: .*under Ref, KM stands/.test(asked) && /1 more file waits after this one: two\.csv\./.test(box), `${asked} / ${box}`);
       await shot("asked");
       await open();
       const today = await page.locator(APP).innerText();
       check("left there, Today names both that wait", /Send one\.csv and two\.csv again/.test(today), today.slice(0, 600));
-      // no invoice numbers, days they have, and only some of the sales: neither is added, and each is said by name
-      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", bare, `${who},${day(-9)},Made-up peg,1,11,11`, `${who},${day(-6)},Made-up peg,2,11,22`), f("two.csv", bare, `${who},${day(-5)},Made-up peg,3,11,33`, `${who},${day(-1)},Made-up peg,4,11,44`)]);
-      for (const name of ["one.csv", "two.csv"]) {
-        await page.waitForFunction((n) => document.querySelector(".ow-pick") && document.querySelector("[data-said]")?.textContent.includes(`${n}: Does this file`), name, { timeout: 60000 });
-        await page.locator('.ow-pick select[name="whole"]').selectOption("no");
-        await page.click('.ow-pick button[type="submit"]');
-      }
-      await page.waitForFunction(() => !document.querySelector(".ow-pick") && /two\.csv: Without invoice numbers/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
-      check("a file with only some of its days' sales is not added, and nothing changed", (await pegs()) === "55", await pegs());
+      // no invoice numbers and only some of the sales: neither is added, and each is said by name
+      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", refs, `${who},${day(-9)},Made-up peg,1,11,11,KM`, `${who},${day(-6)},Made-up peg,2,11,22,KM`), f("two.csv", refs, `${who},${day(-5)},Made-up peg,3,11,33,KM`, `${who},${day(-1)},Made-up peg,4,11,44,KM`)]);
+      await page.waitForSelector(".ow-pick");
+      await page.click('.ow-pick button[type="submit"]');
+      await page.waitForFunction(() => !document.querySelector(".ow-pick") && /two\.csv wasn't added, and nothing changed\. It has no invoice numbers/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      check("a file with no invoice numbers and only some of the sales is not added, and nothing changed", (await pegs()) === "55", await pegs());
       check("Today says both weren't added", /one\.csv and two\.csv weren't added\./.test(await page.locator("[data-waits]").innerText()), await page.locator(APP).innerText());
       await shot("not-added");
       const next = `Invoice No,${bare}\n990004,${who},${day(4)},Made-up peg,6,11,66`;

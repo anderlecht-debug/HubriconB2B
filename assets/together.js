@@ -51,7 +51,7 @@ export async function heardAgain(ask, { reached = false, wait = (ms) => new Prom
 const put = (html) => {
   const said = document.querySelector("[data-said]"), old = document.querySelector("[data-passing]");
   if (old) old.outerHTML = html; // under Today's greeting, or over a new client's steps: as wide as the page, since it is what they are there to see
-  else (document.querySelector("[data-sales-read]") ?? said?.closest(".ow-home > .ow-head") ?? document.querySelector(".ow-setup > .ow-setup-grid")?.previousElementSibling ?? said)?.insertAdjacentHTML("afterend", html);
+  else (document.querySelector("[data-bills-read]") ?? said?.closest(".ow-home > .ow-head") ?? document.querySelector(".ow-setup > .ow-setup-grid")?.previousElementSibling ?? said)?.insertAdjacentHTML("afterend", html);
 };
 /** Draws the page again at another width with the file's picture still on it: only the owner puts it away. */
 export function keepPicture(draw) {

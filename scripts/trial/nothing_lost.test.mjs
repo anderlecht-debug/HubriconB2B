@@ -6,7 +6,6 @@
 // of a day, one item twice on an invoice cut across two files, corrections, and shops whose files hold no number at all.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openSales } from "../../lib/one_sale.js";
 import { ontologyOf } from "../../lib/ontology.js";
 import { appOf } from "./serve.mjs";
 
@@ -71,13 +70,14 @@ async function shop(seed) {
       // the owner sees each line in doubt, and says of every one whether it is the same
       for (const x of pick?.fixes ?? []) { const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [0, x.line]; allowed.push({ line: (at ? took[at - 1] : f)[line - 2], yes }); picks[`fix_${x.line}`] = yes ? "yes" : "no"; }
       // and of a file that ends before what they have, whether its figures stand
-      // and of a file with no numbers, whether it holds every sale of its days
-      if (pick?.whole) picks.whole = yes ? "yes" : "no";
+      // and a file with no numbers takes the place of all of them, or stays out
+      if (pick?.set) { if (!yes) break; picks.set = pick.set.yes; }
       if (pick?.back) { picks.back = yes ? "yes" : "no"; if (yes) allowed.push(...f.map((line) => ({ line, yes }))); else declined.push(...f); }
       r = await co.post({ file: { name, text, picks } });
     }
-    // one with only some of the sales of days they have is not added, and says so
-    if (r.data.away) { assert.match(r.data.say, /wasn't added and nothing changed/); continue; }
+    // one with no numbers and only some of the sales is not added, and says so
+    if (r.data.pick?.set) continue;
+    if (r.data.away) { assert.match(r.data.say, /wasn't added, and nothing changed\./); continue; }
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
     sent.push(...f); took.push(f);
     const { rows } = await co.inputs(), all = rows.flatMap((x) => [x, ...beside(x), ...(x.out ?? []).flatMap((o) => [o, ...beside(o)])]), clear = columns[0] === "Invoice No";
@@ -97,7 +97,8 @@ async function shop(seed) {
   for (const heading of columns) assert.equal((await co.post({ number: { kind: "invoices", heading, is: false } })).status, 200);
   const is = await co.inputs(), once = sent.filter((x, i) => sent.findIndex((y) => same(x, y)) === i);
   assert.equal(is.rows.reduce((t, r) => t + r.cents, 0), once.reduce((t, x) => t + x.cents, 0), `${told}: everything counts again`);
-  assert.equal(ontologyOf(is).things("customer").reduce((t, c) => t + (c.open_usd ?? 0), 0), owed(once), `${told}: what is owed`);
+  // files that never say a payment say nothing of what is owed
+  if (once.some((x) => x.paid)) assert.equal(ontologyOf(is).things("customer").reduce((t, c) => t + (c.open_usd ?? 0), 0), owed(once), `${told}: what is owed`);
 }
 
 test("whatever column is picked, and in whatever order the files come, no line leaves the sums without a question or an answer", async () => {
@@ -142,8 +143,8 @@ function books(seed) {
     const mine = all.filter((l) => l.at <= k && (plan === "since" ? l.at === k || (all.some((x) => x.no === l.no && x.next) && l.at === k - 1) : day(l) >= first && day(l) <= last));
     return Object.assign(byDay(mine.map((l) => on(l, k))), { k });
   }).filter((f) => f.length);
-  /** Every sale there was between two days when file f was made. */
-  const then = (f, from, to) => (f.k == null ? all : all.filter((l) => l.at <= f.k).map((l) => on(l, f.k))).filter((l) => l.when >= from && l.when <= to);
+  /** Every sale there was between two days on the day the newest of these files was made. */
+  const then = (fs, from, to) => { const k = fs.some((f) => f.k == null) ? null : Math.max(...fs.map((f) => f.k)); return Object.assign(byDay((k == null ? all : all.filter((l) => l.at <= k).map((l) => on(l, k))).filter((l) => l.when >= from && l.when <= to)), { k }); };
   const heading = number === "clear" ? "Invoice No" : number === "weak" ? roll.one(["No", "Doc No"]) : null;
   return { told: `books ${seed}: ${number}${other ? " and their customer number" : ""}, ${plan}`, heading, other, files, then, truth: all.map((l) => on(l, 9)), roll };
 }
@@ -157,7 +158,6 @@ async function trueShop(seed) {
     // each line as the newest of the files here has it
     const picks = { ...pick?.picks }, now = new Map([...took, f].sort((a, b) => (a.k ?? 0) - (b.k ?? 0)).flatMap((x) => x.map((l) => [l.id, l]))), stands = (l) => { const n = now.get(l.id); return n.qty === l.qty && n.when === l.when; };
     if (pick?.numbers) { picks.numbers = "yes"; if (heading && pick.headings.includes(heading)) picks[Object.keys(pick.also)[0]] = heading; }
-    if (pick?.whole) { const has = new Set(f.map((l) => l.id)); picks.whole = then(f, pick.whole.from, pick.whole.to).every((l) => has.has(l.id)) ? "yes" : "no"; }
     for (const x of pick?.fixes ?? []) {
       const [at, line] = String(x.line).includes("_") ? String(x.line).split("_").map(Number) : [0, x.line], mine = (at ? took[at - 1] : f)[line - 2], had = /you had (.+?\d{4})\./.exec(x.said)[1];
       const is = ([[, was, on]]) => sent.some((y) => y.id === mine.id && says(y, was, on));
@@ -174,25 +174,18 @@ async function trueShop(seed) {
     return picks;
   };
   const send = async (f, n, wait) => {
-    let name = `${n}.csv`, body = text(f), r = await co.post({ file: { name, text: body } });
+    const name = `${n}.csv`; let body = text(f), r = await co.post({ file: { name, text: body } });
     if (wait && !r.data.moved) return false;
-    for (let t = 0; !r.data.moved && t < 6; t++) {
-      // told that a file with only some of the sales can't be added: every sale of those days, as their books have them that day
-      if (r.data.away) { const { from, to } = r.data.away; f = Object.assign(then(f, from, to).sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : a.id - b.id)), { k: f.k }); name = `${n} whole.csv`; body = text(f); r = await co.post({ file: { name, text: body } }); }
-      else r = await co.post({ file: { name, text: body, picks: answers(r.data.pick, f) } });
+    for (let t = 0; !r.data.moved && t < 8; t++) {
+      // told that a file with no numbers goes in whole or not at all: every sale, as their books have them by now
+      const { away, pick } = r.data, has = new Set(f.map((l) => l.id)), old = took.some((x) => x.k > f.k) || !sent.every((l) => has.has(l.id) || !then([...took, f], "", "9").some((x) => x.id === l.id));
+      if (away || (pick.set && old)) { f = then([...took, f], away?.from ?? "", away?.to ?? "9"); body = text(f); r = await co.post({ file: { name: `${n} whole.csv`, text: body } }); }
+      else if (pick.set) r = await co.post({ file: { name, text: body, picks: { ...pick.picks, set: pick.set.yes } } });
+      else r = await co.post({ file: { name, text: body, picks: answers(pick, f) } });
     }
     assert.equal(r.status, 200, `${told}: ${r.data.say}`);
     sent.push(...f); took.push(f);
-    for (const p of r.data.read.sales?.pairs ?? []) assert.equal((await co.post({ sale: { kind: "invoices", id: p.id, is: oneOrTwo(p), today: "2026-06-15" } })).status, 200);
     return true;
-  };
-  // of a sale that may be one they had: is any line of it the same line, on both days, and which of the two stands
-  const ids = (p, what, x) => sent.filter((l) => l.who === p.who && l.what === what && l.when === x.day && l.qty * 1000 === x.cents).map((l) => l.id), end = (id) => [...took].sort((a, b) => (a.k ?? 0) - (b.k ?? 0)).flat().findLast((l) => l.id === id);
-  const oneOrTwo = (p) => {
-    const both = (l, x) => { const now = ids(p, l.what, l.now); return ids(p, l.what, x).find((id) => now.includes(id)); }, or = (p.or ?? []).findIndex((x) => both(p.lines[0], x) != null);
-    if (or >= 0) return `or${or}`;
-    const l = p.lines.find((y) => both(y, y.was) != null);
-    return !l ? "two" : p.either && end(both(l, l.was)).when === l.was.day && end(both(l, l.was)).qty * 1000 === l.was.cents ? "old" : "one";
   };
   // one after another, or all dropped at once: those asked about wait until every other is in
   const left = [...files.entries()], once = roll.is(0.3), wait = [];
@@ -200,11 +193,7 @@ async function trueShop(seed) {
   for (const [n, f] of [...left, ...wait]) await send(f, n);
   const is = await co.inputs(), line = (x) => [x.who, x.when, x.what, x.cents ?? x.qty * 1000].join("|");
   const list = (xs) => xs.map(line).sort(), got = list(is.rows), want = list(truth), only = (a, b) => { const left = [...b]; return a.filter((x) => { const i = left.indexOf(x); if (i >= 0) left.splice(i, 1); return i < 0; }); };
-  // a sale that moved over the edge of a file with no numbers can still be there twice: then it is named, on that customer's page
-  const named = new Set(openSales(is.rows, is.setup?.sales, "invoices").flatMap((p) => p.lines.flatMap((l) => [l.was, l.now].map((x) => line({ who: p.who, when: x.day, what: l.what, cents: x.cents })))));
-  const all = [...only(got, want), ...only(want, got)], off = all.filter((x) => !named.has(x));
-  assert.deepEqual(off, [], `${told}${once ? ", all at once" : ""}: wrong and nobody told`);
-  if (all.length) return;
+  assert.deepEqual([...only(got, want), ...only(want, got)], [], `${told}${once ? ", all at once" : ""}: not the truth`);
   const owes = new Map(ontologyOf(is).things("customer").map((c) => [c._title, c.open_usd ?? 0]));
   for (const who of WHO) assert.equal(owes.get(who), owed(truth.filter((x) => x.who === who).map((x) => ({ ...x, cents: x.qty * 1000 }))), `${told}: what ${who} owes`);
 }

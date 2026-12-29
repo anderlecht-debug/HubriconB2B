@@ -1,7 +1,8 @@
 // The same column over several files (docs/build/TOGETHER.md). "Ref" with a customer's number in it is there once in each week's
 // file, so each file alone reads well, and taken for the invoice's number each one would take the last one's place. Invented
 // companies send a file a week; what they are owed and what they bought is set beside the truth after every file, the question
-// is asked once, and the answer holds for good, mends what was read before it, and can be changed.
+// is asked once, and the answer holds for good, mends what was read before it, and can be changed. Said to have no number, sales
+// are taken only as the whole set (lib/whole_set.js), so from then on these owners send every week so far in one file.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ontologyOf } from "../../lib/ontology.js";
@@ -14,19 +15,22 @@ const csv = (head, rows) => [head, ...rows].map((r) => r.join(",")).join("\n");
 async function company() {
   const app = await appOf({ fresh: true, today: "2026-06-15" }), cookie = (await app.fetch(new Request(`${AT}/`))).headers.get("set-cookie").split(";")[0];
   const call = async (method, q, body) => { const r = await app.fetch(new Request(`${AT}/api/owner${q}`, { method, headers: { cookie, origin: AT, "content-type": "application/json" }, ...(body ? { body: JSON.stringify(body) } : {}) })); return { status: r.status, data: await r.json() }; };
-  const asked = [];
-  /** Sent as the page sends it, each question answered: which heading is the number, or null for none of them. */
-  const send = async (name, text, own = null) => {
+  const asked = [], away = [];
+  /** Sent as the page sends it, each question answered: which heading is the number, or null for none of them. whole: every sale
+   *  so far in one file, sent once this one is turned away for having no numbers. */
+  const send = async (name, text, own = null, whole = null) => {
     let r = await call("POST", "", { file: { name, text } });
-    for (let n = 0; !r.data.moved && n < 4; n++) {
+    for (let n = 0; !r.data.moved && n < 5; n++) {
       const { pick } = r.data, key = Object.keys(pick?.also ?? {})[0];
+      if (r.data.away && whole) { away.push(name); text = whole; r = await call("POST", "", { file: { name, text } }); continue; }
+      if (pick?.set) { r = await call("POST", "", { file: { name, text, picks: { ...pick.picks, set: pick.set.yes } } }); continue; }
       asked.push({ name, say: r.data.say, pick });
       r = await call("POST", "", { file: { name, text, picks: { ...pick?.picks, ...(pick?.numbers ? { numbers: "yes", ...(own ? { [key]: own } : {}) } : {}), ...Object.fromEntries((pick?.fixes ?? []).map((f) => [`fix_${f.line}`, "no"])) } } });
     }
     assert.equal(r.status, 200, `${name}: ${r.data.say}`);
     return r.data;
   };
-  return { app, asked, send, post: (b) => call("POST", "", b), get: (q) => call("GET", q), inputs: () => app.store.inputs(app.id) };
+  return { app, asked, away, send, post: (b) => call("POST", "", b), get: (q) => call("GET", q), inputs: () => app.store.inputs(app.id) };
 }
 
 const SALES = ["Customer", "Invoice Date", "Due Date", "Paid Date", "Product", "Qty", "Unit Price", "Amount"];
@@ -40,7 +44,7 @@ for (const [heading, called, what] of [["Ref", "their customer number", (k, i) =
     for (let k = 0; k < 5; k++) {
       const w = week(k, what);
       sent.push(...w);
-      await co.send(`week-${k}.csv`, csv([...SALES, heading], w.map((x) => x.row)));
+      await co.send(`week-${k}.csv`, csv([...SALES, heading], w.map((x) => x.row)), null, csv([...SALES, heading], sent.map((x) => x.row)));
       const is = await co.inputs();
       assert.equal(is.rows.length, sent.length, `week ${k}: every line kept`);
       assert.equal(is.rows.reduce((t, r) => t + r.cents, 0) / 100, sent.reduce((t, x) => t + x.usd, 0), `week ${k}: what was sold`);
@@ -48,6 +52,7 @@ for (const [heading, called, what] of [["Ref", "their customer number", (k, i) =
     }
     assert.equal(co.asked.length, 1, "asked once, for good");
     assert.match(co.asked[0].say, new RegExp(`under ${heading}, ${what(0, 0)} stands on more than one day, counting what you sent before`));
+    assert.deepEqual(co.away, ["week-1.csv", "week-2.csv", "week-3.csv", "week-4.csv"], "one week with no number is never put beside the others");
     assert.ok((await co.inputs()).rows.every((r) => r.invoice == null), "the answer is put to the first file's lines too");
   });
 }
@@ -118,7 +123,8 @@ test("the answer is changed where the file's columns are shown, and the lines al
   assert.match(no.data.said, /4 lines you had are read without one/);
   assert.equal(await numbered(), 0);
   assert.match(await page(), /Ref isn(?:'|&#39;)t the invoice number, as you said.*data-number-is="yes"/s);
-  await co.send("b.csv", csv([...SALES, "Ref"], week(3, (k, i) => 2000 + i).map((x) => x.row)));
+  const two = [2, 3].flatMap((k) => week(k, (_k, i) => 2000 + i).map((x) => x.row));
+  await co.send("b.csv", csv([...SALES, "Ref"], two.slice(4)), null, csv([...SALES, "Ref"], two));
   assert.equal(co.asked.length, 0, "answered already");
   assert.equal(await numbered(), 0);
   assert.equal((await co.post({ number: { kind: "invoices", heading: "ref", is: true } })).status, 200);
@@ -160,7 +166,7 @@ test("two columns that both come back: neither is chosen for them, the answer ho
   for (let k = 0; k < 5; k++) {
     const w = week(k, (_k, i) => `C-10${i}`).map((x, i) => ({ ...x, row: [...x.row, `88${i}1`] }));
     sent.push(...w);
-    await co.send(`week-${k}.csv`, csv([...SALES, "Ref", "No"], w.map((x) => x.row)));
+    await co.send(`week-${k}.csv`, csv([...SALES, "Ref", "No"], w.map((x) => x.row)), null, csv([...SALES, "Ref", "No"], sent.map((x) => x.row)));
     const is = await co.inputs();
     assert.deepEqual([is.rows.length, owedOf(is)], [sent.length, sent.filter((x) => !x.paid).reduce((t, x) => t + x.usd, 0)], `week ${k}`);
   }
@@ -255,8 +261,9 @@ test("and where neither column holds over the files, they are asked, and a week 
   const co = await company(), head = [...SALES, "No", "Doc"];
   const one = (k) => week(k, () => "").map((x, i) => ({ ...x, row: [...x.row.slice(0, 8), `J-2${4 + Math.floor(k / 2)}${i}`, 500 + (k % 2) * 10 + i] })), [a, b, c] = [one(0), one(1), one(2)];
   await co.send("weeks-1-2.csv", csv(head, [...b, ...c].map((x) => x.row)));
-  await co.send("weeks-0-1.csv", csv(head, [...a, ...b].map((x) => x.row)));
-  const is = await co.inputs(), all = [...a, ...b, ...c];
+  const all = [...a, ...b, ...c];
+  await co.send("weeks-0-1.csv", csv(head, [...a, ...b].map((x) => x.row)), null, csv(head, all.map((x) => x.row)));
+  const is = await co.inputs();
   assert.ok(co.asked.length, "a number that comes back is asked about");
   assert.equal(is.rows.length, 12, "the week in both files is counted once");
   assert.equal(total(is), all.reduce((t, x) => t + x.usd, 0));

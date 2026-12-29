@@ -56,18 +56,36 @@ test("weeks sent and not answered: Today says they wait, and nothing says a cust
   assert.equal(ctx.waits, REACH, "their own AI");
 });
 
-test("answered weeks later, each waiting file goes in with nothing asked again, in any order, and what is owed is right", async () => {
+test("answered weeks later: with numbers each waiting file goes in with nothing asked again, in any order, and what is owed is right", async () => {
+  // Ref is each invoice's own number, and two customers seen twice are too few to tell: it is asked, not taken without a word
+  const co = await company(), two = (k) => week(k).slice(0, 2).map((r, i) => [...r.slice(0, 8), 500 + k * 10 + i]), both = (k) => csv(two(k));
+  await co.file("week 1.csv", both(0));
+  await co.call("POST", "", { open: true });
+  for (const k of [1, 2, 3]) assert.equal((await co.file(`week ${k + 1}.csv`, both(k))).status, 422);
+  const { pick } = (await co.file("week 4.csv", both(3))).data;
+  assert.equal((await co.today()).waiting.files.length, 3, "the same file sent twice waits once");
+  assert.equal((await co.file("week 4.csv", both(3), { ...pick.picks, numbers: "yes", invoice: "Ref" })).status, 200);
+  const left = (await co.today()).waiting;
+  assert.equal(`${left.line} ${left.help}`, "Your invoices from Apr 13 to Apr 21 are ready to go in. You've answered what I asked. Send week 2.csv and week 3.csv again and they go in.");
+  assert.match(left.reach, /2 more files are waiting to be sent again\.$/);
+  for (const k of [2, 1]) assert.equal((await co.file(`week ${k + 1}.csv`, both(k))).status, 200, "nothing is asked again");
+  assert.equal((await co.today()).waiting, undefined);
+  assert.equal(owedOf(await co.inputs()), [1, 2, 3].flatMap(two).reduce((t, r) => t + r[7], 0));
+});
+
+test("answered that the column is not the number: none of the waiting files is said to go in, and one file of every sale settles them all", async () => {
   const co = await company();
   await co.file("week 1.csv", text(0));
   await co.call("POST", "", { open: true });
   for (const k of [1, 2, 3]) await co.file(`week ${k + 1}.csv`, text(k));
   const { pick } = (await co.file("week 4.csv", text(3))).data;
-  assert.equal((await co.today()).waiting.files.length, 3, "the same file sent twice waits once");
-  assert.equal((await co.file("week 4.csv", text(3), { ...pick.picks, numbers: "yes" })).status, 200);
+  assert.equal((await co.file("week 4.csv", text(3), { ...pick.picks, numbers: "yes" })).status, 422);
   const left = (await co.today()).waiting;
-  assert.equal(`${left.line} ${left.help}`, "Your invoices from Apr 13 to Apr 23 are ready to go in. You've answered what I asked. Send week 2.csv and week 3.csv again and they go in.");
-  assert.match(left.reach, /2 more files are waiting to be sent again\.$/);
-  for (const k of [2, 1]) assert.equal((await co.file(`week ${k + 1}.csv`, text(k))).status, 200, "nothing is asked again");
+  assert.equal(left.line, "week 2.csv, week 3.csv and week 4.csv weren't added.");
+  assert.equal(left.help, "They have no invoice numbers, so Hubris can't tell which of their sales you already have. Send every sale from Apr 6, 2026 to Jun 15, 2026 in one file. With the invoice number column in it, you can send only the new ones after that.");
+  assert.equal(left.reach, "Your invoices reach Apr 9, 2026. 3 more files weren't added.");
+  const all = csv([0, 1, 2, 3].flatMap(week)), q = (await co.file("all.csv", all)).data.pick;
+  assert.equal((await co.file("all.csv", all, { ...q.picks, set: q.set.yes })).status, 200);
   assert.equal((await co.today()).waiting, undefined);
   assert.equal(owedOf(await co.inputs()), [1, 2, 3].flatMap(week).reduce((t, r) => t + r[7], 0));
 });
@@ -138,10 +156,10 @@ test("supplier bills that wait are said where what they buy is said, and on what
 
 test("a file that was not added is said by name until a file covers its days, and it never waits on an answer", () => {
   const row = (when, cents = 1000) => ({ who: "Ash Mill", when, what: "Bolt", cents }), got = (name, rows) => ({ kind: "invoices", name, text: name, rows });
-  const mark = (name, rows) => ({ ...waitMark({ ...got(name, rows), at: "2026-06-15" }), away: true });
+  const mark = (name, rows) => ({ ...waitMark({ ...got(name, rows), at: "2026-06-15" }), away: { no: false, beside: false } });
   const setup = withWait(withWait({}, mark("a.csv", [row("2026-04-02"), row("2026-04-20", 2000)])), mark("b.csv", [row("2026-05-03", 3000), row("2026-05-09", 4000)])), view = waitingView(setup);
   assert.equal(view.line, "a.csv and b.csv weren't added.");
-  assert.equal(view.help, "Without invoice numbers, we can't tell a new sale from a changed one. Export every sale from Apr 2 to May 9 and drop it in.");
+  assert.equal(view.help, "They have no invoice numbers, so Hubris can't tell which of their sales you already have. Send every sale from Apr 2, 2026 to May 9, 2026 in one file. With the invoice number column in it, you can send only the new ones after that.");
   assert.deepEqual([view.press, view.out], ["Send that export", "Let it go"]);
   const after = (rows) => waitingView(withoutWait(setup, got("c.csv", rows)))?.line ?? null;
   assert.equal(after([row("2026-04-05", 5), row("2026-04-30", 6)]), view.line, "days that only touch its own");

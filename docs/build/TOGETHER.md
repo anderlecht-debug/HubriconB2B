@@ -9,7 +9,7 @@ a name, or a list. A system's name never stands without its job: Hubris reads ev
 every change, Hermes connects their own AI.
 
 Read this before touching `lib/passage.js`, `lib/together.js`, `lib/passage_page.js`, `lib/watched.js`, `lib/ai_draft.js`, `lib/draft_parts.js`,
-`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/file_picture.js`, `lib/one_sale.js`, `lib/paid_day.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
+`lib/ai_words.js`, `lib/ai_read_back.js`, `lib/our_words.js`, `lib/headings.js`, `lib/doc_number.js`, `lib/waiting.js`, `lib/file_picture.js`, `lib/whole_set.js`, `lib/one_bill.js`, `lib/paid_day.js`, `lib/one_supplier.js`, `lib/ai_yes.js`, `lib/said_no.js`, `lib/typed_in.js`, `lib/worked_out.js`, `lib/ai_gate.js`, `lib/ai_here.js`,
 `lib/argo_page.js`, `lib/arrived.js`, `lib/build_history.js`, `assets/together.js` or `assets/ai-here.js`.
 
 ## One file, watched
@@ -44,13 +44,14 @@ nothing may read as if it were the newest. That the file came is remembered in s
 - Every question starts with the name of its file.
 - Every other room says the day the invoices reach, and that files wait. So do a customer who owes nothing, a
   statement, a draft of the owner's AI, an answer to a question, and whatever their own AI reads.
-- Files that wait on the same column wait on one answer. Once it is given, the rest go in with nothing asked. They may
-  come in any order.
+- Files that wait on the same column wait on one answer. Once a column is said to be the number, the rest go in with nothing asked. They
+  may come in any order.
 - One that waits is settled when its lines are in: up to 100 [count] [sourced: lib/waiting.js] of them are remembered by a short mark, and each has to be among the
   lines kept, or said again at a newer figure by the file just kept. Its days alone prove nothing: another customer's month covers
   them too. Else the owner leaves it out.
-- A file with no invoice numbers and only some of the sales of days they have is not added at all (`docs/build/ONTOLOGY.md`, "A file with no
-  numbers"). It stands in the same line on Today, by name, with the one export that settles it, until a file covers its days or they press "Let it go".
+- Sales with no invoice numbers that aren't every sale are not added at all (`docs/build/ONTOLOGY.md`, "Sales with no invoice numbers"). They
+  stand in the same line on Today, by name, with the one export that settles them, until a file covers their days or they press "Let it go". So
+  does a file that waited on the column of its number, once that column is said to be none.
 - While a file of supplier bills waits, a supplier's and an item's own page and an answer about bills say so. A download says it on its
   last sheet and a morning note at its end. It is never printed on a customer's statement.
 

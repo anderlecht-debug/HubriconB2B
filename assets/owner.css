@@ -1029,7 +1029,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-nums b { color: var(--ink); font-weight: var(--strong); margin-right: var(--s-1); }
 .ow-nums .ow-help { margin: 0; }
 .ow-pick [data-back] label { margin-top: var(--s-3); }
-/* sales that may be counted twice, one press each (lib/one_sale.js) */
+/* supplier bills that may be counted twice, one press each (lib/one_bill.js) */
 .os { display: grid; gap: var(--s-2); color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-run); overflow-wrap: anywhere; }
 .os p { margin: 0; }
 .os b { color: var(--ink); font-weight: var(--strong); }

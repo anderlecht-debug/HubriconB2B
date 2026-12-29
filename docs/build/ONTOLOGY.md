@@ -586,27 +586,36 @@ about, not the lines. Where most come back after half a year, numbers start agai
 named with both amounts and asked about (`pick.back`): each line has its own answer, with one press for all of them. So is one that ends
 the same day where every line it changes goes back to a figure that line had before it was put right, and any file whose Balance says
 more is left than is known, or stands over a payment known. Every corrected line is named with both amounts on the file's own page.
-**A file with no numbers** (`lib/file_picture.js`, 2026-12-24). Nothing in it says which line is which, so lines are not set against each
-other. It is a picture of its days, and they are asked once: "Does this file hold every sale from Feb 1 to Feb 28?" (`pick.whole`).
-Yes: it takes the place of what those days held, and the file's page lists what went and what came, by customer. No: it is not added. Without
-numbers a new sale can't be told from a changed one, so the answer names the file and its days and the surest way in: export every sale of those
-days, or include the invoice number column. Today keeps one line of it until a file covers those days or they let it go (`lib/waiting.js`, `away`).
-A file whose days hold nothing yet is added with nothing asked. A yes is remembered for files with the same headings (`setup.pictures`), and asked
+**Sales with no invoice numbers** (`lib/whole_set.js`, 2026-12-24). Nothing in such a file says which line is which: a sale that was changed
+and moved can't be told from a new one, next to the days held or on them. So the first file is added, and after it such sales are never put
+beside others. One that starts on or before the first day held and ends on or after the last is asked about, once: "This file has no invoice
+numbers, so Hubris can't match it to the sales you already sent. Use it in place of all of them?" (`pick.set`). Under it stand how many sales go
+in and how many go out, those held that are not in the file by customer, day and amount, those held as paid that the file has not, a voided sale
+that would count again, and what the owner added to a sale, a customer or an item that would go (`keptOn`). One press puts it in place, taking the
+file out brings all of it back, and no yes is remembered. A press made on another state of the sales is asked again.
+Anything else is not added, and nothing changes. The answer says both ways in, with the days: the invoice number column, or every sale from the
+first day held to today in one file. Today keeps it by name (`lib/waiting.js`, `away`). The same holds where only one side has numbers. Beside a
+connection's sales only the number column will do, since a file can't take the connection's place.
+- A true export of everything can start after the first day held, where the first sale moved or was voided. So where most of the sales held are
+  inside its days, the same file sent again after the owner was told is asked about, with both spans of days said.
+- A line just as it was keeps its place, so notes and answers on it stand. A paid day known stays where the file has no paid days.
+- The same lines again change nothing and are not asked about.
+- Sales can still come to stand in several files with no numbers, where a column files were joined by is later said not to be the number.
+  Today and every place that says what is owed then say that one may be counted twice, and what to send (`mixedSaid`).
+- A heading that only suggests a number, over customers who have hardly come back yet, is asked about with the second file (`untried`,
+  `lib/number_said.js`). The answer holds and mends the lines here even where that file is not added.
+- A folder or a table behind the sales (`lib/live.js`) still lays files with no numbers together by the older rule.
+
+**Supplier bills with no bill number** (`lib/file_picture.js`, `lib/one_bill.js`). Such a file is a picture of its days, and they are asked once:
+"Does this file hold every bill from Feb 1 to Feb 28?" (`pick.whole`). Yes: it takes the place of what those days held, and the file's page lists
+what went and what came. No: it is not added, and the answer says to export every bill of those days, or include the bill number column. A file
+whose days hold nothing yet is added with nothing asked. A yes is remembered for files with the same headings (`setup.pictures`), and asked
 again where it would take a line out, or move one a week or more. No line outside the file's own days ever goes. What went is kept with the file
-(`out`) and comes back when the file is taken out. So an export of only what changed since the last one, or one month cut in two files that share
-a day, is turned away where it has no numbers.
-**One sale, or two?** (`lib/one_sale.js`, `setup.sales`). A sale can still be there twice where it moved over the edge of a file with no numbers: the
-earlier one stands on a day outside the file. Two ways of saying so. **Asked:** of each new sale the likeliest earlier one, the best fit of the
-whole file first (`twiceOf`), stands as a question under the upload, on the file's page, on that customer's or supplier's page and above their
-statement, never printed on it. "Who owes me money" and their own AI say in one line whose it is. **Named quietly:** one that moved and changed, of
-the same customer and the same items, within 31 days [count] [sourced: lib/file_picture.js] (`mayBeOf`), is one line on that customer's page and above their
-statement, folded where there are more than two, and "maybe twice" beside them under "who owes me money". It is never asked on Today or on the
-file's page. One press on either: "One sale" and the newer takes the place, with the payment known of the other, or "Two sales" and it is never
-said again. Undo brings either back. Until then both count. It goes by itself when a file has both sales, or holds every sale of the days of the
-quiet one (`toldApart`).
-What it can't see: a customer's lines of one day are taken as one sale where there is no number. A sale that moved over the file's edge and changed,
-on or from a day they had another sale, no longer looks like the earlier one, so it is there twice and named nowhere. In made-up shops with no
-numbers that is about 1 in 25 [count] [measured: 7 of 170 shops, 2026-12-24]. An export with the invoice number column ends it.
+(`out`) and comes back when the file is taken out.
+A bill can still be there twice where it moved over the edge of a file: of each new bill the likeliest earlier one stands as a question on the
+file's page and the supplier's (`setup.bill_pairs`), and one that moved and changed within 31 days [count] [sourced: lib/file_picture.js] is one
+quiet line on the supplier's page. "One bill" and the newer takes the place, or "Two bills" and it is never said again. Undo brings either back.
+Until then both count. What it can't see: BILLS_COUNT
 **An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
 are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
@@ -644,8 +653,7 @@ has joined, the one before it stays.
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
 Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays until the owner
-answers for it; a line corrected in a file with no invoice or bill numbers that holds only some of its days is kept beside the old one, and
-the page names both. A stock count, purchase
+answers for it. A stock count, purchase
 orders and the unpaid invoices report replace the last one whole, so a wrong one is put right by sending the right one: the
 one before it is not kept.
 
