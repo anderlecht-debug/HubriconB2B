@@ -120,8 +120,8 @@ script, demo, email or plan (Hagen, 2026-12-19: "I don't want to see one more th
 - Any buyer other than manufacturers, wholesalers and makers, and any city or state as a selling point.
 
 On 2026-12-29 Hagen asked for every trace that still steers a decision to be destroyed. What was removed is in
-`docs/history/DECISIONS.md`. The ready-made lists an owner can still turn on are not the offer either: they are kept as they
-are, and get no more work (`docs/build/NEXT.md`).
+`docs/history/DECISIONS.md`. The ready-made lists are not the offer either, and no owner is offered one. One a business
+already had on goes on working, and gets no more work (`docs/build/NEXT.md`).
 
 ## The moats every change is held to
 
