@@ -481,6 +481,28 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-node-k.is-green { fill: var(--ws-green); } .om-node-k.is-violet { fill: var(--ws-violet); } .om-node-k.is-rose { fill: var(--ws-rose); } .om-node-k.is-orange { fill: var(--ws-orange); } .om-node-k.is-red { fill: var(--ws-red); }
 .om-node-t { font: var(--strong) var(--t-14) / 1 var(--font); fill: var(--ink); }
 .om-node-n { font: var(--t-12) / 1 var(--font); fill: var(--ink-3); font-variant-numeric: tabular-nums; }
+.om-node.is-picked .om-node-b { fill: var(--blue-wash); stroke: var(--ws-block); stroke-width: 2; }
+/* how many things are missing about it, on its corner */
+.om-node-g rect { fill: var(--ws-orange); }
+.om-node-g text { font: var(--strong) var(--t-12) / 1 var(--font); fill: var(--paper-3); text-anchor: middle; font-variant-numeric: tabular-nums; }
+/* what the box that is pressed is, under the drawing */
+.om-pick { padding: var(--s-3) var(--s-4) var(--s-4); border-top: 1px solid var(--rule); scroll-margin-block: var(--s-4); }
+.om-pick[hidden] { display: none; }
+.om-pick header { display: flex; align-items: center; gap: var(--s-2); }
+.om-pick h2 { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
+.om-pick header .ws-btn { margin-left: auto; }
+.om-pick-n { color: var(--ink-3); font-size: var(--t-14); font-variant-numeric: tabular-nums; }
+.om-pick-x { width: 28px; height: 28px; padding: 0; border: 0; background: none; font-size: var(--t-16); color: var(--ink-3); cursor: pointer; }
+.om-pick-x:hover { color: var(--ink); }
+.om-pick dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: var(--s-4); margin: var(--s-3) 0 0; }
+.om-pick dt { font-size: var(--t-12); line-height: var(--l-12); color: var(--ink-3); }
+.om-pick dd { margin: var(--s-1) 0 0; }
+.om-pick ul { list-style: none; margin: 0; padding: 0; }
+.om-pick li { padding: 3px 0; font-size: var(--t-14); line-height: var(--l-14); }
+.om-pick li :is(a, button) { padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--blue-ink); text-decoration: none; cursor: pointer; }
+.om-pick li :is(a, button):hover { text-decoration: underline; }
+.op-all > summary { width: fit-content; margin-top: var(--s-1); font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
+.op-all p { margin-top: var(--s-1); overflow-wrap: anywhere; }
 /* pointing at a box, or at what is built on it, lights what it is joined to (assets/owner-app.js) */
 .om-graph.om-on :is(.om-node, .om-edge, .om-word):not(.om-on) { opacity: 0.3; }
 .om-graph.om-on .om-edge.om-on { stroke: var(--ws-block); stroke-width: 2; }
