@@ -200,6 +200,8 @@ async function trueShop(seed) {
 
 test("an owner who answers truly ends with the truth: credits, payments on one line, an invoice cut across files, corrections, and no number at all", async () => {
   const from = Number(process.env.FROM ?? 1), wrong = [];
-  for (let i = 0; i < Number(process.env.SHOPS ?? 20); i++) await trueShop((from + i) * 104729).catch((err) => wrong.push(err.message));
+  // five that once counted a sale twice with nobody told, each with no numbers and only what changed in every file, are walked every time
+  const seeds = Array.from({ length: Number(process.env.SHOPS ?? 20) }, (_, i) => from + i), known = process.env.SHOPS ? [] : [9103, 9137, 9139, 9224, 9225];
+  for (const seed of [...seeds, ...known]) await trueShop(seed * 104729).catch((err) => wrong.push(err.message));
   assert.deepEqual(wrong, []);
 });

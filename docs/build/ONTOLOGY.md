@@ -604,6 +604,10 @@ connection's sales only the number column will do, since a file can't take the c
   Today and every place that says what is owed then say that one may be counted twice, and what to send (`mixedSaid`).
 - A heading that only suggests a number, over customers who have hardly come back yet, is asked about with the second file (`untried`,
   `lib/number_said.js`). The answer holds and mends the lines here even where that file is not added.
+- A number column whose heading suggests nothing ("Inv ref") counts as one where the owner picked it or a layout like it was taught
+  (`byItself`, `lib/number_said.js`), so its files join by it. One nobody was offered, under a heading like "Sale key", does not: the file
+  reads as one with no numbers.
+- The last day held is `lib/last_day.js`'s, so one sale typed for next year is not a day an export has to run to.
 - A folder or a table behind the sales (`lib/live.js`) still lays files with no numbers together by the older rule.
 
 **Supplier bills with no bill number** (`lib/file_picture.js`, `lib/one_bill.js`). Such a file is a picture of its days, and they are asked once:
@@ -615,7 +619,11 @@ again where it would take a line out, or move one a week or more. No line outsid
 A bill can still be there twice where it moved over the edge of a file: of each new bill the likeliest earlier one stands as a question on the
 file's page and the supplier's (`setup.bill_pairs`), and one that moved and changed within 31 days [count] [sourced: lib/file_picture.js] is one
 quiet line on the supplier's page. "One bill" and the newer takes the place, or "Two bills" and it is never said again. Undo brings either back.
-Until then both count. What it can't see: BILLS_COUNT
+Until then both count. What it can't see: a bill that moved over the edge and changed, on or from a day that supplier had another, is there twice
+and named nowhere. Of 260 invented shops whose bills have no numbers, 8 ended with a bill too many: 6 were told, 2 were not
+[measured: invented shops, 2026-12-29] [count]. Sales no longer do this; bills still do. An export with the bill number column ends it.
+An export that prints the supplier only on a bill's first line loses the lines under it: the file's page says how many were left out. Sales
+laid out like that are read whole.
 **An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
 are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
 **Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
