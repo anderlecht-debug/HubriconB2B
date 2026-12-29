@@ -764,7 +764,8 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .gv p { margin: 0; max-width: 46rem; font-size: var(--t-14); line-height: var(--l-14); color: var(--ink-2); }
 .gv .gv-n:empty { display: none; }
 .op-un > .gv { grid-column: 2 / -1; margin-top: var(--s-3); border-top: 1px solid var(--rule); }
-.op-un > .gv h3 { display: none; }   /* its row says it, straight above */
+.op-un > .gv :is(h3, .gv-w), .gv-tr .gv h3, .gv-tr .gv:not(:has(h3)) .gv-w { display: none; }   /* its row says it, straight above */
+.op-stage .om-home-h { flex-wrap: nowrap; }
 .op-card > .gv { padding: var(--s-3) var(--s-4) var(--s-4); }
 .gv-tr > td { padding: 0 var(--s-4) var(--s-4) !important; background: var(--blue-wash); }
 /* their LLM, at the right end of the bar: an outline until it is connected, then plain words with a small mark */
