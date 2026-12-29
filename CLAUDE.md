@@ -20,11 +20,10 @@ Read before changing anything, in this order (about 25 KB):
 
 Taking over in VS Code, or with no memory of earlier work: `docs/build/VSCODE.md`.
 
-Earlier offers (the Amazon and Shopify era, the A/C shop, the ordering page, invoice analysis as the pitch, win-back
-notes, price alerts, rebates and fixed "what it fixes" apps, the sample produce company, taking over office tasks) were
-removed from the docs on 2026-12-19. `docs/history/` keeps only the decision log and how to restore a removed file from
-git. Code that still carries an earlier offer is listed in `docs/foundation/COMPANY.md`, "Not the offer". Never take a
-plan, buyer, feature or term from old code, a code comment or git history: only `docs/foundation/` says what we sell.
+**Everything we build is one path:** their data comes in, Poneglyph maps it, the gaps show, and the owner's own Claude builds
+what closes them. `docs/build/NEXT.md` has the test for any piece of work: name the step it makes better for a business we have
+never seen, or don't do it. Only `docs/foundation/` says what we sell. Never take a plan, buyer, feature or bar from old code, a
+code comment, a test, git history or `docs/history/`.
 
 ## When the founder changes direction
 
@@ -88,7 +87,7 @@ suites when the push goes to `main` (`.githooks/pre-push`). CI also runs the Nod
 ## The agent team
 
 - `.claude/pstack/` is a pinned copy of Lauren Tan's toolkit. Never edit it: our rules go in `hubricon-mode`.
-- Nine subagents live in `.claude/agents/`. Their shared brief is `docs/agents/CONTEXT.md`; read it before any task.
+- Seven subagents live in `.claude/agents/`. Their shared brief is `docs/agents/CONTEXT.md`; read it before any task.
 - Label every number measured, sourced or inference. Never invent a quote.
 - Every agent output and customer-facing text passes `python3 tools/agent_check.py` before anyone sees it.
 - What waits for Hagen (keys, migrations, looks to give): `docs/build/HAGEN.md`.

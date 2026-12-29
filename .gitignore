@@ -13,7 +13,7 @@ __pycache__/
 # so the input stays on the machine that builds the page (HUBRICON.md, the public-data case study).
 scripts/case-study/listing.json
 # The run log and brand files hold client data, and client data never goes into git
-# `python3 tools/check_run.py --tracked` fails if any is tracked.
+# tools/test_memory.py fails if any is tracked.
 runs/
 brands/
 .cache/

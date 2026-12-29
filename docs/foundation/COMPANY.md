@@ -32,7 +32,7 @@ On templates (2026-12-19): "If we just give them a template, we are doing exactl
 3. **Becomes the foundation.** It models the business as one connected picture and sits underneath it, "always in the
    background that helps them grow, automate, and run their business like they never have before" (Hagen,
    2026-12-17). The owner should not have to learn a screen to get value from it.
-4. **Builds.** Whatever software that business needs, built into it. No ready-made templates and no fixed apps: what
+4. **Builds.** Whatever software that business needs, built into it, written by the owner's own Claude through our connector. No ready-made templates and no fixed apps: what
    gets built comes from this owner's gaps, not from a list we sell.
 
 What that commits us to:
@@ -61,7 +61,7 @@ What that commits us to:
 ## One platform underneath, built to fit on top
 
 What the owner gets is built for their business. What it is built from is shared: one data model of the business
-(account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill, action) and the pieces Hubris has
+(customers, items, prices, orders, payments, suppliers, and whatever kinds of things are that business's own) and the pieces Hubris has
 already built for anyone. A piece built for one customer becomes available for the next, so each customer makes
 Hubricon better for the next one, and the hundredth customer costs less to serve than the first. That is how Palantir
 kept forward-deployed work a company and not a consultancy: copying only the embedding produces "thousands of bespoke
@@ -109,21 +109,19 @@ Hubris as the engineer that solves it. A feature is only ever proof, never the h
 
 ## Not the offer
 
-These came from earlier directions. None of them is what we sell, and none leads a page, script, demo, email or plan
-again (Hagen, 2026-12-19: "I don't want to see one more thing that isnt a part of our offer"):
+Hubricon sells an engineer that builds what one business is missing. These are not what we sell, and none leads a page,
+script, demo, email or plan (Hagen, 2026-12-19: "I don't want to see one more thing that isnt a part of our offer"):
 
-- The ordering page (`/order`), and anything that takes orders for the owner's customers.
-- Invoice analysis as the pitch.
-- Win-back notes to the owner's customers; price alerts; rebates; graded sales and savings as the product.
-- A fixed menu of problems we fix ("account retention", "margin protection", "inventory planning", "custom reporting")
-  or any other ready-made app or template.
-- The sample produce company used in old demos, and any other invented company presented as the product.
+- Anything ready-made: a template, a fixed app, a menu of problems we fix, a report on their invoices, or a search of their bills
+  for savings.
+- Anything aimed at the owner's customers: taking their orders, writing to them, winning them back.
 - Taking over office tasks.
-- Amazon and Shopify sellers, A/C shops, and any buyer other than manufacturers, wholesalers and makers.
-- Texas, Dallas or any city as a selling point.
+- An invented company presented as the product.
+- Any buyer other than manufacturers, wholesalers and makers, and any city or state as a selling point.
 
-Code built for these still exists in the repo until Hagen decides what to remove (the thread "Remove everything outside
-the offer", 2026-12-19). Its presence is not a reason to build on it, describe it or sell it.
+On 2026-12-29 Hagen asked for every trace that still steers a decision to be destroyed. What was removed is in
+`docs/history/DECISIONS.md`. The ready-made lists an owner can still turn on are not the offer either: they are kept as they
+are, and get no more work (`docs/build/NEXT.md`).
 
 ## The moats every change is held to
 

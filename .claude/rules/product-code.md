@@ -36,33 +36,26 @@ This loads by itself when a file under those folders is opened with the Read too
 ## Run after, once
 
 Each is `node scripts/trial/<name>.mjs`, on invented companies, and sets what the product says beside what is true.
-`docs/build/PROVING.md` says how each works.
+`docs/build/PROVING.md` says how each works. **What decides a release is the path** (`docs/build/NEXT.md`): data in, mapped,
+gaps, built by the owner's own Claude.
 
-| Bench | After a change to | Takes about |
+| The path | After a change to | Takes about |
 |---|---|---|
-| `gaps` | what reads an owner's words, the parts a list is made of, the data model | under 1 min |
-| `ontology_bench` | `lib/ontology.js`, `lib/tool.js`, `lib/tool_recipes.js` | 45 s |
-| `gaps_bench` | `lib/map_gaps.js`, a recipe it reads | 15 s |
 | `pipeline_bench` | an importer, `lib/resolve.js`, how the ontology reads its inputs | 4 min |
+| `layout_bench`, `blind_bench` | `lib/layouts.js`, `lib/columns.js`, how the importer finds its columns | 5 s each |
 | `paper_bench` | `lib/paper.js` | 10 s |
-| `own_kinds` | `lib/own_kind_lists.js`, `lib/figures_said.js`, how a kind is set up | 2 s |
-| `ear` | `data/ear.json`, `lib/ear.js`, `lib/own_intents.js` | 5 s |
-| `layout_bench` | `lib/layouts.js`, how the importer finds its columns | 5 s |
-| `blind_bench` | `lib/columns.js` | 5 s |
-| `search_bench` | `lib/ontology_search.js`, `lib/trade_words.js`, its word book | a few s |
-| `ask_bench` | `lib/ask.js`, a word or name reader it uses | 15 to 70 s |
-| `twins_bench` | `lib/same_item.js`, `lib/resolve.js` | 1 s |
-| `groups_bench` | `lib/sort_text.js`, `lib/groups_book.js` | under 1 s |
-| `trend_bench` | `lib/trend.js` | 15 s |
-| `odd_bench` | `lib/odd.js` | 30 s |
-| `flow_bench` | `lib/flow.js` | 40 s |
-| `buying_bench` | `lib/stock.js`, `lib/buying.js` | 20 s |
-| `counts_bench` | `lib/came.js`, `lib/units.js`, `lib/stock.js`, `lib/buying.js`, `lib/made_orders.js` | 10 s |
-| `crude_bench` | `lib/crude.js` | 15 s |
+| `twins_bench`, `groups_bench` | `lib/same_item.js`, `lib/resolve.js`, `lib/sort_text.js`, `lib/groups_book.js` | 1 s each |
+| `own_kinds` | how a kind of the business's own is set up | 2 s |
+| `truth_bench` | anything that says a figure or a day | 1 min |
+| `software_bench`, `npm run verify:frame` | `lib/built/`, `lib/mcp/`, `assets/built-*.js` | minutes: on GitHub |
 | `big_bench` | what a screen reads | 1 min |
 
-- `counts_bench --before` and `--easy` make plainer shops; `--units` is for prices by the hundred and suppliers who changed to boxes. For a change made only for speed, run
-  `big_bench --lines 20000 --keep <folder>` before and after, then `diff -r`: every answer must be the same.
+**The ready-made lists** (`gaps`, `gaps_bench`, `ontology_bench`, `ear`, `search_bench`, `ask_bench`, `trend_bench`, `odd_bench`,
+`flow_bench`, `buying_bench`, `counts_bench`, `crude_bench`): run one only when you changed the very file it measures, to see that
+nothing broke. A better score there is no reason to do any work, and a poor one holds up no release unless a figure an owner sees is wrong.
+
+- For a change made only for speed, run `big_bench --lines 20000 --keep <folder>` before and after, then `diff -r`: every answer
+  must be the same.
 - `serve` runs the signed-in product live on a test company.
 - `ai_score` shows where each AI step stands and spends nothing. `--run` spends on Hagen's key and waits for his yes.
 - After a new migration: `node --test scripts/trial/first_client.test.mjs` (15 s) walks one invented client from the

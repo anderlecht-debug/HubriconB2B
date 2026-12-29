@@ -29,13 +29,11 @@ says so.
 
 ## The one rule
 
-Hubris composes each owner's system from a fixed set of parts on one data model, and never writes code for one
-client. Objects: account, buyer, item, dated price, order, invoice, payment, delivery, supplier bill. Parts the
-owner can keep: a list, a follow-up on a list, a note. Hubris is the Delta (one owner, many
-capabilities); the build branch is the Dev (one capability, every owner). A request no part can serve is counted for
-Hagen and built once for everyone (proposed: when three owners have asked). The count is `npm run part-asks`: the
-gaps owners said in the signed-in app, each with what was built from it, and what their own assistants asked for
-through the connector.
+The owner's own Claude writes the software, for that one business, on the map Hubricon keeps of it (Hagen approved the plan
+on 2026-12-22: "we can't guess the infinite amount of things that an owner might want. Every business is different").
+What is shared is underneath: one data model, one safe place to run, one set of checks (`docs/build/BUILDER.md`). Only a
+person turns a piece on. What their Claude finds missing it asks for with `ask_for_a_part`, and those asks, counted by
+`npm run part-asks`, decide what we add to the shared part.
 
 ## What the owner sees
 
@@ -55,42 +53,6 @@ through the connector.
 - **They say a gap any day,** in their own words, in the Build tab, and see each one heard, ready or built ("Your
   gaps" below; built 2026-12-19).
 
-## Corrections the red team made (and the words that replace them)
-
-| Proposed | Why it can't ship | Use instead |
-|---|---|---|
-| `Nothing goes out until you tap Send.` | A list has no Send, and nothing in the app has one | `This list sends nothing.` |
-| `It refreshes each morning from your invoice file.` | No file arrives each morning; files come when the owner sends them | `Checked again on every file you send.` |
-| `I've written it down for Hagen.` | Hagen's private page shows "asked a question" without the words or whether it was answered | `I can't answer that from your files yet.` until the private page lists unanswered asks with their words |
-| `typed by nobody`, `he typed none of it` | Someone typed every invoice | `Built from the invoices you already have.` |
-| A line asking for a delivery log (hormozi-offer-architect's draft, 2026) | No delivery-log reader exists | Name only the files Hubris reads |
-| The owner's AI "writes nothing" | `propose_move` stores a proposal for Hagen | "stores only a proposal for Hagen" |
-| Fresho's price given as one figure | Fresho's pricing page lists two plans, OrderPilot from $200 and Operations from $499 a month [sourced: fresho.com/us/pricing, read by the red team 2026-12-07] | Cite the page and give both |
-| Palantir's 14 days read as time to a working system with engineers on site | The S-1 measures time "to start working with their data" (Palantir S-1, 2020) [sourced: Palantir S-1, 2020]; "on site" is Qureshi's | Quote the S-1 exactly |
-| `Ten times better` on setup effort | Unmeasured [inference]: a file pasted into ChatGPT also takes minutes | Time the first client from yes to the first list kept |
-
-A list the owner keeps counts toward nothing: the plan is one monthly fee, and since 2026-12-21 nothing a list shows is
-sealed or counted. Hours saved on order entry left the terms on 2026-12-12, and the setup's minutes an order and hourly cost, with `lib/defense.js` `hoursSaved`, left the code on
-2026-12-20.
-
-## The order it is built in
-
-In this order:
-
-| Piece | State |
-|---|---|
-| Ask knows the owner's items (who buys, who stopped, who buys less; asks which when two items share a word; never the late list for a named item) | Built (this pull request) |
-| Hours saved on the ordering page counted toward the first month's fee, as the terms and the plan's section on infrastructure savings promise | Built (the second pull request). Superseded 2026-12-12: ordering is out (Hagen), and hours saved count toward no month (terms; SPEC 7.2; `golive.py`) |
-| Kept lists: "Keep this on Home", YOUR LISTS on Home, the owner's AI's read-only preview and keep link | After hours saved, with the fixes below. Built 2026-12-13 without an AI: three lists proposed in Build and turned on with a tap ("Ready on day one" below) |
-| Each name on a kept list opens its own page on the map (`lib/own_pages.js`) | Built 2026-12-21, on Hagen's choice ("The name opens its own page"), in place of a note drafted when an account enters a list: Hubris writes no message by itself |
-| The private page lists what owners asked that Hubris couldn't answer, with their words and a count | With kept lists |
-
-Fixes the kept list must carry (red team): the list's name written by code, never free text from a link; an item it
-names must be one of the owner's own; a link carries conditions, never matched accounts; caps on a link's size, its
-conditions and the lists an owner keeps (the red team proposed 2 KB, six conditions and twenty lists [inference]); the `#keep` link survives sign-in; setup saved only if it has not changed since it was read (or lists
-in their own row), so a list never overwrites a house-rules change; a Meet sitting cannot keep one; a test that client
-B posting client A's link changes nothing.
-
 ## The connector's building blocks (2026-12-12)
 
 Decided by Hagen, 2026-12-12: the FDE is the owner's own assistant (Claude, Gemini, ChatGPT or any other) connected to
@@ -109,7 +71,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `objects` | Reads | Things of a kind or interface: by key (one in full, with its links, the file lines it rests on and its page in the app), by name, filtered, walked along links, sorted; at most 50 |
 | `act` | Reads | An action checked against the map as the app checks it; ready or what to fix, and the app page where the owner takes it. Writes nothing |
 | `recall` | Reads | What the owner has told Hubris (`lib/memory.js`, `docs/build/MEMORY.md`): the passages that answer a question, quoted with where each was said, or that nothing told answers it |
-| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account, hindsight; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
+| `readings` | Reads | The shared readings, picked with `which`: slipping, lapsed, stale_prices, slow_payers, stock, one account; 10 rows each unless `limit` asks for up to 200; no dollar estimate on any row (2026-12-21); `as_of` reads them as the files stood on a day (2026-12-13, "The hindsight test" below) |
 | `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
 | `keep_list` | Writes, Hubricon only | Leaves a list as a draft in the owner's app; it is not on until they turn it on there (since 2026-12-22); caps: 60 lists, as in the app, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Asks the owner to take a list out; it stays on until they say yes in the app |
@@ -167,54 +129,6 @@ agent's four proposals, built (branch `fde/ready-day-one`):
 What a proposal is not: a call. Keeping one sends nothing, like every list (OWN.md), and counts toward nothing.
 Where no demo answers were carried (a card saved on /start, a Meet nobody saved answers for, a pay link whose business
 was typed differently from the booked Meet's), the lists come from the owner's top items.
-
-## The hindsight test (2026-12-13)
-
-Accepted from `hormozi-offer-architect` and `feynman-red-team`, 2026-12-13: cut the owner's own invoice file back N days
-(90 by default), let the same rules name who was slipping or quiet that day, then show what the file says happened
-after: who stopped, who came back, who kept ordering. It shows how the rules read lapsing on the owner's own history. It
-is hindsight: it measures no win-back, and no dollar is credited or promised, and it says so in those words.
-
-Built (branch `fde/hindsight`):
-
-| Piece | Where |
-|---|---|
-| `as_of` on `readings`: "YYYY-MM-DD" or "N days ago" from the invoices' last day; every reading worked out from the files as they stood that day | `lib/mcp/readings.js`; `lib/model.js` `cutAt` (no line, bill, statement line or purchase order after the day; a paid or received date after it reads as not yet; a stock count after it left out), `asOfFrom`; `tablesOf` applies the cut whenever asked for a day before the last |
-| `readings` `which: ["hindsight"]`: the summary first, then at most 10 named accounts (usual gap, days quiet that day, what happened after, the lines it rests on) and how many more, the steady accounts that stopped, the item line, the limit said in plain words | `lib/hindsight.js` (`hindsight`, `summaryOf`, `kindsSaid`, `afterSaid`, `itemsSaid`); 1,115 characters on Henderson, about 280 tokens [inference: characters / 4] |
-| Who counts: a regular has the rules' own minimum before the day (3 orders that are not credits); named is a regular the rules call slipping or lapsed that day; steady is every other regular; stopped is no order after the day, to the file's last day. A Hubricon note that went out after the day and before the comeback is shown beside it, so a comeback after a note is never said to have come with none; a draft waiting for a yes is not a note | `lib/hindsight.js` |
-| The demo: "Show hindsight on the sample file" in the presenter puts it on the shared window, in the workspace of the screen it was opened from, on a tab of its own; the next arrow key takes it off. The 10 screens are unchanged, and it is the one place the demo shows a sample | `lib/demo_page.js` `hindsightStage`, `assets/demo-app.js`, `scripts/demo-view.mjs` (`demoHindsight`, once per trade's sample) |
-
-The labels. The connector says "Hindsight on your own file"; the demo says "Hindsight on the sample file · An invented
-example", because a booked prospect's own file reaches the demo as totals and finds, never rows, so the demo's
-hindsight is always the sample's. The words "not a result" asked for in the brief are not used: docs/history/HUBRICON.md's rule of
-2026-11-29 ("each thing says what it is, never what it isn't") bans them from every client surface, and
-`scripts/lib/says-what-it-is.mjs` fails "Not a client · Not a result" by name. The limit is said as what the view rests
-on instead: "Hindsight reads who ordered again after the day, from the invoices alone. It measures no win-back, and no
-dollar is credited or promised." No dollar figure appears in it at all.
-
-On the store study's own data (Modeled from public data · Not a client · Not a result: Online Retail II, a UK online
-retailer's 2009 to 2011 order lines, UCI, CC BY 4.0; `scripts/hindsight-store-study.mjs`, run on the cached CSV, which
-is never committed). The rows are read as the engine reads them (cancellations, returns and lines that are not products
-left out, one order a customer a day), and the JavaScript rules run unchanged:
-
-| Cut, and the days after it | Regulars | Named | Of them, no order by Dec 9, 2011 | Steady | Of them, no order |
-|---|---|---|---|---|---|
-| The engine (BG/NBD, `data/store-study.json`): Jun 7, 2011, 185 days | 2,444 | 498 | 274 (55%) | 1,946 | 386 (20%) |
-| The JavaScript rules: Jun 7, 2011, 185 days | 2,444 | 682 (467 lapsed, 215 slipping) | 266 (39%): lapsed 251 of 467 (54%), slipping 15 of 215 (7%) | 1,762 | 394 (22%) |
-| The JavaScript rules: Sep 10, 2011, 90 days (the default) | 2,698 | 835 (566 lapsed, 269 slipping) | 398 (48%): lapsed 355 of 566 (63%), slipping 43 of 269 (16%) | 1,863 | 648 (35%) |
-
-[measured, on public data] The regulars match the engine's count exactly at its cut, so the two name from the same
-pool. The lapsed rule alone reads lapsing about as the engine's named list does (54% against 55%, steady 22% against
-20%). The slipping rule does not on this store: the accounts it named came back more often than the steady ones (7%
-stopped against 22%), so together the rules separate less sharply than the engine (39% against 22%, where the engine
-has 55% against 20%). [inference] On a wholesale-and-retail store, "late on its rhythm" or "ordering less" marks a
-customer still buying irregularly, not one leaving; on a distributor's standing accounts it may read differently, which
-is what the hindsight on the owner's own file shows them. That is why the answer gives each kind's share apart when the
-rules named both. Whether the slipping rule should change is a model question for Hagen, not changed here.
-
-A large file is slow: 800,000 lines took 16 to 29 seconds [measured, one Mac], because the item-stopped pass in
-`lib/attack.js` walks every line once per account. A distributor's file (Henderson's 7,195 lines,
-40 accounts) takes about 30 ms.
 
 ## Signing in through the company (2026-12-18)
 
@@ -452,22 +366,6 @@ most one build's worst case. The engine makes no Anthropic call of its own.
 The same key, setting, limit and count cover the paper reader (component `paper`, `docs/build/PAPER.md`), so what one
 spends leaves less for the other.
 
-## For Hagen to decide
-
-- Decided 2026-12-07 (Hagen asked for every screen to be named from the owner's side): the screens are now Today,
-  Activity, Scorecard, Bookings and Settings, and "Connect your LLM" is "Ask from ChatGPT or Claude" (SPEC section 0.8).
-  Replaced 2026-12-12 ("clutter-free ... 3 max"): three rooms, Today, Yours and Settings, and no Ask bar in the app; the
-  owner's own AI is the only place to ask (SPEC section 10, "three tabs"). From 2026-12-18 the three tabs were Today,
-  Yours and the Record; since 2026-12-19 two, Today and Built, with Settings behind the person's initial ("What the
-  signed-in screen shows").
-- Whether the owner's AI may put proposals in the owner's "Needs your yes" line. The red team advises against: a yes
-  there sends a note in the owner's name, so a misled AI or a leaked key would be one tap from a buyer. Its cheapest
-  test: ask owners on the next ten Meets whether they use ChatGPT or Claude for the business; if fewer than two say
-  yes, the AI path waits [inference: the red team's threshold].
-- The strategist's first market: food-service distributors selling to restaurants in Dallas-Fort Worth, the size the
-  plan already targets, counted on the list engine before committing.
-
 ## Next action
 
-Build the kept list with the red team's fixes above, and with it the private page's list of what owners asked that Hubris
-could not answer.
+`docs/build/NEXT.md`.

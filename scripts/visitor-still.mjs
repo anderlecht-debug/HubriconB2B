@@ -5,8 +5,7 @@
 // after dropping the same file (what the invoices show), on a desktop and a phone. The repo is
 // served on a local port for the length of the shots; each page is the page itself, with a few lines added
 // that do what a visitor would. /start's note to Hagen finds no /api/book here, and says nothing of it.
-// The education shelf (task 14): /learn, The Account Rhythm's cover, its lesson 2 open, its end, its one page, and /learn/archive.
-//   node scripts/visitor-still.mjs [home|home-stop|book|start|start-meet|start-saved|learn|course|course-late|course-end|course-card|archive]   (needs Edge or Chrome installed)
+//   node scripts/visitor-still.mjs [home|home-stop|book|start|start-meet|start-saved]   (needs Edge or Chrome installed)
 // The minute (section 14's "Done means": "From landing to their own stacked total in under a minute"), timed in a real
 // browser: the home page opened cold, "See my numbers →" pressed, Henderson Supply's invented export dropped on /start,
 // and the clock stopped when the stacked total shows. The pages are served as they are, compressed as Vercel sends them.
@@ -44,22 +43,6 @@ setTimeout(() => [...document.querySelectorAll(".au-stone")].at(-1)?.dispatchEve
   // back from Stripe in the browser that opened the card page: it kept the session when it left (assets/start.js)
   "start-saved": { file: "start.html", visitor: "", search: "session_id=cs_test_a_still_of_the_card_saved_screen",
     kept: { hubricon_start_session: { id: "cs_test_a_still_of_the_card_saved_screen", at: 0, route: "tree" } } },
-  learn: { file: "learn/index.html", visitor: "" },
-  course: { file: "learn/account-rhythm.html", visitor: "" },
-  "course-late": { file: "learn/account-rhythm.html", visitor: "", hash: "late" },
-  "course-end": { file: "learn/account-rhythm.html", visitor: "", hash: "call" },
-  "course-card": { file: "learn/account-rhythm-card.html", visitor: "" },
-  "sp-course": { file: "learn/stale-price.html", visitor: "" },
-  "sp-lesson": { file: "learn/stale-price.html", visitor: "", hash: "others-pay" },
-  "sd-course": { file: "learn/small-drop.html", visitor: "" },
-  "sd-lesson": { file: "learn/small-drop.html", visitor: "", hash: "under-water" },
-  "spay-course": { file: "learn/slow-payer.html", visitor: "" },
-  "spay-lesson": { file: "learn/slow-payer.html", visitor: "", hash: "past-terms" },
-  "fr-course": { file: "learn/forgotten-rebate.html", visitor: "" },
-  "fr-lesson": { file: "learn/forgotten-rebate.html", visitor: "", hash: "forgotten-quarter" },
-  "cts-course": { file: "learn/cost-to-serve.html", visitor: "" },
-  "cts-lesson": { file: "learn/cost-to-serve.html", visitor: "", hash: "serve-ledger" },
-  archive: { file: "learn/archive.html", visitor: "" },
 };
 export const SHOTS = [
   { page: "home", name: "desktop", width: 1440, height: 2400 },
@@ -74,35 +57,6 @@ export const SHOTS = [
   { page: "start-meet", name: "phone", width: 390, height: 2100 },
   { page: "start-saved", name: "desktop", width: 1440, height: 1020 },
   { page: "start-saved", name: "phone", width: 390, height: 1500 },
-  { page: "learn", name: "desktop", width: 1440, height: 2200 },
-  { page: "course", name: "desktop", width: 1440, height: 1700 },
-  { page: "course", name: "phone", width: 390, height: 2400 },
-  { page: "course-late", name: "desktop", width: 1440, height: 2700 },
-  { page: "course-late", name: "phone", width: 390, height: 3800 },
-  { page: "course-end", name: "desktop", width: 1440, height: 3000 },
-  { page: "course-card", name: "desktop", width: 1440, height: 1700 },
-  { page: "sp-course", name: "desktop", width: 1440, height: 1700 },
-  { page: "sp-course", name: "phone", width: 390, height: 2400 },
-  { page: "sp-lesson", name: "desktop", width: 1440, height: 2700 },
-  { page: "sp-lesson", name: "phone", width: 390, height: 3800 },
-  { page: "sd-course", name: "desktop", width: 1440, height: 1700 },
-  { page: "sd-course", name: "phone", width: 390, height: 2400 },
-  { page: "sd-lesson", name: "desktop", width: 1440, height: 2700 },
-  { page: "sd-lesson", name: "phone", width: 390, height: 3800 },
-  { page: "spay-course", name: "desktop", width: 1440, height: 1700 },
-  { page: "spay-course", name: "phone", width: 390, height: 2400 },
-  { page: "spay-lesson", name: "desktop", width: 1440, height: 2700 },
-  { page: "spay-lesson", name: "phone", width: 390, height: 3800 },
-  { page: "fr-course", name: "desktop", width: 1440, height: 1700 },
-  { page: "fr-course", name: "phone", width: 390, height: 2400 },
-  { page: "fr-lesson", name: "desktop", width: 1440, height: 2700 },
-  { page: "fr-lesson", name: "phone", width: 390, height: 3800 },
-  { page: "cts-course", name: "desktop", width: 1440, height: 1700 },
-  { page: "cts-course", name: "phone", width: 390, height: 2400 },
-  { page: "cts-lesson", name: "desktop", width: 1440, height: 2700 },
-  { page: "cts-lesson", name: "phone", width: 390, height: 3800 },
-  { page: "learn", name: "phone", width: 390, height: 3400 },
-  { page: "archive", name: "desktop", width: 1440, height: 1500 },
 ];
 
 /**

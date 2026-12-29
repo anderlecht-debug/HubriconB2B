@@ -141,7 +141,7 @@ function invented(today) {
 export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt() } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
-  const trial = await runTrial({ company, rebates: true, months: 0, days: day });
+  const trial = await runTrial({ company, months: 0, days: day });
   const { startedAt, setup } = trial.live;
   const store = fresh ? memoryStore({ clients: { [ID]: {} } }) : trial.live.store;
   // the trial's day, an hour after its last run, and on from there at the wall clock's pace

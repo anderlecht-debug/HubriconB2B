@@ -102,7 +102,7 @@ jobs:
       - uses: actions/checkout@v4
       # tools/ arrives on another branch. Each check runs once its files exist, and until
       # then says so and passes.
-      - name: The nine agents load
+      - name: The agents load
         run: |
           if [ -f tools/check_agents.py ]; then
             python3 tools/check_agents.py

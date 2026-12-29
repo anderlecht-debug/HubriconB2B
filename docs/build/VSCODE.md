@@ -185,8 +185,7 @@ work above.
 - `/start` does not ask which way round a date is.
 - `docs/build/PROVING.md` still shows older figures for the late list. Run `node scripts/trial/gaps.mjs` and correct them.
 
-**What to build next** is `docs/build/NEXT.md`, in its order. The first, third and fourth need nothing from Hagen: what to
-order this week, getting paid, and quoting from a pasted email.
+**What to build next** is `docs/build/NEXT.md`, in its order, with the test every piece of work has to pass.
 
 **The AI tests, which Hagen will run here.** They spend real credits, so start them only when Hagen says to, in this
 session. The line on scoring the AI builder in `docs/build/HAGEN.md` has the commands in order, the spending limit

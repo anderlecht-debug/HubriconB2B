@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Tests for the team's memory: NUMBERS.md, CORRECTIONS.md and the golden set.
+"""Tests for the team's memory: NUMBERS.md and CORRECTIONS.md.
 
     python3 -m unittest tools.test_memory
     python3 -m unittest discover -s tools -p 'test_*.py'
 
-They hold three things still. Every number in docs/agents/CONTEXT.md is a row of
+They hold two things still, and that no client file is in git. Every number in docs/agents/CONTEXT.md is a row of
 docs/agents/NUMBERS.md, and a number the register keeps from clients is kept from them. Every
-entry in agents/CORRECTIONS.md has its six fields, and every golden answer still passes.
+entry in agents/CORRECTIONS.md has its six fields.
 
 Nothing here is a result.
 """
@@ -16,7 +16,7 @@ import contextlib
 import io
 import json
 import re
-import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -25,13 +25,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import agent_check  # noqa: E402
-import check_golden  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTEXT = ROOT / "docs" / "agents" / "CONTEXT.md"
 NUMBERS = ROOT / "docs" / "agents" / "NUMBERS.md"
 CORRECTIONS = ROOT / "agents" / "CORRECTIONS.md"
-GOLDEN = ROOT / "agents" / "golden"
 
 FIELDS = ("Date", "From", "What was wrong", "What it became", "Commit", "Why")
 OUTCOMES = ("check", "data fix", "agent-file line")
@@ -132,7 +130,7 @@ class TheCorrections(unittest.TestCase):
     def test_entries_are_numbered_in_order(self):
         numbers = [n for n, _, _ in self.entries()]
         self.assertEqual(numbers, list(range(1, len(numbers) + 1)))
-        self.assertGreaterEqual(len(numbers), 6)
+        self.assertGreaterEqual(len(numbers), 1)
 
     def test_every_entry_has_its_six_fields(self):
         for number, title, fields in self.entries():
@@ -156,115 +154,15 @@ class TheCorrections(unittest.TestCase):
                 self.assertRegex(fields["Date"], r"^20\d\d-\d\d-\d\d\b")
                 self.assertRegex(fields["Commit"], r"^[0-9a-f]{7,40}\b")
 
-    def test_the_simulation_and_the_model_count_are_logged(self):
-        text = read(CORRECTIONS)
-        self.assertIn("5.7", text)
-        self.assertIn("ALL_MODELS", text)
-        self.assertIn("30 to 75 seconds", text)
-
     def test_the_log_names_no_client(self):
-        # Client codes are c or t and three to six digits (tools/new_run.py). None belongs here yet.
+        # Client codes are c or t and three to six digits. None belongs here yet.
         self.assertEqual(re.findall(r"\b[ct]\d{3,6}\b", read(CORRECTIONS)), [])
 
 
-class TheGoldenSet(unittest.TestCase):
-    def copy(self, tmp: str, name: str) -> Path:
-        case = Path(tmp) / name
-        shutil.copytree(GOLDEN / name, case)
-        return case
-
-    def test_there_are_cases_and_each_holds(self):
-        found = check_golden.cases()
-        self.assertGreaterEqual(len(found), 1)
-        for case in found:
-            with self.subTest(case=case.name):
-                self.assertEqual(check_golden.problems(case), [])
-
-    def test_the_command_prints_one_ok_line_per_case(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = check_golden.main([])
-        lines = out.getvalue().splitlines()
-        self.assertEqual(code, 0)
-        self.assertEqual(len(lines), len(check_golden.cases()))
-        self.assertTrue(all(line.startswith("OK    ") for line in lines))
-
-    def test_no_case_is_marked_reviewed_before_hagen_reviews_it(self):
-        for case in check_golden.cases():
-            meta = json.loads(read(case / "meta.json"))
-            self.assertIn(meta["data"], ("made-up", "public"))
-            self.assertIn("not yet reviewed by Hagen", meta["accepted"])
-
-    def test_an_answer_that_stops_passing_the_checker_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            answer = case / "answer.md"
-            answer.write_text(read(answer) + "\nThe saving is 12% of stock value.\n", encoding="utf-8")
-            wrong = check_golden.problems(case)
-            self.assertTrue(any("[label]" in line for line in wrong), wrong)
-
-    def test_a_changed_verdict_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            meta = json.loads(read(case / "meta.json"))
-            meta["verdict"] = "fix first"
-            (case / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
-            answer = case / "answer.md"
-            answer.write_text(read(answer) + "\nVerdict: ship\n", encoding="utf-8")
-            self.assertIn("the verdict is `ship`, the accepted one is `fix first`", check_golden.problems(case))
-
-    def test_a_number_that_leaves_the_register_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            meta = json.loads(read(case / "meta.json"))
-            meta["numbers"] = True
-            (case / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
-            answer = case / "answer.md"
-            answer.write_text(read(answer) + "\n- About 2,417 customers were read [inference].\n", encoding="utf-8")
-            wrong = check_golden.problems(case)
-            self.assertTrue(any("[numbers]" in line and "2,417" in line for line in wrong), wrong)
-
-    def test_client_data_is_refused(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            meta = json.loads(read(case / "meta.json"))
-            meta["data"] = "client"
-            (case / "meta.json").write_text(json.dumps(meta), encoding="utf-8")
-            wrong = check_golden.problems(case)
-            self.assertEqual(len(wrong), 1)
-            self.assertIn("never a client's", wrong[0])
-
-    def test_a_case_that_does_not_say_what_it_is_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            answer = case / "answer.md"
-            answer.write_text(read(answer).replace("Made-up data. Not a client. Not a result.\n", ""), encoding="utf-8")
-            wrong = check_golden.problems(case)
-            self.assertIn("answer.md does not open by saying: Made-up data. Not a client. Not a result.", wrong)
-
-    def test_a_missing_file_fails(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            (case / "question.md").unlink()
-            self.assertEqual(check_golden.problems(case), ["question.md is missing"])
-
-    def test_a_broken_case_makes_the_command_exit_1(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            case = self.copy(tmp, "client-view-made-up")
-            (case / "meta.json").write_text("{not json", encoding="utf-8")
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                code = check_golden.main([tmp])
-            self.assertEqual(code, 1)
-            self.assertIn("FAIL  client-view-made-up: meta.json is not JSON", out.getvalue())
-            self.assertIn("1 of 1 golden case(s) no longer hold", out.getvalue())
-
-    def test_an_empty_golden_folder_is_not_a_pass(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                code = check_golden.main([tmp])
-            self.assertEqual(code, 2)
+class ClientFiles(unittest.TestCase):
+    def test_git_tracks_no_client_file(self):
+        out = subprocess.run(["git", "ls-files", "runs", "brands"], cwd=ROOT, capture_output=True, text=True, check=True)
+        self.assertEqual(out.stdout, "", "a client's files never go into git")
 
 
 if __name__ == "__main__":

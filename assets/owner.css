@@ -1235,8 +1235,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .is-setup .ow-welcome { font: var(--strong) var(--t-24) / var(--l-24) var(--font); letter-spacing: -0.01em; }
 .is-setup .ow-lead, .is-setup .ow-ask, .is-setup .ow-sys-steps { font-size: var(--t-14); line-height: var(--l-run); max-width: 46rem; }
 .is-setup .ow-built b { font: var(--strong) var(--t-20) / 1 var(--font); text-align: right; }
-.is-setup .ow-built li > span:last-child, .is-setup .ow-found-e { font-size: var(--t-14); }
-.is-setup .ow-found-l b, .is-setup .yr-name b { font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
+.is-setup .ow-built li > span:last-child { font-size: var(--t-14); }
+.is-setup .yr-name b { font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .is-setup .yr-asked { font-size: var(--t-14); }
 .ow-app .ow-file.is-main { background: var(--blue); border-color: var(--blue); color: var(--paper-3); }
 .ow-app .ow-file.is-main:hover { background: var(--blue-ink); }
@@ -1274,7 +1274,6 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .is-setup .ow-built li + li { border-top: 1px solid var(--rule); }
 .op-b { display: grid; gap: var(--s-4); padding: var(--s-4); border-top: 1px solid var(--rule); }
 .op-b .ow-note { margin: 0; }
-.op-b .ow-found { padding-top: 0; border-top: 0; }
 .op-offers .ob-list { padding: var(--s-2) 0 0; }
 .op-read { padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); display: grid; gap: var(--s-1); }
 .op-read p { margin: 0; }

@@ -7,8 +7,7 @@
  * scripts/trial/gaps.mjs. This is the
  * product on a given day, for a look at it (scripts/trial/serve.mjs, scripts/trial/still.mjs).
  *
- *   runTrial({ company, seed, physics, uploadEvery, format, months, days, rebates })
- *     rebates    true when the suppliers' tiers were written into setup by hand (the product's setup has no field)
+ *   runTrial({ company, seed, physics, uploadEvery, format, months, days })
  *   -> { company, options, dayOne, broken, asked }, and `live`: { world, store, setup, startedAt }
  */
 import { World, PHYSICS, SIGNUP } from "./world.mjs";
@@ -22,12 +21,12 @@ const MONTH_DAYS = 30;
 const DAY = 86400000;
 const T0 = Date.parse(`${SIGNUP}T15:00:00Z`);
 
-export async function runTrial({ company, seed = 1, physics = "typical", uploadEvery = 7, format = "full", months = 6, rebates = false, days = null } = {}) {
+export async function runTrial({ company, seed = 1, physics = "typical", uploadEvery = 7, format = "full", months = 6, days = null } = {}) {
   const world = new World(company, { seed, physics: PHYSICS[physics] });
   const id = "trial", startedAt = new Date(T0).toISOString();
   world.advanceTo(-1);
   const setup = { business: company.business, owner: company.owner, time_zone: "America/Chicago", label: "An invented example",
-    tools: company.tools.map((t) => ({ name: t.name, monthly_usd: t.monthly_usd })), ...(rebates ? { rebates: world.rebateSetup() } : {}) };
+    tools: company.tools.map((t) => ({ name: t.name, monthly_usd: t.monthly_usd })) };
   const store = memoryStore({ clients: { [id]: { setup, contact: { name: company.owner, business: company.business, started_at: startedAt } } } });
   // `days` stops a trial early, for a look at the product on that day
   const end = days ?? months * MONTH_DAYS + 1;
@@ -61,7 +60,7 @@ export async function runTrial({ company, seed = 1, physics = "typical", uploadE
   }
   world.advanceTo(end);
 
-  const result = { company: company.key, options: { seed, physics, uploadEvery, format, months, rebates }, dayOne, broken, asked };
+  const result = { company: company.key, options: { seed, physics, uploadEvery, format, months }, dayOne, broken, asked };
   // `live` is the trial's own world and store, for whoever wants to look inside; it is not part of the result
   Object.defineProperty(result, "live", { value: { world, store, setup, startedAt }, enumerable: false });
   return result;

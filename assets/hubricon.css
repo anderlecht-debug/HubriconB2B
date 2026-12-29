@@ -1757,14 +1757,6 @@ a.ow-action { text-decoration: none; }
 /* the way in, under the headline once the invoices are in: the same place in every state, on every width */
 .ow-setup-h > .ow-setup-go { justify-items: start; margin-top: var(--s-3); }
 /* what the bank and bills turned up, a card at the top of the rail: what it is, the line that says it in the serif, the file */
-.ow-found { display: grid; gap: var(--s-3); padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule-2); }
-.ow-found-e { margin: 0; font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); text-wrap: pretty; }
-.ow-found-l { display: grid; gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
-.ow-found-l li { display: grid; gap: 2px; align-content: start; }
-.ow-found-l li + li { padding-top: var(--s-4); border-top: var(--line-hair) solid var(--rule); }
-.ow-found-l small { font-size: 13px; line-height: 1.4; color: var(--ink-3); }
-.ow-found-l span { font-size: var(--t-14); line-height: 1.4; color: var(--ink-2); }
-.ow-found-l b { font: var(--display-weight) var(--t-20) / 1.3 var(--font-display); letter-spacing: var(--track-serif); color: var(--ink); text-wrap: balance; }
 .ow-setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(16rem, 20rem); grid-template-areas: "steps side"; gap: var(--s-5) var(--s-7); align-items: start; }
 .ow-setup:has(.ow-payoff.is-sample) .ow-setup-grid { grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr); }
 /* once the invoices are in, the side holds the optional steps, whose forms open in place: wider, and it scrolls with the page */

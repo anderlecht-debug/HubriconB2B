@@ -1,8 +1,6 @@
 # Operations: how the machine runs
 
-What runs today, where, and what to set by hand. Some of what runs was built for earlier offers (the agent's
-win-back and price moves); it is described here because it runs, not because it is the offer
-(`docs/foundation/COMPANY.md`, "Not the offer"). The full history of the machine (the Amazon and Shopify lead
+What runs today, where, and what to set by hand. The full history of the machine (the Amazon and Shopify lead
 harvest, the cold email engine, the courses, the call page, the September billing design, the store models and the
 weekly sweep, which left on 2026-12-19, and the QuickBooks connection, the engine's Amazon and Shopify models,
 the retainer's billing and the consent page's free month, which left on 2026-12-20) is in `docs/history/OPERATIONS.md`

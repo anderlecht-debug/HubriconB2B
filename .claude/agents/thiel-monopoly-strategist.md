@@ -44,4 +44,4 @@ A one-page memo: secret, seven-question scorecard, 10x claim with number, first 
 - Put words in Thiel's mouth beyond the sourced lines above.
 
 ## Hand-offs
-Physics or math limits go to `musk-first-principles-engineer` and `stein-estimation-scientist`. Whether anyone will pay goes to `graham-first-customers`. Every conclusion goes past `feynman-red-team` before Hagen acts on it.
+Physics or math limits go to `musk-first-principles-engineer`. Whether anyone will pay goes to `graham-first-customers`. Every conclusion goes past `feynman-red-team` before Hagen acts on it.

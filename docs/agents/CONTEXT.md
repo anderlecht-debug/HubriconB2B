@@ -7,7 +7,7 @@ instead of repeating them, so it cannot go stale on its own.
 
 - Read `docs/foundation/COMPANY.md` first. Hubricon is an enterprise software company for manufacturers, wholesalers
   and makers. Each customer gets an AI forward-deployed engineer, run on the Hubris engine, that works inside the
-  owner's business: it hears the gaps in the owner's words, ties into what the business runs on, and builds whatever
+  owner's business: their data comes in, Poneglyph maps it, the gaps show, and the owner's own Claude builds whatever
   software that business needs. No templates, no fixed apps.
 - Who the customers are and what they say: `docs/foundation/CUSTOMER.md`. Only real words from real calls go there.
 - How to speak to them: `docs/foundation/PROBLEMS.md`. The problem first, in their words; a feature only as proof.
@@ -27,10 +27,9 @@ instead of repeating them, so it cannot go stale on its own.
 
 ## Where things are
 
-- Corrections and what each became: `agents/CORRECTIONS.md`. Past questions with their accepted answers:
-  `agents/golden/`.
-- Earlier offers were removed from the docs on 2026-12-19 (`docs/foundation/COMPANY.md`, "Not the offer"). Old code
-  and code comments still describe some of them. They are never evidence of what we sell.
+- Corrections and what each became: `agents/CORRECTIONS.md`.
+- What to work on, and the test for any piece of work: `docs/build/NEXT.md`. Old code and code comments are never evidence of
+  what we sell.
 
 ## Hagen's standards
 

@@ -35,7 +35,7 @@ const n = (x) => x.toLocaleString("en-US");
 
 /** The invented company's files, as the signed-in product holds them twelve days in. */
 export async function companyInputs() {
-  const t = await runTrial({ company: COMPANIES.ashgrove, rebates: true, months: 0, days: 12 });
+  const t = await runTrial({ company: COMPANIES.ashgrove, months: 0, days: 12 });
   return t.live.store.inputs("trial");
 }
 

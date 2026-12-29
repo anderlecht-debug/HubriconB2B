@@ -9,7 +9,9 @@ Read this before touching `lib/map_gaps.js`.
 
 ## The path
 
-files → importers → the map (`lib/ontology.js`) → gaps (`lib/map_gaps.js`) → what to do today → a list that keeps it closed
+files → importers → the map (`lib/ontology.js`) → gaps (`lib/map_gaps.js`, and what the owner says is missing) → their own Claude builds what closes it
+(`docs/build/BUILDER.md`). The gap is where the building starts. The lists in the table below are ready-made and stay as they
+are: no new kind is added and none is tuned (`docs/build/NEXT.md`)
 
 Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.md`. Each gap stands on one thing on the map and links to the others it touches.
 
@@ -92,4 +94,4 @@ what is in somebody's head are not on the map until the owner enters them.
 
 ## Next action
 
-Read back what came of a gap that was handled (did they order again, did the price move) and show it to the owner.
+A gap on the map opens in the owner's own Claude as the request to build from, the way a gap they say in Build does.

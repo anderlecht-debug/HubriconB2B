@@ -324,11 +324,6 @@ export class World {
   sales(from, to) { let s = 0; for (const v of [...this.invoices, ...this.credits]) if (v.day >= from && v.day < to) s += v.cents; return s; }
   saved(from, to) { let s = 0; for (const x of this.savedLog) if (x.day >= from && x.day < to) s += x.cents; return s; }
 
-  /** The tiers the owner would tell us about at setup, as the product's setup keeps them. */
-  rebateSetup() {
-    return (this.c.rebates ?? []).filter((r) => this.tier[r.supplier]).map((r) => ({ supplier: r.supplier, quarter_threshold_usd: this.tier[r.supplier] / 100, rate: r.rate, since: dateOf(-HISTORY_DAYS + 120) }));
-  }
-
   /**
    * The owner's exports on the morning of `day`: everything through the day before. `full` is an invoice register
    * with every column the importer knows; `qbo` is the "Sales by Customer Detail" report an accounting system gives,
