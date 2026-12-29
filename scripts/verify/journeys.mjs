@@ -1794,8 +1794,7 @@ await context.setOffline(true);
       const four = [...by].sort((a, b) => b[1].size - a[1].size).slice(0, 4).map(([s, items]) => [s, [...items].slice(0, 3)]);
       // counted the day the files end: almost nothing of three items from each of four suppliers
       await store.putInput(id, "stock_count", { name: "count.csv", at: new Date().toISOString(), rows: four.flatMap(([supplier, items], i) => items.map(([code, what], j) => ({ line: 2 + i * 10 + j, code, what, supplier, onHand: 1 + j, counted: end, casePack: null, minOrder: null, quotedLead: null }))) });
-      await page.goto(`${url}/#business?thing=stock`, { waitUntil: "load" });
-      await page.getByRole("link", { name: "Make purchase orders" }).click();
+      await page.goto(`${url}/#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
       await page.waitForSelector("form[data-paperwork]");
       const cards = page.locator("[data-pw-order]"), n = await cards.count(), button = page.locator("[data-pw-make]"), said = page.locator("[data-pw-said]");
       check("there is one order for each supplier", n === four.length && n === 4, `${n} orders`);
