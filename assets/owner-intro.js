@@ -7,19 +7,17 @@ import { withDone } from "/lib/intro.js";
 const $ = (s) => document.querySelector(s);
 /** Where the hand goes for a job, on the page it is done on. */
 const START = {
-  why: () => $(".ob-built tbody a, .bw-who a"),
   gap: () => $("[data-gap-words]"),
   // on a phone the box is behind the glass in the bar (assets/owner-today.js)
   look: () => { const o = $("[data-search-open]"); if (o?.offsetParent) o.click(); return $("[data-business-search] input"); },
   note: () => { const f = $('form[data-act="add_note"]'), d = f?.closest("details"); if (d) d.open = true; return f?.querySelector("textarea, input") ?? null; },
 };
 /** The pages each job's line is true on. Anywhere else it is not drawn. */
-const WHERE = { why: /^#business\?(.*&)?(tool|build)=/, gap: /^#built$/, look: /^#business(\?|$)/, note: /^#business\?(.*&)?thing=/ };
+const WHERE = { gap: /^#built$/, look: /^#business(\?|$)/, note: /^#business\?(.*&)?thing=/ };
 const AT = "hubricon_intro";   // the job on the go, so a reload in the middle of one keeps its line
 
 export function mountIntro({ api, view, room, draw }) {
   let now = null, begun = false;   // the job on the go, and whether the hand has been put to it
-  let pressed = null;   // the name on a list that was pressed last, by its address
   const here = new Set(), unsaved = new Set();   // done on this page; and of those, the ones the server has not taken yet
   try { now = sessionStorage.getItem(AT); } catch { /* private mode */ }
   const start = (key) => { now = key; begun = false; try { key ? sessionStorage.setItem(AT, key) : sessionStorage.removeItem(AT); } catch { /* private mode */ } };
@@ -64,23 +62,17 @@ export function mountIntro({ api, view, room, draw }) {
     if (!at) return;
     begun = true;
     // after the page has been put at its top, as every new screen is
-    requestAnimationFrame(() => { if (now !== "why") at.scrollIntoView({ block: "center", behavior: "instant" }); at.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { at.scrollIntoView({ block: "center", behavior: "instant" }); at.focus({ preventScroll: true }); });
   }
 
   /** After each drawing: what the screen itself shows was done, then the hand put to the job on the go. */
   function drawn() {
     for (const k of [...unsaved]) save(k);
     const at = location.hash, q = new URLSearchParams(at.replace(/^#business\??/, ""));
-    if (at.startsWith("#business?")) {
-      if (!$("[data-room=business] .ws-empty") && ((q.get("tool") && q.get("selected")) || at === pressed)) did("why");
-      // a search that brought something back
-      if (q.get("q") && $(".os-list a")) did("look");
-    }
+    // a search that brought something back
+    if (at.startsWith("#business?") && q.get("q") && $(".os-list a")) did("look");
     putHand();
   }
-
-  // a name on a list, on Today, in Build or on the list's own screen, that opens a page of its own
-  document.addEventListener("click", (e) => { const a = e.target.closest?.("a"); if (a) pressed = a.matches(".ow-named, .ob-built a, .bw-who a") ? a.getAttribute("href") : null; }, true);
 
   document.addEventListener("click", async (e) => {
     const go = e.target.closest?.("[data-intro-go]");

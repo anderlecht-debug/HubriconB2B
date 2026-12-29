@@ -132,7 +132,7 @@ function sizes() {
   const width = Math.round(Math.min(1120, innerWidth - (phone ? 24 : 64)));
   return { phone, width, height: Math.round(width * (phone ? 1.9 : 0.69)) };
 }
-// the introduction (assets/owner-intro.js): four short jobs on their own business, watched for as they are done
+// the introduction (assets/owner-intro.js): three short jobs on their own business, watched for as they are done
 const intro = mountIntro({ api: (body) => api("POST", body), view: () => view, room: () => roomNow(), draw: () => draw() });
 // Home's camera (assets/owner-tree.js, task 16a), and the account whose page the owner has just left, so
 // coming back glides out from its branch to the whole tree

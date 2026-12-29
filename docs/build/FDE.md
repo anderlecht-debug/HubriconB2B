@@ -243,7 +243,7 @@ To walk it by hand: `node scripts/trial/serve.mjs --new` starts an invented comp
 
 ## The introduction: getting used to it (2026-12-22)
 
-Once Today is open, four short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
+Once Today is open, three short jobs on their own business teach the app, with no tour and nobody there. What it is, why,
 and what was looked at first: `docs/build/INTRO.md`.
 
 ## The ontology (2026-12-19)

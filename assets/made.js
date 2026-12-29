@@ -9,7 +9,8 @@ import { markPaper, saidYes } from "/assets/made-paper.js";
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
 const ITS = ["asked", "undeclared"];
 const LOST = "The connection dropped. Try it again.", LOOK = 2000, AWAY = 5000;
-/** How often a page looks when nothing was written or checked for ten minutes: every look costs a call, and a page may stay open all day (lib/built/door.js, soon). */
+/** How often a page looks when nothing was written or checked for ten minutes: every look costs a call, and a page may stay open all day (lib/built/door.js, soon).
+ * A page just opened looks at once: only the answer says whether something is being built. */
 const REST = 30000, BUSY = 10 * 60000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
@@ -24,7 +25,7 @@ function loose() {
 
 /** builds(): whether their own Claude may write software here and is connected, so a check of it may be asked for on any page they have open. */
 export function mountMade({ api, signin, builds = () => false }) {
-  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0;
+  let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = true, waitedFrom = 0;
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
   const button = (label, press, main = false) => h("button", { type: "button", class: `ws-btn${main ? " ws-btn-1" : ""}`, onClick: async (e) => { const b = e.currentTarget; b.disabled = true; try { await press(); } finally { b.disabled = false; } } }, label);

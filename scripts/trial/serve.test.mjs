@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { appOf, listen } from "./serve.mjs";
 
-const app = await appOf({ key: "ashgrove", day: 12, built: null });   // software their Claude writes is switched off, as it is until it is released
+const app = await appOf({ key: "ashgrove", day: 12, lists: true, built: null });   // software their Claude writes is switched off, as it is until it is released
 const { server, url } = await listen(app, 0);
 after(() => server.close());
 const at = (p) => url.slice(0, -1) + p;
@@ -72,4 +72,14 @@ test("--new: an owner who has sent nothing starts on the first step, with the co
   assert.equal((await ask({ file: { name: "invoices.csv", text } })).view.path.stage, "map");
   assert.equal((await get("/files/setup.csv")).status, 404);
   assert.equal((await app.fetch(new Request("http://127.0.0.1/files/invoices.csv"))).status, 404, "only with --new");
+});
+
+test("the company as it opens now: no list of Hubris's, and one piece its owner's LLM wrote, on, with today's drops on Today", async () => {
+  const now = await appOf({ key: "ashgrove", day: 12, piece: true });
+  const cookie = (await now.fetch(new Request("http://127.0.0.1/"))).headers.get("set-cookie").split(";")[0];
+  const { view } = await (await now.fetch(new Request("http://127.0.0.1/api/owner", { headers: { cookie } }))).json();
+  assert.deepEqual(view.yours.lists, []);
+  assert.equal(view.lists?.length ?? 0, 0);
+  const { pieces } = await (await now.fetch(new Request("http://127.0.0.1/api/owner", { method: "POST", headers: { cookie, origin: "http://127.0.0.1", "content-type": "application/json" }, body: JSON.stringify({ made: { do: "list" } }) }))).json();
+  assert.deepEqual(pieces.map((p) => p.name), ["Deliveries"]);
 });

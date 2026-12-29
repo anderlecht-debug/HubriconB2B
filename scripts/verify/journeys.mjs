@@ -515,35 +515,31 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "intro", says: "someone new does the four jobs of the introduction on their own business, each marked done as it happens; put away it stays away, and the menu brings it back",
+    surface: "app", name: "intro", says: "someone new does the three jobs of the introduction on their own business, each marked done as it happens; put away it stays away, and the menu brings it back",
     async go({ page, url, context, check, shot }) {
       const strip = page.locator("[data-intro-strip]"), done = page.locator("[data-intro-strip].is-done"), next = page.locator("[data-intro-strip] [data-intro-go]");
       const onBox = (sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.locator("[data-intro] [data-intro-go]").waitFor();
-      check("nothing is done yet", /Next to try, 1 of 4/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      check("nothing is done yet", /Next to try, 1 of 3/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
       await shot("today");
       // a job started out of order leaves the first one to do
       await page.evaluate(() => { location.hash = "business"; });
       await page.locator(".ws-customers tbody a").first().click();
       await page.evaluate(() => { location.hash += "&act=add_note"; });
       await onBox('form[data-act="add_note"] textarea');
-      check("opening a customer some other way is not opening a name on a list", (await done.count()) === 0 && (await page.evaluate(() => fetch("/api/owner").then((r) => r.json()))).view.intro.done === 0, "marked done");
+      check("nothing on the bar is about a list", !/on your list|Open the list/i.test(await page.locator(APP).innerText()), "a list");
       await page.evaluate(() => { location.hash = "home"; });
       await page.locator("[data-intro] [data-intro-go]").click();
       await strip.waitFor();
-      await page.evaluate(() => { location.hash = "built"; });
-      await page.locator("[data-gap-words]").waitFor();
-      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Build");
+      await page.evaluate(() => { location.hash = "home"; });
+      await page.locator("[data-td-row]").first().waitFor();
+      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Today");
       await page.goBack();
       await strip.waitFor();
       await page.reload({ waitUntil: "load" });
       await strip.waitFor();
-      check("opening the list alone finishes nothing", (await done.count()) === 0, await strip.innerText());
-      await page.locator("[data-room=business] .ws-table tbody a").nth(1).click();
-      await done.waitFor();
-      await shot("name-opened");
-      await next.click();
+      check("opening Build alone finishes nothing", (await done.count()) === 0, await strip.innerText());
       await onBox("[data-gap-words]");
       await page.keyboard.type("Every Monday I go through invoices to see who is late paying");
       check("the box they are writing in is on the screen", await page.locator("[data-gap-words]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
@@ -578,7 +574,7 @@ export const JOURNEYS = [
       await page.locator("[data-intro] [data-intro-hide]").waitFor();
       await page.reload({ waitUntil: "load" });
       await page.locator("[data-intro]").waitFor();
-      check("all four are still done after a reload", /That's how it works/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      check("all three are still done after a reload", /That's how it works/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
       await shot("all-done");
 await context.setOffline(true);
       await page.locator("[data-intro-hide]").click();
@@ -595,7 +591,7 @@ await context.setOffline(true);
       await shot("menu");
       await page.locator("[data-intro-again]").click();
       await page.locator("[data-intro]").waitFor();
-      check("the menu starts it again", /Next to try, 1 of 4/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      check("the menu starts it again", /Next to try, 1 of 3/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
     },
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
