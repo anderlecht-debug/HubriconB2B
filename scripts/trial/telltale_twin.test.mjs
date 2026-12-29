@@ -77,7 +77,7 @@ async function world(w) {
   }
   at = "";
   await owner.post({ report: { do: "save", lists: held.slice(0, 4), day: 1 } });
-  for (const q of ["", "rule=1", "report=1", "report=1&print=1", "report=1&file=1", "pages=1", "month=1", "shape=1", "q=northgate", "thing=quote", "thing=quote&file=1", "thing=job", "thing=quote&view=board&by=status", "thing=job&view=calendar&by=due", "thing=answer", "thing=agreed_price", "thing=correction", "thing=material", "thing=customer", "thing=customer&file=1", "thing=customer&sheet=1", `thing=customer&key=${encodeURIComponent(who._key)}`, `thing=item&key=${encodeURIComponent(coded._key)}`]) await owner.screen(q);
+  for (const q of ["", "rule=1", "report=1", "report=1&print=1", "report=1&file=1", "pages=1", "shape=1", "q=northgate", "thing=quote", "thing=quote&file=1", "thing=job", "thing=quote&view=board&by=status", "thing=job&view=calendar&by=due", "thing=answer", "thing=agreed_price", "thing=correction", "thing=material", "thing=customer", "thing=customer&file=1", "thing=customer&sheet=1", `thing=customer&key=${encodeURIComponent(who._key)}`, `thing=item&key=${encodeURIComponent(coded._key)}`]) await owner.screen(q);
   // each of those waiting to come off: no; one off, seen off
   for (const p of store.proposed.filter((x) => x.status === "waiting")) await owner.post({ proposal: { id: p.id, yes: false } });
   await owner.post({ build: { at: held[0], do: "off" } }); await owner.post({ build: { at: held[1], do: "off" } });

@@ -39,6 +39,7 @@ import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
 import { heardAgain, isWatched, keepPicture, stagesIn, watching } from "/assets/together.js";
+import { tooLong } from "/lib/said_most.js";
 import { mountAiHere } from "/assets/ai-here.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -146,7 +147,7 @@ async function askReminders() {
   const was = JSON.stringify(reminds); reminds = data.reminders;
   return JSON.stringify(reminds) !== was;
 }
-async function showReminders() { if (await askReminders() && view && roomNow() === "home" && !writing()) { if (view.seat?.map) draw(); else desk.again(); } }
+async function showReminders() { if (await askReminders() && view && ["home", "built"].includes(roomNow()) && !writing()) { if (view.seat?.map || roomNow() === "built") draw(); else desk.again(); } }
 const desk = mountDesk({ api, view: () => whole(), reminded: askReminders, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
 const half = mountHalf();   // an action's form, half filled (assets/owner-half.js)
 let camera = null, leftAccount = null;
@@ -180,10 +181,11 @@ function draw({ glide = false } = {}) {
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
   desk.drawn();
+  if ($(".om-graph")) pickBox(picked, { look: false }); else picked = null;
   if (pairsNow) pairsAsked(pairsNow);
   if (held) work.put(held);
   const box = $("[data-gap-words]");
-  if (box && typed) box.value = typed;
+  if (box && typed) { box.value = typed; fits(box); }
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
   // the next step of onboarding, and Today after it, start at their headline, wherever the last one was left
   const stage = view.path?.stage ?? null;
@@ -643,7 +645,7 @@ addEventListener("hashchange", async () => {
   scrollTo({ top: to, behavior: "instant" });
   if (stays && innerWidth <= 900) $("[data-trace]")?.scrollIntoView({ block: "start" });
   if (build && !stays && !back) $("[data-wiring]")?.classList.add("is-new");   // its lines are drawn in as it opens (assets/owner.css)
-  if (reminds && roomNow() === "home") void showReminders();
+  if (reminds && ["home", "built"].includes(roomNow())) void showReminders();
   arrive();
   if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
   if (toPanel) panelShown();
@@ -928,6 +930,16 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+// ── a box says how much it takes before anything is pressed: past that its button waits, and nothing typed is dropped (lib/said_most.js) ──
+function fits(box) {
+  const over = tooLong(box.value), form = box.form, button = form?.querySelector("button[type=submit]");
+  let note = form?.querySelector("[data-most-said]");
+  if (over && !note) { box.insertAdjacentHTML("afterend", '<p class="ow-over" role="status" data-most-said></p>'); note = form.querySelector("[data-most-said]"); }
+  if (note) note.textContent = over;
+  if (over) { box.setAttribute("aria-invalid", "true"); if (button) button.disabled = true; } else if (box.hasAttribute("aria-invalid")) { box.removeAttribute("aria-invalid"); if (button) button.disabled = false; }
+}
+document.addEventListener("input", (e) => { if (e.target.matches?.("textarea[data-most]")) fits(e.target); });
+
 // ── Your gaps (lib/owner_gaps.js; docs/build/PROVING.md, round three): the owner says what their software leaves them
 // doing by hand, in their own words, and takes one out. The server keeps the words as said and builds what it can ──
 document.addEventListener("submit", async (e) => {
@@ -962,6 +974,7 @@ function fillGap({ words, again }) {
   const box = $("[data-gap-words]");
   if (!box) return;
   box.value = words;
+  fits(box);
   if (again) box.form.dataset.instead = again; else delete box.form.dataset.instead;
   box.focus();
   box.scrollIntoView({ block: "center" });
@@ -1479,10 +1492,14 @@ document.addEventListener("submit", (e) => {
   location.hash = `business?${new URLSearchParams({ ...to, ...said })}`;
 });
 
-/** Pointing at a box of the map, or at what is built on it, lights what it is joined to and quiets the rest (lib/ontology_page.js). */
+/**
+ * Pointing at a box of the map, or at what is built on it, lights what it is joined to and quiets the rest (lib/ontology_page.js). A box that is
+ * pressed stays lit and says what it is under the drawing; pressed again, or by its own button there, it opens.
+ */
+let picked = null;
 const lightMap = (e) => {
-  const map = $(".om-graph"), on = e.target.closest?.(".om-node, [data-reads]");
-  if (!map) return;
+  const map = $(".om-graph"); if (!map) return;
+  const on = e?.target.closest?.(".om-node, [data-reads]") ?? (picked && map.querySelector(`[data-k="${CSS.escape(picked)}"]`));
   const lit = on?.dataset.k ? [on.dataset.k] : on?.dataset.reads?.split(" ") ?? [], near = new Set(lit), one = Boolean(on?.dataset.k);
   for (const x of map.querySelectorAll("[data-a]")) {
     const { a, b } = x.dataset, yes = one ? lit.includes(a) || lit.includes(b) : lit.includes(a) && lit.includes(b);
@@ -1493,3 +1510,21 @@ const lightMap = (e) => {
   map.classList.toggle("om-on", lit.some((k) => map.querySelector(`[data-k="${CSS.escape(k)}"]`)));
 };
 for (const what of ["pointerover", "focusin"]) document.addEventListener(what, lightMap);
+function pickBox(kind, { look = true } = {}) {
+  const panel = kind && $(`.om-pick[data-pick="${CSS.escape(kind)}"]`);
+  picked = panel ? kind : null;
+  for (const p of document.querySelectorAll(".om-pick")) p.hidden = p !== panel;
+  for (const b of document.querySelectorAll(".om-node")) { const is = b.dataset.k === picked; b.setAttribute("aria-expanded", String(is)); b.classList.toggle("is-picked", is); }
+  lightMap();
+  if (panel && look) panel.scrollIntoView({ block: "nearest" });
+}
+document.addEventListener("click", (e) => {
+  const t = e.target, box = t.closest?.(".om-node"), go = t.closest?.("[data-pick-go]"), gap = t.closest?.("[data-pick-gap]");
+  if (box && !e.metaKey && !e.ctrlKey && !e.shiftKey && box.dataset.k !== picked) { e.preventDefault(); pickBox(box.dataset.k); }
+  else if (go) { pickBox(go.dataset.pickGo); $(`.om-node[data-k="${CSS.escape(go.dataset.pickGo)}"]`)?.focus({ preventScroll: true }); }
+  else if (gap) {
+    const row = $(`[data-gap-row="${CSS.escape(gap.dataset.pickGap)}"]`), more = row?.closest("details"); if (more) more.open = true;
+    row?.scrollIntoView({ block: "center" }); row?.querySelector("[data-gap-build], .op-un-b a")?.focus({ preventScroll: true });
+  } else if (picked && (t.closest?.("[data-pick-close]") || (t.closest?.(".om-graph-w") && !box))) { const was = picked; pickBox(null); if (t.closest("[data-pick-close]")) $(`.om-node[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true }); }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picked && !document.querySelector("dialog[open]")) pickBox(null); });

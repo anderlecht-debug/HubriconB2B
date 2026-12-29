@@ -27,6 +27,28 @@ async function mapSeen(page, { check, shot, name }) {
     await shot(`${name}-${w}`);
   });
 }
+/** Is it whole in the window, with nothing over it? */
+const inSight = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && (e === t || e.contains(t)); });
+/** One box of the map pressed: it stays lit with its links, the rest is quiet, and what it is stands under the drawing. */
+async function boxPicked(page, kind, { check, shot, name }) {
+  const box = page.locator(`.om-node[data-k="${kind}"]`), panel = page.locator(`.om-pick[data-pick="${kind}"]`);
+  await box.click(); await panel.waitFor(); await page.mouse.move(2, 300); await page.waitForTimeout(200);
+  const is = await page.evaluate((k) => { const g = document.querySelector(".om-graph"), lines = [...g.querySelectorAll("[data-a]")], lit = lines.filter((l) => l.classList.contains("om-on")), dim = lines.filter((l) => !l.classList.contains("om-on")); return { lit: lit.length, right: lit.every((l) => l.dataset.a === k || l.dataset.b === k), dim: dim.length, on: g.classList.contains("om-on") && document.querySelector(`.om-node[data-k="${k}"]`).classList.contains("is-picked") }; }, kind);
+  check("a box pressed stays lit with its links, and the rest is quiet", is.on && is.lit > 0 && is.right && is.dim > 0, JSON.stringify(is));
+  const said = await panel.innerText();
+  check("it says what it is: some of them by name, its links in words", /Some of them/.test(said) && (await panel.locator("[data-pick-go]").count()) > 0 && (await panel.locator("dd a, dd li").count()) > 0, said);
+  const gaps = await panel.locator("[data-pick-gap]").count(), mark = await box.locator(".om-node-g").count();
+  check("its mark says how many gaps are about it, and they are named", mark === (gaps ? 1 : 0) && (!gaps || Number(await box.locator(".om-node-g text").textContent()) === gaps), `${gaps} named, ${mark} marks`);
+  // pressed at each size, the panel comes whole into the window
+  await atBoth(page, async (w, size) => {
+    await page.keyboard.press("Escape"); await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await box.click(); await panel.waitFor(); await page.mouse.move(2, 300); await page.waitForTimeout(900);
+    const at = await panel.evaluate((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; });
+    check(`at ${w} what it is stands whole in the window`, at[0] >= 0 && at[1] <= size.height, at.join(" to "));
+    await shot(`${name}-${w}`);
+  });
+  return { panel, gaps };
+}
 const wordsOf = (page) => page.locator(".ow-app[data-room]").innerText();
 /** How many buttons in sight are filled: a screen has one. */
 const filled = (page) => page.evaluate(() => [...document.querySelectorAll(".ow-main :is(.ow-yes, .ow-file.is-main, .ws-btn-1)")].filter((b) => b.offsetParent && b.getClientRects().length).map((b) => b.textContent.trim()));
@@ -100,10 +122,26 @@ export const clickJourneys = ({ intuitPage }) => [
       await mapSeen(page, { check, shot, name: "map" });
       await shot("whole", { fullPage: true });
       // the map is theirs to open before anything else is: a box on it, one customer, and back
-      await graph(page).getByText("Customers", { exact: true }).click();
+      const { panel, gaps } = await boxPicked(page, "customer", { check, shot, name: "picked" });
+      check("some of what is missing is about their customers", gaps > 0, await panel.innerText());
+      await panel.locator("[data-pick-gap]").first().click();
+      await page.waitForTimeout(900); // the page glides there
+      check("one of them pressed leads to its Build it", await page.evaluate(() => document.activeElement.matches("[data-gap-build]")) && await inSight(page.locator("[data-gap-build]:focus")), "not there");
+      await page.keyboard.press("Escape");
+      check("Escape puts it away", !(await panel.isVisible()) && !(await page.locator(".om-graph.om-on").count()), "still lit");
+      await page.locator('.om-node[data-k="customer"]').click();
+      await panel.getByRole("link", { name: /^Open/ }).click();
       await page.locator("[data-room=business] .ws-table tbody a").first().click();
       await page.waitForFunction(() => /key=/.test(location.hash) && document.querySelector(".om-thing-h"));
       check("a box on the map opens, and a customer in it", /Order/.test(await wordsOf(page)), (await wordsOf(page)).slice(0, 400));
+      const someone = (await page.locator(".om-thing-h h1").innerText()).trim();
+      await page.getByRole("link", { name: "← Back to your map" }).click();
+      await graph(page).waitFor();
+      // the first map can be searched, like every one after it
+      check("the search is in the bar", await inSight(page.locator(".ow-top input[type=search]").first()), await page.locator(".ow-top").innerText());
+      await page.locator(".ow-top input[type=search]").first().fill(someone); await page.keyboard.press("Enter");
+      await page.waitForFunction((n) => /q=/.test(location.hash) && document.querySelector(".ow-main").innerText.includes(n), someone);
+      await shot("found");
       await page.getByRole("link", { name: "← Back to your map" }).click();
       await graph(page).waitFor();
     },
@@ -236,6 +274,17 @@ export const clickJourneys = ({ intuitPage }) => [
       await today.waitFor();
       check("a gap on Today has Build it, and says which", (await today.innerText()) === "Build it" && /^Build it: ./.test(await today.getAttribute("aria-label")), await today.innerText());
       await atBoth(page, (w) => shot(`today-${w}`));
+      for (const [width, height] of [[1280, 800], [1440, 900]]) {
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
+        const at = await page.evaluate(() => { const p = document.querySelector("[data-tp-right]"), b = [...p.querySelectorAll(".ow-yes, .ws-btn-1")].filter((x) => x.checkVisibility()), f = p.querySelector(".td-facts"); return { filled: b.map((x) => x.textContent), top: p.scrollTop, cut: p.scrollWidth > p.clientWidth + 1, facts: f.getBoundingClientRect().bottom <= b[0].getBoundingClientRect().top }; });
+        check(`at ${width}x${height} the facts, then Build it, the one filled button, with no scroll and nothing cut off`, at.filled.join() === "Build it" && at.top === 0 && !at.cut && at.facts && await inSight(today), JSON.stringify(at));
+      }
+      const hand = page.locator("[data-td-hand]");
+      check("what they can do by hand is closed under it", !(await hand.locator("textarea").first().isVisible()), await hand.innerText());
+      await hand.locator("> summary").click();
+      check("one press opens it, with nothing filled in it", await hand.locator("textarea").first().isVisible() && (await hand.locator(".ow-yes, .ws-btn-1").count()) === 0, await hand.innerText());
+      await atBoth(page, (w) => shot(`today-hand-${w}`));
+      await hand.locator("> summary").click();
       await today.click();
       await page.locator("[data-tp-right] [data-give]").waitFor();
       await shot("today-pressed");
@@ -249,13 +298,28 @@ export const clickJourneys = ({ intuitPage }) => [
       check("it holds their words and one way on", near.includes(words) && (await page.locator("[data-near-screen] .ow-yes:visible").count()) === 1, near);
       await atBoth(page, (w) => shot(`said-${w}`));
       none("Build with it in", await text("built"));
-      const row = page.locator('[data-built-row][data-state="plan"]', { hasText: words });
-      check("its row in Build has Build it", (await row.locator("[data-gap-build]").innerText()) === "Build it", await row.innerText());
+      const row = page.locator("[data-missing] [data-gap-row]", { hasText: words });
+      const order = await page.evaluate(() => ["[data-missing]", "[data-gap-form]", "[data-shelf]"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [Math.round(r.top), Math.round(r.left)] : null; }));
+      check("Build has the gaps first, the box for their own words beside them, then their software", order.every(Boolean) && order[1][1] < order[0][1] && order[0][1] === order[2][1] && order[2][0] > order[0][0], JSON.stringify(order));
+      check("Build has one filled button, the first gap's", (await filled(page)).length === 1 && (await page.locator("[data-gap-form] .ow-yes").count()) === 0, (await filled(page)).join("|"));
+      const on = page.locator("[data-built-row]", { hasText: "Deliveries" });
+      check("and what is on says what it holds today", /\d/.test(await on.locator("td").first().innerText()), await on.innerText());
+      const count = async () => (await on.locator("td").first().innerText()).match(/\d+/)[0], here = await count();
+      check("their words in Build have Build it", (await row.locator("[data-gap-build]").innerText()) === "Build it", await row.innerText());
       await atBoth(page, (w) => shot(`build-${w}`));
       await row.locator("[data-gap-build]").click();
-      await page.locator("tr.gv-tr [data-give]").waitFor();
+      await row.locator("[data-give]").waitFor();
       await shot("build-pressed");
-      for (const at of ["business", "business?shape=1", "business?q=running+low", "business?q=who+has+gone+quiet", "business?build=Running+low", "business?tool=Past+due+invoices", "business?app=new&words=Which+machines+are+down", "wiring"]) none(at, await text(at));
+      none("Your business", await text("business"));
+      check("what is missing stays under the map after setup", (await page.locator("[data-missing] [data-gap-build]").count()) > 0 && (await page.evaluate(() => document.querySelector(".om-graph").getBoundingClientRect().bottom <= document.querySelector("[data-missing]").getBoundingClientRect().top)), "");
+      check("what is built says so on the map, with where it opens", await page.locator('.om a[href="#business?piece=p1"]').first().isVisible(), "no Deliveries");
+      const { panel } = await boxPicked(page, await page.evaluate(() => [...document.querySelectorAll(".om-node")].find((x) => /^Drops/.test(x.querySelector(".om-node-t").textContent)).dataset.k), { check, shot, name: "business-picked" });
+      check("a kind the software keeps opens in that software", (await panel.getByRole("link", { name: /^Open/ }).getAttribute("href")) === "#business?piece=p1", await panel.innerText());
+      await page.keyboard.press("Escape"); await page.evaluate(() => scrollTo(0, 0));
+      await atBoth(page, (w) => shot(`business-${w}`));
+      await text("home");
+      check("Today shows the same count", (await page.locator("[data-td-folder]", { hasText: "Deliveries" }).innerText()).includes(here), here);
+      for (const at of ["business", "business?q=running+low", "business?q=who+has+gone+quiet", "business?build=Running+low", "business?tool=Past+due+invoices", "business?app=new&words=Which+machines+are+down", "wiring"]) none(at, await text(at));
       // the same through the connector, as an owner's LLM asks
       const { key } = await page.evaluate(async () => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "key" } }) }); return { key: JSON.stringify(await r.json()).match(/mcp\/([\w-]+)/)[1] }; });
       const hello = await ask(url, key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } }), tools = await ask(url, key, "tools/list", {}), use = async (name, args) => JSON.stringify(await ask(url, key, "tools/call", { name, arguments: args }));
