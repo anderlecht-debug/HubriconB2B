@@ -1,0 +1,6 @@
+{
+  "about": "How rep_share in data/offer.json is divided. Kept here because /data is served to anyone and /scripts is not (.vercelignore). docs/foundation/SALES.md holds the plan.",
+  "setter_share": 0.1,
+  "closer_share": 0.3,
+  "split": "who books the demo and who runs it and signs the customer, out of rep_share; one person who does both earns all of it (Hagen, 2026-12-21)"
+}

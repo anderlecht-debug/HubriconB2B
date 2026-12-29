@@ -35,7 +35,7 @@ test("a page a step, and a week a step, each with room to write", () => {
 });
 
 test("the pay is in dollars from the offer, and no page says the price or a share", () => {
-  const fee = offer.monthly_fee_usd, c = offer.commission;
+  const fee = offer.monthly_fee_usd, c = { ...offer.commission, ...JSON.parse(readFileSync(new URL("./pay_split.json", import.meta.url), "utf8")) };
   assert.equal(Math.round((c.setter_share + c.closer_share) * 100), Math.round(c.rep_share * 100));
   assert.match(payOf().join(" "), new RegExp(`\\$${(fee * c.setter_share).toLocaleString("en-US")}\\..*\\$${(fee * c.rep_share).toLocaleString("en-US")}\\.`));
   for (const { doc, text } of papers) for (const w of [wordsOn(doc), text]) {
@@ -61,4 +61,9 @@ test("the team's own pages open them, and no public page does", () => {
   const pages = readdirSync(ROOT).filter((f) => /\.(?:html|xml|txt)$/.test(f));
   assert.ok(pages.length > 5);
   for (const f of pages) assert.ok(!read(f).includes("/manuals/"), f);
+});
+
+test("how a rep's pay is divided is in no file the site serves: /data is public, /scripts is not deployed", () => {
+  for (const f of readdirSync(new URL("../data/", import.meta.url)).filter((x) => x.endsWith(".json"))) assert.doesNotMatch(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"), /setter_share|closer_share|"split"/, f);
+  assert.match(readFileSync(new URL("../.vercelignore", import.meta.url), "utf8"), /^scripts$/m);
 });

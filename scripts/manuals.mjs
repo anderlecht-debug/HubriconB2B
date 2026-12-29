@@ -49,8 +49,8 @@ const BEFORE = ["Look at what they make, and say their name out loud once.", "Ha
 const NOTE = ["What they make, and what they run on today.", "What they do by hand, in their own words.", "A number, only if they gave you one, and what it was for.", "Who else decides, and whether they're on the invite.", "Anything they pushed back on."];
 
 const usd = (n) => `$${n.toLocaleString("en-US")}`;
-export function payOf(offer = JSON.parse(read("data/offer.json"))) {
-  const c = offer.commission, of = (share) => usd(Math.round(offer.monthly_fee_usd * share));
+export function payOf(offer = JSON.parse(read("data/offer.json")), split = JSON.parse(read("scripts/pay_split.json"))) {
+  const c = { ...offer.commission, ...split }, of = (share) => usd(Math.round(offer.monthly_fee_usd * share));
   return [
     `You book a demo, the owner becomes a customer, and their first full month's payment clears: ${of(c.setter_share)}.`,
     `You book it, run the demo yourself and sign them: ${of(c.rep_share)}.`,
