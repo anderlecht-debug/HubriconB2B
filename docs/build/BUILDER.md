@@ -282,6 +282,8 @@ answered comes as null, and `kit.given(value, type, property)` says it as "Not g
 The frame is `/built-frame`, a small file of ours in an `<iframe sandbox="allow-scripts">`. It has no cookies, storage,
 network, pop-ups, downloads, forms or way to move the page around it. What it prints or saves is made by the page, outside the frame.
 
+- **A box that must be filled in says "Needed" beside its name** in `kit.form`, and a press with one empty says so under each and brings the first into sight. A piece can't move our page, so
+  the frame says where the box stands and the page goes there, only close after a person's press and once for each (`bring` in `assets/built-frame.js`).
 - **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
 - **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
   allows a frame at `/built-frame` only. A frame that loads twice is stopped. What follows a `?` on our own address
@@ -332,7 +334,7 @@ and buttons past the edge of a table that rolls sideways, words cut off in their
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. A sheet that can't be
 read for a check is named and the rest of the check runs. The runs
 are apart from the open screen, and their calls don't count against it. The roles come first, each with 9 seconds of its own; then the checks, 10
-seconds each, until 30 have gone by since the start. One that ran out of time is said to be that, never a fault: whether it was the one running when the time was up or never began, and which checks, by name, or drawing the piece had the seconds.
+seconds each, until 30 have gone by since the start. A browser lets a page behind another window do its waiting once a second, so while ours is hidden a second counts as half of one (`assets/in-sight.js`); in sight each counts whole, and a piece that hangs is stopped in both. One that ran out of time is said to be that, never a fault: whether it was the one running when the time was up or never began, and which checks, by name, or drawing the piece had the seconds.
 A role nobody could look as is said in capitals to their Claude, and to the owner before Turn it on. Of a check it is said what it did: a failed `t` call
 fails it even where its code catches the error, a `t` call that compares nothing the screen or `hub` gave (no words, two constants) isn't counted, and an
 error or a refusal in it has its own words. The owner reads "Ran", never "Passed", since anybody can write a weak check. Everything a run drew or said, as any role, stands between two lines made up fresh for that
