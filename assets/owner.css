@@ -10,7 +10,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s-4);
   height: 64px; padding: 0 var(--s-6);
 }
-.ow-app.is-setup .ow-top { grid-template-columns: minmax(0, 1fr); }
+.ow-app.is-setup .ow-top { grid-template-columns: minmax(0, 1fr) auto; }
 .ow-hub { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
 .ow-hub-w { display: grid; gap: 4px; min-width: 0; }
 .ow-app .ow-business { font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -360,6 +360,7 @@ label.ws-btn.act-more { display: none; }
 /* as tall as one button: a finger's size on a phone, and never so tall that a strip of the second row shows */
 @media (max-width: 760px) { :is(.ws-tool-acts, .om-obj-acts):not(.is-one):has(> .act-more input:not(:checked)):not(:has(.ob-act[open], :is(a, button, summary):focus-visible)) { max-height: 44px; } }
 .ws-btn { min-height: 30px; padding: 0 var(--s-3); border-radius: 3px; border: 1px solid var(--rule-2); background: var(--paper-3); color: var(--ink); font: var(--regular) var(--t-14) / 1 var(--font); cursor: pointer; }
+a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ws-btn:hover { background: var(--paper); }
 .ws-btn:disabled { color: var(--ink-4); cursor: not-allowed; }
 .ws-btn-1 { background: var(--blue); border-color: var(--blue); color: var(--paper-3); font-weight: var(--strong); }
@@ -489,6 +490,11 @@ label.ws-btn.act-more { display: none; }
 .om-soft-l a { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding: 10px var(--s-4); font-size: var(--t-14); color: var(--ink); text-decoration: none; }
 .om-soft-l a:hover, .om-gap:hover { background: var(--blue-wash); }
 .om-soft-k { display: flex; gap: 4px; flex: none; }
+.op-stage .om-main > .op-card { margin-bottom: var(--s-4); }
+.ow-setup.is-open > :is([data-said], [data-count]):empty { display: none; }
+.hb-top .gv-w { display: none; }   /* said right above, in their own words */
+.om-files { margin-top: var(--s-5); display: grid; gap: var(--s-3); }
+.om-files :is(.ow-panels, .ow-help) { max-width: none; margin: 0; }
 .om-soft-e { margin: 0; padding: var(--s-4); font-size: var(--t-14); color: var(--ink-2); }
 .om-gaps-l { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .om-gap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--s-2); align-items: center; padding: 8px var(--s-4); color: var(--ink); font-size: var(--t-14); text-decoration: none; }
@@ -742,11 +748,42 @@ label.ws-btn.act-more { display: none; }
 .lv-table input { width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--blue); }
 .lv-table b, .lv-table .ow-note { display: block; overflow-wrap: anywhere; }
 /* the same rows under the file box on the first day: lines on its sheet, never cards inside it */
-.lv-first { margin: var(--s-4) 0; }
-.lv-first[hidden] { display: none; }
-.lv-first .st-sec { margin-top: var(--s-4); }
-.ow-app .lv-first .st-rows { gap: 0; margin-top: var(--s-2); }
-.ow-app .lv-first .st-row { padding: var(--s-3) 0; background: none; border: 0; border-top: var(--line-hair) solid var(--rule); border-radius: 0; }
+/* the first screen's two ways in: Connect QuickBooks, and the file box straight under it */
+.lv-first[hidden], .lv-others[hidden] { display: none; }
+.lv-first { margin: 0; }
+.lv-first .st-sec { margin: 0; }
+.ow-app .lv-first .st-rows { gap: 0; margin: 0; }
+.ow-app .lv-first .st-row { padding: 0; background: none; border: 0; border-radius: 0; }
+.lv-others { font-size: var(--t-14); }
+.lv-others > summary { width: fit-content; padding: var(--s-1) 0; color: var(--blue-ink); cursor: pointer; }
+.lv-others > summary:hover { text-decoration: underline; }
+.lv-others > * + * { margin-top: var(--s-2); }
+/* a gap handed to their own LLM, in the place Build it was pressed (lib/built_page.js giveClaude) */
+.gv { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-3) 0 0; }
+.gv h3 { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; }
+.gv p { margin: 0; max-width: 46rem; font-size: var(--t-14); line-height: var(--l-14); color: var(--ink-2); }
+.gv .gv-n:empty { display: none; }
+.op-un > .gv { grid-column: 2 / -1; margin-top: var(--s-3); border-top: 1px solid var(--rule); }
+.op-un > .gv h3 { display: none; }   /* its row says it, straight above */
+.op-card > .gv { padding: var(--s-3) var(--s-4) var(--s-4); }
+.gv-tr > td { padding: 0 var(--s-4) var(--s-4) !important; background: var(--blue-wash); }
+/* their LLM, at the right end of the bar: an outline until it is connected, then plain words with a small mark */
+.ow-top-r { display: flex; align-items: stretch; gap: var(--s-3); min-width: 0; }
+.ow-app .ow-top .ow-llm { align-self: center; min-height: 28px; padding: 0 var(--s-3); border: 1px solid var(--ws-bar-ink); border-radius: 2px; background: none; color: var(--ws-bar-ink); font: var(--t-14) / 1 var(--font); white-space: nowrap; cursor: pointer; }
+.ow-app .ow-top .ow-llm:hover { background: color-mix(in srgb, var(--ws-bar-ink) 14%, transparent); }
+.ow-app .ow-top .ow-llm:focus-visible { outline: 2px solid var(--ws-bar-ink); outline-offset: 2px; }
+.ow-app .ow-top .ow-llm.is-on { display: inline-flex; align-items: center; gap: var(--s-2); border-color: transparent; }
+.ow-llm i { width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: currentColor; }
+.ow-llm.is-quiet i { background: none; border: 1.5px solid currentColor; }
+/* the panel it is connected in */
+.mcp-dialog .ow-sys-pick { gap: 0; }
+.mcp-dialog .ow-sys { margin: 0 0 -1px -1px; }
+.mcp-dialog .ow-sys span { min-height: 32px; padding: 0 var(--s-3); text-decoration: none; background: var(--paper-3); border: 1px solid var(--rule-2); }
+.mcp-dialog .ow-sys input:checked + span { position: relative; background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
+.mcp-dialog .mcp-step { gap: var(--s-2); margin: var(--s-3) 0 0; padding: 0; border: 0; font-size: var(--t-14); }
+.mcp-dialog .mcp-step p { margin: 0; }
+.mcp-dialog .mcp-lead { font-size: var(--t-14); line-height: var(--l-run); }
+.mcp-dialog .mcp-code { white-space: pre-wrap; }
 .ow-app .st-row > .ow-said:empty { display: none; }
 @media (max-width: 760px) {
   .lv-one > .ow-row { grid-column: 1; grid-row: auto; }
@@ -1283,10 +1320,11 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-told + .ow-told { margin-top: var(--s-2); }
 /* what their books don't say (lib/unseen.js): one row each, the fact in ink, what to do now, and Build on the right */
 .op-uns { list-style: none; width: 100%; max-width: none; margin: 0; padding: 0; }
-.op-un { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0 var(--s-3); align-items: start; padding: var(--s-4); border-top: 1px solid var(--rule); }
+.op-un { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 15rem) auto; gap: 0 var(--s-3); align-items: start; padding: var(--s-4); border-top: 1px solid var(--rule); }
 .op-un:first-child { border-top: 0; }
-.op-un.is-kept { padding-inline: 0; }
-.op-un.is-kept:first-child { padding-top: 0; }
+.op-un-p { align-self: center; padding: 0 var(--s-4); }
+.op-un-b { align-self: center; }
+.op-more > summary { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
 .op-un h3 { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; }
 .op-un p { margin: 2px 0 0; max-width: none; font-size: var(--t-14); line-height: var(--l-14); color: var(--ink-2); }
 /* one of the four systems (lib/icons.js SYSTEMS): its mark, its name and its job, over the part of a screen that is its work */
@@ -2152,7 +2190,7 @@ button.ow-menu-i { width: 100%; border: 0; background: none; text-align: left; f
 @keyframes ow-wait { from { transform: scaleX(0.05); } to { transform: scaleX(0.92); } }
 @media (max-width: 760px) {
   .ow-app .ow-top { position: sticky; top: 0; z-index: 4; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0; }
-  .ow-app.is-setup .ow-top { grid-template-columns: minmax(0, 1fr); }
+  .ow-app.is-setup .ow-top { grid-template-columns: minmax(0, 1fr) auto; }
   .ow-wait { top: 44px; }
   .ow-app .in-strip { top: 44px; z-index: 3; }
   .ow-app .ow-me { display: grid; place-items: center; width: 44px; min-height: 44px; }

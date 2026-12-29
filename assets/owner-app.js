@@ -6,7 +6,7 @@
 // There is no Ask box, and nothing here needs an AI: the lists in Build are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
 import { numberChoice } from "/assets/pick-number.js";
-import { alertsPanel, mcpMade, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
+import { alertsPanel, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
 import { ROLES } from "/lib/access.js";
 import { carryWhen, KEPT, keptDo } from "/lib/carry.js";
 import { filledIn } from "/lib/blanks.js";
@@ -33,6 +33,7 @@ import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
 import { mountSoftware } from "/assets/software.js";
 import { mountMade } from "/assets/made.js";
+import { mountLlm } from "/assets/your-llm.js";
 import { mountThreePart } from "/assets/three-part.js";
 import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
@@ -117,7 +118,7 @@ async function loadBusiness() {
 async function businessScreen() {
   const { status, data } = await api("GET", null, `?business=${encodeURIComponent(businessNow() ?? "")}&today=${today()}`);
   if (status === 401) showSignin();
-  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|piece)=/.test(businessNow() ?? ""), early: /^(moved|thing|piece)=/.test(businessNow() ?? "") } : null };
+  return { status, data: status === 200 ? { html: data.html, stamp: data.stamp ?? null, tool: /(^|&)(tool|build|app|piece)=/.test(businessNow() ?? "") } : null };
 }
 // a screen that couldn't be fetched: the owner stays on the one they have, with what they typed, and is told
 const PASSED = -1;   // an answer that came after the owner had moved on
@@ -152,6 +153,8 @@ let camera = null, leftAccount = null;
 let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 let work = null, software = null, made = null;
+// their own LLM: Build it, the panel it connects in, and the moment it is seen (assets/your-llm.js)
+const llm = mountLlm({ api, view: () => view, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
 let buildHere = null, actOpened = "";
 /** An address that names an action opens its form, ready to be typed in (lib/build_map.js planNow). */
 function openAct() {
@@ -166,14 +169,14 @@ function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
   signin.hide();
-  const mcpWasOpen = Boolean($("[data-mcp-dialog]")?.open);
+  const llmWasOpen = llm.shown();
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
   const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
   const page = ownerPage(whole(), { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
   if (!made?.around(page)) $("#app").innerHTML = page;   // software somebody is working in stays as it is, with the page drawn afresh around it
-  if (mcpWasOpen) mcpShow();
+  if (llmWasOpen) llm.show();
   dressToday(new URLSearchParams(businessNow() ?? "").get("q") ?? "");
   half.back();
   desk.drawn();
@@ -393,9 +396,12 @@ async function read(name, text, { sittingOnly = false, picks = null, notes = [] 
   // a screen of the map is asked for again, so what waited on this file fills in where they are
   if (businessNow() != null) await loadBusiness();
   draw();
-  seen.stand(data.moved, { open: !sitLoad() });   // a setup sitting looks at nothing of the map (lib/sitting.js), so it is offered no way there
+  // in setup the map itself is what comes next, so nothing stands over it
+  if (view.state === "setup") seen.stop(); else seen.stand(data.moved, { open: !sitLoad() });   // a setup sitting looks at nothing of the map (lib/sitting.js), so it is offered no way there
   const told = saidAt();
-  if (told) told.textContent = `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. ${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
+  // over the map of setup the count is under their name already: only what they should know about the file is said again
+  const counted = view.path?.stage === "map" && data.read.kind === "invoices" && !tellings.length && !rest.length ? "" : `I read ${data.read.lines.toLocaleString("en-US")} ${data.read.lines === 1 ? "line" : "lines"} of your ${KIND[data.read.kind] ?? "file"}. `;
+  if (told) told.textContent = `${counted}${[...notes, ...(data.read.notes ?? [])].join(" ")}`.trim();
   pairsAsked(data.read.pairs?.html);
   stillNeeds = view.path?.stage === "file" ? data.read.needs ?? null : null;
   if (told && stillNeeds && !rest.length && !tellings.length) told.textContent += ` ${stillNeeds}`;
@@ -933,16 +939,16 @@ document.addEventListener("submit", async (e) => {
   if (!words) { box.focus(); return; }
   button.disabled = true;
   const label = button.textContent;
-  button.textContent = "Looking…";
+  button.textContent = "One moment";
   const { status, data } = await api("POST", { gap: { do: "say", words, ...(form.dataset.instead ? { instead: form.dataset.instead } : {}) } });
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
-  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); }
-  else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; }   // said before: where it is opens
+  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); if (data.give) llm.give(data.give); }
+  else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; if (data.give) return llm.give(data.give); }   // said before: where it is opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
-  if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+  if (said) said.textContent = status === 200 ? data.said ?? "" : (data.say ?? "That didn't go through. Try it again.");
 });
 // an example about their own business goes in the box, and so do the words of a gap to say another way: the owner sends it
 document.addEventListener("click", (e) => {
@@ -987,7 +993,7 @@ buildHere = mountBuild({ api, showSignin,
     const said = $("[data-yours-said]");
     if (said && data.said) said.textContent = data.said;
   } });
-/** Where they land, from Build: the nearest to their words, or what they pressed (docs/build/BUILD.md); setup shows its own next step. */
+/** Where they land, from Build: the hand-over of their words, or what they pressed (docs/build/BUILD.md); setup shows its own next step. */
 function landOn(address) {
   return address && (roomNow() === "built" || $("[data-bs]")) && view.state !== "setup" ? goTo(address) : false;
 }
@@ -997,19 +1003,6 @@ function goTo(address) {
   return true;
 }
 document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });
-// one of the nearest to what they said, pressed (lib/built_page.js nearList)
-document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-gap-open]");
-  if (!b) return;
-  const all = document.querySelectorAll("[data-gap-open]");
-  for (const x of all) x.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: "open", id: b.dataset.gapOf, key: b.dataset.gapOpen } });
-  if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; if (view.state !== "setup" || /[?&]app=new/.test(data.open)) return void goTo(data.open); return draw(); }
-  for (const x of all) x.disabled = false;
-  const said = $("[data-gap-said], [data-yours-said]");
-  if (said) said.textContent = data.say ?? "That didn't go through. Try it again.";
-});
 document.addEventListener("click", async (e) => {
   const out = e.target.closest?.("[data-gap-drop]");
   if (!out) return;
@@ -1079,89 +1072,13 @@ addEventListener("resize", () => {
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => { /* installs later */ });
 open();
 
-// ── Connect your AI (task 13b): the key for the owner's own AI, shown once and kept only in this page. With no key on,
-// opening the panel makes it there and then (there is no separate "make a key" step); with one on, the panel says so and
-// a new key is one more press, since a new key turns off the one their AI uses now ──
-let mcpLast = null, mcpMaking = false, mcpOnNow = null;   // mcpOnNow: what this page did since the view was drawn
-async function mcpKey() {
-  const said = $("[data-mcp-said]");
-  mcpMaking = true;
-  const { status, data } = await api("POST", { mcp: { do: "key" } });
-  mcpMaking = false;
-  if (status === 401) return showSignin();
-  if (status !== 200) {
-    const state = $("[data-mcp-state]");
-    if (state) state.textContent = "No key was made.";
-    if (said) said.textContent = data.say ?? "No key was made. Try again in a minute.";
-    return;
-  }
-  mcpLast = data.mcp; mcpOnNow = true;
-  mcpShow();
-  if (said) said.textContent = data.mcp.said;
-}
-function mcpShow() {
-  const d = $("[data-mcp-dialog]");
-  if (!d) return;
-  if (mcpLast) {
-    const m = $("[data-mcp-made]", d); m.innerHTML = mcpMade(mcpLast); m.hidden = false;
-    const state = $("[data-mcp-state]", d); if (state) state.textContent = "Your key is made. Copy the line for your AI now: it shows only here.";
-    for (const b of d.querySelectorAll("[data-mcp-make], [data-mcp-off]")) b.hidden = false;
-  }
-  if (!d.open) d.showModal();
-}
+// an order to a supplier, copied to paste into an email
 document.addEventListener("click", async (e) => {
-  const door = e.target.closest?.("[data-mcp-open]");
-  if (door) {
-    // what they said goes with them, ready to paste into their own AI
-    const box = $("[data-mcp-words]"), words = door.dataset.words ?? "";
-    if (box) { box.hidden = !words; $("code", box).textContent = words; $("button", box).dataset.mcpCopy = words; }
-    mcpShow();
-    // no key on, and none made in this page yet: make it now
-    if (!mcpLast && !mcpMaking && !(mcpOnNow ?? $("[data-mcp-dialog]")?.dataset.mcpOn === "1")) await mcpKey();
-    return;
-  }
-  if (e.target.closest?.("[data-mcp-close]")) return $("[data-mcp-dialog]")?.close();
-  const said = $("[data-mcp-said]");
-  if (e.target.closest?.("[data-mcp-make]")) {
-    if (!confirm("Make a new key? The one your AI uses now stops working.")) return;
-    return mcpKey();
-  }
-  const stockCopy = e.target.closest?.("[data-stock-copy]");
-  if (stockCopy) {
-    const say = stockCopy.closest("[data-stock]")?.querySelector("[data-stock-said]");
-    try { await navigator.clipboard.writeText(stockCopy.dataset.stockCopy); if (say) say.textContent = "Copied. Paste it into an email to the supplier."; }
-    catch { if (say) say.textContent = "Select the order above and copy it."; }
-    return;
-  }
-  const copy = e.target.closest?.("[data-mcp-copy]");
-  if (copy) {
-    // copied on a screen of Build and not in the panel: it says so there, with what comes next
-    const here = copy.closest("[data-give]")?.querySelector("[data-give-said]"), tell = here ?? said;
-    try { await navigator.clipboard.writeText(copy.dataset.mcpCopy); if (tell) tell.textContent = here ? "Copied. Now paste it to your Claude. What it builds shows up here in Hubricon." : "Copied."; }
-    catch { if (tell) tell.textContent = here ? "It couldn't be copied. Open the connection panel below and copy it there." : "Select the line and copy it."; }
-    return;
-  }
-  if (e.target.closest?.("[data-mcp-download]") && mcpLast) {
-    const url = URL.createObjectURL(new Blob([mcpLast.setup.text], { type: "text/markdown" }));
-    const link = Object.assign(document.createElement("a"), { href: url, download: mcpLast.setup.name });
-    document.body.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-    if (said) said.textContent = `Saved as ${mcpLast.setup.name}. Give it to your AI.`;
-    return;
-  }
-  if (e.target.closest?.("[data-mcp-off]")) {
-    if (!confirm("Turn the key off? Your AI stops reading your business until you make a new key.")) return;
-    const { status, data } = await api("POST", { mcp: { do: "off" } });
-    if (status === 401) return showSignin();
-    if (status === 200) {
-      mcpLast = null; mcpOnNow = false;
-      const m = $("[data-mcp-made]"); if (m) { m.innerHTML = ""; m.hidden = true; }
-      const d = $("[data-mcp-dialog]"); if (d) d.dataset.mcpOn = "0";
-      const state = $("[data-mcp-state]"); if (state) state.textContent = "Not connected. Close this and press Connect your AI for a new key.";
-      for (const b of document.querySelectorAll("[data-mcp-make], [data-mcp-off]")) b.hidden = true;
-    }
-    if (said) said.textContent = status === 200 ? data.mcp.said : (data.say ?? "That didn't go through. Try it again.");
-  }
+  const b = e.target.closest?.("[data-stock-copy]");
+  if (!b) return;
+  const say = b.closest("[data-stock]")?.querySelector("[data-stock-said]");
+  try { await navigator.clipboard.writeText(b.dataset.stockCopy); if (say) say.textContent = "Copied. Paste it into an email to the supplier."; }
+  catch { if (say) say.textContent = "Select the order above and copy it."; }
 });
 
 // ── The owner's yes or no: to a join the map offers or a change their own AI proposed (on Today's card,
@@ -1359,7 +1276,7 @@ software = mountSoftware({ api, today, signin: () => showSignin(), address: busi
   async fresh() { const { status, data } = await api("GET"); if (status === 200) { if (data.made) await askReminders(); view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
 // software their own Claude wrote (lib/built/door.js), in its closed frame
-made = mountMade({ api, signin: () => showSignin(), builds: () => view?.made != null && Boolean(view.claude?.on || mcpOnNow || $("[data-give-said]")) });
+made = mountMade({ api, signin: () => showSignin(), builds: () => view?.made != null && Boolean(view.ai?.on || $("[data-give-said]")) });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },

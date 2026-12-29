@@ -38,23 +38,25 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
   // drawn: the row last drawn in. said, wrong: what the last press did, kept through a redraw. typed: never a secret.
   // found: what a look in a database found, with its ticket
   const way = () => ({ open: false, typed: {}, wrong: null, found: null, said: "", drawn: null });
-  const fresh = () => ({ list: null, books: false, armed: null, books_: way(), live_: way(), db_: way() });
+  const fresh = () => ({ list: null, books: false, others: false, armed: null, books_: way(), live_: way(), db_: way() });
   let s = fresh();
   const box = (k) => document.querySelector(`[data-${k}-row]`), at = (k) => s[`${k}_`];
   const typing = (k) => Boolean(box(k)?.querySelector("form"));
   function say(k, t) { at(k).said = t; const out = document.querySelector(`[data-${k}-said]`); if (out) out.textContent = t; }
-  const take = (live) => { s.list = live.list; s.books = Boolean(live.quickbooks); };
+  const take = (live) => { s.list = live.list; s.books = Boolean(live.quickbooks); s.others = Boolean(live.others); };
+  /** Is this way offered here? One that is on is always shown, so it can be turned off. */
+  const shows = (k) => (k === "books" ? s.books : s.others) || s.list.some((c) => c.kind === WAYS[k].kind);
   function draw(k) {
     const el = box(k), w = at(k);
     // the owner is on another screen: what happened is drawn fresh when they come back
     w.drawn = el;
     if (!el || !s.list) return;
-    const first = document.querySelector("[data-ways-first]");
-    if (first) first.hidden = false;
-    el.hidden = k === "books" && !s.books && !s.list.some((c) => c.kind === "quickbooks");
+    el.hidden = !shows(k);
+    const more = document.querySelector("[data-ways-others]");
+    if (more) { more.hidden = !["live", "db"].some(shows); if (s.list.some((c) => c.kind !== "quickbooks")) more.open = true; }
     if (el.hidden) return el.replaceChildren();
     s.armed = null;   // the button is drawn unpressed, so it is
-    el.innerHTML = WAYS[k].draw(s.list, { ...w, day });
+    el.innerHTML = WAYS[k].draw(s.list, { ...w, day, main: el.hasAttribute("data-main") });
     if (w.said) say(k, w.said);
   }
   /** All three, but never over what is being typed in one of them. */
@@ -74,9 +76,9 @@ export function mountLive({ api, seat, signedOut, newView, toSettings }) {
     const r = await ask("GET", null, "?live=1");
     if (!r) return;
     // switched off, or not answering: the rows stay hidden, as if they were not there
-    if (r.status !== 200 || !r.data.live) { s.list = null; for (const el of [...KEYS.map(box), document.querySelector("[data-ways-first]")]) if (el) el.hidden = true; return; }
+    if (r.status !== 200 || !r.data.live) { s.list = null; for (const el of [...KEYS.map(box), document.querySelector("[data-ways-others]")]) if (el) el.hidden = true; return; }
     // nothing new: a button being pressed is not swapped for its twin, which would lose the press
-    const known = KEYS.every((k) => at(k).drawn && at(k).drawn === box(k)) && s.books === Boolean(r.data.live.quickbooks) && JSON.stringify(s.list) === JSON.stringify(r.data.live.list);
+    const known = KEYS.every((k) => at(k).drawn && at(k).drawn === box(k)) && s.books === Boolean(r.data.live.quickbooks) && s.others === Boolean(r.data.live.others) && JSON.stringify(s.list) === JSON.stringify(r.data.live.list);
     take(r.data.live);
     if (!known) drawAll();
   }

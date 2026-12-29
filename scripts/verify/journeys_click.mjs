@@ -1,0 +1,194 @@
+/**
+ * One press to Poneglyph (docs/build/FDE.md): a new client connects QuickBooks or drops one file, and the very next thing on the screen is
+ * the map of their own business with what is missing under it; Build it hands one to their own LLM, connected right there. Added to
+ * scripts/verify/journeys.mjs.
+ *
+ * Desktop only, at the two sizes the map has to be seen whole without a scroll: 1440 by 900 and 1280 by 800.
+ */
+const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }];
+/** What a screen that offered a list of ours used to say. */
+export const READY_MADE = /ready to turn on|ready for you|I have ready|Is it (?:one of these|this one)\?|ready list|recipe book|"recipes?"|nearest Hub|Or start from one of these|Catch the next one for me|Build it with/i;
+const RULES = /[–—!]|\brecords?\b/i;
+
+/** The page at both sizes, each settled: a new width draws it again, once, 150 ms after it (assets/owner-app.js). */
+async function atBoth(page, act) {
+  for (const size of SIZES) { await page.setViewportSize(size); await page.waitForTimeout(500); await act(`${size.width}`, size); }
+  await page.setViewportSize(SIZES[0]);
+}
+const graph = (page) => page.locator('[data-stage="map"] .om-graph');
+/** The map, their name on it, whole on the screen with nothing scrolled, and the first thing missing under it with its button. */
+async function mapSeen(page, { check, shot, name }) {
+  await atBoth(page, async (w, size) => {
+    await page.evaluate(() => scrollTo(0, 0));
+    const at = await graph(page).evaluate((e) => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, wide: e.parentElement.scrollWidth - e.parentElement.clientWidth }; });
+    check(`at ${w} the whole map is on the screen without a scroll`, at.top >= 0 && at.bottom <= size.height && at.right <= size.width && at.wide <= 1, JSON.stringify(at));
+    await shot(`${name}-${w}`);
+  });
+}
+const wordsOf = (page) => page.locator(".ow-app[data-room]").innerText();
+/** How many buttons in sight are filled: a screen has one. */
+const filled = (page) => page.evaluate(() => [...document.querySelectorAll(".ow-main :is(.ow-yes, .ow-file.is-main, .ws-btn-1)")].filter((b) => b.offsetParent && b.getClientRects().length).map((b) => b.textContent.trim()));
+
+/** What a page copies, kept where the test can read it. */
+const noted = (page) => page.addInitScript(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
+/** One request to the real connector here, as an LLM's app sends it. */
+const ask = async (url, key, method, params) => { const r = await fetch(`${url}/mcp/${key}`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), t = await r.text(); return JSON.parse(t.startsWith("{") ? t : t.split("\n").find((l) => l.startsWith("data:")).slice(5)); };
+async function firstFile(page, url) {
+  await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+  await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(await (await fetch(`${url}/files/invoices.csv`)).text()) });
+  await graph(page).waitFor();
+}
+
+export const clickJourneys = ({ intuitPage }) => [
+  {
+    surface: "app", name: "click-quickbooks", says: "a new client presses Connect QuickBooks, says yes, and the map of their own business is the next thing on the screen, with what is missing under it",
+    world: { quickbooks: true, fresh: true },
+    async go({ page, url, world, check, shot }) {
+      await intuitPage(page, url, world.app);
+      await page.goto(url, { waitUntil: "load" });
+      await page.locator("[data-books-go]").waitFor();
+      const first = await wordsOf(page);
+      check("Connect QuickBooks is the page's one filled button", (await filled(page)).join("|") === "Connect QuickBooks", (await filled(page)).join("|"));
+      check("the file box stands under it, and storage and a database are not offered", await page.evaluate(() => { const a = document.querySelector("[data-books-go]").getBoundingClientRect(), b = document.querySelector(".ow-drop").getBoundingClientRect(); return b.top >= a.bottom && b.bottom <= innerHeight; }) && !/S3|Postgres|Other ways/.test(first), first);
+      check("nothing to connect an LLM with before there is a map", (await page.locator("[data-llm]").count()) === 0, first);
+      check("no dash, no exclamation mark", !RULES.test(first), first.match(RULES)?.[0]);
+      await atBoth(page, (w) => shot(`first-${w}`));
+      await page.click("[data-books-go]");
+      await page.locator("text=Yes, connect").waitFor();
+      const from = Date.now();
+      await page.click("text=Yes, connect");
+      await graph(page).waitFor();
+      const took = ((Date.now() - from) / 1000).toFixed(1);
+      console.log(`     from the yes at Intuit to the map: ${took} s`);
+      const said = await wordsOf(page);
+      check("their own customers are on the screen, with no other press", /QuickBooks Test|Juniper Test|Harrow Test/.test(said), said.slice(0, 600));
+      check("no list is offered", !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
+      check("no dash, no exclamation mark", !RULES.test(said), said.match(RULES)?.[0]);
+      await mapSeen(page, { check, shot, name: "map" });
+    },
+  },
+  {
+    surface: "app", name: "click-file", says: "a new client drops one file, and the map of their own business is the next thing on the screen, with what is missing under it",
+    world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      await page.goto(url, { waitUntil: "load" });
+      await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      check("where QuickBooks is not on offer the file button is the filled one", (await page.locator(".ow-file.is-main").count()) === 1 && (await page.locator("[data-books-go]:visible").count()) === 0, (await filled(page)).join("|"));
+      const text = await (await fetch(`${url}/files/invoices.csv`)).text(), from = Date.now();
+      await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(text) });
+      await graph(page).waitFor();
+      const took = ((Date.now() - from) / 1000).toFixed(1);
+      console.log(`     from the file dropped to the map: ${took} s`);
+      const said = await wordsOf(page), rows = page.locator("[data-missing] [data-gap-row]");
+      check("what is missing is under the map, each with Build it", (await rows.count()) > 0 && (await page.locator("[data-missing] [data-gap-build]").allInnerTexts()).filter(Boolean).every((t) => t === "Build it"), said);
+      check("each button says which it is, to somebody who hears the page", (await page.locator("[data-missing] [data-gap-build]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label")))).every((t) => /^Build it: .{5,}/.test(t)), "no name");
+      check("one button on the screen is filled", (await filled(page)).length === 1, (await filled(page)).join("|"));
+      check("no list is offered", !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
+      check("no dash, no exclamation mark", !RULES.test(said), said.match(RULES)?.[0]);
+      await mapSeen(page, { check, shot, name: "map" });
+      await shot("whole", { fullPage: true });
+    },
+  },
+  {
+    surface: "app", name: "click-build", says: "Build it pressed with no LLM connected opens the connection in that place; its first call hands the same gap over by itself, with nothing pressed or typed again",
+    world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      await noted(page);
+      await page.goto(url, { waitUntil: "load" });
+      check("before there is a map, nothing in the bar about an LLM", (await page.locator("[data-llm]").count()) === 0, "there");
+      await firstFile(page, url);
+      const bar = page.locator("[data-llm]"), row = page.locator("[data-missing] [data-gap-row]").first(), give = row.locator("[data-give]"), dialog = page.locator("[data-mcp-dialog]");
+      check("from the map on, the bar offers it, as an outline", (await bar.innerText()) === "Connect your LLM" && !(await bar.evaluate((b) => b.matches(".ow-yes, .ws-btn-1"))), await bar.innerText());
+      const title = await row.locator("h3").first().innerText();
+      let presses = 0;
+      const press = async (at) => { presses += 1; await at.click(); };
+      await press(row.locator("[data-gap-build]"));
+      await give.waitFor();
+      const before = await give.innerText();
+      check("in that gap's own place: connect, with the one line under it", /Connect your LLM\s+Claude, ChatGPT or another AI you already use\. The building runs on your own plan\./.test(before), before);
+      check("it is the one filled button on the screen", (await filled(page)).join("|") === "Connect your LLM", (await filled(page)).join("|"));
+      await atBoth(page, async (w) => { await give.waitFor(); await give.scrollIntoViewIfNeeded(); await shot(`pressed-${w}`); });
+      await press(give.locator("[data-mcp-open]"));
+      const code = dialog.locator(".mcp-step:visible .mcp-code").first();
+      await code.waitFor();
+      const panel = await dialog.innerText(), key = (await code.innerText()).match(/mcp\/([\w-]+)/)?.[1] ?? (await code.innerText()).match(/Bearer ([\w-]+)/)?.[1];
+      check("it says which LLM we have built with, and asks for no login", /Claude is the one we have built with\. We have not built with the others yet\./.test(panel) && !/sign in|log in|your password/i.test(panel) && (await dialog.locator("input[type=password], input[type=email]").count()) === 0, panel);
+      check("no dash, no exclamation mark", !RULES.test(panel), panel.match(RULES)?.[0]);
+      await atBoth(page, (w) => shot(`connect-${w}`));
+      await press(dialog.locator(".mcp-step:visible [data-mcp-copy]").first());
+      check("what was copied is the whole of it", (await page.evaluate(() => window.copied)) === (await code.innerText()) && /\n/.test(await code.innerText()), await page.evaluate(() => window.copied));
+      // pasted: their LLM says hello, which is its first call
+      const hello = await ask(url, key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } });
+      check("their LLM reaches Hubricon", Boolean(hello.result), JSON.stringify(hello).slice(0, 300));
+      const from = Date.now();
+      await give.locator("[data-mcp-copy]").waitFor();
+      console.log(`     from its first call to the gap handed over: ${((Date.now() - from) / 1000).toFixed(1)} s; Build it to connected: ${presses} presses, the last a copy, and one paste`);
+      check("the panel closed by itself and the same place hands the same gap over", !(await dialog.evaluate((d) => d.open)) && (await row.locator("h3").first().innerText()) === title && (await give.locator("[data-mcp-copy]").getAttribute("data-mcp-copy")).includes(title), await give.innerText());
+      check("it says plainly that their LLM builds it", /Paste this to your own Claude or other LLM\. It builds it on your files/.test(await give.innerText()), await give.innerText());
+      check("the bar says it is connected, in plain words", /^Your LLM/.test(await bar.innerText()) && (await bar.evaluate((b) => b.matches(".is-on:not(.is-quiet)"))), await bar.innerText());
+      await atBoth(page, async (w) => { await give.locator("[data-mcp-copy]").waitFor(); await give.scrollIntoViewIfNeeded(); await shot(`handed-${w}`); });
+      await give.locator("[data-mcp-copy]").click();
+      const request = await page.evaluate(() => window.copied);
+      check("the request is the gap's own words with the number it is kept under", request.includes(title) && /\(Hubricon request [\w-]+\)/.test(request), request);
+      check("and it says what happens next", /Copied\. Paste it to your LLM\. What it builds shows up here\./.test(await give.innerText()), await give.innerText());
+      await bar.click();
+      check("the bar opens the same panel, with its state and how to change it or turn it off", /Connected\./.test(await dialog.innerText()) && (await dialog.locator("[data-mcp-make]").isVisible()) && (await dialog.locator("[data-mcp-off]").isVisible()), await dialog.innerText());
+      await atBoth(page, (w) => shot(`connected-${w}`));
+      page.on("dialog", (d) => d.accept());
+      await dialog.locator("[data-mcp-off]").click();
+      await page.waitForFunction(() => document.querySelector("[data-llm]")?.textContent.trim() === "Connect your LLM");
+      await dialog.locator("[data-mcp-close]").click();
+      check("turned off, it is offered again", (await bar.innerText()) === "Connect your LLM", await bar.innerText());
+      // said in their own words, the same way on
+      await page.locator("[data-gap-words]").fill("I keep who is allowed on which press on a whiteboard");
+      await page.locator("[data-gap-form] button[type=submit]").click();
+      await page.locator("[data-give]", { hasText: "whiteboard" }).first().waitFor();
+      await shot("said");
+      const { gaps } = (await world.app.store.inputs(world.app.id)).setup;
+      check("both are kept in their words", gaps.length === 2 && gaps.some((g) => /whiteboard/.test(g.words)), JSON.stringify(gaps));
+    },
+  },
+  {
+    surface: "app", name: "click-nothing-ready", says: "no screen of the app and no answer of the connector offers a ready-made list; Today, Build and a gap's own screen each have Build it, to the owner's own LLM",
+    world: { builder: true },
+    async go({ page, url, world, check, shot }) {
+      const text = async (hash) => { await page.goto(`${url}/?${encodeURIComponent(hash)}#${hash}`, { waitUntil: "load" }); await page.waitForSelector(".ow-app[data-room]"); await page.waitForTimeout(400); return wordsOf(page); };
+      const none = (what, said) => check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
+      none("Today", await text("home"));
+      const today = page.locator("[data-tp-right] [data-gap-build]");
+      await page.locator("[data-td-row]").first().click();
+      await today.waitFor();
+      check("a gap on Today has Build it, and says which", (await today.innerText()) === "Build it" && /^Build it: ./.test(await today.getAttribute("aria-label")), await today.innerText());
+      await atBoth(page, (w) => shot(`today-${w}`));
+      await today.click();
+      await page.locator("[data-tp-right] [data-give]").waitFor();
+      await shot("today-pressed");
+      const words = "It takes me two days to quote from a customer's drawings";
+      none("Build", await text("built"));
+      await page.locator("[data-gap-words]").fill(words);
+      await page.locator("[data-gap-form] button[type=submit]").click();
+      await page.locator("[data-near-screen] [data-give]").waitFor();
+      const near = await wordsOf(page);
+      none("what they said, on its own screen", near);
+      check("it holds their words and one way on", near.includes(words) && (await page.locator("[data-near-screen] .ow-yes:visible").count()) === 1, near);
+      await atBoth(page, (w) => shot(`said-${w}`));
+      none("Build with it in", await text("built"));
+      const row = page.locator('[data-built-row][data-state="plan"]', { hasText: words });
+      check("its row in Build has Build it", (await row.locator("[data-gap-build]").innerText()) === "Build it", await row.innerText());
+      await atBoth(page, (w) => shot(`build-${w}`));
+      await row.locator("[data-gap-build]").click();
+      await page.locator("tr.gv-tr [data-give]").waitFor();
+      await shot("build-pressed");
+      for (const at of ["business", "business?shape=1", "business?q=running+low", "business?q=who+has+gone+quiet", "business?build=Running+low", "business?tool=Past+due+invoices", "business?app=new&words=Which+machines+are+down", "wiring"]) none(at, await text(at));
+      // the same through the connector, as an owner's LLM asks
+      const { key } = await page.evaluate(async () => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "key" } }) }); return { key: JSON.stringify(await r.json()).match(/mcp\/([\w-]+)/)[1] }; });
+      const hello = await ask(url, key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } }), tools = await ask(url, key, "tools/list", {}), use = async (name, args) => JSON.stringify(await ask(url, key, "tools/call", { name, arguments: args }));
+      for (const [what, said] of [["the connector's own rules", JSON.stringify(hello)], ["its tools", JSON.stringify(tools)], ["describe", await use("describe", {})], ["map, to build", await use("map", { build: true })]]) check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
+      for (const name of ["try_list", "keep_list"]) for (const args of [{ asked: "what is running low" }, { asked: "who went quiet", recipe: "gone_quiet" }, { asked: "who went quiet", name: "Gone quiet" }]) {
+        const said = await use(name, args);
+        check(`${name} takes no list by ${args.recipe ? "a recipe" : "words alone"}`, /"isError":true|"error"/.test(said) && !READY_MADE.test(said.replace(/no ready-made lists/g, "")), said.slice(0, 300));
+      }
+      check("nothing waits for a yes and nothing was turned on", (await world.app.store.proposals(world.app.id)).length === 0, "something waits");
+    },
+  },
+];

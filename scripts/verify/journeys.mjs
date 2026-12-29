@@ -25,6 +25,7 @@ import { inventedList } from "../trial/teams.mjs";
 import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
 import { ABOUT_WORDS, BUILD, openNear } from "./journeys_build.mjs";
+import { clickJourneys } from "./journeys_click.mjs";
 import { TODAY } from "./journeys_today.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
@@ -761,23 +762,6 @@ await context.setOffline(true);
       await shot("off");
     },
     allow: [/422/],
-  },
-  {
-    surface: "app", name: "quickbooks-first-day", says: "a new client connects QuickBooks instead of sending a file, and is on the next part of setup",
-    world: { quickbooks: true, fresh: true },
-    async go({ page, url, world, check, shot }) {
-      await intuitPage(page, url, world.app);
-      await page.goto(url, { waitUntil: "load" });
-      await page.locator("[data-ways-first] [data-books-go]").waitFor();
-      check("the file box is still there, with the page's one filled button", (await page.locator(".ow-file.is-main").count()) === 1, await page.locator(APP).innerText());
-      await shot("offered");
-      await page.click("[data-books-go]");
-      await page.click("text=Yes, connect");
-      await page.locator("[data-read]").waitFor();
-      await page.click("[data-read] > summary");
-      check("their own customers are in what was read", /QuickBooks Test|Juniper Test|Harrow Test/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
-      await shot("map");
-    },
   },
   {
     surface: "app", name: "connect-business", says: "every way in stands on one screen, and an owner connects a database by saying which of the tables found to read (switched on for this journey only)",
@@ -3416,6 +3400,7 @@ await context.setOffline(true);
       await shot("heard");
     },
   },
+  ...clickJourneys({ intuitPage }),
   ...BUILD,
   ...TODAY,
   ...TOGETHER,
