@@ -38,6 +38,6 @@ export function runGaps({ company, seed, days = [0, 28, 56, 84, 112, 140] }) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const i = process.argv.indexOf("--seeds"), seeds = (i > 0 ? process.argv[i + 1] : "101,202,303").split(",").map(Number);
   const all = Object.values(COMPANIES).flatMap((company) => seeds.flatMap((seed) => runGaps({ company, seed })));
-  for (const [kind, l] of Map.groupBy(all, (g) => g.kind)) { const j = l.filter((g) => g.truth != null), o = l.filter((g) => g.offered); console.log(`${kind.padEnd(13)} raised ${String(l.length).padStart(4)} | true ${j.length ? `${Math.round((100 * j.filter((g) => g.truth).length) / j.length)}%` : "not judged here"} | a list offered on ${o.length}`); }
+  for (const [kind, l] of Map.groupBy(all, (g) => g.kind)) { const j = l.filter((g) => g.truth != null); console.log(`${kind.padEnd(13)} raised ${String(l.length).padStart(4)} | true ${j.length ? `${Math.round((100 * j.filter((g) => g.truth).length) / j.length)}%` : "not judged here"}`); }
   const mornings = seeds.length * 6 * Object.keys(COMPANIES).length; console.log(`${(all.length / mornings).toFixed(1)} gaps a morning over ${mornings} mornings`);
 }
