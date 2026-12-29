@@ -295,7 +295,7 @@ turns software on.
 
 | Tool | What it does |
 |---|---|
-| `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done |
+| `build_guide` | How to write a piece: this contract, the parts kit, the look, two examples, what can't be done. It has Claude ask for a picture of what they use now, say first where their sources don't match, set its own pictures beside theirs, and check everything again when the request changes partway |
 | `software_list`, `software_read` | What this business has, and the files of any version, exactly as they are. `find` searches them all and gives each line with its number and the lines round it; `line` gives a part of one |
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, the headings over its lines where it is in sections, each table on it and the same table read across, the settings beside it, and the boxes that don't belong with their column. No other line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once (`all: true` changes every place). Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
