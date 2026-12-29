@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleBook } from "../../lib/book.js";
+import { memoryBuilt } from "../../lib/built/store.js";
 import { bookMail, bookingConfig } from "../../lib/book_mail.js";
 import { memoryCaller } from "../../lib/caller_data.js";
 import { meetToken, readMeetToken } from "../../lib/meet_token.js";
@@ -78,9 +79,9 @@ export async function siteWorld() {
   return { url: `http://127.0.0.1:${server.address().port}`, store, mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }
 
-/** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. */
-export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, database = false, papers = false, today = null, fresh = false } = {}) {
-  const app = await appOf({ key, day, folder, quickbooks, database, papers, today, fresh, slips: !papers });
+/** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. builder: whether their own Claude may write software in it (lib/built/live.js), off as it is on the live site; sharing: whether staff may open that. */
+export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, database = false, papers = false, today = null, fresh = false, builder = false, sharing = false } = {}) {
+  const app = await appOf({ key, day, folder, quickbooks, database, papers, today, fresh, slips: !papers, built: builder ? memoryBuilt(undefined, { sharing }) : null });
   const { server, url } = await listen(app, 0);
   return { url: url.replace(/\/$/, ""), app, mails: app.mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }

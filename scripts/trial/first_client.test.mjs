@@ -130,9 +130,9 @@ step("the next week's file and the hourly pass reach every client, and alerts go
   await deliverPushes({ store, env: ENV, now: now(), fetchFn: resend });
 });
 
-/** What the owner's own Claude and the app answer with, with the software it writes switched as the setting says. */
+/** What the owner's own Claude and the app answer with, with the software it writes switched as the setting says, and shared with staff (lib/built/alone.test.mjs has it for the owner alone). */
 const software = async (setting, db = pg.db) => {
-  const env = { ...ENV, ...(setting ? { OWNER_SOFTWARE: setting } : {}) }, told = [], built = await liveBuilt({ env, db, seen: new Map(), tell: (l) => told.push(l) });
+  const env = { ...ENV, ...(setting ? { OWNER_SOFTWARE: setting, OWNER_SOFTWARE_SHARING: "on" } : {}) }, told = [], built = await liveBuilt({ env, db, seen: new Map(), tell: (l) => told.push(l) });
   const as = (path, body) => ask(path, body, (r) => handleOwner(r, { env, db: pg.db, built, makeStore: () => supabaseStore(pg.db), makeStripe: () => stripe, now }));
   const r = await (await as("/api/owner", { mcp: { do: "key" } })).json();
   const rpc = async (method, params = {}) => (await (await handleMcp(new Request(r.mcp.link.replace("/mcp/", "/api/mcp?k="), { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }), { env, makeDb: () => pg.db, built, now })).json());

@@ -12,6 +12,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { checkManifest } from "../../lib/built/manifest.js";
 import { ontologyOf } from "../../lib/ontology.js";
+import { newStore } from "../trial/built_stores.mjs";
 import { appOf, listen } from "../trial/serve.mjs";
 import { pdfPages } from "./pdf_text.mjs";
 import { openBrowser } from "./verify.mjs";
@@ -22,7 +23,7 @@ const LEAK = () => `http://127.0.0.1:${sink.address().port}`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 before(async () => {
-  app = await appOf({ key: "ashgrove" }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, "");
+  app = await appOf({ key: "ashgrove", built: newStore() }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, "");
   map = ontologyOf(await app.store.inputs(app.id)); hits = []; at = 0;
   sink = http.createServer((q, r) => { hits.push(q.url); r.writeHead(200, { "access-control-allow-origin": "*", "content-type": "text/html" }); r.end("got"); });
   await new Promise((r) => sink.listen(0, "127.0.0.1", r));

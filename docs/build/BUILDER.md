@@ -21,7 +21,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, title, properties, links, sheet }`. `title` is the text property that Today and reminders call a thing by, where that says more than its key; `software_check` asks for one where they would say "Renewal 27". A link may be to its own kind, but not by its key. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) A link holds the name of what it names: a save that puts a key there is refused, with the name to send |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
-| `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
+| `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse`. Nobody yet, whatever it says: section 3 |
 | `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. A condition can set two properties of the thing beside each other, `value: { property }`: where either is empty it doesn't hold. A total's own `where` takes that too. It may rest on who entered it, the day, and who signed and when. On Today once the piece is on, for as long as it is so (section 11) |
 | `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
 | `rules` | Up to 20 things that may never be so, `{ kind, never, say, ask }`, held by the server on every road in (below) |
@@ -133,6 +133,14 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **A draft can read what another draft keeps.** The one it needs goes on first. Two that each need the other are refused.
 
 ### Who may open it
+
+**For now, the owner and nobody else.** One setting decides, `OWNER_SOFTWARE_SHARING` beside `OWNER_SOFTWARE` in `lib/built/live.js`, and anything
+but exactly `on` is off. While it is off the store itself hands out every piece and every version with nobody in it but the owner (`ownerOnly` in
+`lib/built/alone.js`), so an older version, a manifest that names a role, somebody let in on an earlier day or a reminder chosen for the office lets
+nobody in: the door lists nothing for staff, answers 404 to every other call of theirs, and no alert is written for them. The owner is asked and told
+nothing about staff or who may see the money, their Claude's guide names no role, and what it writes about roles anyway is left out, which it is told.
+Turned on later, nothing written meanwhile opens by itself: a new version has to say who, and the owner is asked then. `lib/built/alone.test.mjs` goes
+through the real route as a manager, sales, office and warehouse with it off. All that follows is built, tested, and holds once it is on.
 
 - `open_to`, checked at every open and every call, because a person's role can change.
 - **A piece that can read money and may change anything is closed by itself to every person who may not see that money.** The rule is about
@@ -292,8 +300,9 @@ network, pop-ups, downloads, forms or way to move the page around it. What it pr
 - **A look-alike** (`lib/built/posing.js`). A box or words for a password, a passcode or a card, and Hubricon in a name, a heading or the words of the
   code, are refused at write in plain words, look-alike letters included. One made of drawn shapes can't be recognised: the line that says who
   wrote it is what stands against that.
-- **A draft is never run on a page where something else runs**, one that is on or another draft. The writer is told it wasn't run, and
-  the owner is offered to open it.
+- **While software may be shared (`OWNER_SOFTWARE_SHARING=on`), a draft is never run on a page where something else runs**, one that is on
+  or another draft: staff may read what one of them holds. The writer is told it wasn't run, and the owner is offered to open it. While it is
+  the owner's alone there is nobody to keep one piece's figures from, so a check runs beside whatever is open, in its own closed frame, out of sight.
 - The page never acts on anything the frame says but the calls in section 3 and a description of what is on the screen, for paper. Turning on, taking out and putting back are presses
   outside the frame.
 
@@ -313,7 +322,7 @@ turns software on.
 | `software_sheets` | The spreadsheets the owner handed over for this: headings, what each column holds, how many lines, the words of a short list, the headings over its lines where it is in sections, each table on it and the same table read across, the settings beside it, and the boxes that don't belong with their column. No other line of one |
 | `software_write` | A new draft or a new version of one: whole files, or edits whose old text occurs once (`all: true` changes every place). Files with something wrong aren't a version: they are held, and an edit mends them. With `asked`, the owner's request goes with it word for word; `asked` alone keeps a later request and makes no version |
 | `software_examples` | Puts made-up lines into a draft, marked as examples, or takes them all away: at most 40 at a time and 100 in a piece. Nothing the owner entered is touched, and it is refused where there is no draft |
-| `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for the open Build screen to run that version |
+| `software_check` | Checks the files, says when each reminder would go on what is really entered, then waits up to 45 seconds for a page of Hubricon the owner has open to run that version |
 
 What `software_check` gives back: errors, refused calls, what was drawn as text, anything that doesn't fit (wider than the screen, columns
 and buttons past the edge of a table that rolls sideways, words cut off in their box; at 1,280 px too when their window is wider), each written check
@@ -328,7 +337,7 @@ answer, so nothing in it can close them and pass for ours. **A look** is a check
 really in the draft, the lines of a brought in sheet with their `as_written` and what other pieces keep, and gives the whole screen back as it left it. So a
 second tab, or a rule on the owner's own lines, can be seen by whoever wrote it. Like a check it keeps nothing. What is cut off or too wide is said of each
 check too, and `software_sheets` says how long the longest words of a column are, so a check can be written with names that long. With no screen open it says the piece has not been run, and with another piece on the open
-screen it names that one. A check can read an entry's history. A thrown rule comes first, under "To put right".
+screen while software may be shared it names that one. A check can read an entry's history. Code that broke and checks that failed come first, under "To put right"; what doesn't fit or was refused stands under "Worth a look".
 
 **A figure that goes stale** (`lib/built/stale.js`). The guide has their Claude ask of each figure and word what later makes it untrue, and write a check that does it and reads the figure again. The frame notes, for each check,
 the kinds it changed once it had looked or kept something, and the days before today it kept, each only if it looked again after. `software_check` then says, in a plain line and never as a fault: that no check
@@ -350,24 +359,30 @@ changed. What the owner reads as "You typed this in Build" is the kept Build ent
 
 - **Their Claude answers it in `answers.json`**, a file of the version: each thing asked, quoted in the owner's own words, with one of `how` and the name of the
   check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.
-- **The server looks at what can be looked at.** Each quote stands in the request. Nothing of the request is left without a line, but for small words. A quote that
-  takes in several things at once has to be taken apart. Each named check is in the manifest, ended well in the last run of this version, and set something from the screen or from hub beside something else.
-- **An answer has a place** (`lib/built/claims.js`). `in` on a line names where the thing is kept or shown: a property (`batch.mixed_by`), "today",
-  "reminders", "rules", or words on the screen. It is looked for in the manifest and in what the last run wrote and drew (`report.wrote`, `report.shown`: what the
-  piece's own form saved, not what a check saved itself). A name the owner used and the piece has nowhere is said, unless `called` says what it goes by there
-  or why it has none. Two answers that can't both be so are set beside each other until `both` says how. Words like "never" and "only" in what a piece says of
-  itself need a rule or a role behind them. A box of the owner's sheet that says something odd needs a line in `odd`: how the piece takes it, or
-  what to ask. Only a sheet this piece names more columns of than any other piece is asked about (`sheetsFor`), and two answers are set beside each other only where they share more than one word. These read words, and can be wrong both ways: they send their Claude back to look, and the owner is told what stayed open.
-- **Nine questions are asked of every piece**, whatever it is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
-  says, what is closed, all about one thing, what a printed page belongs to, three times the size, what the lists of choices leave out, a mistake. Each is answered yes, no or doesn't apply, in a line.
-- **Until all of that holds, `software_check` says NOT FINISHED** and what is open. It says the same when the piece could not be run.
-- **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, what nothing is said about, then what it does with how its check went,
-  then each answer among the eight that has a no in it, in whatever words, uncut; the rest open with a press. It is marked as their Claude's own account. Open lines never stop the owner.
+- **Only what is certain says a piece isn't finished** (`stopsOf` in `lib/mcp/software.js`): its code broke, or a check of theirs failed. A draft that was never run is said to be
+  just that, and one that reads or adds what doesn't exist never becomes a version. Everything else `software_check` gives is worth a look and stops nothing.
+- **What is read out of words is advice** (`tips` in `lib/built/asked.js`): a quote that isn't in the request, a sentence of it no line touches, a check nobody wrote, a box of the
+  owner's sheet unlike the rest of its column (only of a sheet this piece names more columns of than any other, `sheetsFor`). It goes to their Claude once, never holds a piece up, and
+  the owner never sees it. Until 2026-12-29 we also guessed whether a word of the request stood on the screen, whether two sentences were about one thing, and whether a "never"
+  had a rule behind it. Two real pieces were held up by those guesses and none was right, so they are gone.
+- **Nine questions are put to their Claude with the first version**, whatever the piece is for (`GENERAL`): totals, what a later change does to what was signed, what an untouched part of a form
+  says, what is closed, all about one thing, what a printed page belongs to, three times the size, what the lists of choices leave out, a mistake. Each may be answered yes, no or doesn't apply, in a line. One left out is nobody's fault.
+- **Before Turn it on the owner reads "What you asked for"**: what can't be done, what isn't yet, then what it does with how its check went, then each of the nine
+  answered no; the rest open with a press. It is marked as their Claude's own account, and it never stops them.
 - **What this can't see**: whether a check is a good one, whether an answer is true, and whether the words passed on by their Claude are all the owner said.
 
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
 `lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Build
 while the welcome is still up.
+
+**Any page of theirs runs a check** (`mountMade` in `assets/made.js`). Every page of the owner's looks every 5 seconds for a check their Claude asked for (every 2 on
+a piece's own page), and runs it out of sight at the width a piece's own page has. What they have open, and what they were typing in it, stays as it was. A browser too old to close the frame runs nothing.
+
+**What they asked for in Build, and the software for it** (`lib/built/requests.js`). What they type in Build is kept, and with software on there is one way from there:
+"Copy for your Claude" gives their words with "(Hubricon request id)" under them, says how to connect a Claude that isn't, and "Start from a spreadsheet" leads to the page that takes
+one. `software_write` takes that id as `request`, and `build_guide` lists the requests nothing answers yet. An id we don't know is kept out and never refused. A
+request whose very words stand in what the piece was asked is tied too. Build then shows the row as a draft or as running, with a link. Where neither happened,
+the piece's page asks "Did you ask for this in Build?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
 
 ## 6. Turning it on, putting it back, and when it breaks
 
@@ -402,7 +417,8 @@ builder test that keeps something again over a throwaway Postgres (`scripts/tria
 **Off on the live site.** `lib/built/live.js` decides, by one setting: `OWNER_SOFTWARE`, in Vercel. Anything but `on` is off, and then the
 connector has no tool for it, the app has no door and no screen for it, and `/built-frame` answers 404. A deploy may come before the tables do:
 `on` without them stays off, nothing else in the app changes, no owner is told anything, and Hagen is told in one line in the site's log and by the
-check in Argo's room on his own page. Once they are there it comes on within a minute.
+check in Argo's room on his own page. Once they are there it comes on within a minute. `OWNER_SOFTWARE_SHARING`, beside it, says whether anybody but
+the owner may open what is there: off (section 3).
 
 ### The tables
 
@@ -451,6 +467,9 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **In a piece** (`lib/built/sheet.js`, `lib/built/sheet_door.js`, `assets/made-sheet.js`): "Bring in a spreadsheet" beside a draft or one that
   is on takes a file, or lines pasted. What would be kept is shown line by line, with what can't be read and what is left out. One press keeps
   it, in one save.
+- **A total its lines don't add up to** (`sumsOff` in `lib/built/sheet_lines.js`): the owner is told on the page that takes the sheet and when it is brought in, and their Claude in
+  `software_sheets` and `software_check`: "Line 5 says 116 under Hours. The lines above it come to 103.5." Each total is held to the lines since the total before it, since any heading over
+  it, and all of them; one that is a count or an average of them, or whose column has a box that can't be read, is let be.
 - **Before a piece exists**, the owner puts the sheet on the page where new software opens (`piece=new`). `software_sheets` then tells their Claude its
   shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
   A piece offers only the ones it could be filled from, by their headings.
@@ -593,7 +612,7 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   and limits are as they were.
 - **One alert a person a morning**, however many there are: the count, and the first few. The outbox holds no name and no words. They are worked out as
   it is sent, when the piece, the thing, the person, their role and their sight of money are all asked again. Nothing left to say is nothing sent.
-- **Who hears.** The owner as an alert or an email, anybody else by email only. Never somebody who can't open the piece, or may not see money that the rule,
+- **Who hears.** While software is the owner's alone (section 3), the owner, who can stop one with a tick. With sharing on: the owner as an alert or an email, anybody else by email only. Never somebody who can't open the piece, or may not see money that the rule,
   its conditions or its words rest on: they get nothing, and not a vaguer line. Somebody who has never signed in gets no email, and Turn it on says so. The owner is told
   on Today when nobody hears one.
 - **A number its writer typed** into `says`, or a limit (`over`), reaches only people who see both costs and prices, unless it is plainly a count of days, weeks

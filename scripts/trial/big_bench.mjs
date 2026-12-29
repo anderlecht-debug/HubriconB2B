@@ -106,13 +106,14 @@ export function asSent(body) {
   const text = JSON.stringify(body);
   return text.length > 1_000_000 ? { type: "application/gzip", body: gzipSync(text) } : { type: "application/json", body: text };
 }
-export async function bigApp({ lines = 120_000, now = () => new Date(`${TODAY}T16:00:00Z`) } = {}) {
+/** builder: whether the owner's own Claude may write software here (lib/built/live.js). */
+export async function bigApp({ lines = 120_000, builder = true, now = () => new Date(`${TODAY}T16:00:00Z`) } = {}) {
   const files = bigFiles({ lines });
   const user = { id: "0f6d5a7e-1c2b-4d3e-8f90-a1b2c3d4e5f6", email: "owner@invented.example" };
   const db = fakeDb({ clients: [{ id: ID, company_name: "Invented Supply", contact_name: "Marcus", retainer_started_at: `${TODAY}T10:00:00Z` }], client_users: [{ user_id: user.id, client_id: ID, role: "owner" }] }, { users: [user] });
   const signIn = memorySignInStore({ users: db.users }), store = memoryStore({ clients: { [ID]: {} } });
   const cookie = (await startSession(signIn, { userId: user.id, now: now() })).cookie.split(";")[0];
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" }, built = { store: memoryBuilt(), cache: keptBy(), limiter: null };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory" }, built = builder ? { store: memoryBuilt(), cache: keptBy(), limiter: null } : null;
   const ask = async (method, query = "", body = null) => {
     const sent = body && asSent(body);
     const r = await handleOwner(new Request(`https://hubricon.com/api/owner${query}`, { method, headers: { cookie, origin: "https://hubricon.com", "sec-fetch-site": "same-origin", ...(sent ? { "content-type": sent.type } : {}) }, ...(sent ? { body: sent.body } : {}) }),

@@ -9,7 +9,7 @@ or a mock until it arrives.
   fourteen empty tables and their functions, only the server may read them, and running it twice does no harm. To see it took:
   `select count(*) from pg_tables where schemaname = 'public' and tablename like 'built\_%'` says 14. (2) In Vercel, Production, set `OWNER_SOFTWARE` to
   `on` and redeploy. Your page's check of what is live then says "Software an owner's own AI writes" is on. Done the other way round it simply stays off until
-  the tables are there. To switch it off again, take the setting away and redeploy: what was entered stays · unblocks the first client's Claude writing
+  the tables are there. It opens for the owner alone: leave `OWNER_SOFTWARE_SHARING` unset for this release. To switch it off again, take the setting away and redeploy: what was entered stays · unblocks the first client's Claude writing
   their software. Until then every owner's app is as it was
 - [ ] Teams of callers (2026-12-22, your words "it has to be easy for the lead to get access and to segment 300 numbers per
   day to each employee"). Done on your yes, 2026-12-22: `supabase/migrations/20261222000003_call_teams.sql` is applied to

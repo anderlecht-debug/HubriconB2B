@@ -6,6 +6,7 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { checkManifest } from "../../lib/built/manifest.js";
 import { ontologyOf } from "../../lib/ontology.js";
+import { newStore } from "../trial/built_stores.mjs";
 import { appOf, listen } from "../trial/serve.mjs";
 import { openBrowser } from "./verify.mjs";
 import { pdfPages as drawn } from "./pdf_text.mjs";
@@ -15,7 +16,7 @@ const pdfPages = (pdf) => drawn(pdf).map((x) => ({ ...x, text: x.text.normalize(
 
 let app, server, url, browser, map, at = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, ""); map = ontologyOf(await app.store.inputs(app.id)); browser = await openBrowser({ args: [] }); });
+before(async () => { app = await appOf({ key: "ashgrove", built: newStore() }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, ""); map = ontologyOf(await app.store.inputs(app.id)); browser = await openBrowser({ args: [] }); });
 after(async () => { await browser?.close(); server?.closeAllConnections?.(); server?.close(); });
 
 /** A piece open on the screen, with the browser's print window counted and not shown: what would be on paper when it opened is kept in window.printed. */

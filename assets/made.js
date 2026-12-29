@@ -8,13 +8,20 @@ import { markPaper, saidYes } from "/assets/made-paper.js";
 
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
 const ITS = ["asked", "undeclared"];
-const LOST = "The connection dropped. Try it again.", LOOK = 2000;
+const LOST = "The connection dropped. Try it again.", LOOK = 2000, AWAY = 5000;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
 const hash = (p) => `#business?${new URLSearchParams(p)}`;
 const flag = (id) => ({ key: `hub-made-${id}`, get() { try { return sessionStorage.getItem(this.key); } catch { return null; } }, set(v) { try { if (v) sessionStorage.setItem(this.key, v); else sessionStorage.removeItem(this.key); } catch { /* a private window */ } } });
 
-export function mountMade({ api, signin }) {
+/** Why this browser can't keep a piece closed in, or null. Before 152 Chrome, and Edge with it, knocks at an address a frame sends itself to before it refuses it, and the name alone can carry words out. */
+function loose() {
+  if (!window.trustedTypes) return "This browser can't keep your software closed in. Open it in a current Chrome, Edge or Safari.";
+  const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); return chromium && Number(chromium.version) < 152 ? "This browser is too old to keep your software closed in. Update it, then open this again." : null;
+}
+
+/** builds(): whether their own Claude may write software here and is connected, so a check of it may be asked for on any page they have open. */
+export function mountMade({ api, signin, builds = () => false }) {
   let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {};
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); return r; };
@@ -41,7 +48,7 @@ export function mountMade({ api, signin }) {
 
   // ── its reminders: what each says, who hears it, and when it next goes ──
   const dated = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC", ...(iso.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: "numeric" }) });
-  const WHEN = "Each goes out once, in the morning between 7 and noon where the business is: to you as an alert or an email, to anybody else by email. It is on Today as well.";
+  const WHEN = () => `Each goes out once, in the morning between 7 and noon where the business is: ${data.alone ? "as an alert or an email" : "to you as an alert or an email, to anybody else by email"}. It is on Today as well.`;
   /** picked(): who hears each now, and opened(): to whom the words of one with a number in it are opened, both only where that was changed here. hides(roles): the roles
    *  the money typed into it is hidden from, as the ticks beside this stand. */
   function remindBox() {
@@ -59,22 +66,22 @@ export function mountMade({ api, signin }) {
         const ticks = hid ? r.ticks ?? [] : [], cant = [...[...r.cant.filter((x) => !ticks.some((t) => t.id === x.id)), ...ticks.map((t) => ({ ...t, why: hid.has(t.role) ? t.hid : t.seen }))].filter((x) => !lets.some((l) => l.p.id === x.id)), ...lets.map(({ p, box }) => ({ ...p, why: box.checked ? p.waits : "may not see both costs and prices, and you haven't opened its number to them" }))].filter((x) => x.why), never = new Set(cant.filter((x) => x.why !== r.waits).map((x) => x.id));
         const shut = (id) => { const of = people.filter((p) => p.id === id || p.role === id); return of.length > 0 && of.every((p) => never.has(p.id)); };
         for (const { id, i_ } of boxes) { i_.disabled = shut(id); i_.checked = want.has(id) && !i_.disabled; }
-        why.replaceChildren(...[...(boxes.some((x) => x.i_.checked) ? [] : ["Nobody hears this one."]), ...cant.filter((x) => chosen(x) || shut(x.role)).map((x) => `${x.name} won't hear it: they ${x.why}.`)].map((x) => h("p", { class: "md-warn" }, x)));
+        why.replaceChildren(...[...(data.alone || boxes.some((x) => x.i_.checked) ? [] : ["Nobody hears this one."]), ...cant.filter((x) => chosen(x) || shut(x.role)).map((x) => `${x.name} won't hear it: they ${x.why}.`)].map((x) => h("p", { class: "md-warn" }, x)));
       };
-      const el = h("div", { class: "md-remind" }, h("p", {}, h("b", {}, r.said)), r.words ? h("p", {}, `Your Claude's words with it: ${quoted(r.words)}`) : null, r.unsure ? h("p", { class: "md-warn" }, "This may be a reminder you had before, changed, or a new one. Only you hear it until you choose who does.") : null,
+      const el = h("div", { class: "md-remind" }, h("p", {}, h("b", {}, r.said)), r.words ? h("p", {}, `Your Claude's words with it: ${quoted(r.words)}`) : null, r.unsure ? h("p", { class: "md-warn" }, `This may be a reminder you had before, changed, or a new one.${data.alone ? "" : " Only you hear it until you choose who does."}`) : null,
         h("p", {}, `${r.now ? `${r.now.toLocaleString("en-US")} to say on ${dated(r.first)}, in one alert${r.next.length ? `: ${list([...r.next.filter((x) => x.on === r.first).map((x) => quoted(x.name)).slice(0, 3), ...(r.now > 3 ? [`${(r.now - 3).toLocaleString("en-US")} more`] : [])])}` : ""}.` : `Nothing to say on ${dated(r.first)}.`}${soon.length ? ` Then ${soon.slice(0, 3).join("; ")}.` : ""}${near.length ? ` Now: ${near.slice(0, 3).join("; ")}.` : ""}`),
-        h("fieldset", { class: "md-pick md-who" }, h("legend", {}, "Who hears it?"), box("owner", "You"), roles.map((x) => box(x.id, x.name)), people.length ? h("details", { open: people.some((p) => r.to.includes(p.id)) }, h("summary", {}, "Somebody by name"), people.map((p) => box(p.id, p.name))) : null), held, why,
+        data.alone ? h("div", { class: "md-pick" }, box("owner", "Remind me of this")) : h("fieldset", { class: "md-pick md-who" }, h("legend", {}, "Who hears it?"), box("owner", "You"), roles.map((x) => box(x.id, x.name)), people.length ? h("details", { open: people.some((p) => r.to.includes(p.id)) }, h("summary", {}, "Somebody by name"), people.map((p) => box(p.id, p.name))) : null), held, why,
         r.empty.length ? h("p", { class: "md-none" }, `Nobody of yours is in ${list(r.empty)} yet.`) : null, r.notes.map((x) => h("p", { class: "md-none" }, x)));
       told(); again.push(told); return el;
     };
-    return { el: [h("p", {}, WHEN), data.reminders.map(one)], picked: () => Object.fromEntries(changed), opened: () => Object.fromEntries(open), hides: (roles) => { hid = new Set(roles); for (const f of again) f(); } };
+    return { el: [h("p", {}, WHEN()), data.reminders.map(one)], picked: () => Object.fromEntries(changed), opened: () => Object.fromEntries(open), hides: (roles) => { hid = new Set(roles); for (const f of again) f(); } };
   }
   /** On one that is on: its reminders, and who hears each. */
   function remindsBox() {
     if (data.draft || !data.reminders?.length) return null;
     const b = remindBox(), n = data.reminders.length;
-    return h("details", { class: "md-shut md-reminds" }, h("summary", {}, `${n === 1 ? "It has a reminder." : `It has ${n} reminders.`} `, h("span", {}, "Who hears, and when")), b.el,
-      h("div", { class: "md-acts" }, button("Save who hears", async () => { const { status, data: d } = await post({ do: "remind_to", piece: data.piece, to: b.picked(), open: b.opened() }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }, true)));
+    return h("details", { class: "md-shut md-reminds" }, h("summary", {}, `${n === 1 ? "It has a reminder." : `It has ${n} reminders.`} `, h("span", {}, data.alone ? "When it goes, or stop it" : "Who hears, and when")), b.el,
+      h("div", { class: "md-acts" }, button(data.alone ? "Save" : "Save who hears", async () => { const { status, data: d } = await post({ do: "remind_to", piece: data.piece, to: b.picked(), open: b.opened() }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }, true)));
   }
 
   /** What is new in it, what it reads and can change, whom it is closed to and what is lost: asked for afresh, and read before the press. */
@@ -115,6 +122,13 @@ export function mountMade({ api, signin }) {
       shut.length ? [s.says.map((x) => h("p", {}, x)), q?.el, h("div", { class: "md-acts" }, shut.map((p) => press(p, "let", `Open it to ${p.name}`)), q ? seeAs(b, open) : null)] : null,
       opened.length ? [s.opened.map((x) => h("p", {}, x)), h("div", { class: "md-acts" }, opened.map((p) => press(p, "unlet", `Close it to ${p.name}`)))] : null);
   }
+  /** Which of what they typed in Build this piece is: said where it is known, asked where it isn't, one press either way. */
+  function asksBox() {
+    const r = data.requests; if (data.draft || !data.on || !r) return null;
+    const press = (label, x, no) => button(label, async () => { const { status, data: d } = await post({ do: "answers", piece: data.piece, request: x.id, ...(no ? { no } : {}) }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }), row = (x, label, no) => h("li", {}, h("span", {}, quoted(x.words)), press(label, x, no));
+    if (r.answers.length) return h("details", { class: "md-shut md-req" }, h("summary", {}, "You asked for this in Build. ", h("span", {}, "See what you typed")), h("ul", {}, r.answers.map((x) => row(x, "Not this one", true))));
+    return r.open.length ? h("details", { class: "md-shut md-req" }, h("summary", {}, "Did you ask for this in Build? ", h("span", {}, "Pick what you typed")), h("ul", {}, r.open.map((x) => row(x, "This one", false)))) : null;
+  }
   /** The question of what its code writes beside prices stands with the press that lets somebody in, while nobody it is asked about is in yet. */
   const asksHere = () => { const b = data.said?.beside; return Boolean(b?.ask.some((x) => x.state === "open") && b.as.length && b.as.every((p) => !p.open)); };
   let after = null, act_ = null, over = false;   // over: another version is on than the one on this screen, which stays said until it is opened again
@@ -142,7 +156,7 @@ export function mountMade({ api, signin }) {
     const can = data.can ?? {};
     // a sheet they keep, brought in around the piece, with a way back: into the draft like anything else entered in it, or into the one that is on
     if (data.sheet && !as) parts.sheet = sheetBox({ post, data, out: went, kept: (d) => went(d.said, null, button("Take it back out", async () => { const r = await post({ do: "sheet_out", piece: data.piece, n: data.n, save: d.save }); if (r.status === 200) went(r.data.said); else say(r.data?.say ?? LOST); })) });
-    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. What you enter stays in it, through new versions too. Only you see it until you turn it on." : `${data.said ? "Your Claude" : "Your company's own Claude"} describes it as ${quoted(data.does)}.`), data.as ? h("p", { class: "md-line" }, `You see it as ${data.as.name} would. Nothing is kept from here.`) : null),
+    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? `A draft. What you enter stays in it, through new versions too.${data.alone ? "" : " Only you see it until you turn it on."}` : `${data.said ? "Your Claude" : "Your company's own Claude"} describes it as ${quoted(data.does)}.`), data.as ? h("p", { class: "md-line" }, `You see it as ${data.as.name} would. Nothing is kept from here.`) : null),
       h("div", { class: "md-acts" },
         data.as ? button("Back to your own view", () => open(), true) : null,
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
@@ -154,7 +168,7 @@ export function mountMade({ api, signin }) {
         !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
-    by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), shutBox(), remindsBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
+    by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), shutBox(), remindsBox(), asksBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.made, parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? "Your Claude wrote a newer version. It waits for you to try it." : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
@@ -188,9 +202,7 @@ export function mountMade({ api, signin }) {
   const failed = (what, said) => { post({ do: "failed", piece: data.piece, n: data.n, what, said }).catch(() => {}); };
   async function start(as = null) {
     const mine = turn, held = flag(data.piece), told = new Set(), key = `${data.n}`;
-    if (!window.trustedTypes) return stopped("This browser can't keep your software closed in. Open it in a current Chrome, Edge or Safari.");
-    // before 152 Chrome, and Edge with it, knocks at an address a frame sends itself to before it refuses it, and the name alone can carry words out
-    const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); if (chromium && Number(chromium.version) < 152) return stopped("This browser is too old to keep your software closed in. Update it, then open this again.");
+    const no_ = loose(); if (no_) return stopped(no_);
     const p = await runPiece({ box: parts.box, data, post, as, on: {
       error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); no(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       // asked for wrongly by its own code: its writer reads what, ids and all, and the owner that something is off
@@ -229,12 +241,25 @@ export function mountMade({ api, signin }) {
         if (data.draft && d.draft && d.draft !== data.n) { after = "Your Claude wrote a newer version. This is it."; return open(seen); }
         if (!data.draft && d.draft && d.draft !== data.waiting) { data.waiting = d.draft; say("Your Claude wrote a newer version.", h("a", { class: "ws-btn", href: hash({ piece: id, draft: 1 }) }, "Try it")); }
       }
-      if (d.run && running && !(data?.draft && data.piece === d.run.piece)) beside(d.run);
-      else if (d.run && !reporting) { reporting = true; report(d.run).catch(() => {}).finally(() => { reporting = false; }); }
+      if (d.run && running && !(data?.draft && data.piece === d.run.piece) && !data?.alone) beside(d.run); else take(d.run);
     }
     look();
   }
-  /** A draft is never run on a page where something else runs: not beside a piece that is on, nor beside another draft. Another tab has a moment to do it. */
+  const take = (run) => { if (run && !reporting && !loose()) { reporting = true; report(run).catch(() => {}).finally(() => { reporting = false; }); } };
+  // ── on any other page of theirs: a check their Claude asks for runs there too, out of sight, and what they wait for in Build is said when it is written ──
+  let shelf = null, waits = null;
+  const away = () => { clearTimeout(timer); timer = !root() && builds() ? setTimeout(awayLook, AWAY) : null; };
+  async function awayLook() {
+    if (root() || !builds()) return away();
+    const said = document.querySelector("[data-give-said]"), request = said?.closest("[data-give]")?.dataset.give, { status, data: d } = await api("POST", { made: { do: "look", piece: said ? "new" : "", ...(said ? { request, ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
+    if (root() || status === 401 || status === 403 || status === 404) return;   // signed out, or it is not theirs: nothing here asks again
+    if (status === 200) { waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { said.replaceChildren("Your Claude wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); }
+    away();
+  }
+  /**
+   * While software may be shared with staff, a draft is never run on a page where something else runs: not beside a piece that is on, nor beside another draft.
+   * Another tab has a moment to do it. While all of it is the owner's alone there is nobody to keep one piece's figures from, and it runs beside what is open.
+   */
   function beside(run) {
     const id = `${run.piece}/${run.turn}`; if (asked?.id !== id) asked = { id, at: performance.now(), told: false };
     if (asked.told || performance.now() - asked.at < 8000) return;
@@ -242,9 +267,11 @@ export function mountMade({ api, signin }) {
     post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, report: { beside: data?.name ?? "another piece" } }).catch(() => {});
   }
   async function report(run) {
-    let aside = parts.aside; if (!aside?.isConnected) root().append((aside = parts.aside = h("div", { class: "md-aside", "aria-hidden": "true", inert: true })));
-    const width = Math.round(root().clientWidth), got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return;
-    if (running && !(data?.draft && data.piece === run.piece)) return;   // something was opened meanwhile
+    const box = () => h("div", { class: "md-aside", "aria-hidden": "true", inert: true }), here = root(), main = here ? null : document.querySelector(".ow-main"); let aside = here ? parts.aside : shelf; if (!here && !main) return;
+    if (!aside?.isConnected) (here ?? document.body).append((aside = box())); if (here) parts.aside = aside; else shelf = aside;
+    // on a page of ours with no piece on it, as wide as a piece's own page would be (assets/owner.css .ow-wide)
+    const width = Math.round(here ? here.clientWidth : Math.min(document.documentElement.clientWidth, 1440) - 2 * parseFloat(getComputedStyle(main).paddingLeft)), got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return;
+    if (running && !got.data.alone && !(data?.draft && data.piece === run.piece)) return;   // something was opened meanwhile
     // never in the one on the screen: somebody may be halfway through something in it
     const found = await reportOf({ data: got.data, post, aside, width }); if (found) await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, ...found });
   }
@@ -272,5 +299,5 @@ export function mountMade({ api, signin }) {
     return true;
   }
 
-  return { around, drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else if (running || timer) halt(); } };
+  return { around, drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else { if (running || timer) halt(); away(); } } };
 }

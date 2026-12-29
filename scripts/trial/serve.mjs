@@ -66,6 +66,7 @@ import { mcpAnswer } from "../../lib/owner_mcp.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { RATE as MADE_RATE } from "../../lib/built/door.js";
 import { keptBy } from "../../lib/built/kept.js";
+import { isShared } from "../../lib/built/live.js";
 import { memoryBuilt } from "../../lib/built/store.js";
 import { SlidingWindow } from "../../lib/ratelimit.js";
 import { connectorDb } from "./connector.mjs";
@@ -138,7 +139,7 @@ function invented(today) {
   return { Item: things.map((t) => t.it), Invoice, Payment, Bill: [bought(200, "Quickstep Metals", back(40), [[things[0].of, 500, 0.9]])], PurchaseOrder: [bought(210, "Quickstep Metals", back(6), [[things[1].of, 900, 0.3]], { DocNumber: "QB-PO-7", POStatus: "Open" })] };
 }
 
-export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt() } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt(undefined, { sharing: isShared(process.env) }) } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, months: 0, days: day });
@@ -209,7 +210,7 @@ export async function appOf({ key = "ashgrove", day = 12, gaps = false, drafts =
   }
 
   // the software the owner's own Claude writes (docs/build/BUILDER.md): held in memory, one store for the app and the connector
-  const madeWith = { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
+  const madeWith = built && { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
 
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");

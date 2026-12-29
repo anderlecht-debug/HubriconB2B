@@ -1135,8 +1135,10 @@ document.addEventListener("click", async (e) => {
   }
   const copy = e.target.closest?.("[data-mcp-copy]");
   if (copy) {
-    try { await navigator.clipboard.writeText(copy.dataset.mcpCopy); if (said) said.textContent = "Copied."; }
-    catch { if (said) said.textContent = "Select the line and copy it."; }
+    // copied on a screen of Build and not in the panel: it says so there, with what comes next
+    const here = copy.closest("[data-give]")?.querySelector("[data-give-said]"), tell = here ?? said;
+    try { await navigator.clipboard.writeText(copy.dataset.mcpCopy); if (tell) tell.textContent = here ? "Copied. Now paste it to your Claude. What it builds shows up here in Hubricon." : "Copied."; }
+    catch { if (tell) tell.textContent = here ? "It couldn't be copied. Open the connection panel below and copy it there." : "Select the line and copy it."; }
     return;
   }
   if (e.target.closest?.("[data-mcp-download]") && mcpLast) {
@@ -1357,7 +1359,7 @@ software = mountSoftware({ api, today, signin: () => showSignin(), address: busi
   async fresh() { const { status, data } = await api("GET"); if (status === 200) { if (data.made) await askReminders(); view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
 // software their own Claude wrote (lib/built/door.js), in its closed frame
-made = mountMade({ api, signin: () => showSignin() });
+made = mountMade({ api, signin: () => showSignin(), builds: () => view?.made != null && Boolean(view.claude?.on || mcpOnNow || $("[data-give-said]")) });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },
