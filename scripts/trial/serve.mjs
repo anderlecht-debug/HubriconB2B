@@ -67,7 +67,7 @@ import { lookAt } from "../../lib/own_watch.js";
 import { mcpAnswer } from "../../lib/owner_mcp.js";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { handleConnect } from "../../lib/connect.js";
-import { readClient } from "../../lib/client_document.js";
+import { knownClient } from "../../lib/client_document.js";
 import { RATE as MADE_RATE } from "../../lib/built/door.js";
 import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { keptBy } from "../../lib/built/kept.js";
@@ -217,7 +217,7 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   // the software the owner's own Claude writes (docs/build/BUILDER.md): held in memory, one store for the app and the connector
   const madeWith = built && { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
 
-  const app = { client: (id) => readClient(id) };
+  const app = { client: (id) => knownClient(id) };
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");
 location.replace("/app" + location.hash);

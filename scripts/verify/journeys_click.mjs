@@ -124,7 +124,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await press(row.locator("[data-gap-build]"));
       await give.waitFor();
       const before = await give.innerText();
-      check("in that gap's own place: connect, with the one line under it", /Connect your LLM\s+Claude, ChatGPT or another AI you already use\. The building uses your own plan\./.test(before), before);
+      check("in that gap's own place: connect, with the one line under it", /Connect your LLM\s+Works with the Claude you already use\. The building uses your own plan\./.test(before), before);
       check("it is the one filled button on the screen", (await filled(page)).join("|") === "Connect your LLM", (await filled(page)).join("|"));
       await atBoth(page, async (w) => { await give.waitFor(); await give.scrollIntoViewIfNeeded(); await shot(`pressed-${w}`); });
       const back = await claudePage(page, world);
