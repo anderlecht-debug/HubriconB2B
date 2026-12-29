@@ -52,8 +52,10 @@ export async function gapsSaid(db, { days = null, now = new Date() } = {}) {
   const { data, error } = await q;
   if (error) return { error: `Could not read the gaps: ${error.message}` };
   const rows = data ?? [], key = (r) => `${r.client_id}:${r.detail?.gap?.id}`;
-  const dropped = new Set(rows.filter((r) => r.what === "gap_dropped").map(key));
-  const said = rows.filter((r) => r.what === "gap_said" && typeof r.detail?.gap?.words === "string").slice(0, 100);
+  // newest first, so the first line about a gap says how it stands: one put back is there again, and isn't said twice
+  const last = new Map(); for (const r of rows) if (!last.has(key(r))) last.set(key(r), r.what);
+  const dropped = new Set([...last].filter(([, what]) => what === "gap_dropped").map(([k]) => k));
+  const said = rows.filter((r) => r.what === "gap_said" && !r.detail?.back && typeof r.detail?.gap?.words === "string").slice(0, 100);
   const names = await namesOf(db, said.map((r) => r.client_id));
   return { gaps: said.map((r) => ({ client_id: r.client_id, client: names[r.client_id] ?? r.client_id, at: r.at, words: r.detail.gap.words, built: r.detail.built ?? null, dropped: dropped.has(key(r)) })) };
 }

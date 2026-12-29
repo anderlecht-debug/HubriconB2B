@@ -264,6 +264,8 @@ What is the person's own stays theirs, whatever a piece does:
 - **The line that says who wrote it is always in sight.** It stands under our own top bar, never over it, however far down they are, and says never to
   type a password or a card number into a piece. What a piece says of itself (its line, what it doesn't do, what a sign-off means) is in quotes, as its
   writer's words, never under a heading of ours. Its name holds no phone number, web, email or street address.
+- **Who wrote it goes by the name it signed in with** (`llmApp` in `lib/agent_store.js`, `assets/made-llm.js`): "Claude" or "ChatGPT" where every way in this business ever
+  gave was to that one app, else "your LLM". A key copied by hand says nothing of who uses it.
 - **How far down they are.** Code in the frame can't scroll the page. Where a browser would do it by itself, because code moved focus or went to a
   place in its own page, the page goes back to where they were.
 - **The keys.** Nothing in a piece takes focus while they type around it. For a few seconds after a press in a piece Chrome would let it,
@@ -380,10 +382,13 @@ while the welcome is still up.
 a piece's own page). That is only while something was written or checked in the last ten minutes, or while they wait for its first version: else a page looks just after it opens, whenever the owner comes back to its window, and every 30 seconds, because every look costs a call and a page may stay open all day. A page behind another window is let look about once a minute by the browser, so one seen in the last 75 seconds counts as open, and runs it out of sight at the width a piece's own page has. What they have open, and what they were typing in it, stays as it was. A browser too old to close the frame runs nothing.
 
 **What they asked for in Build, and the software for it** (`lib/built/requests.js`). What they type in Build is kept, and with software on there is one way from there:
-"Copy for your Claude" gives their words with "(Hubricon request id)" under them, says how to connect a Claude that isn't, and "Start from a spreadsheet" leads to the page that takes
+"Copy your request" gives their words with "(Hubricon request id)" under them, says how to connect an LLM that isn't, and "Start from a spreadsheet" leads to the page that takes
 one. `software_write` takes that id as `request`, and `build_guide` lists the requests nothing answers yet. An id we don't know is kept out and never refused. A
 request whose very words stand in what the piece was asked is tied too. Build then shows the row as a draft or as running, with a link. Where neither happened,
 the piece's page asks "Did you ask for this in Build?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
+A request is the person's who typed it (`whose` in `lib/owner_gaps.js`): the owner's is taken out by the owner alone, a manager's by that manager or the owner, asked
+first, with Undo beside what is said. Somebody on the team is shown their own requests only, and one that is built only where they may open the software. Software that is on, or a
+draft, stands in the owner's table with or without a request (`besides` in `lib/owner_route.js`).
 
 ## 6. Turning it on, putting it back, and when it breaks
 

@@ -73,6 +73,8 @@ test("the gaps said in the app come back newest first, each with what was built 
   assert.match(text, /^3 gaps said in the app by 2 businesses, newest first\. Nothing was built from 2 of them:/);
   assert.match(text, /2026-12-17 {2}Made-Up Supply \(test\)\n {2}"I retype every quote from the price book by hand"\n {2}nothing built/);
   assert.match(text, /a list was made ready from it: Cutting fluid watch \(the owner took the gap out since\)/);
+  const put = await gapsSaid(fakeDb({ log: [{ ...LOG[0], at: "2026-12-18T15:01:00Z", what: "gap_said", detail: { ...LOG[0].detail, back: true } }, ...LOG] }));
+  assert.deepEqual(put.gaps.map((g) => g.dropped), [false, false, false], "one put back is said once, and isn't called taken out");
   const recent = await gapsSaid(fakeDb({ log: LOG }), { days: 7, now: new Date("2026-12-19T12:00:00Z") });
   assert.deepEqual(recent.gaps.map((g) => g.words), ["I retype every quote from the price book by hand", "Which customers have stopped buying my cutting fluid"]);
   assert.equal(gapsText([]), "No gaps said in the app in this window.");

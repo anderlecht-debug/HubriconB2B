@@ -968,6 +968,12 @@ function fillGap({ words, again }) {
 }
 /** Built, opened with something to say in it, or with their words back in the box. */
 let bring = null;
+// beside what is said of a request just taken out: the press that puts it back
+function undoGap(told) {
+  const id = told?.back?.gap?.id, said = id && ($("[data-yours-said]") ?? $("[data-gap-said]"));
+  if (said) said.append(" ", Object.assign(document.createElement("button"), { type: "button", className: "yr-gap-x", textContent: "Undo" }));
+  if (said) said.lastElementChild.dataset.gapBack = id;
+}
 function toBuilt(what) { bring = what; location.hash = "built"; }
 function arrive() {
   const b = bring;
@@ -975,6 +981,7 @@ function arrive() {
   if (b?.say) fillGap(b.say);
   const said = b?.said && $("[data-yours-said]");
   if (said) said.textContent = b.said;
+  undoGap(b);
   if (b?.on) $("[data-wiring]")?.classList.add("is-on-now");
 }
 // Build's own screen (assets/build.js): what is moved on it, turned on, turned off or said
@@ -1004,18 +1011,20 @@ function goTo(address) {
 }
 document.addEventListener("click", (e) => { const j = e.target.closest?.("[data-jump]"); if (j) $(j.dataset.jump)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); });
 document.addEventListener("click", async (e) => {
-  const out = e.target.closest?.("[data-gap-drop]");
+  // a request taken out, asked first, or put back where it stood with the press beside what is said of it
+  const out = e.target.closest?.("[data-gap-drop], [data-gap-back]"), back = out?.dataset.gapBack;
   if (!out) return;
-  if (!confirm("Take this one out of your gaps? A list you turned on from it stays.")) return;
+  if (!back && !confirm("Take this request out of Build? Software written for it stays.")) return;
   out.disabled = true;
-  const { status, data } = await api("POST", { gap: { do: "drop", id: out.dataset.gapDrop } });
+  const { status, data } = await api("POST", { gap: { do: back ? "back" : "drop", id: back ?? out.dataset.gapDrop } });
   if (status === 401) return showSignin();
   // on its own screen: a bigger ask, or one only ready, is gone with the words it was built from; one that is on stays
-  if (status === 200 && buildNow() && $("[data-build-state]")?.dataset.buildState !== "on") { view = data.view; return toBuilt({ said: data.said }); }
+  if (status === 200 && buildNow() && $("[data-build-state]")?.dataset.buildState !== "on") { view = data.view; return toBuilt({ said: data.said, back: data.back }); }
   if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); }
   else out.disabled = false;
-  const said = $("[data-gap-said], [data-yours-said]");
+  const said = $("[data-yours-said]") ?? $("[data-gap-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+  undoGap(data);
 });
 
 // a wrong file, taken back out of the history it joined (lib/file_history.js)
