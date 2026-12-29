@@ -1,5 +1,6 @@
 // The parts kit: what a piece of the owner's own software can draw with (docs/build/BUILDER.md; lib/mcp/build_guide.js says how each is
 // used). It runs inside the closed frame, before the piece's own code, and reaches nothing outside it. Text is always put in as text.
+/* global placesOf, keptSaid, workedSaid, dollars, worked, TODAY */ // lib/built/amount.js and the frame's own opening, whose text stands before this
 /**
  * A handler the piece gave, run for a press or a drop. Words it throws are for the person: they are said over the piece, alone, and the part goes
  * back to how it was (back). A mistake in its code is said as that, with where it is, on the screen and to software_check.

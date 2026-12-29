@@ -3,6 +3,7 @@
 // the two: is each word there, is it still in the same row and under the same heading, does nothing lie over anything else. A part that fails is set
 // again word by word where it stood on the screen. Where that would be too small to read it becomes a list that names the row and the column of each
 // thing. What still can't be put right is said, in words. All of it is this page's own work: the frame's list is numbers and words, checked here.
+/* global clashIn */ // assets/clash.js, brought in below
 import "/assets/clash.js";
 
 const list = (v, most = 60000) => (Array.isArray(v) ? v.slice(0, most) : []), fin = (v, min = -1e6, max = 1e6) => (Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : 0);

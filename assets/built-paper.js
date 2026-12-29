@@ -1,6 +1,7 @@
 // What a piece of the owner's own software puts on paper and in a spreadsheet (docs/build/BUILDER.md, section 10). It runs inside the closed frame,
 // after the kit and before the piece. It only describes what is drawn, as plain words and sizes: the page around the frame (assets/made-paper.js)
 // builds the sheet of paper from that, and takes none of this on trust. What isn't shown on the screen isn't put on paper.
+/* global kit */ // assets/built-kit.js, before this
 (() => {
   const NS = "http://www.w3.org/2000/svg", MOST = 60000, NEVER = new Set(["script", "style", "template", "noscript", "datalist", "option", "audio", "video", "source", "track", "title", "desc", "defs", "metadata"]);
   // part of a table only while it is laid out as one: a row that is a flex box or a grid isn't

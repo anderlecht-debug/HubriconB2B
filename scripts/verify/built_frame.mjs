@@ -2,6 +2,7 @@
 // or one thing its person may not do. What got out is looked for in three places: a listener on this machine, Chrome's own network log, which
 // names every address it looked up, and what the page and the store hold afterwards. A way out found later is added here before it is closed.
 //   npm run verify:frame      (CI runs it on its own; npm test, which has no browser, doesn't)
+/* global hub, again */ // the page's own, in what is run there
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";

@@ -4,10 +4,12 @@
  *
  *   namesMissing(js)     [{ name, line }]: used, and neither imported, declared nor built in
  *
+ * A file whose text is laid after another's before it runs says what it takes from there: a comment "global a, b" at its top.
+ *
  * Its limit: a name declared anywhere in a file counts for the whole file, so one used outside the function it belongs to is not found.
  */
 const WORDS = new Set("await break case catch class const continue debugger default delete do else export extends finally for function if import in instanceof let new null of return static super switch this throw true false try typeof undefined var void while with yield async get set as from arguments".split(" "));
-const BROWSER = "window document location history navigator localStorage sessionStorage self top parent getComputedStyle requestAnimationFrame cancelAnimationFrame matchMedia scrollTo scrollBy innerWidth innerHeight Element HTMLElement HTMLInputElement HTMLFormElement HTMLDialogElement HTMLSelectElement HTMLTextAreaElement SVGElement Node Image FileReader DOMParser XMLSerializer IntersectionObserver ResizeObserver MutationObserver PublicKeyCredential Notification EventSource confirm alert prompt open close print addEventListener removeEventListener dispatchEvent CSS caches clients registration skipWaiting InputEvent KeyboardEvent MouseEvent PointerEvent SubmitEvent DataTransfer Audio devicePixelRatio scrollX scrollY createImageBitmap RadioNodeList screen visualViewport require module exports";
+const BROWSER = "window document location history navigator localStorage sessionStorage self top parent getComputedStyle requestAnimationFrame cancelAnimationFrame matchMedia scrollTo scrollBy innerWidth innerHeight Element HTMLElement HTMLInputElement HTMLFormElement HTMLDialogElement HTMLSelectElement HTMLTextAreaElement SVGElement Node Image FileReader DOMParser XMLSerializer IntersectionObserver ResizeObserver MutationObserver PublicKeyCredential Notification EventSource confirm alert prompt open close print addEventListener removeEventListener dispatchEvent CSS caches clients registration skipWaiting InputEvent KeyboardEvent MouseEvent PointerEvent SubmitEvent DataTransfer Audio devicePixelRatio scrollX scrollY createImageBitmap RadioNodeList screen visualViewport NodeFilter NodeList HTMLCollection DOMMatrix DOMRect SVGGraphicsElement CSSStyleSheet CSSStyleRule ClipboardEvent require module exports";
 const KNOWN = new Set([...Object.getOwnPropertyNames(globalThis), ...BROWSER.split(" ")]);
 const NOT_A_METHOD = new Set(["if", "for", "while", "switch", "with", "catch", "function", "return", "await", "typeof"]);
 const NAME = /[\p{ID_Start}$_#][\p{ID_Continue}$\u200c\u200d]*/uy, NUMBER = /(?:0[xob][\da-f_]+|\d[\d_]*\.?[\d_]*(?:e[+-]?\d+)?|\.\d+)n?/iy;
@@ -50,7 +52,7 @@ function tokensOf(js) {
 }
 
 export function namesMissing(js) {
-  const ts = tokensOf(js), pair = new Map(), open = [], bound = new Set(), notUse = new Set();
+  const ts = tokensOf(js), pair = new Map(), open = [], bound = new Set([...js.matchAll(/\/\* global ([\w$, ]+)\*\//g)].flatMap((m) => m[1].split(/[\s,]+/))), notUse = new Set();
   ts.forEach((x, k) => { if (x.t !== "sign") return; if ("([{".includes(x.v)) open.push(k); else if (")]}".includes(x.v)) { const o = open.pop(); pair.set(k, o); pair.set(o, k); } });
   const is = (k, v) => ts[k]?.v === v && ts[k].t !== "value", take = (a, b) => { for (let k = a; k <= b; k++) if (ts[k].t === "name" && !WORDS.has(ts[k].v)) bound.add(ts[k].v); };
   const pattern = (k) => { if (is(k, "{") || is(k, "[")) { take(k, pair.get(k)); return pair.get(k) + 1; } if (ts[k]?.t === "name") bound.add(ts[k].v); return k + 1; };
