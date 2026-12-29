@@ -1432,6 +1432,8 @@ await context.setOffline(true);
       await page.waitForFunction(() => !document.querySelector(".ow-pick") && /two\.csv wasn't added, and nothing changed\. It has no invoice numbers/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
       check("a file with no invoice numbers and only some of the sales is not added, and nothing changed", (await pegs()) === "55", await pegs());
       check("Today says both weren't added", /one\.csv and two\.csv weren't added\./.test(await page.locator(".ow-hold[data-waits]").innerText()), await page.locator(APP).innerText());
+      const told = await page.locator("[data-said] .ow-told").allInnerTexts();
+      check("each file is named once in what is said of it", told.length === 2 && told.every((t) => /^(one|two)\.csv wasn't added, and nothing changed\./.test(t)), told.join(" / "));
       await shot("not-added");
       const next = `Invoice No,${bare}\n990004,${who},${day(4)},Made-up peg,6,11,66`;
       await page.locator("input[type=file]").first().setInputFiles([f("four.csv", next)]);

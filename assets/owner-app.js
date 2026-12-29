@@ -356,7 +356,7 @@ function asksLeft() {
 function tellIt(name) {
   const said = saidAt();
   if (!said) return;
-  tellings.push(said.textContent.startsWith(`${name}: `) ? said.textContent : `${name}: ${said.textContent}`);
+  tellings.push(/^(:|'s| )/.test(said.textContent.startsWith(name) ? said.textContent.slice(name.length) : "") ? said.textContent : `${name}: ${said.textContent}`);
   said.innerHTML = tellings.concat(!rest.length && stillNeeds ? stillNeeds : []).map((t) => `<span class="ow-told">${escHtml(t)}</span>`).join("");
 }
 /** One file's text to Hubris, and what it read said back. True once the server has answered it, whatever it said. */
