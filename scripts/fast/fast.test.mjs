@@ -140,7 +140,7 @@ test("a test that asks git for the file list runs on any change (visuals.test.mj
 });
 
 test("a program run and waited for answers the same traced as not: { stdout, stderr }", () => {
-  const dir = mkdtempSync(path.join(tmpdir(), "trace-"));
+  const dir = mkdtempSync(path.join(os.tmpdir(), "exec-trace-"));
   const probe = path.join(dir, "probe.test.mjs");
   writeFileSync(probe, 'import { execFile } from "node:child_process"; import { promisify } from "node:util"; const got = await promisify(execFile)(process.execPath, ["-p", "7"]); process.stdout.write(String(got.stdout));');
   const said = execFileSync(process.execPath, ["--import", path.join(root, "scripts/fast/node-trace.mjs"), probe], { env: { ...clean(), NODE_OPTIONS: "", HUBRICON_TRACE: dir }, encoding: "utf8" });
