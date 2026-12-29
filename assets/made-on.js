@@ -75,7 +75,7 @@ export function besideBox({ data, post, done, say, go, held = false }) {
 }
 /** reminds: { el, picked(), opened() }, what it will remind of and who hears it (assets/made.js), where it has any. */
 export function onBox({ data, post, done, close, reminds = null, go = null }) {
-  const s = data.said, props = (x) => x.of.map((p) => (p.money ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
+  const s = data.said, props = (x) => x.of.map((p) => (p.money && !data.alone ? h("em", {}, p.name) : p.name)).flatMap((p, i, a) => (i ? [i === a.length - 1 ? " and " : ", ", p] : [p]));
   const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what)), does = { add: "add", edit: "change", remove: "remove" }, live = h("div", { class: "md-warns", "aria-live": "polite" }), keep = h("input", { type: "checkbox", checked: true });
   const roles = (s.typed?.roles ?? []).map((r) => ({ ...tick(`md-m-${r.id}`, r.sees, r.name), id: r.id, name: r.name })), asks = (s.ask ?? []).map((x) => ({ ...tick(`md-a-${x.id}`, x.money, askSaid(x)), id: x.id })), brought = (s.ask ?? []).find((x) => x.could?.length)?.could;
   const again = s.shut.people.filter((p) => p.lost && !p.open).map((p) => ({ ...tick(`md-l-${p.id}`, false, `Open it to ${p.name} again. They could see the ${list(p.fields)} from it`), p })), figs = s.figures ?? [], read = tick("md-figures", false, `I have read ${figs.length === 1 ? "it" : "them"}. Everybody who opens it may see ${figs.length === 1 ? "it" : "them"}`);
@@ -104,7 +104,7 @@ export function onBox({ data, post, done, close, reminds = null, go = null }) {
       s.rules?.length ? row("Rules Hubricon holds", s.rules.map((r) => h("p", {}, `${r.how}: `, h("b", {}, r.does), ". Your Claude calls it ", quoted(r.say), ".", r.off ? h("b", {}, ` It can't hold now: ${r.off}.`) : "", r.stand?.length ? ` ${names(r.stand)} ${r.stand.length === 1 ? "doesn't" : "don't"} keep to it now. ${r.stand.length === 1 ? "It stays" : "They stay"} as ${r.stand.length === 1 ? "it is" : "they are"}, and it holds from the next change.` : "", r.out?.length ? h("b", {}, ` ${names(r.out)}, entered here, ${r.out.length === 1 ? "doesn't keep to it and stays" : "don't keep to it and stay"} out unless you change ${r.out.length === 1 ? "it" : "them"} first.`) : ""))) : null,
       s.numbered?.length ? row("Numbers", s.numbered.map((x) => h("p", {}, `Each new ${x.name.toLowerCase()} gets ${an(x.of)}, from ${x.from} up. None is ever given twice.`))) : null,
       reminds ? row("Reminds", reminds.el) : null,
-      row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
+      data.alone ? null : row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       row("How your Claude describes it", [data.does, ...s.not].filter((x) => !(s.asked?.lines ?? []).some((l) => plainly(l.say) === plainly(x))).map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, beside_, live, s.loses.map(warn), entered.el,
     h("p", {}, "Your files are never changed. You can take it out again at any time."),

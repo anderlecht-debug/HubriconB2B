@@ -21,7 +21,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 | `adds` | Kinds of thing it brings: `{ id, name, plural, means, key, title, properties, links, sheet }`. `title` is the text property that Today and reminders call a thing by, where that says more than its key; `software_check` asks for one where they would say "Renewal 27". A link may be to its own kind, but not by its key. `sheet` says which column of the owner's own spreadsheet fills each property, by its heading (section 9). A property is `{ type, means, unit, choices, renamed }`; type is `text`, `number`, `date`, `time` or `yes/no`. Every number needs a unit, `$` or their own currency for money (section 3) A link holds the name of what it names: a save that puts a key there is refused, with the name to send |
 | `reads` | `{ kind: [properties] }` from the owner's map. Each one has to be there. What it `adds` is read without being listed |
 | `changes` | `[{ kind, may: ["add", "edit", "remove"], roles, only }]`. `only` limits an edit to those properties. The owner always may |
-| `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse` |
+| `open_to` | Roles that may open it beside the owner: `manager`, `sales`, `office`, `warehouse`. Nobody yet, whatever it says: section 3 |
 | `today` | `[{ kind, when, title, day }]`. A condition can be a total over what goes with the thing: `{ sum or count, kind, by, where, op, value }`. A condition can set two properties of the thing beside each other, `value: { property }`: where either is empty it doesn't hold. A total's own `where` takes that too. It may rest on who entered it, the day, and who signed and when. On Today once the piece is on, for as long as it is so (section 11) |
 | `reminders` | Up to 10 rules said with nobody looking: days before or after a date, a repeat, or a count or total over a limit (section 11) |
 | `rules` | Up to 20 things that may never be so, `{ kind, never, say, ask }`, held by the server on every road in (below) |
@@ -133,6 +133,14 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **A draft can read what another draft keeps.** The one it needs goes on first. Two that each need the other are refused.
 
 ### Who may open it
+
+**For now, the owner and nobody else.** One setting decides, `OWNER_SOFTWARE_SHARING` beside `OWNER_SOFTWARE` in `lib/built/live.js`, and anything
+but exactly `on` is off. While it is off the store itself hands out every piece and every version with nobody in it but the owner (`ownerOnly` in
+`lib/built/alone.js`), so an older version, a manifest that names a role, somebody let in on an earlier day or a reminder chosen for the office lets
+nobody in: the door lists nothing for staff, answers 404 to every other call of theirs, and no alert is written for them. The owner is asked and told
+nothing about staff or who may see the money, their Claude's guide names no role, and what it writes about roles anyway is left out, which it is told.
+Turned on later, nothing written meanwhile opens by itself: a new version has to say who, and the owner is asked then. `lib/built/alone.test.mjs` goes
+through the real route as a manager, sales, office and warehouse with it off. All that follows is built, tested, and holds once it is on.
 
 - `open_to`, checked at every open and every call, because a person's role can change.
 - **A piece that can read money and may change anything is closed by itself to every person who may not see that money.** The rule is about
@@ -399,7 +407,8 @@ builder test that keeps something again over a throwaway Postgres (`scripts/tria
 **Off on the live site.** `lib/built/live.js` decides, by one setting: `OWNER_SOFTWARE`, in Vercel. Anything but `on` is off, and then the
 connector has no tool for it, the app has no door and no screen for it, and `/built-frame` answers 404. A deploy may come before the tables do:
 `on` without them stays off, nothing else in the app changes, no owner is told anything, and Hagen is told in one line in the site's log and by the
-check in Argo's room on his own page. Once they are there it comes on within a minute.
+check in Argo's room on his own page. Once they are there it comes on within a minute. `OWNER_SOFTWARE_SHARING`, beside it, says whether anybody but
+the owner may open what is there: off (section 3).
 
 ### The tables
 
@@ -590,7 +599,7 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
   and limits are as they were.
 - **One alert a person a morning**, however many there are: the count, and the first few. The outbox holds no name and no words. They are worked out as
   it is sent, when the piece, the thing, the person, their role and their sight of money are all asked again. Nothing left to say is nothing sent.
-- **Who hears.** The owner as an alert or an email, anybody else by email only. Never somebody who can't open the piece, or may not see money that the rule,
+- **Who hears.** While software is the owner's alone (section 3), the owner, who can stop one with a tick. With sharing on: the owner as an alert or an email, anybody else by email only. Never somebody who can't open the piece, or may not see money that the rule,
   its conditions or its words rest on: they get nothing, and not a vaguer line. Somebody who has never signed in gets no email, and Turn it on says so. The owner is told
   on Today when nobody hears one.
 - **A number its writer typed** into `says`, or a limit (`over`), reaches only people who see both costs and prices, unless it is plainly a count of days, weeks

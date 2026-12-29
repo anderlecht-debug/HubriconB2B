@@ -9,13 +9,14 @@ import { checkedNow } from "../../lib/built/door.js";
 import { examplesFor } from "../../lib/built/examples.js";
 import { filesFor } from "../../lib/built/sample.mjs";
 import { ontologyOf } from "../../lib/ontology.js";
+import { newStore } from "../trial/built_stores.mjs";
 import { appOf, listen } from "../trial/serve.mjs";
 import { pdfPages } from "./pdf_text.mjs";
 import { openBrowser } from "./verify.mjs";
 
 let app, server, url, browser, map, at = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-before(async () => { app = await appOf({ key: "ashgrove" }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, ""); map = ontologyOf(await app.store.inputs(app.id)); browser = await openBrowser(); });
+before(async () => { app = await appOf({ key: "ashgrove", built: newStore() }); ({ server, url } = await listen(app, 0)); url = url.replace(/\/$/, ""); map = ontologyOf(await app.store.inputs(app.id)); browser = await openBrowser(); });
 after(async () => { await browser?.close(); server?.close(); });
 
 /** The next version of a piece, or a new one, checked as software_write checks it. */
@@ -437,7 +438,7 @@ test("a version that breaks once it is on says so and gives the last one back; a
 });
 
 test("before their first file is in, while the welcome is up, a piece opens by its own link and from Build, and the welcome says it is there", async () => {
-  const was = [app, map], on = await listen(app = await appOf({ key: "ashgrove", fresh: true }), 0), from = on.url.replace(/\/$/, ""); map = ontologyOf({ rows: [] });
+  const was = [app, map], on = await listen(app = await appOf({ key: "ashgrove", fresh: true, built: newStore() }), 0), from = on.url.replace(/\/$/, ""); map = ontologyOf({ rows: [] });
   try {
     const welcome = await screen("all", { from }); assert.ok(await welcome.until(async () => /Nothing has been written yet/.test(await welcome.around())), await welcome.p.locator("#app").innerText());
     const { pid } = await write(...namedTrucks("lorry_w")), s = await screen(pid, { from }), page = () => s.p.locator("#app").innerText();
@@ -455,7 +456,7 @@ test("Build names the software their Claude wrote and opens it", async () => {
 });
 test("a first version written the moment the screen says it is waiting opens there by itself", async () => {
   // a business with nothing written yet, and the piece written by its server's own clock, which is not this machine's
-  const [was, on] = [app, await listen(app = await appOf({ key: "ashgrove" }), 0)];
+  const [was, on] = [app, await listen(app = await appOf({ key: "ashgrove", built: newStore() }), 0)];
   try {
     const s = await screen("new", { from: on.url.replace(/\/$/, "") }); assert.ok(await s.until(async () => /Waiting for your Claude to write it/.test(await s.around())));
     const { since } = await s.p.evaluate(async () => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "look", piece: "new" } }) })).json());

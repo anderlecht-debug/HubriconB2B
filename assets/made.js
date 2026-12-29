@@ -41,7 +41,7 @@ export function mountMade({ api, signin }) {
 
   // ── its reminders: what each says, who hears it, and when it next goes ──
   const dated = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC", ...(iso.slice(0, 4) === String(new Date().getFullYear()) ? {} : { year: "numeric" }) });
-  const WHEN = "Each goes out once, in the morning between 7 and noon where the business is: to you as an alert or an email, to anybody else by email. It is on Today as well.";
+  const WHEN = () => `Each goes out once, in the morning between 7 and noon where the business is: ${data.alone ? "as an alert or an email" : "to you as an alert or an email, to anybody else by email"}. It is on Today as well.`;
   /** picked(): who hears each now, and opened(): to whom the words of one with a number in it are opened, both only where that was changed here. hides(roles): the roles
    *  the money typed into it is hidden from, as the ticks beside this stand. */
   function remindBox() {
@@ -59,22 +59,22 @@ export function mountMade({ api, signin }) {
         const ticks = hid ? r.ticks ?? [] : [], cant = [...[...r.cant.filter((x) => !ticks.some((t) => t.id === x.id)), ...ticks.map((t) => ({ ...t, why: hid.has(t.role) ? t.hid : t.seen }))].filter((x) => !lets.some((l) => l.p.id === x.id)), ...lets.map(({ p, box }) => ({ ...p, why: box.checked ? p.waits : "may not see both costs and prices, and you haven't opened its number to them" }))].filter((x) => x.why), never = new Set(cant.filter((x) => x.why !== r.waits).map((x) => x.id));
         const shut = (id) => { const of = people.filter((p) => p.id === id || p.role === id); return of.length > 0 && of.every((p) => never.has(p.id)); };
         for (const { id, i_ } of boxes) { i_.disabled = shut(id); i_.checked = want.has(id) && !i_.disabled; }
-        why.replaceChildren(...[...(boxes.some((x) => x.i_.checked) ? [] : ["Nobody hears this one."]), ...cant.filter((x) => chosen(x) || shut(x.role)).map((x) => `${x.name} won't hear it: they ${x.why}.`)].map((x) => h("p", { class: "md-warn" }, x)));
+        why.replaceChildren(...[...(data.alone || boxes.some((x) => x.i_.checked) ? [] : ["Nobody hears this one."]), ...cant.filter((x) => chosen(x) || shut(x.role)).map((x) => `${x.name} won't hear it: they ${x.why}.`)].map((x) => h("p", { class: "md-warn" }, x)));
       };
-      const el = h("div", { class: "md-remind" }, h("p", {}, h("b", {}, r.said)), r.words ? h("p", {}, `Your Claude's words with it: ${quoted(r.words)}`) : null, r.unsure ? h("p", { class: "md-warn" }, "This may be a reminder you had before, changed, or a new one. Only you hear it until you choose who does.") : null,
+      const el = h("div", { class: "md-remind" }, h("p", {}, h("b", {}, r.said)), r.words ? h("p", {}, `Your Claude's words with it: ${quoted(r.words)}`) : null, r.unsure ? h("p", { class: "md-warn" }, `This may be a reminder you had before, changed, or a new one.${data.alone ? "" : " Only you hear it until you choose who does."}`) : null,
         h("p", {}, `${r.now ? `${r.now.toLocaleString("en-US")} to say on ${dated(r.first)}, in one alert${r.next.length ? `: ${list([...r.next.filter((x) => x.on === r.first).map((x) => quoted(x.name)).slice(0, 3), ...(r.now > 3 ? [`${(r.now - 3).toLocaleString("en-US")} more`] : [])])}` : ""}.` : `Nothing to say on ${dated(r.first)}.`}${soon.length ? ` Then ${soon.slice(0, 3).join("; ")}.` : ""}${near.length ? ` Now: ${near.slice(0, 3).join("; ")}.` : ""}`),
-        h("fieldset", { class: "md-pick md-who" }, h("legend", {}, "Who hears it?"), box("owner", "You"), roles.map((x) => box(x.id, x.name)), people.length ? h("details", { open: people.some((p) => r.to.includes(p.id)) }, h("summary", {}, "Somebody by name"), people.map((p) => box(p.id, p.name))) : null), held, why,
+        data.alone ? h("div", { class: "md-pick" }, box("owner", "Remind me of this")) : h("fieldset", { class: "md-pick md-who" }, h("legend", {}, "Who hears it?"), box("owner", "You"), roles.map((x) => box(x.id, x.name)), people.length ? h("details", { open: people.some((p) => r.to.includes(p.id)) }, h("summary", {}, "Somebody by name"), people.map((p) => box(p.id, p.name))) : null), held, why,
         r.empty.length ? h("p", { class: "md-none" }, `Nobody of yours is in ${list(r.empty)} yet.`) : null, r.notes.map((x) => h("p", { class: "md-none" }, x)));
       told(); again.push(told); return el;
     };
-    return { el: [h("p", {}, WHEN), data.reminders.map(one)], picked: () => Object.fromEntries(changed), opened: () => Object.fromEntries(open), hides: (roles) => { hid = new Set(roles); for (const f of again) f(); } };
+    return { el: [h("p", {}, WHEN()), data.reminders.map(one)], picked: () => Object.fromEntries(changed), opened: () => Object.fromEntries(open), hides: (roles) => { hid = new Set(roles); for (const f of again) f(); } };
   }
   /** On one that is on: its reminders, and who hears each. */
   function remindsBox() {
     if (data.draft || !data.reminders?.length) return null;
     const b = remindBox(), n = data.reminders.length;
-    return h("details", { class: "md-shut md-reminds" }, h("summary", {}, `${n === 1 ? "It has a reminder." : `It has ${n} reminders.`} `, h("span", {}, "Who hears, and when")), b.el,
-      h("div", { class: "md-acts" }, button("Save who hears", async () => { const { status, data: d } = await post({ do: "remind_to", piece: data.piece, to: b.picked(), open: b.opened() }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }, true)));
+    return h("details", { class: "md-shut md-reminds" }, h("summary", {}, `${n === 1 ? "It has a reminder." : `It has ${n} reminders.`} `, h("span", {}, data.alone ? "When it goes, or stop it" : "Who hears, and when")), b.el,
+      h("div", { class: "md-acts" }, button(data.alone ? "Save" : "Save who hears", async () => { const { status, data: d } = await post({ do: "remind_to", piece: data.piece, to: b.picked(), open: b.opened() }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }, true)));
   }
 
   /** What is new in it, what it reads and can change, whom it is closed to and what is lost: asked for afresh, and read before the press. */
@@ -142,7 +142,7 @@ export function mountMade({ api, signin }) {
     const can = data.can ?? {};
     // a sheet they keep, brought in around the piece, with a way back: into the draft like anything else entered in it, or into the one that is on
     if (data.sheet && !as) parts.sheet = sheetBox({ post, data, out: went, kept: (d) => went(d.said, null, button("Take it back out", async () => { const r = await post({ do: "sheet_out", piece: data.piece, n: data.n, save: d.save }); if (r.status === 200) went(r.data.said); else say(r.data?.say ?? LOST); })) });
-    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? "A draft. What you enter stays in it, through new versions too. Only you see it until you turn it on." : `${data.said ? "Your Claude" : "Your company's own Claude"} describes it as ${quoted(data.does)}.`), data.as ? h("p", { class: "md-line" }, `You see it as ${data.as.name} would. Nothing is kept from here.`) : null),
+    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? `A draft. What you enter stays in it, through new versions too.${data.alone ? "" : " Only you see it until you turn it on."}` : `${data.said ? "Your Claude" : "Your company's own Claude"} describes it as ${quoted(data.does)}.`), data.as ? h("p", { class: "md-line" }, `You see it as ${data.as.name} would. Nothing is kept from here.`) : null),
       h("div", { class: "md-acts" },
         data.as ? button("Back to your own view", () => open(), true) : null,
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,

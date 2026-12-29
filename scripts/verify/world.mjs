@@ -9,6 +9,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleBook } from "../../lib/book.js";
+import { memoryBuilt } from "../../lib/built/store.js";
 import { bookMail, bookingConfig } from "../../lib/book_mail.js";
 import { memoryCaller } from "../../lib/caller_data.js";
 import { meetToken, readMeetToken } from "../../lib/meet_token.js";
@@ -79,8 +80,8 @@ export async function siteWorld() {
 }
 
 /** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. */
-export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, database = false, papers = false, today = null, fresh = false } = {}) {
-  const app = await appOf({ key, day, folder, quickbooks, database, papers, today, fresh, slips: !papers });
+export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, database = false, papers = false, today = null, fresh = false, sharing = false } = {}) {
+  const app = await appOf({ key, day, folder, quickbooks, database, papers, today, fresh, slips: !papers, built: memoryBuilt(undefined, { sharing }) });
   const { server, url } = await listen(app, 0);
   return { url: url.replace(/\/$/, ""), app, mails: app.mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }

@@ -74,13 +74,13 @@ step("somebody reading while a thousand things change in one save sees all of it
   });
 });
 step("a server that dies in the middle of a save leaves nothing of it, and holds nobody up", async () => {
-  const id = await client("dies"), s = databaseBuilt(pg.db); await s.commit(id, saveOf(entry("k1"), { n: 1 }, "x")); const before = JSON.stringify([await s.all(id), await s.stamp(id)]);
+  const id = await client("dies"), s = databaseBuilt(pg.db, { sharing: true }); await s.commit(id, saveOf(entry("k1"), { n: 1 }, "x")); const before = JSON.stringify([await s.all(id), await s.stamp(id)]);
   const dying = await pg.connect(); dying.on("error", () => {}); await dying.query("begin"); const said = await dying.query("select public.built_commit($1, $2) as r", [id, JSON.stringify({ puts: [{ kind: "job", key: "k9", name: "k9", folded: "k9", row: { n: 9 } }], numbers: [{ kind: "job", property: "number", was: null, next: 5 }], save: { piece: "p1", at: AT, changes: [] } })]); assert.deepEqual(said.rows[0].r, { save: "s2" });
   const { rows: [{ pid }] } = await dying.query("select pg_backend_pid() as pid"); await sql("select pg_terminate_backend($1)", [pid]); await dying.end().catch(() => {});
   assert.equal(JSON.stringify([await s.all(id), await s.stamp(id)]), before); assert.deepEqual(await s.commit(id, { ...saveOf(entry("k2"), {}, "x"), numbers: [{ at: "job/number", was: null, next: 5 }] }), { save: "s2" });
 });
 step("a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table", async () => {
-  assert.equal(TABLES.length, 14); const id = await client("keys"), s = databaseBuilt(pg.db); await s.commit(id, saveOf(entry("k1"), {}, "x")); const them = await pg.connect(), denied = async (q, v) => { await them.query("savepoint a"); await assert.rejects(them.query(q, v), /permission denied/, q); await them.query("rollback to a"); };
+  assert.equal(TABLES.length, 14); const id = await client("keys"), s = databaseBuilt(pg.db, { sharing: true }); await s.commit(id, saveOf(entry("k1"), {}, "x")); const them = await pg.connect(), denied = async (q, v) => { await them.query("savepoint a"); await assert.rejects(them.query(q, v), /permission denied/, q); await them.query("rollback to a"); };
   const fns = await sql("select p.oid::regprocedure::text as f, p.proname as name, pronargs as n, prorettype = 'trigger'::regtype as trigger from pg_proc p where pronamespace = 'public'::regnamespace and proname like 'built\\_%'"); assert.equal(fns.length, 14);
   try { for (const role of ["anon", "authenticated"]) {
     await them.query(`begin; set local role ${role}`);
@@ -93,7 +93,7 @@ step("a signed-in person's own key and the public one reach none of it: no table
     exists (select 1 from pg_constraint k where k.conrelid = c.oid and k.confrelid = 'public.clients'::regclass and k.confdeltype = 'c') as gone from pg_class c where c.oid = 'public.${t}'::regclass`); assert.deepEqual([t, rls, first, gone], [t, true, "client_id", true]); }
 });
 step("a signed thing can't be changed by a hand in the table either, and a business that is deleted leaves nothing in any table", async () => {
-  const ours = await client("leaves"), theirs = await client("stays"), s = databaseBuilt(pg.db), counts = async (id) => Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t, (await sql(`select count(*)::int as n from public.${t} where client_id = $1`, [id]))[0].n])));
+  const ours = await client("leaves"), theirs = await client("stays"), s = databaseBuilt(pg.db, { sharing: true }), counts = async (id) => Object.fromEntries(await Promise.all(TABLES.map(async (t) => [t, (await sql(`select count(*)::int as n from public.${t} where client_id = $1`, [id]))[0].n])));
   for (const id of [ours, theirs]) { await s.addVersion(id, { manifest, files: { "app.js": "x" }, at: AT }); await s.commit(id, { ...saveOf(entry("k1", {}, { signed: { ok: { by: "Pat", id: "p", at: AT, locks: true } } }), { price: 1 }, "x"), numbers: [{ at: "job/number", was: null, next: 5 }], kinds: { job: ["costs:item.last_cost_usd"] } }); await s.commit(id, { tried: "p1", puts: [entry("t1")] }); await s.ask(id, "p1", 1, AT); await s.hold(id, "p1", {}); await s.putSheet(id, { name: "June", sheets: [], at: AT }); await s.failed(id, { piece: "p1", n: 1, at: AT, what: "error", said: "x" }); await s.seen(id, AT); await s.remind(id, { day: "2026-06-05", was: null, marks: [{ piece: "p1", rule: "r", subject: "k1", due: "2026-06-05" }] }); }
   for (const set of [`"row" = '{"price":2}'`, "name = 'other'", "gone_at = now()"]) await assert.rejects(sql(`update public.built_entries set ${set} where client_id = $1`, [ours]), /signed: job\/k1/);
   assert.ok(Object.values(await counts(ours)).every((n) => n > 0), JSON.stringify(await counts(ours))); const before = await counts(theirs);
@@ -101,7 +101,7 @@ step("a signed thing can't be changed by a hand in the table either, and a busin
   await s.wipe(theirs); assert.deepEqual(await counts(theirs), Object.fromEntries(TABLES.map((t) => [t, 0])));
 });
 step("without the tables on is off and Hagen is told; the file then adds them, twice over, and changes nothing that was there", async () => {
-  const id = await client("twice"), s = databaseBuilt(pg.db), c = await pg.connect(), rest = async () => JSON.stringify((await c.query(`
+  const id = await client("twice"), s = databaseBuilt(pg.db, { sharing: true }), c = await pg.connect(), rest = async () => JSON.stringify((await c.query(`
     select 'column' as sort, table_name || '.' || column_name as name, concat_ws('|', data_type, column_default, is_nullable) as is from information_schema.columns where table_schema = 'public' and table_name not like 'built\\_%'
     union all select 'constraint', conrelid::regclass || '.' || conname, pg_get_constraintdef(oid) from pg_constraint where connamespace = 'public'::regnamespace and conrelid::regclass::text not like '%built\\_%'
     union all select 'index', indexname, indexdef from pg_indexes where schemaname = 'public' and tablename not like 'built\\_%'
