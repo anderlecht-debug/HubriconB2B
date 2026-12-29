@@ -39,6 +39,7 @@ import { mountRules } from "/assets/rules.js";
 import { mountIntro } from "/assets/owner-intro.js";
 import { mountPaperwork } from "/assets/paperwork.js";
 import { heardAgain, isWatched, keepPicture, stagesIn, watching } from "/assets/together.js";
+import { tooLong } from "/lib/said_most.js";
 import { mountAiHere } from "/assets/ai-here.js";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -183,7 +184,7 @@ function draw({ glide = false } = {}) {
   if (pairsNow) pairsAsked(pairsNow);
   if (held) work.put(held);
   const box = $("[data-gap-words]");
-  if (box && typed) box.value = typed;
+  if (box && typed) { box.value = typed; fits(box); }
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
   // the next step of onboarding, and Today after it, start at their headline, wherever the last one was left
   const stage = view.path?.stage ?? null;
@@ -928,6 +929,16 @@ document.addEventListener("click", async (e) => {
   }
 });
 
+// ── a box says how much it takes before anything is pressed: past that its button waits, and nothing typed is dropped (lib/said_most.js) ──
+function fits(box) {
+  const over = tooLong(box.value), form = box.form, button = form?.querySelector("button[type=submit]");
+  let note = form?.querySelector("[data-most-said]");
+  if (over && !note) { box.insertAdjacentHTML("afterend", '<p class="ow-over" role="status" data-most-said></p>'); note = form.querySelector("[data-most-said]"); }
+  if (note) note.textContent = over;
+  if (over) { box.setAttribute("aria-invalid", "true"); if (button) button.disabled = true; } else if (box.hasAttribute("aria-invalid")) { box.removeAttribute("aria-invalid"); if (button) button.disabled = false; }
+}
+document.addEventListener("input", (e) => { if (e.target.matches?.("textarea[data-most]")) fits(e.target); });
+
 // ── Your gaps (lib/owner_gaps.js; docs/build/PROVING.md, round three): the owner says what their software leaves them
 // doing by hand, in their own words, and takes one out. The server keeps the words as said and builds what it can ──
 document.addEventListener("submit", async (e) => {
@@ -962,6 +973,7 @@ function fillGap({ words, again }) {
   const box = $("[data-gap-words]");
   if (!box) return;
   box.value = words;
+  fits(box);
   if (again) box.form.dataset.instead = again; else delete box.form.dataset.instead;
   box.focus();
   box.scrollIntoView({ block: "center" });

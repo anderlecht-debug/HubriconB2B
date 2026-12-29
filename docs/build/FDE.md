@@ -168,7 +168,7 @@ map in setup or in Build, or one the map found (`docs/build/GAPS.md`).
 
 | Piece | What it does | Where |
 |---|---|---|
-| The box | A sentence of 12 to 300 characters, at most 24 gaps [count]. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped | `lib/owner_route.js`, `lib/owner_gaps.js` sayGap |
+| The box | 12 to 4,000 characters (`lib/said_most.js`), never cut: past that the box says so before they press. At most 24 gaps [count]. `POST /api/owner { gap: { do: "say", words } }`, signed in only, never in a Meet sitting, and only once invoices are in. The words are kept as said and shown back escaped | `lib/owner_route.js`, `lib/owner_gaps.js` sayGap |
 | Build it | The one button on every gap, in setup, on Today and in Build. It opens "Your LLM builds this": their words to copy into their LLM, and how to connect one that isn't yet. `{ gap: { do: "build", id } }` finds a gap of the map again by its id, so the request carries no words | `lib/built_page.js` giveClaude, `lib/gaps_now.js` |
 | Connect your LLM | A button in the top bar until one is connected. There is no sign-in to Claude inside our app and we never ask for their Claude login, which Anthropic does not allow: they copy one address into their own and press Allow on our page | `lib/owner_page.js`, `lib/connect.js` |
 | Take it out | `POST { gap: { do: "drop", id } }` removes a gap said in the app. The call's answers cannot be taken out here | `lib/owner_gaps.js` dropGap |
