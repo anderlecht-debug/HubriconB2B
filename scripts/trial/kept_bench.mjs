@@ -32,7 +32,7 @@ export function manyTools(inputs, asOf, n) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { app: _a, ...rest } = await appOf({ key: "ashgrove", day: 12 }), store = rest.store, whole = await store.inputs(rest.id);
+  const { app: _a, ...rest } = await appOf({ key: "ashgrove", day: 12, lists: true }), store = rest.store, whole = await store.inputs(rest.id);
   const asOf = whole.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), now = new Date(`${asOf}T13:00:00Z`);
   const setup = { ...whole.setup, steps: { ...whole.setup.steps, opened_at: "2026-06-01T00:00:00Z" } };
   console.log(`${whole.rows.length} invoice lines, ${whole.bills?.length ?? 0} bill lines, files to ${asOf}`);

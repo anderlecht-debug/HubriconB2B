@@ -463,7 +463,7 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "kept-list", says: "a list the owner has on is drawn from their files to where it shows, each row followed back to the lines it stands on; it has a row in Build and is on Today",
+    surface: "app", name: "kept-list", world: { lists: true }, says: "a list the owner has on is drawn from their files to where it shows, each row followed back to the lines it stands on; it has a row in Build and is on Today",
     async go({ page, url, world, check, shot }) {
       const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?", name = "Suppliers that went up";
       await world.app.keep({ name, asked: words, recipe: "supplier_rises", inputs: {}, every: "monday" });
@@ -496,7 +496,7 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "build-waits", says: "a list that waits on a file is drawn with that file's box open, says which file, and offers the button that sends it",
+    surface: "app", name: "build-waits", world: { lists: true }, says: "a list that waits on a file is drawn with that file's box open, says which file, and offers the button that sends it",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
       await page.goto(`${url}/#business?build=Running+low`, { waitUntil: "load" });
@@ -515,35 +515,31 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "intro", says: "someone new does the four jobs of the introduction on their own business, each marked done as it happens; put away it stays away, and the menu brings it back",
+    surface: "app", name: "intro", says: "someone new does the three jobs of the introduction on their own business, each marked done as it happens; put away it stays away, and the menu brings it back",
     async go({ page, url, context, check, shot }) {
       const strip = page.locator("[data-intro-strip]"), done = page.locator("[data-intro-strip].is-done"), next = page.locator("[data-intro-strip] [data-intro-go]");
       const onBox = (sel) => page.waitForFunction((s) => document.activeElement?.matches(s), sel);
       await page.goto(`${url}/`, { waitUntil: "load" });
       await page.locator("[data-intro] [data-intro-go]").waitFor();
-      check("nothing is done yet", /Next to try, 1 of 4/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      check("nothing is done yet", /Next to try, 1 of 3/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
       await shot("today");
       // a job started out of order leaves the first one to do
       await page.evaluate(() => { location.hash = "business"; });
       await page.locator(".ws-customers tbody a").first().click();
       await page.evaluate(() => { location.hash += "&act=add_note"; });
       await onBox('form[data-act="add_note"] textarea');
-      check("opening a customer some other way is not opening a name on a list", (await done.count()) === 0 && (await page.evaluate(() => fetch("/api/owner").then((r) => r.json()))).view.intro.done === 0, "marked done");
+      check("nothing on the bar is about a list", !/on your list|Open the list/i.test(await page.locator(APP).innerText()), "a list");
       await page.evaluate(() => { location.hash = "home"; });
       await page.locator("[data-intro] [data-intro-go]").click();
       await strip.waitFor();
-      await page.evaluate(() => { location.hash = "built"; });
-      await page.locator("[data-gap-words]").waitFor();
-      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Build");
+      await page.evaluate(() => { location.hash = "home"; });
+      await page.locator("[data-td-row]").first().waitFor();
+      check("the line stays on the pages it is true on", (await strip.count()) === 0, "on Today");
       await page.goBack();
       await strip.waitFor();
       await page.reload({ waitUntil: "load" });
       await strip.waitFor();
-      check("opening the list alone finishes nothing", (await done.count()) === 0, await strip.innerText());
-      await page.locator("[data-room=business] .ws-table tbody a").nth(1).click();
-      await done.waitFor();
-      await shot("name-opened");
-      await next.click();
+      check("opening Build alone finishes nothing", (await done.count()) === 0, await strip.innerText());
       await onBox("[data-gap-words]");
       await page.keyboard.type("Every Monday I go through invoices to see who is late paying");
       check("the box they are writing in is on the screen", await page.locator("[data-gap-words]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
@@ -578,7 +574,7 @@ export const JOURNEYS = [
       await page.locator("[data-intro] [data-intro-hide]").waitFor();
       await page.reload({ waitUntil: "load" });
       await page.locator("[data-intro]").waitFor();
-      check("all four are still done after a reload", /That's how it works/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      check("all three are still done after a reload", /That's how it works/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
       await shot("all-done");
 await context.setOffline(true);
       await page.locator("[data-intro-hide]").click();
@@ -595,7 +591,7 @@ await context.setOffline(true);
       await shot("menu");
       await page.locator("[data-intro-again]").click();
       await page.locator("[data-intro]").waitFor();
-      check("the menu starts it again", /Next to try, 1 of 4/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
+      check("the menu starts it again", /Next to try, 1 of 3/i.test(await page.locator("[data-intro]").innerText()), await page.locator("[data-intro]").innerText());
     },
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
@@ -810,7 +806,7 @@ await context.setOffline(true);
     allow: [/400/],
   },
   {
-    surface: "app", name: "fill-in-tool", says: "a tool built for the owner has boxes of its own: they fill in several, save, those leave the list, and the save can be put back; one someone else filled in first is named and let go of by itself",
+    surface: "app", name: "fill-in-tool", world: { lists: true }, says: "a tool built for the owner has boxes of its own: they fill in several, save, those leave the list, and the save can be put back; one someone else filled in first is named and let go of by itself",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "Who has no kind yet", asked: "I never wrote down who is a machine shop", tool: { of: "customer", name: "Who has no kind yet", where: [{ property: "kind", op: "is_empty" }], filters: ["terms_days"], blocks: [
         { id: "count", block: "figures", figures: [{ label: "With no kind", measure: { op: "count" } }, { label: "What they spend", measure: { op: "sum", property: "spend_usd" } }] },
@@ -876,7 +872,7 @@ await context.setOffline(true);
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
-    surface: "app", name: "try-on-list", says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
+    surface: "app", name: "try-on-list", world: { lists: true }, says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
         { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
@@ -931,7 +927,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "today", says: "Today opens on the work in few words: rows are ticked and handled together, one is taken back, a press made with no connection loses nothing, and what they have on is there whatever its day",
+    surface: "app", name: "today", world: { lists: true }, says: "Today opens on the work in few words: rows are ticked and handled together, one is taken back, a press made with no connection loses nothing, and what they have on is there whatever its day",
     async go({ page, url, context, check, shot, world }) {
       const row = (kind) => page.locator(`[data-td-of^="${kind}."]`).first(), said = page.locator("[data-td-said]").first(), kept = () => page.waitForResponse((r) => r.request().method() === "POST"), folder = (key) => page.locator(`[data-td-folder="${key}"]`);
       const count = async (key) => Number((await folder(key).innerText()).match(/\d+\s*$/)?.[0] ?? 0);
@@ -997,7 +993,7 @@ await context.setOffline(true);
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
-    surface: "app", name: "worked", says: "an owner works one row of each kind on Today, and each press shows somewhere else in the app",
+    surface: "app", name: "worked", world: { lists: true }, says: "an owner works one row of each kind on Today, and each press shows somewhere else in the app",
     async go({ page, url, check, shot }) {
       const kept = () => page.waitForResponse((r) => r.request().method() === "POST"), words = () => page.locator(APP).innerText();
       const open = async (kind) => { await page.goto(`${url}/?${kind}#home`, { waitUntil: "load" }); const b = page.locator(`[data-td-of^="${kind}."] [data-td-row]`).first(); await b.waitFor(); await b.click(); await page.locator("[data-td-pane]:visible").waitFor(); return page.locator("[data-tp-title]").innerText(); };
@@ -1078,7 +1074,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "worked-software", says: "an owner moves a job on from Today, in a piece of software they have on, takes it back, and finishes it",
+    surface: "app", name: "worked-software", world: { lists: true }, says: "an owner moves a job on from Today, in a piece of software they have on, takes it back, and finishes it",
     async go({ page, url, world, check, shot }) {
       const read = (body) => page.evaluate(async (b) => (await fetch("/api/owner", b ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) } : {})).json(), body);
       await page.goto(`${url}/`, { waitUntil: "load" });
@@ -1116,7 +1112,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "gap-again", says: "a gap said in Build keeps its row there, the row opens it again, and saying it another way puts the new words in place of the old",
+    surface: "app", name: "gap-again", world: { lists: true }, says: "a gap said in Build keeps its row there, the row opens it again, and saying it another way puts the new words in place of the old",
     async go({ page, url, check, shot }) {
       const words = "It takes me two days to quote from a customer's drawings", near = page.locator("[data-near-screen]"), next = "Quotes from drawings take me two days, and I lose some of them";
       await page.goto(`${url}/#built`, { waitUntil: "load" });
@@ -1302,7 +1298,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "list-whole", says: "a built list reads whole: no value cut off, the filters open beside it, and a row far down opens on screen",
+    surface: "app", name: "list-whole", world: { lists: true }, says: "a built list reads whole: no value cut off, the filters open beside it, and a row far down opens on screen",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "What each order was", asked: "I look each order up by hand", tool: { of: "order", name: "What each order was", where: [], filters: ["account"], blocks: [
         { id: "count", block: "figures", figures: [{ label: "Orders", measure: { op: "count" } }] },
@@ -1562,7 +1558,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "running-low", says: "with no amounts given (lib/order_amounts.js), what is running low is listed by supplier and every amount is the owner's to type; the pages carry what was typed and nothing else",
+    surface: "app", name: "running-low", world: { lists: true }, says: "with no amounts given (lib/order_amounts.js), what is running low is listed by supplier and every amount is the owner's to type; the pages carry what was typed and nothing else",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
       const sold = new Map();
@@ -1590,7 +1586,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "this-week", amounts: true, says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
+    surface: "app", name: "this-week", world: { lists: true }, amounts: true, says: "on Monday every supplier's order is ready on Today: one press opens them all on one screen with only the odd lines marked, a number is changed, and each one prints, saves or copies alone",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), DAY = 86400000;
       const back = (iso, n) => new Date(Date.parse(iso) - n * DAY).toISOString().slice(0, 10), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
@@ -1661,7 +1657,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "no-number", amounts: true, says: "a number the files can't give is not made up: an item says what is missing, a small doubt is one press away, and sales over 14 days old give no numbers at all and say what to send",
+    surface: "app", name: "no-number", world: { lists: true }, amounts: true, says: "a number the files can't give is not made up: an item says what is missing, a small doubt is one press away, and sales over 14 days old give no numbers at all and say what to send",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
       const sold = new Map();
@@ -1724,7 +1720,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "in-one-box", amounts: true, says: "what a supplier bills by the box and the shop sells one by one gets no number until the owner says how many are in a box, once; the order is then in whole boxes; and a count that names no unit is asked about once for the whole sheet",
+    surface: "app", name: "in-one-box", world: { lists: true }, amounts: true, says: "what a supplier bills by the box and the shop sells one by one gets no number until the owner says how many are in a box, once; the order is then in whole boxes; and a count that names no unit is asked about once for the whole sheet",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
       const sold = new Map(), many = new Map();
@@ -1788,7 +1784,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "on-its-way", amounts: true, says: "a shop that keeps no purchase orders: what is on order says it isn't known, each supplier's order asks once what is already on its way, with no number until it is answered, and the answer takes it off",
+    surface: "app", name: "on-its-way", world: { lists: true }, amounts: true, says: "a shop that keeps no purchase orders: what is on order says it isn't known, each supplier's order asks once what is already on its way, with no number until it is answered, and the answer takes it off",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), at = new Date().toISOString(), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), back = (iso, n) => new Date(Date.parse(iso) - n * 86400000).toISOString().slice(0, 10);
@@ -1925,7 +1921,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "own-kind", says: "an owner sets up a kind of their own from a sheet, fills it, changes it by hand, takes it off the map and puts it back",
+    surface: "app", name: "own-kind", world: { lists: true }, says: "an owner sets up a kind of their own from a sheet, fills it, changes it by hand, takes it off the map and puts it back",
     allow: [/^422 \/api\/owner$/, /^409 \/api\/owner$/, /status of (422|409) .*\/api\/owner$/],   // the form sent unfinished, and "it is filled in: take it off?", both on purpose
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = (await store.inputs(id)).setup;
@@ -2010,7 +2006,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "shape", says: "an owner builds a tool by hand and sees it on their own numbers before keeping it, changes it, and puts the earlier version back",
+    surface: "app", name: "shape", world: { lists: true }, says: "an owner builds a tool by hand and sees it on their own numbers before keeping it, changes it, and puts the earlier version back",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, lists = async () => (await store.inputs(id)).own ?? [], before = (await lists()).length;
       const see = page.locator("[data-shape-preview]"), said = page.locator("[data-sh-said]"), app = page.locator(APP);
@@ -2131,7 +2127,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "shelf", says: "an owner who keeps 60 tools finds one by a word, puts it in a group of their own, and Today stays short",
+    surface: "app", name: "shelf", world: { lists: true }, says: "an owner who keeps 60 tools finds one by a word, puts it in a group of their own, and Today stays short",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, inputs = await store.inputs(id), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
       const own = manyTools(inputs, asOf, MAX_OWN).map((o, i) => ({ ...o, ...(i === 13 ? { name: "Who bought lately" } : {}), ...(i < 5 ? { group: "Money coming in" } : {}) }));
@@ -2165,7 +2161,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "own-sheet", says: "an owner fills a kind of their own from their Excel sheet: sees what would be kept, says which column is which, keeps it, and takes it back out",
+    surface: "app", name: "own-sheet", world: { lists: true }, says: "an owner fills a kind of their own from their Excel sheet: sees what would be kept, says which column is which, keeps it, and takes it back out",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, { setup } = await store.inputs(id);
       const kind = checkKind({ name: "Machine", means: "Each machine on the shop floor.", properties: { machine: { type: "text", means: "its name on the floor" }, serviced: { type: "date", means: "the last day it was serviced" }, hours: { type: "number", unit: "hours", means: "hours run since" }, state: { type: "text", means: "running or down", choices: ["running", "down"] } } }).kind;
@@ -2207,7 +2203,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "board", says: "a shop with its own machines has a board of them by state and a calendar of their services, moves cards from the Move button, by keyboard and by dragging, on a slow or lost connection too, gives one to someone, and each move is on the machine's page and in the log",
+    surface: "app", name: "board", world: { lists: true }, says: "a shop with its own machines has a board of them by state and a calendar of their services, moves cards from the Move button, by keyboard and by dragging, on a slow or lost connection too, gives one to someone, and each move is on the machine's page and in the log",
     allow: [/^409 \/api\/owner$/, /status of 409 .*\/api\/owner$/, /ERR_FAILED/, /failed.*\/api\/owner/i],   // the card somebody else had moved, and the connection cut on purpose
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, { setup } = await store.inputs(id);
@@ -2398,7 +2394,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "staff", says: "someone the owner added lands on their own Today, opens the lists their role may see, and meets no figure hidden from it",
+    surface: "app", name: "staff", world: { lists: true }, says: "someone the owner added lands on their own Today, opens the lists their role may see, and meets no figure hidden from it",
     async go({ page, url, world, check, shot }) {
       const { rows } = await world.app.store.inputs(world.app.id), spent = new Map();
       for (const r of rows) spent.set(r.who, (spent.get(r.who) ?? 0) + r.cents);
@@ -2451,7 +2447,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "slow-line", says: "on a slow connection a press shows it was heard and a late answer never replaces the screen opened since; going back lands where the list was left",
+    surface: "app", name: "slow-line", world: { lists: true }, says: "on a slow connection a press shows it was heard and a late answer never replaces the screen opened since; going back lands where the list was left",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
       const row = page.locator(".om-every tbody a");
@@ -2494,7 +2490,7 @@ await context.setOffline(true);
   },
   {
     surface: "app", name: "get-out", says: "an owner downloads a list, a grid and a kind of their own with every row, prints a list, and has their weekly report on the morning they chose; a warehouse person's file has no figure hidden from them",
-    world: { today: "2026-12-21" },   // a Monday
+    world: { lists: true, today: "2026-12-21" },   // a Monday
     allow: [/^422 \/api\/owner$/, /status of 422 .*\/api\/owner$/],   // the report saved with no list ticked, on purpose
     async go({ page, url, world, check, shot }) {
       await page.clock.setFixedTime(new Date("2026-12-21T16:00:00Z"));
@@ -2593,7 +2589,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "work", says: "an owner gives three late invoices to the office person, who marks one waiting with a note from their own Today; the owner reads it, and a later file with one paid closes it without a tap",
+    surface: "app", name: "work", world: { lists: true }, says: "an owner gives three late invoices to the office person, who marks one waiting with a note from their own Today; the owner reads it, and a later file with one paid closes it without a tap",
     async go({ page, url, world, check, shot }) {
       const { app } = world, list = "#business?tool=Late+invoices", words = () => page.locator(APP).innerText();
       await app.keep({ name: "Late invoices", asked: "Who owes me past the due day?", recipe: "late_invoices", inputs: {}, every: "day" });
@@ -2673,7 +2669,7 @@ await context.setOffline(true);
     allow: [/409/],
   },
   {
-    surface: "app", name: "pages", says: "an owner puts three kept tools on one page, gives it to the warehouse, who sees it first on Today without what is hidden from them, and leaves it open on a wall screen that says when the connection is gone",
+    surface: "app", name: "pages", world: { lists: true }, says: "an owner puts three kept tools on one page, gives it to the warehouse, who sees it first on Today without what is hidden from them, and leaves it open on a wall screen that says when the connection is gone",
     allow: [/ERR_INTERNET_DISCONNECTED/],
     async go({ page, url, world, check, shot, context }) {
       const { app } = world, { store, id } = app, { setup } = await store.inputs(id);
@@ -2789,7 +2785,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "rules", says: "an owner says orders over $5,000 go to Maria, sees how often that would have happened, and switches it on; a file with one lands, and it is on Maria's own Today; the owner undoes it",
+    surface: "app", name: "rules", world: { lists: true }, says: "an owner says orders over $5,000 go to Maria, sees how often that would have happened, and switches it on; a file with one lands, and it is on Maria's own Today; the owner undoes it",
     async go({ page, url, world, check, shot }) {
       const { app } = world, words = () => page.locator(APP).innerText(), said = page.locator("[data-rule-said]"), see = page.locator("[data-rule-preview]");
       await page.goto(`${url}/as/sales`, { waitUntil: "load" });
@@ -2894,7 +2890,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "month", world: { day: 29, today: "2026-07-01" }, says: "on the first of July the owner opens what June came to from Today: its paid invoices are the ones the files settled, a figure opens its rows, it prints on one or two pages, and a list nobody opened is taken out",
+    surface: "app", name: "month", world: { lists: true, day: 29, today: "2026-07-01" }, says: "on the first of July the owner opens what June came to from Today: its paid invoices are the ones the files settled, a figure opens its rows, it prints on one or two pages, and a list nobody opened is taken out",
     async go({ page, url, world, check, shot }) {
       const { app } = world, words = () => page.locator(APP).innerText();
       const list = { every: "day", asked: "Who owes me past the due day?" };

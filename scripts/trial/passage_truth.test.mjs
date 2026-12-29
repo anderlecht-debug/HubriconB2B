@@ -23,7 +23,7 @@ const extra = (a, b) => { const left = bag(b); let n = 0; for (const x of a) { c
 const flat = (x) => JSON.stringify(Object.entries(x).filter(([k]) => k !== "_cite"));
 
 async function company(key, fresh) {
-  const app = await appOf({ key, day: 12, fresh }), { server, url } = await listen(app, 0), base = url.slice(0, -1), cookie = (await fetch(base + "/")).headers.get("set-cookie").split(";")[0];
+  const app = await appOf({ key, day: 12, lists: !fresh, fresh }), { server, url } = await listen(app, 0), base = url.slice(0, -1), cookie = (await fetch(base + "/")).headers.get("set-cookie").split(";")[0];
   const send = async (name, text, { redated = false, picks = null } = {}) => {
     const seen = [], r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json", "x-watch": "1" }, body: JSON.stringify({ file: { name, text, ...(picks ? { picks } : {}) } }) });
     const end = (r.headers.get("content-type") ?? "").startsWith("application/x-ndjson") ? await stagesIn(r, (x) => seen.push(x)) : { status: r.status, data: await r.json() };

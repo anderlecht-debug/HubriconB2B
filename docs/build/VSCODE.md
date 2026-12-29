@@ -59,7 +59,7 @@ Everything runs on invented companies. Nothing here reaches production, sends an
 | Hagen's side | `node scripts/trial/teams.mjs` | Open the `/admin` address it prints |
 | Hubricon's own callers, leads and closers | the same server | Make a team in Hagen's Team room. Each person's private link is beside their name |
 
-Fuller screens on the client's side: add `--gaps` (lists the owner asked for), `--drafts`, `--proposals`, `--slips` or
+Fuller screens on the client's side: add `--gaps` (gaps the owner said), `--lists` (lists kept from before 2026-12-29), `--drafts`, `--proposals`, `--slips` or
 `--papers`, and `corvale` for a second company, which makes things.
 
 `teams.mjs` needs Postgres installed on this computer (it starts its own private copy and never touches one you have

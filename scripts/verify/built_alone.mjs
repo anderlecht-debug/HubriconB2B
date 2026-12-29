@@ -56,5 +56,6 @@ test("a page rests while nothing is being built, and looks often again once some
   const [{ id: piece }] = await app.built.pieces(app.id), s = await page("#built"); let looks = 0, soon = false;
   await s.p.route("**/api/owner", async (route) => { const made = route.request().method() === "POST" && route.request().postDataJSON()?.made; if (made?.do !== "look") return route.continue(); looks += 1; await route.fulfill({ json: { piece: made.piece || null, draft: null, on: 1, run: null, ran: 0, soon } }); });
   await s.p.goto(`${url}/#business?piece=${piece}`); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); await wait(3000); looks = 0; await wait(7000); assert.ok(looks <= 1, `${looks} looks in seven seconds at rest`);
-  soon = true; await s.p.reload(); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); assert.ok(await s.until(async () => looks >= 1, 32000)); looks = 0; await wait(7000); assert.ok(looks >= 3, `${looks} looks in seven seconds while something is built`); await s.close();
+  looks = 0; await s.p.evaluate(() => { dispatchEvent(new Event("focus")); dispatchEvent(new Event("focus")); }); await wait(1500); assert.equal(looks, 1, "back from another window: it looks at once, and once");
+  soon = true; await s.p.reload(); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); assert.ok(await s.until(async () => looks >= 1, 6000), "a page just opened looks soon after"); looks = 0; await wait(7000); assert.ok(looks >= 3, `${looks} looks in seven seconds while something is built`); await s.close();
 });

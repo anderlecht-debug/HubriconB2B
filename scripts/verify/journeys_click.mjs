@@ -15,7 +15,7 @@ const RULES = /[–—!]|\brecords?\b/i;
 /** The page at both sizes, each settled: a new width draws it again, once, 150 ms after it (assets/owner-app.js). */
 async function atBoth(page, act) {
   for (const size of SIZES) { await page.setViewportSize(size); await page.waitForTimeout(500); await act(`${size.width}`, size); }
-  await page.setViewportSize(SIZES[0]);
+  await page.setViewportSize(SIZES[0]); await page.waitForTimeout(500);
 }
 const graph = (page) => page.locator('[data-stage="map"] .om-graph');
 /** The map, their name on it, whole on the screen with nothing scrolled, and the first thing missing under it with its button. */
@@ -171,6 +171,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await give.locator("[data-mcp-copy]").click();
       const request = await page.evaluate(() => window.copied);
       check("the request is the gap's own words with the number it is kept under", request.includes(title) && /\(Hubricon request [\w-]+\)/.test(request), request);
+      await give.getByText("Copied.").waitFor();
       check("and it says what happens next", /Copied\. Paste it to your LLM\. What it builds shows up here\./.test(await give.innerText()), await give.innerText());
       await bar.click();
       check("the bar opens the same panel, with its state and how to add another or turn it off", /Connected\./.test(await dialog.innerText()) && (await dialog.locator("summary", { hasText: "Connect another" }).isVisible()) && (await dialog.locator("[data-mcp-off]").isVisible()), await dialog.innerText());
@@ -225,7 +226,7 @@ export const clickJourneys = ({ intuitPage }) => [
   },
   {
     surface: "app", name: "click-nothing-ready", says: "no screen of the app and no answer of the connector offers a ready-made list; Today, Build and a gap's own screen each have Build it, to the owner's own LLM",
-    world: { builder: true },
+    world: { builder: true, piece: true },
     async go({ page, url, world, check, shot }) {
       const text = async (hash) => { await page.goto(`${url}/?${encodeURIComponent(hash)}#${hash}`, { waitUntil: "load" }); await page.waitForSelector(".ow-app[data-room]"); await page.waitForTimeout(400); return wordsOf(page); };
       const none = (what, said) => check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);

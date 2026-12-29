@@ -456,6 +456,8 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-side { position: sticky; top: var(--s-4); }
 .om-side ul { list-style: none; margin: var(--s-1) 0 var(--s-4); padding: 0; }
 .om-side li > a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; padding: 8px var(--s-2); border-radius: 3px; font-size: var(--t-14); color: var(--ink); text-decoration: none; }
+.om-none > summary { width: fit-content; padding: var(--s-1) 0; font-size: var(--t-14); color: var(--ink-3); cursor: pointer; }
+.om-none > summary:hover { color: var(--ink); }
 .om-side a:hover { background: var(--ws-panel); }
 .om-side a[aria-current] { background: var(--paper-3); box-shadow: inset 0 0 0 1px var(--rule); font-weight: var(--strong); }
 .om-side .ws-num { color: var(--ink-3); font-size: var(--t-12); font-variant-numeric: tabular-nums; font-weight: var(--regular); }
