@@ -105,7 +105,7 @@ export function mountMade({ api, signin, builds = () => false }) {
     const box = parts.ask?.firstElementChild, mine = turn; if (!box?.ran) return;
     const got = await post({ do: "open", piece: data.piece, draft: true }).catch(() => null); if (mine === turn && got?.status === 200 && got.data.n === data.n && box.isConnected) { data.ran = got.data.ran; box.ran(got.data.said); }
   }
-  const ask = (el) => { parts.ask.replaceChildren(el); el.querySelector(".md-acts button").focus(); el.scrollIntoView({ block: "nearest" }); };
+  const ask = (el) => { parts.ask.replaceChildren(el); (el.querySelector(":scope > .md-acts button") ?? el.querySelector(".md-acts button")).focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
   function by() {
     const s = data.said; if (!s) return h("p", { class: "md-by", "data-over": "" }, "Your company's own Claude wrote this, sums included. Never type a password or a card number into it.");

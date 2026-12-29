@@ -23,6 +23,14 @@ document.querySelector("#acts").replaceChildren(kit.button("Add a contract", () 
 hub.changed(load); await load();`,
 };
 
+/** Turn it on is in sight at both sizes without scrolling, however much there is to read over it: that scrolls in its own part. */
+async function onInSight(page, check, shot, name) {
+  for (const [width, height] of [[1280, 800], [1440, 900]]) {
+    await page.setViewportSize({ width, height }); await wait(300);
+    const is = await page.evaluate(() => { const ask = document.querySelector(".md-ask"), b = [...ask.querySelectorAll(":scope > .md-acts button")].find((x) => x.textContent === "Turn it on"), r = b.getBoundingClientRect(), on = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2), h = ask.querySelector("h2").getBoundingClientRect(), long = ask.querySelector(".md-in"); return { seen: r.top >= 0 && r.bottom <= innerHeight && (on === b || b.contains(on)), title: h.top >= 40 && h.bottom <= innerHeight, reads: long.scrollHeight <= long.clientHeight + 1 || getComputedStyle(long).overflowY === "auto" }; });
+    check(`Turn it on is in sight at ${width}x${height}, with what it is for over it`, is.seen && is.title && is.reads, JSON.stringify(is)); await shot(`${name}-${width}`);
+  }
+}
 export const MADE = [
   {
     surface: "app", name: "own-software", says: "the owner's own Claude writes a delivery planner; it opens by itself, the owner tries it, turns it on, works in it, undoes, takes it out and puts it back, and the warehouse works in it too",
@@ -45,6 +53,7 @@ export const MADE = [
       await page.reload({ waitUntil: "load" }); check("and is there after a reload", await until(async () => /Tried truck/.test(await text())), await text());
       await press("Turn it on");
       const asks = await page.locator(".md-ask").innerText(); await shot("ask");
+      await onInSight(page, check, shot, "ask");
       check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your Claude describes it", "Hubricon hasn't checked that.", "Keep 1 thing you entered"].every((w) => asks.includes(w)), asks);
       await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click();
       check("it is on", await until(async () => /Deliveries is on/.test(await said())), await page.locator("[data-made]").innerText());
@@ -171,7 +180,7 @@ export const MADE = [
       await post({ do: "save", piece: "p1", n: 1, ops: [["Dock 4 lease", plus(30)], ["Forklift service", plus(45)], ["Yard lease", plus(200)], ["Shed lease", null]].map(([lease, ends]) => ({ do: "add", kind: "lease", values: { lease, ends } })) });
       await page.reload({ waitUntil: "load" }); await until(async () => /Dock 4 lease/.test(await frame.locator("body").innerText()));
       check("a draft puts nothing on Today", !(await post({ do: "reminders" })).reminders?.on.length, "");
-      await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText(); await ask.locator(".md-remind").first().scrollIntoViewIfNeeded(); await both("reminds-ask");
+      await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText(); await onInSight(page, check, shot, "reminds-ask-button"); await ask.locator(".md-remind").first().scrollIntoViewIfNeeded(); await both("reminds-ask");
       for (const [what, re] of [["what each rule says, in our words", /60 days before the "last day" of each contract\./], ["how many go the first morning", /2 to say on [^\n]*in one alert: “Dock 4 lease” and “Forklift service”/], ["the next", /Then “Yard lease”, /], ["the limit", /When racks come to more than 40 pallets for one customer/], ["whose words they are", /Your Claude's words with it/], ["what has no day", /No "last day" on 1 contract[^\n]*Shed lease/], ["when they go out", /once, in the morning/]]) check(`before it goes on it says ${what}`, re.test(words), words);
       const you = ask.locator(".md-remind").nth(1).getByLabel("You"); await you.uncheck(); check("with nobody ticked it says so", await until(async () => /Nobody hears this one/.test(await ask.innerText())), await ask.innerText()); await you.check();
       await ask.getByRole("button", { name: "Turn it on" }).click(); check("it is on", await until(async () => /is on/.test(await said())), await page.locator("[data-made]").innerText());

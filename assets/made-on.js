@@ -90,7 +90,9 @@ export function onBox({ data, post, done, close, reminds = null, go = null }) {
   const next_ = (s.beside?.ask ?? []).filter((x) => x.state === "open"), beside = next_.length ? besidePart(s.beside, next_) : null, beside_ = beside ? h("div", {}, beside.el, go && data.roles?.length ? h("div", { class: "md-acts" }, data.roles.map((r) => button(`See it as ${r.name}`, () => go(r.id)))) : null) : null, hides = () => off().length > 0 || asks.some((a) => a.box.checked) || Boolean(s.beside?.books) || !(s.typed || asks.length);
   // what its checks said, alone in its box: they may run while this is open, and then it says so (el.ran, assets/made.js)
   const checked = h("div", {}, askedPart(s.asked), staffPart(s.staff)), entered = enteredBox(data.came ?? { typed: 0, sheets: [], examples: 0, began: { n: 0, names: [] }, points: [] }, keep);
-  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`), checked,
+  const el = h("section", { class: "md-ask", "aria-label": `Before ${data.name} goes on` }, h("h2", {}, `Turn on ${data.name}?`),
+    // what there is to read scrolls in its own part, so the button under it is in sight at every size
+    h("div", { class: "md-in", role: "group", "aria-label": "What to read first", tabindex: "0" }, checked,
     lines(data.on ? "New since the one that is on" : "New since the last one that was on", s.news),
     s.shut.lost.map(warn), again.length ? h("div", { class: "md-pick" }, again.map((a) => a.el)) : null,
     figs.length ? h("section", { class: "md-news" }, h("h3", {}, figs.length === 1 ? "A figure of money is written into it" : `${figs.length} figures of money are written into it`),
@@ -107,7 +109,7 @@ export function onBox({ data, post, done, close, reminds = null, go = null }) {
       data.alone ? null : row("Who can open it", h("p", {}, s.open.length > 1 ? `${list(s.open)}.` : "Only you.")),
       row("How your Claude describes it", [data.does, ...s.not].filter((x) => !(s.asked?.lines ?? []).some((l) => plainly(l.say) === plainly(x))).map((x) => h("p", {}, quoted(x))), h("p", { class: "md-none" }, "Hubricon hasn't checked that."))),
     s.money.length ? h("p", {}, `The marked ones are costs or prices.${s.changes.length ? "" : " Anyone who may not see them opens it without them."}`) : null, who, without, beside_, live, s.loses.map(warn), entered.el,
-    h("p", {}, "Your files are never changed. You can take it out again at any time."),
+    h("p", {}, "Your files are never changed. You can take it out again at any time.")),
     h("div", { class: "md-acts" }, button("Turn it on", async () => {
       const lets = again.filter((a) => a.box.checked).map(({ p }) => ({ id: p.id, of: [...p.of, ...(off().includes(p.role) ? marks(p.role) : [])] })).concat(apart_.filter((a) => off().includes(a.p.role) && a.box.checked).map(({ p }) => ({ id: p.id, of: [...(s.shut.people.find((x) => x.id === p.id)?.of ?? []), ...marks(p.role)] })));
       const { status, data: d } = await post({ do: "on", piece: data.piece, n: data.n, ...(typed().length ? { hide_money: off() } : {}), ...(asks.length ? { plain: asks.filter((a) => !a.box.checked).map((a) => a.id) } : {}), ...(figs.length && read.box.checked ? { figures: figs.length } : {}), ...(lets.length ? { let: lets } : {}), ...(beside && hides() ? { beside: beside.picked() } : {}), ...entered.picked(), ...(reminds ? { remind_to: reminds.picked(), remind_open: reminds.opened() } : {}) });
