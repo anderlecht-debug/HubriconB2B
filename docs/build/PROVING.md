@@ -382,3 +382,10 @@ Nothing.
 ## Next action
 
 - `docs/build/NEXT.md`.
+
+## Everything a shop keeps, in one drop
+
+`node scripts/trial/pile_bench.mjs` (about 20 seconds; `--why` names each miss, `--seed 2` makes other shops) sets what `lib/pile.js` makes of
+104 invented shops' files beside a careful person's reading. Run it after a change to `lib/pile*.js`, `lib/job_board.js` or
+`lib/built/sheet_*.js`. What it found is in `docs/build/ONTOLOGY.md`, "Everything at once". None of its sets is unseen any more: to
+judge the reader on new files, have somebody who hasn't read it write a new set.
