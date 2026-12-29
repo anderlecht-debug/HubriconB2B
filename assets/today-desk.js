@@ -124,6 +124,8 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
   }
   const at = (r, more) => ({ press: { ...r.press, ...more } });
 
+  // what they can do by hand stays open where they opened it, however often the panel is drawn again
+  document.addEventListener("toggle", (e) => { if (e.target.matches?.("[data-td-hand]") && st.open) (st.hand ??= {})[st.open] = e.target.open; }, true);
   document.addEventListener("click", async (e) => {
     const t = e.target, f = t.closest?.('[data-tp="today"]');
     if (!f) return;
