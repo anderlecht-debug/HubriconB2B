@@ -113,7 +113,7 @@ rule above made into code, and since 2026-12-20 three more on the owner's map, w
 | `try_list` | Reads | A list worked out once, kept nowhere: the one Hubris picks from the owner's words alone, or a recipe, a composed tool, a measure, a query or a reading |
 | `keep_list` | Writes, Hubricon only | Leaves a list as a draft in the owner's app; it is not on until they turn it on there (since 2026-12-22); caps: 60 lists, as in the app, 10 rows shown, a kept query at most 6 conditions and 2 KB |
 | `drop_list` | Writes, Hubricon only | Asks the owner to take a list out; it stays on until they say yes in the app |
-| `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today for the owner to copy and send themselves, or drop |
+| `draft` | Writes, Hubricon only | A note to an account, a price change or an order to a supplier, kept for the owner; every name checked against the owner's files; nothing leaves from Hubricon: it waits on Today, said to be the AI's words and beside what that customer owes by the owner's files, for the owner to copy and send themselves, or drop |
 | `propose` | Writes, Hubricon only | An action on the owner's map, checked as `act` checks it, left waiting for the owner's yes in the app (`lib/mcp/proposals.js`); at most twenty waiting and thirty a day; one the owner said no to can't come back for thirty days |
 | `ask_for_a_part` | Writes, Hubricon only | The owner's words for something no block does yet, kept for Hagen (`npm run part-asks` reads them) |
 
@@ -395,7 +395,8 @@ are shown along the top, and each is finished by something that happened (`lib/o
 - What could be read wrongly in silence is checked (`lib/importer.js`): the lines against the report's own total, an
   invoice's total repeated on each line, a customer's sub-customers, and dates that read either way, which the owner is
   asked about once. What was read opens to what they sold, a year at a time, for them to set against what they know.
-- Several files chosen together are read one after another. Words that ask for nothing ("no idea") are met with the lists
+- Several files chosen together are all read and kept first. Those with a question wait until the last is in, then are asked about one by
+  one, with how many wait and which. Leaving at a question loses none of the others. Words that ask for nothing ("no idea") are met with the lists
   made from their files, and the box is never the only way on.
 - "Open Today now" is there from the first file on. Nobody has to finish.
 - In a setup sitting (`lib/sitting.js`) the owner sends files and looks. Saying a gap, a join, Build and Turn it on wait

@@ -728,6 +728,8 @@ label.ws-btn.act-more { display: none; }
 .lv-name .ws-state { margin-left: var(--s-2); }
 .lv-name .is-on { background: var(--ws-green); border-color: var(--ws-green); color: var(--paper-3); }
 .lv-name .is-asks { background: var(--ws-gold); border-color: var(--ws-gold); color: var(--ws-ink); }
+.lv-one > .lv-asks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-2); }
+.lv-pair { flex-basis: 100%; margin: 0; font-size: var(--t-14); color: var(--ink); }
 .lv-said { grid-column: 1 / -1; max-width: 60ch; font-size: var(--t-14); line-height: var(--l-run); color: var(--ink); overflow-wrap: anywhere; }
 .lv-form { flex: 1 1 100%; display: grid; gap: var(--s-4); max-width: 60ch; padding: var(--s-4) 0 0; border-top: var(--line-hair) solid var(--rule); }
 .lv-box { display: grid; gap: 2px; margin: 0; }
@@ -1009,6 +1011,29 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
 .ow-pick button { justify-self: start; }
+.ow-nums { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; min-width: 0; font-size: var(--t-14); }
+.ow-nums legend { padding: 0 0 var(--s-2); font: var(--strong) var(--t-12) / var(--l-12) var(--font); color: var(--ink-2); }
+.ow-nums label { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: baseline; cursor: pointer; }
+.ow-nums input { margin: 0; accent-color: var(--blue); }
+.ow-nums span { color: var(--ink-2); overflow-wrap: anywhere; }
+.ow-nums b { color: var(--ink); font-weight: var(--strong); margin-right: var(--s-1); }
+.ow-nums .ow-help { margin: 0; }
+.ow-pick [data-back] label { margin-top: var(--s-3); }
+/* supplier bills that may be counted twice, one press each (lib/one_bill.js) */
+.os { display: grid; gap: var(--s-2); color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-run); overflow-wrap: anywhere; }
+.os p { margin: 0; }
+.os b { color: var(--ink); font-weight: var(--strong); }
+.os ul { margin: 0; padding: 0; list-style: none; }
+.os li { display: grid; gap: var(--s-2); padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
+.os .ow-row { gap: var(--s-2); }
+.os-read { max-width: 90ch; margin-top: var(--s-3); }
+.td .os-read { padding-inline: var(--s-4); }
+.os > ul:first-child > li:first-child { padding-top: 0; border-top: 0; }
+.os-c { margin-bottom: var(--s-4); padding: var(--s-4) var(--s-5); }
+.os-done { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); }
+.ow-pick-end { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.ow-pick-end [data-left] { flex-basis: 100%; margin: 0; }
+.ow-pick-end[data-stays] { position: sticky; bottom: 0; z-index: 2; padding: var(--s-3); background: var(--paper-3); border-top: 1px solid var(--rule); }
 .ow-pick select { font: inherit; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 /* what the names on their invoices are (lib/line_names.js): the list with our reading chosen, and the note beside a figure that rests on one */
 .ow-app .ln-card { max-width: 860px; margin-top: var(--s-4); }
@@ -1352,6 +1377,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-built > .ws-actions:not(.ob-docs) { margin: var(--s-4) 0 0; padding: 0; }
 .ob a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .dc-desk { display: grid; grid-template-columns: minmax(0, 816px) minmax(240px, 300px); gap: var(--s-5); align-items: start; }
+.dc-desk > .dc-ai { grid-column: 1 / -1; padding: 0; }
 .dc-paper { background: var(--paper-3); border: 1px solid var(--rule); color: var(--ink); font-size: var(--t-14); line-height: var(--l-run); }
 .dc-frame { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .dc-frame > thead td, .dc-frame > tfoot td { height: 48px; padding: 0; }
@@ -1666,7 +1692,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .wp-top { display: none; }
   body:has(.dc-paper) { background: none; }
   .ow-app:has(.dc-paper) { min-height: 0; }
-  .ow-app:has(.dc-paper) > :not(.ow-main), .dc > .om-back, .dc-side { display: none; }
+  .ow-app:has(.dc-paper) > :not(.ow-main), .om-back, .dc-side, .dc-ai, .ow-main > .ow-reach { display: none; }
   .ow-app .ow-main:has(.dc-paper) { max-width: none; margin: 0; padding: 0; }
   .dc-desk { display: block; }
   .ob:has(.mo) > .ow-said, .mo-rows, .mo-un .ws-actions { display: none; }
@@ -2342,6 +2368,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mv-s.is-wait { color: var(--ink-3); }
 .mv-more { padding: 0 var(--s-5) var(--s-4) calc(220px + var(--s-5) + var(--s-4)); }
 .mv-more p { margin: var(--s-2) 0 0; color: var(--ink-2); line-height: var(--l-run); max-width: 90ch; }
+.ob-moved .mv-n { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); padding-top: 0; }
 .mv-l { margin: 0; padding: 0; list-style: none; }
 .mv-l li { padding: 6px 0; border-bottom: 1px solid var(--rule); }
 .mv-t { width: 100%; border-collapse: collapse; }
@@ -2374,6 +2401,32 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .mv-lines .mv-t :is(th, td):last-child { text-align: right; font-variant-numeric: tabular-nums; }
 .mv-ai .mv-by { display: inline-flex; align-items: center; gap: 6px; }
 .ow-app .mv-live { margin: var(--s-3) 0; }
+/* on Today the drawing stands between two columns: the same four steps, their names whole, with the room taken from the gaps and the marks */
+.mv-live { container: mv / inline-size; }
+@container mv (min-width: 521px) and (max-width: 900px) {
+  .bw { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr) 20px minmax(0, 1.1fr) 20px minmax(0, 1fr); padding-inline: var(--s-4); }
+  .bw ul { gap: 6px; }
+  .bw .bw-n { height: 70px; padding: 0 var(--s-2); }
+  .bw .bw-n .ic-tile { display: none; }
+  .bw .bw-t { gap: 1px; }
+  .bw .bw-t b { line-height: 17px; overflow-wrap: break-word; }
+  .bw .bw-t span { line-height: 15px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; }
+  .bw:has(.mv-by) h3 { height: 56px; }
+  .bw:has(.mv-by) > .bw-l { margin-top: 68px; }
+  .bw h3 .mv-by { display: block; line-height: var(--l-12); white-space: normal; }
+  .bw h3 .mv-by .ic-tile { display: none; }
+  .bw h3 .mv-by b { display: block; }
+  .ob-moved .mv-f { padding-inline: var(--s-4); }
+  .mv-s > summary, div.mv-s { grid-template-columns: 136px minmax(0, 1fr) auto; padding-inline: var(--s-4); gap: var(--s-3); }
+  .mv-more { padding: 0 var(--s-4) var(--s-4); }
+}
+/* Today at 1280: the lists say the most, so theirs is the widest column, and a heading has room for one more line */
+@container mv (min-width: 521px) and (max-width: 620px) {
+  .bw { grid-template-columns: minmax(0, 1fr) 12px minmax(0, 1fr) 12px minmax(0, 1.4fr) 12px minmax(0, 1fr); padding-inline: var(--s-3); }
+  .bw .bw-n { padding: 0 6px; }
+  .bw:has(.mv-by) h3 { height: 74px; }
+  .bw:has(.mv-by) > .bw-l { margin-top: 86px; }
+}
 @media (max-width: 900px) { .mv-lines { padding-inline: var(--s-4); } .mv-lines .mv-t td:last-child { text-align: left; } }
 
 /* What waits for their yes, what Argo checked and the version before (docs/build/TOGETHER.md; lib/argo_page.js, lib/ai_here.js) */
@@ -2485,6 +2538,11 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-hi { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink); }
 .td-line1 { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; }
 .tp-line:has(> .td-line1 + .td-line1) { flex-direction: column; align-items: stretch; gap: var(--s-2); }
+.ow-hold > span { flex: 1 1 32ch; min-width: 0; line-height: var(--l-run); }
+.ow-hold { font-size: var(--t-14); }
+.ow-wiring > .ow-hold { max-width: 960px; box-sizing: border-box; }
+.ow-setup .ow-hold, .ow-wiring > .ow-hold { padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+.ow-reach { margin: 0 0 var(--s-3); color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-run); }
 .td-own { border-top: 1px solid var(--rule); }
 .td-own h2 { margin: 0; padding: var(--s-3) var(--s-4) 0; font: var(--strong) var(--t-12) / var(--l-12) var(--font); letter-spacing: 0; color: var(--ink-3); }
 .td-own .tp-f { padding-top: var(--s-1); }
@@ -2704,6 +2762,17 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-l p { margin: 0; }
 .hb-q { margin: 0 0 var(--s-3); font: var(--strong) var(--t-20) / var(--l-20) var(--font); letter-spacing: -0.01em; }
 .hb-l .hb-said { margin: 0 0 var(--s-4) auto; width: fit-content; max-width: 90%; padding: var(--s-3) var(--s-4); border-radius: 3px; background: var(--ws-blue-wash); overflow-wrap: anywhere; line-height: var(--l-run); }
+/* what the owner's own AI wrote: always marked beside its name, and how its figures are worked out in one quiet line (lib/worked_out.js) */
+.by-ai { display: inline-block; margin-left: var(--s-2); font: var(--regular) var(--t-12) / var(--l-12) var(--font); letter-spacing: 0; text-transform: none; color: var(--ink-3); white-space: nowrap; }
+.tp-f .by-ai { display: block; margin-left: 0; }
+.tp-f button:has(.by-ai) { padding-top: var(--s-1); padding-bottom: var(--s-1); }
+.by-ai-w { margin: 0; padding: var(--s-2) var(--s-4); max-width: 100ch; font-size: var(--t-14); line-height: var(--l-run); color: var(--ink-2); overflow-wrap: anywhere; }
+.ob-offer .by-ai-w, .ow-stock .by-ai-w, .pg-b .by-ai-w, .td-dl + .by-ai-w { padding: 0; margin: var(--s-2) 0; }
+.ob-offer .by-ai-w { margin: 0; font-size: var(--t-12); line-height: inherit; }
+.ws-tool-main > .ow-note[data-worked] { margin: 0 0 var(--s-3); }
+/* what a file is asked about, on Today: in line with what is said over it, and two answers side by side */
+.tp .ow-pick { margin: 0; padding: var(--s-3) var(--s-4); }
+.ow-pick:has([name="older"]) { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .hb-l .hb-by { display: flex; align-items: center; gap: 6px; margin: -8px 0 var(--s-4); font-size: var(--t-12); color: var(--ink-2); }
 .hb-l .hb-line { margin-bottom: var(--s-3); line-height: var(--l-run); }
 .hb-ps { margin: 0; padding: 0; list-style: none; border: 1px solid var(--rule); border-radius: 3px; }

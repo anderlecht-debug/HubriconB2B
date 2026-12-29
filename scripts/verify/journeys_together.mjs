@@ -32,6 +32,13 @@ export const TOGETHER = [
       check("it says what was read, what was left out of the count and what is new", /lines read of/.test(words) && /\d+ new/.test(words) && /you had already, counted once/.test(words), words);
       check("each system is named with its job", ["Hubris\\s+reads", "Poneglyph\\s+maps", "Argo\\s+checks"].every((w) => new RegExp(w).test(words)), words);
       await shot("sent");
+      // Today's middle column is narrow beside the two others: no box, heading or figure in the drawing is cut or runs over the next
+      for (const width of [1280, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.waitForTimeout(500); // the page is drawn again at a new width, and the picture stays on it
+        const cut = await card.evaluate((x) => [...x.querySelectorAll(".bw-t > *, .bw-n, .bw h3, .bw .mv-by")].filter((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 3).map((e) => e.textContent.trim()));
+        check(`the drawing on Today is read whole at ${width}`, !cut.length, cut.join(", "));
+      }
       await card.locator('a[href*="moved="]').first().click();
       await page.locator(".ob-moved").waitFor();
       const stands = page.locator(".ob-moved"), stage = (name) => stands.locator("details.mv-s", { has: page.locator(".mv-k", { hasText: name }) });
@@ -46,6 +53,28 @@ export const TOGETHER = [
       await page.reload({ waitUntil: "load" });
       await stands.waitFor();
       check("it is there after a reload", (await stands.innerText()).includes(FILE), "gone");
+    },
+  },
+  {
+    surface: "app", name: "file-cut", says: "the connection drops after an owner's file was saved: the page asks before it says anything, and stands on what arrived; a file that never left is said to be missing",
+    async go({ page, url, check, shot }) {
+      const text = await nextFile(url, "invoices"), said = page.locator("[data-said]"), send = (name) => page.locator("input[data-upload]").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+      let arrives = true;
+      await page.route("**/api/owner", async (route) => { if (!/"file":/.test(route.request().postData() ?? "")) return route.continue(); if (arrives) await route.fetch(); return route.abort(); });
+      await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.waitForSelector(APP);
+      await page.evaluate(() => { window.__said = []; new MutationObserver(() => { const t = document.querySelector("[data-said]")?.textContent; if (t && window.__said.at(-1) !== t) window.__said.push(t); }).observe(document.body, { subtree: true, childList: true, characterData: true }); });
+      await send(FILE);
+      await page.locator('[data-passing] a[href*="moved="]').first().waitFor();
+      const heard = await page.evaluate(() => window.__said);
+      check("it says it is checking, then what was read, and never that it failed", heard.some((t) => /Checking whether your file arrived/.test(t)) && /^I read \d+ lines/.test(heard.at(-1)) && !heard.some((t) => /didn't go through|Send it again/.test(t)), heard.join(" | "));
+      check("the picture stands with the file's name", (await page.locator("[data-passing]").innerText()).includes(FILE), "no picture");
+      await shot("arrived");
+      arrives = false;
+      await send("MADE-UP-never-left.csv");
+      await said.getByText("can't find that file here").waitFor({ timeout: 60000 });
+      check("one that never left is said to be missing, with no picture of it", (await page.locator("[data-passing]").count()) === 0, "a picture");
+      await shot("missing");
     },
   },
   {
@@ -131,7 +160,7 @@ export const TOGETHER = [
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
       check("the owner's yes turns it on", (await lists()).join() === [...had, NAME].join(), (await lists()).join());
-      check("their AI is told", /Owed over a month \(keep_list.*turned it on/.test(await told()), (await told()).slice(0, 600));
+      check("their AI is told", /“Owed over a month” \(keep_list.*turned it on/.test(await told()), (await told()).slice(0, 600));
 
       await keep(NAME, "make it two weeks", 14);
       await (await arrive(NAME)).click();
@@ -164,7 +193,7 @@ export const TOGETHER = [
       await built("Owed ten days", "draft");
       await page.locator('[data-proposal-yes="0"]').click();
       await page.waitForFunction(() => location.hash === "#built");
-      check("a no leaves it off, and their AI is told", !(await lists()).includes("Owed ten days") && /Owed ten days \(keep_list.*said no/.test(await told()), (await lists()).join());
+      check("a no leaves it off, and their AI is told", !(await lists()).includes("Owed ten days") && /“Owed ten days” \(keep_list.*said no/.test(await told()), (await lists()).join());
 
       await keep("Late payers", "who is late", 20);
       await (await arrive("Late payers")).click();
@@ -177,7 +206,7 @@ export const TOGETHER = [
       await shot("changed");
       await page.getByRole("button", { name: "Turn it on", exact: true }).click();
       await built("Late payers", "on");
-      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === over && /Late payers \(keep_list.*changed it first/.test(await told()), await told());
+      check("one changed first is on as they made it, and their AI is told so", (await store.inputs(id)).own.find((o) => o.name === "Late payers")?.query.where[1].value === over && /“Late payers” \(keep_list.*changed it first/.test(await told()), await told());
 
       check("a list it made up from nothing is refused with what to fix", !(await ai.use("keep_list", { name: "Nonsense", asked: "x", query: { table: "secrets" } })).ok, "taken");
       await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "off" } }) }));

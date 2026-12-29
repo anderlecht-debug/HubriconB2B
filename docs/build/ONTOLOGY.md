@@ -593,7 +593,8 @@ The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (
 Every list on the messy report now reads as it does on clean files. What changed:
 
 1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
-   suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
+   suffix (`businessKey`), but for one name that ends in two kinds of company ("Harper Co" and "Harper Inc"), which the owner
+   is asked about (since 2026-12-23, `keyOfNames`); an invoice exported twice read once (its run of lines repeats one seen before, line for
    line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
    product name where its Memo/Description column holds the rest, and a file with only the code under Item goes by the
    name under Memo/Description where every line of an item says the same one.
@@ -644,12 +645,83 @@ Not yet: `/start`'s own page asks for the four columns by name, as before; only 
 
 A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
 place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
-is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
+is written, and a paid date is taken. A word with no figure in it (`CASH`) is no number.
+**When a line takes another's place.** Without asking, only where the number, the customer (or supplier), the product and the day are the
+same and the file shows the invoice was sent again: another line of it came again, or the file repeats other lines they have. Under a
+clear heading (`Invoice No`), also where the day moved by up to seven days. Everything else that could be a correction or a second line
+is asked before a line is kept, with one press where the answer is the same for all: the last invoice of one file at the top of the next
+at another figure (put right, or cut in two), one of whose other lines none came again, the same number farther off or in
+other letters (`N9802` and `9802`, up to three in a file; more are two series), or under a heading that only suggests a number.
+A credit never takes another credit's place unasked: a later one stands beside it. Where only some lines have a number, the same item
+on the same day is asked about; on another day it is another order, unless the file has the rest of the days it covers. They can say the new one replaces
+the old, that they are two, or that the old one is right. Where it could be one of several, up to four are offered, the nearest figure
+first. With two orders of one item on one day and no number, a file with only one of them at the same figure is asked about too, and the one
+paid second is never taken for the first again. Where most of a file's numbers come back like that, the column is asked
+about, not the lines. Where most come back after half a year, numbers start again each year (`lib/model.js`).
+**An older export sent late.** The newest file sent wins. Where a file ends before what is here does and would change lines, they are
+named with both amounts and asked about (`pick.back`): each line has its own answer, with one press for all of them. So is one that ends
+the same day where every line it changes goes back to a figure that line had before it was put right, and any file whose Balance says
+more is left than is known, or stands over a payment known. Every corrected line is named with both amounts on the file's own page.
+**Sales with no invoice numbers** (`lib/whole_set.js`, 2026-12-24). Nothing in such a file says which line is which: a sale that was changed
+and moved can't be told from a new one, next to the days held or on them. So the first file is added, and after it such sales are never put
+beside others. One that starts on or before the first day held and ends on or after the last is asked about, once: "This file has no invoice
+numbers, so Hubris can't match it to the sales you already sent. Use it in place of all of them?" (`pick.set`). Under it stand how many sales go
+in and how many go out, those held that are not in the file by customer, day and amount, those held as paid that the file has not, a voided sale
+that would count again, and what the owner added to a sale, a customer or an item that would go (`keptOn`). One press puts it in place, taking the
+file out brings all of it back, and no yes is remembered. A press made on another state of the sales is asked again.
+Anything else is not added, and nothing changes. The answer says both ways in, with the days: the invoice number column, or every sale from the
+first day held to today in one file. Today keeps it by name (`lib/waiting.js`, `away`). The same holds where only one side has numbers. Beside a
+connection's sales only the number column will do, since a file can't take the connection's place.
+- A true export of everything can start after the first day held, where the first sale moved or was voided. So where most of the sales held are
+  inside its days, the same file sent again after the owner was told is asked about, with both spans of days said.
+- A line just as it was keeps its place, so notes and answers on it stand. A paid day known stays where the file has no paid days.
+- The same lines again change nothing and are not asked about.
+- Sales can still come to stand in several files with no numbers, where a column files were joined by is later said not to be the number.
+  Today and every place that says what is owed then say that one may be counted twice, and what to send (`mixedSaid`).
+- A heading that only suggests a number, over customers who have hardly come back yet, is asked about with the second file (`untried`,
+  `lib/number_said.js`). The answer holds and mends the lines here even where that file is not added.
+- A number column whose heading suggests nothing ("Inv ref") counts as one where the owner picked it or a layout like it was taught
+  (`byItself`, `lib/number_said.js`), so its files join by it. One nobody was offered, under a heading like "Sale key", does not: the file
+  reads as one with no numbers.
+- The last day held is `lib/last_day.js`'s, so one sale typed for next year is not a day an export has to run to.
+- A folder or a table behind the sales (`lib/live.js`) still lays files with no numbers together by the older rule.
+
+**Supplier bills with no bill number** (`lib/file_picture.js`, `lib/one_bill.js`). Such a file is a picture of its days, and they are asked once:
+"Does this file hold every bill from Feb 1 to Feb 28?" (`pick.whole`). Yes: it takes the place of what those days held, and the file's page lists
+what went and what came. No: it is not added, and the answer says to export every bill of those days, or include the bill number column. A file
+whose days hold nothing yet is added with nothing asked. A yes is remembered for files with the same headings (`setup.pictures`), and asked
+again where it would take a line out, or move one a week or more. No line outside the file's own days ever goes. What went is kept with the file
+(`out`) and comes back when the file is taken out.
+A bill can still be there twice where it moved over the edge of a file: of each new bill the likeliest earlier one stands as a question on the
+file's page and the supplier's (`setup.bill_pairs`), and one that moved and changed within 31 days [count] [sourced: lib/file_picture.js] is one
+quiet line on the supplier's page. "One bill" and the newer takes the place, or "Two bills" and it is never said again. Undo brings either back.
+Until then both count. What it can't see: a bill that moved over the edge and changed, on or from a day that supplier had another, is there twice
+and named nowhere. Of 260 invented shops whose bills have no numbers, 8 ended with a bill too many: 6 were told, 2 were not
+[measured: invented shops, 2026-12-29] [count]. Sales no longer do this; bills still do. An export with the bill number column ends it.
+An export that prints the supplier only on a bill's first line loses the lines under it: the file's page says how many were left out. Sales
+laid out like that are read whole.
+**An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
+are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
+**Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
+sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
+**Worked out afresh.** Where a column only may be the number, each line carries which line of which file said it (`h`, `lib/file_trail.js`), and
+every upload and every changed answer lays the files down again in their order (`lib/files_kept.js`). So what stands depends on the files, their
+order and the answers, never on the way there. Two lines of older files that only the new answer makes look like one are asked about with the
+next file, and both count until then. The newest 60 files are laid again; older ones, and what was here before 2026-12-23, count as they stood.
+`scripts/trial/nothing_lost.test.mjs` holds this over made-up shops, whatever column they pick and whatever order their files come in.
+An invoice billed over several days, some of them paid, still owes the others.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
-orders and what customers owe are pictures of one moment, and still take the last one's place.
+orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the
+one in use is not taken unless the owner says it is the right one. In a count with older and newer days in it, each item stands
+on its own newest day.
+
+A customer's name with no customer number beside it is the one account of that name that has a number, however it is
+spelled. Where two accounts share the name, or the file gives another number, it stays on its own.
 
 An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
+An export with an `Item` written as a code beside its `Description` is read as both, and a name that only one code has says that code,
+so the lines already here go on under the same item.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
 
@@ -665,9 +737,22 @@ has joined, the one before it stays.
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
 Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays until the owner
-answers for it; a line corrected in a file with no invoice or bill numbers is kept beside the old one. A stock count, purchase
+answers for it. A stock count, purchase
 orders and the unpaid invoices report replace the last one whole, so a wrong one is put right by sending the right one: the
 one before it is not kept.
+
+## What is owed (`lib/owed.js`)
+
+One definition, read by every screen, list and paper. It goes line by line, and an order says what is left on it (`left_usd`).
+
+- A payment belongs to the line it stands on. It covers the invoice's other lines of that day only where they are plainly one
+  invoice, by number: under a clear heading, or one the owner has said is the number. A heading that only suggests one never spreads it.
+- A paid date is believed up to the day the file was sent, however long after the last invoice (`lib/paid_day.js`). One after that day is
+  doubted: the line stays owed, and the date is said on it and with what was read.
+- A credit stands by itself. With no paid date of its own it comes off what the customer owes, whatever became of its invoice.
+- A discount on an invoice is a part of it.
+- A `Balance` column decides over any paid date, where its figures can be what is left on a line or an invoice. A running balance can't.
+- What is said to be owed adds up `left_usd`, never whole invoices: Today, lists, answers, a customer's page and the statement.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 

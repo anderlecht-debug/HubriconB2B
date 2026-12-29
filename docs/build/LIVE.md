@@ -38,14 +38,20 @@ It runs in the hourly job (`scripts/hubris-catchup.mjs`) before the agent, only 
 ## What counts when two sources say the same thing
 
 - A table is what the software says today, so it stands over any file. Every row of every table counts.
-- Of files, the newest wins. An invoice, bill or order said again under its number, for the same customer near the same
-  day, counts once. A credit that names its invoice is its own document.
+- Of files, the newest wins. An invoice, bill or order said again under its number, for the same customer on the same
+  day, counts once; under a clear heading (`Invoice No`) also where the day moved by up to a week. A credit that names its invoice is its
+  own document. The same number and product farther off may be one put right or two, and nobody is there to ask: both count,
+  and the question stands beside the connection with its two answers (`pairs` in the setup). What a file said before it was sent again
+  under its own name is kept as an older source, so nothing it replaced is thrown away.
 - An export run again replaces the older one on the days it covers, so a voided invoice goes. A file that always
   holds the last thirty days does not take the older ones with it, and a file taken out of the folder keeps its lines.
 - The owner's own upload stands over any older file line by line: it corrects and it adds. It never takes a line out for
   not having it, because an upload may be one customer's lines, or many files joined with gaps between them.
 - Lines with no number, on one day, for one customer and one product, read as a correction of each other when they come
   in two files. Two part-day files with no invoice numbers would be read wrongly, so an export needs its numbers.
+- A column that only may be the number (`Ref`, `No`) is judged over all the files and tables of a kind together. If one of its values comes
+  back on another day, the lines are read without a number and the question stands beside the connection, with its two answers. The
+  answer mends what was read before, with nothing read again (`lib/number_said.js`).
 - One stock count is held at a time. A second warehouse's count of the same day is said and left out.
 - Dates such as 05/11/2026 are read the way most of the connection's other files prove, and turned round if a later file
   proves it. An owner whose database keeps moments and not days gives their time zone (`timezone`).
@@ -151,6 +157,20 @@ connection on, that stops being true, so each needs Hagen's yes to new words bef
 (the short version and Security), `terms.html` (what Hubris reads, and the line on sign-ins), `your-data.html`, `offer.html` and `how-it-works.html` (what it never does).
 Words that would be true: we have no sign-in to your bank. We hold the files you send, and, only if you turn it on, what we
 read from your QuickBooks, a storage folder or the database tables you choose. We only read, and you can take it back any day.
+
+Four faults of a folder beside uploads must be fixed first too. All were found on invented shops on 2026-12-23, and none can reach
+anyone while `HUBRIS_LIVE` is off:
+
+- An upload sent after a folder's file undoes what the folder said: all uploads are kept as one source, dated by the last of
+  them, so an old line of theirs counts as the newest word. 73 of 245 shops that used both ended wrong.
+- `SAME_EXPORT` (`lib/live.js`) takes two exports for one and drops a line only one of them holds.
+- A folder's file with no invoice number counts a corrected line twice. An upload asks; a folder has nobody to ask, and has to leave
+  the question on its own page.
+- One number more than 183 days apart, or with other letters in front (`N102` and `SO102`), counts twice with nothing said.
+  `INV-0102` sent again as `102` a week later is read right.
+
+Uploads by themselves lay their files down again in order (`lib/files_kept.js`). A folder's files carry their own order and could go
+through the same way, which would mend the first three.
 
 ## Next action
 

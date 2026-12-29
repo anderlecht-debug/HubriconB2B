@@ -200,7 +200,9 @@ step("their own AI, with the key they made, reads the business, and what it buil
   // two answers in the same moment, one taking a list out and one turning another on: on the real database, both hold
   await tool("drop_list", { name: "Biggest accounts" });
   await tool("keep_list", { name: "Smallest accounts", asked: "Who are my smallest accounts?", query: { table: "accounts", sort: [{ by: "spend_usd", dir: "asc" }], limit: 5 } });
-  const both = await Promise.all((await waits()).map((w) => owner({ proposal: { id: w.id, yes: true } })));
+  // each yes carries what its button does: which list the screen showed beside it (lib/ai_draft.js)
+  const screen = (await owner(null, "/api/owner?business=")).html, over = (id) => screen.match(new RegExp(`data-proposal="${id}" data-proposal-yes="1" data-over="([^"]*)"`))[1];
+  const both = await Promise.all((await waits()).map((w) => owner({ proposal: { id: w.id, yes: true, over: over(w.id) } })));
   assert.deepEqual(both.map((r) => r.status), [200, 200]);
   assert.deepEqual([await lists(), await waits()], [["Suppliers that went up", "Smallest accounts"], []]);
   const rpc = pg.db.rpc;

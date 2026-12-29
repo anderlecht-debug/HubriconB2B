@@ -11,14 +11,14 @@ import { arrivedLine } from "../lib/ai_here.js";
 const WORKING = 4000, RESTING = 10000, IDLE = 20000, LATELY = 180, A_DAY = 86400;
 
 export function mountAiHere({ api, view, arrived }) {
-  let known = null, came = [], last = null, seen = null, timer = 0, asking = false, first = true;
+  let known = null, words = [], came = [], last = null, seen = null, timer = 0, asking = false, first = true;
   const opened = performance.now();
   const mine = () => { const v = view(); return Boolean(v && v.state !== "setup" && !v.seat && v.yours?.ai?.on); };
   const put = () => {
     // on the screen of the very list that came, or the one it is changed on first, the list says it all: the strip would only say it twice
     let at = location.hash; try { at = decodeURIComponent(at); } catch { /* an address cut short is read as it is */ }
     const here = came.filter((c) => !new RegExp(`ai:${c.id}(?![\\w-])`).test(at));
-    const html = came.length && !here.length ? "" : arrivedLine({ last: seen, ago: seen?.ago ?? null, came: here }), old = document.querySelector("[data-ai-here]");
+    const html = came.length && !here.length ? "" : arrivedLine({ last: seen, ago: seen?.ago ?? null, came: here, ai_words: words }), old = document.querySelector("[data-ai-here]");
     if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) document.querySelector(".ow-main")?.insertAdjacentHTML("afterbegin", html);
     room();
   };
@@ -37,7 +37,7 @@ export function mountAiHere({ api, view, arrived }) {
     // what was there before the page was opened is no news. What came since is, even where it beat the first look
     const since = (at) => (Date.parse(data.at) - Date.parse(at)) / 1000 < (performance.now() - opened) / 1000;
     const fresh = waits.filter((w) => (known ? !known.has(w.id) : w.at && since(w.at))), did = l && (known ? l.at !== last : since(l.at));
-    known = ids; last = l?.at ?? null;
+    known = ids; words = data.ai.ai_words ?? []; last = l?.at ?? null;
     came = [...fresh, ...came.filter((c) => ids.has(c.id))].slice(0, 3);
     if (did || (seen && ago < LATELY)) seen = { ...l, ago }; else if (!came.length) seen = null;
     if (fresh.length) await arrived();

@@ -1397,7 +1397,51 @@ await context.setOffline(true);
       const said = await page.locator("[data-said]").first().innerText();
       check("it says stock count", said === "I read 2 lines of your stock count.", said);
       await shot("read");
+      // one from before it does not take its place until they say so
+      await page.locator("input[type=file]").first().setInputFiles({ name: "count-may.csv", mimeType: "text/csv", buffer: Buffer.from("Product Code,Product,On Hand,Count Date\nHX-1,Hex cap screw,90,2026-05-01\n") });
+      await page.getByRole("button", { name: "Keep the newer one" }).waitFor();
+      const older = await page.locator("[data-said]").first().innerText();
+      check("an older count is said to be older", older === "count-may.csv: this count is from May 1, 2026. The one in use is newer, from June 1, 2026, so it stays and nothing changed.", older);
+      await shot("older");
+      await page.getByRole("button", { name: "Use the older one" }).click();
+      await page.waitForFunction(() => /I read 1 line of your stock count/.test(document.querySelector("[data-said]")?.textContent ?? ""));
     },
+    allow: [/422/],
+  },
+  {
+    surface: "app", name: "several-files", says: "files dropped together are all read before anything is asked, so a question left open loses none of the others",
+    async go({ page, url, world, check, shot }) {
+      const open = async () => { await page.goto(`${url}/`, { waitUntil: "load" }); await page.waitForSelector(APP); }, { store, id } = world.app;
+      await open();
+      const had = (await store.inputs(id)).rows, last = had.reduce((m, r) => (r.when > m ? r.when : m), ""), who = `"${had.at(-1).who}"`, day = (n) => new Date(Date.parse(`${last}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+      const f = (name, ...lines) => ({ name, mimeType: "text/csv", buffer: Buffer.from(lines.join("\n")) }), bare = "Customer,Date,Item,Qty,Unit Price,Amount", refs = `${bare},Ref`;
+      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", refs, `${who},${day(-9)},Made-up peg,1,11,11,KM`, `${who},${day(-6)},Made-up peg,2,11,22,KM`), f("two.csv", refs, `${who},${day(-5)},Made-up peg,3,11,33,KM`, `${who},${day(-1)},Made-up peg,4,11,44,KM`), f("three.csv", `Invoice No,${bare}`, `990003,${who},${day(1)},Made-up peg,5,11,55`)]);
+      await page.waitForSelector(".ow-pick");
+      const pegs = async () => (await store.inputs(id)).rows.filter((r) => r.what === "Made-up peg").map((r) => r.cents / 100).sort((x, y) => x - y).join();
+      check("the last file is in before the first question", (await pegs()) === "55", await pegs());
+      const asked = await page.locator("[data-said]").first().innerText(), box = await page.locator(".ow-pick").innerText();
+      check("the question names its file, and the one behind it is named", /^one\.csv: .*under Ref, KM stands/.test(asked) && /1 more file waits after this one: two\.csv\./.test(box), `${asked} / ${box}`);
+      await shot("asked");
+      await open();
+      const today = await page.locator(APP).innerText();
+      check("left there, Today names both that wait", /Send one\.csv and two\.csv again/.test(today), today.slice(0, 600));
+      // no invoice numbers and only some of the sales: neither is added, and each is said by name
+      await page.locator("input[type=file]").first().setInputFiles([f("one.csv", refs, `${who},${day(-9)},Made-up peg,1,11,11,KM`, `${who},${day(-6)},Made-up peg,2,11,22,KM`), f("two.csv", refs, `${who},${day(-5)},Made-up peg,3,11,33,KM`, `${who},${day(-1)},Made-up peg,4,11,44,KM`)]);
+      await page.waitForSelector(".ow-pick");
+      await page.click('.ow-pick button[type="submit"]');
+      await page.waitForFunction(() => !document.querySelector(".ow-pick") && /two\.csv wasn't added, and nothing changed\. It has no invoice numbers/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      check("a file with no invoice numbers and only some of the sales is not added, and nothing changed", (await pegs()) === "55", await pegs());
+      check("Today says both weren't added", /one\.csv and two\.csv weren't added\./.test(await page.locator("[data-waits]").innerText()), await page.locator(APP).innerText());
+      await shot("not-added");
+      const next = `Invoice No,${bare}\n990004,${who},${day(4)},Made-up peg,6,11,66`;
+      await page.locator("input[type=file]").first().setInputFiles([f("four.csv", next)]);
+      await page.waitForFunction(() => /1 line/.test(document.querySelector("[data-said]")?.textContent ?? ""), null, { timeout: 60000 });
+      check("the line stays while no file covers those days", await page.locator("[data-waits]").count() === 1);
+      await page.click("[data-wait-out]");
+      await page.waitForFunction(() => !document.querySelector("[data-waits]"), null, { timeout: 60000 });
+      check("let go, the line is gone", (await pegs()) === "55,66", await pegs());
+    },
+    allow: [/422/],
   },
   {
     surface: "app", name: "next-file", says: "this week's sales and bills sent together: Today says what they changed, an invoice left out is voided on the owner's word, and the wrong file comes back out",

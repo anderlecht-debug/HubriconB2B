@@ -76,7 +76,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     const lines = [...document.querySelectorAll("[data-bs-knobs] input[type=range][data-op]")].map((x) => ({ id: x.dataset.knob, op: x.dataset.op, line: "flip" in x.dataset ? -valueOf(x) : valueOf(x) }));
     let n = 0;
     shut();
-    for (const row of table.tBodies[0].rows) { const k = JSON.parse(row.dataset.k || "{}"), on = lines.every((l) => !Object.hasOwn(k, l.id) || passes(k[l.id], l.op, l.line)); row.hidden = !on; n += on; }
+    for (const row of table.tBodies[0].rows) { const k = JSON.parse(row.dataset.k || "{}"), on = lines.every((l) => !Object.hasOwn(k, l.id) || passes(k[l.id], l.op, l.line, l.id)); row.hidden = !on; n += on; }
     const none = $("[data-bs-none]"), live = $("[data-bs-live]");
     if (none) none.hidden = n > 0;
     if (live) live.textContent = `${n.toLocaleString("en-US")} now`;
@@ -105,7 +105,7 @@ export function mountBuild({ api, load, taken, showSignin }) {
     if (status !== 200) { if (line) line.textContent = data.say ?? FAIL; else said(data.say ?? FAIL); return null; }
     return data;
   }
-  const PRESS = [["data-bs-on", () => ({ do: "on", at: stage().dataset.at, as: tries() })], ["data-bs-rename", (b) => ({ do: "rename", at: b.dataset.bsRename })], ["data-bs-off", (b) => ({ do: "off", name: b.dataset.bsOff })], ["data-bs-back-on", (b) => ({ do: "back_on", name: b.dataset.bsBackOn })], ["data-bs-unask", (b) => ({ do: "unask", id: b.dataset.bsUnask })]];
+  const PRESS = [["data-bs-on", (b) => ({ do: "on", at: stage().dataset.at, as: tries(), ...(b.dataset.over == null ? {} : { over: b.dataset.over }) })], ["data-bs-rename", (b) => ({ do: "rename", at: b.dataset.bsRename })], ["data-bs-off", (b) => ({ do: "off", name: b.dataset.bsOff })], ["data-bs-back-on", (b) => ({ do: "back_on", name: b.dataset.bsBackOn })], ["data-bs-unask", (b) => ({ do: "unask", id: b.dataset.bsUnask })]];
   document.addEventListener("click", async (e) => {
     const at = (s) => e.target.closest?.(s), tab = at("[data-bs-tab]");
     if (tab) return show(tab.dataset.bsTab);

@@ -282,6 +282,9 @@ export async function listen(app, port = 4173) {
       res.end(`The trial's server broke: ${String(err?.message ?? err)}`);
     }
   });
+  // a test busy working out the truth holds this process up for seconds: an idle connection closed in that time was the
+  // one its next request went out on, and the test failed with "fetch failed"
+  server.keepAliveTimeout = 0;
   await new Promise((done, failed) => { server.once("error", failed); server.listen(port, "127.0.0.1", done); });
   return { server, url: `http://127.0.0.1:${server.address().port}/` };
 }
