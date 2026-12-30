@@ -72,7 +72,9 @@ async function runOne(browser, journey, widthName, out) {
       p.on("pageerror", (e) => note(`uncaught: ${e.message}`));
       p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) note(`console: ${m.text()} ${m.location().url ?? ""}`); });
       p.on("response", (r) => { if (!r.url().startsWith(world.url)) far.push(r.serverAddr().then((a) => { if (a && a.ipAddress !== "127.0.0.1") note(`reached ${a.ipAddress} for ${r.url().slice(0, 120)}`); }, () => {})); });
-      p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(world.url)) { note(`${r.status()} ${r.url().slice(world.url.length)}`); far.push(r.text().then((t) => note(`it was asked ${String(r.request().postData() ?? "").slice(0, 160)} and said ${t.slice(0, 200)}`), () => {})); } });
+      p.on("response", (r) => { if (r.status() >= 400 && r.url().startsWith(world.url)) { const line = `${r.status()} ${r.url().slice(world.url.length)}`; if (allowed(line)) return; note(line);
+        // a reply the page never read is never finished, so it is not waited for long
+        far.push(Promise.race([r.text().then((t) => note(`it was asked ${String(r.request().postData() ?? "").slice(0, 160)} and said ${t.slice(0, 200)}`), () => {}), new Promise((done) => setTimeout(done, 2000))])); } });
     });
     const page = await context.newPage();
     const pathOf = async (name) => { const f = path.join(out, `${id}-${name}.png`); pictures.push(path.relative(root, f)); return f; };
