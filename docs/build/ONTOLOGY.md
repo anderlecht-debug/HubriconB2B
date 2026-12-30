@@ -313,7 +313,7 @@ what broke, and all that it touches. So Your business now opens on that.
 - **Pointed at, a name lights what its own goods run along,** walked name by name to both ends (`on`), never through the box
   of the rest. **Pressed,** what is wrong with it comes first with its one Build it, then what rests on it: the items bought
   only from that supplier and how many customers buy them, who takes the most of an item, when the next order is due.
-- **What's missing stands beside it,** as tall as the drawing, and scrolls in its own box. Pointing at a gap lights whoever it is about (`assets/money-map.js`).
+- **What's missing stands beside it,** as tall as the drawing, and scrolls in its own box. The first of each sort of gap comes before a second of any, and finished work nobody billed comes second (`inOrder` in `lib/gaps_now.js`). Pointing at a gap lights whoever it is about (`assets/money-map.js`).
 - **A shop with one sheet has a map too.** The sheet's own columns are read: who each line is for before it, where it stands
   after it. All 20 invented job boards of `scripts/trial/pile/boards.mjs` draw [measured, 2026-12-30].
 - **A role's hidden figures stay hidden.** With no prices a line is as thick as how often it was sold, and no dollar is said.
