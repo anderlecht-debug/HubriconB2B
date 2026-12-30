@@ -32,7 +32,8 @@ async function company(key, fresh) {
     assert.equal(end.status, 200, `${name}: ${end.data.say}`);
     return { ...Object.fromEntries(seen.map((x) => [x.stage, x])), kept: end.data.moved };
   };
-  const inputs = async () => structuredClone(await app.store.inputs(app.id).catch(() => ({})));
+  // a due day is counted to today, which the server puts beside the files
+  const inputs = async () => ({ ...structuredClone(await app.store.inputs(app.id).catch(() => ({}))), today: app.now().toISOString().slice(0, 10) });
   return { send, inputs, file: async (f) => (await fetch(`${base}/files/${f}`)).text(), app, hand: async (act) => { const r = await fetch(`${base}/api/owner`, { method: "POST", headers: { cookie, origin: base, "content-type": "application/json" }, body: JSON.stringify({ act }) }); assert.equal(r.status, 200, (await r.clone().json()).say); }, stop: () => { server.closeAllConnections?.(); server.close(); } };
 }
 
