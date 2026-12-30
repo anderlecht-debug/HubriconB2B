@@ -133,7 +133,8 @@ export function judge(a, want) {
   if (a.state !== "answer") return want ? "none" : "right";
   if (!want) return "wrong";
   const said = `${text(a)} ${a.figures.map((f) => (f.unit === "$" ? usd(f.value) : f.value)).join(" ")}`, first = a.rows[0]?.cells[0]?.t ?? a.rows[0]?.cells[0];
-  const ok = [want.usd == null || said.includes(usd(want.usd)), want.also == null || said.includes(usd(want.also)), want.n == null || said.includes(want.n.toLocaleString("en-US")), want.top == null || first === want.top, want.total == null || a.total === want.total,
+  // a bill prints its supplier in capitals and the screen says the name as a person writes it: one name
+  const ok = [want.usd == null || said.includes(usd(want.usd)), want.also == null || said.includes(usd(want.also)), want.n == null || said.includes(want.n.toLocaleString("en-US")), want.top == null || String(first).toLowerCase() === want.top.toLowerCase(), want.total == null || a.total === want.total,
     want.day == null || said.includes(dayText(want.day)), want.says == null || said.includes(want.says), want.cell == null || cells(a).includes(want.cell), want.list == null || (a.keep?.recipe ?? a.rule?.split(":")[1]) === want.list];
   return ok.every(Boolean) ? "right" : "wrong";
 }
