@@ -16,8 +16,8 @@ export async function readBook(file, { clocks = false } = {}) {
   return new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES ? { say: BIG } : { sheets: got.sheets };
 }
 
-/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again. -> { open(sheet) } */
-export function mountOwnSheet({ post, signin, drawn }) {
+/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again; undo(data, at): the press that puts a sheet taken out back, beside what is said. -> { open(sheet) } */
+export function mountOwnSheet({ post, signin, drawn, undo = () => {} }) {
   let held = null, turn = 0;   // the sheet being looked at, and which ask is the newest: an older answer is not drawn
 
   const say = (words) => {
@@ -103,7 +103,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     const { status, data } = await post({ sheet });
     if (status === 401) return signin();
     if (location.hash !== from) return;   // kept, and the screen they moved to stays
-    if (status === 200) { held = null; turn++; drawn(data.html); return say(data.said); }
+    if (status === 200) { held = null; turn++; drawn(data.html); say(data.said); return undo(data, $("[data-own-sheet-said]") ?? $("[data-own-sheet-line]")); }
     if (status === 409 && data.sheet) return show(data.sheet, data.say);
     busy(false);
     if (out) out.disabled = false;

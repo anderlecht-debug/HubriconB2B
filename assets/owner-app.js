@@ -367,15 +367,30 @@ async function week(list) {
 let theirs = null;   // of those, the ones that are lists of their own
 let turned = false;   // the last file sent alone had no reader of its own
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-pile-ask], [data-pile-out]"); if (!b) return;
+  const b = e.target.closest?.("[data-pile-ask], [data-pile-out]"); if (!b || ("pileOut" in b.dataset && !confirm(b.dataset.ask))) return;
   const all = [...b.closest("[data-pile]").querySelectorAll("button")], say = $("[data-pile-said]"), out = "pileOut" in b.dataset; for (const x of all) x.disabled = true; if (say) say.textContent = "One moment.";
   const { status, data } = await api("POST", { drop: out ? { do: "out" } : { do: "answer", id: b.dataset.pileAsk, value: b.value } });
   if (status === 401) return showSignin();
   if (status !== 200) { for (const x of all) x.disabled = false; if (say) say.textContent = data.say ?? "That didn't go through. Try it again."; return; }
   view = data.view; if (businessNow() != null) await loadBusiness(); draw();
   const told = $("[data-pile-said]") ?? saidAt(); if (told) told.textContent = data.said ?? "";
+  undoFiles(data, told);
   $("[data-pile-ask]")?.focus({ preventScroll: true });
   await askAfter(data.waits);
+});
+/** Beside what is said of files just taken out: the press that puts them back. Later on it stands with who took them out (lib/pile_page.js outPanel). */
+function undoFiles(data, said) {
+  if (!data?.back?.drop || !said) return;
+  const b = Object.assign(document.createElement("button"), { type: "button", className: "yr-gap-x", textContent: "Undo" });
+  b.dataset.filesBack = data.back.drop; said.append(" ", b);
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-files-back]"); if (!b) return;
+  const all = [...document.querySelectorAll("[data-files-back]")]; for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", { drop: { do: "back", at: b.dataset.filesBack } });
+  if (status === 401) return showSignin();
+  if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
+  const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";
 });
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
@@ -632,7 +647,7 @@ document.addEventListener("visibilitychange", async () => {
  */
 async function madeMoved() {
   todayMoved = true;
-  const at = location.hash, still = () => location.hash === at && !writing($("[data-gap-words]"));
+  const at = location.hash, still = () => location.hash === at && !typed($("[data-gap-words]")) && (typed() || !writing());
   if (!still() || !await freshToday() || !still()) return false;
   if (businessNow() != null && await loadBusiness() !== 200) return false;
   if (!still()) return false;
@@ -1121,6 +1136,7 @@ document.addEventListener("click", async (e) => {
   else out.disabled = false;
   const said = $("[data-said]");
   if (said) said.textContent = status === 200 ? data.said : (data.say ?? "That didn't go through. Try it again.");
+  if (status === 200) undoFiles(data, said);
 });
 
 // is that column the invoice's number? Changed under the file's name, where it is listed (lib/passage_page.js)
@@ -1151,9 +1167,11 @@ document.addEventListener("click", async (e) => {
 let resizing;
 // drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
 // screen that did turn waits while the owner is writing, or has a document open to print
-const writing = (but = null) => (document.activeElement !== but && document.activeElement?.matches("#app textarea, #app input")) || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]")
+/** Something typed and not sent yet, in any box but this one. */
+const typed = (but = null) => (document.activeElement !== but && document.activeElement?.matches("#app textarea, #app input"))
   || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el !== but && (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
+const writing = () => typed() || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]");
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
 // away the very button a file is being chosen with, and lose the file
 addEventListener("resize", () => {
@@ -1347,7 +1365,7 @@ document.addEventListener("submit", async (e) => {
 const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
 // paperwork for a whole list: looked over, made and opened to print
 mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
-const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
+const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn, undo: undoFiles });
 // a kind of the business's own set up or changed, from a blank form or a sheet, which then fills it
 const ownKind = mountOwnKind({ post: (body) => api("POST", body), signin: () => showSignin(), fill: ownSheet.open,
   drawn(html, at = null) { if (at != null) { history.replaceState(null, "", at); shownAt = location.href; } redrawn(html); } });
