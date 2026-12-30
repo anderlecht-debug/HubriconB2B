@@ -1,0 +1,353 @@
+TAP version 13
+# Subtest: lib/access.test.mjs, over the database
+ok 1 - lib/access.test.mjs, over the database
+  ---
+  duration_ms: 16534.79298
+  type: 'test'
+  ...
+# Subtest: lib/built/alone.test.mjs, over the database
+ok 2 - lib/built/alone.test.mjs, over the database
+  ---
+  duration_ms: 15641.162227
+  type: 'test'
+  ...
+# Subtest: lib/built/book_money.test.mjs, over the database
+ok 3 - lib/built/book_money.test.mjs, over the database
+  ---
+  duration_ms: 9950.602706
+  type: 'test'
+  ...
+# Subtest: lib/built/cash.test.mjs, over the database
+ok 4 - lib/built/cash.test.mjs, over the database
+  ---
+  duration_ms: 23722.537771
+  type: 'test'
+  ...
+# Subtest: lib/built/closed.test.mjs, over the database
+ok 5 - lib/built/closed.test.mjs, over the database
+  ---
+  duration_ms: 11397.02931
+  type: 'test'
+  ...
+# Subtest: lib/built/door.test.mjs, over the database
+ok 6 - lib/built/door.test.mjs, over the database
+  ---
+  duration_ms: 9542.067215
+  type: 'test'
+  ...
+# Subtest: lib/built/examples.test.mjs, over the database
+ok 7 - lib/built/examples.test.mjs, over the database
+  ---
+  duration_ms: 8703.698135
+  type: 'test'
+  ...
+# Subtest: lib/built/file.test.mjs, over the database
+ok 8 - lib/built/file.test.mjs, over the database
+  ---
+  duration_ms: 4680.773784
+  type: 'test'
+  ...
+# Subtest: lib/built/lost.test.mjs, over the database
+ok 9 - lib/built/lost.test.mjs, over the database
+  ---
+  duration_ms: 8800.575767
+  type: 'test'
+  ...
+# Subtest: lib/built/names.test.mjs, over the database
+ok 10 - lib/built/names.test.mjs, over the database
+  ---
+  duration_ms: 8726.121028
+  type: 'test'
+  ...
+# Subtest: lib/built/remind_run.test.mjs, over the database
+ok 11 - lib/built/remind_run.test.mjs, over the database
+  ---
+  duration_ms: 5440.556386
+  type: 'test'
+  ...
+# Subtest: lib/built/remind_sheet.test.mjs, over the database
+ok 12 - lib/built/remind_sheet.test.mjs, over the database
+  ---
+  duration_ms: 3548.766064
+  type: 'test'
+  ...
+# Subtest: lib/built/rules.test.mjs, over the database
+ok 13 - lib/built/rules.test.mjs, over the database
+  ---
+  duration_ms: 5953.425217
+  type: 'test'
+  ...
+# Subtest: lib/built/rules_stand.test.mjs, over the database
+ok 14 - lib/built/rules_stand.test.mjs, over the database
+  ---
+  duration_ms: 5469.175883
+  type: 'test'
+  ...
+# Subtest: lib/built/whose_request.test.mjs, over the database
+ok 15 - lib/built/whose_request.test.mjs, over the database
+  ---
+  duration_ms: 48865.594021
+  type: 'test'
+  ...
+# Subtest: lib/built/stands.test.mjs, over the database
+ok 16 - lib/built/stands.test.mjs, over the database
+  ---
+  duration_ms: 6392.618763
+  type: 'test'
+  ...
+# Subtest: lib/came_in.test.mjs, over the database
+ok 17 - lib/came_in.test.mjs, over the database
+  ---
+  duration_ms: 9053.639959
+  type: 'test'
+  ...
+# Subtest: lib/stands_on.test.mjs, over the database
+ok 18 - lib/stands_on.test.mjs, over the database
+  ---
+  duration_ms: 13020.192478
+  type: 'test'
+  ...
+# Subtest: lib/built/sheet.test.mjs, over the database
+ok 19 - lib/built/sheet.test.mjs, over the database
+  ---
+  duration_ms: 12635.550285
+  type: 'test'
+  ...
+# Subtest: lib/built/sheet_kept.test.mjs, over the database
+ok 20 - lib/built/sheet_kept.test.mjs, over the database
+  ---
+  duration_ms: 9027.319567
+  type: 'test'
+  ...
+# Subtest: lib/built/turns.test.mjs, over the database
+ok 21 - lib/built/turns.test.mjs, over the database
+  ---
+  duration_ms: 12665.877025
+  type: 'test'
+  ...
+# Subtest: lib/mcp/software.test.mjs, over the database
+ok 22 - lib/mcp/software.test.mjs, over the database
+  ---
+  duration_ms: 107985.820881
+  type: 'test'
+  ...
+# Subtest: a test file that asks for a store is in the list above, and none makes one of its own
+ok 23 - a test file that asks for a store is in the list above, and none makes one of its own
+  ---
+  duration_ms: 9.479971
+  type: 'test'
+  ...
+# Subtest: allowed on one server and swapped on the other, with only hashes kept; the panel's state follows
+ok 24 - allowed on one server and swapped on the other, with only hashes kept; the panel's state follows
+  ---
+  duration_ms: 1067.118648
+  type: 'test'
+  ...
+# Subtest: one app never turns another off; twenty at most; a second use of a code turns off what it gave
+ok 25 - one app never turns another off; twenty at most; a second use of a code turns off what it gave
+  ---
+  duration_ms: 207.817453
+  type: 'test'
+  ...
+# Subtest: only the server may call the new functions
+ok 26 - only the server may call the new functions
+  ---
+  duration_ms: 3.231075
+  type: 'test'
+  ...
+# Subtest: without the step (20261229000001) the first connects, and a second is refused rather than cutting it off
+ok 27 - without the step (20261229000001) the first connects, and a second is refused rather than cutting it off
+  ---
+  duration_ms: 66.520417
+  type: 'test'
+  ...
+# Subtest: first client: the card is paid, and the business, its seat and the welcome email are there
+ok 28 - first client: the card is paid, and the business, its seat and the welcome email are there
+  ---
+  duration_ms: 624.093016
+  type: 'test'
+  ...
+# Subtest: first client: they sign in with the emailed code and a passkey
+ok 29 - first client: they sign in with the emailed code and a passkey
+  ---
+  duration_ms: 103.462921
+  type: 'test'
+  ...
+# Subtest: first client: the app says whose business it is
+ok 30 - first client: the app says whose business it is
+  ---
+  duration_ms: 15.313916
+  type: 'test'
+  ...
+# Subtest: first client: their files are read, whole
+ok 31 - first client: their files are read, whole
+  ---
+  duration_ms: 9881.84828
+  type: 'test'
+  ...
+# Subtest: first client: a gap in their words is kept for their own LLM to build, and no ready-made list answers it
+ok 32 - first client: a gap in their words is kept for their own LLM to build, and no ready-made list answers it
+  ---
+  duration_ms: 1631.506634
+  type: 'test'
+  ...
+# Subtest: first client: they add what no file says, on a customer's own page, and it is still there on the next look
+ok 33 - first client: they add what no file says, on a customer's own page, and it is still there on the next look
+  ---
+  duration_ms: 2568.71452
+  type: 'test'
+  ...
+# Subtest: first client: the next week's file and the hourly pass reach every client, and alerts go to the owner
+ok 34 - first client: the next week's file and the hourly pass reach every client, and alerts go to the owner
+  ---
+  duration_ms: 5570.510996
+  type: 'test'
+  ...
+# Subtest: first client: software their own Claude writes is off unless the setting is on and its tables are there: no tool, no door, no screen, and Hagen alone is told
+ok 35 - first client: software their own Claude writes is off unless the setting is on and its tables are there: no tool, no door, no screen, and Hagen alone is told
+  ---
+  duration_ms: 16605.454933
+  type: 'test'
+  ...
+# Subtest: first client: switched on, their Claude writes software, they try it, turn it on, somebody on their team uses it, it is changed and put back, all of it kept
+ok 36 - first client: switched on, their Claude writes software, they try it, turn it on, somebody on their team uses it, it is changed and put back, all of it kept
+  ---
+  duration_ms: 1960.766324
+  type: 'test'
+  ...
+# Subtest: first client: their own AI, with the key they made, reads the business, and a list it proposed before 2026-12-29 is still on their Today once they say yes
+ok 37 - first client: their own AI, with the key they made, reads the business, and a list it proposed before 2026-12-29 is still on their Today once they say yes
+  ---
+  duration_ms: 10015.915856
+  type: 'test'
+  ...
+# Subtest: first client: a card that fails, then pays, then a cancel
+ok 38 - first client: a card that fails, then pays, then a cancel
+  ---
+  duration_ms: 1700.923918
+  type: 'test'
+  ...
+# Subtest: a Home one server made is the one a fresh server shows, without reading the files
+ok 39 - a Home one server made is the one a fresh server shows, without reading the files
+  ---
+  duration_ms: 6609.591198
+  type: 'test'
+  ...
+# Subtest: an hourly pass with nothing to do reads no file and leaves the copy as it was; the next morning's makes the day's
+ok 40 - an hourly pass with nothing to do reads no file and leaves the copy as it was; the next morning's makes the day's
+  ---
+  duration_ms: 1275.824941
+  type: 'test'
+  ...
+# Subtest: somebody whose seat changes, or who is taken off the list, leaves no kept Home, and no pass makes them one
+ok 41 - somebody whose seat changes, or who is taken off the list, leaves no kept Home, and no pass makes them one
+  ---
+  duration_ms: 643.305478
+  type: 'test'
+  ...
+# Subtest: a morning's word to an owner is written once, by two passes at one moment
+ok 42 - a morning's word to an owner is written once, by two passes at one moment
+  ---
+  duration_ms: 5.697649
+  type: 'test'
+  ...
+# Subtest: when a file is deleted, no screen worked out from it stays
+ok 43 - when a file is deleted, no screen worked out from it stays
+  ---
+  duration_ms: 606.142224
+  type: 'test'
+  ...
+# Subtest: nobody signed in can read, change or empty it, only the server
+ok 44 - nobody signed in can read, change or empty it, only the server
+  ---
+  duration_ms: 3.374381
+  type: 'test'
+  ...
+# Subtest: two businesses may be told the same thing the same morning
+ok 45 - two businesses may be told the same thing the same morning
+  ---
+  duration_ms: 4.235699
+  type: 'test'
+  ...
+# Subtest: were the table ever taken away, a file and a business can still be deleted
+ok 46 - were the table ever taken away, a file and a business can still be deleted
+  ---
+  duration_ms: 3.817338
+  type: 'test'
+  ...
+# Subtest: eight servers save the same thing at the same moment: one is kept, the others are told, over and over
+ok 47 - eight servers save the same thing at the same moment: one is kept, the others are told, over and over
+  ---
+  duration_ms: 424.279453
+  type: 'test'
+  ...
+# Subtest: two servers take the same name at once, and the first save of a business ever comes from eight: one name stands, and no piece's id is given twice
+ok 48 - two servers take the same name at once, and the first save of a business ever comes from eight: one name stands, and no piece's id is given twice
+  ---
+  duration_ms: 166.481495
+  type: 'test'
+  ...
+# Subtest: a hundred numbers asked for by eight servers at once: each is given once, and none is left out
+ok 49 - a hundred numbers asked for by eight servers at once: each is given once, and none is left out
+  ---
+  duration_ms: 1159.312119
+  type: 'test'
+  ...
+# Subtest: eight passes look at the same morning at once: one has it, for each business and each day
+ok 50 - eight passes look at the same morning at once: one has it, for each business and each day
+  ---
+  duration_ms: 178.464155
+  type: 'test'
+  ...
+# Subtest: somebody reading while a thousand things change in one save sees all of it or none
+ok 51 - somebody reading while a thousand things change in one save sees all of it or none
+  ---
+  duration_ms: 5534.940813
+  type: 'test'
+  ...
+# Subtest: a server that dies in the middle of a save leaves nothing of it, and holds nobody up
+ok 52 - a server that dies in the middle of a save leaves nothing of it, and holds nobody up
+  ---
+  duration_ms: 64.509727
+  type: 'test'
+  ...
+# Subtest: a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table
+ok 53 - a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table
+  ---
+  duration_ms: 140.001353
+  type: 'test'
+  ...
+# Subtest: a signed thing can't be changed by a hand in the table either, and a business that is deleted leaves nothing in any table
+ok 54 - a signed thing can't be changed by a hand in the table either, and a business that is deleted leaves nothing in any table
+  ---
+  duration_ms: 109.333207
+  type: 'test'
+  ...
+# Subtest: without the tables on is off and Hagen is told; the file then adds them, twice over, and changes nothing that was there
+ok 55 - without the tables on is off and Hagen is told; the file then adds them, twice over, and changes nothing that was there
+  ---
+  duration_ms: 342.537784
+  type: 'test'
+  ...
+# 6,000 entries: turn on 92 ms (14 trips), open 8 ms (7 trips), read 588 ms (10 trips), save one 134 ms (11 trips), history of one 71 ms (12 trips), history of all 273 ms (15 trips), a sheet of 3,000 looked at 1093 ms (11 trips), open the draft 340 ms (21 trips), turn the draft on 400 ms (23 trips)
+# Subtest: 6,000 of one kind: every call a screen makes counts all of them, over a database that hands over 1,000 lines at most
+ok 56 - 6,000 of one kind: every call a screen makes counts all of them, over a database that hands over 1,000 lines at most
+  ---
+  duration_ms: 11957.657794
+  type: 'test'
+  ...
+# Subtest: two clients whose alerts can't go out, with hundreds of older ones waiting, hold nobody else's up, and each client's own stay in their order
+ok 57 - two clients whose alerts can't go out, with hundreds of older ones waiting, hold nobody else's up, and each client's own stay in their order
+  ---
+  duration_ms: 21.534986
+  type: 'test'
+  ...
+1..57
+# tests 57
+# suites 0
+# pass 57
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 357878.770089
