@@ -656,7 +656,11 @@ function foldActs() {
   for (const box of document.querySelectorAll(":is(.ws-tool-acts, .om-obj-acts):has(> .act-more)")) {
     box.classList.add("is-one");
     const tops = [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).map((x) => x.getBoundingClientRect().top);
-    if (Math.max(...tops) - Math.min(...tops) > 20) box.classList.remove("is-one");
+    if (Math.max(...tops) - Math.min(...tops) <= 20) continue;
+    box.classList.remove("is-one");
+    // room is kept for More at the end of the row, so where the row now ends is read again
+    const at = [...box.querySelectorAll("a, button, summary")].filter((x) => x.getClientRects().length && !x.closest("form")).map((x) => x.getBoundingClientRect()), top = Math.min(...at.map((x) => x.top));
+    box.style.setProperty("--more", `${Math.round(Math.max(...at.filter((x) => x.top - top < 20).map((x) => x.right)) - box.getBoundingClientRect().left + 8)}px`);
   }
 }
 new MutationObserver(foldActs).observe($("#app"), { childList: true, subtree: true });

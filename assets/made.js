@@ -171,7 +171,7 @@ export function mountMade({ api, signin, builds = () => false }) {
         !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
-    by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), shutBox(), remindsBox(), asksBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
+    shutBox(), asksBox(), by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), remindsBox(), data.missing.length ? h("p", { class: "md-warn" }, `Something this reads is gone: ${list(data.missing)}. What stands on it may be empty or wrong.`) : null,
     parts.made, parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? `${Llm()} wrote a newer version. It waits for you to try it.` : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;

@@ -1,8 +1,10 @@
 /* The look of a piece of the owner's own software, inside its closed frame. Every colour, size and space is a name from hubricon.css, whose
    :root the page hands in ahead of this (assets/built-frame.js): no palette of its own. */
+/* the working sizes of the app around it (owner.css, BRAND.md), so what is written for them reads as part of it */
+:root { --t-12: 0.8125rem; --t-18: 1rem; --t-20: 1.125rem; --t-24: 1.125rem; }
 *, *::before, *::after { box-sizing: border-box; }
-html { font: 400 var(--t-14)/1.45 var(--font); color: var(--ink); background: var(--paper-3); -webkit-font-smoothing: antialiased; }
-body { margin: 0; padding: var(--s-5); }
+html { font: 400 var(--t-14)/1.4 var(--font); color: var(--ink); background: var(--paper-3); -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: var(--s-4); }
 h1, h2, h3, p, dl, dd { margin: 0; }
 h1 { font-size: var(--t-24); font-weight: var(--strong); letter-spacing: -0.02em; line-height: 1.25; }
 h2 { font-size: var(--t-18); font-weight: var(--strong); letter-spacing: -0.01em; }
@@ -11,12 +13,12 @@ a { color: var(--blue-ink); }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 [hidden] { display: none !important; }
-main > * + *, .k-stack > * + * { margin-top: var(--s-5); }
+main > * + *, .k-stack > * + * { margin-top: var(--s-4); }
 /* buttons put side by side in a plain div stand apart; a piece's own style wins over it */
 :where(div:has(> .k-btn + .k-btn):not(:has(> :not(.k-btn)))) { display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .k-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); flex-wrap: wrap; }
 .k-quiet { color: var(--ink-3); }
-.k-btn { min-height: 34px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); font-weight: 500; cursor: pointer; white-space: nowrap; }
+.k-btn { min-height: 32px; padding: 0 var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); font-weight: 500; cursor: pointer; white-space: nowrap; }
 .k-btn:hover { background: var(--paper); }
 .k-btn.is-main { background: var(--ws-blue); border-color: var(--ws-blue); color: var(--paper-3); }
 .k-btn.is-main:hover { background: var(--ws-blue-ink); }
@@ -25,12 +27,12 @@ main > * + *, .k-stack > * + * { margin-top: var(--s-5); }
 .k-none { padding: var(--s-5) 0; color: var(--ink-3); }
 .k-n { margin-left: var(--s-2); color: var(--ink-3); font-weight: 400; }
 .k-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: var(--s-3); overflow-x: auto; padding-bottom: var(--s-2); }
-.k-col { min-width: 0; background: var(--paper); border-radius: 6px; padding: var(--s-3); }
+.k-col { min-width: 0; background: var(--paper); border-radius: 3px; padding: var(--s-3); }
 .k-col.is-over, .k-slot.is-over { box-shadow: inset 0 0 0 2px var(--blue); }
 .k-col-h { padding-bottom: var(--s-2); }
 .k-col-in { display: grid; gap: var(--s-2); }
 .k-col-0 { color: var(--ink-3); font-size: var(--t-12); }
-.k-card { min-width: 0; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: 4px; }
+.k-card { min-width: 0; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: 3px; }
 .k-card[draggable] { cursor: grab; }
 .k-card.is-held { opacity: 0.5; }
 .k-card.is-late { border-left-color: var(--ws-red); }
@@ -44,7 +46,7 @@ button.k-card-t { cursor: pointer; }
 button.k-card-t:hover { color: var(--blue-ink); }
 .k-card-l { color: var(--ink-2); font-size: var(--t-14); overflow-wrap: anywhere; }
 .k-tag { display: inline-block; margin-top: var(--s-1); padding: 1px 6px; border-radius: 3px; background: var(--paper-2); font-size: var(--t-12); font-weight: 500; }
-.k-move { width: 100%; min-height: 28px; margin-top: var(--s-2); padding: 0 var(--s-1); border: 1px solid var(--rule); border-radius: 4px; background: var(--paper-3); font-size: var(--t-12); color: var(--ink-2); }
+.k-move { width: 100%; min-height: 28px; margin-top: var(--s-2); padding: 0 var(--s-1); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); font-size: var(--t-12); color: var(--ink-2); }
 .k-plan, .k-cal { display: grid; border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
 .k-cal { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .k-plan > *, .k-cal > * { min-width: 0; padding: var(--s-2); border: 1px solid var(--rule); border-width: 0 1px 1px 0; }
@@ -58,14 +60,14 @@ button.k-card-t:hover { color: var(--blue-ink); }
 .k-slot.is-today { background: var(--blue-wash); }
 .k-slot.is-out { background: var(--paper); color: var(--ink-3); }
 .k-slot .k-card { padding: var(--s-1) var(--s-2); }
-.k-add, .k-date { justify-self: start; border: 0; background: none; padding: 0 4px; color: var(--ink-3); font-size: var(--t-12); }
+.k-add, .k-date { justify-self: start; border: 0; background: none; padding: 0 4px; color: var(--ink-3); font-size: var(--t-14); }
 button.k-add, button.k-date { cursor: pointer; min-width: 24px; min-height: 24px; }
 button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-loose { margin-top: var(--s-4); }
 .k-loose-in { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s-2); }
 .k-cal-h { display: flex; align-items: center; gap: var(--s-2); padding-bottom: var(--s-3); }
 .k-cal-h h3 { margin-right: auto; font-size: var(--t-16); }
-.k-find { width: min(320px, 100%); min-height: 34px; margin-bottom: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); }
+.k-find { width: min(320px, 100%); min-height: 32px; margin-bottom: var(--s-2); padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); }
 .k-table { overflow-x: auto; }
 .k-table.is-set:not(.is-tight) table { table-layout: fixed; }
 .k-table td.is-num + td:not(.is-num), .k-table th.is-num + th:not(.is-num) button { padding-left: var(--s-3); }
@@ -95,7 +97,7 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-need { color: var(--ink-3); font-size: var(--t-12); }
 .k-miss { color: var(--ws-red); font-size: var(--t-12); font-weight: 500; }
 .k-field [aria-invalid] { border-color: var(--ws-red); }
-.k-field input, .k-field select, .k-field textarea { width: 100%; min-height: 36px; padding: 6px var(--s-2); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); }
+.k-field input, .k-field select, .k-field textarea { width: 100%; min-height: 32px; padding: 5px var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); }
 .k-field.is-check { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); }
 .k-field.is-check input { order: -1; width: 18px; min-height: 18px; }
 .k-hint { color: var(--ink-3); font-size: var(--t-12); }
@@ -139,7 +141,7 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-form-end { display: grid; gap: var(--s-3); }
 .k-side .k-form-end { position: sticky; bottom: 0; margin: 0 calc(-1 * var(--s-5)) calc(-1 * var(--s-5)); padding: var(--s-3) var(--s-5); background: var(--paper-3); border-top: 1px solid var(--rule); }
 .k-ask { position: fixed; z-index: 6; top: var(--view-top, 0); left: 0; right: 0; height: var(--view-height, 100%); display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 24%, transparent); }
-.k-ask > div { width: min(380px, calc(100% - 2 * var(--s-5))); padding: var(--s-5); background: var(--paper-3); border-radius: 6px; }
+.k-ask > div { width: min(380px, calc(100% - 2 * var(--s-5))); padding: var(--s-5); background: var(--paper-3); border-radius: 3px; }
 .k-ask .k-acts { padding-top: var(--s-4); }
 .k-ask .k-btn.is-main { background: var(--ink); border-color: var(--ink); }
 /* a dialog or a popover of the piece's own stands in the part of it that is in sight, however tall the piece is */
