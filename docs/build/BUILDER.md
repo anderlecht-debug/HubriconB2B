@@ -501,9 +501,10 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **No line is out of reach.** Whatever isn't an entry is listed in its own words under "Left out". One tick makes it an entry, and "Type it in" gives it by hand
   (`hand`). Lines the work goes by ("setup $45, smallest order $100") are listed apart, since the software needs a place for them.
 - **What doesn't belong with its column is said** (`lib/built/sheet_odd.js`): "lost??" among states, capitals among small letters, a word among days. There is no list of words: what sets a box apart is the
-  rest of its column. The owner sees each and can leave its line out, and their Claude is told to settle it.
+  rest of its column. A word that is one of the property's own choices is never odd, however seldom it stands there. The owner sees each and can leave its line out, and their Claude is told to settle it.
 - **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
-  out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
+  out and said. A name that isn't on the map stays as written, with the nearest one offered;
+  a short one the map already joined to its full name is read as that name. A day alone in a column of times stays empty.
   A day with a word before it ("done 2/20") is read as the day, and the words stay beside it.
 - **What stands in the sheet and is no value is said, by line** (`marks`, from `lib/formats.js`). A hidden line and one struck through aren't kept until
   the owner ticks them. A hidden column is read and said, a hidden sheet isn't read and is said, and colored lines are named, since a color isn't read. A
@@ -579,6 +580,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   under it or round it counts as something on the page; a page with neither words nor lines is empty, and that is said.
 - **A row stands again at the top of each page only where the piece says it is a heading**: `th`, `thead`, `role="columnheader"`, or a `header` outside the
   lines of the list, with no title and no figure in it. Any other first row, bold or not, is printed once. A list without one has no headings on its second page.
+- **A single list over several pages says at the foot which page each is** ("Page 2 of 3"). Several papers in one print aren't counted as one.
 - **A sheet that runs over several pages says at the top of each what it belongs to**: its own heading and the short lines beside or under it, before its first list,
   table or figure; without any, the piece's name. Nobody has to write that. It stands in the edge of the page, which Chrome and Edge print and Safari and Firefox don't yet.
 - **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a

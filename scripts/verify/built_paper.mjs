@@ -150,7 +150,7 @@ test("printed the moment after a change, a long piece has the change or says it 
 /** The pages that come out of the printer: their words, and how many have none. */
 /** What stands in the edge of each page of a sheet that runs over several: its own heading, taken off here so a page with nothing else on it still counts as blank. */
 const topsOf = (p) => p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const got = [...document.querySelectorAll("body > .mdp [data-top]")].map((e) => e.dataset.top.normalize("NFKC")); dispatchEvent(new Event("afterprint")); return got; });
-const printed = async (p) => { const tops = await topsOf(p), pages = pdfPages(await p.pdf({ format: "Letter" })).map((x) => { const t = tops.find((y) => x.text.startsWith(y)); return { ...x, top: t ?? null, text: t ? x.text.slice(t.length).trim() : x.text }; }); return { tops: pages.map((x) => x.top), pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
+const printed = async (p) => { const tops = await topsOf(p), pages = pdfPages(await p.pdf({ format: "Letter" })).map((x) => { const t = tops.find((y) => x.text.startsWith(y)); const nth = /\bPage (\d+) of (\d+)\b/.exec(x.text), bare = nth ? x.text.replace(nth[0], "").trim() : x.text; return { ...x, top: t ?? null, text: t ? bare.slice(t.length).trim() : bare }; }); return { tops: pages.map((x) => x.top), pages: pages.length, blank: pages.filter((x) => !x.text).length, text: pages.map((x) => x.text).join(" ") }; };
 /** A slow machine takes a while to describe a long piece, and paper printed before that says so. Printed again it has to be right: one that never catches up is still found out. */
 const caughtUp = async (p) => { for (const until = Date.now() + 15000; Date.now() < until; await wait(200)) { const got = await paper(p); if (!/still catching up|hadn't finished opening/.test(`${got.said.join(" ")} ${got.text}`)) return; } };
 const count = (text, t) => text.split(t).length - 1, PARTS = (n) => Array.from({ length: n }, (_, i) => ({ key: `ZQ${String(i + 1).padStart(4, "0")}X`, do: `Cut ${i + 1}`, many: 1 + (i % 13), price: i ? `$${(i + 10) * 3}.25` : "$701.37" }));
@@ -278,4 +278,7 @@ test("a sheet that runs over several pages says on each what it belongs to, and 
   for (const x of of("C")) assert.ok(squeeze(x.text).startsWith(squeeze(evil)), x.text.slice(0, 80));
   // with no words of its own over its list, the piece's name; and nothing is left behind in the page
   for (const x of of("D")) assert.ok(squeeze(x.text).startsWith("Shopfloor"), x.text.slice(0, 80)); assert.equal(await w.p.evaluate(() => document.adoptedStyleSheets.length), 0); await w.close();
+  // one list alone says which of its sheets each is; several papers in one print may go to several people, and no count joins them
+  for (const x of pages) assert.doesNotMatch(x.text, /Page \d+ of/); const one = await piece({ html: `<h1>Truck 3</h1>${rows("A", 90)}` }), its = pdfPages(await one.p.pdf({ format: "Letter" })); await one.close();
+  assert.ok(its.length > 1); its.forEach((x, i) => assert.match(x.text, new RegExp(`Page ${i + 1} of ${its.length}\\b`)));
 });
