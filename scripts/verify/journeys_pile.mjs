@@ -134,6 +134,33 @@ export const pileJourneys = [
     },
   },
   {
+    surface: "app", name: "came-in", says: "What came in, pressed with the mouse: every file of a pile is there, a file sent after it stands first and opens to what it changed, a list of their own after that stands first, and software that is on is what is built",
+    world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      const until = async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const said = () => wordsOf(page), files = shopFiles("Farrow Foundry"), names = () => page.locator("[data-came-in] tbody td:first-child").allInnerTexts();
+      const send = (name, text) => page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+      const open = async () => { await page.locator('a[href="#business"]').first().click(); await page.getByRole("link", { name: "What came in" }).click(); await page.locator(".ob-moved").waitFor(); };
+      await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      await drop(page, files); await graph(page).waitFor(); await page.getByRole("button", { name: "Open Today" }).click(); await page.locator('.ow-app[data-room="home"]').waitFor();
+      const ai = assistant(await world.app.connect(url)); await ai.start(); await ai.use("software_write", { files: EXAMPLES.deliveries });
+      await page.goto(`${url}#business?piece=p1`, { waitUntil: "load" }); await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await until(async () => /is on/.test(await page.locator("[data-made]").innerText()));
+      await open();
+      const text = await said(), first = await page.locator("[data-came-in]").count() ? await names() : [];
+      check("every file of the pile is there", files.every((f) => first.includes(f.name)) && !/Nothing has come in/.test(text), text.slice(0, 700));
+      check("the software that is on is what is built", !/Nothing is built yet/.test(text) && (await page.locator('[data-wiring] a[href*="piece=p1"]').count()) === 1, text.slice(-700));
+      await atBoth(page, (w) => shot(`1-came-${w}`));
+      await page.locator('a[href="#business"]').first().click(); await graph(page).waitFor(); await send("MADE-UP-new-sales.csv", SHEETS["Sales by invoice.csv"]);
+      check("a file after it is counted with them", await until(async () => /13 files in/.test(await said())), (await said()).slice(0, 500));
+      await open(); check("and stands first", (await names())[0] === "MADE-UP-new-sales.csv", (await names()).join("|")); await atBoth(page, (w) => shot(`2-next-${w}`));
+      await page.locator("[data-came-in] tbody a", { hasText: "MADE-UP-new-sales.csv" }).click(); await page.locator("details.mv-s").first().waitFor();
+      check("it opens to what it changed", /MADE-UP-new-sales\.csv/.test(await said()) && /Your software works on it/.test(await said()), (await said()).slice(0, 900)); await shot("3-one", { fullPage: true });
+      await page.locator('a[href="#business"]').first().click(); await graph(page).waitFor(); await send("Sewing machines.csv", SHEETS["Sewing machines.csv"]);
+      check("a list of their own is counted too", await until(async () => /14 files in/.test(await said())), (await said()).slice(0, 500));
+      await open(); check("and stands first", (await names())[0] === "Sewing machines.csv", (await names()).join("|")); await shot("4-list");
+    },
+  },
+  {
     surface: "app", name: "pile-one", says: "the shop's own sheets sent one at a time, at each place a file goes in: a job board is its Jobs and never asked for an invoice date, one customer under two names is asked about once, a purchase order file goes in from Settings, and bills are counted as bills",
     world: { fresh: true },
     async go({ page, url, check, shot }) {
