@@ -734,8 +734,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   where the sheet has one column of each and none about an order already placed. A day its heading calls the last one ("Good until") that has gone by. And a
   day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
   shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
-  unfinished: it says how many are past the day under that heading, three by name, and that the sheet doesn't say whether they are finished. A
-  line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
+  unfinished: it says how many are past the day under that heading, three by name, and what the sheet does say of them: the tab they are on ("Open
+  jobs", also where that tab came in alone) or how far along its status column marks them. Only of a line with neither does it say that the sheet
+  doesn't say whether it is finished. A line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
   them more than 30 days gone by when the file came in. That limit came from `scripts/trial/due_bench.mjs`, on invented sheets [inference].
   They stand under the map, on Build and, once sales are in, on Today, where Build it is the one thing to press: they are not put
   away as handled, since the next file says it. Two lines on one day for one truck are left alone, since the sheet can't say which it is.
