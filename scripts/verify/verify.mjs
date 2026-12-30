@@ -22,7 +22,7 @@ import { JOURNEYS, WIDTHS, widthsOf } from "./journeys.mjs";
 import { appWorld, root, siteWorld } from "./world.mjs";
 import { teamsWorld } from "../trial/teams.mjs";
 import { AMOUNTS } from "../../lib/order_amounts.js";
-import { FONTS, flaws } from "./look.mjs";
+import { FONTS, HELD, flaws } from "./look.mjs";
 
 const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
 
@@ -85,7 +85,11 @@ async function runOne(browser, journey, widthName, out) {
         broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(location.origin)).map((i) => i.currentSrc) }));
       if (l.over > 1) check(`${name} is no wider than the screen`, false, `${l.over}px too wide`);
       if (l.broken.length) check(`${name} has no broken picture`, false, l.broken.join(", "));
-      if (process.env.LOOK && journey.surface === "app" && !phone) looks.push(...(await flaws(page)).map((f) => ({ at: name, ...f })));
+      if (journey.surface === "app" && !phone) {
+        const seen = (await flaws(page)).map((f) => ({ at: name, ...f })), held = seen.filter((f) => HELD.has(f.rule));
+        if (process.env.LOOK) looks.push(...seen);
+        if (held.length) check(`${name} has no words cut, crowded or drawn over others, and its buttons are level`, false, held.slice(0, 4).map((f) => `${f.rule}: "${f.text}" ${f.more}`).join("; "));
+      }
     };
     const shot = async (name, opts = {}) => { await layout(name); await page.screenshot({ path: await pathOf(name), ...opts }); };
     shot.path = pathOf;

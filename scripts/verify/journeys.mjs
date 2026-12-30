@@ -2563,7 +2563,7 @@ await context.setOffline(true);
       // the office person has signed in once, so they are one of the people
       await page.goto(`${url}/as/office`, { waitUntil: "load" });
       await page.waitForSelector("[data-staff]");
-      check("nothing is theirs yet", !/MINE/.test(await words()), await words());
+      check("nothing is theirs yet", !/yours to finish\./.test(await words()), await words());
 
       await page.goto(`${url}/${list}`, { waitUntil: "load" });
       const bar = page.locator('form[data-work="many"]'), said = bar.locator("[data-work-said]"), ticks = page.locator("[data-work-tick]");

@@ -30,7 +30,8 @@ function look(el, s) {
   if (s.mono === true) set("font-family", "monospace");
   set("font-weight", s.heavy === true ? "600" : "400"); if (s.slant === true) set("font-style", "italic");
   if (s.side === "right" || s.side === "center") set("text-align", s.side); if (s.lines === true) set("white-space", "pre-wrap"); if (s.caps === "uppercase" || s.caps === "capitalize") set("text-transform", s.caps);
-  if (Array.isArray(s.pad)) set("padding", s.pad.slice(0, 4).map((x) => `${num(x, 0, 40)}px`).join(" ")); if (Array.isArray(s.out)) set("margin", `${num(s.out[0], 0, 60)}px 0 ${num(s.out[1], 0, 60)}px`);
+  // a row on paper is read with a finger on it, not pressed: 5px over and under its words is enough, and a long list takes half the sheets
+  const most = /^t[hd]$/i.test(el.localName) ? 5 : 40; if (Array.isArray(s.pad)) set("padding", s.pad.slice(0, 4).map((x, i) => `${num(x, 0, i % 2 ? 40 : most)}px`).join(" ")); if (Array.isArray(s.out)) set("margin", `${num(s.out[0], 0, 60)}px 0 ${num(s.out[1], 0, 60)}px`);
   if (Array.isArray(s.rule)) ["top", "right", "bottom", "left"].forEach((e, i) => { const w = num(s.rule[i], 0, 4); if (w) set(`border-${e}`, `${w}px solid ${w > 1 ? "#000" : "#999"}`); });
 }
 /**

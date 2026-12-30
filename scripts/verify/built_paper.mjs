@@ -223,6 +223,15 @@ test("figures, a list, a board, a week plan, a calendar and a chart of our own k
   }
 });
 
+test("a long list with a column nobody has filled in yet is still a list: each row as high as its words, and no higher for how it stood on the screen", async () => {
+  const w = await piece({ html: '<div id="acts"></div>', js: `const rows = Array.from({ length: 96 }, (_, i) => ({ tag: "ZQ" + (i + 100), came: "Wed Dec 31, 2025", days: i, whose: ["Ash Mill", "Village of Lower Marlow", "Harlan Stone"][i % 3], size: 36, step: "Shipped", state: "ok", by: "", went: "Fri Jan 16", why: null }));
+    const page = () => { const t = kit.h("div", {}); kit.table(t, { rows, columns: ["tag", "came", "days", "whose", "size", "step", "state", "by", "went", "why"].map((of) => ({ name: of, of })) }); return t; };
+    document.querySelector("#acts").replaceChildren(kit.button("Print every one", () => hub.print(page())));` });
+  const got = await pressed(w, "Print every one"); await w.close();
+  const at = got.all.filter((x) => /^ZQ\d+$/.test(x.t)).map((x) => x.y).sort((a, b) => a - b), steps = at.slice(1).map((y, i) => y - at[i]).sort((a, b) => a - b), usual = steps[48];
+  assert.equal(at.length, 96); assert.ok(usual >= 27 && usual <= 32, `a row of one line is ${Math.round(usual)}px high`);
+});
+
 test("a form to fill in by hand prints as one, on one page and on three: rows high enough to write in, boxes and lines the size they are; and a blank page is still called blank", async () => {
   const A = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1)).join(""), line = '<div style="border-bottom:1px solid #000;height:34px"></div>', cell = '<td style="border:1px solid #888"></td>', wrong = [];
   // [html, what on the paper, how many of it, the least each is high, and how wide, pages]

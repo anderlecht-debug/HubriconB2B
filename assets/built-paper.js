@@ -171,7 +171,8 @@
   function room(el, c, s, empty, up) {
     if (el.localName === "tr" && c.display === "table-row") {
       const cells = [...el.cells], all = cells.length > 0 && cells.every(bare), free = cells.length ? Math.min(...cells.map((x) => spare(x, getComputedStyle(x)))) : 0, least = el.parentElement.localName !== "thead" && (all || toFill(el.closest("table"))) ? WRITE : 0;
-      return free > 8 || least ? { high: Math.max(el.offsetHeight, least) } : {};
+      // room somebody drew in is kept as it is drawn. A row no higher than its words is as high as they are on paper, which wrap otherwise there
+      return free > 8 ? { high: Math.max(el.offsetHeight, least) } : least ? { high: least } : {};
     }
     if (/^table/.test(c.display) || c.display === "inline" || c.display === "contents") return {};
     const pitch = empty ? pitchOf(c) : 0; if (pitch >= 12 && el.clientHeight >= pitch) return { ruled: [pitch, Math.min(200, Math.floor(el.clientHeight / pitch))] };

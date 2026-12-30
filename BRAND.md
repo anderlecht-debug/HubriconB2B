@@ -7,6 +7,23 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v21, 2026-12-30: every screen measured
+
+Hagen: "I noticed lots of flaws in the UI, such as spacing between the writing and the geometry of the site ... fix the user
+interface with what people actually want, use, and desire, as well as what works, because reinventing the wheel is not what we
+need to do here." No new look: v19's measures, held on every signed-in screen.
+
+- **A machine holds what a machine can see.** Every picture a journey takes of the signed-in app is measured
+  (`scripts/verify/look.mjs`), and `npm run verify` fails on words cut off, closer than 8px to the side or 4px to the top or
+  foot of what they stand in, or drawn over other words, and on buttons of one row that are not level. `LOOK=1` keeps the rest,
+  uneven gaps, near-miss edges, empty bands, for a person to read: `node scripts/verify/look_report.mjs <pictures>`.
+- **One left edge.** The way back, the title, its one line, the buttons and the first card of a screen start on the same line.
+- **What can be done stands in one row** under the title, 32px high, with More right after the last that fits. A form opens
+  under the row, not in it. What came of a press is said at the foot of the window.
+- **What belongs together touches.** A save bar is the foot of the table it saves. Cards sit 16px apart.
+- **Paper is denser than the screen.** A printed row is as high as its words, with 5px over and under them. Anything put on the page outside
+  `.ow-app` has to be given its own sizes, or the browser drops the whole font rule.
+
 ## v20, 2026-12-22: four systems, told apart
 
 Hagen, by voice: "Really distinguish Poneglyph, Argo, and everything else from one another." In the signed-in app Hubris was

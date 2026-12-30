@@ -181,7 +181,7 @@
 .ws-card, .ow-app .ow-ready, .ow-app .yr-list {
   max-width: none; margin: 0 0 var(--s-4); padding: var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); border-radius: 3px; box-shadow: none;
 }
-.ow-app .ow-ready.is-on { max-width: none; }
+.ow-app .ow-ready.is-on { max-width: none; grid-template-rows: auto; }
 .ow-app .ow-paste-h { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .ow-app .ow-note { font-size: var(--t-14); }
 .ow-app .ow-month { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: var(--s-4); }
@@ -274,6 +274,9 @@
 .ws-tool-acts .ow-yes { border-color: var(--blue); }
 .ws-tool-acts .ws-actions { align-items: center; margin: 0; padding: 0; border: 0; }
 .ws-tool-acts .ow-note { margin: 0; font-size: var(--t-12); }
+/* what came of a press in the strip (Saved as ...). The strip shows one row and cuts the rest, so it is said at the foot of the
+   window, where a move on a board is said */
+:is(.ws-tool-acts, .om-obj-acts) [data-download-said]:not(:empty) { position: fixed; z-index: 6; left: 50%; bottom: var(--s-4); translate: -50% 0; width: max-content; max-width: calc(100vw - 2 * var(--s-3)); padding: var(--s-2) var(--s-3); border-radius: 3px; background: var(--ws-ink); color: var(--ws-bar-ink); font-size: var(--t-14); overflow-wrap: anywhere; }
 /* a form opened from the strip takes a row of its own under it */
 .ws-tool-acts .ob-try-all:has(.ob-act[open]) { flex: 1 0 100%; }
 .ws-tool-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0 0 var(--s-4); }
@@ -849,6 +852,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ow-app .mcp-dialog .mcp-step { gap: var(--s-3); margin: var(--s-4) 0 0; padding: 0; border: 0; font-size: var(--t-14); }
 .mcp-dialog .mcp-step p { margin: 0; }
 .mcp-dialog .mcp-lead { font-size: var(--t-14); line-height: var(--l-run); }
+.ow-app .mcp-code { padding-inline: 10px; }
 .mcp-dialog .mcp-code { white-space: pre-wrap; }
 .mcp-dialog .mcp-line { align-items: stretch; }
 .mcp-dialog .mcp-line > button { flex: none; min-height: 36px; height: auto; }
@@ -1125,6 +1129,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .om-beside .ob-wait a:hover { text-decoration: underline; }
 @media (max-width: 700px) { .ob-fl header { grid-template-columns: minmax(0, 1fr); } .ob-fl-h { text-align: left; } }
 .om-every { margin-bottom: var(--s-5); }
+/* a long heading over a short figure takes two lines before it pushes the last column out of sight */
+.om-every .ws-table thead th { white-space: normal; vertical-align: bottom; }
 
 /* a file that needs to be told which column is which: one question a column, then read again */
 .ow-pick { display: grid; gap: var(--s-3); max-width: 420px; margin-top: var(--s-3); }
@@ -1176,6 +1182,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .pp-row-t { display: flex; align-items: center; gap: var(--s-2); }
 .pp-phone { display: none; }
 .pp-asks { list-style: none; margin: 0; padding: 0; }
+.pp > .om-group { margin: 0 0 var(--s-2); }
 .pp-asks form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); }
 .pp-asks .ws-actions { padding: 0; border: 0; }
 .pp-asks .ow-note:empty { display: none; }
@@ -1485,7 +1492,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .bs-scroll { max-height: none; }
 .bs-table td, .bs-table th { padding-block: 4px; }
 .ws-tool .bs-table td { white-space: nowrap; }
-.bs-table .bs-tick { width: 1%; padding-right: 0; }
+.ws-table .bs-tick { width: 1%; padding-right: 0; }
 .bs-tick input { width: 16px; height: 16px; vertical-align: middle; }
 .bs-in { width: 100%; min-width: 130px; min-height: 30px; padding: 0 var(--s-2); font: inherit; color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; }
 .bs-in.is-changed { border-color: var(--blue); background: var(--blue-wash); }
@@ -1494,6 +1501,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .bs-pages { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-3) 0; font-size: var(--t-14); }
 .bs-save { position: sticky; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin-top: var(--s-3); padding: var(--s-3) var(--s-4); background: var(--paper-3); border: 1px solid var(--rule); }
 .bs-save .ow-note { margin: 0; }
+/* the save bar is the foot of the table it saves, not a card of its own */
+.ws-card:has(+ .bs-save) { margin-bottom: 0; border-bottom: 0; border-radius: 3px 3px 0 0; }
+.ws-card + .bs-save { margin-top: 0; border-radius: 0 0 3px 3px; }
 .bs-away { flex-basis: 100%; display: grid; gap: var(--s-2); margin: 0; padding: 0; list-style: none; font-size: var(--t-14); }
 .bs-away[hidden] { display: none; }
 .bs-away li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-3); }
@@ -1672,6 +1682,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .qt-lede { max-width: 60ch; font-size: var(--t-14); color: var(--ink-2); }
 .qt-day { max-width: 200px; }
 .qt-table td { vertical-align: top; }
+.qt-table thead th { background: none; }
 .qt-table th:first-child, .qt-table td:first-child { width: 52%; padding-left: 0; white-space: normal; }
 .qt-table input { width: 100%; min-width: 84px; box-sizing: border-box; font: inherit; height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 .qt-table td:first-child input { min-width: 180px; }
@@ -1875,7 +1886,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .nd-only .nd-ready { border-top: 0; }
 
 .cu-picks { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.cu-picks .ws-btn[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper-3); }
+.cu-picks .ws-btn[aria-pressed="true"] { background: var(--blue-wash); border-color: var(--blue); color: var(--blue-ink); }
 .cu-picks b { color: inherit; }
 .cu-says { display: none; margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); border-bottom: 1px solid var(--rule); }
 .cu-why { font-size: var(--t-12); color: var(--ink-3); }
@@ -2018,6 +2029,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .pg-h .ow-note { margin: 0; }
 .pg-h .ws-btn { margin-left: auto; }
 .pg-do { align-items: center; border: 0; }
+.ob-built > .pg-do:not(.ob-docs) { margin-bottom: var(--s-4); }
 .pg-do .ow-note { flex: 1 1 100%; margin: 0; }
 .pg a.ws-btn, .pg-built a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pg-lead { margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); color: var(--ink-2); }
@@ -2193,6 +2205,9 @@ button.ow-menu-i { width: 100%; border: 0; background: none; text-align: left; f
 .cal-days .bd-m { grid-column: 1; grid-row: auto; justify-self: start; }
 .cal-tray { padding: 0 var(--s-3) var(--s-3); }
 .cal-tray .bd-l { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); min-height: 32px; }
+.cal-tray:not([data-day]) .bd-l:empty { display: none; }
+.cal-tray[data-day] .bd-l:empty { align-items: center; padding: 0 var(--s-3); border: 1px dashed var(--rule-2); border-radius: 3px; font-size: var(--t-12); color: var(--ink-3); }
+.cal-tray[data-day] .bd-l:empty::before { content: "Drop one here to clear its day."; }
 .cal-none { border-bottom: 1px solid var(--rule); }
 @media (min-width: 761px) {
   .cal-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -2747,6 +2762,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .is-up { color: var(--ws-red); }
 .td-more { margin-top: var(--s-2); }
 .td-move { display: grid; grid-template-columns: 32px minmax(0, 1fr) 32px 112px; align-items: center; gap: var(--s-2); margin-top: var(--s-2); }
+.td-move :is(.ws-btn, input:not([type="range"])) { box-sizing: border-box; height: 32px; min-height: 32px; }
 .td-move .ws-btn { padding: 0; }
 .td-move input[type="range"] { width: 100%; margin: 0; accent-color: var(--blue); }
 .td-big { display: flex; align-items: center; gap: var(--s-2); justify-content: flex-end; font: var(--strong) var(--t-20) / var(--l-20) var(--font); }
@@ -3352,6 +3368,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-list b { font-weight: 500; color: var(--ink-3); }
 /* A piece on paper (assets/made-paper.js): there only while the browser prints, and then the only thing on the page. Breaks fall between rows.
    is-laid: the moment it is measured, before the browser lays out its pages */
+/* paper and what is asked before it hang on the page itself, outside .ow-app: a size named only there is no size here, and the whole font rule falls away */
+.mdp, .md-paper { --t-12: 0.8125rem; --l-12: 1.3847; --l-14: 1.2858; --l-run: 1.4286; }
 .mdp { display: none; background: white; color: black; font: 400 var(--t-14) / var(--l-14) var(--font); }
 .mdp.is-laid { display: block; position: absolute; top: 0; left: 0; visibility: hidden; }
 @page mdp { size: letter; margin: 0.6in; }

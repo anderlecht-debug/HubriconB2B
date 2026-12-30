@@ -1,6 +1,6 @@
 /**
  * Measures how a drawn page sits: whether its words are cut, touch what they stand in, wrap where a figure should not, or overlap, and whether the buttons
- * of a row line up (BRAND.md v20). It runs on every picture a journey of the signed-in app takes (verify.mjs), so a flaw is found on any screen, in any state.
+ * of a row line up (BRAND.md v21). It runs on every picture a journey of the signed-in app takes (verify.mjs), so a flaw is found on any screen, in any state.
  *
  *   FONTS                 -> the page's own faces, kept beside this file, so a picture is drawn as an owner sees it with nothing fetched
  *   flaws(page)           -> [{ rule, who, text, more }]   who: the element, by its classes
@@ -11,7 +11,7 @@ const FACES = { "Inter": "inter.woff2", "Geist Mono": "geist-mono.woff2" }, HOME
 export const FONTS = { css: Object.entries(FACES).map(([name, f]) => `@font-face{font-family:"${name}";font-weight:100 900;src:url(${HOME}/${f}) format("woff2")}`).join(""), face: (f) => readFileSync(new URL(`./fonts/${f}`, import.meta.url)) };
 
 export const RULES = {
-  cut: "words cut off by the edge of what holds them",
+  cut: "words cut off by the edge of what holds them, with no ... to say so",
   side: "words closer than 8px to the side of a drawn box (4px in a small tag)",
   top: "words closer than 4px to the top or bottom of a drawn box",
   wrap: "a figure broken over two lines",
@@ -23,21 +23,26 @@ export const RULES = {
   foot: "a panel with over 16px more under its words than over them",
 };
 
+/** The rules every signed-in screen is held to by npm run verify (BRAND.md v21). The others are read by a person: LOOK=1 keeps them. */
+export const HELD = new Set(["cut", "side", "top", "over", "row"]);
+
 export const flaws = (page) => page.evaluate(() => {
   const out = [], seen = new Set(), px = parseFloat, r1 = (n) => Math.round(n * 10) / 10;
   const who = (e) => { const c = []; for (let x = e; x && x !== document.body && c.length < 3; x = x.parentElement) { const k = (x.getAttribute("class") ?? "").trim().split(/\s+/).filter(Boolean).slice(0, 2).join("."); c.unshift(x.tagName.toLowerCase() + (k ? `.${k}` : x.id ? `#${x.id}` : "")); } return c.join(" > "); };
   const say = (rule, e, text, more) => { const k = `${rule}|${who(e)}|${String(text).slice(0, 24)}`; if (seen.has(k)) return; seen.add(k); out.push({ rule, who: who(e), text: String(text).trim().replace(/\s+/g, " ").slice(0, 70), more }); };
   const styles = new Map(), st = (e) => { let s = styles.get(e); if (!s) styles.set(e, s = getComputedStyle(e)); return s; };
-  const shown = (e) => { if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return false; for (let x = e; x; x = x.parentElement) { const s = st(x), b = x.getBoundingClientRect(); if ((b.width <= 2 || b.height <= 2) && s.overflow !== "visible") return false; if (s.clip && s.clip !== "auto") return false; if (s.position === "fixed" && (b.right <= 0 || b.bottom <= 0)) return false; } return true; };
+  const shown = (e) => { if (!e.checkVisibility({ opacityProperty: true, visibilityProperty: true, contentVisibilityAuto: true })) return false; for (let x = e; x; x = x.parentElement) { const s = st(x), b = x.getBoundingClientRect(); if ((b.width <= 2 || b.height <= 2) && s.overflow !== "visible") return false; if (s.clip && s.clip !== "auto") return false; if (s.position === "fixed" && (b.right <= 0 || b.bottom <= 0)) return false; } return true; };
   const clear = (c) => c === "transparent" || /, 0\)$/.test(c), ground = (e) => { for (let x = e; x; x = x.parentElement) if (!clear(st(x).backgroundColor)) return st(x).backgroundColor; return "white"; };
   // which sides of an element are drawn: by a line, or by a ground of its own
   const boxes = new Map(), box = (e) => { let b = boxes.get(e); if (b !== undefined) return b; const s = st(e), g = !clear(s.backgroundColor) && e.parentElement && s.backgroundColor !== ground(e.parentElement);
     const side = (n) => (g || (px(s[`border${n}Width`]) > 0 && s[`border${n}Style`] !== "none" && !clear(s[`border${n}Color`]))) ? px(s[`border${n}Width`]) || 0 : null;
     b = { l: side("Left"), r: side("Right"), t: side("Top"), b: side("Bottom") }; if (Object.values(b).every((v) => v === null)) b = null; boxes.set(e, b); return b; };
   const top = document.querySelector("dialog[open]") ?? document.body, cv = document.createElement("canvas").getContext("2d"), words = [];
+  // loose words in a closed fold: what holds them is on the screen, they are not
+  const folded = (n) => { const d = n.parentElement.closest("details:not([open])"); return Boolean(d) && !d.querySelector(":scope > summary")?.contains(n); };
   const walk = document.createTreeWalker(top, NodeFilter.SHOW_TEXT);
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-    const text = n.data.trim(), e = n.parentElement; if (!text || !e || /^(SCRIPT|STYLE|TEMPLATE|OPTION|TITLE)$/.test(e.tagName) || e.closest("svg, [aria-hidden=true]") || !shown(e)) continue;
+    const text = n.data.trim(), e = n.parentElement; if (!text || !e || /^(SCRIPT|STYLE|TEMPLATE|OPTION|TITLE)$/.test(e.tagName) || e.closest("svg, [aria-hidden=true]") || !shown(e) || folded(n)) continue;
     const range = document.createRange(); range.selectNodeContents(n); const rects = [...range.getClientRects()].filter((r) => r.width > 1); if (!rects.length) continue;
     const s = st(e), size = px(s.fontSize); cv.font = `${s.fontWeight} ${size}px ${s.fontFamily}`; const m = cv.measureText(text), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
     // each line's ink: from the top of its capitals to the foot of its descenders, never the font's own box
@@ -55,7 +60,7 @@ export const flaws = (page) => page.evaluate(() => {
     for (let x = e, k = 0; x && x !== document.documentElement && k < 14; x = x.parentElement, k++) {
       const s = st(x), b = x.getBoundingClientRect(), inline = s.display === "inline";
       if (!inline && s.overflowY !== "visible" && (s.overflowY === "hidden" || s.overflowY === "clip") && all.t < b.bottom && all.b > b.bottom + 0.6) { say("cut", e, text, `${r1(all.b - b.bottom)}px under the edge of ${who(x)}`); }
-      if (!inline && /hidden|clip/.test(s.overflowX) && x.scrollWidth > x.clientWidth + 1 && all.r > b.right + 1 && all.l < b.right) say("cut", e, text, `runs out at the side of ${who(x)}`);
+      if (!inline && /hidden|clip/.test(s.overflowX) && x.scrollWidth > x.clientWidth + 1 && all.r > b.right + 1 && all.l < b.right && s.textOverflow !== "ellipsis") say("cut", e, text, `runs out at the side of ${who(x)}`);
       if (/auto|scroll/.test(s.overflowY + s.overflowX)) { if (all.b > b.bottom || all.r > b.right || all.t < b.top) break; }
       const d = box(x); if (d) {
         const small = b.height <= 26, w = small ? 4 : 8, v = small ? 2 : 4, center = s.textAlign === "center" && b.width < 44;
@@ -85,7 +90,7 @@ export const flaws = (page) => page.evaluate(() => {
     const t = Math.min(...mine.map((w) => w.lines[0].t), ...own.map((r) => r.top)), f = Math.max(...mine.map((w) => w.lines.at(-1).base), ...own.map((r) => r.bottom)), over = t - b.top, under = b.bottom - f;
     const alone = !c.parentElement || Math.abs(c.parentElement.getBoundingClientRect().height - b.height) > 2 || !/flex|grid/.test(st(c.parentElement).display);
     if (under - over > 16 && alone && px(st(c).minHeight) < b.height - 4 && c.tagName !== "ASIDE") say("foot", c, mine[0].text, `${r1(over)}px over, ${r1(under)}px under`);
-    const lefts = new Map(); for (const w of mine) { let near = w.e; while (near !== c && !(box(near)?.l != null)) near = near.parentElement; if (near !== c || w.e.closest("table, pre, button, a.ws-btn")) continue; const p = w.lines[0].l; if (p - b.left > 60) continue; const k = r1(p - b.left); if (!lefts.has(k)) lefts.set(k, w); }
+    const lefts = new Map(); for (const w of mine) { let near = w.e; while (near !== c && !(box(near)?.l != null)) near = near.parentElement; if (near !== c || w.e.closest("table, pre, button, a.ws-btn")) continue; const p = w.lines[0].l; if (p - b.left > 60) continue; if (st(w.e).display === "inline" && mine.some((o) => o !== w && Math.abs(o.lines[0].base - w.lines[0].base) < 3 && o.lines[0].l < p)) continue; const k = r1(p - b.left); if (!lefts.has(k)) lefts.set(k, w); }
     const ks = [...lefts.keys()].sort((x, y) => x - y); for (let i = 1; i < ks.length; i++) { const g = ks[i] - ks[i - 1]; if (g >= 2 && g <= 6.5) say("nearly", lefts.get(ks[i]).e, `${lefts.get(ks[i - 1]).text.slice(0, 28)} / ${lefts.get(ks[i]).text.slice(0, 28)}`, `${ks[i - 1]} and ${ks[i]}px in from ${who(c)}`); } }
   for (const c of top.querySelectorAll("main, section, article, form, div, dialog, aside")) { const s = st(c); if (!shown(c) || (/flex/.test(s.display) && !/column/.test(s.flexDirection)) || (s.display === "grid" && s.gridTemplateColumns.split(" ").length > 1)) continue;
     const kids = [...c.children].filter((k) => !/fixed|absolute/.test(st(k).position) && k.getBoundingClientRect().height > 1 && shown(k)).map((k) => ({ k, b: k.getBoundingClientRect() }));

@@ -30,6 +30,8 @@ export function mountGetOut({ root, fetchFile, post, signin, drawn }) {
         say(parts > 1 ? `Saved ${part} of ${parts} files.` : `Saved as ${name}`);
       }
       delete button.dataset.next; delete button.dataset.of;
+      // it stands at the foot of the window until they go on: the next press anywhere puts it away
+      const last = line?.textContent; document.addEventListener("pointerdown", () => { if (line && line.textContent === last) line.textContent = ""; }, { once: true });
     } catch { missed(); } finally { button.disabled = false; }
   }
 
