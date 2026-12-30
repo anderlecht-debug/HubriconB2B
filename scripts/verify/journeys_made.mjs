@@ -66,8 +66,17 @@ export const MADE = [
       await page.reload({ waitUntil: "load" });
       check("a new visit finds it", await until(async () => /Blue truck/.test(await text())), "");
       await page.setViewportSize({ width: 1280, height: 860 }); await wait(400); await shot("on-1280"); await page.setViewportSize({ width: 1440, height: 900 }); await shot("on");
+      // a change of it, asked for on its own screen: every word goes to their LLM, and the piece is not drawn again under it
+      const WANT = `The button should say Put in a drop. ${"The drivers read it from the yard, so keep it plain. ".repeat(12)}Never show a drop that was called off`;
+      await press("Ask for a change"); await page.getByLabel("What should change in Deliveries?").fill(WANT); await shot("change");
+      await page.locator(".md-change").getByRole("button", { name: "Build it" }).click();
+      const copy = page.locator(".md-change [data-mcp-copy]"); await copy.waitFor(); const given = await copy.getAttribute("data-mcp-copy"), request = /Hubricon request ([^)]+)\)/.exec(given)?.[1]; await shot("change-given");
+      check("what should change goes to their LLM whole, with the name of what it is a change of", given.includes(`Change Deliveries: ${WANT}`) && Boolean(request), given);
+      check("and what is running stays as it was", /Blue truck/.test(await text()), await text());
+      await page.locator(".md-change").getByRole("button", { name: "Done" }).click();
+      check("the box closes", (await page.locator(".md-change").count()) === 0, "still there");
       // a newer version, on, then the one before put back
-      const again = await ai.use("software_write", { piece: "p1", version: 1, edits: [{ file: "app.js", old: "\"Plan a drop\"", new: "\"Put in a drop\"" }, { file: "checks.js", old: "\"Plan a drop\"", new: "\"Put in a drop\"" }] });
+      const again = await ai.use("software_write", { piece: "p1", version: 1, request, edits: [{ file: "app.js", old: "\"Plan a drop\"", new: "\"Put in a drop\"" }, { file: "checks.js", old: "\"Plan a drop\"", new: "\"Put in a drop\"" }] });
       check("Claude writes a second version", again.ok && /version 2/.test(again.says), again.says);
       check("the owner is told, and the one that is on stays as it is", await until(async () => /wrote a newer version/.test(await said())) && /Plan a drop/.test(await text()), await said());
       await page.locator("[data-made]").getByRole("link", { name: /Try/ }).first().click();

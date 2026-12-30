@@ -1392,7 +1392,9 @@ software = mountSoftware({ api, today, signin: () => showSignin(), address: busi
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
 // software their own Claude wrote (lib/built/door.js), in its closed frame
 made = mountMade({ api, signin: () => showSignin(), builds: () => view?.made != null && Boolean(view.ai?.on || $("[data-give-said]")),
-  stands: () => view?.stands, moved: (now) => (now ? madeMoved() : (todayMoved = true, false)), wrote: (request, piece) => llm.wrote(request, piece) });
+  stands: () => view?.stands, moved: (now) => (now ? madeMoved() : (todayMoved = true, false)), wrote: (request, piece) => llm.wrote(request, piece),
+  // a change of one, said on its own screen: kept as a request, with nothing on the page drawn again
+  kept: (next) => { view = { ...next, ai: view?.ai ?? next.ai, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, connected: () => Boolean(view?.ai?.used) });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },

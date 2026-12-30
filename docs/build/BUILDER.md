@@ -392,6 +392,13 @@ A request is the person's who typed it (`whose` in `lib/owner_gaps.js`): the own
 first, with Undo beside what is said. After that it waits in their table as "Taken out" with "Put it back", for as long as they like (`outView`), and comes back with its words, its place and its software. Somebody on the team is shown their own requests only, and one that is built only where they may open the software. Software that is on, or a
 draft, stands in the owner's table with or without a request (`besides` in `lib/owner_route.js`).
 
+### A change of one that is there
+
+"Ask for a change" stands on a piece's own screen, for the owner alone. What they say is kept as a request like any other, with the piece's
+name in front (`Change Deliveries: ...`) and the piece on it (`change`, `lib/built/requests.js`), and handed to their LLM where they said it. It waits
+on the map and in Build until the newer version is on: written and not on yet, it opens that version to try. A piece is still known by what
+it was asked for first. A request whose software is on is no longer listed under What's missing. A gap their files still show, with software on for it, stands after the rest.
+
 ## 6. Turning it on, putting it back, and when it breaks
 
 - **Turn it on begins with what the owner asked for** (section 5), and what its checks said is put in there when they run while it stands open, with every tick left as it was; then what is new since the last one, in words (`lib/built/news.js`): who can open it, what it reads and changes, each reminder that comes or goes, each property

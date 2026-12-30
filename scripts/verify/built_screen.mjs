@@ -397,7 +397,7 @@ test("a later version: what is new comes first, then who loses it and a tick tha
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\./.test(await s.said()))); assert.doesNotMatch(await s.said(), /closed/); await sam.p.reload(); await sam.sees(/goes to Marcus/);
   // and back, with what goes read first, and forward again
   await s.p.locator(".md-top").getByRole("button", { name: "Put the last version back" }).click(); await asked.waitFor(); assert.match(await asked.innerText(), /What changes\s+It no longer reads suppliers\.\s+A line no longer has the rate\./);
-  await asked.getByRole("button", { name: "Put it back" }).click(); assert.ok(await s.until(async () => /The version before is back/.test(await s.said()))); assert.ok(await s.until(async () => !/goes to Marcus/.test(await s.text()))); await s.p.locator(".md-said").getByRole("link", { name: "Go to the later one" }).click(); await s.sees(/goes to Marcus/); assert.ok(await s.until(async () => /A draft\./.test(await s.around())));
+  await asked.getByRole("button", { name: "Put it back" }).click(); assert.ok(await s.until(async () => /The version before is back/.test(await s.said()))); assert.ok(await s.until(async () => !/goes to Marcus/.test(await s.text()))); await s.p.locator(".md-top").getByRole("link", { name: "Try the newer version" }).click(); await s.sees(/goes to Marcus/); assert.ok(await s.until(async () => /A draft\./.test(await s.around())));
   await s.close(); await sam.close();
 });
 

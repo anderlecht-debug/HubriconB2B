@@ -224,7 +224,9 @@
 .yr-gap-x:hover { color: var(--blue-ink); }
 .yr-say { display: grid; gap: var(--s-2); padding: var(--s-4); }
 .yr-say-l { font: var(--strong) var(--t-14) / var(--l-14) var(--font); color: var(--ink); }
-.yr-say-t { width: 100%; box-sizing: border-box; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); resize: vertical; }
+/* a box for their own words grows with what is typed, up to half the window */
+:is(.yr-say-t, .hb-say textarea) { field-sizing: content; max-height: 50vh; }
+.yr-say-t { width: 100%; box-sizing: border-box; min-height: 74px; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); resize: vertical; }
 .yr-say-t:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .yr-say .ow-note, .yr-say .ow-said { margin: 0; }
 .yr-say .ow-said:empty { display: none; }
@@ -2650,6 +2652,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ow-wiring > .ow-hold { max-width: 960px; box-sizing: border-box; }
 .ow-setup .ow-hold, .ow-wiring > .ow-hold { padding: var(--s-3) var(--s-4); margin-bottom: var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
 .ow-reach { margin: 0 0 var(--s-3); color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-run); }
+.om-every > .ow-reach { margin: 0; padding: var(--s-3) var(--s-4); }
 .td-own { border-top: 1px solid var(--rule); }
 .td-own h2 { margin: 0; padding: var(--s-3) var(--s-4) 0; font: var(--strong) var(--t-12) / var(--l-12) var(--font); letter-spacing: 0; color: var(--ink-3); }
 .td-own .tp-f { padding-top: var(--s-1); }
@@ -3321,7 +3324,10 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-sheet .md-handed { max-width: none; gap: 0; }
 .md-handed li, .md-sheet .md-was { display: flex; align-items: center; gap: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
 .md-req ul { margin: 0; padding: 0; list-style: none; max-width: var(--measure); }
-.md-req li { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) 0; border-top: 1px solid var(--rule); }
+.md-req li { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-2) 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.md-change { display: grid; gap: var(--s-3); max-width: 46rem; padding: var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
+.md-change .yr-say-l, .md-change .ow-said, .md-change .gv { margin: 0; padding: 0; }
+.md-change .ow-said:empty { display: none; }
 .md-handed .md-sums { flex: 1 0 100%; }
 .md-handed .md-sums li { display: list-item; padding: 0; border: 0; }
 .md-handed span, .md-was span { flex: 1; color: var(--ink-2); }

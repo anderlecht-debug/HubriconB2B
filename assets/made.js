@@ -6,6 +6,8 @@ import { backBox, besideBox, besidePart, cashBox, clearBox, leftBox, onBox, quot
 import { Llm, llm, named, theirLlm } from "/assets/made-llm.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
 import { markPaper, saidYes } from "/assets/made-paper.js";
+import { BUILD_IT, giveClaude } from "/lib/built_page.js";
+import { MOST_SAID } from "/lib/said_most.js";
 
 /** A call the piece's own code made wrongly (lib/built/bridge.js): its writer's to put right. */
 const ITS = ["asked", "undeclared"];
@@ -28,7 +30,7 @@ function loose() {
  * stands(): what is on, waiting and taken out, as the page was drawn from it (lib/built/requests.js standsAs). Another answer to a look means the page is out
  * of date: moved(true) draws it again where it stands and resolves to whether it did, moved() only marks it, for the next screen that shows software.
  */
-export function mountMade({ api, signin, builds = () => false, stands = () => undefined, moved = () => false, wrote = () => {} }) {
+export function mountMade({ api, signin, builds = () => false, stands = () => undefined, moved = () => false, wrote = () => {}, kept = () => {}, connected = () => false }) {
   let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0, first = true, last = -Infinity, due = false;
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); if (r.status === 200 && ["open", "list"].includes(made.do)) named(r.data?.llm ?? null); return r; };
@@ -103,12 +105,26 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
   async function backAsk() {
     const mine = turn, { status, data: d } = await post({ do: "back", piece: data.piece, look: true }); if (mine !== turn || !root()) return;
     if (status !== 200) return say(d?.say ?? LOST); if (d.now == null) return act("back")();
-    ask(backBox({ look: d, piece: data.piece, post, done: (r) => went(r.said, { piece: data.piece }, h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Go to the later one")), close: () => parts.ask.replaceChildren() }));
+    ask(backBox({ look: d, piece: data.piece, post, done: (r) => went(r.said, { piece: data.piece }), close: () => parts.ask.replaceChildren() }));
   }
   /** What the last run of it said, in what stands open to be read before Turn it on. */
   async function freshly() {
     const box = parts.ask?.firstElementChild, mine = turn; if (!box?.ran) return;
     const got = await post({ do: "open", piece: data.piece, draft: true }).catch(() => null); if (mine === turn && got?.status === 200 && got.data.n === data.n && box.isConnected) { data.ran = got.data.ran; box.ran(got.data.said); }
+  }
+  /** What should be different about it, in their words: kept as a request and handed to their LLM where they said it, as in Build. */
+  function changeAsk() {
+    const words = h("textarea", { class: "yr-say-t", id: "md-change", rows: 4, "data-most": MOST_SAID, placeholder: "Say it the way you would say it to us." }), said_ = h("p", { class: "ow-said", role: "status", "aria-live": "polite", "data-gap-said": "" });
+    const send = h("button", { class: "ws-btn ws-btn-1", type: "submit" }, BUILD_IT), shut = () => { parts.ask.replaceChildren(); parts.change?.focus(); };
+    const form = h("form", { class: "md-change" }, h("label", { class: "yr-say-l", for: "md-change" }, `What should change in ${data.name}?`), words, h("div", { class: "md-acts" }, send, button("Not now", shut)), said_);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); const mine = turn; if (!words.value.trim()) return words.focus();
+      send.disabled = true; const { status, data: d } = await api("POST", { gap: { do: "say", words: words.value.trim(), change: data.piece } }).catch(() => ({ status: 0 })); send.disabled = false;
+      if (status === 401) return signin(); if (mine !== turn || !form.isConnected) return; if (!d?.give) { said_.textContent = d?.say ?? LOST; return; }
+      if (d.view) kept(d.view); const t = document.createElement("template"); t.innerHTML = giveClaude(d.give, { on: connected(), done: null });
+      const box = h("div", { class: "md-change" }, t.content.firstElementChild, h("div", { class: "md-acts" }, button("Done", shut))); parts.ask.replaceChildren(box); box.querySelector("[data-give] button")?.focus(); look(true);
+    });
+    parts.ask.replaceChildren(form); words.focus(); form.scrollIntoView({ block: "nearest" });
   }
   const ask = (el) => { parts.ask.replaceChildren(el); (el.querySelector(":scope > .md-acts button") ?? el.querySelector(".md-acts button")).focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
@@ -168,6 +184,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
         data.as ? button("Back to your own view", () => open(), true) : null,
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
         data.sheet && !as ? button("Bring in a spreadsheet", () => parts.sheet.open()) : null,
+        !as && (can.on || can.out) ? (parts.change = button("Ask for a change", changeAsk)) : null,
         data.draft ? (parts.clear = button("Clear", clearAsk)) : null,
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
