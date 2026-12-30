@@ -117,6 +117,11 @@ const pctOf = (now, then) => (now / then - 1) * 100;
 // ── each sentence, and how to work it out again. c holds what the row is about: { who, item, supplier, code } ──
 /** The middle of the last 8 gaps, as every screen says it (lib/rhythm.js). */
 const usualGap = (f, who, most = 9) => mid(gapsIn([...new Set(f.bought(who).map((o) => o.when))].slice(-most)));
+/** The gaps between the days they ordered on, or bought one item on. */
+const gapsFor = (f, who, id = null) => gapsIn([...new Set((id ? boughtOn(f, who, id, true) : f.bought(who).map((o) => o.when)))]);
+/** "About every N days" is a habit only where most of their gaps are near it: 6 in 10 of the last 12 no less than half of it and no more than twice. */
+const paced = (gaps, n) => { const xs = gaps.slice(-12); holds(`about every ${n} days is no habit of gaps of ${xs.join(", ")} days`, xs.filter((g) => g >= n / 2 - 1 && g <= n * 2 + 1).length >= 0.6 * xs.length); };
+const longestOf = (gaps, said, lately = false) => same("the longest before", +said, Math.max(...(lately ? gaps.slice(-8) : gaps)), 0);
 const lastOrder = (f, who) => last(f.bought(who)) ?? last(f.orders(who));
 const paidLast = (f, who, n) => f.orders(who).filter((o) => o.paid && o.paid >= o.when).slice(-n);
 const sinceUp = (f, supplier, id, then, from) => add(f.supplierBills(supplier, id).filter((b) => b.when >= from).map((b) => (b.unitCents - then * 100) * (b.qty ?? 0))) / 100;
@@ -152,11 +157,15 @@ const SAID = [
   [/^You've paid (\$[\d,]+) more for it since (.+)\.$/, (f, c, v, on) => { const d = dayIn(on, f), bs = f.supplierBills(c.supplier, c.code), i = bs.findIndex((b) => b.when === d); holds("a bill came that day", i >= 0); c.then ??= bs.slice(0, i).findLast((b) => b.unitCents < last(bs).unitCents)?.unitCents / 100; holds("it was dearer than before", bs[i].unitCents > c.then * 100); usd("paid above the old price", v, sinceUp(f, c.supplier, c.code, c.then, d)); }],
   // lists: customers
   [/^(.+) still orders from you, but hasn't bought (.+) since (.+)\.$/, (f, c, who, item, on) => { c.who = who; const id = theirItem(f, c, item), l = last(f.mine(who).filter((r) => low(r.code ?? r.what) === id && r.cents > 0)).when; day("last bought", on, l, f); holds("they have ordered since", f.bought(who).filter((o) => o.when > l).length >= 2); }],
-  [/^It bought it about every (\d+) days, (\$[\d,]+) of it in the last year\.$/, (f, c, n, v) => { same("the usual gap", +n, itemGap(f, c)); usd("bought of it", v, f.spent(c.who, 365, c.code)); }],
-  [/^(.+) orders every (\d+) days, about (\$[\d,]+) each time\.$/, (f, c, who, n, v) => { c.who = who; same("the usual gap", +n, usualGap(f, who)); usd("their usual order", v, mid(f.bought(who).slice(-12).map((o) => o.cents)) / 100); }],
+  [/^It bought it about every (\d+) days, (\$[\d,]+) of it in the last year\.$/, (f, c, n, v) => { same("the usual gap", +n, itemGap(f, c)); paced(gapsFor(f, c.who, c.code), +n); usd("bought of it", v, f.spent(c.who, 365, c.code)); }],
+  [/^The longest it had gone without it before was (\d+) days?\. It bought (\$[\d,]+) of it in the last year\.$/, (f, c, n, v) => { longestOf(yearGaps(f, c), n); usd("bought of it", v, f.spent(c.who, 365, c.code)); }],
+  [/^(.+) orders at no steady pace, about (\$[\d,]+) each time, and the longest (it had gone before|between its last 9 orders) was (\d+) days\.$/, (f, c, who, v, of, n) => { c.who = who; longestOf(gapsFor(f, who), n, /last 9/.test(of)); usd("their usual order", v, mid(f.bought(who).slice(-12).map((o) => o.cents)) / 100); }],
+  [/^(.+) ordered at no steady pace, and the longest it had gone before was (\d+) days\.$/, (f, c, who, n) => { c.who = who; longestOf(gapsFor(f, who), n); }],
+  [/^Orders at no steady pace: the longest (they had gone before|between their last 9 orders) was (\d+) days?\.$/, (f, c, of, n) => { c.gap = +n; longestOf(gapsFor(f, c.who), n, /last 9/.test(of)); }],
+  [/^(.+) orders every (\d+) days, about (\$[\d,]+) each time\.$/, (f, c, who, n, v) => { c.who = who; same("the usual gap", +n, usualGap(f, who)); paced(gapsFor(f, who), +n); usd("their usual order", v, mid(f.bought(who).slice(-12).map((o) => o.cents)) / 100); }],
   [/^Its last order came (\d+) days? ago\.$/, (f, c, n) => same("days since", +n, f.ago(lastOrder(f, c.who).when), 0)],
   [/^(?:(.+)'s|Its) last three orders averaged (\$[\d,]+), against (\$[\d,]+) before\.$/, (f, c, who, a, b) => { c.who = who ?? c.who; const os = f.bought(c.who); usd("the last three", a, add(os.slice(-3).map((o) => o.cents)) / 300); usd("the nine before", b, add(os.slice(-12, -3).map((o) => o.cents)) / 900); }],
-  [/^(.+) ordered every ([\d.]+) days\.$/, (f, c, who, n) => { c.who = who; same("the usual gap", +n, usualGap(f, who)); }],
+  [/^(.+) ordered every ([\d.]+) days\.$/, (f, c, who, n) => { c.who = who; same("the usual gap", +n, usualGap(f, who)); paced(gapsFor(f, who), +n); }],
   [/^Nothing since (.+), (\d+) days\.$/, (f, c, on, n) => { day("the last order", on, lastOrder(f, c.who).when, f); same("days since", +n, f.ago(lastOrder(f, c.who).when), 0); }],
   [/^(.+) has paid (\$[\d,.]+) for (.+) since ([A-Z][a-z]{2} \d+(?:, \d{4})?), and your cost of it rose (\d+)% since then\.$/, (f, c, who, p, item, on, r) => { c.who = who; const s = still(f, who, theirItem(f, c, item)); each("the price", p, s.price); day("since", on, s.since, f); same("the cost's rise", +r, pctOf(s.now, s.then)); }],
   [/^(.+) pays in (?:about )?(\d+) days on (\d+)-day terms\.$/, (f, c, who, n, t) => { c.who = who; const ps = f.bought(who).filter((o) => o.paid).slice(-6); same("days to pay", +n, mid(ps.map((o) => no(o.paid) - no(o.when)))); same("terms", +t, mid(ps.map((o) => no(o.due) - no(o.when)))); c.over = mid(ps.map((o) => no(o.paid) - no(o.when))) - mid(ps.map((o) => no(o.due) - no(o.when))); }],
@@ -173,6 +182,7 @@ const SAID = [
   [/^Last bought it (today|\d+ days? ago), on (.+)\.$/, (f, c, n, on) => { const d = boughtOn(f, c.who, c.code); same("days since", n === "today" ? 0 : parseInt(n, 10), f.ago(last(d)), 0); day("last bought", on, last(d), f); }],
   [/^(\d+) orders? of it in your invoices\.$/, (f, c, n) => same("times bought", +n, ordersOfIt(f, c.who, c.code), 0)],
   [/^Last bought it (\d+) days? ago, after (\d+) orders? of it\.$/, (f, c, n, k) => { same("days since", +n, f.ago(last(boughtOn(f, c.who, c.code))), 0); same("times bought", +k, ordersOfIt(f, c.who, c.code), 0); }],
+  [/^Last order (.+), longer ago than they go between orders, which come at no steady pace\.$/, (f, c, on) => { const l = last(f.orders(c.who)).when; day("the last order", on, l, f); holds("longer than the last 8 gaps", f.ago(l) > Math.max(...gapsFor(f, c.who).slice(-8))); }],
   [/^Last order (.+), (\d+) days? past their usual\.$/, (f, c, on, n) => { const l = last(f.orders(c.who)).when; day("the last order", on, l, f); same("days past it", +n, [f.ago(l) - Math.round(usualGap(f, c.who, 9)), f.ago(l) - Math.round(mid(gapsIn(f.orders(c.who).slice(-9).map((o) => o.when))))], 1); }],
   [/^First order (.+); (\d+) orders? since the start, (\$[\d,]+) in all\.$/, (f, c, on, n, v) => { const os = f.orders(c.who); day("the first order", on, os[0].when, f); same("orders", +n, [os.length, f.bought(c.who).length], 0); usd("in all", v, add(f.mine(c.who).map((r) => r.cents)) / 100); }],
   [/^Never bought it\. (\$[\d,]+) with you so far, last order (.+)\.$/, (f, c, v, on) => { holds("no line of it", !boughtOn(f, c.who, c.code).length); usd("in all", v, [f.orders(c.who), f.allRows.filter((r) => low(r.who) === low(c.who))].map((x) => add(x.map((o) => o.cents)) / 100)); day("the last order", on, last(f.orders(c.who)).when, f); }],
@@ -205,6 +215,8 @@ const SAID = [
   [/^([\d,]+) units? ordered (.+)\. They usually take (\d+) days?, so it is (\d+) days? over\.$/, (f, c, q, on, u, n) => { const d = dayIn(on, f), ps = f.pos.filter((p) => low(p.po) === low(c.no) && p.ordered === d); holds("ordered that day", ps.some((p) => Math.abs((p.qty ?? 0) - N(q)) < 0.51 && !p.received)); same("days over", +n, f.ago(d) - +u, 1); same("they usually take", +u, leadOf(f, ps[0].supplier), 1); }],
   // Today
   [/^(.+) stopped buying (.+) from you$/, (f, c, who, item) => { c.who = who; const id = theirItem(f, c, item), l = last(f.mine(who).filter((r) => low(r.code ?? r.what) === id && r.cents > 0)).when; holds("past twice its usual", f.ago(l) > itemGap(f, c)); }],
+  [/^None since (.+), and the longest they had gone without it before was (\d+) days?\.$/, (f, c, on, n) => { day("last bought", on, last(boughtOn(f, c.who, c.code, true)), f); longestOf(yearGaps(f, c), n); }],
+  [/^Last order (.+)\. They order at no steady pace: the longest (they had gone before|between their last 9 orders) was (\d+) days?, and by (.+), when your files end, it had been (\d+) days?\.$/, (f, c, on, of, n, to, now) => { day("the day it is counted to", to, f.end, f); const l = last(f.orders(c.who)).when; day("the last order", on, l, f); longestOf(gapsFor(f, c.who), n, /last 9/.test(of)); same("days since", +now, f.ago(l), 0); }],
   [/^None since (.+), and they used to buy it about every (\d+) days?\.$/, (f, c, on, n) => { day("last bought", on, last(boughtOn(f, c.who, c.code, true)), f); same("the usual gap", +n, itemGap(f, c)); }],
   [/^They still order other things from you\.$/, (f, c) => holds("they have ordered since", lastOrder(f, c.who).when > last(boughtOn(f, c.who, c.code, true)))],
   [/^(\$[\d,]+) of it in their last year of buying it$/, (f, c, v) => { const ls = f.mine(c.who).filter((r) => low(r.code ?? r.what) === c.code), end = f.ago(last(ls.filter((r) => r.cents > 0)).when); usd("bought of it in the year up to the last time", v, add(ls.filter((r) => f.ago(r.when) - end < 365).map((r) => r.cents)) / 100); }],
@@ -248,6 +260,8 @@ function boughtOn(f, who, id, year = false) { return [...new Set(f.mine(who).fil
 /** An order is an invoice, however many of its lines name the item; a file with no invoice numbers has one a day. */
 function paperOf(r) { return low(r.bill ?? r.invoice ?? r.when); }
 function ordersOfIt(f, who, id) { return new Set(f.mine(who).filter((r) => low(r.code ?? r.what) === id && r.cents > 0).map(paperOf)).size; }
+/** The gaps between the days they bought one item in the last year. */
+const yearGaps = (f, c) => gapsIn(boughtOn(f, c.who, c.code, true));
 function itemGap(f, c) { return mid(gapsIn(boughtOn(f, c.who, c.code, true))); }
 function costThen(f, c, now, then) { const bs = (f.billsById.get(c.code) ?? []).filter((b) => !b.credit && b.unitCents > 0); firm(bs.filter((b) => f.ago(b.when) <= 150)); each("what it costs now", now, one(last(bs))); each("what it cost, a price on a bill", then, bs.filter((b) => f.ago(b.when) > 89).map((b) => one(b))); c.now = N(now); c.then = N(then); }
 function onHand(f, id) { const s = f.sheet.filter((x) => low(x.code) === id && x.counted <= f.end).sort((a, b) => (a.counted < b.counted ? -1 : 1)).at(-1), after = (r) => r.when > s.counted; return s.onHand + add((f.billsById.get(id) ?? []).filter((b) => after(b) && !b.credit).map((b) => b.qty ?? 0)) - add((f.byId.get(id) ?? []).filter(after).map((r) => r.qty ?? 0)); }
@@ -317,7 +331,7 @@ export function readScreens(f) {
     const p = u.pic;
     if (p) must(at, u.title, `picture ${JSON.stringify(p)}`, () => {
       if (p.item) holds(`the picture's item is the title's ("${p.item}")`, u.title.includes(p.item));
-      if (p.form === "wait") { const ds = c.code ? boughtOn(f, c.who, c.code, true) : f.bought(c.who).map((o) => o.when); same("usually every", p.usual, c.code ? mid(gapsIn(ds)) : usualGap(f, c.who)); same("this time", p.since, f.ago(last(ds)), 0); }
+      if (p.form === "wait") { const ds = c.code ? boughtOn(f, c.who, c.code, true) : f.bought(c.who).map((o) => o.when); if (p.longest) longestOf(c.code ? yearGaps(f, c) : gapsFor(f, c.who), p.longest); else { same("usually every", p.usual, c.code ? mid(gapsIn(ds)) : usualGap(f, c.who)); paced(gapsFor(f, c.who, c.code), p.usual); } same("this time", p.since, f.ago(last(ds)), 0); }
       if (p.form === "apart") { const s = still(f, c.who, c.code); same("your cost", p.cost, pctOf(s.now, s.then)); same("their price", p.price, 0, 0); }
       if (p.form === "rise") { const bs = f.supplierBills(c.supplier, c.code); each("now", p.now / 100, one(last(bs))); each("was", p.then / 100, c.then); }
     });

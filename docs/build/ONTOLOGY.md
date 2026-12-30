@@ -159,13 +159,17 @@ one customer was "Slipping" on one screen and "On time" on the next, and anybody
 
 - **The usual** is the middle of the last 8 gaps between days they ordered on, in whole days. Two invoices on one day are one day. Under
   4 such days it is not said at all.
-- **Gone quiet:** over a week past the usual, and longer than all but 1 in 20 of their own gaps run. **Stopped ordering:** quiet for three times the
+- **No steady pace.** "About every N days" is said only of gaps that are steady: of the last 12, with the 1 in 6 farthest from the
+  middle left out, the rest spread no more than 0.4 on a log scale, or the last 8 alone no more than 0.25 (`steady`, `STEADY`). A customer whose gaps were 37, 77, 1, 10, 10, 22, 7, 26, 26
+  and 4 days has a middle gap of 10 and no habit. Of them every screen says the longest they had gone before and how long it is now, no
+  next order is called due, and they are "No steady pace", never "On time". The same goes for an item they stopped buying (`itemHabit`).
+- **Gone quiet:** over a week past the usual (of one with no steady pace, past the longest they had gone before), and longer than all but 1 in 20 of their own gaps run. **Stopped ordering:** quiet for three times the
   usual, 60 days or more, and longer than ever before. **Came back:** ordering again after a real break (2.5 times the usual, 30 days or more, and
   as rare for them) that ended in the last 60 days. Anybody else with a usual is **On time**.
 - Ordering less is no state of its own: on the invented companies it was true of 13% of those it named. [measured] [count]
 - A silence is counted to the files' last day, never to today: an order placed since isn't in them.
 
-`node scripts/trial/rhythm_bench.mjs` (about 10 seconds) sets it beside what each invented customer truly is, on 60 mornings of ten
+`node scripts/trial/rhythm_bench.mjs` (about 30 seconds) sets it beside what each invented customer truly is, on 60 mornings of ten
 companies [measured: rhythm_bench, 2026-12-30] [count]:
 
 | | Now | The table before |
@@ -178,6 +182,17 @@ companies [measured: rhythm_bench, 2026-12-30] [count]:
 How long a memory is close. For customers who never change their pace every gap is nearest their true one (off by 4.5%, the last 12
 6.5%, the last 8 7.8%); where half of them change it once in a year, the last 8 is (12.1%, 12.7% and 17.0%). That half is an
 assumption, so the last 8 was kept as the one a change harms least. [measured: rhythm_bench] [count]
+
+Where the line between steady and not goes was measured on the same bench, on customers with the same paces: those who keep them, who miss
+one now and then (one gap in nine five times as long), who slow at the end (two in ten three times as long), who order on any day at
+all, and who order a few times for one job and then rest. All but the first are made up for it, not taken from any business. "About every
+N days" is said of [measured: rhythm_bench, 2026-12-30] [count]:
+
+| Gaps may spread | Keeps a pace | Misses one | Slows at the end | Orders on any day | A few for a job, then none |
+|---|---|---|---|---|---|
+| 0.30 | 93.3% | 85.0% | 67.6% | 1.1% | 2.5% |
+| **0.40** | 98.6% | 96.4% | 86.7% | 3.2% | 5.0% |
+| 0.50 | 99.7% | 99.3% | 97.1% | 8.2% | 9.6% |
 
 `scripts/trial/agree.mjs` reads the usual and the state back off every screen, and `lib/agree.test.mjs` fails where two differ.
 
