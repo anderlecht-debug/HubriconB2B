@@ -16,13 +16,17 @@ export const FILES = [
 const STOPPED = [["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Qty", "Unit price", "Amount"], ...WHO.flatMap((who, c) => Array.from({ length: 26 }, (_, i) => [`INV-${c}${100 + i}`, new Date(Date.UTC(2026, 0, 5 + c + i * 14)).toISOString().slice(0, 10), who, "Impeller", 2, 40, 80]).filter((r) => c || r[1] < "2026-11-10"))]]];
 /** A board on a list of theirs, which it reads whole. */
 export const board = (kind, props, open_to = []) => ({
-  "manifest.json": JSON.stringify({ name: "Mold board", does: "Shows every mold by the rack it is on.", adds: [{ id: "visit", name: "Visit", plural: "Visits", means: "one look at a mold", key: "visit", properties: { visit: { type: "text", means: "which" } } }], reads: { [kind]: props }, changes: [], open_to }),
+  "manifest.json": JSON.stringify({ name: "Mold board", does: "Shows every mold by the rack it is on.", adds: [{ id: "visit", name: "Visit", plural: "Visits", means: "one look at a mold", key: "visit", properties: { visit: { type: "text", means: "which" } } }], reads: { [kind]: props }, changes: [{ kind: "visit", may: ["add", "edit", "remove"], roles: open_to }], open_to }),
   "index.html": "<main><div id=\"all\"></div></main>",
   "app.js": `const all = await hub.read({ kind: ${JSON.stringify(kind)} }); kit.table("#all", { rows: all.rows, columns: ${JSON.stringify(props.map((p) => ({ name: p.replace(/_/g, " "), of: p })))}, empty: "No molds yet." });`,
 });
 
+/** A board whose one press puts in 142 visits, 50 at a time, as their Claude writes it. */
+const many = (kind) => ({ ...board(kind, ["qty"]),
+  "index.html": '<main><button id="go" type="button">Put them all in</button><p id="n"></p></main>',
+  "app.js": 'const say = async () => { $("#n").textContent = `${(await hub.read({ kind: "visit" })).total} visits`; }; const $ = (s) => document.querySelector(s); $("#go").onclick = async () => { const all = Array.from({ length: 142 }, (_, i) => ({ do: "add", kind: "visit", values: { visit: `V${i}` } })); for (let i = 0; i < all.length; i += 50) await hub.save(all.slice(i, i + 50)); await say(); }; hub.changed(say); await say();' });
 /** The shop as the walks start it: both files in, Today open, and the board on where one is asked for. */
-export async function shopOf({ page, url, world }, { built = true, files = FILES, open_to = [] } = {}) {
+export async function shopOf({ page, url, world }, { built = true, files = FILES, open_to = [], write = board } = {}) {
   const until = async (fn, ms = 15000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
   const post = (body) => page.evaluate((b) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, ...(await r.json()) })), body);
   await page.goto(url, { waitUntil: "load" });
@@ -32,7 +36,7 @@ export async function shopOf({ page, url, world }, { built = true, files = FILES
   let ai = null;
   if (built) {
     ai = assistant(await world.app.connect(url)); await ai.start();
-    const wrote = await ai.use("software_write", { files: board(kind, Object.keys((await setup()).kinds[kind].properties), open_to) }); if (!wrote.ok) throw new Error(wrote.says);
+    const wrote = await ai.use("software_write", { files: write(kind, Object.keys((await setup()).kinds[kind].properties), open_to) }); if (!wrote.ok) throw new Error(wrote.says);
     const on = await post({ made: { do: "on", piece: "p1", n: 1, ...(open_to.length ? { open_to } : {}) } }); if (on.status !== 200) throw new Error(on.say);
   }
   /** A room or an address, as the owner or somebody on the team. */
@@ -104,6 +108,18 @@ export const SAFE = [
         await s.as(role, "business?piece=p1"); const body = page.frameLocator(".md-box iframe").locator("body");
         check(`and ${role} in the software`, await s.until(async () => /M-102[\s\S]{0,60}\b12\b/.test(await body.innerText())), await body.innerText().catch(() => "no frame"));
       }
+    },
+  },
+  {
+    surface: "app", name: "undo-whole", says: "one press in their software saves 142 things 50 at a time, and one Undo takes all of them back and says so",
+    widths: ["desktop"], world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      const s = await shopOf({ page, url, world }, { write: many }); await s.as("", "business?piece=p1"); const body = page.frameLocator(".md-box iframe").locator("body");
+      check("nothing in yet", await s.until(async () => /\b0 visits/.test(await body.innerText())), await body.innerText().catch(() => "no frame"));
+      await body.locator("#go").click(); check("142 are in", await s.until(async () => /142 visits/.test(await body.innerText())), await body.innerText());
+      await page.getByRole("button", { name: "Undo", exact: true }).click();
+      check("all are back out, and it says how many", await s.until(async () => /\b0 visits/.test(await body.innerText()) && /Undone, all 142 of them\./.test(await s.text())), `${await s.text()} ${await body.innerText()}`);
+      await atBoth(page, (w) => shot(`undone-${w}`));
     },
   },
 ];

@@ -14,6 +14,8 @@ const ITS = ["asked", "undeclared"];
 const LOST = "The connection dropped. Try it again.", LOOK = 2000, AWAY = 5000;
 /** How often a page looks when nothing was written or checked for ten minutes: every look costs a call, and a page may stay open all day (lib/built/door.js, soon). */
 const REST = 30000, BUSY = 10 * 60000;
+// how soon after the last save was answered the next is still of the same press, and how soon where they pressed something else in between: nobody answers a screen in that [inference]
+const SOON = 5000, AT_ONCE = 150;
 const h = (tag, props = {}, ...kids) => { const el = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (v == null || v === false) continue; if (k === "onClick") el.addEventListener("click", v); else if (k === "class") el.className = v; else el.setAttribute(k, v === true ? "" : v); } el.append(...kids.flat(9).filter((x) => x != null && x !== false)); return el; };
 const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}` : xs[0] ?? "");
 const hash = (p) => `#business?${new URLSearchParams(p)}`;
@@ -243,7 +245,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
       // asked for wrongly by its own code: its writer reads what, ids and all, and the owner that something is off
       refused(words, code) { if (ITS.includes(code)) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); return no(data.draft ? `Its code asked for something in a way that can't be answered, so part of it may not work. ${Llm()} can see what.` : data.missing.length ? "Part of it can't be shown until what it reads is back." : "Something in this one went wrong, so part of it may not work.", data.missing.length ? null : backOffer()); }
         if (doing && code === "newer" || over && code !== "newer") return; over = code === "newer"; no(words, code === "newer" ? button("Open it again", () => open()) : null); },
-      saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; data.came = got.came ?? data.came; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : `Kept.${got.unseen ? ` ${got.unseen}` : ""}`, undoes(got.save)); else if (!over && parts.said.classList.contains("is-no")) say(""); },
+      saved(got, by) { if (data.draft) { data.tried = got.tried ?? data.tried; data.came = got.came ?? data.came; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : `Kept.${got.unseen ? ` ${got.unseen}` : ""}`, undoes(inOnePress(got.save, by))); else if (!over && parts.said.classList.contains("is-no")) say(""); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
       left() { failed("left", "It tried to leave its frame."); running = null; stopped("It tried to open something outside Hubricon, so I stopped it."); },
@@ -255,7 +257,13 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     // it has drawn and still answers after a moment: it can be started by itself next time
     setTimeout(() => { if (p.frame.isConnected) held.set(null); }, 7000);
   }
-  const undoes = (save) => button("Undo", async () => { const send = (yes) => post({ do: "undo", piece: data.piece, n: data.n, save, ...(yes ? { yes } : {}) }); let { status, data: d } = await send(); if (status !== 200 && d?.code === "ask" && (await saidYes(d.asks))) ({ status, data: d } = await send(d.asks.map((x) => x.say))); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; data.came = d.came; cleared(); today(); } running?.changed(); } });
+  // a piece saves 50 at a time: what one press put in over several saves goes back in one Undo. The next save is of the same press where nobody pressed again, or it came at once after the last answer
+  let same = null;
+  function inOnePress(save, by) {
+    const now = performance.now(), one = same && by && ((by.turn === same.turn && by.began - same.at < SOON) || (by.began >= same.at && by.began - same.at < AT_ONCE));
+    same = { turn: by?.turn, at: now, saves: [...(one ? same.saves : []), save] }; return same.saves;
+  }
+  const undoes = (saves) => button("Undo", async () => { same = null; const send = (yes) => post({ do: "undo", piece: data.piece, n: data.n, save: saves.at(-1), ...(saves.length > 1 ? { with: saves.slice(0, -1) } : {}), ...(yes ? { yes } : {}) }); let { status, data: d } = await send(); if (status !== 200 && d?.code === "ask" && (await saidYes(d.asks))) ({ status, data: d } = await send(d.asks.map((x) => x.say))); say(status === 200 ? d.said : d?.say ?? LOST); if (status === 200) { if (data.draft) { data.tried = d.tried; data.came = d.came; cleared(); today(); } running?.changed(); } });
 
   // ── an open screen looks for a newer version, and runs one when Claude asks how it went ──
   // often while their own Claude is at work, or while they wait for something it has not written yet; else at rest
