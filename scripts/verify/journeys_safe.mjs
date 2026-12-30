@@ -122,4 +122,18 @@ export const SAFE = [
       await atBoth(page, (w) => shot(`undone-${w}`));
     },
   },
+  {
+    surface: "app", name: "nothing-moves", says: "their LLM asks for something and puts a list in front of them while they are on a page: nothing on the page moves, the button in the bar says one is new, and its panel says what",
+    widths: ["desktop"], world: { fresh: true, lists: true },
+    async go({ page, url, world, check, shot }) {
+      const s = await shopOf({ page, url, world }, { built: false }), ai = assistant((await s.post({ mcp: { do: "key" } })).mcp.link), at = () => page.evaluate(() => [...document.querySelectorAll(".ow-top *, .ow-main, .ow-main *")].filter((e) => !e.closest(".sr-only")).map((e) => { const r = e.getBoundingClientRect(); return `${e.tagName} ${r.x} ${r.y} ${r.width} ${r.height}`; }).join("|"));
+      await ai.start(); await ai.use("describe"); await s.as("", `business?thing=${s.kind}`); await page.getByText("M-102").first().waitFor(); await wait(3000); const was = await at();
+      await ai.use("map", {}); const kept = await ai.use("keep_list", { name: "Who buys", asked: "who buys from us", query: { table: "orders", where: [{ field: "open", op: "=", value: true }, { field: "days_past_due", op: ">", value: 30 }] } });
+      const button = page.locator("[data-llm][data-waits]");
+      check("it is told on the button", await s.until(async () => (await button.getAttribute("data-waits", { timeout: 500 })) === "1", 20000), `${kept.says} ${await page.locator(".ow-top").innerText()}`);
+      check("and nothing on the page moved", (await at()) === was, await s.text()); await atBoth(page, (w) => shot(`bar-${w}`));
+      await button.click(); const panel = page.locator("[data-mcp-dialog]"); check("its panel says what", /Who buys/.test(await panel.innerText()), await panel.innerText()); await atBoth(page, (w) => shot(`panel-${w}`));
+      await panel.getByRole("link", { name: "Look at it" }).click(); check("and one press opens it", await s.until(async () => /build=ai/.test(page.url()) && !(await panel.evaluate((d) => d.open))), page.url());
+    },
+  },
 ];

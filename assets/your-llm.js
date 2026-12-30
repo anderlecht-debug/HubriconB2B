@@ -59,7 +59,7 @@ export function mountLlm({ api, view, took, showSignin, gave = () => {} }) {
   const dialog = () => $("[data-mcp-dialog]");
   const state = (words) => { const at = $("[data-mcp-state]"); if (at) at.textContent = words; };
   /** The panel as the connection now makes it. */
-  const fill = () => { const d = dialog(); if (d) d.innerHTML = mcpInside(ai() ?? {}); };
+  const fill = () => { const d = dialog(); if (d) { d.innerHTML = mcpInside(ai() ?? {}); document.dispatchEvent(new Event("llm-panel")); } };
   function show() {
     const d = dialog();
     if (!d) return;

@@ -73,6 +73,9 @@ theirs to open isn't there (`seenPassage`, `docs/build/ACCESS.md`).
 
 ## Their own AI builds, and they say yes
 
+**Nothing on a page moves because their AI did something** (`assets/ai-here.js`). The "Your LLM" button in the bar carries a mark
+while it is at work and how many things are new. The panel the button opens says what they are, with "Look at it" beside each.
+
 | What it does through Hermes | What happens |
 |---|---|
 | Reads (`describe`, `query`, `map`, `objects`, `readings`, `recall`, `act`) | An answer. Nothing is kept |

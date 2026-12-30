@@ -1,7 +1,7 @@
 /**
  * Watching for the owner's own AI (docs/build/TOGETHER.md; lib/ai_here.js): while the page is in front of them and an AI of theirs is
- * connected, the server is asked every few seconds what it did last and what waits. What it puts in front of them shows
- * on whatever screen they are on, at the top, with nothing moved from under their hand. Quicker while their AI is at work, slow when it is not, never while
+ * connected, the server is asked every few seconds what it did last and what waits. The "Your LLM" button in the bar carries
+ * a mark and how many things are new, and the panel it opens says what they are: nothing on the page moves by itself. Quicker while their AI is at work, slow when it is not, never while
  * the page is hidden, and not at all for an owner with no AI.
  *
  *   mountAiHere({ api, view, arrived })   api("GET", null, "?ai=1"); view(): the app's view; arrived(): Today is asked for again where it is on show
@@ -14,17 +14,21 @@ export function mountAiHere({ api, view, arrived }) {
   let known = null, words = [], came = [], last = null, seen = null, timer = 0, asking = false, first = true;
   const opened = performance.now();
   const mine = () => { const v = view(); return Boolean(v && v.state !== "setup" && !v.seat && v.yours?.ai?.on); };
-  const put = () => {
+  const put = (pressed = false) => {
     // on the screen of the very list that came, or the one it is changed on first, the list says it all: the strip would only say it twice
     let at = location.hash; try { at = decodeURIComponent(at); } catch { /* an address cut short is read as it is */ }
     const here = came.filter((c) => !new RegExp(`ai:${c.id}(?![\\w-])`).test(at));
-    const html = came.length && !here.length ? "" : arrivedLine({ last: seen, ago: seen?.ago ?? null, came: here, ai_words: words }), old = document.querySelector("[data-ai-here]");
-    if (old) { if (html) old.outerHTML = html; else old.remove(); } else if (html) document.querySelector(".ow-main")?.insertAdjacentHTML("afterbegin", html);
-    room();
+    const html = came.length && !here.length ? "" : arrivedLine({ last: seen, ago: seen?.ago ?? null, came: here, ai_words: words });
+    // the button says it in a mark that takes no room, and the panel it opens holds the words. An open panel is left as it is until it is closed
+    const button = document.querySelector("[data-llm].is-on"), panel = document.querySelector("[data-mcp-dialog]"), n = html ? here.length : 0;
+    if (button) { if (n) button.dataset.waits = String(n); else delete button.dataset.waits; button.classList.toggle("is-busy", Boolean(seen && seen.ago < 60)); const said = button.querySelector("[data-ai-said]") ?? button.appendChild(Object.assign(document.createElement("span"), { className: "sr-only" })); said.setAttribute("data-ai-said", ""); said.setAttribute("role", "status"); const text = n ? `, ${n} new to look at` : ""; if (said.textContent !== text) said.textContent = text; }
+    if (!panel || (panel.open && !pressed)) return;
+    panel.querySelector("[data-ai-here]")?.remove(); if (html) panel.querySelector(".ask-head")?.insertAdjacentHTML("afterend", html);
   };
-  // a screen in three parts fills the window under the bar (assets/owner.css .tp-w): it gives up the strip's own height, so its foot, where the box is, stays in sight
-  const room = () => document.documentElement.style.setProperty("--strip", `${document.querySelector("[data-ai-here]")?.offsetHeight ?? 0}px`);
-  addEventListener("resize", room);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest?.("[data-ai-here] a")) return document.querySelector("[data-mcp-dialog]")?.close();
+  });
+  document.addEventListener("llm-panel", () => put(true));   // the panel was just drawn (assets/your-llm.js)
   const next = (ms) => { clearTimeout(timer); timer = setTimeout(look, ms); };
   async function look() {
     if (asking) return;
@@ -47,5 +51,5 @@ export function mountAiHere({ api, view, arrived }) {
   }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) next(0); });
   // a screen drawn again takes the strip with it, so it is put back
-  return { drawn() { if (first && mine()) { first = false; next(1500); } if (came.length || seen) put(); }, soon: () => next(0) };
+  return { drawn() { if (first && mine()) { first = false; next(1500); } if (came.length || seen) put(true); }, soon: () => next(0) };
 }
