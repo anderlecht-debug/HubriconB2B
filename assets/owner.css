@@ -832,7 +832,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ow-over { margin: 0; font-size: var(--t-14); line-height: var(--l-14); color: var(--ws-red); }
 .ow-over:empty { display: none; }
 .op-un > .gv { grid-column: 2 / -1; margin-top: var(--s-3); border-top: 1px solid var(--rule); }
-.op-un > .gv :is(h3, .gv-w), .gv-tr .gv h3, .gv-tr .gv:not(:has(h3)) .gv-w { display: none; }   /* its row says it, straight above */
+.op-un > .gv :is(h3, .gv-w), .tp-r .gv > :is(h3, .gv-w), .gv-tr .gv h3, .gv-tr .gv:not(:has(h3)) .gv-w { display: none; }   /* its row says it, straight above */
 .op-stage .om-home-h { flex-wrap: nowrap; }
 .op-card > .gv { padding: var(--s-3) var(--s-4) var(--s-4); }
 .gv-tr > td { padding: 0 var(--s-4) var(--s-4) !important; background: var(--blue-wash); }
@@ -1940,8 +1940,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ob-day { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); }
 .ob-day [data-day-pick] { width: 46px; min-width: 0; padding-inline: 12px; color: transparent; }
 .ob-day [data-day-pick]::-webkit-datetime-edit { display: none; }
-.ob-act-f [data-act-said]:not(:empty) { padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-gold); background: var(--paper); color: var(--ink); }
-.ob-kept { margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-green); background: var(--paper-3); color: var(--ink); }
+.ob-act-f [data-act-said]:not(:empty) { padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-gold); border-radius: 3px; background: var(--paper); color: var(--ink); }
+.ob-kept { margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-green); border-radius: 3px; background: var(--paper-3); color: var(--ink); }
 /* on a phone each row stands as its name and then its answers, two across, each under what it is */
 @media (max-width: 760px) {
   .tt-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2658,7 +2658,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-said { margin: 0; padding: var(--s-2) var(--s-4); background: var(--ws-blue-wash); border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
 .td-said:empty, .td-q:empty { display: none; }
 .td-failed { margin: 0; padding: 0; list-style: none; font-size: var(--t-14); }
-.td-failed li { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--rule); border-left: 3px solid var(--ws-red); background: var(--paper-3); }
+.td-failed li { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--rule); background: var(--paper-3); }
 .td-failed p { flex: 1; margin: 0; }
 .td-failed b { font-weight: var(--strong); }
 .td-tb { width: 100%; border-collapse: collapse; background: var(--paper-3); font-size: var(--t-14); }
@@ -3027,7 +3027,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 [data-near-for] .nr-none { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-2) var(--s-5); border: 0; border-radius: 0; background: none; }
 [data-near-for] .nr-none .yr-gap-x { font-size: var(--t-14); }
 .nr-is { margin: var(--s-6) 0 var(--s-3); font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
-.hb-missed { border-left: 3px solid var(--ws-orange); padding-left: var(--s-3); }
+.hb-missed { border: 1px solid var(--ws-orange); border-radius: 3px; padding: var(--s-2) var(--s-3); }
 .hb-wf p { flex: 1 1 240px; margin: 0; align-self: center; color: var(--ink-2); line-height: var(--l-run); }
 .hb-tb .is-here > * { background: var(--ws-blue-wash); }
 .hb-none, .hb-left, .hb-note, .hb-wait { margin: 0; padding: var(--s-4); }
@@ -3229,8 +3229,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-as select { min-height: 30px; margin-left: var(--s-1); padding: 0 var(--s-1); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
 .md-said { display: flex; align-items: center; gap: var(--s-3); margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 /* what was refused stays in sight under the line that says whose software this is, until something is kept */
-.md-said.is-no { position: sticky; z-index: 2; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ws-red); background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); color: var(--ink); font-weight: 500; }
-.md-warn { margin: 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--ink); background: var(--paper-3); font-size: var(--t-14); }
+.md-said.is-no { position: sticky; z-index: 2; padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-red); border-radius: 3px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); color: var(--ink); font-weight: 500; }
+.md-warn { margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); font-size: var(--t-14); }
 .md-box iframe { display: block; width: 100%; min-height: max(480px, calc(100dvh - 186px)); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
 .md-stopped { margin: 0; padding: var(--s-6) 0 var(--s-3); font-size: var(--t-16); }
 /* where a run is made out of sight: laid out in full, so what is too wide shows, and never on the screen */
@@ -3256,7 +3256,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-today li b { display: inline-block; min-width: 110px; font-weight: 500; color: var(--ink); }
 .md-pick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; padding: var(--s-3) 0 0; border: 0; border-top: 1px solid var(--rule); }
 .md-pick legend { float: left; width: 100%; padding: 0; font-weight: 500; }
-.md-examples { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-3); border-left: 3px solid var(--blue); background: var(--paper-3); font-size: var(--t-14); line-height: var(--l-14); }
+.md-examples { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); font-size: var(--t-14); line-height: var(--l-14); }
 .md-examples p { margin: 0; }
 .md-examples .ws-btn { flex: none; }
 .md-pick label { display: inline-flex; align-items: center; gap: var(--s-2); }
