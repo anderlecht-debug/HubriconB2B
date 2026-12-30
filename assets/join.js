@@ -16,10 +16,13 @@ if (id) {
   const look = async () => {
     if (asking) return;
     asking = true;
+    // a look that is never answered, on a bad connection, is given up: nobody waits here while their call goes on without them
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15e3);
     try {
-      const r = await fetch(`/api/book?join=${id}&check=1`, { cache: "no-store" }), is = (await r.json()).state;
+      const r = await fetch(`/api/book?join=${id}&check=1`, { cache: "no-store", signal: stop.signal }), is = (await r.json()).state;
       if (is && is !== state && is !== "failed") location.replace(`/join/${id}`);
     } catch { /* the next look asks again */ }
+    clearTimeout(late);
     asking = false;
   };
   setInterval(() => { if (state !== "early" || document.visibilityState === "visible") look(); }, every);

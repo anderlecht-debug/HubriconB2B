@@ -215,9 +215,11 @@ export const JOURNEYS = [
 
       check("the same press goes to the room", JSON.stringify(await press()) === JSON.stringify([302, ROOM]), JSON.stringify(await press()));
       w.setNow(start + 5 * 60e3);
-      await owner.clock.runFor(9000);
-      for (let i = 0; i < 50 && !left.length; i++) await new Promise((ok) => setTimeout(ok, 100));
-      check("the owner still waiting was taken there by the page itself", left[0] === ROOM, left.join(" "));
+      // the first look of theirs is never answered, as on a bad connection: the page asks again, and time goes on until it has
+      let hung = 0;
+      await owner.route(/\/api\/book\?join=.*check=1/, (r) => (hung++ ? r.continue() : null));
+      for (let i = 0; i < 12 && !left.length; i++) { await owner.clock.runFor(9000); await new Promise((ok) => setTimeout(ok, 500)); }
+      check("the owner still waiting was taken there by the page itself, though one look was never answered", hung > 0 && left[0] === ROOM, `${hung} looks, ${left.join(" ")}`);
       await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
       await page.waitForSelector("[data-try]");
       check("Today asks for nothing now", !(await page.locator("[data-room-ask]").count()), "still asks");
