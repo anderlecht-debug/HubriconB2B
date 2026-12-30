@@ -1,0 +1,25 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-poneglyph site/page-terms book/add-file app/rooms app/connect-first-day app/worked app/next-file app/job-and-quote app/own-kind app/get-out app/click-quickbooks app/came-in app/days-fly app/names app/own-software-sheet app/nothing-moves
+
+PASS site/page-terms at desktop (6 checks, 2.7 s)
+PASS site/page-poneglyph at desktop (6 checks, 3.9 s)
+PASS site/page-poneglyph at phone (6 checks, 3.9 s)
+PASS site/page-terms at phone (6 checks, 2.6 s)
+PASS book/add-file at desktop (4 checks, 6.6 s)
+PASS book/add-file at phone (4 checks, 8.4 s)
+PASS app/rooms at desktop (6 checks, 16.1 s)
+PASS app/connect-first-day at desktop (3 checks, 13.2 s)
+PASS app/next-file at desktop (7 checks, 16.7 s)
+PASS app/job-and-quote at desktop (9 checks, 25 s)
+PASS app/own-kind at desktop (14 checks, 34 s)
+     from the yes at Intuit to the map: 2.0 s
+PASS app/worked at desktop (20 checks, 75.3 s)
+PASS app/get-out at desktop (19 checks, 41.7 s)
+PASS app/click-quickbooks at desktop (10 checks, 20.7 s)
+PASS app/days-fly at desktop (3 checks, 6.3 s)
+PASS app/names at desktop (8 checks, 11.2 s)
+PASS app/came-in at desktop (8 checks, 21.2 s)
+PASS app/nothing-moves at desktop (5 checks, 13.1 s)
+PASS app/own-software-sheet at desktop (24 checks, 20.6 s)
+19 of 19 passed. Pictures and result.json: .cache/verify/2026-12-30T14-20-43-854Z
