@@ -92,4 +92,18 @@ export const SAFE = [
       check("the owner's own press takes it off", await s.until(async () => (await row.count()) === 0), await s.text());
     },
   },
+  {
+    surface: "app", name: "how-many", says: "the shop floor and sales read how many to make on the owner's own list, and in the software that reads it, with nothing hidden for their role",
+    widths: ["desktop"], world: { fresh: true, builder: true, sharing: true },
+    async go({ page, url, world, check, shot }) {
+      const s = await shopOf({ page, url, world }, { open_to: ["warehouse", "sales"] });
+      for (const role of ["warehouse", "sales"]) {
+        await s.as(role, `business?thing=${s.kind}`); await page.getByText("M-102").first().waitFor();
+        check(`${role} reads the quantity on the list`, /M-102[^\n]*[\s\S]{0,60}\b12\b/.test(await s.text()) && !/Hidden for your role/.test(await s.text()), await s.text());
+        if (role === "warehouse") await atBoth(page, (w) => shot(`list-${w}`));
+        await s.as(role, "business?piece=p1"); const body = page.frameLocator(".md-box iframe").locator("body");
+        check(`and ${role} in the software`, await s.until(async () => /M-102[\s\S]{0,60}\b12\b/.test(await body.innerText())), await body.innerText().catch(() => "no frame"));
+      }
+    },
+  },
 ];
