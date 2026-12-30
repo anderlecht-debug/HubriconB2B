@@ -16,8 +16,8 @@ export async function readBook(file, { clocks = false } = {}) {
   return new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES ? { say: BIG } : { sheets: got.sheets };
 }
 
-/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again. -> { open(sheet) } */
-export function mountOwnSheet({ post, signin, drawn }) {
+/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again; undo(data, at): the press that puts a sheet taken out back, beside what is said. -> { open(sheet) } */
+export function mountOwnSheet({ post, signin, drawn, undo = () => {} }) {
   let held = null, turn = 0;   // the sheet being looked at, and which ask is the newest: an older answer is not drawn
 
   const say = (words) => {
@@ -95,7 +95,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     if (e.target.closest?.("[data-own-sheet-stop]")) { held = null; turn++; return clear(); }
     const keep = e.target.closest?.("[data-own-sheet-keep]"), out = e.target.closest?.("[data-own-sheet-out]");
     if (keep ? !held : !out) return;
-    if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is put back.")) return;
+    if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is as it was. You can put it back.")) return;
     const from = location.hash, card = $("[data-own-sheet-view]");
     const sheet = keep ? { do: "keep", ...held, seal: card.dataset.seal } : { do: "out", kind: out.dataset.ownSheetOut, at: out.dataset.at };
     busy(true);
@@ -103,7 +103,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     const { status, data } = await post({ sheet });
     if (status === 401) return signin();
     if (location.hash !== from) return;   // kept, and the screen they moved to stays
-    if (status === 200) { held = null; turn++; drawn(data.html); return say(data.said); }
+    if (status === 200) { held = null; turn++; drawn(data.html); say(data.said); return undo(data, $("[data-own-sheet-said]") ?? $("[data-own-sheet-line]")); }
     if (status === 409 && data.sheet) return show(data.sheet, data.say);
     busy(false);
     if (out) out.disabled = false;

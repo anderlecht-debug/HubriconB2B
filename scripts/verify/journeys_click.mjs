@@ -6,6 +6,8 @@
  * Desktop only, at the two sizes the map has to be seen whole without a scroll: 1440 by 900 and 1280 by 800.
  */
 import { BACK, DOCS, appOf as llmApp, standIn } from "../../lib/connect_fakes.mjs";
+import { EXAMPLES } from "../../lib/mcp/build_guide.js";
+import { assistant } from "../trial/connector.mjs";
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }];
 /** What a screen that offered a list of ours used to say. */
@@ -227,6 +229,57 @@ export const clickJourneys = ({ intuitPage }) => [
       await shot("said");
       const { gaps } = (await world.app.store.inputs(world.app.id)).setup;
       check("both are kept in their words", gaps.length === 2 && gaps.some((g) => /whiteboard/.test(g.words)), JSON.stringify(gaps));
+    },
+  },
+  {
+    surface: "app", name: "click-first-build", says: "the first build, with the mouse alone: Build it on the map during setup, the LLM connected there, and the screen left open shows what it wrote by itself and runs its check; then every place that has Build it says the same after Turn it on, Take it out and Put it back, with no reload",
+    world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      await noted(page);
+      const until = async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      await page.goto(url, { waitUntil: "load" }); await firstFile(page, url);
+      let loads = 0; page.on("load", () => { loads += 1; });
+      const row = page.locator("[data-missing] [data-gap-row]").first(), title = await row.locator("h3").first().innerText(), mine = page.locator("[data-gap-row]", { hasText: title }).first();
+      await row.locator("[data-gap-build]").click(); await row.locator("[data-mcp-open]").click();
+      const ai = assistant(await world.app.connect(url)); await ai.start();
+      await row.locator("[data-give] [data-mcp-copy]").click();
+      const request = /Hubricon request ([\w-]+)\)/.exec(await page.evaluate(() => window.copied))[1];
+      await shot("waiting");
+      const wrote = await ai.use("software_write", { files: EXAMPLES.deliveries, request });
+      check("their LLM wrote it, for that gap", wrote.ok, wrote.says);
+      check("the open map shows it by itself: Try it where Build it was", await until(async () => (await mine.getByRole("link", { name: "Try it" }).count()) === 1 && (await mine.locator("[data-gap-build]").count()) === 0), await mine.innerText());
+      await atBoth(page, (w) => shot(`written-${w}`));
+      const ran = await ai.use("software_check", { piece: "p1" });
+      check("its check runs in the screen that is open", ran.ok && !/No Hubricon screen is open/.test(ran.says) && /Nothing went wrong/.test(ran.says), ran.says);
+      const top = page.locator(".md-top"), ask = page.locator(".md-ask"), said = () => page.locator("[data-made]").innerText(), press = (name) => top.getByRole("button", { name }).click();
+      await mine.getByRole("link", { name: "Try it" }).click(); await top.getByRole("button", { name: "Turn it on" }).click(); await ask.getByRole("button", { name: "Turn it on" }).click();
+      check("it is on", await until(async () => /is on/.test(await said())), await said());
+      const back = async () => { await page.locator("a[data-back]").first().click(); await mine.waitFor(); };
+      await back(); check("back on the map, the gap says Open it", await until(async () => (await mine.getByRole("link", { name: "Open it" }).count()) === 1), await mine.innerText()); await shot("on");
+      // Today opens, and with it Build and the map of later
+      await page.getByRole("button", { name: "Open Today" }).click(); await page.locator('.ow-app[data-room="home"]').waitFor();
+      await page.locator('a[href="#built"]').first().click();
+      const built = page.locator('[data-built-row="made-p1"], [data-built-row]', { hasText: /./ }).filter({ has: page.locator('a[href*="piece=p1"]') }).first();
+      check("Build says it is running", await until(async () => (await built.getAttribute("data-state")) === "on"), await page.locator(".ow-main").innerText()); await shot("build-on");
+      await built.locator('a[href*="piece=p1"]').first().click(); await press("Take it out"); await until(async () => /It is taken out/.test(await said()));
+      await page.locator('a[href="#built"]').first().click();
+      check("taken out, Build no longer says it is running", await until(async () => (await page.locator('[data-built-row][data-state="on"] a[href*="piece=p1"]').count()) === 0 && (await page.locator(".ow-main").innerText()).length > 200), await page.locator(".ow-main").innerText()); await shot("build-out");
+      await page.goBack(); await page.getByRole("button", { name: "Put it back" }).click(); await until(async () => /Take it out/.test(await said()));
+      await page.locator('a[href="#built"]').first().click();
+      check("put back, it is running again", await until(async () => (await built.getAttribute("data-state")) === "on"), await page.locator(".ow-main").innerText()); await shot("build-back");
+      // the other places that have Build it: each follows what is written for its own request, left open
+      const small = (id) => ({ "manifest.json": JSON.stringify({ name: `Kept ${id}`, does: "Keeps one thing.", adds: [{ id, name: "Thing", plural: "Things", means: "one thing we keep", key: id, properties: { [id]: { type: "text", means: "which one" } } }], changes: [{ kind: id, may: ["add"], roles: [] }], open_to: [] }), "index.html": "<main><p>One thing.</p></main>", "app.js": "await hub.ready;" });
+      const places = [["Build", "built", page.locator("[data-gap-row]")], ["the map", "business", page.locator("[data-gap-row]")], ["Today", "home", page.locator("[data-tp-right]")]];
+      for (const [i, [where, room, holder]] of places.entries()) {
+        await page.locator(`a[href="#${room}"]`).first().click(); await page.locator(`.ow-app[data-room="${room}"]`).waitFor(); await page.waitForTimeout(600);
+        if (room === "home") for (const r of await page.locator("[data-td-row]").all()) { await r.click(); await page.waitForTimeout(150); if (await holder.locator("[data-gap-build]").count()) break; }
+        const at = holder.filter({ has: page.locator("[data-gap-build]") }).first(), id = await at.locator("[data-gap-build]").getAttribute("data-gap-build");
+        await at.locator("[data-gap-build]").click(); await page.locator(`[data-give] [data-mcp-copy]:visible`).first().click();
+        const asked = /Hubricon request ([\w-]+)\)/.exec(await page.evaluate(() => window.copied))[1], next = await ai.use("software_write", { files: small(`thing_${"abc"[i]}`), request: asked }), n = /piece (p\d+)/.exec(next.says)?.[1];
+        check(`from ${where}, what was written shows where it was asked for`, next.ok && await until(async () => (await page.locator(`.ow-main a.ow-save[href*="piece=${n}"]:visible, .ow-main a.ow-yes[href*="piece=${n}"]:visible, [data-built-row] a[href*="piece=${n}"]:visible`).count()) > 0 && (await page.locator(`[data-gap-build="${id}"]:visible`).count()) === 0, 35000), `${next.says} ${await page.locator(".ow-main").innerText()}`);
+        await shot(`from-${room}`);
+      }
+      check("nothing was loaded again", loads === 0, `${loads} loads`);
     },
   },
   {

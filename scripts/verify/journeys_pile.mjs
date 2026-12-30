@@ -5,6 +5,8 @@
  */
 import { freshShops } from "../trial/pile/fresh.mjs";
 import { bytesOf } from "../trial/pile/book.mjs";
+import { EXAMPLES } from "../../lib/mcp/build_guide.js";
+import { assistant } from "../trial/connector.mjs";
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }], RULES = /[–—!]|\brecords?\b/i;
 async function atBoth(page, act) { for (const size of SIZES) { await page.setViewportSize(size); await page.waitForTimeout(500); await act(`${size.width}`, size); } await page.setViewportSize(SIZES[0]); await page.waitForTimeout(500); }
@@ -79,10 +81,83 @@ export const pileJourneys = [
       check("a line of it names a customer on the map", (await to.count()) === 1, await wordsOf(page));
       if (await to.count()) { await to.click(); await page.waitForFunction(() => /thing=customer/.test(location.hash) && document.querySelector(".om-thing-h")); await shot("7-customer"); }
       await page.goto(url, { waitUntil: "load" }); await graph(page).waitFor();
+      // the press says what goes first, and is asked before anything leaves
+      let asks = ""; page.once("dialog", (d) => { asks = d.message(); d.accept(); });
       await page.locator("[data-pile-out]").click();
       await page.locator("input[webkitdirectory]").waitFor({ state: "attached" });
+      check("it asks first, in plain words", /Take 12 files back out\?/.test(asks) && /stops showing/.test(asks) && /You can put them back/.test(asks), asks);
       check("one press takes it all back out", /Taken out: 12 files/.test(await wordsOf(page)), (await wordsOf(page)).slice(0, 500));
       await shot("8-out");
+    },
+  },
+  {
+    surface: "app", name: "pile-out-and-back", says: "taking the business's files out, with the mouse: it says what goes and asks, No keeps them, Undo beside it puts them back, and so does a press after the page is opened again; software that is on stays in Build and says it has no data; a manager is offered no press and refused by the server",
+    world: { fresh: true, builder: true },
+    allow: [/^403 \/api\/owner/, /Failed to load resource.*403.*\/api\/owner/],
+    async go({ page, url, world, check, shot }) {
+      const until = async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const asked = []; let yes = true; page.on("dialog", (d) => { asked.push(d.message()); return yes ? d.accept() : d.dismiss(); });
+      const said = () => wordsOf(page), pressOut = () => page.locator("[data-pile-out]").click(), start = page.locator("input[webkitdirectory]");
+      await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      await drop(page, shopFiles("Farrow Foundry")); await graph(page).waitFor();
+      const ai = assistant(await world.app.connect(url)); await ai.start();
+      check("software is written", (await ai.use("software_write", { files: EXAMPLES.deliveries })).ok);
+      await page.goto(`${url}#business?piece=p1`, { waitUntil: "load" }); await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click();
+      check("and is on", await until(async () => /is on/.test(await page.locator("[data-made]").innerText())), await said());
+      await page.goto(url, { waitUntil: "load" }); await graph(page).waitFor();
+      yes = false; await pressOut(); await page.waitForTimeout(600);
+      check("it says what goes, and that software is kept", /^Take 12 files back out\?/.test(asked[0]) && /stops showing on the map and on Today/.test(asked[0]) && /The software you built stays, with everything typed into it/.test(asked[0]), asked[0]);
+      check("No keeps them all", (await graph(page).count()) === 1 && /12 files in/.test(await said()), (await said()).slice(0, 400));
+      yes = true; await pressOut(); await start.waitFor({ state: "attached" });
+      const undo = page.getByRole("button", { name: "Undo" });
+      check("Undo stands beside it, and who took them out and when", (await undo.count()) === 1 && /You took out 12 files on /.test(await said()), await said());
+      await shot("1-out");
+      await undo.click(); await graph(page).waitFor();
+      check("Undo puts them back", /12 files in/.test(await said()) && /Furnaces and ovens/.test(await graph(page).innerHTML()), (await said()).slice(0, 500));
+      await atBoth(page, (w) => shot(`2-undone-${w}`));
+      // with Today open, out from the map of later, and Build meanwhile
+      await page.getByRole("button", { name: "Open Today" }).click(); await page.locator('.ow-app[data-room="home"]').waitFor();
+      await page.locator('a[href="#business"]').first().click(); await page.locator("[data-pile-out]").waitFor(); await pressOut();
+      check("out from Your business too", await until(async () => /You took out 12 files on /.test(await said())), await said()); await atBoth(page, (w) => shot(`3-business-out-${w}`));
+      await page.locator('a[href="#built"]').first().click(); await page.locator('.ow-app[data-room="built"]').waitFor();
+      check("software that is on is still in Build, and it says it has no data", await until(async () => (await page.locator('[data-built-row] a[href*="piece=p1"]').count()) > 0 && /none to work on/.test(await said())), await said());
+      await atBoth(page, (w) => shot(`4-build-no-data-${w}`));
+      // another day, the page opened again
+      await page.reload({ waitUntil: "load" }); const back = page.locator("[data-files-back]").first(); await back.waitFor(); await back.click();
+      await page.locator('a[href="#business"]').first().click(); await graph(page).waitFor();
+      check("after the page is opened again, Put them back still does", await until(async () => /12 files in/.test(await said())), (await said()).slice(0, 500)); await shot("5-back");
+      // a manager
+      await page.goto(`${url}/as/manager`, { waitUntil: "load" }); await page.locator('a[href="#business"]').first().click(); await graph(page).waitFor();
+      check("a manager is offered no press for the owner's files", (await page.locator("[data-pile-out]").count()) === 0 && /12 files in/.test(await said()), (await said()).slice(0, 500)); await shot("6-manager");
+      const status = await page.evaluate(async () => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ drop: { do: "out" } }) })).status);
+      check("and the server refuses it", status === 403, String(status));
+    },
+  },
+  {
+    surface: "app", name: "came-in", says: "What came in, pressed with the mouse: every file of a pile is there, a file sent after it stands first and opens to what it changed, a list of their own after that stands first, and software that is on is what is built",
+    world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      const until = async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      const said = () => wordsOf(page), files = shopFiles("Farrow Foundry"), names = () => page.locator("[data-came-in] tbody td:first-child").allInnerTexts();
+      const send = (name, text) => page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+      const open = async () => { await page.locator('a[href="#business"]').first().click(); await page.getByRole("link", { name: "What came in" }).click(); await page.locator(".ob-moved").waitFor(); };
+      await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      await drop(page, files); await graph(page).waitFor(); await page.getByRole("button", { name: "Open Today" }).click(); await page.locator('.ow-app[data-room="home"]').waitFor();
+      const ai = assistant(await world.app.connect(url)); await ai.start(); await ai.use("software_write", { files: EXAMPLES.deliveries });
+      await page.goto(`${url}#business?piece=p1`, { waitUntil: "load" }); await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await until(async () => /is on/.test(await page.locator("[data-made]").innerText()));
+      await open();
+      const text = await said(), first = await page.locator("[data-came-in]").count() ? await names() : [];
+      check("every file of the pile is there", files.every((f) => first.includes(f.name)) && !/Nothing has come in/.test(text), text.slice(0, 700));
+      check("the software that is on is what is built", !/Nothing is built yet/.test(text) && (await page.locator('[data-wiring] a[href*="piece=p1"]').count()) === 1, text.slice(-700));
+      await atBoth(page, (w) => shot(`1-came-${w}`));
+      await page.locator('a[href="#business"]').first().click(); await graph(page).waitFor(); await send("MADE-UP-new-sales.csv", SHEETS["Sales by invoice.csv"]);
+      check("a file after it is counted with them", await until(async () => /13 files in/.test(await said())), (await said()).slice(0, 500));
+      await open(); check("and stands first", (await names())[0] === "MADE-UP-new-sales.csv", (await names()).join("|")); await atBoth(page, (w) => shot(`2-next-${w}`));
+      await page.locator("[data-came-in] tbody a", { hasText: "MADE-UP-new-sales.csv" }).click(); await page.locator("details.mv-s").first().waitFor();
+      check("it opens to what it changed", /MADE-UP-new-sales\.csv/.test(await said()) && /Your software works on it/.test(await said()), (await said()).slice(0, 900)); await shot("3-one", { fullPage: true });
+      await page.locator('a[href="#business"]').first().click(); await graph(page).waitFor(); await send("Sewing machines.csv", SHEETS["Sewing machines.csv"]);
+      check("a list of their own is counted too", await until(async () => /14 files in/.test(await said())), (await said()).slice(0, 500));
+      await open(); check("and stands first", (await names())[0] === "Sewing machines.csv", (await names()).join("|")); await shot("4-list");
     },
   },
   {

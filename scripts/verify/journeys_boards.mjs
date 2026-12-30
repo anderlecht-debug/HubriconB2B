@@ -23,6 +23,7 @@ async function sendAll({ page, url, check, shot }, where, boards) {
     check(`${b.trade}: ${b.jobs} ${b.called.toLowerCase()}, nothing asked`, n === String(b.jobs) && !asked.test(said), `${n} on the map. ${said.slice(0, 500)}`);
     if (i < 3 || !ok) { await page.evaluate(() => scrollTo(0, 0)); await shot(`${where}-${b.trade.replace(/\W+/g, "-")}`); }
     if (!ok) { await page.reload({ waitUntil: "load" }); continue; }
+    page.once("dialog", (d) => d.accept());   // it asks first
     await page.locator("[data-pile-out]").first().click(); await side(b.called).waitFor({ state: "hidden", timeout: 15000 });
   }
 }

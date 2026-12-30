@@ -5,8 +5,10 @@
  * their request kept. The first call their LLM makes turns the same place into handing that same gap over, and the button in the bar into "Your LLM",
  * with nothing else on the screen drawn again. No key is made or shown here: their LLM signs in (lib/connect.js). We never ask for a login of theirs.
  *
- *   mountLlm({ api, view, took, showSignin }) -> { shown(), handed(), give(give) }
+ *   mountLlm({ api, view, took, showSignin, gave }) -> { shown(), handed(), give(give) }
  *        view(): the app's view; took(next): it changed; shown(): the panel is open, so it is opened again once the page is drawn
+ *        gave(): a hand-over stands on the page, or the connection was seen, so what is written for it is looked for from now on (assets/made.js)
+ *        wrote(request, piece): the piece that was written while the hand-over of that request stood open
  *        handed(): a request has been handed over in this page; give(g): the hand-over for something just said, under the box it was said in
  */
 import { KEPT, giveClaude } from "/lib/built_page.js";
@@ -17,7 +19,7 @@ const LOOK = 2500, LOOKS = 240, FAIL = "That didn't go through. Try it again.";
 const $ = (s, from = document) => from.querySelector(s);
 const html = (s) => { const t = document.createElement("template"); t.innerHTML = s; return t.content.firstElementChild; };
 
-export function mountLlm({ api, view, took, showSignin }) {
+export function mountLlm({ api, view, took, showSignin, gave = () => {} }) {
   let left = 0;            // the looks this opening of the panel still has
   let copied = false, asking = false, placing = false;
   const open = new Map();   // the gaps handed over in this page, by the id on their button
@@ -26,7 +28,7 @@ export function mountLlm({ api, view, took, showSignin }) {
   const setAi = (x) => { const v = view(); if (v) took({ ...v, ai: x, ...(v.yours ? { yours: { ...v.yours, ai: x } } : {}) }); };
 
   // ── the hand-over, where it was pressed ──
-  const doneFor = (g) => { const a = (view()?.answers ?? []).find((x) => x.gap === g.id); return a ? { id: a.id, name: a.name, on: a.on } : g.done ?? null; };
+  const doneFor = (g) => { const a = (view()?.answers ?? []).find((x) => x.gap === g.id); return a ? { id: a.id, name: a.name, on: a.on } : (view()?.pieces ?? []).find((p) => p.id === g.wrote) ?? g.done ?? null; };
   const panel = (g) => html(g.can === false ? `<section class="gv" data-give="${CSS.escape(g.id)}"><p>${KEPT}</p></section>` : giveClaude(g, { on: Boolean(ai()?.used), done: doneFor(g) }));
   /** One filled button on the screen: the hand-over's own. */
   const quiet = (at) => { for (const b of document.querySelectorAll("button.ow-yes[data-gap-build], [data-gap-form] button.ow-yes")) if (!at.contains(b)) b.classList.replace("ow-yes", "ow-save"); };
@@ -34,6 +36,8 @@ export function mountLlm({ api, view, took, showSignin }) {
     for (const [id, g] of open) {
       // Build has one gap in two places, what they said last and its row: it opens where it was pressed
       const all = [...document.querySelectorAll("[data-gap-build]")].filter((x) => x.dataset.gapBuild === id || x.dataset.gapBuild === g.id), b = all.find((x) => Boolean(x.closest("tr")) === g.row) ?? all[0];
+      // built since: its own row says so, and a later press starts afresh
+      if (!b && (view()?.answers ?? []).some((x) => x.gap === g.id)) open.delete(id);
       if (!b || b.hidden) continue;
       b.hidden = true;
       const made = panel(g), row = b.closest("tr");
@@ -64,22 +68,25 @@ export function mountLlm({ api, view, took, showSignin }) {
   /** Their first call, seen: the same place hands the same gap over, and the panel closes if that is what they were waiting for. */
   function seen() {
     setAi({ on: true, used: true, said: "Connected. It was seen just now." });
-    bar(); redraw(); fill();
+    bar(); redraw(); fill(); gave();
     const d = dialog(), give = $("[data-give][data-give-on]");
     if (d?.open && give) d.close();
     else state("Connected. Press Build it on anything you want built.");
     if (give) { $("button, a", give)?.focus({ preventScroll: true }); const r = give.getBoundingClientRect(); if (r.top < 60 || r.bottom > innerHeight) give.scrollIntoView({ block: "center" }); }
   }
-  // asked only while the panel is open and nothing has connected yet, and ten minutes at most: closed, nothing is asked
-  setInterval(async () => {
-    if (asking || document.hidden || !ai() || ai().used || !dialog()?.open || left <= 0) return;
+  // asked only while the panel is open and nothing has connected yet, and ten minutes at most: closed, nothing is asked but once on coming back
+  // from their LLM's own window, where a request waits for the connection
+  setInterval(() => { if (!document.hidden && dialog()?.open) void look(); }, LOOK);
+  addEventListener("focus", () => { if ($("[data-give] [data-mcp-open]")) void look(); });
+  async function look() {
+    if (asking || !ai() || ai().used || left <= 0) return;
     asking = true;
     if (--left === 0) state("Nothing has connected yet. Once it has, close this and open it again.");
     const { status, data } = await api("GET", null, "?ai=1").catch(() => ({ status: 0, data: {} }));
     asking = false;
     if (status === 401) return showSignin();
     if (status === 200 && data.ai?.on && data.ai.seen && ai() && !ai().used) seen();
-  }, LOOK);
+  }
 
   document.addEventListener("click", async (e) => {
     const build = e.target.closest?.("[data-gap-build]");
@@ -91,7 +98,7 @@ export function mountLlm({ api, view, took, showSignin }) {
       if (status !== 200) { const said = $("[data-gap-said], [data-yours-said], [data-td-said]"); if (said) said.textContent = data.say ?? FAIL; return; }
       if (data.view) took({ ...data.view, ai: ai() ?? data.view.ai });
       open.set(id, { ...data.give, row: Boolean(build.closest("tr")) });
-      place();
+      place(); gave();
       return $(`[data-give="${CSS.escape(data.give.id)}"] :is(button, a)`)?.focus({ preventScroll: true });
     }
     if (e.target.closest?.("[data-mcp-open]")) {
@@ -118,5 +125,8 @@ export function mountLlm({ api, view, took, showSignin }) {
       if (now) now.textContent = status === 200 ? data.mcp.said : (data.say ?? FAIL);
     }
   });
-  return { shown: () => Boolean(dialog()?.open), show, handed: () => copied, give(g) { under = g; place(); $(`[data-give="${CSS.escape(g.id)}"]`)?.scrollIntoView({ block: "nearest" }); } };
+  return { shown: () => Boolean(dialog()?.open), show, handed: () => copied,
+    // what was written while this page waited, for a request its writer didn't name: the hand-over goes on saying so when the page is drawn again
+    wrote(request, piece) { for (const g of [...open.values(), under]) if (g?.id === request) g.wrote = piece; },
+    give(g) { under = g; place(); gave(); $(`[data-give="${CSS.escape(g.id)}"]`)?.scrollIntoView({ block: "nearest" }); } };
 }

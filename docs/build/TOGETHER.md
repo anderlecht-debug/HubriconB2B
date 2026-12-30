@@ -62,7 +62,7 @@ which is a migration, and waits for a yes.
 
 | Address | What opens |
 |---|---|
-| `#business?moved=1` | What came in and what it changed, the newest file first |
+| `#business?moved=1` | Everything that came in, by any way, the newest first (`lib/came_in.js`), what was taken out with the way to put it back, and the whole drawing with the software that is on |
 | `#business?moved=<time>` | One file, forward: everything it moved |
 | `#business?thing=<kind>&key=<key>&trail=1` | One name, back: the lines of their files it stands on, and on to Today |
 
