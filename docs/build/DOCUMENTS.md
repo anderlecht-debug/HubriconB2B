@@ -265,8 +265,8 @@ since the last bill, goods in that are not billed yet, a season last year's line
 two of its reorder point, where a small difference in how long a supplier takes is the difference between an order and none.
 
 **Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
-is a credit still open. How many days late each is, and what is past due in all, are counted to today, as on
-the screen; what is paid is known to the files' last day, and the page says so. Where two customers' invoices share a number, what is left goes to the one of the same amount, and to neither
+is a credit still open. How many days late each is, and what is past due in all, are counted to the last day the files
+speak for, as on the screen, and the page names that day. Where two customers' invoices share a number, what is left goes to the one of the same amount, and to neither
 when that does not tell them apart. A credit the files say nothing of is named on the screen and not taken off. One
 with nothing open gets no page, and the screen says how many were left off. The page says a payment the files don't show is
 not taken off.

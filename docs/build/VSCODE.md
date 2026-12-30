@@ -180,7 +180,6 @@ work above.
 - Sales with no invoice numbers go in only as every sale at once, on one press; anything less is not added (`lib/whole_set.js`).
 - A supplier's cost loses parts of a cent, so a washer that costs under five cents shows rounded to a whole cent.
 - One item written with two spellings of its code is two rows.
-- "Usually every" and "Usual gap days" look at different numbers of past orders, so they can differ.
 - Search turns away "since", "between", "orders over" an amount and "sales by week".
 - `/start` does not ask which way round a date is.
 - `docs/build/PROVING.md` still shows older figures for the late list. Run `node scripts/trial/gaps.mjs` and correct them.

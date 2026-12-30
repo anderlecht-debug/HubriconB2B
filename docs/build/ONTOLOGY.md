@@ -74,7 +74,7 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
 | `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)`, `dayOf(kind)` (the day its dates are counted from) and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
-| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins. What was logged in Hubris has no file under it, so the one thing of it that moves after (`LOGGED`: the day a job is due) is changed where it is kept, as a thing of the business's own is |
+| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know, or a customer list alone says, may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins. What was logged in Hubris has no file under it, so the one thing of it that moves after (`LOGGED`: the day a job is due) is changed where it is kept, as a thing of the business's own is |
 | The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes everything on one at once, its name too, which goes along to what names it and is noted on it; one taken out waits whole in `setup.taken_out` and can be put back, each logged with who and when. Or the owner fills it from the sheet they already keep, on the same page (`lib/own_sheet.js`): Excel, CSV, JSON or XML; the sheet of a workbook that names the most of the kind, the others named; a column taken only where its heading says the same words, any other left for the owner to say; what would be added, changed, left empty and left out read in full before anything is kept, a line with only a name or that reads like a total waiting for a tick of its own; and the last sheet of a kind taken back out whole, except what was changed by hand since. A yes keeps only what the owner saw. Only a person who sees everything can (`docs/build/ACCESS.md`). A business keeps at most 5,000 things of its own kinds in all [count] [sourced: lib/ontology.js MAX_OWN_THINGS]. The owner sets a kind up themselves on the map (`lib/own_kind.js`, "Add a kind of your own"): from a blank form, or from a sheet they keep, whose headings become the form with what goes in each worked out from its values by the reader that will fill it (a day, a number and what it is counted in, yes or no, a short list, or a customer, supplier, item or kind already on the map). They check it, and the same sheet is then looked at to fill it. They change one the same way: a new name takes what was entered along with it, one taken off keeps its values out of sight and asks first (added again under the same name, they are back), the property that names each one and a type already filled in changes only where every value reads as the new one, and a change that would stop a list the owner keeps, or have it show something else, is refused with that list's name. A kind taken off the map waits in `setup.kinds_off` with all it held and can be put back; a new kind of the same name never writes over it. What the reader is not sure of (a day that reads either way, a word among days, lines that share a name) it says on the form. A property's order is kept in the spec (`order`), since the database keeps names in an order of its own. A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
 | Purchase orders made in Hubris | `setup.paperwork`: laid beside the purchase order file each time the business is read (`withMade`, `lib/made_orders.js`), so an item's `on_order` counts them and `order_qty` (how many to order now, 0 when it is not running low) goes down with them. How long one counts is in `docs/build/DOCUMENTS.md`, "For a whole list" |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
@@ -159,13 +159,17 @@ one customer was "Slipping" on one screen and "On time" on the next, and anybody
 
 - **The usual** is the middle of the last 8 gaps between days they ordered on, in whole days. Two invoices on one day are one day. Under
   4 such days it is not said at all.
-- **Gone quiet:** over a week past the usual, and longer than all but 1 in 20 of their own gaps run. **Stopped ordering:** quiet for three times the
+- **No steady pace.** "About every N days" is said only of gaps that are steady: of the last 12, with the 1 in 6 farthest from the
+  middle left out, the rest spread no more than 0.4 on a log scale, or the last 8 alone no more than 0.25 (`steady`, `STEADY`). A customer whose gaps were 37, 77, 1, 10, 10, 22, 7, 26, 26
+  and 4 days has a middle gap of 10 and no habit. Of them every screen says the longest they had gone before and how long it is now, no
+  next order is called due, and they are "No steady pace", never "On time". The same goes for an item they stopped buying (`itemHabit`).
+- **Gone quiet:** over a week past the usual (of one with no steady pace, past the longest they had gone before), and longer than all but 1 in 20 of their own gaps run. **Stopped ordering:** quiet for three times the
   usual, 60 days or more, and longer than ever before. **Came back:** ordering again after a real break (2.5 times the usual, 30 days or more, and
   as rare for them) that ended in the last 60 days. Anybody else with a usual is **On time**.
 - Ordering less is no state of its own: on the invented companies it was true of 13% of those it named. [measured] [count]
 - A silence is counted to the files' last day, never to today: an order placed since isn't in them.
 
-`node scripts/trial/rhythm_bench.mjs` (about 10 seconds) sets it beside what each invented customer truly is, on 60 mornings of ten
+`node scripts/trial/rhythm_bench.mjs` (about 30 seconds) sets it beside what each invented customer truly is, on 60 mornings of ten
 companies [measured: rhythm_bench, 2026-12-30] [count]:
 
 | | Now | The table before |
@@ -179,13 +183,24 @@ How long a memory is close. For customers who never change their pace every gap 
 6.5%, the last 8 7.8%); where half of them change it once in a year, the last 8 is (12.1%, 12.7% and 17.0%). That half is an
 assumption, so the last 8 was kept as the one a change harms least. [measured: rhythm_bench] [count]
 
+Where the line between steady and not goes was measured on the same bench, on customers with the same paces: those who keep them, who miss
+one now and then (one gap in nine five times as long), who slow at the end (two in ten three times as long), who order on any day at
+all, and who order a few times for one job and then rest. All but the first are made up for it, not taken from any business. "About every
+N days" is said of [measured: rhythm_bench, 2026-12-30] [count]:
+
+| Gaps may spread | Keeps a pace | Misses one | Slows at the end | Orders on any day | A few for a job, then none |
+|---|---|---|---|---|---|
+| 0.30 | 93.3% | 85.0% | 67.6% | 1.1% | 2.5% |
+| **0.40** | 98.6% | 96.4% | 86.7% | 3.2% | 5.0% |
+| 0.50 | 99.7% | 99.3% | 97.1% | 8.2% | 9.6% |
+
 `scripts/trial/agree.mjs` reads the usual and the state back off every screen, and `lib/agree.test.mjs` fails where two differ.
 
 ### What is owed (`lib/owed.js`, `lib/past_due.js`)
 
 What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
 used. Past due is what is left on the ones past their due day, less those same credits, the oldest due first (`past_due_usd`), so it is
-never more than what they owe. Past due is counted to today, a wait to the files' last day (`docs/build/GAPS.md`, "The rules"). An invoice the credits cover is no days past due, and a customer whose credits cover all of
+never more than what they owe. Both past due and a wait are counted to the last day the files speak for, never to today (`docs/build/GAPS.md`, "The rules"). An invoice the credits cover is no days past due, and a customer whose credits cover all of
 it is never chased. A credit has no due day. Where the credits come to more than the bills, their page and search say "You owe them" and
 the amount, and "who owes us money" adds up only customers who owe and names the others apart. The page, search, the statement, the past due lists, Today, the downloads
 and the connector all read it from there, and `node scripts/trial/agree.mjs` reads it back off each of them.
@@ -496,7 +511,7 @@ and the app only shows it, so nothing about the map lives in the browser.
   them, what they usually buy at the price they pay now, what they bought and stopped (3 days or more, then nothing for
   over twice their usual wait and 45 days at least), and the quotes, jobs and agreed prices still open. An item: price,
   cost and what is left between, who buys it, who stopped, each cost it has had, who supplies it. A supplier: what went
-  up, what is still to arrive. An order: its lines and whether it is paid. A due day is counted to today and a wait to the last day in the
+  up, what is still to arrive. An order: its lines and whether it is paid. A due day and a wait are both counted to the last day in the
   files, a price `lib/odd.js` calls a slip is never read as what someone pays, what the files don't say is left out, and
   each fact opens its source. It is read on the whole map and drawn through the person's own (`lib/access.js`), in an
   order that never comes from dollars.
@@ -526,7 +541,12 @@ and the app only shows it, so nothing about the map lives in the browser.
   moment are both kept, and the same box on both is refused to the second.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
-  a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
+  a no. A short name on their own sheets ("Ardmore" in the job book, "Ardmore Flavor & Fragrance" on the invoices;
+  `lib/short_names.js`) that can be one customer or supplier only joins by itself, and the card lists those with a
+  "Not the same" beside each; one that could be several is one question with a press for each and "None of these", and
+  all of them stand on the one screen. A name that more than 8 could be [count] [sourced: lib/short_names.js EITHER] is left
+  as written. It is worked out from the files as they stand, so a second customer of that name
+  in a later file makes a question of it. An item's short name is only asked about, since a size is easily left out. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
   goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
@@ -717,12 +737,19 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
   keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
   and the connector still read both.
-- **Gaps from their own sheets** (`lib/sheet_gaps.js`), three readings. A count under the figure its own line says to order at ("On hand" under "Reorder at"),
-  where the sheet has one column of each and none about an order already placed. A day its heading calls the last one ("Good until") that has gone by. And a
+- **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
+  kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.
+  Terms that are no count of days from the invoice ("15th of next month") and two lines that disagree are left empty.
+- **Gaps from their own sheets** (`lib/sheet_gaps.js`), four readings. A count at or under the figure its own line says to order at ("Sticks on rack"
+  10, "Reorder at" 12), or under the least there is to be ("Min", "Par"), where the sheet has one column of each and none about an order already placed;
+  a log with a newer count of the same thing further down is left alone. A line the sheet says is finished (its "Finished" box, its status or its tab) with
+  nothing under the sheet's own invoice column, where at least 5 finished lines and 3 in 4 of them have it [count] [inference]: each by name, and what the
+  sheet's agreed prices on them come to; one marked warranty, no charge, cancelled or "n/a" is left out. A day its heading calls the last one ("Good until") that has gone by. And a
   day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
   shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
-  unfinished: it says how many are past the day under that heading, three by name, and that the sheet doesn't say whether they are finished. A
-  line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
+  unfinished: it says how many are past the day under that heading, three by name, and what the sheet does say of them: the tab they are on ("Open
+  jobs", also where that tab came in alone) or how far along its status column marks them. Only of a line with neither does it say that the sheet
+  doesn't say whether it is finished. A line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
   them more than 30 days gone by when the file came in. That limit came from `scripts/trial/due_bench.mjs`, on invented sheets [inference].
   They stand under the map, on Build and, once sales are in, on Today, where Build it is the one thing to press: they are not put
   away as handled, since the next file says it. Two lines on one day for one truck are left alone, since the sheet can't say which it is.
