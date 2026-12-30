@@ -653,7 +653,7 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   server too. A file sent before 2026-12-30 says nobody's name, so it is the owner's. The question before the press says how many files go,
   what stops showing, and that software and what was typed into it stay. What goes is kept squeezed in `setup.files_out` before a line leaves,
   with who and when: Undo stands beside it at once, and "Put them back" later, over the map for a week and on "What came in" for as long as it is
-  kept (the last 12 times). Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
+  kept (the last 12 times, up to 8 million letters in all, the newest always) [count]. Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
   Software that is on stays in Build meanwhile and says it has no invoices to read.
 - **Gaps from their own sheets** (`lib/sheet_gaps.js`), two readings. A day its heading calls the last one ("Good until") that has gone by. And a
   day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
