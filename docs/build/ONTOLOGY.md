@@ -535,7 +535,11 @@ and the app only shows it, so nothing about the map lives in the browser.
   moment are both kept, and the same box on both is refused to the second.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
-  a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
+  a no. A short name on their own sheets ("Ardmore" in the job book, "Ardmore Flavor & Fragrance" on the invoices;
+  `lib/short_names.js`) that can be one customer or supplier only joins by itself, and the card lists those with a
+  "Not the same" beside each; one that could be several is one question with a press for each and "None of these", and
+  all of them stand on the one screen. It is worked out from the files as they stand, so a second customer of that name
+  in a later file makes a question of it. An item's short name is only asked about, since a size is easily left out. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
   goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
