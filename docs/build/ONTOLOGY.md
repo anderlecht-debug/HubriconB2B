@@ -111,6 +111,7 @@ Later only a name nobody has answered is asked about.
 - **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, one regularly bought by itself, or a big seller with a size
   in its name (`ITSELF`, `STAPLE` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
   real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
+  The note stands only by what rests on that name: how often a customer orders, that item when they stopped buying it, an invoice it is on. Never by money owed or one wrong line.
 - **Only the owner or a manager answers,** for it changes every figure.
 
 Each line of an invoice is one thing, decided once for the whole file and read by everything else:
