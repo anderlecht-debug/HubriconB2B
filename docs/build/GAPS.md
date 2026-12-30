@@ -57,6 +57,8 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
   own: the day it says it is as of, or its latest invoice or payment, and never before the last day of the sales it came beside. A sales file that
   comes later says nothing of whether those were paid, so they stay counted to the list's day, and the words name it. A blank paid day in
   weeks nobody marked is never called late; an invoice the file itself says is open is. A map cut to an earlier day counts to that day.
+  Search, an invoice's page, a list, its download and the owner's Claude say the same day (`dueSaid`, `lateSaid`, `unpaidAt`), and search names the
+  list the money was read from (`owedFile`).
 - **"Behind on paying you" is said only of one whose oldest has waited longer than they usually take.** One past its due day and inside what
   they always take "is past due", with what is usual for them beside it, and weighs less.
 - An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
