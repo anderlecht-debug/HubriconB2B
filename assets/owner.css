@@ -1946,9 +1946,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* the map's tables and drawing (lib/ontology_page.js) */
 .om-graph a { text-decoration: none; }
-.om-node:hover rect, .om-node:focus-visible rect { fill: var(--blue-wash); stroke: var(--blue); }
+.om-node:hover .om-node-b, .om-node:focus-visible .om-node-b { fill: var(--blue-wash); stroke: var(--blue); }
 .om-node:focus-visible { outline: none; }
-.om-node:focus-visible rect { stroke-width: 3; }
+.om-node:focus-visible .om-node-b { stroke-width: 3; }
 .om-in-full { margin-top: var(--s-4); }
 .ow-note + .fs-last { margin-top: 0; }
 .om-all > .ws-scroll { max-height: none; }
