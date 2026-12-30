@@ -665,6 +665,8 @@ function foldActs() {
 }
 new MutationObserver(foldActs).observe($("#app"), { childList: true, subtree: true });
 addEventListener("resize", foldActs);
+// the letters change width when the page's own font arrives, and the place of More with them
+document.fonts?.addEventListener("loadingdone", foldActs);
 
 addEventListener("hashchange", async () => {
   pairsNow = "";

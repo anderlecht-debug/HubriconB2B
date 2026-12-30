@@ -77,8 +77,9 @@ async function runOne(browser, journey, widthName, out) {
     const page = await context.newPage();
     const pathOf = async (name) => { const f = path.join(out, `${id}-${name}.png`); pictures.push(path.relative(root, f)); return f; };
     // a panel that slides in is measured where it lands; what moves for ever is not waited for
-    const settled = () => page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 1500)),
-      Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})))]).then(() => {}));
+    // the page as it is read: its own letters in, and nothing still moving
+    const settled = () => page.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => r())))).then(() => page.evaluate(() => Promise.race([new Promise((r) => setTimeout(r, 1500)),
+      Promise.all(document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).map((a) => a.finished.catch(() => {})))]).then(() => {})));
     const layout = async (name) => {
       await settled();
       const l = await page.evaluate(() => ({ over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
