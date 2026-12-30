@@ -1,0 +1,1 @@
+npm run verify -- site/page-platform site/page-your-data book/many-links demo/rehearse app/connect-business app/today app/several-files app/quote app/who-buys app/slow-line admin/closer-runs-demo app/pile-out-and-back app/days-bagpipe app/today-names app/own-request-out-and-back app/undo-whole 
