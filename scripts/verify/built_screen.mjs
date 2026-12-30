@@ -445,7 +445,7 @@ test("a version that breaks once it is on says so and gives the last one back; a
   // another piece reads its trucks; then it is taken out
   const reader = await write({ name: "How many", does: "Counts our trucks.", reads: { lorry_bad: ["truck"] }, open_to: [] }, { "index.html": "<main><p id=n></p></main>", "app.js": 'document.querySelector("#n").textContent = "Trucks: " + (await hub.read({ kind: "lorry_bad" })).total;' }), r = await screen(reader.pid);
   await r.sees(/Trucks: 0/); await turnOn(r); await s.p.locator("[data-made]").getByRole("button", { name: "Take it out" }).click(); assert.ok(await s.until(async () => /taken out/.test(await s.around())), await s.around());
-  await r.p.reload(); assert.ok(await r.until(async () => /Something this reads is gone: .*What stands on it may be empty or wrong\./.test(await r.around())), await r.around()); await s.close(); await r.close();
+  await r.p.reload(); assert.ok(await r.until(async () => /Lorry bad is no longer on your map\.\s+What stands on it may be empty or wrong until it is back\./.test(await r.around())), await r.around()); await s.close(); await r.close();
 });
 
 test("before their first file is in, while the welcome is up, a piece opens by its own link and from Build, and the welcome says it is there", async () => {
