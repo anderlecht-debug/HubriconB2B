@@ -1,0 +1,1 @@
+npm run verify -- site/page-hermes site/page-book book/small-shop app/build-waits app/fill-in-many app/gap-again app/memory app/this-week app/shelf app/pages app/click-build app/boards-first app/build-labels app/file-cut app/own-software-reminders app/sent-and-made 
