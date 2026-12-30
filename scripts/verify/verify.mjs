@@ -22,6 +22,7 @@ import { JOURNEYS, WIDTHS, widthsOf } from "./journeys.mjs";
 import { appWorld, root, siteWorld } from "./world.mjs";
 import { teamsWorld } from "../trial/teams.mjs";
 import { AMOUNTS } from "../../lib/order_amounts.js";
+import { FONTS, flaws } from "./look.mjs";
 
 const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
 
@@ -52,7 +53,7 @@ export function pick(names, journeys = JOURNEYS) {
 
 async function runOne(browser, journey, widthName, out) {
   const size = WIDTHS[widthName], phone = widthName === "phone", id = `${journey.surface}-${journey.name}-${widthName}`;
-  const checks = [], pictures = [];
+  const checks = [], pictures = [], looks = [];
   const check = (what, ok, saw = "") => { checks.push({ what, ok: Boolean(ok), ...(ok ? {} : { saw: String(saw ?? "").slice(0, 300) }) }); };
   const began = Date.now();
   let world, context;
@@ -64,6 +65,9 @@ async function runOne(browser, journey, widthName, out) {
     const note = (t) => { if (!allowed(t)) trouble.add(t); };
     // only this machine is reached: a font or a script from anywhere else is left out, and a page must stand without it
     await context.route((u) => u.origin !== world.url && /^https?:$/.test(u.protocol), (r) => r.abort());
+    // the faces every page asks for are answered from this folder, so a picture is drawn as an owner sees it
+    await context.route((u) => u.origin === "https://fonts.googleapis.com", (r) => r.fulfill({ contentType: "text/css", headers: { "access-control-allow-origin": "*" }, body: FONTS.css }));
+    await context.route((u) => u.origin === "https://fonts.gstatic.com", (r) => r.fulfill({ contentType: "font/woff2", headers: { "access-control-allow-origin": "*" }, body: FONTS.face(new URL(r.request().url()).pathname.slice(1)) }));
     context.on("page", (p) => {
       p.on("pageerror", (e) => note(`uncaught: ${e.message}`));
       p.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED/.test(m.text())) note(`console: ${m.text()} ${m.location().url ?? ""}`); });
@@ -81,6 +85,7 @@ async function runOne(browser, journey, widthName, out) {
         broken: [...document.images].filter((i) => i.complete && !i.naturalWidth && i.currentSrc.startsWith(location.origin)).map((i) => i.currentSrc) }));
       if (l.over > 1) check(`${name} is no wider than the screen`, false, `${l.over}px too wide`);
       if (l.broken.length) check(`${name} has no broken picture`, false, l.broken.join(", "));
+      if (process.env.LOOK && journey.surface === "app" && !phone) looks.push(...(await flaws(page)).map((f) => ({ at: name, ...f })));
     };
     const shot = async (name, opts = {}) => { await layout(name); await page.screenshot({ path: await pathOf(name), ...opts }); };
     shot.path = pathOf;
@@ -89,7 +94,7 @@ async function runOne(browser, journey, widthName, out) {
     await Promise.all(far);
     check("nothing broke behind it", trouble.size === 0, [...trouble].join(" | "));
   } finally { await context?.close(); await world?.close(); }
-  return { id: `${journey.surface}/${journey.name}`, width: widthName, says: journey.says, pass: checks.every((c) => c.ok), seconds: Math.round((Date.now() - began) / 100) / 10, checks, pictures };
+  return { id: `${journey.surface}/${journey.name}`, width: widthName, says: journey.says, pass: checks.every((c) => c.ok), seconds: Math.round((Date.now() - began) / 100) / 10, checks, pictures, ...(looks.length ? { looks } : {}) };
 }
 
 /** Runs journeys a few at a time, each in its own world, so none can see what another did. */
