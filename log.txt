@@ -1,0 +1,4194 @@
+TAP version 13
+# Subtest: every dollar and percent on the map is marked a cost, a price or open; one nobody marked is held back
+ok 1 - every dollar and percent on the map is marked a cost, a price or open; one nobody marked is held back
+  ---
+  duration_ms: 2.096793
+  type: 'test'
+  ...
+# Subtest: the sweep: no screen of the business, opened by any role, carries a figure that role may not see
+ok 2 - the sweep: no screen of the business, opened by any role, carries a figure that role may not see
+  ---
+  duration_ms: 5787.552778
+  type: 'test'
+  ...
+# owner: Error: the connection dropped
+#     at s.commit (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/access.test.mjs:564:73)
+#     at file:///home/runner/work/HubriconB2B/HubriconB2B/lib/built/door.js:90:17
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+#     at async again (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/built/door.js:191:50)
+#     at async endOpenings (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/built/door.js:87:3)
+#     at async ending (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/owner_route.js:937:142)
+#     at async peopleAnswer (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/people.js:81:16)
+#     at async answer (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/owner_route.js:937:15)
+#     at async redoIfStale (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/agent_store.js:132:18)
+#     at async work (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/owner_route.js:757:19)
+# owner: Error: writing who saw what: the connection dropped
+#     at must (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/people.js:24:60)
+#     at logSeen (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/people.js:107:5)
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+#     at async work (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/owner_route.js:759:98)
+#     at async handleOwner (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/owner_route.js:763:97)
+#     at async ask (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/access.test.mjs:46:15)
+#     at async TestContext.<anonymous> (file:///home/runner/work/HubriconB2B/HubriconB2B/lib/access.test.mjs:583:17)
+#     at async Test.run (node:internal/test_runner/test:1054:7)
+#     at async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+# owner: writing who saw what: the connection dropped
+# Subtest: the sweep, on files: nothing any role downloads carries a figure that role may not see, and the owner's carries them
+ok 3 - the sweep, on files: nothing any role downloads carries a figure that role may not see, and the owner's carries them
+  ---
+  duration_ms: 1560.513969
+  type: 'test'
+  ...
+# Subtest: a spreadsheet saved off their own software's screen is said in who saw what; one refused is not
+ok 4 - a spreadsheet saved off their own software's screen is said in who saw what; one refused is not
+  ---
+  duration_ms: 39.212123
+  type: 'test'
+  ...
+# Subtest: a download, a print and the weekly report are said in who saw what; the report is the owner's and a full manager's to set
+ok 5 - a download, a print and the weekly report are said in who saw what; the report is the owner's and a full manager's to set
+  ---
+  duration_ms: 80.20664
+  type: 'test'
+  ...
+# Subtest: a quote is written by a role that logs quotes and sees prices, on what that person may see; anyone else is refused
+ok 6 - a quote is written by a role that logs quotes and sees prices, on what that person may see; anyone else is refused
+  ---
+  duration_ms: 549.721992
+  type: 'test'
+  ...
+# Subtest: sales or the office, given both costs and prices, opens every screen and prints what the owner prints
+ok 7 - sales or the office, given both costs and prices, opens every screen and prints what the owner prints
+  ---
+  duration_ms: 44.660158
+  type: 'test'
+  ...
+# Subtest: a quote and an action kept in the same moment are both kept
+ok 8 - a quote and an action kept in the same moment are both kept
+  ---
+  duration_ms: 23.08114
+  type: 'test'
+  ...
+# Subtest: the order things come in gives nothing away, and a page says what is hidden rather than that there is none
+ok 9 - the order things come in gives nothing away, and a page says what is hidden rather than that there is none
+  ---
+  duration_ms: 17.728508
+  type: 'test'
+  ...
+# Subtest: printing, a change tried and what the owner told Hubris follow the role
+ok 10 - printing, a change tried and what the owner told Hubris follow the role
+  ---
+  duration_ms: 348.987245
+  type: 'test'
+  ...
+# Subtest: a kept list opens for whoever may see what decides who is on it, without its hidden columns, and is logged when shown
+ok 11 - a kept list opens for whoever may see what decides who is on it, without its hidden columns, and is logged when shown
+  ---
+  duration_ms: 100.905814
+  type: 'test'
+  ...
+# Subtest: staff's Today: only what their role can answer waits for them, and it is logged as opened
+ok 12 - staff's Today: only what their role can answer waits for them, and it is logged as opened
+  ---
+  duration_ms: 19.304009
+  type: 'test'
+  ...
+# Subtest: a trend is shown to whoever may see what it counts: dollars as a price or a cost, units to everyone
+ok 13 - a trend is shown to whoever may see what it counts: dollars as a price or a cost, units to everyone
+  ---
+  duration_ms: 382.300786
+  type: 'test'
+  ...
+# Subtest: lines worth a look follow the role: a customer's are prices, a supplier's are costs, and a role with neither has none
+ok 14 - lines worth a look follow the role: a customer's are prices, a supplier's are costs, and a role with neither has none
+  ---
+  duration_ms: 231.799384
+  type: 'test'
+  ...
+# Subtest: where work waits: a role without prices sees the days and never the dollars, nor who owes the most first
+ok 15 - where work waits: a role without prices sees the days and never the dollars, nor who owes the most first
+  ---
+  duration_ms: 164.042897
+  type: 'test'
+  ...
+# Subtest: a kind of the business's own: money in it, or a number nobody gave a unit, is held back; only the owner and a manager add one
+ok 16 - a kind of the business's own: money in it, or a number nobody gave a unit, is held back; only the owner and a manager add one
+  ---
+  duration_ms: 300.893595
+  type: 'test'
+  ...
+# Subtest: how many to make is no cost and no price: a quantity shows to every role, and what might be money under such a word does not
+ok 17 - how many to make is no cost and no price: a quantity shows to every role, and what might be money under such a word does not
+  ---
+  duration_ms: 12.108797
+  type: 'test'
+  ...
+# Subtest: stock: a pace counted in dollars, because the invoices carry no quantity, is a price; the list never comes by what sells most
+ok 18 - stock: a pace counted in dollars, because the invoices carry no quantity, is a price; the list never comes by what sells most
+  ---
+  duration_ms: 34.040552
+  type: 'test'
+  ...
+# Subtest: papers are the owner's and a full manager's: a bill or an order is costs or prices all through
+ok 19 - papers are the owner's and a full manager's: a bill or an order is costs or prices all through
+  ---
+  duration_ms: 379.010668
+  type: 'test'
+  ...
+# Subtest: each seat may ask only what it is listed for: Today, the plan, the people, the AI's key and the files are refused
+ok 20 - each seat may ask only what it is listed for: Today, the plan, the people, the AI's key and the files are refused
+  ---
+  duration_ms: 331.354285
+  type: 'test'
+  ...
+# Subtest: Today's yes card: a manager answers the names that may be one, under their name; the AI's drafts and changes stay the owner's
+ok 21 - Today's yes card: a manager answers the names that may be one, under their name; the AI's drafts and changes stay the owner's
+  ---
+  duration_ms: 348.823967
+  type: 'test'
+  ...
+# Subtest: filling in many at once is for whoever may edit: the owner and a manager, even one who sees no costs
+ok 22 - filling in many at once is for whoever may edit: the owner and a manager, even one who sees no costs
+  ---
+  duration_ms: 85.797768
+  type: 'test'
+  ...
+# Subtest: two people filling in at the same moment: neither save is lost, and the same box is refused to the second
+ok 23 - two people filling in at the same moment: neither save is lost, and the same box is refused to the second
+  ---
+  duration_ms: 15.703147
+  type: 'test'
+  ...
+# Subtest: actions follow the role, and what is done is kept under the person's name
+ok 24 - actions follow the role, and what is done is kept under the person's name
+  ---
+  duration_ms: 10.631047
+  type: 'test'
+  ...
+# Subtest: the owner adds, changes and removes a person; each holds from the next thing they open; nobody else can
+ok 25 - the owner adds, changes and removes a person; each holds from the next thing they open; nobody else can
+  ---
+  duration_ms: 18.144144
+  type: 'test'
+  ...
+# Subtest: what the owner opened to somebody by hand ends when their role, their sight or their place changes, and giving it back opens nothing
+ok 26 - what the owner opened to somebody by hand ends when their role, their sight or their place changes, and giving it back opens nothing
+  ---
+  duration_ms: 10.36963
+  type: 'test'
+  ...
+# Subtest: the log says who saw what and what was hidden; a person's screen does not open unless it is kept
+ok 27 - the log says who saw what and what was hidden; a person's screen does not open unless it is kept
+  ---
+  duration_ms: 80.019837
+  type: 'test'
+  ...
+# Subtest: before the migration is applied the owner's app works as it did, and the people row stays away
+ok 28 - before the migration is applied the owner's app works as it did, and the people row stays away
+  ---
+  duration_ms: 9.862823
+  type: 'test'
+  ...
+# Subtest: a role's app shows its own rooms: the map and their sign-in, no key, no plan, no people
+ok 29 - a role's app shows its own rooms: the map and their sign-in, no key, no plan, no people
+  ---
+  duration_ms: 11.209929
+  type: 'test'
+  ...
+# Subtest: setup by role: a manager works the path; opening Today stays the owner's; nobody else is shown it
+ok 30 - setup by role: a manager works the path; opening Today stays the owner's; nobody else is shown it
+  ---
+  duration_ms: 116.68875
+  type: 'test'
+  ...
+# Subtest: two people saving at the same moment: both are kept, and each is told the truth
+ok 31 - two people saving at the same moment: both are kept, and each is told the truth
+  ---
+  duration_ms: 92.662434
+  type: 'test'
+  ...
+# Subtest: two files sent at the same moment both join, beside a quote logged with them, and the last can still be taken out
+ok 32 - two files sent at the same moment both join, beside a quote logged with them, and the last can still be taken out
+  ---
+  duration_ms: 171.851804
+  type: 'test'
+  ...
+# Subtest: a file arriving runs the agent at once: what it found is offered, nothing of its own sealed or sent
+ok 33 - a file arriving runs the agent at once: what it found is offered, nothing of its own sealed or sent
+  ---
+  duration_ms: 607.365399
+  type: 'test'
+  ...
+# Subtest: a kept list changes nothing the agent writes: no seal, no grade, nothing sent; finds are ranked largest first
+ok 34 - a kept list changes nothing the agent writes: no seal, no grade, nothing sent; finds are ranked largest first
+  ---
+  duration_ms: 492.669017
+  type: 'test'
+  ...
+# Subtest: Argo's state is written once a day and on a change, not on every hourly pass, and the hourly job can print every run
+ok 35 - Argo's state is written once a day and on a change, not on every hourly pass, and the hourly job can print every run
+  ---
+  duration_ms: 1706.979643
+  type: 'test'
+  ...
+# Subtest: one client's failure does not stop another's: each runs on its own, and the broken one reaches the private page
+ok 36 - one client's failure does not stop another's: each runs on its own, and the broken one reaches the private page
+  ---
+  duration_ms: 1563.871158
+  type: 'test'
+  ...
+# Subtest: POST /api/hubris runs the client's agent inside the request, and only for the shared secret
+ok 37 - POST /api/hubris runs the client's agent inside the request, and only for the shared secret
+  ---
+  duration_ms: 442.642699
+  type: 'test'
+  ...
+# Subtest: the Supabase store keeps each client's rows apart
+ok 38 - the Supabase store keeps each client's rows apart
+  ---
+  duration_ms: 6.043943
+  type: 'test'
+  ...
+# Subtest: the words are the AI's own, less what the owner, our map or their files say too
+ok 39 - the words are the AI's own, less what the owner, our map or their files say too
+  ---
+  duration_ms: 6.059449
+  type: 'test'
+  ...
+# Subtest: in quotes once, in what is read and what is read aloud; an address, a hidden value and what is quoted already stay
+ok 40 - in quotes once, in what is read and what is read aloud; an address, a hidden value and what is quoted already stay
+  ---
+  duration_ms: 7.344077
+  type: 'test'
+  ...
+# Subtest: one plain word is quoted alone or with its capital in a sentence, never where we would say it ourselves
+ok 41 - one plain word is quoted alone or with its capital in a sentence, never where we would say it ourselves
+  ---
+  duration_ms: 1.570712
+  type: 'test'
+  ...
+# Subtest: a longer name of the owner's with the AI's inside it is left whole
+ok 42 - a longer name of the owner's with the AI's inside it is left whole
+  ---
+  duration_ms: 1.786664
+  type: 'test'
+  ...
+# Subtest: a name cut short is known by how it begins
+ok 43 - a name cut short is known by how it begins
+  ---
+  duration_ms: 1.687209
+  type: 'test'
+  ...
+# Subtest: on a paper for a customer the words stay plain, and the owner is told first which are their AI's
+ok 44 - on a paper for a customer the words stay plain, and the owner is told first which are their AI's
+  ---
+  duration_ms: 2.496159
+  type: 'test'
+  ...
+# Subtest: what was read is known, and the store answers as it did
+ok 45 - what was read is known, and the store answers as it did
+  ---
+  duration_ms: 0.657958
+  type: 'test'
+  ...
+# Subtest: an answer's sentences and screens go through; names and addresses in it are used as they are
+ok 46 - an answer's sentences and screens go through; names and addresses in it are used as they are
+  ---
+  duration_ms: 1.042415
+  type: 'test'
+  ...
+# Subtest: no quote mark comes in with the AI's words, so none can close ours
+ok 47 - no quote mark comes in with the AI's words, so none can close ours
+  ---
+  duration_ms: 7.024862
+  type: 'test'
+  ...
+# Subtest: a quote somewhere before the words is not a quote round them
+ok 48 - a quote somewhere before the words is not a quote round them
+  ---
+  duration_ms: 0.631078
+  type: 'test'
+  ...
+# Subtest: what a field marked is quoted whatever it says, and the same words of ours are not
+ok 49 - what a field marked is quoted whatever it says, and the same words of ours are not
+  ---
+  duration_ms: 1.420922
+  type: 'test'
+  ...
+# Subtest: marked words with a tag inside them are in one pair of quotes, and never past the end of their block
+ok 50 - marked words with a tag inside them are in one pair of quotes, and never past the end of their block
+  ---
+  duration_ms: 0.344783
+  type: 'test'
+  ...
+# Subtest: a field is the AI's while it says what the AI gave
+ok 51 - a field is the AI's while it says what the AI gave
+  ---
+  duration_ms: 0.193871
+  type: 'test'
+  ...
+# Subtest: what a call of the connector's gave in the AI's own words
+ok 52 - what a call of the connector's gave in the AI's own words
+  ---
+  duration_ms: 0.572679
+  type: 'test'
+  ...
+# Subtest: a board or a calendar asked for in many ways is the one the kind's page offers, and Hubris is sure
+ok 53 - a board or a calendar asked for in many ways is the one the kind's page offers, and Hubris is sure
+  ---
+  duration_ms: 236.462708
+  type: 'test'
+  ...
+# Subtest: what is not plainly one whole view is left to the rest of the ear, and never becomes a board or a calendar
+ok 54 - what is not plainly one whole view is left to the rest of the ear, and never becomes a board or a calendar
+  ---
+  duration_ms: 1241.285344
+  type: 'test'
+  ...
+# Subtest: where boards or calendars are what they sell or keep, only a sentence that cannot mean those is a view
+ok 55 - where boards or calendars are what they sell or keep, only a sentence that cannot mean those is a view
+  ---
+  duration_ms: 26.464624
+  type: 'test'
+  ...
+# Subtest: a kind is known by the word it ends on only where no other ends on it
+ok 56 - a kind is known by the word it ends on only where no other ends on it
+  ---
+  duration_ms: 14.824187
+  type: 'test'
+  ...
+# Subtest: kept from the owner's words, it is the one the kind's page says is kept, and no other view is
+ok 57 - kept from the owner's words, it is the one the kind's page says is kept, and no other view is
+  ---
+  duration_ms: 28.226201
+  type: 'test'
+  ...
+# Subtest: what they said opens on their words with Build it, and never on a list of ours
+ok 58 - what they said opens on their words with Build it, and never on a list of ours
+  ---
+  duration_ms: 8547.411664
+  type: 'test'
+  ...
+# Subtest: another row is followed back when it is picked
+ok 59 - another row is followed back when it is picked
+  ---
+  duration_ms: 1068.515521
+  type: 'test'
+  ...
+# Subtest: where it shows is read from what is true: whose rows, which page, the report and a rule, each once there is one
+ok 60 - where it shows is read from what is true: whose rows, which page, the report and a rule, each once there is one
+  ---
+  duration_ms: 1639.295267
+  type: 'test'
+  ...
+# Subtest: Build: the box, what they run on beside it, the drawing of it all, one table with a row for each piece, whatever its state, each opening its own screen
+ok 61 - Build: the box, what they run on beside it, the drawing of it all, one table with a row for each piece, whatever its state, each opening its own screen
+  ---
+  duration_ms: 1949.555877
+  type: 'test'
+  ...
+# Subtest: what is only asked for is a full seat's; a kept list opens for whoever may see it, with nothing to change it by
+ok 62 - what is only asked for is a full seat's; a kept list opens for whoever may see it, with nothing to change it by
+  ---
+  duration_ms: 16231.318757
+  type: 'test'
+  ...
+# Subtest: a drawing escapes what a file or a person wrote, and says the names that don't fit whole
+ok 63 - a drawing escapes what a file or a person wrote, and says the names that don't fit whole
+  ---
+  duration_ms: 1.347865
+  type: 'test'
+  ...
+# Subtest: a request answered part by part, each with a check that passed, leaves nothing open
+ok 64 - a request answered part by part, each with a check that passed, leaves nothing open
+  ---
+  duration_ms: 6.268854
+  type: 'test'
+  ...
+# Subtest: what no line speaks of is named, in the owner's own words
+ok 65 - what no line speaks of is named, in the owner's own words
+  ---
+  duration_ms: 1.777889
+  type: 'test'
+  ...
+# Subtest: a quote has to stand in the request, whatever its capitals, spaces and marks; a summary doesn't count
+ok 66 - a quote has to stand in the request, whatever its capitals, spaces and marks; a summary doesn't count
+  ---
+  duration_ms: 2.063332
+  type: 'test'
+  ...
+# Subtest: each line says how its check went in the last run, and how it went is no advice: the run itself says that
+ok 67 - each line says how its check went in the last run, and how it went is no advice: the run itself says that
+  ---
+  duration_ms: 4.479142
+  type: 'test'
+  ...
+# Subtest: an answer to what is asked of every piece is read out, and one left out is nobody's fault
+ok 68 - an answer to what is asked of every piece is read out, and one left out is nobody's fault
+  ---
+  duration_ms: 5.15266
+  type: 'test'
+  ...
+# Subtest: nothing handed in, or nothing that can be read, is said and never thrown
+ok 69 - nothing handed in, or nothing that can be read, is said and never thrown
+  ---
+  duration_ms: 0.870775
+  type: 'test'
+  ...
+# Subtest: words that are there already are not kept twice, and a short answer is
+ok 70 - words that are there already are not kept twice, and a short answer is
+  ---
+  duration_ms: 0.604238
+  type: 'test'
+  ...
+# Subtest: the first request sent again, as it was or with what came after it, is the same request and asks for no second answer
+ok 71 - the first request sent again, as it was or with what came after it, is the same request and asks for no second answer
+  ---
+  duration_ms: 4.161338
+  type: 'test'
+  ...
+# Subtest: only what the owner typed in Build is said to be typed there: the entry itself, never what was put round it, or left out of it
+ok 72 - only what the owner typed in Build is said to be typed there: the entry itself, never what was put round it, or left out of it
+  ---
+  duration_ms: 1.516993
+  type: 'test'
+  ...
+# Subtest: an answer is said to its end
+ok 73 - an answer is said to its end
+  ---
+  duration_ms: 0.9054
+  type: 'test'
+  ...
+# Subtest: a very long request with the same words over and over is still set beside its answers at once
+ok 74 - a very long request with the same words over and over is still set beside its answers at once
+  ---
+  duration_ms: 910.9757
+  type: 'test'
+  ...
+# Subtest: nothing is guessed from words: what stands on the screen, ordinary words of the request, and two sentences alike raise nothing
+ok 75 - nothing is guessed from words: what stands on the screen, ordinary words of the request, and two sentences alike raise nothing
+  ---
+  duration_ms: 0.740432
+  type: 'test'
+  ...
+# Subtest: the odd boxes of their sheet are named in one line until answers.json says what is done with them
+ok 76 - the odd boxes of their sheet are named in one line until answers.json says what is done with them
+  ---
+  duration_ms: 1.196744
+  type: 'test'
+  ...
+# Subtest: what is entered in a draft is the draft's alone, and a check's is nobody's
+ok 77 - what is entered in a draft is the draft's alone, and a check's is nobody's
+  ---
+  duration_ms: 680.500091
+  type: 'test'
+  ...
+# Subtest: a new version of a draft starts with what was entered in the one before, and a field it no longer has is kept, unseen
+ok 78 - a new version of a draft starts with what was entered in the one before, and a field it no longer has is kept, unseen
+  ---
+  duration_ms: 22.952885
+  type: 'test'
+  ...
+# Subtest: turned on, what was tried is kept if the owner says so, and never over what somebody changed since
+ok 79 - turned on, what was tried is kept if the owner says so, and never over what somebody changed since
+  ---
+  duration_ms: 53.409236
+  type: 'test'
+  ...
+# Subtest: a draft reads what another draft keeps, and the one it needs goes on first
+ok 80 - a draft reads what another draft keeps, and the one it needs goes on first
+  ---
+  duration_ms: 28.831469
+  type: 'test'
+  ...
+# Subtest: what goes on is what was read: a version written in between is refused
+ok 81 - what goes on is what was read: a version written in between is refused
+  ---
+  duration_ms: 6.026974
+  type: 'test'
+  ...
+# Subtest: one save over several kinds: all of it or none
+ok 82 - one save over several kinds: all of it or none
+  ---
+  duration_ms: 11.601565
+  type: 'test'
+  ...
+# Subtest: a press that saved in several batches is undone whole, and says how many; where somebody changed one since, none of it is
+ok 83 - a press that saved in several batches is undone whole, and says how many; where somebody changed one since, none of it is
+  ---
+  duration_ms: 79.965046
+  type: 'test'
+  ...
+# Subtest: an edit on what somebody changed since is refused, and so is undoing over them
+ok 84 - an edit on what somebody changed since is refused, and so is undoing over them
+  ---
+  duration_ms: 11.55176
+  type: 'test'
+  ...
+# Subtest: a role holds at every save, whatever the code asks
+ok 85 - a role holds at every save, whatever the code asks
+  ---
+  duration_ms: 10.347445
+  type: 'test'
+  ...
+# Subtest: a hidden price can't be read, sorted by, counted or summed, and never leaves in the raw answer
+ok 86 - a hidden price can't be read, sorted by, counted or summed, and never leaves in the raw answer
+  ---
+  duration_ms: 302.717585
+  type: 'test'
+  ...
+# Subtest: what the manifest doesn't declare isn't there, though the owner may see it
+ok 87 - what the manifest doesn't declare isn't there, though the owner may see it
+  ---
+  duration_ms: 23.457737
+  type: 'test'
+  ...
+# Subtest: taken out it stops, put back it is as it was; a renamed step goes there and back
+ok 88 - taken out it stops, put back it is as it was; a renamed step goes there and back
+  ---
+  duration_ms: 16.117095
+  type: 'test'
+  ...
+# Subtest: a later version says what is new before the press; putting the last one back says what changes, keeps what was entered, and leaves the way forward open
+ok 89 - a later version says what is new before the press; putting the last one back says what changes, keeps what was entered, and leaves the way forward open
+  ---
+  duration_ms: 59.54496
+  type: 'test'
+  ...
+# Subtest: the kept copy: the store is asked each time, the files once, and one business is never answered with another's
+ok 90 - the kept copy: the store is asked each time, the files once, and one business is never answered with another's
+  ---
+  duration_ms: 86.946818
+  type: 'test'
+  ...
+# Subtest: two servers over one store, and too many calls at once
+ok 91 - two servers over one store, and too many calls at once
+  ---
+  duration_ms: 152.742075
+  type: 'test'
+  ...
+# Subtest: money typed into a piece is seen by whom the owner says, and the choice holds for every read
+ok 92 - money typed into a piece is seen by whom the owner says, and the choice holds for every read
+  ---
+  duration_ms: 39.101219
+  type: 'test'
+  ...
+# Subtest: a price copied in while the piece could read one stays hidden after a version that reads none
+ok 93 - a price copied in while the piece could read one stays hidden after a version that reads none
+  ---
+  duration_ms: 84.409873
+  type: 'test'
+  ...
+# Subtest: what Today would say of a draft: each at the first day it holds, in words
+ok 94 - what Today would say of a draft: each at the first day it holds, in words
+  ---
+  duration_ms: 20.574505
+  type: 'test'
+  ...
+# Subtest: a line for Today sets one property beside another, knows who signed and when
+ok 95 - a line for Today sets one property beside another, knows who signed and when
+  ---
+  duration_ms: 17.080804
+  type: 'test'
+  ...
+# Subtest: the owner's Claude is asked for a title where a thing would be called by a name that is only a number
+ok 96 - the owner's Claude is asked for a title where a thing would be called by a name that is only a number
+  ---
+  duration_ms: 6.517937
+  type: 'test'
+  ...
+# Subtest: a time is kept as it was on the wall, now is the server's, and hours are added up past midnight and over a change of the clocks
+ok 97 - a time is kept as it was on the wall, now is the server's, and hours are added up past midnight and over a change of the clocks
+  ---
+  duration_ms: 17.476963
+  type: 'test'
+  ...
+# Subtest: a line for Today can hold a total over what goes with a thing, on the day it is for
+ok 98 - a line for Today can hold a total over what goes with a thing, on the day it is for
+  ---
+  duration_ms: 17.538899
+  type: 'test'
+  ...
+# Subtest: what a total adds up can be picked out by setting one property of it beside another
+ok 99 - what a total adds up can be picked out by setting one property of it beside another
+  ---
+  duration_ms: 17.063309
+  type: 'test'
+  ...
+# Subtest: a number is given by the server, goes up, and is never given twice: not after a removal, an undo, a new version, or two at once
+ok 100 - a number is given by the server, goes up, and is never given twice: not after a removal, an undo, a new version, or two at once
+  ---
+  duration_ms: 248.942316
+  type: 'test'
+  ...
+# Subtest: a shop's own numbers are typed with its first jobs, and Hubricon goes on after them: no two alike, none given twice, and an Undo of a slip puts the count back
+ok 101 - a shop's own numbers are typed with its first jobs, and Hubricon goes on after them: no two alike, none given twice, and an Undo of a slip puts the count back
+  ---
+  duration_ms: 82.226539
+  type: 'test'
+  ...
+# Subtest: one save holds an edit and a sign-off of the same thing, and what somebody else changed meanwhile is still said
+ok 102 - one save holds an edit and a sign-off of the same thing, and what somebody else changed meanwhile is still said
+  ---
+  duration_ms: 17.384421
+  type: 'test'
+  ...
+# Subtest: in a check, the history has each save by itself: added, changed, signed
+ok 103 - in a check, the history has each save by itself: added, changed, signed
+  ---
+  duration_ms: 9.050515
+  type: 'test'
+  ...
+# Subtest: a thing may be part of another of its kind: linked, read, renamed along, and never part of itself
+ok 104 - a thing may be part of another of its kind: linked, read, renamed along, and never part of itself
+  ---
+  duration_ms: 80.414966
+  type: 'test'
+  ...
+# Subtest: numbers given while trying are made sure of when the draft goes on, and what names them follows
+ok 105 - numbers given while trying are made sure of when the draft goes on, and what names them follows
+  ---
+  duration_ms: 13.527722
+  type: 'test'
+  ...
+# Subtest: a sign-off is the server's word on who and when, on what they saw, and what it closes stays closed until it is taken off
+ok 106 - a sign-off is the server's word on who and when, on what they saw, and what it closes stays closed until it is taken off
+  ---
+  duration_ms: 73.24896
+  type: 'test'
+  ...
+# Subtest: what is signed stays by every way round: a save that takes the sign-off off and changes it, undo, a rename, a draft, a newer version and the one before
+ok 107 - what is signed stays by every way round: a save that takes the sign-off off and changes it, undo, a rename, a draft, a newer version and the one before
+  ---
+  duration_ms: 34.389233
+  type: 'test'
+  ...
+# Subtest: a name something signed goes by can't be changed under it
+ok 108 - a name something signed goes by can't be changed under it
+  ---
+  duration_ms: 13.584936
+  type: 'test'
+  ...
+# Subtest: a sign-off made while trying is left off when the draft goes on
+ok 109 - a sign-off made while trying is left off when the draft goes on
+  ---
+  duration_ms: 5.374782
+  type: 'test'
+  ...
+# Subtest: who changed what: each change with who and when, cut to what the person asking may see, and nobody can write it
+ok 110 - who changed what: each change with who and when, cut to what the person asking may see, and nobody can write it
+  ---
+  duration_ms: 22.535375
+  type: 'test'
+  ...
+# Subtest: what a manifest may say of numbers and sign-offs
+ok 111 - what a manifest may say of numbers and sign-offs
+  ---
+  duration_ms: 4.466597
+  type: 'test'
+  ...
+# Subtest: on without its tables is off, said to Hagen once and in one line, and comes on by itself when they are there
+ok 112 - on without its tables is off, said to Hagen once and in one line, and comes on by itself when they are there
+  ---
+  duration_ms: 3.978416
+  type: 'test'
+  ...
+# Subtest: only the setting at exactly on, with a database, turns it on
+ok 113 - only the setting at exactly on, with a database, turns it on
+  ---
+  duration_ms: 0.66435
+  type: 'test'
+  ...
+# Subtest: the store in memory won't start on the live site, and nothing in api/ asks for it
+ok 114 - the store in memory won't start on the live site, and nothing in api/ asks for it
+  ---
+  duration_ms: 1.163763
+  type: 'test'
+  ...
+# Subtest: the frame's address is not there while it is off, and then only asked for bare
+ok 115 - the frame's address is not there while it is off, and then only asked for bare
+  ---
+  duration_ms: 28.567305
+  type: 'test'
+  ...
+# Subtest: each thing that differs is one sentence, in the owner's words and never by an id
+ok 116 - each thing that differs is one sentence, in the owner's words and never by an id
+  ---
+  duration_ms: 14.447489
+  type: 'test'
+  ...
+# Subtest: two versions that keep and read the same say so, and what is said of the code is only that it differs
+ok 117 - two versions that keep and read the same say so, and what is said of the code is only that it differs
+  ---
+  duration_ms: 1.190201
+  type: 'test'
+  ...
+# Subtest: a reminder that comes, goes or is worded another way is said, by its rule
+ok 118 - a reminder that comes, goes or is worded another way is said, by its rule
+  ---
+  duration_ms: 12.367085
+  type: 'test'
+  ...
+# Subtest: what stands at a step the version before lacks is counted and said
+ok 119 - what stands at a step the version before lacks is counted and said
+  ---
+  duration_ms: 0.546701
+  type: 'test'
+  ...
+# Subtest: four hundred contracts brought in with old dates send nothing for the old ones: one alert for what is still ahead, and one line for the rest
+ok 120 - four hundred contracts brought in with old dates send nothing for the old ones: one alert for what is still ahead, and one line for the rest
+  ---
+  duration_ms: 747.653228
+  type: 'test'
+  ...
+# Subtest: where old days do call for a reminder, how many is said before the sheet is kept, and it is one alert with a few names whatever the number
+ok 121 - where old days do call for a reminder, how many is said before the sheet is kept, and it is one alert with a few names whatever the number
+  ---
+  duration_ms: 770.524094
+  type: 'test'
+  ...
+# Subtest: brought into a draft, a sheet reminds nobody
+ok 122 - brought into a draft, a sheet reminds nobody
+  ---
+  duration_ms: 28.545915
+  type: 'test'
+  ...
+# Subtest: a sheet taken back out takes its reminders with it, also one written and not yet sent; what was entered by hand stays
+ok 123 - a sheet taken back out takes its reminders with it, also one written and not yet sent; what was entered by hand stays
+  ---
+  duration_ms: 86.113714
+  type: 'test'
+  ...
+# Subtest: a later sheet that moves a day moves the reminder, and one that says it was dealt with ends it
+ok 124 - a later sheet that moves a day moves the reminder, and one that says it was dealt with ends it
+  ---
+  duration_ms: 38.945017
+  type: 'test'
+  ...
+# Subtest: a line held back by a question adds no reminder and moves none until it is answered
+ok 125 - a line held back by a question adds no reminder and moves none until it is answered
+  ---
+  duration_ms: 39.012993
+  type: 'test'
+  ...
+# Subtest: a cost that came in with a sheet, named by a reminder, reaches nobody it is kept from, in the alert, on Today or by a vaguer line
+ok 126 - a cost that came in with a sheet, named by a reminder, reaches nobody it is kept from, in the alert, on Today or by a vaguer line
+  ---
+  duration_ms: 50.174808
+  type: 'test'
+  ...
+# Subtest: a name alone over the lines under it is no entry, is a column of its own, and fills a property
+ok 127 - a name alone over the lines under it is no entry, is a column of its own, and fills a property
+  ---
+  duration_ms: 253.84912
+  type: 'test'
+  ...
+# Subtest: a heading over a heading is a column too, and a name that may be an entry is never dropped
+ok 128 - a heading over a heading is a column too, and a name that may be an entry is never dropped
+  ---
+  duration_ms: 66.713941
+  type: 'test'
+  ...
+# Subtest: a person nobody filled in yet is not lost among headings and notes: each line has a tick of its own
+ok 129 - a person nobody filled in yet is not lost among headings and notes: each line has a tick of its own
+  ---
+  duration_ms: 73.949729
+  type: 'test'
+  ...
+# Subtest: n/a is not the same as not filled in: the box is empty, the word stands beside it, and that is said
+ok 130 - n/a is not the same as not filled in: the box is empty, the word stands beside it, and that is said
+  ---
+  duration_ms: 52.099878
+  type: 'test'
+  ...
+# Subtest: one count: the list in Build, what their Claude is told, the check and the panel all say the same, and it adds up to every line of the sheet
+ok 131 - one count: the list in Build, what their Claude is told, the check and the panel all say the same, and it adds up to every line of the sheet
+  ---
+  duration_ms: 197.773033
+  type: 'test'
+  ...
+# Subtest: a line left out isn't kept, is counted and stays in sight; one already here stays as it is
+ok 132 - a line left out isn't kept, is counted and stays in sight; one already here stays as it is
+  ---
+  duration_ms: 89.561603
+  type: 'test'
+  ...
+# Subtest: what can't be read is kept as it was written, on the entry, for the owner, hub.read and the panel, until the box is filled
+ok 133 - what can't be read is kept as it was written, on the entry, for the owner, hub.read and the panel, until the box is filled
+  ---
+  duration_ms: 375.394239
+  type: 'test'
+  ...
+# Subtest: a month, a day with no year, a letter for a size and a unit of its own are read only as they say, with what was taken said and theirs to change
+ok 134 - a month, a day with no year, a letter for a size and a unit of its own are read only as they say, with what was taken said and theirs to change
+  ---
+  duration_ms: 68.893882
+  type: 'test'
+  ...
+# Subtest: a column with no heading is named by its place, and one heading can fill two properties, both of them
+ok 135 - a column with no heading is named by its place, and one heading can fill two properties, both of them
+  ---
+  duration_ms: 8.31357
+  type: 'test'
+  ...
+# Subtest: no column of ours is ever taken for one of theirs, whatever their Claude calls a property
+ok 136 - no column of ours is ever taken for one of theirs, whatever their Claude calls a property
+  ---
+  duration_ms: 30.253946
+  type: 'test'
+  ...
+# Subtest: a sheet put in Build is said to wait only on the piece it is for, and only while nothing of it is in
+ok 137 - a sheet put in Build is said to wait only on the piece it is for, and only while nothing of it is in
+  ---
+  duration_ms: 81.364858
+  type: 'test'
+  ...
+# Subtest: one with no date that a reminder rests on is said before yes, by name
+ok 138 - one with no date that a reminder rests on is said before yes, by name
+  ---
+  duration_ms: 24.702133
+  type: 'test'
+  ...
+# Subtest: a section after an empty line is more of the list, and no other table
+ok 139 - a section after an empty line is more of the list, and no other table
+  ---
+  duration_ms: 10.75899
+  type: 'test'
+  ...
+# Subtest: on six hundred sheets made at random, line by line against the raw file: nothing lost, nothing made up, and one count
+ok 140 - on six hundred sheets made at random, line by line against the raw file: nothing lost, nothing made up, and one count
+  ---
+  duration_ms: 5050.044582
+  type: 'test'
+  ...
+# Subtest: what the owner says of a sheet they put in Build stays with it: their Claude is told it, and it comes into the piece read so
+ok 141 - what the owner says of a sheet they put in Build stays with it: their Claude is told it, and it comes into the piece read so
+  ---
+  duration_ms: 16.841061
+  type: 'test'
+  ...
+# Subtest: of dates where some say their year and some don't, both are told by line, to the owner and to their Claude
+ok 142 - of dates where some say their year and some don't, both are told by line, to the owner and to their Claude
+  ---
+  duration_ms: 11.440772
+  type: 'test'
+  ...
+# Subtest: another table of the same file is another list: its kind is found afresh, and nothing brought from the first is offered to go or to change by itself
+ok 143 - another table of the same file is another list: its kind is found afresh, and nothing brought from the first is offered to go or to change by itself
+  ---
+  duration_ms: 21.760581
+  type: 'test'
+  ...
+# Subtest: a name that stands on two lines is said, however few they are
+ok 144 - a name that stands on two lines is said, however few they are
+  ---
+  duration_ms: 7.96212
+  type: 'test'
+  ...
+# Subtest: every property of every kind says the file it comes from: held to what moves when each file is taken away or changed
+ok 145 - every property of every kind says the file it comes from: held to what moves when each file is taken away or changed
+  ---
+  duration_ms: 8774.890739
+  type: 'test'
+  ...
+# Subtest: said by the file's own name, only of files they have, and one name for all of a read only when it is true of all of it
+ok 146 - said by the file's own name, only of files they have, and one name for all of a read only when it is true of all of it
+  ---
+  duration_ms: 138.624184
+  type: 'test'
+  ...
+# Subtest: a list of theirs that came in a file says which one, and what was typed in too is said beside it
+ok 147 - a list of theirs that came in a file says which one, and what was typed in too is said beside it
+  ---
+  duration_ms: 670.763242
+  type: 'test'
+  ...
+# Subtest: the owner's own numbers from their sheet stay as they are, even under the first one, and the next one given comes after the highest
+ok 148 - the owner's own numbers from their sheet stay as they are, even under the first one, and the next one given comes after the highest
+  ---
+  duration_ms: 4.991164
+  type: 'test'
+  ...
+# Subtest: a number that only looks like the next one is never given twice, and one the business gave out meanwhile is given again
+ok 149 - a number that only looks like the next one is never given twice, and one the business gave out meanwhile is given again
+  ---
+  duration_ms: 0.470639
+  type: 'test'
+  ...
+# Subtest: an item that would run low before next Monday's look is ordered now, where a daily look would wait
+ok 150 - an item that would run low before next Monday's look is ordered now, where a daily look would wait
+  ---
+  duration_ms: 61.881216
+  type: 'test'
+  ...
+# Subtest: days since the files ended are made up for, and no more than two weeks of them
+ok 151 - days since the files ended are made up for, and no more than two weeks of them
+  ---
+  duration_ms: 23.868626
+  type: 'test'
+  ...
+# Subtest: a shelf counted on Sunday counts, though the invoices end on Friday
+ok 152 - a shelf counted on Sunday counts, though the invoices end on Friday
+  ---
+  duration_ms: 34.375252
+  type: 'test'
+  ...
+# Subtest: with everything steady no number is in doubt, and the card says so with no dollars
+ok 153 - with everything steady no number is in doubt, and the card says so with no dollars
+  ---
+  duration_ms: 16.523418
+  type: 'test'
+  ...
+# Subtest: what puts the number in doubt is one reason, and a day, a pack or a price is only said
+ok 154 - what puts the number in doubt is one reason, and a day, a pack or a price is only said
+  ---
+  duration_ms: 2.010432
+  type: 'test'
+  ...
+# Subtest: once made, the same items do not come back the next morning, and the week after they do
+ok 155 - once made, the same items do not come back the next morning, and the week after they do
+  ---
+  duration_ms: 71.487818
+  type: 'test'
+  ...
+# Subtest: with no count nothing is made up: what sold since it was last bought is said, and the count is asked for
+ok 156 - with no count nothing is made up: what sold since it was last bought is said, and the count is asked for
+  ---
+  duration_ms: 9.355971
+  type: 'test'
+  ...
+# Subtest: a supplier nobody has given a time for is named, and the days typed for it are used
+ok 157 - a supplier nobody has given a time for is named, and the days typed for it are used
+  ---
+  duration_ms: 9.873006
+  type: 'test'
+  ...
+# Subtest: an order Today says never came is said on the orders too, where it still counts, and nothing claims the shelf will last
+ok 158 - an order Today says never came is said on the orders too, where it still counts, and nothing claims the shelf will last
+  ---
+  duration_ms: 98.871744
+  type: 'test'
+  ...
+# Subtest: a maker's materials are ordered from what its products use, and a material made of others uses those
+ok 159 - a maker's materials are ordered from what its products use, and a material made of others uses those
+  ---
+  duration_ms: 13.595594
+  type: 'test'
+  ...
+# Subtest: a manager who may not see costs gets the orders with no price; sales, office and warehouse get no card
+ok 160 - a manager who may not see costs gets the orders with no price; sales, office and warehouse get no card
+  ---
+  duration_ms: 12.930011
+  type: 'test'
+  ...
+# Subtest: whoever may see stock is told what is low on Today, and no folder of what to order stands there for anybody
+ok 161 - whoever may see stock is told what is low on Today, and no folder of what to order stands there for anybody
+  ---
+  duration_ms: 65.402946
+  type: 'test'
+  ...
+# Subtest: an order with a day given for it says the day it is coming, beside what to order
+ok 162 - an order with a day given for it says the day it is coming, beside what to order
+  ---
+  duration_ms: 6.227582
+  type: 'test'
+  ...
+# Subtest: a record names the file, its lines, the card page and the start of the sitting it was made for
+ok 163 - a record names the file, its lines, the card page and the start of the sitting it was made for
+  ---
+  duration_ms: 1.659206
+  type: 'test'
+  ...
+# Subtest: nothing is kept that could not be carried
+ok 164 - nothing is kept that could not be carried
+  ---
+  duration_ms: 0.449249
+  type: 'test'
+  ...
+# Subtest: the card-saved page opened again: the same record, for the sitting given this time
+ok 165 - the card-saved page opened again: the same record, for the sitting given this time
+  ---
+  duration_ms: 0.420324
+  type: 'test'
+  ...
+# Subtest: the owner app sends it only into a setup still waiting for its sales file, under the sitting it was made for
+ok 166 - the owner app sends it only into a setup still waiting for its sales file, under the sitting it was made for
+  ---
+  duration_ms: 0.346166
+  type: 'test'
+  ...
+# Subtest: a day after it was written it is dropped, whoever looks
+ok 167 - a day after it was written it is dropped, whoever looks
+  ---
+  duration_ms: 25.349069
+  type: 'test'
+  ...
+# Subtest: the line under the button says what pressing it sends, before it is pressed
+ok 168 - the line under the button says what pressing it sends, before it is pressed
+  ---
+  duration_ms: 0.615048
+  type: 'test'
+  ...
+# Subtest: both pages open the one store the same way, whichever opens it first
+ok 169 - both pages open the one store the same way, whichever opens it first
+  ---
+  duration_ms: 29.184918
+  type: 'test'
+  ...
+# Subtest: a good file is read, once, from the address that was checked
+ok 170 - a good file is read, once, from the address that was checked
+  ---
+  duration_ms: 21.039127
+  type: 'test'
+  ...
+# Subtest: an address that is no plain https name is refused before anything is asked
+ok 171 - an address that is no plain https name is refused before anything is asked
+  ---
+  duration_ms: 2.146485
+  type: 'test'
+  ...
+# Subtest: a name that leads inside a private network is never connected to
+ok 172 - a name that leads inside a private network is never connected to
+  ---
+  duration_ms: 1.880439
+  type: 'test'
+  ...
+# Subtest: sent on elsewhere, an error, a page, nonsense, or a file about somebody else: refused
+ok 173 - sent on elsewhere, an error, a page, nonsense, or a file about somebody else: refused
+  ---
+  duration_ms: 20.753141
+  type: 'test'
+  ...
+# Subtest: a huge file is cut off, and one that never comes is given up on in time
+ok 174 - a huge file is cut off, and one that never comes is given up on in time
+  ---
+  duration_ms: 5009.626451
+  type: 'test'
+  ...
+# Subtest: names like ours are known for what they are, and others are left alone
+ok 175 - names like ours are known for what they are, and others are left alone
+  ---
+  duration_ms: 0.47112
+  type: 'test'
+  ...
+# Subtest: only the apps we know may ask an owner: Claude's own two with nothing read, ChatGPT by its file, and no stranger's
+ok 176 - only the apps we know may ask an owner: Claude's own two with nothing read, ChatGPT by its file, and no stranger's
+  ---
+  duration_ms: 1.836317
+  type: 'test'
+  ...
+# Subtest: 1. an order or a bill dated after the last invoice counts, up to today
+ok 177 - 1. an order or a bill dated after the last invoice counts, up to today
+  ---
+  duration_ms: 79.551627
+  type: 'test'
+  ...
+# Subtest: 2. goods billed have come: an order covered by its bill is not on order too, in part or in whole
+ok 178 - 2. goods billed have come: an order covered by its bill is not on order too, in part or in whole
+  ---
+  duration_ms: 59.43852
+  type: 'test'
+  ...
+# Subtest: 3. a new item is paced over the time it has been sold, and says so; one that came back is one to check, and one with a season
+ok 179 - 3. a new item is paced over the time it has been sold, and says so; one that came back is one to check, and one with a season
+  ---
+  duration_ms: 40.063871
+  type: 'test'
+  ...
+# Subtest: 3a. customers who all order once a month leave three weeks empty every month, and those weeks count
+ok 180 - 3a. customers who all order once a month leave three weeks empty every month, and those weeks count
+  ---
+  duration_ms: 1.191804
+  type: 'test'
+  ...
+# Subtest: 3b. a new item whose one sale got money back is said, not left out as if it never sold
+ok 181 - 3b. a new item whose one sale got money back is said, not left out as if it never sold
+  ---
+  duration_ms: 19.915969
+  type: 'test'
+  ...
+# Subtest: 4. a bill there twice is one delivery until the owner says otherwise, and goods sent back are off the shelf
+ok 182 - 4. a bill there twice is one delivery until the owner says otherwise, and goods sent back are off the shelf
+  ---
+  duration_ms: 52.671109
+  type: 'test'
+  ...
+# Subtest: 5. a date in the future is not today, moves nothing, and the owner is told which line has it
+ok 183 - 5. a date in the future is not today, moves nothing, and the owner is told which line has it
+  ---
+  duration_ms: 17.991928
+  type: 'test'
+  ...
+# Subtest: 6. two shelves add up, a code matches whatever its capitals, and an order that names no code is matched by its name or shown
+ok 184 - 6. two shelves add up, a code matches whatever its capitals, and an order that names no code is matched by its name or shown
+  ---
+  duration_ms: 65.829788
+  type: 'test'
+  ...
+# Subtest: 7. everything lasts is said only when it does; one that is out before its order comes is said by name
+ok 185 - 7. everything lasts is said only when it does; one that is out before its order comes is said by name
+  ---
+  duration_ms: 12.10949
+  type: 'test'
+  ...
+# Subtest: 8. an order is made only for the number the screen showed: a newer count shows it again
+ok 186 - 8. an order is made only for the number the screen showed: a newer count shows it again
+  ---
+  duration_ms: 7.569076
+  type: 'test'
+  ...
+# Subtest: 9. order again opens with the number filled in, and an item that needs none says why it is empty
+ok 187 - 9. order again opens with the number filled in, and an item that needs none says why it is empty
+  ---
+  duration_ms: 14.724751
+  type: 'test'
+  ...
+# Subtest: 10. whoever is behind on paying is always shown, the largest first, however many there are
+ok 188 - 10. whoever is behind on paying is always shown, the largest first, however many there are
+  ---
+  duration_ms: 185.455876
+  type: 'test'
+  ...
+# Subtest: 11. a job handled and then late again against a new day is back at once
+ok 189 - 11. a job handled and then late again against a new day is back at once
+  ---
+  duration_ms: 76.602113
+  type: 'test'
+  ...
+# Subtest: 12. an order's days are counted to the last invoice in the files, and the day is said
+ok 190 - 12. an order's days are counted to the last invoice in the files, and the day is said
+  ---
+  duration_ms: 8.57813
+  type: 'test'
+  ...
+# Subtest: an order made here is never said to be on its way when nobody has said it was sent
+ok 191 - an order made here is never said to be on its way when nobody has said it was sent
+  ---
+  duration_ms: 7.534722
+  type: 'test'
+  ...
+# Subtest: two days running, each on its own number, are two sales and two deliveries
+ok 192 - two days running, each on its own number, are two sales and two deliveries
+  ---
+  duration_ms: 15.151327
+  type: 'test'
+  ...
+# Subtest: a bill weeks after the goods were marked in, or one at the month's end for all of them, brings nothing more
+ok 193 - a bill weeks after the goods were marked in, or one at the month's end for all of them, brings nothing more
+  ---
+  duration_ms: 26.154261
+  type: 'test'
+  ...
+# Subtest: a bill dated just before an order was placed is another's where a later one fits the order
+ok 194 - a bill dated just before an order was placed is another's where a later one fits the order
+  ---
+  duration_ms: 7.461546
+  type: 'test'
+  ...
+# Subtest: an empty shelf is never said to last while an order is due, a day or two late, or only billed
+ok 195 - an empty shelf is never said to last while an order is due, a day or two late, or only billed
+  ---
+  duration_ms: 15.44792
+  type: 'test'
+  ...
+# Subtest: order again on an overdue order made here opens with a number
+ok 196 - order again on an overdue order made here opens with a number
+  ---
+  duration_ms: 8.628564
+  type: 'test'
+  ...
+# Subtest: what the files don't hold gives no quantity, and says what is missing
+ok 197 - what the files don't hold gives no quantity, and says what is missing
+  ---
+  duration_ms: 21.755022
+  type: 'test'
+  ...
+# Subtest: two counts are not one: on two days, or twice on one, it is asked
+ok 198 - two counts are not one: on two days, or twice on one, it is asked
+  ---
+  duration_ms: 10.626091
+  type: 'test'
+  ...
+# Subtest: a pack of part of a unit gives a number the order takes
+ok 199 - a pack of part of a unit gives a number the order takes
+  ---
+  duration_ms: 105.978818
+  type: 'test'
+  ...
+# Subtest: a credit between money and goods is said as a guess, at 80% and at 45%
+ok 200 - a credit between money and goods is said as a guess, at 80% and at 45%
+  ---
+  duration_ms: 7.04594
+  type: 'test'
+  ...
+# Subtest: Today's first line counts who is behind as the cards under it do
+ok 201 - Today's first line counts who is behind as the cards under it do
+  ---
+  duration_ms: 69.087547
+  type: 'test'
+  ...
+# Subtest: a season the numbers leave out is said once on the card, and an item left off for it is named
+ok 202 - a season the numbers leave out is said once on the card, and an item left off for it is named
+  ---
+  duration_ms: 12.711243
+  type: 'test'
+  ...
+# Subtest: sales over 14 days old give no quantity anywhere: what looked low stays in view, and the file's age and what to send are said once
+ok 203 - sales over 14 days old give no quantity anywhere: what looked low stays in view, and the file's age and what to send are said once
+  ---
+  duration_ms: 15.216209
+  type: 'test'
+  ...
+# Subtest: a doubt that would not change the order is not on its line, and one seldom so is in how the number was worked out, as every line has
+ok 204 - a doubt that would not change the order is not on its line, and one seldom so is in how the number was worked out, as every line has
+  ---
+  duration_ms: 11.127928
+  type: 'test'
+  ...
+# Subtest: a new item whose one sale has a credit that may be only money is asked about, not left out as selling nothing
+ok 205 - a new item whose one sale has a credit that may be only money is asked about, not left out as selling nothing
+  ---
+  duration_ms: 3.408962
+  type: 'test'
+  ...
+# Subtest: an order dated years ahead by mistake leaves too few to tell how often they are ordered from, and their lines say so
+ok 206 - an order dated years ahead by mistake leaves too few to tell how often they are ordered from, and their lines say so
+  ---
+  duration_ms: 6.07109
+  type: 'test'
+  ...
+# Subtest: a supplier who bills once a month, or several deliveries at a time, is asked what is on its way where no orders are kept, and then has a number
+ok 207 - a supplier who bills once a month, or several deliveries at a time, is asked what is on its way where no orders are kept, and then has a number
+  ---
+  duration_ms: 37.137289
+  type: 'test'
+  ...
+# Subtest: two overdue orders of one item are one line with one button, and several lines dated ahead are said in one sentence
+ok 208 - two overdue orders of one item are one line with one button, and several lines dated ahead are said in one sentence
+  ---
+  duration_ms: 10.959965
+  type: 'test'
+  ...
+# Subtest: ten steps: what they have, keep it, then the value in three acts (mapped, built, better), who does it, trust, what they get, the close
+ok 209 - ten steps: what they have, keep it, then the value in three acts (mapped, built, better), who does it, trust, what they get, the close
+  ---
+  duration_ms: 27.975019
+  type: 'test'
+  ...
+# Subtest: the old offer is gone: no dollar finding, no leak list, on any screen, line or answer
+ok 210 - the old offer is gone: no dollar finding, no leak list, on any screen, line or answer
+  ---
+  duration_ms: 10.083429
+  type: 'test'
+  ...
+# Subtest: no sample company on the shared window: a count shows only from the file they sent
+ok 211 - no sample company on the shared window: a count shows only from the file they sent
+  ---
+  duration_ms: 6.521111
+  type: 'test'
+  ...
+# Subtest: Hubris makes no move of its own: what it builds is theirs to keep, and a note goes only on their tap
+ok 212 - Hubris makes no move of its own: what it builds is theirs to keep, and a note goes only on their tap
+  ---
+  duration_ms: 3.039853
+  type: 'test'
+  ...
+# Subtest: the script's lines are filled from what was typed and found, and fall back when a figure is missing
+ok 213 - the script's lines are filled from what was typed and found, and fall back when a figure is missing
+  ---
+  duration_ms: 2.090111
+  type: 'test'
+  ...
+# Subtest: what skeptics say at each screen, with the answer, for any closer on the team (the training manual, section 5)
+ok 214 - what skeptics say at each screen, with the answer, for any closer on the team (the training manual, section 5)
+  ---
+  duration_ms: 1.502514
+  type: 'test'
+  ...
+# Subtest: the terms as they stand: one monthly fee, no contract, and no pay-only-when-proven left anywhere in the demo
+ok 215 - the terms as they stand: one monthly fee, no contract, and no pay-only-when-proven left anywhere in the demo
+  ---
+  duration_ms: 2.226124
+  type: 'test'
+  ...
+# Subtest: the workspace frame: their business in the bar, a tab for each thing opened, Back and Next a finger can press
+ok 216 - the workspace frame: their business in the bar, a tab for each thing opened, Back and Next a finger can press
+  ---
+  duration_ms: 4.993078
+  type: 'test'
+  ...
+# Subtest: the open and discovery: their workspace, filling as they talk, and what each gap becomes on their map
+ok 217 - the open and discovery: their workspace, filling as they talk, and what each gap becomes on their map
+  ---
+  duration_ms: 1.368554
+  type: 'test'
+  ...
+# Subtest: keep what you have: their tool by name, kept; what we add, never that it's bad
+ok 218 - keep what you have: their tool by name, kept; what we add, never that it's bad
+  ---
+  duration_ms: 0.88988
+  type: 'test'
+  ...
+# Subtest: act one: their business mapped, and a customer opened, each as the ontology has it, counted only from their file
+ok 219 - act one: their business mapped, and a customer opened, each as the ontology has it, counted only from their file
+  ---
+  duration_ms: 1.083091
+  type: 'test'
+  ...
+# Subtest: act two: what they asked for, built on their map, two ways, by the rules that propose it the first morning
+ok 220 - act two: what they asked for, built on their map, two ways, by the rules that propose it the first morning
+  ---
+  duration_ms: 1.343608
+  type: 'test'
+  ...
+# Subtest: act three: every business makes Hubris better, by what it learns, never by what's in anyone's files
+ok 221 - act three: every business makes Hubris better, by what it learns, never by what's in anyone's files
+  ---
+  duration_ms: 0.380249
+  type: 'test'
+  ...
+# Subtest: what an engineer is, why they can trust it, everything they get stacked one at a time, and the close, with no price
+ok 222 - what an engineer is, why they can trust it, everything they get stacked one at a time, and the close, with no price
+  ---
+  duration_ms: 1.851285
+  type: 'test'
+  ...
+# Subtest: their words become a list by the rules that propose it on their own file
+ok 223 - their words become a list by the rules that propose it on their own file
+  ---
+  duration_ms: 0.521994
+  type: 'test'
+  ...
+# Subtest: the presenter: the steps with the current one marked, the minutes, the line, who it's for, the discovery fields
+ok 224 - the presenter: the steps with the current one marked, the minutes, the line, who it's for, the discovery fields
+  ---
+  duration_ms: 0.953289
+  type: 'test'
+  ...
+# Subtest: hubricon.com/demo: no sign-in, both windows on the arrow keys, typing reaches the shared screen
+ok 225 - hubricon.com/demo: no sign-in, both windows on the arrow keys, typing reaches the shared screen
+  ---
+  duration_ms: 0.559364
+  type: 'test'
+  ...
+# Subtest: the discovery answers are kept for the demos room, and only answers to these questions
+ok 226 - the discovery answers are kept for the demos room, and only answers to these questions
+  ---
+  duration_ms: 22.577386
+  type: 'test'
+  ...
+# Subtest: no price on any screen: the rep says it at the close, and the payment page is the first place it is written
+ok 227 - no price on any screen: the rep says it at the close, and the payment page is the first place it is written
+  ---
+  duration_ms: 7.552095
+  type: 'test'
+  ...
+# Subtest: a new prospect's demo never opens on the last one's words; the same address keeps its place
+ok 228 - a new prospect's demo never opens on the last one's words; the same address keeps its place
+  ---
+  duration_ms: 0.272549
+  type: 'test'
+  ...
+# Subtest: each kind is read into the ontology's fields, with the sheet's lines
+ok 229 - each kind is read into the ontology's fields, with the sheet's lines
+  ---
+  duration_ms: 8.12845
+  type: 'test'
+  ...
+# Subtest: a sheet without what a kind needs is asked for it by name
+ok 230 - a sheet without what a kind needs is asked for it by name
+  ---
+  duration_ms: 0.522465
+  type: 'test'
+  ...
+# Subtest: the kind a sheet fits is read off its headers
+ok 231 - the kind a sheet fits is read off its headers
+  ---
+  duration_ms: 1.381618
+  type: 'test'
+  ...
+# Subtest: at most MAX_ROWS of a kind, and it says so
+ok 232 - at most MAX_ROWS of a kind, and it says so
+  ---
+  duration_ms: 5.232869
+  type: 'test'
+  ...
+# Subtest: a manager can't take out what the owner sent, in a pile or alone, and nothing leaves
+ok 233 - a manager can't take out what the owner sent, in a pile or alone, and nothing leaves
+  ---
+  duration_ms: 4629.348945
+  type: 'test'
+  ...
+# Subtest: a sheet for a list of their own is the owner's to take out as well, and can be put back
+ok 234 - a sheet for a list of their own is the owner's to take out as well, and can be put back
+  ---
+  duration_ms: 4759.748685
+  type: 'test'
+  ...
+# Subtest: a manager takes out what they sent themselves, and the owner sees who did it and can put it back
+ok 235 - a manager takes out what they sent themselves, and the owner sees who did it and can put it back
+  ---
+  duration_ms: 3373.709013
+  type: 'test'
+  ...
+# Subtest: put back, everything is as it was to the last line, and it was written down who and when
+ok 236 - put back, everything is as it was to the last line, and it was written down who and when
+  ---
+  duration_ms: 3663.699037
+  type: 'test'
+  ...
+# Subtest: put back after a newer file came in, both are there and nothing twice
+ok 237 - put back after a newer file came in, both are there and nothing twice
+  ---
+  duration_ms: 3506.004914
+  type: 'test'
+  ...
+# Subtest: one file sent alone can be put back too
+ok 238 - one file sent alone can be put back too
+  ---
+  duration_ms: 4212.278604
+  type: 'test'
+  ...
+# Subtest: nine files in, then a tenth, then a list of their own: the count is of every file that is in
+ok 239 - nine files in, then a tenth, then a list of their own: the count is of every file that is in
+  ---
+  duration_ms: 3842.040671
+  type: 'test'
+  ...
+# Subtest: what is kept to be put back stays small enough to read with every screen, and the newest is never the one let go
+ok 240 - what is kept to be put back stays small enough to read with every screen, and the newest is never the one let go
+  ---
+  duration_ms: 1.795391
+  type: 'test'
+  ...
+# Subtest: the words before the press say how many, what stops showing and what is kept; whose a file is
+ok 241 - the words before the press say how many, what stops showing and what is kept; whose a file is
+  ---
+  duration_ms: 0.775137
+  type: 'test'
+  ...
+# Subtest: the drop zone reads an invoice export first, and names its four columns when it can't
+ok 242 - the drop zone reads an invoice export first, and names its four columns when it can't
+  ---
+  duration_ms: 181.857186
+  type: 'test'
+  ...
+# Subtest: what the invoices hold: counts and two dates, and no figure in dollars
+ok 243 - what the invoices hold: counts and two dates, and no figure in dollars
+  ---
+  duration_ms: 651.995535
+  type: 'test'
+  ...
+# Subtest: what a booking keeps reads back unchanged, and anything else is dropped
+ok 244 - what a booking keeps reads back unchanged, and anything else is dropped
+  ---
+  duration_ms: 321.692372
+  type: 'test'
+  ...
+# Subtest: what Hagen hears of a drop: counts only, and a number only with the box ticked
+ok 245 - what Hagen hears of a drop: counts only, and a number only with the box ticked
+  ---
+  duration_ms: 183.839315
+  type: 'test'
+  ...
+# Subtest: a drop reaches Hagen at once, opens in the private page, and carries the text for him to send
+ok 246 - a drop reaches Hagen at once, opens in the private page, and carries the text for him to send
+  ---
+  duration_ms: 188.676664
+  type: 'test'
+  ...
+# Subtest: the page: the found band and every control its script reads
+ok 247 - the page: the found band and every control its script reads
+  ---
+  duration_ms: 0.887226
+  type: 'test'
+  ...
+# Subtest: nothing changed: the kept Home is the one that would be worked out, and the files aren't read
+ok 248 - nothing changed: the kept Home is the one that would be worked out, and the files aren't read
+  ---
+  duration_ms: 6295.933404
+  type: 'test'
+  ...
+# Subtest: anything the owner sends, keeps or says is on the next look
+ok 249 - anything the owner sends, keeps or says is on the next look
+  ---
+  duration_ms: 20137.302415
+  type: 'test'
+  ...
+# Subtest: the hour changes only the greeting, and a new day is worked out again
+ok 250 - the hour changes only the greeting, and a new day is worked out again
+  ---
+  duration_ms: 9436.826208
+  type: 'test'
+  ...
+# Subtest: each person has their own, and a changed name or role is never shown the old one
+ok 251 - each person has their own, and a changed name or role is never shown the old one
+  ---
+  duration_ms: 10200.99155
+  type: 'test'
+  ...
+# Subtest: what waits beside the files is on the next look: a proposal, a draft, a broken run
+ok 252 - what waits beside the files is on the next look: a proposal, a draft, a broken run
+  ---
+  duration_ms: 10193.730306
+  type: 'test'
+  ...
+# Subtest: a save that lands while Home is worked out is never hidden by it
+ok 253 - a save that lands while Home is worked out is never hidden by it
+  ---
+  duration_ms: 2355.391194
+  type: 'test'
+  ...
+# Subtest: every thing Home is made from is in the key, whatever order it comes back in
+ok 254 - every thing Home is made from is in the key, whatever order it comes back in
+  ---
+  duration_ms: 7.930477
+  type: 'test'
+  ...
+# Subtest: only the owner's own look counts as one, never the hourly pass
+ok 255 - only the owner's own look counts as one, never the hourly pass
+  ---
+  duration_ms: 1394.120213
+  type: 'test'
+  ...
+# Subtest: a screen made across midnight is of neither day, so it is not kept
+ok 256 - a screen made across midnight is of neither day, so it is not kept
+  ---
+  duration_ms: 1261.545377
+  type: 'test'
+  ...
+# Subtest: which save this is counts every kind of file and the owner's own lists, in memory and in the database
+ok 257 - which save this is counts every kind of file and the owner's own lists, in memory and in the database
+  ---
+  duration_ms: 74.134555
+  type: 'test'
+  ...
+# Subtest: a kept screen that is damaged is worked out again
+ok 258 - a kept screen that is damaged is worked out again
+  ---
+  duration_ms: 16420.326993
+  type: 'test'
+  ...
+# Subtest: another release works it out again
+ok 259 - another release works it out again
+  ---
+  duration_ms: 21.719079
+  type: 'test'
+  ...
+# Subtest: the hourly pass has it ready before the first look of the day, and forgets who stopped looking
+ok 260 - the hourly pass has it ready before the first look of the day, and forgets who stopped looking
+  ---
+  duration_ms: 5093.021695
+  type: 'test'
+  ...
+# Subtest: a copy that can't be read or kept never stops the screen, and a small business keeps none
+ok 261 - a copy that can't be read or kept never stops the screen, and a small business keeps none
+  ---
+  duration_ms: 3898.465759
+  type: 'test'
+  ...
+# Subtest: in the database: with the table, without it, and never another business's
+ok 262 - in the database: with the table, without it, and never another business's
+  ---
+  duration_ms: 2.056988
+  type: 'test'
+  ...
+# Subtest: someone with no Home to make is not counted as ready
+ok 263 - someone with no Home to make is not counted as ready
+  ---
+  duration_ms: 0.290071
+  type: 'test'
+  ...
+# Subtest: a: who bought an item in the last N days, and who has none of it in over N days
+ok 264 - a: who bought an item in the last N days, and who has none of it in over N days
+  ---
+  duration_ms: 253.974211
+  type: 'test'
+  ...
+# Subtest: a: who ordered in the last N days, who has no order in over N, and whose first order came in it
+ok 265 - a: who ordered in the last N days, who has no order in over N, and whose first order came in it
+  ---
+  duration_ms: 485.051254
+  type: 'test'
+  ...
+# Subtest: a: best sellers, slowest sellers and biggest customers of the last N days, and what has not sold in over N
+ok 266 - a: best sellers, slowest sellers and biggest customers of the last N days, and what has not sold in over N
+  ---
+  duration_ms: 428.939979
+  type: 'test'
+  ...
+# Subtest: a: over N days past due, and over N days to pay
+ok 267 - a: over N days past due, and over N days to pay
+  ---
+  duration_ms: 9.124327
+  type: 'test'
+  ...
+# Subtest: a: the search box counts the customers their invoices do
+ok 268 - a: the search box counts the customers their invoices do
+  ---
+  duration_ms: 96.77795
+  type: 'test'
+  ...
+# Subtest: c: who bought an item in the last N days, and who has none of it in over N days
+ok 269 - c: who bought an item in the last N days, and who has none of it in over N days
+  ---
+  duration_ms: 88.186237
+  type: 'test'
+  ...
+# Subtest: c: who ordered in the last N days, who has no order in over N, and whose first order came in it
+ok 270 - c: who ordered in the last N days, who has no order in over N, and whose first order came in it
+  ---
+  duration_ms: 174.955175
+  type: 'test'
+  ...
+# Subtest: c: best sellers, slowest sellers and biggest customers of the last N days, and what has not sold in over N
+ok 271 - c: best sellers, slowest sellers and biggest customers of the last N days, and what has not sold in over N
+  ---
+  duration_ms: 143.821291
+  type: 'test'
+  ...
+# Subtest: c: over N days past due, and over N days to pay
+ok 272 - c: over N days past due, and over N days to pay
+  ---
+  duration_ms: 4.323158
+  type: 'test'
+  ...
+# Subtest: c: the search box counts the customers their invoices do
+ok 273 - c: the search box counts the customers their invoices do
+  ---
+  duration_ms: 36.800444
+  type: 'test'
+  ...
+# Subtest: one place says what "in the last N days" is, and no list says it any other way
+ok 274 - one place says what "in the last N days" is, and no list says it any other way
+  ---
+  duration_ms: 5.249065
+  type: 'test'
+  ...
+# Subtest: a print shop: an invoice that falls due after the last day in the files is not called late, whatever day it is today
+ok 275 - a print shop: an invoice that falls due after the last day in the files is not called late, whatever day it is today
+  ---
+  duration_ms: 72.416388
+  type: 'test'
+  ...
+# Subtest: a print shop: a list of open invoices dated later than the sales is counted to its own day
+ok 276 - a print shop: a list of open invoices dated later than the sales is counted to its own day
+  ---
+  duration_ms: 3.407569
+  type: 'test'
+  ...
+# Subtest: a print shop: sales that came after the list say nothing of whether what is on it was paid since
+ok 277 - a print shop: sales that came after the list say nothing of whether what is on it was paid since
+  ---
+  duration_ms: 19.650591
+  type: 'test'
+  ...
+# Subtest: a print shop: one who always pays at 31 days, and whose oldest has waited 25, is past due and not behind
+ok 278 - a print shop: one who always pays at 31 days, and whose oldest has waited 25, is past due and not behind
+  ---
+  duration_ms: 32.858137
+  type: 'test'
+  ...
+# Subtest: a dairy supplier: an invoice that falls due after the last day in the files is not called late, whatever day it is today
+ok 279 - a dairy supplier: an invoice that falls due after the last day in the files is not called late, whatever day it is today
+  ---
+  duration_ms: 13.935015
+  type: 'test'
+  ...
+# Subtest: a dairy supplier: a list of open invoices dated later than the sales is counted to its own day
+ok 280 - a dairy supplier: a list of open invoices dated later than the sales is counted to its own day
+  ---
+  duration_ms: 1.918129
+  type: 'test'
+  ...
+# Subtest: a dairy supplier: sales that came after the list say nothing of whether what is on it was paid since
+ok 281 - a dairy supplier: sales that came after the list say nothing of whether what is on it was paid since
+  ---
+  duration_ms: 10.904279
+  type: 'test'
+  ...
+# Subtest: a dairy supplier: one who always pays at 31 days, and whose oldest has waited 25, is past due and not behind
+ok 282 - a dairy supplier: one who always pays at 31 days, and whose oldest has waited 25, is past due and not behind
+  ---
+  duration_ms: 28.408242
+  type: 'test'
+  ...
+# Subtest: every number in a name we give is moved with the rule, whatever the list
+ok 283 - every number in a name we give is moved with the rule, whatever the list
+  ---
+  duration_ms: 999.870656
+  type: 'test'
+  ...
+# Subtest: a name follows what it says and nothing else
+ok 284 - a name follows what it says and nothing else
+  ---
+  duration_ms: 21.261854
+  type: 'test'
+  ...
+# Subtest: changed in Build, a name of ours follows; one of theirs is said and offered, and all that hangs on the name comes along
+ok 285 - changed in Build, a name of ours follows; one of theirs is said and offered, and all that hangs on the name comes along
+  ---
+  duration_ms: 16963.78387
+  type: 'test'
+  ...
+# Subtest: what is kept by a list's name goes with it
+ok 286 - what is kept by a list's name goes with it
+  ---
+  duration_ms: 0.617592
+  type: 'test'
+  ...
+# Subtest: map: every kind with its count, links and actions, and the interfaces
+ok 287 - map: every kind with its count, links and actions, and the interfaces
+  ---
+  duration_ms: 1056.788787
+  type: 'test'
+  ...
+# Subtest: map offers no way to compose a list or a tool: that is not something an owner is given any more
+ok 288 - map offers no way to compose a list or a tool: that is not something an owner is given any more
+  ---
+  duration_ms: 587.099802
+  type: 'test'
+  ...
+# Subtest: objects: a page at a time, every thing once, and what is left said
+ok 289 - objects: a page at a time, every thing once, and what is left said
+  ---
+  duration_ms: 1639.901816
+  type: 'test'
+  ...
+# Subtest: objects: a name or key that matches nothing answers up to three near ones, and none where nothing is near
+ok 290 - objects: a name or key that matches nothing answers up to three near ones, and none where nothing is near
+  ---
+  duration_ms: 1396.779664
+  type: 'test'
+  ...
+# Subtest: objects: a date in where is a day, today, or days ago, counted from the files' last day
+ok 291 - objects: a date in where is a day, today, or days ago, counted from the files' last day
+  ---
+  duration_ms: 3306.966598
+  type: 'test'
+  ...
+# Subtest: objects: find by name, walk a link, filter and sort; one thing in full with its lines and its page
+ok 292 - objects: find by name, walk a link, filter and sort; one thing in full with its lines and its page
+  ---
+  duration_ms: 1587.814461
+  type: 'test'
+  ...
+# Subtest: act: checked against the map, never written; what is wrong said plainly
+ok 293 - act: checked against the map, never written; what is wrong said plainly
+  ---
+  duration_ms: 802.870904
+  type: 'test'
+  ...
+# Subtest: one client never reads another's map
+ok 294 - one client never reads another's map
+  ---
+  duration_ms: 230.995807
+  type: 'test'
+  ...
+# Subtest: one thing asked for by its key gives every figure the map holds of it, in the words too: some LLMs read those alone
+ok 295 - one thing asked for by its key gives every figure the map holds of it, in the words too: some LLMs read those alone
+  ---
+  duration_ms: 302.284713
+  type: 'test'
+  ...
+# Subtest: no key: 401 with a Bearer challenge and how to sign in
+ok 296 - no key: 401 with a Bearer challenge and how to sign in
+  ---
+  duration_ms: 57.40066
+  type: 'test'
+  ...
+# Subtest: something that is not a Hubricon key never reaches the database
+ok 297 - something that is not a Hubricon key never reaches the database
+  ---
+  duration_ms: 0.935807
+  type: 'test'
+  ...
+# Subtest: a revoked, replaced or expired key: 401, and it says how to get a new one
+ok 298 - a revoked, replaced or expired key: 401, and it says how to get a new one
+  ---
+  duration_ms: 2.287318
+  type: 'test'
+  ...
+# Subtest: the key works in the header and in the link, the same way
+ok 299 - the key works in the header and in the link, the same way
+  ---
+  duration_ms: 4.053494
+  type: 'test'
+  ...
+# Subtest: the database sees the key's hash, the method and the tool's name: never the key, never the arguments
+ok 300 - the database sees the key's hash, the method and the tool's name: never the key, never the arguments
+  ---
+  duration_ms: 879.798122
+  type: 'test'
+  ...
+# Subtest: a plan that is not running (churned, declined): 403, the connector is off, and the export is still theirs
+ok 301 - a plan that is not running (churned, declined): 403, the connector is off, and the export is still theirs
+  ---
+  duration_ms: 1975.688755
+  type: 'test'
+  ...
+# Subtest: one address rotating made-up keys is stopped before the database is asked
+ok 302 - one address rotating made-up keys is stopped before the database is asked
+  ---
+  duration_ms: 2.214994
+  type: 'test'
+  ...
+# Subtest: before the migration, or without a database, it says it is not switched on: 503
+ok 303 - before the migration, or without a database, it says it is not switched on: 503
+  ---
+  duration_ms: 1.2321
+  type: 'test'
+  ...
+# Subtest: more than the limit on one key: 429 with Retry-After, and other keys are untouched
+ok 304 - more than the limit on one key: 429 with Retry-After, and other keys are untouched
+  ---
+  duration_ms: 3.125302
+  type: 'test'
+  ...
+# Subtest: a bad MCP-Protocol-Version is refused; a good one shapes the answer
+ok 305 - a bad MCP-Protocol-Version is refused; a good one shapes the answer
+  ---
+  duration_ms: 938.093611
+  type: 'test'
+  ...
+# Subtest: one client's words never reach another client's answers, whichever of its blocks asks
+ok 306 - one client's words never reach another client's answers, whichever of its blocks asks
+  ---
+  duration_ms: 3836.877259
+  type: 'test'
+  ...
+# Subtest: when the files cannot be read the AI is told plainly, and the log gets the reason without the arguments
+ok 307 - when the files cannot be read the AI is told plainly, and the log gets the reason without the arguments
+  ---
+  duration_ms: 1.216039
+  type: 'test'
+  ...
+# Subtest: a query that names a field the table does not have is refused, plainly, and never written to the log
+ok 308 - a query that names a field the table does not have is refused, plainly, and never written to the log
+  ---
+  duration_ms: 1.024181
+  type: 'test'
+  ...
+# Subtest: a whole session the way an assistant runs one: initialize, initialized, list, call
+ok 309 - a whole session the way an assistant runs one: initialize, initialized, list, call
+  ---
+  duration_ms: 3.116706
+  type: 'test'
+  ...
+# Subtest: the Meet's file link: sealed, so the id never shows, and it opens back to that Meet
+ok 310 - the Meet's file link: sealed, so the id never shows, and it opens back to that Meet
+  ---
+  duration_ms: 5.537985
+  type: 'test'
+  ...
+# Subtest: a forged, changed or expired token is ignored
+ok 311 - a forged, changed or expired token is ignored
+  ---
+  duration_ms: 1.707547
+  type: 'test'
+  ...
+# Subtest: the text Hagen sends carries the Meet's own link; without a secret, the bare /start as before
+ok 312 - the text Hagen sends carries the Meet's own link; without a secret, the bare /start as before
+  ---
+  duration_ms: 2.560198
+  type: 'test'
+  ...
+# Subtest: a file dropped on the Meet's link puts its figures on that Meet, on no other, and its demo shows them as theirs
+ok 313 - a file dropped on the Meet's link puts its figures on that Meet, on no other, and its demo shows them as theirs
+  ---
+  duration_ms: 599.686871
+  type: 'test'
+  ...
+# Subtest: /start without a Meet's link sends what it sent before
+ok 314 - /start without a Meet's link sends what it sent before
+  ---
+  duration_ms: 371.446928
+  type: 'test'
+  ...
+# Subtest: a board has a column for each value the owner set up, in their order, empty ones too, and one for no value
+ok 315 - a board has a column for each value the owner set up, in their order, empty ones too, and one for no value
+  ---
+  duration_ms: 8.364319
+  type: 'test'
+  ...
+# Subtest: a job is finished and a quote is won or lost by its own action, and what its guardrail refuses is not offered
+ok 316 - a job is finished and a quote is won or lost by its own action, and what its guardrail refuses is not offered
+  ---
+  duration_ms: 1.802714
+  type: 'test'
+  ...
+# Subtest: what a file says is not moved, and the board says so; what no file can say is
+ok 317 - what a file says is not moved, and the board says so; what no file can say is
+  ---
+  duration_ms: 7.92541
+  type: 'test'
+  ...
+# Subtest: a board by a word nobody listed shows the most used, and the rest together, so it adds up to the set
+ok 318 - a board by a word nobody listed shows the most used, and the rest together, so it adds up to the set
+  ---
+  duration_ms: 2.537325
+  type: 'test'
+  ...
+# Subtest: a calendar is whole weeks of a month or one week, with what has no day beside it
+ok 319 - a calendar is whole weeks of a month or one week, with what has no day beside it
+  ---
+  duration_ms: 5.445262
+  type: 'test'
+  ...
+# Subtest: what a builder gets wrong is said in words they can act on, and a good one is said in the owner's
+ok 320 - what a builder gets wrong is said in words they can act on, and a good one is said in the owner's
+  ---
+  duration_ms: 1.485492
+  type: 'test'
+  ...
+# Subtest: a tool that is only a board can be kept: Today shows what is on it, less what is finished
+ok 321 - a tool that is only a board can be kept: Today shows what is on it, less what is finished
+  ---
+  duration_ms: 6.374986
+  type: 'test'
+  ...
+# Subtest: a move of a machine is an edit: kept on it, in the log with what it was, and put back the same way
+ok 322 - a move of a machine is an edit: kept on it, in the log with what it was, and put back the same way
+  ---
+  duration_ms: 6.997368
+  type: 'test'
+  ...
+# Subtest: a thing given its first value goes back to none, and a day can be taken off
+ok 323 - a thing given its first value goes back to none, and a day can be taken off
+  ---
+  duration_ms: 10.505314
+  type: 'test'
+  ...
+# Subtest: a job finished by a move is done that day; put back it is open, and put back again it has the day and order it had
+ok 324 - a job finished by a move is done that day; put back it is open, and put back again it has the day and order it had
+  ---
+  duration_ms: 6.587543
+  type: 'test'
+  ...
+# Subtest: a card somebody else moved since is never moved over, and nonsense moves nothing
+ok 325 - a card somebody else moved since is never moved over, and nonsense moves nothing
+  ---
+  duration_ms: 1.319202
+  type: 'test'
+  ...
+# Subtest: each role moves what its actions let it, sees no figure held back from it, and is told who can
+ok 326 - each role moves what its actions let it, sees no figure held back from it, and is told who can
+  ---
+  duration_ms: 7.608509
+  type: 'test'
+  ...
+# Subtest: every kind of the business's own has its views on its page, and the screen says each move without a drag
+ok 327 - every kind of the business's own has its views on its page, and the screen says each move without a drag
+  ---
+  duration_ms: 22.551503
+  type: 'test'
+  ...
+# Subtest: a value of the owner's laid over a file's is taken off again by its way back, never written down as theirs
+ok 328 - a value of the owner's laid over a file's is taken off again by its way back, never written down as theirs
+  ---
+  duration_ms: 6.207955
+  type: 'test'
+  ...
+# Subtest: put back, a job has just what it had, and of two with one name neither is guessed at
+ok 329 - put back, a job has just what it had, and of two with one name neither is guessed at
+  ---
+  duration_ms: 4.283834
+  type: 'test'
+  ...
+# Subtest: a job past its day and still open is late, on its card, over its column and on the calendar, and nowhere its day is hidden
+ok 330 - a job past its day and still open is late, on its card, over its column and on the calendar, and nowhere its day is hidden
+  ---
+  duration_ms: 2.329628
+  type: 'test'
+  ...
+# Subtest: kept, a calendar of jobs is what is still to do, each by its own name; the day they were done is the done ones
+ok 331 - kept, a calendar of jobs is what is still to do, each by its own name; the day they were done is the done ones
+  ---
+  duration_ms: 2.469178
+  type: 'test'
+  ...
+# Subtest: a choice said twice is one column
+ok 332 - a choice said twice is one column
+  ---
+  duration_ms: 0.297415
+  type: 'test'
+  ...
+# Subtest: asked as the app asks: kept, logged under who moved it, two at once both kept, and one overtaken refused
+ok 333 - asked as the app asks: kept, logged under who moved it, two at once both kept, and one overtaken refused
+  ---
+  duration_ms: 78.25487
+  type: 'test'
+  ...
+# Subtest: a view kept from its page is a list in Build, opened with its calendar turned where it was left
+ok 334 - a view kept from its page is a list in Build, opened with its calendar turned where it was left
+  ---
+  duration_ms: 76.122834
+  type: 'test'
+  ...
+# Subtest: a board the owner keeps can be changed by hand and stays a board, and nothing moves in the look at it
+ok 335 - a board the owner keeps can be changed by hand and stays a board, and nothing moves in the look at it
+  ---
+  duration_ms: 13.673877
+  type: 'test'
+  ...
+# Subtest: a short form of a name may be it; two different names are not
+ok 336 - a short form of a name may be it; two different names are not
+  ---
+  duration_ms: 5.135463
+  type: 'test'
+  ...
+# Subtest: the map: every kind down the side, each one with something in it drawn, each link in use a line with its word, and the rest said to be missing
+ok 337 - the map: every kind down the side, each one with something in it drawn, each link in use a line with its word, and the rest said to be missing
+  ---
+  duration_ms: 415.581953
+  type: 'test'
+  ...
+# Subtest: no box of the drawing covers another, and no word covers a box or another word
+ok 338 - no box of the drawing covers another, and no word covers a box or another word
+  ---
+  duration_ms: 66.071805
+  type: 'test'
+  ...
+# Subtest: a line runs into the box it is for and behind no other, however full the drawing is
+ok 339 - a line runs into the box it is for and behind no other, however full the drawing is
+  ---
+  duration_ms: 3391.402182
+  type: 'test'
+  ...
+# Subtest: a column of their own that nobody has described is its name, not "its" and the name again
+ok 340 - a column of their own that nobody has described is its name, not "its" and the name again
+  ---
+  duration_ms: 62.735764
+  type: 'test'
+  ...
+# Subtest: one kind's page: its properties with the one that names it, its actions, its links with their counts
+ok 341 - one kind's page: its properties with the one that names it, its actions, its links with their counts
+  ---
+  duration_ms: 8.858832
+  type: 'test'
+  ...
+# Subtest: one thing's own page: its properties, where it comes from, its actions, and every linked kind newest first
+ok 342 - one thing's own page: its properties, where it comes from, its actions, and every linked kind newest first
+  ---
+  duration_ms: 20.665705
+  type: 'test'
+  ...
+# Subtest: one thing's page shows where it comes from: the lines of the owner's own file, newest first
+ok 343 - one thing's page shows where it comes from: the lines of the owner's own file, newest first
+  ---
+  duration_ms: 7.37325
+  type: 'test'
+  ...
+# Subtest: a thing read from the owner's sheet says which sheet and line it came from
+ok 344 - a thing read from the owner's sheet says which sheet and line it came from
+  ---
+  duration_ms: 4.18494
+  type: 'test'
+  ...
+# Subtest: on a phone: every value wears its column's name, and what folds is in the page once
+ok 345 - on a phone: every value wears its column's name, and what folds is in the page once
+  ---
+  duration_ms: 6.839374
+  type: 'test'
+  ...
+# Subtest: every box of the drawing is a link to its kind, named for a screen reader
+ok 346 - every box of the drawing is a link to its kind, named for a screen reader
+  ---
+  duration_ms: 39.919215
+  type: 'test'
+  ...
+# Subtest: a linked table that says only the page's own thing says the other side in its place, and opens it
+ok 347 - a linked table that says only the page's own thing says the other side in its place, and opens it
+  ---
+  duration_ms: 14.912168
+  type: 'test'
+  ...
+# Subtest: a table that stops short says how to see the rest, and that page shows every one
+ok 348 - a table that stops short says how to see the rest, and that page shows every one
+  ---
+  duration_ms: 25.329048
+  type: 'test'
+  ...
+# Subtest: a kind's list: dated ones newest first and whose each is, and all of them when asked
+ok 349 - a kind's list: dated ones newest first and whose each is, and all of them when asked
+  ---
+  duration_ms: 222.772221
+  type: 'test'
+  ...
+# Subtest: a line that goes round the last column, and its word, stand inside the drawing
+ok 350 - a line that goes round the last column, and its word, stand inside the drawing
+  ---
+  duration_ms: 689.199009
+  type: 'test'
+  ...
+# Subtest: numbered: the company is one where lines and orders differ
+ok 351 - numbered: the company is one where lines and orders differ
+  ---
+  duration_ms: 2.03078
+  type: 'test'
+  ...
+# Subtest: numbered: who buys it, who buys one and not another, who went quiet on it: each count, who is on it and the order they are in
+ok 352 - numbered: who buys it, who buys one and not another, who went quiet on it: each count, who is on it and the order they are in
+  ---
+  duration_ms: 471.515998
+  type: 'test'
+  ...
+# Subtest: numbered: orders in all, invoices past due, orders by month and what the search box says
+ok 353 - numbered: orders in all, invoices past due, orders by month and what the search box says
+  ---
+  duration_ms: 92.000531
+  type: 'test'
+  ...
+# Subtest: numbered: a price is on so many invoices, and purchase orders to come are orders
+ok 354 - numbered: a price is on so many invoices, and purchase orders to come are orders
+  ---
+  duration_ms: 10.875986
+  type: 'test'
+  ...
+# Subtest: numbered: what a count rests on is shown as many times as it counts
+ok 355 - numbered: what a count rests on is shown as many times as it counts
+  ---
+  duration_ms: 31.536471
+  type: 'test'
+  ...
+# Subtest: no invoice numbers: the company is one where lines and orders differ
+ok 356 - no invoice numbers: the company is one where lines and orders differ
+  ---
+  duration_ms: 0.610279
+  type: 'test'
+  ...
+# Subtest: no invoice numbers: who buys it, who buys one and not another, who went quiet on it: each count, who is on it and the order they are in
+ok 357 - no invoice numbers: who buys it, who buys one and not another, who went quiet on it: each count, who is on it and the order they are in
+  ---
+  duration_ms: 451.803282
+  type: 'test'
+  ...
+# Subtest: no invoice numbers: orders in all, invoices past due, orders by month and what the search box says
+ok 358 - no invoice numbers: orders in all, invoices past due, orders by month and what the search box says
+  ---
+  duration_ms: 47.792148
+  type: 'test'
+  ...
+# Subtest: no invoice numbers: a price is on so many invoices, and purchase orders to come are orders
+ok 359 - no invoice numbers: a price is on so many invoices, and purchase orders to come are orders
+  ---
+  duration_ms: 8.193711
+  type: 'test'
+  ...
+# Subtest: no invoice numbers: what a count rests on is shown as many times as it counts
+ok 360 - no invoice numbers: what a count rests on is shown as many times as it counts
+  ---
+  duration_ms: 16.856877
+  type: 'test'
+  ...
+# Subtest: how often: two sizes on one invoice are once, and two invoices in a day are twice
+ok 361 - how often: two sizes on one invoice are once, and two invoices in a day are twice
+  ---
+  duration_ms: 0.567288
+  type: 'test'
+  ...
+# Subtest: two sizes of an item under one name, asked for as an owner would, are counted by the order
+ok 362 - two sizes of an item under one name, asked for as an owner would, are counted by the order
+  ---
+  duration_ms: 788.929847
+  type: 'test'
+  ...
+# Subtest: a sentence about their own presses and molds becomes a list of them
+ok 363 - a sentence about their own presses and molds becomes a list of them
+  ---
+  duration_ms: 87.42625
+  type: 'test'
+  ...
+# Subtest: the list says the line it is drawn at, and the days it looks ahead
+ok 364 - the list says the line it is drawn at, and the days it looks ahead
+  ---
+  duration_ms: 9.462108
+  type: 'test'
+  ...
+# Subtest: what no list of them answers is left alone, and no list of customers is offered in its place
+ok 365 - what no list of them answers is left alone, and no list of customers is offered in its place
+  ---
+  duration_ms: 30.439946
+  type: 'test'
+  ...
+# Subtest: another business with no such kind hears none of it
+ok 366 - another business with no such kind hears none of it
+  ---
+  duration_ms: 0.287847
+  type: 'test'
+  ...
+# Subtest: kept from the gap box, it stands on Today and its gap reads built
+ok 367 - kept from the gap box, it stands on Today and its gap reads built
+  ---
+  duration_ms: 9.353455
+  type: 'test'
+  ...
+# Subtest: a thing of theirs goes by its own name, even where one of its properties is called job or item
+ok 368 - a thing of theirs goes by its own name, even where one of its properties is called job or item
+  ---
+  duration_ms: 2.324448
+  type: 'test'
+  ...
+# Subtest: words every object answers to, odd marks and long text are read, never a crash
+ok 369 - words every object answers to, odd marks and long text are read, never a crash
+  ---
+  duration_ms: 18.084138
+  type: 'test'
+  ...
+# Subtest: a calendar day moves on with the calendar
+ok 370 - a calendar day moves on with the calendar
+  ---
+  duration_ms: 7.64131
+  type: 'test'
+  ...
+# Subtest: a word the list does not use makes it unsure, and nothing is said about the word
+ok 371 - a word the list does not use makes it unsure, and nothing is said about the word
+  ---
+  duration_ms: 4.54395
+  type: 'test'
+  ...
+# Subtest: what they enter by hand goes out of date on the calendar, not by the last invoice
+ok 372 - what they enter by hand goes out of date on the calendar, not by the last invoice
+  ---
+  duration_ms: 10.531033
+  type: 'test'
+  ...
+# Subtest: a kept list moves on with the day, with no new file
+ok 373 - a kept list moves on with the day, with no new file
+  ---
+  duration_ms: 10.025418
+  type: 'test'
+  ...
+# Subtest: the day is the one where the business is, and the store around it is the same store
+ok 374 - the day is the one where the business is, and the store around it is the same store
+  ---
+  duration_ms: 0.833235
+  type: 'test'
+  ...
+# Subtest: a condition on what a thing is linked to is read there, from either end
+ok 375 - a condition on what a thing is linked to is read there, from either end
+  ---
+  duration_ms: 31.693355
+  type: 'test'
+  ...
+# Subtest: the first look is what the list found; the next says who came on and who left, and an unchanged one says nothing
+ok 376 - the first look is what the list found; the next says who came on and who left, and an unchanged one says nothing
+  ---
+  duration_ms: 18.341638
+  type: 'test'
+  ...
+# Subtest: news is told for a week, and never for a list before its first look, changed, or kept again
+ok 377 - news is told for a week, and never for a list before its first look, changed, or kept again
+  ---
+  duration_ms: 1.654307
+  type: 'test'
+  ...
+# Subtest: a list is set beside its own last day; one that needs a file, or is too long to hold whole, keeps what it held
+ok 378 - a list is set beside its own last day; one that needs a file, or is too long to hold whole, keeps what it held
+  ---
+  duration_ms: 18.713863
+  type: 'test'
+  ...
+# Subtest: a changed spelling is not somebody new, for a customer or an item, and a list by any name is held
+ok 379 - a changed spelling is not somebody new, for a customer or an item, and a list by any name is held
+  ---
+  duration_ms: 2.888621
+  type: 'test'
+  ...
+# Subtest: the morning pass: one push naming who is new, once, nothing on a quiet morning, and Monday's push is not doubled
+ok 380 - the morning pass: one push naming who is new, once, nothing on a quiet morning, and Monday's push is not doubled
+  ---
+  duration_ms: 17.979412
+  type: 'test'
+  ...
+# Subtest: Today: a file that lands after the morning marks who is new at once, first on the list, and says who left
+ok 381 - Today: a file that lands after the morning marks who is new at once, first on the list, and says who left
+  ---
+  duration_ms: 62.937841
+  type: 'test'
+  ...
+# Subtest: a list a release breaks, mends or shows from an earlier version moves nobody on or off it, and one put back starts over (docs/build/ARGO.md)
+ok 382 - a list a release breaks, mends or shows from an earlier version moves nobody on or off it, and one put back starts over (docs/build/ARGO.md)
+  ---
+  duration_ms: 2.486941
+  type: 'test'
+  ...
+# Subtest: a line far from its usual is on Today with its answer beside it, and in the sentence with its dollars
+ok 383 - a line far from its usual is on Today with its answer beside it, and in the sentence with its dollars
+  ---
+  duration_ms: 44.065452
+  type: 'test'
+  ...
+# Subtest: nothing wrong says what was checked, no map says nothing, and the headline stays the owner's own lists'
+ok 384 - nothing wrong says what was checked, no map says nothing, and the headline stays the owner's own lists'
+  ---
+  duration_ms: 4.798885
+  type: 'test'
+  ...
+# Subtest: what is wrong leads the sentence, then a list due today; what only waits has its card
+ok 385 - what is wrong leads the sentence, then a list due today; what only waits has its card
+  ---
+  duration_ms: 0.509912
+  type: 'test'
+  ...
+# Subtest: the customers: each state a button with what they bought, all of them reachable, and why one has gone quiet
+ok 386 - the customers: each state a button with what they bought, all of them reachable, and why one has gone quiet
+  ---
+  duration_ms: 1.643937
+  type: 'test'
+  ...
+# Subtest: a sentence stands over Today only when a file is late or could not be read; any other morning opens on the rows
+ok 387 - a sentence stands over Today only when a file is late or could not be read; any other morning opens on the rows
+  ---
+  duration_ms: 50.552759
+  type: 'test'
+  ...
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# owner: db.from(...).insert is not a function
+# Subtest: a draft is copied as the owner would send it: a note as written, prices with what they were, an order with its counts
+ok 388 - a draft is copied as the owner would send it: a note as written, prices with what they were, an order with its counts
+  ---
+  duration_ms: 1.528612
+  type: 'test'
+  ...
+# Subtest: more drafts than the card holds are counted and said, and a pair kept apart is not asked again the other way round
+ok 389 - more drafts than the card holds are counted and said, and a pair kept apart is not asked again the other way round
+  ---
+  duration_ms: 13.020378
+  type: 'test'
+  ...
+# Subtest: everything that waits is counted once, close calls three at a time, and nothing waiting is null
+ok 390 - everything that waits is counted once, close calls three at a time, and nothing waiting is null
+  ---
+  duration_ms: 6.293374
+  type: 'test'
+  ...
+# Subtest: the card: each answer beside its thing, words escaped, plain, and it says nothing is sent
+ok 391 - the card: each answer beside its thing, words escaped, plain, and it says nothing is sent
+  ---
+  duration_ms: 2.092014
+  type: 'test'
+  ...
+# Subtest: Today never says nothing needs you over a thing that waits, and the owner's own lists still speak first
+ok 392 - Today never says nothing needs you over a thing that waits, and the owner's own lists still speak first
+  ---
+  duration_ms: 0.487941
+  type: 'test'
+  ...
+# Subtest: the owner says a draft was sent, or drops it: it leaves Today, is logged, and nothing goes out
+ok 393 - the owner says a draft was sent, or drops it: it leaves Today, is logged, and nothing goes out
+  ---
+  duration_ms: 502.375555
+  type: 'test'
+  ...
+# Subtest: a log line that fails after the draft has moved is not told as a failure
+ok 394 - a log line that fails after the draft has moved is not told as a failure
+  ---
+  duration_ms: 19.529935
+  type: 'test'
+  ...
+# Subtest: one business's draft is not another's to read or answer, and a request that names no answer is refused
+ok 395 - one business's draft is not another's to read or answer, and a request that names no answer is refused
+  ---
+  duration_ms: 20.249509
+  type: 'test'
+  ...
+# Subtest: a close call answered on Today brings Today back without it; answered on Your business, only that page
+ok 396 - a close call answered on Today brings Today back without it; answered on Your business, only that page
+  ---
+  duration_ms: 196.219716
+  type: 'test'
+  ...
+# Subtest: drafts that cannot be read stop nothing else on Today
+ok 397 - drafts that cannot be read stop nothing else on Today
+  ---
+  duration_ms: 9.956774
+  type: 'test'
+  ...
+# Subtest: in Postgres: only this client's waiting drafts are read, and a move that touches no row is false
+ok 398 - in Postgres: only this client's waiting drafts are read, and a move that touches no row is false
+  ---
+  duration_ms: 1.110713
+  type: 'test'
+  ...
+# Subtest: two pairs answered at the same moment are both kept
+ok 399 - two pairs answered at the same moment are both kept
+  ---
+  duration_ms: 71.482682
+  type: 'test'
+  ...
+# Subtest: a draft is said to be their AI's words, beside what the customer owes by the owner's own files
+ok 400 - a draft is said to be their AI's words, beside what the customer owes by the owner's own files
+  ---
+  duration_ms: 5.787851
+  type: 'test'
+  ...
+# Subtest: FIXED: a file shorter than 16 weeks is paced over the days it covers, not one-eighth of them
+ok 401 - FIXED: a file shorter than 16 weeks is paced over the days it covers, not one-eighth of them
+  ---
+  duration_ms: 42.321789
+  type: 'test'
+  ...
+# Subtest: FIXED: a counted item at zero with no lead time is never called fine
+ok 402 - FIXED: a counted item at zero with no lead time is never called fine
+  ---
+  duration_ms: 10.237825
+  type: 'test'
+  ...
+# Subtest: FIXED: a lead time the owner typed is labelled as theirs, not measured
+ok 403 - FIXED: a lead time the owner typed is labelled as theirs, not measured
+  ---
+  duration_ms: 14.197855
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: a typed lead time carries no spread, so safety stock covers demand swings only
+ok 404 - ASSUMPTION: a typed lead time carries no spread, so safety stock covers demand swings only
+  ---
+  duration_ms: 5.57833
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: three identical received orders measure a spread of zero days
+ok 405 - ASSUMPTION: three identical received orders measure a spread of zero days
+  ---
+  duration_ms: 1.202113
+  type: 'test'
+  ...
+# Subtest: one order of 500 sixty-one days ago, and no other ever, is no pace: nothing is drafted, and it says so (it drafted 571)
+ok 406 - one order of 500 sixty-one days ago, and no other ever, is no pace: nothing is drafted, and it says so (it drafted 571)
+  ---
+  duration_ms: 5.142907
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: a product that has not sold in 40 days, at zero, still gets an order (stopped, or sold out?)
+ok 407 - ASSUMPTION: a product that has not sold in 40 days, at zero, still gets an order (stopped, or sold out?)
+  ---
+  duration_ms: 4.675165
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: a seasonal ramp is read at the 16-week pace, not the last weeks'
+ok 408 - ASSUMPTION: a seasonal ramp is read at the 16-week pace, not the last weeks'
+  ---
+  duration_ms: 8.903194
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: a return (negative quantity) goes back on the shelf and lowers the pace
+ok 409 - ASSUMPTION: a return (negative quantity) goes back on the shelf and lowers the pace
+  ---
+  duration_ms: 6.219106
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: bills in cases and invoices in eaches are added as if the same unit
+ok 410 - ASSUMPTION: bills in cases and invoices in eaches are added as if the same unit
+  ---
+  duration_ms: 6.354899
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: negative stock reads as 'out today', not as a count or bill to check
+ok 411 - ASSUMPTION: negative stock reads as 'out today', not as a count or bill to check
+  ---
+  duration_ms: 5.34251
+  type: 'test'
+  ...
+# Subtest: ASSUMPTION: the card's items carry no service level or reorder inputs
+ok 412 - ASSUMPTION: the card's items carry no service level or reorder inputs
+  ---
+  duration_ms: 13.02682
+  type: 'test'
+  ...
+# Subtest: a page holds which lists, never what is on them, and shows them on today's files
+ok 413 - a page holds which lists, never what is on them, and shows them on today's files
+  ---
+  duration_ms: 53.117455
+  type: 'test'
+  ...
+# Subtest: a person sees the page they were given, first on their Today, and nothing hidden from them nor that it is there
+ok 414 - a person sees the page they were given, first on their Today, and nothing hidden from them nor that it is there
+  ---
+  duration_ms: 30.49073
+  type: 'test'
+  ...
+# Subtest: the newest page given comes first, the others by name
+ok 415 - the newest page given comes first, the others by name
+  ---
+  duration_ms: 10.014489
+  type: 'test'
+  ...
+# Subtest: a list renamed keeps its place; one taken out is said to the owner and shows nothing on the wall
+ok 416 - a list renamed keeps its place; one taken out is said to the owner and shows nothing on the wall
+  ---
+  duration_ms: 16.879018
+  type: 'test'
+  ...
+# Subtest: a page taken out can be put back, and two people changing one is said
+ok 417 - a page taken out can be put back, and two people changing one is said
+  ---
+  duration_ms: 2.187191
+  type: 'test'
+  ...
+# Subtest: the limits hold, and what is half made says what it needs
+ok 418 - the limits hold, and what is half made says what it needs
+  ---
+  duration_ms: 11.381239
+  type: 'test'
+  ...
+# Subtest: a hand-made ask never throws and nothing typed runs as a page
+ok 419 - a hand-made ask never throws and nothing typed runs as a page
+  ---
+  duration_ms: 45.462851
+  type: 'test'
+  ...
+# Subtest: the whole way through /api/owner: made, given, seen by who it was given to, logged, and refused to who may not
+ok 420 - the whole way through /api/owner: made, given, seen by who it was given to, logged, and refused to who may not
+  ---
+  duration_ms: 208.347404
+  type: 'test'
+  ...
+# Subtest: the owner and a manager who sees everything make pages; nobody else, and nobody before signing in
+ok 421 - the owner and a manager who sees everything make pages; nobody else, and nobody before signing in
+  ---
+  duration_ms: 0.887536
+  type: 'test'
+  ...
+# Subtest: an empty page says why: what was on it is out of Build, or can't be worked out, never that nothing was put on it
+ok 422 - an empty page says why: what was on it is out of Build, or can't be worked out, never that nothing was put on it
+  ---
+  duration_ms: 1.932736
+  type: 'test'
+  ...
+# Subtest: low stock across four suppliers makes four purchase orders whose lines add up to the list
+ok 423 - low stock across four suppliers makes four purchase orders whose lines add up to the list
+  ---
+  duration_ms: 280.24305
+  type: 'test'
+  ...
+# Subtest: once made, the same shortage is not ordered twice: not on the list, not on Today, and not from a page opened before
+ok 424 - once made, the same shortage is not ordered twice: not on the list, not on Today, and not from a page opened before
+  ---
+  duration_ms: 270.531844
+  type: 'test'
+  ...
+# Subtest: what became of an order is read from the files that follow, each arrival counted once
+ok 425 - what became of an order is read from the files that follow, each arrival counted once
+  ---
+  duration_ms: 463.57
+  type: 'test'
+  ...
+# Subtest: a number, a price or a supplier that can't stand is refused in words that say which
+ok 426 - a number, a price or a supplier that can't stand is refused in words that say which
+  ---
+  duration_ms: 94.853548
+  type: 'test'
+  ...
+# Subtest: a price is only ever that supplier's own, and one who can't see costs makes an order without them
+ok 427 - a price is only ever that supplier's own, and one who can't see costs makes an order without them
+  ---
+  duration_ms: 770.856515
+  type: 'test'
+  ...
+# Subtest: a statement a customer: every open invoice, what is left on a part-paid one, and nothing of anyone else's
+ok 428 - a statement a customer: every open invoice, what is left on a part-paid one, and nothing of anyone else's
+  ---
+  duration_ms: 15.941219
+  type: 'test'
+  ...
+# Subtest: an item with no code, or one whose supplier the owner changed, is not ordered twice either
+ok 429 - an item with no code, or one whose supplier the owner changed, is not ordered twice either
+  ---
+  duration_ms: 294.083447
+  type: 'test'
+  ...
+# Subtest: a bill's day teaches no lead time, a line of theirs stands for one order, and an earlier order of theirs keeps its own bill
+ok 430 - a bill's day teaches no lead time, a line of theirs stands for one order, and an earlier order of theirs keeps its own bill
+  ---
+  duration_ms: 340.40204
+  type: 'test'
+  ...
+# Subtest: a statement takes off an open credit, and what is left goes to the invoice it is of
+ok 431 - a statement takes off an open credit, and what is left goes to the invoice it is of
+  ---
+  duration_ms: 85.579659
+  type: 'test'
+  ...
+# Subtest: the address typed once tops every page, one order opens without the others' prices, and nothing kept can break the screen
+ok 432 - the address typed once tops every page, one order opens without the others' prices, and nothing kept can break the screen
+  ---
+  duration_ms: 487.476605
+  type: 'test'
+  ...
+# Subtest: a job sheet a job: the work, the materials it takes, and no price; the shop can make them
+ok 433 - a job sheet a job: the work, the materials it takes, and no price; the shop can make them
+  ---
+  duration_ms: 72.850088
+  type: 'test'
+  ...
+# Subtest: a kind only this business has gets a sheet each, without what a role may not see
+ok 434 - a kind only this business has gets a sheet each, without what a role may not see
+  ---
+  duration_ms: 142.982294
+  type: 'test'
+  ...
+# Subtest: the list a sheet each is made from says what is on each thing, as this person may see it, and ticks no more than one go makes
+ok 435 - the list a sheet each is made from says what is on each thing, as this person may see it, and ticks no more than one go makes
+  ---
+  duration_ms: 85.967736
+  type: 'test'
+  ...
+# Subtest: two people making the same orders at one moment: one is kept, and the other is told
+ok 436 - two people making the same orders at one moment: one is kept, and the other is told
+  ---
+  duration_ms: 134.816917
+  type: 'test'
+  ...
+# Subtest: headstone engraving: Shop board.xlsx is 6 jobs
+ok 437 - headstone engraving: Shop board.xlsx is 6 jobs
+  ---
+  duration_ms: 144.327897
+  type: 'test'
+  ...
+# Subtest: embroidery: Weekly schedule.xlsx is 9 jobs
+ok 438 - embroidery: Weekly schedule.xlsx is 9 jobs
+  ---
+  duration_ms: 22.585327
+  type: 'test'
+  ...
+# Subtest: stained glass: jobs on the bench.xlsx is 5 jobs
+ok 439 - stained glass: jobs on the bench.xlsx is 5 jobs
+  ---
+  duration_ms: 20.98434
+  type: 'test'
+  ...
+# Subtest: piano rebuilding: Rebuild tracker.xlsx is 5 jobs
+ok 440 - piano rebuilding: Rebuild tracker.xlsx is 5 jobs
+  ---
+  duration_ms: 19.152682
+  type: 'test'
+  ...
+# Subtest: knife making: order board.csv is 6 jobs
+ok 441 - knife making: order board.csv is 6 jobs
+  ---
+  duration_ms: 10.51347
+  type: 'test'
+  ...
+# Subtest: saddle making: Work list.xlsx is 6 jobs
+ok 442 - saddle making: Work list.xlsx is 6 jobs
+  ---
+  duration_ms: 42.133853
+  type: 'test'
+  ...
+# Subtest: flag making: floor board.xlsx is 6 jobs
+ok 443 - flag making: floor board.xlsx is 6 jobs
+  ---
+  duration_ms: 35.340956
+  type: 'test'
+  ...
+# Subtest: ski building: Production.xlsx is 5 jobs
+ok 444 - ski building: Production.xlsx is 5 jobs
+  ---
+  duration_ms: 24.429379
+  type: 'test'
+  ...
+# Subtest: trophies and engraving: To engrave.xlsx is 6 jobs
+ok 445 - trophies and engraving: To engrave.xlsx is 6 jobs
+  ---
+  duration_ms: 15.658371
+  type: 'test'
+  ...
+# Subtest: letterpress printing: press board.xlsx is 7 jobs
+ok 446 - letterpress printing: press board.xlsx is 7 jobs
+  ---
+  duration_ms: 10.489696
+  type: 'test'
+  ...
+# Subtest: canoe building: Boats in the shop.csv is 4 jobs
+ok 447 - canoe building: Boats in the shop.csv is 4 jobs
+  ---
+  duration_ms: 5.557391
+  type: 'test'
+  ...
+# Subtest: violin repair: repair board.csv is 5 jobs
+ok 448 - violin repair: repair board.csv is 5 jobs
+  ---
+  duration_ms: 8.044729
+  type: 'test'
+  ...
+# Subtest: tent making: this week.xlsx is 7 jobs
+ok 449 - tent making: this week.xlsx is 7 jobs
+  ---
+  duration_ms: 18.127402
+  type: 'test'
+  ...
+# Subtest: neon signs: neon jobs.csv is 4 jobs
+ok 450 - neon signs: neon jobs.csv is 4 jobs
+  ---
+  duration_ms: 8.667776
+  type: 'test'
+  ...
+# Subtest: clock restoring: jobs.csv is 5 jobs
+ok 451 - clock restoring: jobs.csv is 5 jobs
+  ---
+  duration_ms: 5.063008
+  type: 'test'
+  ...
+# Subtest: bookbinding: bindery work list.csv is 4 jobs
+ok 452 - bookbinding: bindery work list.csv is 4 jobs
+  ---
+  duration_ms: 4.871551
+  type: 'test'
+  ...
+# Subtest: tile making: JOBS 2026.csv is 4 jobs
+ok 453 - tile making: JOBS 2026.csv is 4 jobs
+  ---
+  duration_ms: 15.480926
+  type: 'test'
+  ...
+# Subtest: taxidermy: mounts in shop.csv is 4 jobs
+ok 454 - taxidermy: mounts in shop.csv is 4 jobs
+  ---
+  duration_ms: 7.317235
+  type: 'test'
+  ...
+# Subtest: costume making: Build list.xlsx is 5 jobs
+ok 455 - costume making: Build list.xlsx is 5 jobs
+  ---
+  duration_ms: 11.137544
+  type: 'test'
+  ...
+# Subtest: chair caning: chairs to do.csv is 5 jobs
+ok 456 - chair caning: chairs to do.csv is 5 jobs
+  ---
+  duration_ms: 6.916507
+  type: 'test'
+  ...
+# Subtest: sales, a bank statement, quotes and orders to a supplier are no job board
+ok 457 - sales, a bank statement, quotes and orders to a supplier are no job board
+  ---
+  duration_ms: 2.246653
+  type: 'test'
+  ...
+# Subtest: a list with headings keeps them, and one without loses no line
+ok 458 - a list with headings keeps them, and one without loses no line
+  ---
+  duration_ms: 0.400066
+  type: 'test'
+  ...
+# Subtest: a column a stage is a job a box; ticks under stages are not
+ok 459 - a column a stage is a job a box; ticks under stages are not
+  ---
+  duration_ms: 0.328964
+  type: 'test'
+  ...
+# Subtest: a day with no year takes the one all the others say, and none where they don't agree
+ok 460 - a day with no year takes the one all the others say, and none where they don't agree
+  ---
+  duration_ms: 0.189514
+  type: 'test'
+  ...
+# Subtest: allows up to the limit inside the window, then refuses with a retry time
+ok 461 - allows up to the limit inside the window, then refuses with a retry time
+  ---
+  duration_ms: 1.471787
+  type: 'test'
+  ...
+# Subtest: the window slides: old hits expire
+ok 462 - the window slides: old hits expire
+  ---
+  duration_ms: 1.616769
+  type: 'test'
+  ...
+# Subtest: prunes idle keys so the map cannot grow without bound
+ok 463 - prunes idle keys so the map cannot grow without bound
+  ---
+  duration_ms: 0.612893
+  type: 'test'
+  ...
+# Subtest: takes the first forwarded hop as the client
+ok 464 - takes the first forwarded hop as the client
+  ---
+  duration_ms: 30.843197
+  type: 'test'
+  ...
+# Subtest: other words, another order of the same conditions and other names for a figure are the same list
+ok 465 - other words, another order of the same conditions and other names for a figure are the same list
+  ---
+  duration_ms: 2.911173
+  type: 'test'
+  ...
+# Subtest: a list that differs in what it is may be asked
+ok 466 - a list that differs in what it is may be asked
+  ---
+  duration_ms: 1.100543
+  type: 'test'
+  ...
+# Subtest: a recipe and the tool it stands for are one list
+ok 467 - a recipe and the tool it stands for are one list
+  ---
+  duration_ms: 5.166351
+  type: 'test'
+  ...
+# Subtest: a no holds for thirty days, and then it may be asked again
+ok 468 - a no holds for thirty days, and then it may be asked again
+  ---
+  duration_ms: 1.560062
+  type: 'test'
+  ...
+# Subtest: Built past a few tools has a box to look through them, and every group under its name
+ok 469 - Built past a few tools has a box to look through them, and every group under its name
+  ---
+  duration_ms: 164.504857
+  type: 'test'
+  ...
+# Subtest: Today shows the first eight in full, those with someone on them first, and a line for each of the rest
+ok 470 - Today shows the first eight in full, those with someone on them first, and a line for each of the rest
+  ---
+  duration_ms: 40.401543
+  type: 'test'
+  ...
+# Subtest: a tool goes in one group, out of it, and keeps it through a change, a copy, a new name and a version put back
+ok 471 - a tool goes in one group, out of it, and keeps it through a change, a copy, a new name and a version put back
+  ---
+  duration_ms: 7.222528
+  type: 'test'
+  ...
+# Subtest: with more tools than an assistant may save, each still keeps the version before it
+ok 472 - with more tools than an assistant may save, each still keeps the version before it
+  ---
+  duration_ms: 1.17356
+  type: 'test'
+  ...
+# Subtest: an alert on a morning names a dozen lists at most and says how many more there are
+ok 473 - an alert on a morning names a dozen lists at most and says how many more there are
+  ---
+  duration_ms: 6.796082
+  type: 'test'
+  ...
+# Subtest: through the owner's page: a group is saved on the lists as they are, logged, and refused to who may not build
+ok 474 - through the owner's page: a group is saved on the lists as they are, logged, and refused to who may not build
+  ---
+  duration_ms: 73.26362
+  type: 'test'
+  ...
+# Subtest: the worked example: one sentence is one spec, with its kinds, screens and at most two questions
+ok 475 - the worked example: one sentence is one spec, with its kinds, screens and at most two questions
+  ---
+  duration_ms: 173.024048
+  type: 'test'
+  ...
+# Subtest: turning it on makes all of it or none of it, and it counts as one
+ok 476 - turning it on makes all of it or none of it, and it counts as one
+  ---
+  duration_ms: 43.105921
+  type: 'test'
+  ...
+# Subtest: five rows go in together, or none does and the line that stopped it is named
+ok 477 - five rows go in together, or none does and the line that stopped it is named
+  ---
+  duration_ms: 30.453971
+  type: 'test'
+  ...
+# Subtest: late counts what is ahead of it on the same press
+ok 478 - late counts what is ahead of it on the same press
+  ---
+  duration_ms: 9.717163
+  type: 'test'
+  ...
+# Subtest: taken out it goes whole, and put back it comes back with everything entered
+ok 479 - taken out it goes whole, and put back it comes back with everything entered
+  ---
+  duration_ms: 14.83656
+  type: 'test'
+  ...
+# Subtest: each change says what it does first, keeps every row, and goes back one step at a time
+ok 480 - each change says what it does first, keeps every row, and goes back one step at a time
+  ---
+  duration_ms: 40.748567
+  type: 'test'
+  ...
+# Subtest: a step renamed moves what stands on it, and what can't be done is kept as asked for
+ok 481 - a step renamed moves what stands on it, and what can't be done is kept as asked for
+  ---
+  duration_ms: 11.711825
+  type: 'test'
+  ...
+# Subtest: somebody on the floor moves a job, sees no dollars in the raw answer, and can't change the software
+ok 482 - somebody on the floor moves a job, sees no dollars in the raw answer, and can't change the software
+  ---
+  duration_ms: 24.366832
+  type: 'test'
+  ...
+# Subtest: a value somebody changed meanwhile is never written over unseen
+ok 483 - a value somebody changed meanwhile is never written over unseen
+  ---
+  duration_ms: 11.378015
+  type: 'test'
+  ...
+# Subtest: a draft shows made-up rows only while it has no real ones, and keeps the real ones when it is turned on
+ok 484 - a draft shows made-up rows only while it has no real ones, and keeps the real ones when it is turned on
+  ---
+  duration_ms: 9.420731
+  type: 'test'
+  ...
+# Subtest: a save that lost the race is worked out again on what the other one kept
+ok 485 - a save that lost the race is worked out again on what the other one kept
+  ---
+  duration_ms: 27.238449
+  type: 'test'
+  ...
+# Subtest: the hours are laid down once: the grid, the bar, the picture and the sentence say the same
+ok 486 - the hours are laid down once: the grid, the bar, the picture and the sentence say the same
+  ---
+  duration_ms: 23.769817
+  type: 'test'
+  ...
+# Subtest: the plan runs the days they say, and shows another one once a job is on it
+ok 487 - the plan runs the days they say, and shows another one once a job is on it
+  ---
+  duration_ms: 17.20064
+  type: 'test'
+  ...
+# Subtest: a plan opens on the first week with work in it
+ok 488 - a plan opens on the first week with work in it
+  ---
+  duration_ms: 4.227368
+  type: 'test'
+  ...
+# Subtest: nothing an invoice says was billed is ever put on a plan as work to do
+ok 489 - nothing an invoice says was billed is ever put on a plan as work to do
+  ---
+  duration_ms: 59.351096
+  type: 'test'
+  ...
+# Subtest: a long list on a plan shows a few and one press that shows them all
+ok 490 - a long list on a plan shows a few and one press that shows them all
+  ---
+  duration_ms: 29.354159
+  type: 'test'
+  ...
+# Subtest: a trial opens on a week laid out with made-up work, and turning it on keeps only what they put in
+ok 491 - a trial opens on a week laid out with made-up work, and turning it on keeps only what they put in
+  ---
+  duration_ms: 7.255971
+  type: 'test'
+  ...
+# Subtest: a paper is due when it runs out, and where it stands is its step
+ok 492 - a paper is due when it runs out, and where it stands is its step
+  ---
+  duration_ms: 4.002359
+  type: 'test'
+  ...
+# Subtest: a change is never read as a person who isn't one, and one more machine is a machine
+ok 493 - a change is never read as a person who isn't one, and one more machine is a machine
+  ---
+  duration_ms: 19.659577
+  type: 'test'
+  ...
+# Subtest: the first press offered is the next good step, never a bad end
+ok 494 - the first press offered is the next good step, never a bad end
+  ---
+  duration_ms: 8.666003
+  type: 'test'
+  ...
+# Subtest: what an hour costs is asked for once and used for every job
+ok 495 - what an hour costs is asked for once and used for every job
+  ---
+  duration_ms: 6.122937
+  type: 'test'
+  ...
+# Subtest: machines nobody named go when it is turned on, and one a real row was put on stays
+ok 496 - machines nobody named go when it is turned on, and one a real row was put on stays
+  ---
+  duration_ms: 24.884117
+  type: 'test'
+  ...
+# Subtest: an invoice is mirrored for the month it bills and never held at draft
+ok 497 - an invoice is mirrored for the month it bills and never held at draft
+  ---
+  duration_ms: 3.685398
+  type: 'test'
+  ...
+# Subtest: a late invoice.created never drags a paid invoice back to draft
+ok 498 - a late invoice.created never drags a paid invoice back to draft
+  ---
+  duration_ms: 0.394526
+  type: 'test'
+  ...
+# Subtest: columns the mirror does not own survive a later event for the same invoice
+ok 499 - columns the mirror does not own survive a later event for the same invoice
+  ---
+  duration_ms: 0.453476
+  type: 'test'
+  ...
+# Subtest: a one-off invoice of ours and a stranger's invoice are mirrored, the stranger's with no client
+ok 500 - a one-off invoice of ours and a stranger's invoice are mirrored, the stranger's with no client
+  ---
+  duration_ms: 0.652207
+  type: 'test'
+  ...
+# Subtest: a payment for a customer no client matches creates no client
+ok 501 - a payment for a customer no client matches creates no client
+  ---
+  duration_ms: 0.496197
+  type: 'test'
+  ...
+# Subtest: a payment activates a pending client and never revives one who left
+ok 502 - a payment activates a pending client and never revives one who left
+  ---
+  duration_ms: 0.567559
+  type: 'test'
+  ...
+# Subtest: a failed payment marks the client past due
+ok 503 - a failed payment marks the client past due
+  ---
+  duration_ms: 0.777841
+  type: 'test'
+  ...
+# Subtest: only the subscription on the client's row ends the engagement
+ok 504 - only the subscription on the client's row ends the engagement
+  ---
+  duration_ms: 0.321049
+  type: 'test'
+  ...
+# Subtest: reads the subscription across API versions, and the month served from the line
+ok 505 - reads the subscription across API versions, and the month served from the line
+  ---
+  duration_ms: 0.618304
+  type: 'test'
+  ...
+# Subtest: the endpoint is subscribed to every event the handler reads
+ok 506 - the endpoint is subscribed to every event the handler reads
+  ---
+  duration_ms: 0.674469
+  type: 'test'
+  ...
+# Subtest: a completed Checkout Session sets the client up on its plan: row, upload link, seat, one email
+ok 507 - a completed Checkout Session sets the client up on its plan: row, upload link, seat, one email
+  ---
+  duration_ms: 57.60606
+  type: 'test'
+  ...
+# Subtest: Stripe sending the same session twice leaves one client, one link and one email
+ok 508 - Stripe sending the same session twice leaves one client, one link and one email
+  ---
+  duration_ms: 3.073706
+  type: 'test'
+  ...
+# Subtest: a Checkout that is not ours, or not paid, sets nothing up and is not an error
+ok 509 - a Checkout that is not ours, or not paid, sets nothing up and is not an error
+  ---
+  duration_ms: 0.369519
+  type: 'test'
+  ...
+# Subtest: a setup that fails answers Stripe with an error, so Stripe sends the session again
+ok 510 - a setup that fails answers Stripe with an error, so Stripe sends the session again
+  ---
+  duration_ms: 4.192293
+  type: 'test'
+  ...
+# Subtest: a live client on another plan who pays by card is a conflict for a person, never an overwrite
+ok 511 - a live client on another plan who pays by card is a conflict for a person, never an overwrite
+  ---
+  duration_ms: 0.48763
+  type: 'test'
+  ...
+# Subtest: a self-serve invoice is mirrored and never held, whichever way it is recognised
+ok 512 - a self-serve invoice is mirrored and never held, whichever way it is recognised
+  ---
+  duration_ms: 0.887125
+  type: 'test'
+  ...
+# Subtest: the first invoice can arrive before the session: it is tied to the client once there is one
+ok 513 - the first invoice can arrive before the session: it is tied to the client once there is one
+  ---
+  duration_ms: 3.016519
+  type: 'test'
+  ...
+# Subtest: a card that fails on renewal marks the client past due, a later payment restores them, and the end of the subscription ends it
+ok 514 - a card that fails on renewal marks the client past due, a later payment restores them, and the end of the subscription ends it
+  ---
+  duration_ms: 2.353432
+  type: 'test'
+  ...
+# Subtest: a client who left and pays again is set up again on the new plan
+ok 515 - a client who left and pays again is set up again on the new plan
+  ---
+  duration_ms: 1.661251
+  type: 'test'
+  ...
+# Subtest: a pay link from the call names the business on the customer; a refusal is an error, so Stripe sends the session again
+ok 516 - a pay link from the call names the business on the customer; a refusal is an error, so Stripe sends the session again
+  ---
+  duration_ms: 4.612046
+  type: 'test'
+  ...
+# Subtest: a renewal that fails leaves the client past due while Stripe retries; Stripe's cancel after the last retry ends it
+ok 517 - a renewal that fails leaves the client past due while Stripe retries; Stripe's cancel after the last retry ends it
+  ---
+  duration_ms: 2.955565
+  type: 'test'
+  ...
+# Subtest: the last try at a renewal ends the plan from here, whatever Stripe's own setting says
+ok 518 - the last try at a renewal ends the plan from here, whatever Stripe's own setting says
+  ---
+  duration_ms: 14.721873
+  type: 'test'
+  ...
+# Subtest: a second checkout by a live client ends the second subscription and refunds its month in full; the first plan stays
+ok 519 - a second checkout by a live client ends the second subscription and refunds its month in full; the first plan stays
+  ---
+  duration_ms: 9.058995
+  type: 'test'
+  ...
+# Subtest: a client on an earlier plan: a payment still activates a pending row
+ok 520 - a client on an earlier plan: a payment still activates a pending row
+  ---
+  duration_ms: 0.331579
+  type: 'test'
+  ...
+# Subtest: a name is found in the plural, spelled another way, by part of it, or one slip out, and written as their files write it
+ok 521 - a name is found in the plural, spelled another way, by part of it, or one slip out, and written as their files write it
+  ---
+  duration_ms: 21.669598
+  type: 'test'
+  ...
+# Subtest: a word that is another word is no slip of theirs, and words people ask with name nothing
+ok 522 - a word that is another word is no slip of theirs, and words people ask with name nothing
+  ---
+  duration_ms: 1.035653
+  type: 'test'
+  ...
+# Subtest: a name that is also a word of the language the code is written in is a name like any other
+ok 523 - a name that is also a word of the language the code is written in is a name like any other
+  ---
+  duration_ms: 0.607865
+  type: 'test'
+  ...
+# Subtest: Today says the one next thing, and each step is crossed off by what happened
+ok 524 - Today says the one next thing, and each step is crossed off by what happened
+  ---
+  duration_ms: 10.400548
+  type: 'test'
+  ...
+# Subtest: Today's alerts: numbers running out for everyone who calls, a call back missed, a demo with nothing saved
+ok 525 - Today's alerts: numbers running out for everyone who calls, a call back missed, a demo with nothing saved
+  ---
+  duration_ms: 3.305027
+  type: 'test'
+  ...
+# Subtest: Calls: who is doing best first, whose call each was, and what owners push back with
+ok 526 - Calls: who is doing best first, whose call each was, and what owners push back with
+  ---
+  duration_ms: 2.556702
+  type: 'test'
+  ...
+# Subtest: Calls: the figures at the top are the rows added up, a number called twice is one call, and a call back keeps its story
+ok 527 - Calls: the figures at the top are the rows added up, a number called twice is one call, and a call back keeps its story
+  ---
+  duration_ms: 2.709596
+  type: 'test'
+  ...
+# Subtest: a practice call: numbers nobody has, no way to dial, the flow as it stands, and the day counted as a real one
+ok 528 - a practice call: numbers nobody has, no way to dial, the flow as it stands, and the day counted as a real one
+  ---
+  duration_ms: 6.338168
+  type: 'test'
+  ...
+# Subtest: a rehearsal: its address carries who it is for, and its counts are the shape a real file leaves
+ok 529 - a rehearsal: its address carries who it is for, and its counts are the shape a real file leaves
+  ---
+  duration_ms: 0.662747
+  type: 'test'
+  ...
+# Subtest: Argo's check of what is live: right on the made-up business, and each part it breaks is named
+ok 530 - Argo's check of what is live: right on the made-up business, and each part it breaks is named
+  ---
+  duration_ms: 217.844806
+  type: 'test'
+  ...
+# Subtest: what is switched on is said as set or not set: no value of any setting is ever in it
+ok 531 - what is switched on is said as set or not set: no value of any setting is ever in it
+  ---
+  duration_ms: 64.846812
+  type: 'test'
+  ...
+# Subtest: sendResend reports Resend's answer and never throws
+ok 532 - sendResend reports Resend's answer and never throws
+  ---
+  duration_ms: 3.133277
+  type: 'test'
+  ...
+# Subtest: a message sent again under its own name is one message: Resend is told the name, and its answer is read right
+ok 533 - a message sent again under its own name is one message: Resend is told the name, and its answer is read right
+  ---
+  duration_ms: 35.023658
+  type: 'test'
+  ...
+# Subtest: the first visit plays nothing, and a refresh plays nothing again
+ok 534 - the first visit plays nothing, and a refresh plays nothing again
+  ---
+  duration_ms: 2.491589
+  type: 'test'
+  ...
+# Subtest: each kind of change is read from two snapshots: order, slip, lost and won back
+ok 535 - each kind of change is read from two snapshots: order, slip, lost and won back
+  ---
+  duration_ms: 0.529007
+  type: 'test'
+  ...
+# Subtest: they play in a calm order: each account that changed state, then the new orders together
+ok 536 - they play in a calm order: each account that changed state, then the new orders together
+  ---
+  duration_ms: 0.346698
+  type: 'test'
+  ...
+# Subtest: each event's class and length: the motion table's seconds
+ok 537 - each event's class and length: the motion table's seconds
+  ---
+  duration_ms: 0.157965
+  type: 'test'
+  ...
+# Subtest: the drawing carries a hook for each event, and at rest no mark of any
+ok 538 - the drawing carries a hook for each event, and at rest no mark of any
+  ---
+  duration_ms: 2.971004
+  type: 'test'
+  ...
+# Subtest: the old drawing an account gives way from is the same pure drawing with that one account in its old state
+ok 539 - the old drawing an account gives way from is the same pure drawing with that one account in its old state
+  ---
+  duration_ms: 256.975998
+  type: 'test'
+  ...
+# Subtest: the browser plays each step once, puts every path back as drawn, and plays nothing for less motion
+ok 540 - the browser plays each step once, puts every path back as drawn, and plays nothing for less motion
+  ---
+  duration_ms: 1.455706
+  type: 'test'
+  ...
+# Subtest: the stylesheet plays each event for its length, only under the script's state, and ends on the whole path
+ok 541 - the stylesheet plays each event for its length, only under the script's state, and ends on the whole path
+  ---
+  duration_ms: 1.757991
+  type: 'test'
+  ...
+# Subtest: a price up 5%: the last year's units at each customer's last price, and the share of units it can lose
+ok 542 - a price up 5%: the last year's units at each customer's last price, and the share of units it can lose
+  ---
+  duration_ms: 10.016242
+  type: 'test'
+  ...
+# Subtest: a price down: how much more must be sold, and a price under cost never makes it up
+ok 543 - a price down: how much more must be sold, and a price under cost never makes it up
+  ---
+  duration_ms: 1.275941
+  type: 'test'
+  ...
+# Subtest: a supplier's rise reaches what is bought from it and what is made from that, and says the price that covers it
+ok 544 - a supplier's rise reaches what is bought from it and what is made from that, and says the price that covers it
+  ---
+  duration_ms: 2.097925
+  type: 'test'
+  ...
+# Subtest: a material's cost moves the item made from it
+ok 545 - a material's cost moves the item made from it
+  ---
+  duration_ms: 0.454708
+  type: 'test'
+  ...
+# Subtest: an agreed price stays as agreed while it holds, and moves once it has ended
+ok 546 - an agreed price stays as agreed while it holds, and moves once it has ended
+  ---
+  duration_ms: 4.757768
+  type: 'test'
+  ...
+# Subtest: an item with no cost is left out of what is kept, and said; alone, it is said as what is invoiced
+ok 547 - an item with no cost is left out of what is kept, and said; alone, it is said as what is invoiced
+  ---
+  duration_ms: 7.705369
+  type: 'test'
+  ...
+# Subtest: free lines, credits, discounts and prices of part of a cent count as they were
+ok 548 - free lines, credits, discounts and prices of part of a cent count as they were
+  ---
+  duration_ms: 10.040968
+  type: 'test'
+  ...
+# Subtest: a free line on the last bill is not a cost of nothing
+ok 549 - a free line on the last bill is not a cost of nothing
+  ---
+  duration_ms: 1.694312
+  type: 'test'
+  ...
+# Subtest: two suppliers: only the share this one billed moves, and the earlier one is reached too
+ok 550 - two suppliers: only the share this one billed moves, and the earlier one is reached too
+  ---
+  duration_ms: 1.788578
+  type: 'test'
+  ...
+# Subtest: what an item is made of: a part with no cost is said, a part of a part is reached, and a change lands once
+ok 551 - what an item is made of: a part with no cost is said, a part of a part is reached, and a change lands once
+  ---
+  duration_ms: 10.936218
+  type: 'test'
+  ...
+# Subtest: a sold material: its price moves it alone; its cost moves both, and the price that covers it is over both
+ok 552 - a sold material: its price moves it alone; its cost moves both, and the price that covers it is over both
+  ---
+  duration_ms: 1.442833
+  type: 'test'
+  ...
+# Subtest: the limits are said against what they are measured from, and the warning counts each customer's price
+ok 553 - the limits are said against what they are measured from, and the warning counts each customer's price
+  ---
+  duration_ms: 2.334997
+  type: 'test'
+  ...
+# Subtest: what is not a percent, or not there, is said in plain words
+ok 554 - what is not a percent, or not there, is said in plain words
+  ---
+  duration_ms: 1.981928
+  type: 'test'
+  ...
+# Subtest: in the app: the form is on the thing's page, the answer comes from the address, and nothing in it is trusted
+ok 555 - in the app: the form is on the thing's page, the answer comes from the address, and nothing in it is trusted
+  ---
+  duration_ms: 41.099136
+  type: 'test'
+  ...
+# Subtest: beside the documents: an order prints and a customer is tried, and neither address opens the other
+ok 556 - beside the documents: an order prints and a customer is tried, and neither address opens the other
+  ---
+  duration_ms: 18.591114
+  type: 'test'
+  ...
+# Subtest: on a list, the change is on every one of them together, and comes to what each comes to alone
+ok 557 - on a list, the change is on every one of them together, and comes to what each comes to alone
+  ---
+  duration_ms: 1.153452
+  type: 'test'
+  ...
+# Subtest: two suppliers of one item: with both on the list its whole cost moves, with one only that one's share
+ok 558 - two suppliers of one item: with both on the list its whole cost moves, with one only that one's share
+  ---
+  duration_ms: 1.384183
+  type: 'test'
+  ...
+# Subtest: a built list offers the change on all it shows, its filters kept, and answers above its rows
+ok 559 - a built list offers the change on all it shows, its filters kept, and answers above its rows
+  ---
+  duration_ms: 56.628797
+  type: 'test'
+  ...
+# Subtest: a made item and its own material on one list: the item's whole cost moves by what was asked, once
+ok 560 - a made item and its own material on one list: the item's whole cost moves by what was asked, once
+  ---
+  duration_ms: 1.655149
+  type: 'test'
+  ...
+# Subtest: a price change alone says nothing of a supplier's share, since the whole price moves
+ok 561 - a price change alone says nothing of a supplier's share, since the whole price moves
+  ---
+  duration_ms: 2.454621
+  type: 'test'
+  ...
+# Subtest: someone who may not see costs and prices both opens the list with no change to try, whatever the address says
+ok 562 - someone who may not see costs and prices both opens the list with no change to try, whatever the address says
+  ---
+  duration_ms: 16.300439
+  type: 'test'
+  ...
+# Subtest: the copy of pstack is word for word the pinned one: our rules go in hubricon-mode, never in the copy
+ok 563 - the copy of pstack is word for word the pinned one: our rules go in hubricon-mode, never in the copy
+  ---
+  duration_ms: 14.684123
+  type: 'test'
+  ...
+# Subtest: every playbook, skill, file and command our skills name is there
+ok 564 - every playbook, skill, file and command our skills name is there
+  ---
+  duration_ms: 1.128666
+  type: 'test'
+  ...
+# Subtest: each of our skills has the name and the one-line description that make it load
+ok 565 - each of our skills has the name and the one-line description that make it load
+  ---
+  duration_ms: 0.684738
+  type: 'test'
+  ...
+# Subtest: the sign-in email: no retired word, no serif, one purpose
+ok 566 - the sign-in email: no retired word, no serif, one purpose
+  ---
+  duration_ms: 2.542645
+  type: 'test'
+  ...
+# Subtest: the old page after the yes is gone: /welcome leads to the app
+ok 567 - the old page after the yes is gone: /welcome leads to the app
+  ---
+  duration_ms: 0.566247
+  type: 'test'
+  ...
+# Subtest: every client email is set in the one look, whichever sender writes it
+ok 568 - every client email is set in the one look, whichever sender writes it
+  ---
+  duration_ms: 6.340372
+  type: 'test'
+  ...
+# Subtest: the golden path runs in test mode, on invented businesses
+ok 569 - the golden path runs in test mode, on invented businesses
+  ---
+  duration_ms: 1.547788
+  type: 'test'
+  ...
+# Subtest: golden path 1. the list engine adds a qualified lead, and it shows in the caller dashboard
+ok 570 - golden path 1. the list engine adds a qualified lead, and it shows in the caller dashboard
+  ---
+  duration_ms: 36.08533
+  type: 'test'
+  ...
+# Subtest: golden path 2. Meet booked creates the invite, prepares the file link, and fills the demo with the lead's company and city
+ok 571 - golden path 2. Meet booked creates the invite, prepares the file link, and fills the demo with the lead's company and city
+  ---
+  duration_ms: 28.522837
+  type: 'test'
+  ...
+# Subtest: golden path 3. a sample invoice export dropped on the Meet's file link is read within seconds, and its counts reach the Meet's demo
+ok 572 - golden path 3. a sample invoice export dropped on the Meet's file link is read within seconds, and its counts reach the Meet's demo
+  ---
+  duration_ms: 277.774792
+  type: 'test'
+  ...
+# Subtest: golden path 4. owner setup completes, roots appear on the tree
+ok 573 - golden path 4. owner setup completes, roots appear on the tree
+  ---
+  duration_ms: 6496.573625
+  type: 'test'
+  ...
+# Subtest: golden path 5. the owner says a gap; it waits in Build for their own LLM, no ready-made list is there to keep, and Hubris sends nothing
+ok 574 - golden path 5. the owner says a gap; it waits in Build for their own LLM, no ready-made list is there to keep, and Hubris sends nothing
+  ---
+  duration_ms: 1073.999478
+  type: 'test'
+  ...
+# Subtest: golden path 6. Stripe charges the second month on the same card, and the webhook mirrors it
+ok 575 - golden path 6. Stripe charges the second month on the same card, and the webhook mirrors it
+  ---
+  duration_ms: 1.266052
+  type: 'test'
+  ...
+# Subtest: golden path 7. the private page shows all of it, and Hagen receives the push notifications
+ok 576 - golden path 7. the private page shows all of it, and Hagen receives the push notifications
+  ---
+  duration_ms: 1.855843
+  type: 'test'
+  ...
+# Subtest: each page is on the shared shell: the one title, the shell's markers, a hero and a text column
+ok 577 - each page is on the shared shell: the one title, the shell's markers, a hero and a text column
+  ---
+  duration_ms: 3.619705
+  type: 'test'
+  ...
+# Subtest: the pages are current with the build: the shell and every figure are the build's
+ok 578 - the pages are current with the build: the shell and every figure are the build's
+  ---
+  duration_ms: 270.50132
+  type: 'test'
+  ...
+# Subtest: the money terms: one monthly fee, no contract, and no page names the figure
+ok 579 - the money terms: one monthly fee, no contract, and no page names the figure
+  ---
+  duration_ms: 2.955967
+  type: 'test'
+  ...
+# Subtest: the word contract is the risk reversal's alone on these pages
+ok 580 - the word contract is the risk reversal's alone on these pages
+  ---
+  duration_ms: 2.923947
+  type: 'test'
+  ...
+# Subtest: the anchors other pages link to exist, and every link between these pages lands
+ok 581 - the anchors other pages link to exist, and every link between these pages lands
+  ---
+  duration_ms: 0.925858
+  type: 'test'
+  ...
+# Subtest: nothing is counted toward a month, graded, sealed or proven: the terms promise the work, not a dollar
+ok 582 - nothing is counted toward a month, graded, sealed or proven: the terms promise the work, not a dollar
+  ---
+  duration_ms: 1.326696
+  type: 'test'
+  ...
+# Subtest: what Hubricon does and never does, as the offer page says the terms say it
+ok 583 - what Hubricon does and never does, as the offer page says the terms say it
+  ---
+  duration_ms: 1.026065
+  type: 'test'
+  ...
+# Subtest: data: never sold, used to improve Hubris for every client, and one client never sees another's (Hagen, 2026-12-20)
+ok 584 - data: never sold, used to improve Hubris for every client, and one client never sees another's (Hagen, 2026-12-20)
+  ---
+  duration_ms: 2.484145
+  type: 'test'
+  ...
+# Subtest: the privacy policy says what the booking application takes, why, and how to have it deleted
+ok 585 - the privacy policy says what the booking application takes, why, and how to have it deleted
+  ---
+  duration_ms: 2.145514
+  type: 'test'
+  ...
+# Subtest: /your-data says what the privacy policy and the terms say, in fewer words, and ends on the button
+ok 586 - /your-data says what the privacy policy and the terms say, in fewer words, and ends on the button
+  ---
+  duration_ms: 3.021378
+  type: 'test'
+  ...
+# Subtest: the privacy policy's table names exactly the providers the code uses, and no company is named anywhere else
+ok 587 - the privacy policy's table names exactly the providers the code uses, and no company is named anywhere else
+  ---
+  duration_ms: 4.592641
+  type: 'test'
+  ...
+# Subtest: no page carries a dash, the founder's name, a banned word, a dead-offer word or an announced absence
+ok 588 - no page carries a dash, the founder's name, a banned word, a dead-offer word or an announced absence
+  ---
+  duration_ms: 5.99096
+  type: 'test'
+  ...
+# Subtest: the asks come back newest first with each business's name, and read as the owner said them
+ok 589 - the asks come back newest first with each business's name, and read as the owner said them
+  ---
+  duration_ms: 5.29406
+  type: 'test'
+  ...
+# Subtest: before the migration is applied, it says which file to apply
+ok 590 - before the migration is applied, it says which file to apply
+  ---
+  duration_ms: 0.471309
+  type: 'test'
+  ...
+# Subtest: the gaps said in the app come back newest first, each with what was built from it and whether the owner took it out
+ok 591 - the gaps said in the app come back newest first, each with what was built from it and whether the owner took it out
+  ---
+  duration_ms: 1.527221
+  type: 'test'
+  ...
+# Subtest: six bands, each a section with an id and its data-band
+ok 592 - six bands, each a section with an id and its data-band
+  ---
+  duration_ms: 1.756648
+  type: 'test'
+  ...
+# Subtest: each state: a headline of at most 8 words, at most two short lines, one button
+ok 593 - each state: a headline of at most 8 words, at most two short lines, one button
+  ---
+  duration_ms: 1.069376
+  type: 'test'
+  ...
+# Subtest: the offer's words: what it builds, no moves, no calls sealed, no ordering page, and never the word for the old ledger
+ok 594 - the offer's words: what it builds, no moves, no calls sealed, no ordering page, and never the word for the old ledger
+  ---
+  duration_ms: 0.973577
+  type: 'test'
+  ...
+# Subtest: State A: the promise, the invoice export, its four columns named, and nothing else read
+ok 595 - State A: the promise, the invoice export, its four columns named, and nothing else read
+  ---
+  duration_ms: 0.804381
+  type: 'test'
+  ...
+# Subtest: the four columns: named on the first screen as the importer reads them, and again beside any file it cannot read
+ok 596 - the four columns: named on the first screen as the importer reads them, and again beside any file it cannot read
+  ---
+  duration_ms: 7.392806
+  type: 'test'
+  ...
+# Subtest: nothing untrue: no client count, no guarantee, no clock, no scarcity, no money back
+ok 597 - nothing untrue: no client count, no guarantee, no clock, no scarcity, no money back
+  ---
+  duration_ms: 2.607847
+  type: 'test'
+  ...
+# Subtest: the only things typed are the file and the number to text; Stripe collects the card's email
+ok 598 - the only things typed are the file and the number to text; Stripe collects the card's email
+  ---
+  duration_ms: 0.555367
+  type: 'test'
+  ...
+# Subtest: below the fold: what you get and the objections, one line each
+ok 599 - below the fold: what you get and the objections, one line each
+  ---
+  duration_ms: 2.418153
+  type: 'test'
+  ...
+# Subtest: on the house design: the shared stylesheet, and a page style that is layout only
+ok 600 - on the house design: the shared stylesheet, and a page style that is layout only
+  ---
+  duration_ms: 3.225068
+  type: 'test'
+  ...
+# Subtest: a returning buyer sees the payment being checked from the first paint, never a flash of State A
+ok 601 - a returning buyer sees the payment being checked from the first paint, never a flash of State A
+  ---
+  duration_ms: 0.674199
+  type: 'test'
+  ...
+# Subtest: nothing leaves the browser before payment: no file and no row in any request
+ok 602 - nothing leaves the browser before payment: no file and no row in any request
+  ---
+  duration_ms: 0.834147
+  type: 'test'
+  ...
+# Subtest: the export goes with them into setup: written when the card is saved, named under the button, sent by no request of this page
+ok 603 - the export goes with them into setup: written when the card is saved, named under the button, sent by no request of this page
+  ---
+  duration_ms: 561.071152
+  type: 'test'
+  ...
+# Subtest: the reading is kept in this browser only on the way to the card page, and for a day
+ok 604 - the reading is kept in this browser only on the way to the card page, and for a day
+  ---
+  duration_ms: 1.453813
+  type: 'test'
+  ...
+# Subtest: the checkout contract, built to exactly
+ok 605 - the checkout contract, built to exactly
+  ---
+  duration_ms: 30.670946
+  type: 'test'
+  ...
+# Subtest: back from the card page wears the booking page's look, from the first paint, and no other visit pays for it
+ok 606 - back from the card page wears the booking page's look, from the first paint, and no other visit pays for it
+  ---
+  duration_ms: 0.814961
+  type: 'test'
+  ...
+# Subtest: BRAND.md records /start's buttons and its one-page rule, dated
+ok 607 - BRAND.md records /start's buttons and its one-page rule, dated
+  ---
+  duration_ms: 0.439901
+  type: 'test'
+  ...
+# Subtest: a call's own link: the first month can be paid on the first screen, before a file; every other visit never sees it
+ok 608 - a call's own link: the first month can be paid on the first screen, before a file; every other visit never sees it
+  ---
+  duration_ms: 0.580473
+  type: 'test'
+  ...
+# Subtest: a file that is not an invoice export is asked for by its four columns; a bank's download by name
+ok 609 - a file that is not an invoice export is asked for by its four columns; a bank's download by name
+  ---
+  duration_ms: 0.909537
+  type: 'test'
+  ...
+# Subtest: the minute: /start's first screen stays within its budget of bytes and requests, and the tree's code waits for a file
+ok 610 - the minute: /start's first screen stays within its budget of bytes and requests, and the tree's code waits for a file
+  ---
+  duration_ms: 22.962851
+  type: 'test'
+  ...
+# Subtest: no file at hand: the sample is Henderson Supply's made-up invoices, the fixture byte for byte, and says so wherever it shows
+ok 611 - no file at hand: the sample is Henderson Supply's made-up invoices, the fixture byte for byte, and says so wherever it shows
+  ---
+  duration_ms: 2.595343
+  type: 'test'
+  ...
+# Subtest: lib/access.test.mjs, over the database
+ok 612 - lib/access.test.mjs, over the database
+  ---
+  duration_ms: 14550.994754
+  type: 'test'
+  ...
+# Subtest: lib/built/alone.test.mjs, over the database
+ok 613 - lib/built/alone.test.mjs, over the database
+  ---
+  duration_ms: 14329.362017
+  type: 'test'
+  ...
+# Subtest: lib/built/book_money.test.mjs, over the database
+ok 614 - lib/built/book_money.test.mjs, over the database
+  ---
+  duration_ms: 12200.162938
+  type: 'test'
+  ...
+# Subtest: lib/built/cash.test.mjs, over the database
+ok 615 - lib/built/cash.test.mjs, over the database
+  ---
+  duration_ms: 32970.451581
+  type: 'test'
+  ...
+# Subtest: lib/built/closed.test.mjs, over the database
+ok 616 - lib/built/closed.test.mjs, over the database
+  ---
+  duration_ms: 18512.294642
+  type: 'test'
+  ...
+# Subtest: lib/built/door.test.mjs, over the database
+ok 617 - lib/built/door.test.mjs, over the database
+  ---
+  duration_ms: 16086.396842
+  type: 'test'
+  ...
+# Subtest: lib/built/examples.test.mjs, over the database
+ok 618 - lib/built/examples.test.mjs, over the database
+  ---
+  duration_ms: 14126.901789
+  type: 'test'
+  ...
+# Subtest: lib/built/file.test.mjs, over the database
+ok 619 - lib/built/file.test.mjs, over the database
+  ---
+  duration_ms: 7641.360281
+  type: 'test'
+  ...
+# Subtest: lib/built/lost.test.mjs, over the database
+ok 620 - lib/built/lost.test.mjs, over the database
+  ---
+  duration_ms: 14348.018191
+  type: 'test'
+  ...
+# Subtest: lib/built/names.test.mjs, over the database
+ok 621 - lib/built/names.test.mjs, over the database
+  ---
+  duration_ms: 11139.51327
+  type: 'test'
+  ...
+# Subtest: lib/built/remind_run.test.mjs, over the database
+ok 622 - lib/built/remind_run.test.mjs, over the database
+  ---
+  duration_ms: 6754.94082
+  type: 'test'
+  ...
+# Subtest: lib/built/remind_sheet.test.mjs, over the database
+ok 623 - lib/built/remind_sheet.test.mjs, over the database
+  ---
+  duration_ms: 4126.873217
+  type: 'test'
+  ...
+# Subtest: lib/built/rules.test.mjs, over the database
+ok 624 - lib/built/rules.test.mjs, over the database
+  ---
+  duration_ms: 7193.584243
+  type: 'test'
+  ...
+# Subtest: lib/built/rules_stand.test.mjs, over the database
+ok 625 - lib/built/rules_stand.test.mjs, over the database
+  ---
+  duration_ms: 6436.068167
+  type: 'test'
+  ...
+# Subtest: lib/built/whose_request.test.mjs, over the database
+ok 626 - lib/built/whose_request.test.mjs, over the database
+  ---
+  duration_ms: 54497.754153
+  type: 'test'
+  ...
+# Subtest: lib/built/stands.test.mjs, over the database
+ok 627 - lib/built/stands.test.mjs, over the database
+  ---
+  duration_ms: 6465.459416
+  type: 'test'
+  ...
+# Subtest: lib/came_in.test.mjs, over the database
+ok 628 - lib/came_in.test.mjs, over the database
+  ---
+  duration_ms: 9144.889932
+  type: 'test'
+  ...
+# Subtest: lib/stands_on.test.mjs, over the database
+ok 629 - lib/stands_on.test.mjs, over the database
+  ---
+  duration_ms: 12766.294792
+  type: 'test'
+  ...
+# Subtest: lib/built/sheet.test.mjs, over the database
+ok 630 - lib/built/sheet.test.mjs, over the database
+  ---
+  duration_ms: 12650.990964
+  type: 'test'
+  ...
+# Subtest: lib/built/sheet_kept.test.mjs, over the database
+ok 631 - lib/built/sheet_kept.test.mjs, over the database
+  ---
+  duration_ms: 9162.719644
+  type: 'test'
+  ...
+# Subtest: lib/built/turns.test.mjs, over the database
+ok 632 - lib/built/turns.test.mjs, over the database
+  ---
+  duration_ms: 12823.588965
+  type: 'test'
+  ...
+# Subtest: lib/mcp/software.test.mjs, over the database
+ok 633 - lib/mcp/software.test.mjs, over the database
+  ---
+  duration_ms: 107913.047184
+  type: 'test'
+  ...
+# Subtest: a test file that asks for a store is in the list above, and none makes one of its own
+ok 634 - a test file that asks for a store is in the list above, and none makes one of its own
+  ---
+  duration_ms: 9.576111
+  type: 'test'
+  ...
+# Subtest: first client: the card is paid, and the business, its seat and the welcome email are there
+ok 635 - first client: the card is paid, and the business, its seat and the welcome email are there
+  ---
+  duration_ms: 735.734745
+  type: 'test'
+  ...
+# Subtest: first client: they sign in with the emailed code and a passkey
+ok 636 - first client: they sign in with the emailed code and a passkey
+  ---
+  duration_ms: 115.606667
+  type: 'test'
+  ...
+# Subtest: first client: the app says whose business it is
+ok 637 - first client: the app says whose business it is
+  ---
+  duration_ms: 31.248715
+  type: 'test'
+  ...
+# Subtest: first client: their files are read, whole
+ok 638 - first client: their files are read, whole
+  ---
+  duration_ms: 8931.245328
+  type: 'test'
+  ...
+# Subtest: first client: a gap in their words is kept for their own LLM to build, and no ready-made list answers it
+ok 639 - first client: a gap in their words is kept for their own LLM to build, and no ready-made list answers it
+  ---
+  duration_ms: 1927.924744
+  type: 'test'
+  ...
+# Subtest: first client: they add what no file says, on a customer's own page, and it is still there on the next look
+ok 640 - first client: they add what no file says, on a customer's own page, and it is still there on the next look
+  ---
+  duration_ms: 2435.791234
+  type: 'test'
+  ...
+# Subtest: first client: the next week's file and the hourly pass reach every client, and alerts go to the owner
+ok 641 - first client: the next week's file and the hourly pass reach every client, and alerts go to the owner
+  ---
+  duration_ms: 5416.081151
+  type: 'test'
+  ...
+# Subtest: first client: software their own Claude writes is off unless the setting is on and its tables are there: no tool, no door, no screen, and Hagen alone is told
+ok 642 - first client: software their own Claude writes is off unless the setting is on and its tables are there: no tool, no door, no screen, and Hagen alone is told
+  ---
+  duration_ms: 17152.88514
+  type: 'test'
+  ...
+# Subtest: first client: switched on, their Claude writes software, they try it, turn it on, somebody on their team uses it, it is changed and put back, all of it kept
+ok 643 - first client: switched on, their Claude writes software, they try it, turn it on, somebody on their team uses it, it is changed and put back, all of it kept
+  ---
+  duration_ms: 2877.985203
+  type: 'test'
+  ...
+# Subtest: first client: their own AI, with the key they made, reads the business, and a list it proposed before 2026-12-29 is still on their Today once they say yes
+ok 644 - first client: their own AI, with the key they made, reads the business, and a list it proposed before 2026-12-29 is still on their Today once they say yes
+  ---
+  duration_ms: 12410.624379
+  type: 'test'
+  ...
+# Subtest: first client: a card that fails, then pays, then a cancel
+ok 645 - first client: a card that fails, then pays, then a cancel
+  ---
+  duration_ms: 2024.043787
+  type: 'test'
+  ...
+# Subtest: invoices with their customer number under Ref, a file a week: money owed is right after each file, and it is asked once
+ok 646 - invoices with their customer number under Ref, a file a week: money owed is right after each file, and it is asked once
+  ---
+  duration_ms: 5428.529004
+  type: 'test'
+  ...
+# Subtest: invoices with the job, four weeks long under No, a file a week: money owed is right after each file, and it is asked once
+ok 647 - invoices with the job, four weeks long under No, a file a week: money owed is right after each file, and it is asked once
+  ---
+  duration_ms: 4807.450522
+  type: 'test'
+  ...
+# Subtest: invoices with a blanket order of the customer's under Doc No, a file a week: money owed is right after each file, and it is asked once
+ok 648 - invoices with a blanket order of the customer's under Doc No, a file a week: money owed is right after each file, and it is asked once
+  ---
+  duration_ms: 3818.898167
+  type: 'test'
+  ...
+# Subtest: bills with the supplier's number for you, or your order's, a file a week: what was bought is right after each file
+ok 649 - bills with the supplier's number for you, or your order's, a file a week: what was bought is right after each file
+  ---
+  duration_ms: 11073.068022
+  type: 'test'
+  ...
+# Subtest: purchase orders with an account number under Ref: asked at the second file, and never taken for the order again
+ok 650 - purchase orders with an account number under Ref: asked at the second file, and never taken for the order again
+  ---
+  duration_ms: 3333.336986
+  type: 'test'
+  ...
+# Subtest: once it is said to be the invoice number, a credit note or an invoice over two days never brings the question back
+ok 651 - once it is said to be the invoice number, a credit note or an invoice over two days never brings the question back
+  ---
+  duration_ms: 6973.356627
+  type: 'test'
+  ...
+# Subtest: the answer is changed where the file's columns are shown, and the lines already here follow it both ways
+ok 652 - the answer is changed where the file's columns are shown, and the lines already here follow it both ways
+  ---
+  duration_ms: 4030.324845
+  type: 'test'
+  ...
+# Subtest: a clear heading beside it is the number, whatever was said of the other
+ok 653 - a clear heading beside it is the number, whatever was said of the other
+  ---
+  duration_ms: 3327.029824
+  type: 'test'
+  ...
+# Subtest: CASH under a clear heading is no number, and numbers that start again each year are two orders, not one
+ok 654 - CASH under a clear heading is no number, and numbers that start again each year are two orders, not one
+  ---
+  duration_ms: 13300.155549
+  type: 'test'
+  ...
+# Subtest: two columns that both come back: neither is chosen for them, the answer holds for both, and every week is right
+ok 655 - two columns that both come back: neither is chosen for them, the answer holds for both, and every week is right
+  ---
+  duration_ms: 3521.059079
+  type: 'test'
+  ...
+# Subtest: the one column that holds over every file is chosen for them beside the one that doesn't
+ok 656 - the one column that holds over every file is chosen for them beside the one that doesn't
+  ---
+  duration_ms: 3081.51765
+  type: 'test'
+  ...
+# Subtest: a column wrongly said to be the number loses nothing: lines are asked about, and taking the answer back brings back all of it, dates paid too
+ok 657 - a column wrongly said to be the number loses nothing: lines are asked about, and taking the answer back brings back all of it, dates paid too
+  ---
+  duration_ms: 3870.498371
+  type: 'test'
+  ...
+# Subtest: an invoice under its own number again: the same day or within the week it is put right, farther off they are asked
+ok 658 - an invoice under its own number again: the same day or within the week it is put right, farther off they are asked
+  ---
+  duration_ms: 33296.035039
+  type: 'test'
+  ...
+# Subtest: last week's last invoice at the top of this week's file at another figure is asked about: put right, or its second line where the export was cut
+ok 659 - last week's last invoice at the top of this week's file at another figure is asked about: put right, or its second line where the export was cut
+  ---
+  duration_ms: 3115.559347
+  type: 'test'
+  ...
+# Subtest: an invoice billed over two days, one of them paid, still owes the other
+ok 660 - an invoice billed over two days, one of them paid, still owes the other
+  ---
+  duration_ms: 3210.147537
+  type: 'test'
+  ...
+# Subtest: one export read by one column a week and by another the next is one export: a week in both files counts once
+ok 661 - one export read by one column a week and by another the next is one export: a week in both files counts once
+  ---
+  duration_ms: 3335.706991
+  type: 'test'
+  ...
+# Subtest: and where neither column holds over the files, they are asked, and a week in both files still counts once
+ok 662 - and where neither column holds over the files, they are asked, and a week in both files still counts once
+  ---
+  duration_ms: 3053.285897
+  type: 'test'
+  ...
+# Subtest: a file read by a weaker column than the lines before it is read by theirs, with no question, and its page says so
+ok 663 - a file read by a weaker column than the lines before it is read by theirs, with no question, and its page says so
+  ---
+  duration_ms: 3078.026438
+  type: 'test'
+  ...
+# Subtest: eight servers save the same thing at the same moment: one is kept, the others are told, over and over
+ok 664 - eight servers save the same thing at the same moment: one is kept, the others are told, over and over
+  ---
+  duration_ms: 533.046212
+  type: 'test'
+  ...
+# Subtest: two servers take the same name at once, and the first save of a business ever comes from eight: one name stands, and no piece's id is given twice
+ok 665 - two servers take the same name at once, and the first save of a business ever comes from eight: one name stands, and no piece's id is given twice
+  ---
+  duration_ms: 214.54579
+  type: 'test'
+  ...
+# Subtest: a hundred numbers asked for by eight servers at once: each is given once, and none is left out
+ok 666 - a hundred numbers asked for by eight servers at once: each is given once, and none is left out
+  ---
+  duration_ms: 1124.641999
+  type: 'test'
+  ...
+# Subtest: eight passes look at the same morning at once: one has it, for each business and each day
+ok 667 - eight passes look at the same morning at once: one has it, for each business and each day
+  ---
+  duration_ms: 103.337614
+  type: 'test'
+  ...
+# Subtest: somebody reading while a thousand things change in one save sees all of it or none
+ok 668 - somebody reading while a thousand things change in one save sees all of it or none
+  ---
+  duration_ms: 4740.234282
+  type: 'test'
+  ...
+# Subtest: a server that dies in the middle of a save leaves nothing of it, and holds nobody up
+ok 669 - a server that dies in the middle of a save leaves nothing of it, and holds nobody up
+  ---
+  duration_ms: 67.009024
+  type: 'test'
+  ...
+# Subtest: a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table
+ok 670 - a signed-in person's own key and the public one reach none of it: no table, no function, and no line even if somebody grants them the table
+  ---
+  duration_ms: 132.32533
+  type: 'test'
+  ...
+# Subtest: a signed thing can't be changed by a hand in the table either, and a business that is deleted leaves nothing in any table
+ok 671 - a signed thing can't be changed by a hand in the table either, and a business that is deleted leaves nothing in any table
+  ---
+  duration_ms: 86.295452
+  type: 'test'
+  ...
+# Subtest: without the tables on is off and Hagen is told; the file then adds them, twice over, and changes nothing that was there
+ok 672 - without the tables on is off and Hagen is told; the file then adds them, twice over, and changes nothing that was there
+  ---
+  duration_ms: 275.098507
+  type: 'test'
+  ...
+# 6,000 entries: turn on 204 ms (14 trips), open 7 ms (7 trips), read 534 ms (10 trips), save one 139 ms (11 trips), history of one 93 ms (12 trips), history of all 274 ms (15 trips), a sheet of 3,000 looked at 935 ms (11 trips), open the draft 257 ms (21 trips), turn the draft on 275 ms (23 trips)
+# Subtest: 6,000 of one kind: every call a screen makes counts all of them, over a database that hands over 1,000 lines at most
+ok 673 - 6,000 of one kind: every call a screen makes counts all of them, over a database that hands over 1,000 lines at most
+  ---
+  duration_ms: 11330.473864
+  type: 'test'
+  ...
+# Subtest: two clients whose alerts can't go out, with hundreds of older ones waiting, hold nobody else's up, and each client's own stay in their order
+ok 674 - two clients whose alerts can't go out, with hundreds of older ones waiting, hold nobody else's up, and each client's own stay in their order
+  ---
+  duration_ms: 25.156691
+  type: 'test'
+  ...
+# Subtest: a search by the item's own letters finds what it always found, and nothing more
+ok 675 - a search by the item's own letters finds what it always found, and nothing more
+  ---
+  duration_ms: 0.95934
+  type: 'test'
+  ...
+# Subtest: another word for a thing finds it, and most of what is shown was meant
+ok 676 - another word for a thing finds it, and most of what is shown was meant
+  ---
+  duration_ms: 0.263933
+  type: 'test'
+  ...
+# Subtest: what the business does not have is not found
+ok 677 - what the business does not have is not found
+  ---
+  duration_ms: 0.26248
+  type: 'test'
+  ...
+# Subtest: a world is the same every time, and two runs differ only by what reached them
+ok 678 - a world is the same every time, and two runs differ only by what reached them
+  ---
+  duration_ms: 3607.636718
+  type: 'test'
+  ...
+# Subtest: every company is invented, names no place, and is the size of the businesses on the lead list
+ok 679 - every company is invented, names no place, and is the size of the businesses on the lead list
+  ---
+  duration_ms: 434.749305
+  type: 'test'
+  ...
+# Subtest: the product reads each company's exports with nothing asked; the accounting report has no paid date, so no slow payer
+ok 680 - the product reads each company's exports with nothing asked; the accounting report has no paid date, so no slow payer
+  ---
+  duration_ms: 2983.064934
+  type: 'test'
+  ...
+# Subtest: a trial's first two weeks run on the real agent with no day broken, and no note is written to a buyer, let alone sent
+ok 681 - a trial's first two weeks run on the real agent with no day broken, and no note is written to a buyer, let alone sent
+  ---
+  duration_ms: 5255.348794
+  type: 'test'
+  ...
+# Subtest: a quote mark in the AI's words is out at the door, and out of what was kept before the door was there
+ok 682 - a quote mark in the AI's words is out at the door, and out of what was kept before the door was there
+  ---
+  duration_ms: 13007.121925
+  type: 'test'
+  ...
+# Subtest: a name in their files is kept as the files write it, at the door and read back, however its quote marks were sent
+ok 683 - a name in their files is kept as the files write it, at the door and read back, however its quote marks were sent
+  ---
+  duration_ms: 2.242915
+  type: 'test'
+  ...
+# Subtest: a list about a customer with quote marks in the name finds the same rows tried, waiting and kept
+ok 684 - a list about a customer with quote marks in the name finds the same rows tried, waiting and kept
+  ---
+  duration_ms: 20446.987454
+  type: 'test'
+  ...
+# Subtest: a supplier their AI put on an item is named over the order that goes to them
+ok 685 - a supplier their AI put on an item is named over the order that goes to them
+  ---
+  duration_ms: 12712.945684
+  type: 'test'
+  ...
+# Subtest: over a paper each thing their AI filled is named once, the amount and the day as much as the words
+ok 686 - over a paper each thing their AI filled is named once, the amount and the day as much as the words
+  ---
+  duration_ms: 8151.242197
+  type: 'test'
+  ...
+# Subtest: a field the owner changes by hand is theirs from then on, and only that one
+ok 687 - a field the owner changes by hand is theirs from then on, and only that one
+  ---
+  duration_ms: 8223.579564
+  type: 'test'
+  ...
+# Subtest: where nobody can say who wrote it, the owner is not told that they did, and is warned over the paper
+ok 688 - where nobody can say who wrote it, the owner is not told that they did, and is warned over the paper
+  ---
+  duration_ms: 4790.258489
+  type: 'test'
+  ...
+# Subtest: the AI's quote the owner logged by hand meanwhile is asked about, and no is one quote and not two
+ok 689 - the AI's quote the owner logged by hand meanwhile is asked about, and no is one quote and not two
+  ---
+  duration_ms: 10642.325922
+  type: 'test'
+  ...
+# Subtest: a page the owner named as their AI named a list keeps its name, and the list on it its quotes
+ok 690 - a page the owner named as their AI named a list keeps its name, and the list on it its quotes
+  ---
+  duration_ms: 7919.794143
+  type: 'test'
+  ...
+# Subtest: cut to a length, a quote stays shut; six lists are drawn and the rest are counted
+ok 691 - cut to a length, a quote stays shut; six lists are drawn and the rest are counted
+  ---
+  duration_ms: 0.974505
+  type: 'test'
+  ...
+# Subtest: a list whose one unpaid order was paid since can be turned on, and tried again it is the newest trial that stands
+ok 692 - a list whose one unpaid order was paid since can be turned on, and tried again it is the newest trial that stands
+  ---
+  duration_ms: 20780.964544
+  type: 'test'
+  ...
+1..692
+# tests 692
+# suites 0
+# pass 692
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 506469.382892
