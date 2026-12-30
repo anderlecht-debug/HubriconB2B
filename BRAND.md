@@ -211,8 +211,8 @@ theirs is copied, and it is never named on a customer surface. This section is a
   headline. Figures are tabular.
 - **A list of things is a table.** Today's customers are a table (customer, state, last order, usual gap, the last
   twelve months, calls), largest first, each name opening the customer's page.
-- **A state is a word in a small tag, with one colour of the workspace's.** Slipping is gold, stopped ordering red,
-  won back green.
+- **A state is a word in a small tag, with one colour of the workspace's.** Gone quiet is gold, stopped ordering red,
+  came back green.
   In Yours, a gap that is built is green, one with a list ready is the blue, one only heard is grey. The word is
   always there, so nothing is told by colour alone. Gold carries ink text and the others white; each pairing passes
   WCAG AA.

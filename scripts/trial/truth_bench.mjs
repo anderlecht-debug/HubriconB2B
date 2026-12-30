@@ -115,7 +115,8 @@ const holds = (what, yes) => { if (!yes) throw new Wrong(what); };
 const pctOf = (now, then) => (now / then - 1) * 100;
 
 // ── each sentence, and how to work it out again. c holds what the row is about: { who, item, supplier, code } ──
-const usualGap = (f, who, most = Infinity) => mid(gapsIn(f.bought(who).slice(-most).map((o) => o.when)));
+/** The middle of the last 8 gaps, as every screen says it (lib/rhythm.js). */
+const usualGap = (f, who, most = 9) => mid(gapsIn([...new Set(f.bought(who).map((o) => o.when))].slice(-most)));
 const lastOrder = (f, who) => last(f.bought(who)) ?? last(f.orders(who));
 const paidLast = (f, who, n) => f.orders(who).filter((o) => o.paid && o.paid >= o.when).slice(-n);
 const sinceUp = (f, supplier, id, then, from) => add(f.supplierBills(supplier, id).filter((b) => b.when >= from).map((b) => (b.unitCents - then * 100) * (b.qty ?? 0))) / 100;
@@ -314,7 +315,7 @@ export function readScreens(f) {
     const p = u.pic;
     if (p) must(at, u.title, `picture ${JSON.stringify(p)}`, () => {
       if (p.item) holds(`the picture's item is the title's ("${p.item}")`, u.title.includes(p.item));
-      if (p.form === "wait") { const ds = c.code ? boughtOn(f, c.who, c.code, true) : f.bought(c.who).map((o) => o.when); same("usually every", p.usual, mid(gapsIn(ds))); same("this time", p.since, f.ago(last(ds)), 0); }
+      if (p.form === "wait") { const ds = c.code ? boughtOn(f, c.who, c.code, true) : f.bought(c.who).map((o) => o.when); same("usually every", p.usual, c.code ? mid(gapsIn(ds)) : usualGap(f, c.who)); same("this time", p.since, f.ago(last(ds)), 0); }
       if (p.form === "apart") { const s = still(f, c.who, c.code); same("your cost", p.cost, pctOf(s.now, s.then)); same("their price", p.price, 0, 0); }
       if (p.form === "rise") { const bs = f.supplierBills(c.supplier, c.code); each("now", p.now / 100, one(last(bs))); each("was", p.then / 100, c.then); }
     });

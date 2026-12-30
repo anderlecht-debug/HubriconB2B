@@ -151,6 +151,36 @@ money off by the unit, deposits and credits bigger than what is owed, and `lib/o
 line, count and day of them beside its own mark. The way QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is
 checked there with a stand-in file, never a real account.
 
+### How often somebody orders (`lib/rhythm.js`)
+
+One reading, worked out in `rhythmsOf` and used by every screen, search, the lists and the connector. Until 2026-12-30 there were
+three: the customers table took the middle of every gap there is, the tree the last 12, the customer's page and search the last 8. So
+one customer was "Slipping" on one screen and "On time" on the next, and anybody who once had a long gap "Came back" for good.
+
+- **The usual** is the middle of the last 8 gaps between days they ordered on, in whole days. Two invoices on one day are one day. Under
+  4 such days it is not said at all.
+- **Gone quiet:** over a week past the usual, and longer than all but 1 in 20 of their own gaps run. **Stopped ordering:** quiet for three times the
+  usual, 60 days or more, and longer than ever before. **Came back:** ordering again after a real break (2.5 times the usual, 30 days or more, and
+  as rare for them) that ended in the last 60 days. Anybody else with a usual is **On time**.
+- Ordering less is no state of its own: on the invented companies it was true of 13% of those it named. [measured] [count]
+- A silence is counted to the files' last day, never to today: an order placed since isn't in them.
+
+`node scripts/trial/rhythm_bench.mjs` (about 10 seconds) sets it beside what each invented customer truly is, on 60 mornings of ten
+companies [measured: rhythm_bench, 2026-12-30] [count]:
+
+| | Now | The table before |
+|---|---|---|
+| "Gone quiet" or "Stopped ordering", and true | 91.8% of 546 | 87.1% of 596 |
+| Those truly leaving that it names | 70.6% | 73.1% |
+| Loyal customers it wrongly names | 1.2% | 2.0% |
+| "Came back", and true | 89.3% of 196 | 27.1% of 236 |
+
+How long a memory is close. For customers who never change their pace every gap is nearest their true one (off by 4.5%, the last 12
+6.5%, the last 8 7.8%); where half of them change it once in a year, the last 8 is (12.1%, 12.7% and 17.0%). That half is an
+assumption, so the last 8 was kept as the one a change harms least. [measured: rhythm_bench] [count]
+
+`scripts/trial/agree.mjs` reads the usual and the state back off every screen, and `lib/agree.test.mjs` fails where two differ.
+
 ### What is owed (`lib/owed.js`, `lib/past_due.js`)
 
 What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
