@@ -95,7 +95,7 @@ export function mountOwnSheet({ post, signin, drawn, undo = () => {} }) {
     if (e.target.closest?.("[data-own-sheet-stop]")) { held = null; turn++; return clear(); }
     const keep = e.target.closest?.("[data-own-sheet-keep]"), out = e.target.closest?.("[data-own-sheet-out]");
     if (keep ? !held : !out) return;
-    if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is put back.")) return;
+    if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is as it was. You can put it back.")) return;
     const from = location.hash, card = $("[data-own-sheet-view]");
     const sheet = keep ? { do: "keep", ...held, seal: card.dataset.seal } : { do: "out", kind: out.dataset.ownSheetOut, at: out.dataset.at };
     busy(true);

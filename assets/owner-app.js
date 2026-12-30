@@ -1128,7 +1128,7 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("click", async (e) => {
   const out = e.target.closest?.("[data-file-out]");
   if (!out) return;
-  if (!confirm(`Take ${out.dataset.name} back out? Its lines go, and what you had before it stays.`)) return;
+  if (!confirm(`Take ${out.dataset.name} back out? Its lines go. What you had before it stays, and so does the software you built. You can put it back.`)) return;
   out.disabled = true;
   const { status, data } = await api("POST", { take_out: { kind: out.dataset.fileOut } });
   if (status === 401) return showSignin();
