@@ -159,14 +159,17 @@ figures and how each is judged are in `docs/build/GAPS.md`.
 `node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
 Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
 
+`node scripts/trial/rhythm_bench.mjs` (about 10 seconds) sets how often each customer is said to order, and who is said to have gone
+quiet or come back, beside what is true of them: run it after a change to `lib/rhythm.js`. Figures: `docs/build/ONTOLOGY.md`.
+
 ### Every screen says the same
 
-`node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due and the day of their last
-order off each place an owner meets them: their page, search, the statement, the past due lists, Today, the downloads and the connector. It reads
+`node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due, the day of their last
+order, how often they order and where they stand off each place an owner meets them: their page, search, the statement, the past due lists, Today, the downloads and the connector. It reads
 what was sold in each month by month, by item and by customer too, and fails where any two differ, or differ from the truth where the
 company marks its own lines (`lib/charges_company.mjs`). Each marked company is read twice: with no name on its invoices answered, where a figure
 that isn't so has to carry its note, and with its owner's true answers, where every figure has to be so. `--seeds 911` runs one seed of each large company, `--only freight` one shop. Run it after a
-change to `lib/line_kinds.js`, `lib/orders.js`, `lib/owed.js`, `lib/past_due.js` or to a screen that says what is owed. `lib/agree.test.mjs` runs the small shops
+change to `lib/line_kinds.js`, `lib/orders.js`, `lib/rhythm.js`, `lib/owed.js`, `lib/past_due.js` or to a screen that says what is owed. `lib/agree.test.mjs` runs the small shops
 in every `npm test`.
 
 On 24 invented companies it read 15,271 figures and days, and 0 differed [measured: 2026-12-23] [count] baseline: commit fcb105e0,

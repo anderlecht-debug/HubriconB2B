@@ -50,7 +50,7 @@ class Files {
     Object.assign(this, { name, inputs, rows: been(j.rows), bills: been(j.bills) });
     // all there is, for a sentence about one line or about every month there is: one dated ahead is still a sale
     this.allRows = [...j.rows].map(exact); this.allBills = [...(j.bills ?? [])].map(exact);
-    this.end = last(this.rows).when; this.sheet = inputs.sheet ?? []; this.pos = inputs.pos ?? [];
+    this.end = last(this.rows).when; this.now = inputs.today > this.end ? inputs.today : this.end; this.sheet = inputs.sheet ?? []; this.pos = inputs.pos ?? [];
     this.byWho = Map.groupBy(this.rows, (r) => low(r.who)); this.byId = Map.groupBy(this.rows, (r) => low(r.code ?? r.what)); this.billsById = Map.groupBy(this.bills, (b) => low(b.code ?? b.what));
     this.kept = new Map();
   }
@@ -103,9 +103,9 @@ const usd = (what, said, truths) => same(what, N(said), truths, 1);
 const each = (what, said, truths) => same(what, N(said), truths, halfOf(said));
 const halfOf = (said) => 0.51 * 10 ** -Math.max(2, String(said).split(".")[1]?.length ?? 0);
 const paysIn = (f, who) => mid(f.orders(who).filter((o) => o.paid && o.paid <= f.end).slice(-6).map((o) => no(o.paid) - no(o.when)));
-/** What a customer owes past its due day on the last day in the files, the oldest first; with no due day in them, past what they usually take. */
+/** What a customer owes whose due day has gone by today, on what the files show paid, the oldest first; with no due day in them, past what they usually take. */
 function pastDue(f, who) {
-  const late = f.orders(who).filter((o, _i, all) => !o.paid && o.cents > 0 && (all.some((x) => x.due) ? o.due && o.due < f.end : f.ago(o.when) > Math.round(paysIn(f, who))));
+  const late = f.orders(who).filter((o, _i, all) => !o.paid && o.cents > 0 && (all.some((x) => x.due) ? o.due && o.due < f.now : f.ago(o.when) > Math.round(paysIn(f, who))));
   // the credits they have not used come off it, the oldest due first, so nobody is told they are behind on more than they owe
   let spare = -add(f.papers(who).filter((o) => !o.paid && o.cents < 0).map((o) => o.cents));
   return [...late].sort((a, b) => String(a.due ?? a.when).localeCompare(String(b.due ?? b.when))).map((o) => { const off = Math.min(spare, o.cents); spare -= off; return { ...o, cents: o.cents - off }; }).filter((o) => o.cents > 0);
@@ -115,7 +115,8 @@ const holds = (what, yes) => { if (!yes) throw new Wrong(what); };
 const pctOf = (now, then) => (now / then - 1) * 100;
 
 // ── each sentence, and how to work it out again. c holds what the row is about: { who, item, supplier, code } ──
-const usualGap = (f, who, most = Infinity) => mid(gapsIn(f.bought(who).slice(-most).map((o) => o.when)));
+/** The middle of the last 8 gaps, as every screen says it (lib/rhythm.js). */
+const usualGap = (f, who, most = 9) => mid(gapsIn([...new Set(f.bought(who).map((o) => o.when))].slice(-most)));
 const lastOrder = (f, who) => last(f.bought(who)) ?? last(f.orders(who));
 const paidLast = (f, who, n) => f.orders(who).filter((o) => o.paid && o.paid >= o.when).slice(-n);
 const sinceUp = (f, supplier, id, then, from) => add(f.supplierBills(supplier, id).filter((b) => b.when >= from).map((b) => (b.unitCents - then * 100) * (b.qty ?? 0))) / 100;
@@ -208,15 +209,17 @@ const SAID = [
   [/^They still order other things from you\.$/, (f, c) => holds("they have ordered since", lastOrder(f, c.who).when > last(boughtOn(f, c.who, c.code, true)))],
   [/^(\$[\d,]+) of it in their last year of buying it$/, (f, c, v) => { const ls = f.mine(c.who).filter((r) => low(r.code ?? r.what) === c.code), end = f.ago(last(ls.filter((r) => r.cents > 0)).when); usd("bought of it in the year up to the last time", v, add(ls.filter((r) => f.ago(r.when) - end < 365).map((r) => r.cents)) / 100); }],
   [/^(.+) has gone quiet$/, (f, c, who) => { c.who = who; holds("past their usual gap", f.ago(last(f.orders(who)).when) > usualGap(f, who, 9)); }],
-  [/^Last order (.+)\. They order about every (\d+) days?, so they are (\d+) days? past it\.$/, (f, c, on, n, past) => { const l = last(f.orders(c.who)).when; day("the last order", on, l, f); same("the usual gap", +n, [usualGap(f, c.who, 9), mid(gapsIn(f.orders(c.who).slice(-9).map((o) => o.when)))]); same("days past it", +past, f.ago(l) - +n, 0); }],
+  [/^Last order (.+)\. They order about every (\d+) days?, so by (.+), when your files end, they were (\d+) days? past it\.$/, (f, c, on, n, to, past) => { day("the day it is counted to", to, f.end, f); const l = last(f.orders(c.who)).when; day("the last order", on, l, f); same("the usual gap", +n, [usualGap(f, c.who, 9), mid(gapsIn(f.orders(c.who).slice(-9).map((o) => o.when)))]); same("days past it", +past, f.ago(l) - +n, 0); }],
   [/^(\$[\d,]+) bought in the last year$/, (f, c, v) => usd("sold in the last year", v, [f.spent(c.who, 365), f.spent(c.who, 366)])],
   [/^(.+) went up(?:, and your prices didn't| more than your prices did)$/, (f, c, who) => { c.supplier = who; holds("a supplier on the bills", f.supplierBills(who).length); }],
   [/^(\d+) items?\. (.+) cost you (\$[\d,.]+) and now costs? (\$[\d,.]+)\. You sell at (\$[\d,.]+)(?:, up (\$[\d,.]+))?\.$/, (f, c, n, item, a, b, p) => { c.code = f.item(item, f.rows); same("items", +n, c.names?.length ?? +n, 0); costThen(f, c, b, a); each("the price most pay", p, sellsAt(f, c.code)); c.names?.forEach((x) => f.item(x, f.rows)); }],
   [/^(\$[\d,]+) a year, if prices stay put$/, (f, c, v) => { const most = add((c.names ?? []).map((x) => { const id = f.item(x, f.rows), bs = (f.billsById.get(id) ?? []).filter((b) => !b.credit && b.unitCents > 0); return ((last(bs).unitCents - Math.min(...bs.filter((b) => f.ago(b.when) <= 150).map((b) => b.unitCents))) / 100) * add(f.byId.get(id).filter((r) => f.ago(r.when) <= 365).map((r) => r.qty ?? 0)); })); holds(`no more than the whole rise on the year's units (${Math.round(most)})`, N(v) <= most + 1); }],
   [/^(\d+) customers? buy (?:it|them)$/, (f, c, n) => same("customers", +n, new Set((c.names ?? []).flatMap((x) => (f.byId.get(f.item(x, f.rows)) ?? []).map((r) => low(r.who)))).size, 0)],
   [/^Next order due about (.+)$/, (f, c, on) => { const os = f.orders(c.who); same("the next order", no(ahead(on, f)) - no(last(os).when), usualGap(f, c.who, 9), 1); }],
-  [/^(.+) (?:is behind on paying you|hasn't paid you)$/, (f, c, who) => { c.who = who; holds("they owe something", f.orders(who).some((o) => !o.paid && o.cents > 0)); }],
-  [/^(\d+) invoices? (past due|past when they usually pay)\. (?:They usually take (\d+) days? to pay|One has waited longer than (?:they have ever taken|your customers usually take)|(No payment from them is in your files yet), so this goes by the due day); by (.+) the oldest had waited (\d+) days?\.$/, (f, c, n, kind, u, none, on, w) => { const os = pastDue(f, c.who); same("past due", +n, os.length, 0); day("the day it is counted to", on, f.end, f); same("the oldest has waited", +w, f.ago(os[0].when), 0); if (u) same("they usually take", +u, paysIn(f, c.who), 1); if (/past due/.test(kind)) holds("each has a due day", os.every((o) => o.due)); if (none) holds("none of theirs is paid", f.orders(c.who).every((o) => !o.paid || o.paid > f.end)); }],
+  [/^(.+) (?:is behind on paying you|hasn't paid you|is past due)$/, (f, c, who) => { c.who = who; holds("they owe something", f.orders(who).some((o) => !o.paid && o.cents > 0)); }],
+  [/^(\d+) invoices?(?: past due, the oldest by|,) (\d+) days?(?: past due)?\.(?: They usually take (\d+) days? to pay(, and none of these has waited longer than they have taken before)?\.)? (?:Not paid as of your files, which end (.+)|By (.+), when your files end, the oldest had waited (\d+) days? and wasn't paid)\.$/, (f, c, n, over, u, way, to, by, w) => { const on = to ?? by; if (w) same("the oldest has waited", +w, f.ago(pastDue(f, c.who).reduce((m, o) => (o.when < m ? o.when : m), "9999")), 0); const os = pastDue(f, c.who); same("past due", +n, os.length, 0); same("the oldest is past due by", +over, Math.max(...os.map((o) => no(f.now) - no(o.due))), 0); day("the day the files end", on, f.end, f); if (u) same("they usually take", +u, paysIn(f, c.who), 1);
+    if (way) holds("they have taken as long before", Math.max(...f.orders(c.who).filter((o) => o.paid).map((o) => no(o.paid) - no(o.when))) + 7 >= f.ago(os[0].when)); }],
+  [/^(\d+) invoices?(?: (past when they usually pay)|(?: past due, the oldest by|,) (\d+) days?(?: past due)?)\. (?:They usually take (\d+) days? to pay|One has waited longer than (?:they have ever taken|your customers usually take)|(No payment from them is in your files yet), so this goes by the due day); by (.+) the oldest had waited (\d+) days?\.$/, (f, c, n, kind, over, u, none, on, w) => { const os = pastDue(f, c.who); if (over) same("the oldest is past due by", +over, Math.max(...os.map((o) => no(f.now) - no(o.due))), 0); same("past due", +n, os.length, 0); day("the day it is counted to", on, f.end, f); same("the oldest has waited", +w, f.ago(os[0].when), 0); if (u) same("they usually take", +u, paysIn(f, c.who), 1); if (!kind) holds("each has a due day", os.every((o) => o.due)); if (none) holds("none of theirs is paid", f.orders(c.who).every((o) => !o.paid || o.paid > f.end)); }],
   [/^They also owe you (\$[\d,]+) past due\.$/, (f, c, v) => usd("past due", v, add(pastDue(f, c.who).map((o) => o.cents)) / 100)],
   [/^(\$[\d,]+) (?:past due|unpaid past their usual)$/, (f, c, v) => usd("past due", v, add(pastDue(f, c.who).map((o) => o.cents)) / 100)],
   [/^(.+) may have been invoiced twice$/, (f, c, who) => { c.who = who; }],
@@ -314,7 +317,7 @@ export function readScreens(f) {
     const p = u.pic;
     if (p) must(at, u.title, `picture ${JSON.stringify(p)}`, () => {
       if (p.item) holds(`the picture's item is the title's ("${p.item}")`, u.title.includes(p.item));
-      if (p.form === "wait") { const ds = c.code ? boughtOn(f, c.who, c.code, true) : f.bought(c.who).map((o) => o.when); same("usually every", p.usual, mid(gapsIn(ds))); same("this time", p.since, f.ago(last(ds)), 0); }
+      if (p.form === "wait") { const ds = c.code ? boughtOn(f, c.who, c.code, true) : f.bought(c.who).map((o) => o.when); same("usually every", p.usual, c.code ? mid(gapsIn(ds)) : usualGap(f, c.who)); same("this time", p.since, f.ago(last(ds)), 0); }
       if (p.form === "apart") { const s = still(f, c.who, c.code); same("your cost", p.cost, pctOf(s.now, s.then)); same("their price", p.price, 0, 0); }
       if (p.form === "rise") { const bs = f.supplierBills(c.supplier, c.code); each("now", p.now / 100, one(last(bs))); each("was", p.then / 100, c.then); }
     });
@@ -336,7 +339,7 @@ export function readScreens(f) {
     if (g.worth) see(at, g.title, `$${Math.round(g.worth).toLocaleString("en-US")} ${g.stake}`, c);
     for (const [label, said] of g.pic ?? []) must(at, g.title, `picture: ${label} ${said}`, () => {
       // the picture may only say again what its own sentence said, which was worked out above
-      const n = N(String(said).replace(/ .*$/, "")); if (label === "This time") return same(label, n, f.ago(c.code ? last(boughtOn(f, c.who, c.code, true)) : last(f.orders(c.who)).when), 0);
+      const n = N(String(said).replace(/ .*$/, "")); if (label.startsWith("By ") && g.kind !== "unpaid") return same(label, n, f.ago(c.code ? last(boughtOn(f, c.who, c.code, true)) : last(f.orders(c.who)).when), 0);
       holds(`${said} is in its sentence`, g.says.includes(String(said)));
     });
   }

@@ -95,8 +95,8 @@ now is asked about first. What stands in the box is what would be kept.
 ## How old your files are
 
 - A day says its year whenever it isn't in this one (`lib/day_said.js`).
-- Days are counted to the day the files run to (`lib/last_day.js`), everywhere: on the row, on the map, in the list and in the
-  note. A customer has one usual, worked out in one place. What came due after the files stop is said as not known, with that day.
+- A due day is counted to today, a wait to the day the files run to (`docs/build/GAPS.md`, "The rules"), everywhere: on the row, on
+  the map, in the list and in the note. A customer has one usual, worked out in one place. That a payment may have come since is said, with that day.
 - A customer with invoices past due is held to how they paid before the oldest of those was sent (`beforeSpell` in `lib/flow.js`, from five [inference]
   paid by then). Paying two old ones late doesn't make late their usual, and the row then says "before these".
 - Where the files stopped longer ago than this business ever goes between invoices (twice its longest wait, and at least two

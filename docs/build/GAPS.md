@@ -20,6 +20,7 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 | Kind | Read from |
 |---|---|
 | Behind on paying | `lib/flow.js`, past how that customer pays lately, or their due day where too few are paid to say |
+| Past due | `lib/past_due.js`: anybody else with an unpaid invoice past its due day, however few of theirs are paid |
 | Gone quiet | recipe `gone_quiet` |
 | Stopped buying one item | reading `dropped` |
 | Cost up more than price | recipe `cost_up_price_not` |
@@ -33,7 +34,8 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 - **One call for one customer.** Behind on paying, gone quiet and dropping an item are one phone call: what they owe speaks first, else the heaviest. A note to one gone quiet says what they have past due.
 - **At most 3 of a kind and 12 in all.** A kind that names more than half the customers is how that business runs, not a gap. [inference] [count]
 - **Who is behind on paying always shows.** That rule never hides money owed: the few who owe the most show, with how many more there
-  are and what they owe. In weeks when hardly any payment is marked, each customer is held to the longest they have ever
+  are and what they owe. One only past a due day is weighed with everything else, and one no later than they have been before at a quarter,
+  after everything else; gone quiet or an item dropped speaks for them first and says what they owe. Next comes the heaviest of each kind. In weeks when hardly any payment is marked, each customer is held to the longest they have ever
   taken, and the gap says the file may be what is behind.
 - **Order is by what is pressing.** A yearly figure counts a quarter beside money that is out today. That weight is a
   judgement, not a measurement, and the card says it. What is left out is counted under the list, with the reason: only so many of a kind are shown, and so many in all.
@@ -47,7 +49,12 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
   comes back at once when anything in it has changed since: another late invoice, a further rise, or the same order late again against a new date. Another small
   reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
   `gap_handled` with what was at stake.
-- **Days are counted to the real day.** An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
+- **A fixed day is counted to today; a wait is counted to the day the files end.** An invoice's due day is fixed, so it is held to today
+  (`dueDay` in `lib/past_due.js`, `ont.dueTo`), whoever asks and on every screen. How long since they ordered, or since an invoice was
+  sent, is a wait: it is counted to the files' last day and says so ("By Dec 24"), because what happened since isn't in them. Whether
+  it is paid is known only to that day too, so the words say "Not paid as of your files". A blank paid day in weeks nobody marked is
+  never called late; an invoice the file itself says is open is. A map cut to an earlier day counts to that day.
+- An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
   "You've been billed for it" is said only where a bill names that order, or bills since cover its items past what that
   supplier's other orders account for.
 - **What to order is not a gap, and no screen says it** (2026-12-29). Something running low is a gap, said from their own count. An order
