@@ -48,7 +48,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   const trial = apart || empty ? [] : null;
   narrow();
   const given = await shellOf(), frame = document.createElement("iframe"), calls = [], printed = [], asked = new Map(), filled = typing(), hands_ = hand();
-  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, brought = null, inIt = -Infinity, stepped = 0, taken = false;
+  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, brought = null, inIt = -Infinity, stepped = 0, taken = false, turn = 0;
   const began = history.length, topped = tops();
   const ready = new Promise((r) => { up = r; });
   frame.setAttribute("sandbox", "allow-scripts");
@@ -89,7 +89,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     }
     let size = 0; try { size = JSON.stringify(arg).length; } catch { /* refused below */ }
     if (!size || size > CHARS) return no(id, "That is more than one call can hold.");
-    const near = hands_.near(performance.now()), back = hands_.asked(performance.now()), by = call === "save" && !trial ? filled.of(arg) : null;    // the owner's own in a draft is what they typed, and near hidden money what nobody typed is hidden too
+    const near = hands_.near(performance.now()), back = hands_.asked(performance.now()), by_ = { turn, began: performance.now() }, by = call === "save" && !trial ? filled.of(arg) : null;    // the owner's own in a draft is what they typed, and near hidden money what nobody typed is hidden too
     const send = (yes = null) => post({ do: call, piece: data.piece, n: data.n, ...(yes ? { yes } : {}), ...(call === "history" ? { kind: String(arg?.kind ?? ""), key: arg?.key == null ? null : String(arg.key) } : { [call === "read" ? "asks" : "ops"]: arg }), ...(as ? { as } : {}), ...(by ? { hands: by.hands, how: by.how, ...(data.draft ? { typed: by.typed, pressed: near || yes !== null } : {}) } : {}), ...(trial ? { trial, ...(empty ? { empty: true } : { apart: true }) } : {}) });
     let { status, data: got } = await send();
     // a rule that asks first: asked by this page, once a person has pressed for the save, and never by the piece
@@ -97,7 +97,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     back(performance.now()); if (status !== 200) by?.back();
     if (over) return;
     if (status !== 200) return no(id, got?.say ?? "The connection dropped. Try it again.", got?.code ?? "lost");
-    if (call === "save") { trial?.push(arg); on.saved?.(got); return answer(id, { ok: got.saved }); }
+    if (call === "save") { trial?.push(arg); on.saved?.(got, by_); return answer(id, { ok: got.saved }); }
     answer(id, { ok: call === "history" ? got.history : got.read });
   }
   function said(m) {
@@ -105,7 +105,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m === null || typeof m !== "object") return;
     if (Number.isInteger(m.id) && ["read", "save", "history", "me", "open", "print", "sheet"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
     if (m.ready === true) { up(true); return on.ready?.(); }
-    if (m.pressed === true) { press = heard; if (m.pointer === true) inIt = heard; return; }
+    if (m.pressed === true) { press = heard; turn += 1; if (m.pointer === true) inIt = heard; return; }
     if (m.hand === true) return hands_.pressed(heard);
     if (m.filled !== undefined) return filled.heard(m.filled);
     if (m.bring !== undefined) return bring(m.bring);

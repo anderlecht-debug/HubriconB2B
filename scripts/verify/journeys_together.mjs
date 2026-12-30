@@ -137,7 +137,7 @@ export const TOGETHER = [
       await page.reload({ waitUntil: "load" });
       await page.waitForSelector(APP);
       const keep = (name, asked, days) => ai.use("keep_list", { name, asked, query: late(days) });
-      const arrive = async (name) => { const at = page.locator("[data-ai-here] li", { hasText: name }).locator("a"); await at.waitFor(); return at; };
+      const panel = page.locator("[data-mcp-dialog]"), arrive = async (name) => { if (await panel.evaluate((d) => d.open)) await panel.locator("[data-mcp-close]").click(); await page.locator("[data-llm][data-waits]").waitFor(); await page.locator("[data-llm]").click(); const at = page.locator("[data-ai-here] li", { hasText: name }).locator("a"); await at.waitFor(); return at; };
       const draft = page.locator("[data-build]"), built = async (name, state) => { await page.waitForFunction(([n, s]) => { const b = document.querySelector("[data-build]"); return b?.dataset.build === n && b.dataset.buildState === s; }, [name, state]); };
 
       check("it tries the list on their files first", (await ai.use("try_list", { name: NAME, asked: "who owes us for over a month", query: late(30) })).ok, "refused");
@@ -168,10 +168,10 @@ export const TOGETHER = [
       await shot("beside", { fullPage: true });
       await page.locator('[data-proposal-yes="1"]').click();
       await built(NAME, "on");
-      await page.locator("[data-ai-here]").waitFor();
+      await page.locator("[data-llm].is-busy").waitFor();
       await page.waitForTimeout(200);
       const foot = await page.locator("[data-bs-form] button[type=submit]").boundingBox(), past = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
-      check("with the strip about their AI over it, the box to say a change is still in sight and the page doesn't scroll", Boolean(foot) && foot.y + foot.height <= page.viewportSize().height && past <= 0, `${JSON.stringify(foot)}, ${past}px over`);
+      check("while their AI is at work, the box to say a change is still in sight and the page doesn't scroll", Boolean(foot) && foot.y + foot.height <= page.viewportSize().height && past <= 0, `${JSON.stringify(foot)}, ${past}px over`);
       await drawn();
       const under = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
       check("How it's built, with a long table in it, doesn't make the page scroll on into nothing", under <= 0, `${under}px over`);

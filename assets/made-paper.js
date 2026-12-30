@@ -136,9 +136,11 @@ function topOf(page, name) {
 let ruled = null;
 const unruled = () => { if (ruled) document.adoptedStyleSheets = [...document.adoptedStyleSheets].filter((x) => x !== ruled); ruled = null; };
 function rules(out) {
-  unruled(); const long = [...out.children].filter((p) => p.dataset.top); if (!long.length) return;
+  unruled(); const all = [...out.children].filter((p) => p.classList.contains("mdp-page")), long = all.filter((p) => p.dataset.top); if (!long.length) return;
+  // one list over several sheets says which sheet each is; several papers printed together may go to several people, and are not counted as one
+  const nth = all.length === 1 ? `@bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 9pt ${getComputedStyle(document.body).fontFamily}; } ` : "";
   const ink = getComputedStyle(document.body), sheet = new CSSStyleSheet(), text = (t) => `"${[...t].map((c) => `\\${c.codePointAt(0).toString(16)} `).join("")}"`;
-  try { for (const [i, p] of long.entries()) { sheet.insertRule(`@page mdp-top-${i} { size: letter${p.classList.contains("is-wide") ? " landscape" : ""}; margin: 0.6in; @top-left { content: ${text(p.dataset.top)}; font: 400 9pt ${ink.fontFamily}; text-align: left; } }`, sheet.cssRules.length); p.style.page = `mdp-top-${i}`; } } catch { for (const p of long) p.style.page = ""; return; }
+  try { for (const [i, p] of long.entries()) { sheet.insertRule(`@page mdp-top-${i} { size: letter${p.classList.contains("is-wide") ? " landscape" : ""}; margin: 0.6in; @top-left { content: ${text(p.dataset.top)}; font: 400 9pt ${ink.fontFamily}; text-align: left; } ${nth}}`, sheet.cssRules.length); p.style.page = `mdp-top-${i}`; } } catch { for (const p of long) p.style.page = ""; return; }
   ruled = sheet; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }
 /** Each page as it will lie on paper: upright, on its side where it is too wide for that, and smaller where it is too wide for that. Nothing runs off it. */

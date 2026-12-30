@@ -71,7 +71,14 @@ build screen link into it. Each file's passage is one line of the business's own
 counts, never a dollar. It is read again for the person looking: a kind, list or name they may not see is left out, and a file that isn't
 theirs to open isn't there (`seenPassage`, `docs/build/ACCESS.md`).
 
+A list of their own that came in a file stands under that file's name (`filesOf`, `lib/built/sources.js`), here, in what a piece
+of software works with and in what their LLM is told. "What you enter" is only what somebody typed. That nothing is built yet
+is said to the owner alone: anybody else may only not be let into what is.
+
 ## Their own AI builds, and they say yes
+
+**Nothing on a page moves because their AI did something** (`assets/ai-here.js`). The "Your LLM" button in the bar carries a mark
+while it is at work and how many things are new. The panel the button opens says what they are, with "Look at it" beside each.
 
 | What it does through Hermes | What happens |
 |---|---|

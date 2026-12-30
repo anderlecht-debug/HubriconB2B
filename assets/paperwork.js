@@ -29,7 +29,7 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     f.querySelector("[data-pw-total]").textContent = all > 0 ? `${usd(all)} in all` : "";
     b.disabled = busy || !many;
     b.textContent = busy ? "Making them" : many ? `Make ${many.toLocaleString("en-US")} ${one}${many === 1 ? "" : "s"}` : `Tick one to make a ${one}`;
-    for (const t of f.querySelectorAll("table")) { const all = t.querySelector("[data-pw-all]"), on = ticked(t).length; all.checked = on > 0 && on === rows(t).filter((r) => !waits(r) || r.querySelector("[data-pw-tick]").checked).length; all.indeterminate = on > 0 && !all.checked; }
+    for (const t of f.querySelectorAll("table")) { const all = t.querySelector("[data-pw-all]"), on = ticked(t).length; all.checked = on > 0 && on === Math.min(Number(f.dataset.most) || Infinity, rows(t).filter((r) => !waits(r) || r.querySelector("[data-pw-tick]").checked).length); all.indeterminate = on > 0 && !all.checked; }
   }
   const say = (f, words, el = null) => {
     f.querySelector("[data-pw-said]").textContent = words;
@@ -47,7 +47,8 @@ export function mountPaperwork({ post, signin, drawn, today }) {
     if (!f) return;
     // a number typed is an item wanted, and one emptied is not
     if (e.target.name === "qty") e.target.closest("[data-pw-row]").querySelector("[data-pw-tick]").checked = e.target.value.trim() !== "";
-    if (e.target.matches("[data-pw-all]")) for (const r of rows(e.target.closest("table"))) r.querySelector("[data-pw-tick]").checked = e.target.checked && !waits(r);
+    // all of them, as far as one go takes: first the ones never made, then the ones made longest ago
+    if (e.target.matches("[data-pw-all]")) { const all = rows(e.target.closest("table")), some = new Set(all.filter((r) => !waits(r)).sort((a, b) => (a.dataset.last ?? "").localeCompare(b.dataset.last ?? "")).slice(0, Number(f.dataset.most) || Infinity)); for (const r of all) r.querySelector("[data-pw-tick]").checked = e.target.checked && some.has(r); }
     say(f, "");
     count(f);
   });

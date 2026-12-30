@@ -61,6 +61,8 @@ them, so photos need their own test on real paper before anyone is told they wor
 
 ## Limits
 
+- Where nothing here can read a paper (no key for the model), no screen promises it. One line, once, says that a PDF or a picture can't be
+  read yet and to send the spreadsheet or CSV behind it (`NO_PAPERS`, `lib/paper_said.js`).
 - A PDF or a set of photos up to 3 MB, about 20 pages [inference: from the caps in `data/ai.json`] [count]. A password-locked PDF is refused.
 - One paper read at its worst costs about $1.25 [inference: two reads at the input and output caps in `data/ai.json`]; a
   usual page a few cents [inference: about 3,000 tokens in and 1,000 out].

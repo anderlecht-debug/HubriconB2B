@@ -839,6 +839,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pp-l { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
 .pp-row { padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule); }
 .pp-f { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-size: var(--t-14); }
+.pp-row .pp-f > :is(button, select) { box-sizing: border-box; height: 32px; min-height: 32px; padding-block: 0; }
 .pp-n { flex: 1 1 200px; display: grid; margin: 0; overflow-wrap: anywhere; }
 .pp-n span { color: var(--ink-2); font-size: var(--t-12); }
 .pp-f select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
@@ -912,6 +913,10 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ow-app .ow-top .ow-llm:focus-visible { outline: 2px solid var(--ws-bar-ink); outline-offset: 2px; }
 .ow-app .ow-top .ow-llm.is-on { display: inline-flex; align-items: center; gap: var(--s-2); border-color: transparent; }
 .ow-llm i { width: 8px; height: 8px; box-sizing: border-box; border-radius: 50%; background: currentColor; }
+.ow-llm.is-busy i { box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 35%, transparent); }
+/* how many things it put in front of them: over the button's corner, so nothing moves */
+.ow-app .ow-top .ow-llm.is-on { position: relative; }
+.ow-llm[data-waits]::after { content: attr(data-waits); position: absolute; top: -3px; right: -4px; min-width: 16px; padding: 0 var(--s-1); box-sizing: border-box; border-radius: 8px; background: var(--blue); color: var(--paper-3); font: var(--strong) var(--t-12) / 16px var(--font); text-align: center; }
 .ow-llm.is-quiet i { background: none; border: 1.5px solid currentColor; }
 /* the panel it is connected in */
 .mcp-dialog .ow-sys-pick { gap: 0; }
@@ -1636,6 +1641,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .dc-stack { display: grid; gap: var(--s-5); min-width: 0; }
 .dc-said { white-space: pre-line; }
 .mk { display: grid; gap: var(--s-4); }
+.ow-line + .mk { margin-top: var(--s-4); }
 .mk > *, .mk-card { min-width: 0; margin: 0; }
 .mk-card .ws-scroll { max-height: none; }
 .mk-card > .ws-card-h { flex-wrap: wrap; gap: var(--s-2) var(--s-4); }
@@ -2383,6 +2389,7 @@ button.ow-menu-i { width: 100%; border: 0; background: none; text-align: left; f
 .bw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(28px, 40px) minmax(0, 1fr) minmax(28px, 40px) minmax(0, 1.1fr) minmax(28px, 40px) minmax(0, 1fr); align-items: start;
   padding: var(--s-4); border-top: 1px solid var(--rule); background: var(--ws-page); }
 .bw.is-three { grid-template-columns: minmax(0, 1fr) minmax(28px, 120px) minmax(0, 1fr) minmax(28px, 120px) minmax(0, 1.2fr); }
+.bw.is-two { grid-template-columns: minmax(0, 1fr) minmax(28px, 120px) minmax(0, 1fr); }
 .bw h3 { height: 18px; margin: 0 0 var(--s-3); font: var(--regular) var(--t-12) / var(--l-12) var(--font); color: var(--ink-2); }
 .bw > .bw-l { margin-top: 30px; }
 .bw ul { display: grid; align-content: center; gap: 12px; height: var(--bw-h); margin: 0; padding: 0; list-style: none; }
@@ -2627,8 +2634,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .ar-back p { margin: 0; line-height: var(--l-run); }
 .ar-back .ws-btn { flex: none; }
 .ar > .ow-note { margin: var(--s-3) 0 0; }
-.ah { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); margin: 0 0 var(--s-4); padding: var(--s-2) var(--s-4); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); }
-.ah:has(li) { border-color: var(--blue); }
+.ah { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-5); margin: 0; padding: 0; }
 .ah > * { margin: 0; }
 .ah-s { color: var(--ink-2); font-size: var(--t-14); line-height: var(--l-14); }
 .ah ul { flex: 1 1 100%; max-width: none; margin: 0; padding: 0; list-style: none; }
@@ -2650,7 +2656,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
    scrolling by itself. No screen draws a frame of its own ── */
 .ow-app:has(.tp-w) .ow-main { max-width: none; padding: 0; }
 .ow-main:has(.tp-w) > .ah { margin: 0; border-width: 0 0 1px; border-radius: 0; }
-.tp-w { display: flex; flex-direction: column; height: calc(100dvh - 40px - var(--strip, 0px)); background: var(--paper-3); }
+.tp-w { display: flex; flex-direction: column; height: calc(100dvh - 40px); background: var(--paper-3); }
 .tp-line { flex: none; display: flex; align-items: center; gap: var(--s-4); padding: var(--s-2) var(--s-4); background: var(--paper); border-bottom: 1px solid var(--rule); font-size: var(--t-14); }
 .tp { flex: 1; min-height: 0; display: grid; grid-template-columns: 248px minmax(0, 1fr) minmax(400px, 34%); }
 .tp.no-left { grid-template-columns: minmax(0, 1fr) minmax(400px, 34%); }
@@ -2840,6 +2846,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .tp-r:has(.td-gap) { background: var(--paper-3); }
 .td-gap { padding: var(--s-3) var(--s-4) var(--s-4); font-size: var(--t-14); }
 .td-gs { margin: 0 0 var(--s-3); color: var(--ink); }
+.td-team, .op-un .op-team { color: var(--ink); font-weight: 600; }
+.td-team { margin: 0 0 var(--s-2); }
+.td-o small[data-team-said] { color: var(--ink); font-weight: 600; }
 .td-facts { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-3) 0; border: solid var(--rule); border-width: 1px 0; }
 .td-facts > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-3); }
 .td-facts dt { color: var(--ink-2); }

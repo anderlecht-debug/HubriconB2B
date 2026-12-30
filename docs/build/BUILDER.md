@@ -81,7 +81,8 @@ Caps: 12 reads a trip, 2,000 rows a read, 50 changes a save, 100,000 characters 
 - **A figure is said one way everywhere** (`lib/built/amount.js`): on the screen, on paper, in the spreadsheet, on Today and in reminders. What is kept is
   said as it is kept, to its last decimal ($0.0375), with two at least unless it is whole. What the piece adds up or works out is to the cent. The frame
   knows which is which: it holds the figures `hub` gave. A mean is as fine as the finest figure in it. `kit.money(n, 4)` asks for four decimals.
-- **Undo** is offered by the page around the piece, for the last save. The code can't touch it.
+- **Undo** is offered by the page around the piece, for the last press. What one press put in over several saves, 50 at a time,
+  goes back whole or not at all, and it says how many things that was. The code can't touch it.
 - **A refusal stays in sight** under the line that says whose software it is, however far down the page they are, and goes once something is kept.
 - **While it is a draft**, what the owner enters is kept beside what the business really entered, never in it (`lib/built/tried.js`).
   Only a draft of theirs reads it. It outlives a new version, a reload and "See it as". What a new version has no field for is kept,
@@ -406,6 +407,8 @@ it was asked for first. A request whose software is on is no longer listed under
 - **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
   have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
   is the way forward again, unless a newer one already waits.
+- **Something it reads is gone** (`lib/gone.js`): a list of theirs came off the map, or a file was taken back out. Its row in Build says "Missing something" and not
+  that it runs, with what is gone, who took it and when, and the press that puts it back; its own page and the map say the same, and what it found today is left empty.
 - **A save and a turn at the same moment.** Every save names the version it was made under. If that is no longer the one on, it is refused in the same
   database transaction, and nothing is left at a step that is gone (`lib/built/turns.test.mjs`).
 - **Our words never show a property's id** (`lib/built/words.js`, `called` in `lib/built/manifest.js`): not in what it keeps, a refusal, a sheet or a
@@ -498,9 +501,10 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **No line is out of reach.** Whatever isn't an entry is listed in its own words under "Left out". One tick makes it an entry, and "Type it in" gives it by hand
   (`hand`). Lines the work goes by ("setup $45, smallest order $100") are listed apart, since the software needs a place for them.
 - **What doesn't belong with its column is said** (`lib/built/sheet_odd.js`): "lost??" among states, capitals among small letters, a word among days. There is no list of words: what sets a box apart is the
-  rest of its column. The owner sees each and can leave its line out, and their Claude is told to settle it.
+  rest of its column. A word that is one of the property's own choices is never odd, however seldom it stands there. The owner sees each and can leave its line out, and their Claude is told to settle it.
 - **Nothing is guessed.** What can't be read is left empty and said. A total, a second page's headings, a title and a line that says nothing are left
-  out and said. A name that isn't on the map stays as written, with the nearest one offered. A day alone in a column of times stays empty.
+  out and said. A name that isn't on the map stays as written, with the nearest one offered;
+  a short one the map already joined to its full name is read as that name. A day alone in a column of times stays empty.
   A day with a word before it ("done 2/20") is read as the day, and the words stay beside it.
 - **What stands in the sheet and is no value is said, by line** (`marks`, from `lib/formats.js`). A hidden line and one struck through aren't kept until
   the owner ticks them. A hidden column is read and said, a hidden sheet isn't read and is said, and colored lines are named, since a color isn't read. A
@@ -576,6 +580,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   under it or round it counts as something on the page; a page with neither words nor lines is empty, and that is said.
 - **A row stands again at the top of each page only where the piece says it is a heading**: `th`, `thead`, `role="columnheader"`, or a `header` outside the
   lines of the list, with no title and no figure in it. Any other first row, bold or not, is printed once. A list without one has no headings on its second page.
+- **A single list over several pages says at the foot which page each is** ("Page 2 of 3"). Several papers in one print aren't counted as one.
 - **A sheet that runs over several pages says at the top of each what it belongs to**: its own heading and the short lines beside or under it, before its first list,
   table or figure; without any, the piece's name. Nobody has to write that. It stands in the edge of the page, which Chrome and Edge print and Safari and Firefox don't yet.
 - **What the check can't see**: where the browser ends a page, the printer's own margins, colors that mean something, what is written inside a picture or a

@@ -46,7 +46,7 @@ look them all over on one screen, and print them together, each on its own sheet
 | Orders | One packing list each |
 | Quotes | The quotes themselves, printed together |
 | Jobs | One job sheet each |
-| A kind of the business's own | One sheet each, of its own fields |
+| A kind of the business's own | One sheet each, of its own fields; the list to tick says the first three of them. "All of them" ticks the 100 one go makes, those not made yet first |
 
 **Purchase orders.**
 

@@ -168,13 +168,17 @@ function openAct() {
   const d = form.closest("details"); if (d) d.open = true;
   const box = form.querySelector("textarea, input:not([type=hidden])"); box?.focus(); box?.scrollIntoView({ block: "center" });
 }
+/** What is half typed in Build, by the screen its box stands on: a new request, one about a thing, or another way of saying one that is kept. */
+const halfSaid = new Map(), boxOf = (box) => (box.closest("[data-near-screen]") ? box.form.dataset.instead : box.form.dataset.about ?? "");
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
   signin.hide();
   const llmWasOpen = llm.shown();
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
-  const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  const was = $("[data-gap-words]"), typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  // by the request it is about: the words of one that is kept, shown on its own screen, never stand in the box of the next
+  if (was) { if (was.value && was.value !== was.defaultValue) halfSaid.set(boxOf(was), { words: was.value, instead: was.form.dataset.instead }); else halfSaid.delete(boxOf(was)); }
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
   const page = ownerPage(whole(), { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
@@ -187,7 +191,8 @@ function draw({ glide = false } = {}) {
   if (pairsNow) pairsAsked(pairsNow);
   if (held) work.put(held);
   const box = $("[data-gap-words]");
-  if (box && typed) { box.value = typed; fits(box); }
+  const said = box && halfSaid.get(boxOf(box));
+  if (said) { box.value = said.words; if (said.instead) box.form.dataset.instead = said.instead; fits(box); }
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
   // the next step of onboarding, and Today after it, start at their headline, wherever the last one was left
   const stage = view.path?.stage ?? null;
@@ -386,12 +391,13 @@ function undoFiles(data, said) {
   b.dataset.filesBack = data.back.drop; said.append(" ", b);
 }
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-files-back]"); if (!b) return;
-  const all = [...document.querySelectorAll("[data-files-back]")]; for (const x of all) x.disabled = true;
-  const { status, data } = await api("POST", { drop: { do: "back", at: b.dataset.filesBack } });
+  // a list of their own that came off the map, put back from the row of the software that reads it (lib/built_table.js)
+  const b = e.target.closest?.("[data-files-back], [data-list-back]"); if (!b) return;
+  const all = [...document.querySelectorAll("[data-files-back], [data-list-back]")], kind = b.dataset.listBack; for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", kind ? { define: { do: "back", id: kind } } : { drop: { do: "back", at: b.dataset.filesBack } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
-  const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";
+  if (status === 200) { const now = data.view ?? (await api("GET").catch(() => null))?.data?.view; if (now) view = now; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
+  const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-yours-said]") ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";
 });
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
@@ -399,7 +405,7 @@ async function take(files) {
   await sendAll(files.filter((f) => !isPaper(f)));
   if (!papers.length) return;
   // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
-  if (sitLoad() || view?.state === "setup") { const said = saidAt(); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here. Papers open once your business does."; return; }
+  if (sitLoad() || view?.state === "setup") { const said = saidAt(); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here."; return; }
   return sendPapers(papers);
 }
 /** Files chosen together (last year and this year) are read one after another, and what came of each is said by its name.
@@ -1047,7 +1053,7 @@ document.addEventListener("submit", async (e) => {
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
-  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); if (data.give) llm.give(data.give); }
+  if (status === 200) { halfSaid.clear(); box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); if (data.give) llm.give(data.give); }
   else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; if (data.give) return llm.give(data.give); }   // said before: where it is opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
@@ -1520,6 +1526,7 @@ async function sendPapers(files) {
   try {
     // the Papers screen first, so what is said has a place
     if (businessNow() !== "papers=1") { const from = location.href; history.pushState(null, "", "#business?papers=1"); const got = await loadBusiness(); if (got !== 200) { history.replaceState(null, "", from); if (got !== 401) sayLost(); return; } shownAt = location.href; draw(); }
+    if ($("[data-papers-off]")) return;   // nothing here reads one yet: the screen says so, once, and what to send instead
     const photos = files.filter(isPhoto), sum = { read: 0, used: 0, ask: 0, left: 0, notes: [] };
     const sets = [...files.filter((f) => !isPhoto(f)).map((f) => ({ name: f.name, pages: async () => (f.size * 4 / 3 > MAX_SEND ? null : [{ name: f.name, data: await base64(f) }]) })),
       ...(photos.length ? [{ name: photos.length === 1 ? photos[0].name : `${photos.length} photos`, pages: () => photoPages(photos) }] : [])];
