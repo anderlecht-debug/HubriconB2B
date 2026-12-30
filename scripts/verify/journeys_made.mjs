@@ -95,12 +95,12 @@ export const MADE = [
     surface: "app", name: "own-request-out-and-back", says: "the owner takes a request out of Build with the mouse, is asked first, undoes it at once, and after a reload; a manager is shown none of the owner's and can't take one out by any way; and who wrote a piece goes by the name it signed in with",
     widths: ["desktop"], world: { builder: true },
     async go({ page, url, world, check, shot }) {
-      const WORDS = "Write down when each truck was washed and by whom", row = page.locator("[data-built-row]").filter({ hasText: WORDS }), told = () => page.locator("[data-yours-said]").first().innerText(), asked = []; let yes = false;
+      const WORDS = "Write down when each truck was washed and by whom", row = page.locator("[data-missing] [data-gap-row], [data-built-row]").filter({ hasText: WORDS }), told = () => page.locator("[data-yours-said]").first().innerText(), asked = []; let yes = false;
       const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
       page.on("dialog", async (d) => { asked.push(d.message()); await (yes ? d.accept() : d.dismiss()); });
-      const stands = () => until(async () => /Not built yet/.test(await row.innerText()) && (await row.getByRole("button", { name: "Take it out" }).count()) === 1), post = (gap) => page.evaluate((g) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ gap: g }) }).then(async (r) => ({ status: r.status, ...(await r.json()) })), gap);
+      const stands = () => until(async () => (await row.count()) === 1 && /You said it on/.test(await row.innerText()) && (await row.locator("[data-gap-build]").count()) === 1 && (await row.getByRole("button", { name: "Take it out" }).count()) === 1), post = (gap) => page.evaluate((g) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ gap: g }) }).then(async (r) => ({ status: r.status, ...(await r.json()) })), gap);
       await page.goto(`${url}/#built`, { waitUntil: "load" }); const { open } = await post({ do: "say", words: WORDS }), id = new URLSearchParams(open.split("?")[1]).get("build").slice(4);
-      await page.reload(); check("what they asked for is in the table", await stands(), await page.locator(".ow-main").innerText());
+      await page.reload(); check("what they asked for stands under what is missing, with Build it", await stands(), await page.locator(".ow-main").innerText());
       await row.getByRole("button", { name: "Take it out" }).click(); await wait(400); check("asked first, and a no leaves it", asked.length === 1 && await stands(), asked.join(" "));
       yes = true; await row.getByRole("button", { name: "Take it out" }).click();
       check("gone, with Undo beside what is said", await until(async () => /Taken out of Build\./.test(await told()) && (await page.getByRole("button", { name: "Undo" }).count()) === 1), await told()); await shot("taken-out");
