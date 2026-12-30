@@ -887,6 +887,8 @@ spelled. Where two accounts share the name, or the file gives another number, it
 An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
 An export with an `Item` written as a code beside its `Description` is read as both, and a name that only one code has says that code,
 so the lines already here go on under the same item.
+What an item is called holds: where a newer file has another name for its code, the item keeps the name the owner knew, and its code and
+the other name both stand under its title (`desc` on a line, `holds` in `lib/file_history.js`).
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
 
