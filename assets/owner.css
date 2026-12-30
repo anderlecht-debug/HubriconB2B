@@ -2736,7 +2736,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-facts dt { color: var(--ink-2); }
 .td-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .td-facts b { font-weight: var(--strong); }
-.td-gap > .td-do { margin-top: var(--s-4); }
+.td-gap > .td-do { gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
 [data-td-hand] { border-top: 1px solid var(--rule); padding-bottom: var(--s-3); }
 [data-td-hand] > summary { padding: var(--s-3) var(--s-4); color: var(--ink-2); font-size: var(--t-14); cursor: pointer; }
 [data-td-hand] > summary:hover { color: var(--ink); }
