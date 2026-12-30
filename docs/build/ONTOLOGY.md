@@ -677,7 +677,12 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   `lib/pile_door.js`). Two or three files sent later are read one by one, as before.
 - **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. One press takes
   the last drop back out. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
-- **Gaps from their own sheets** (`lib/sheet_gaps.js`), two readings. A day its heading calls the last one ("Good until") that has gone by. And a
+- **Which list is the newest.** Software that brought a sheet in keeps its own copy, so the sheet's list on the map goes old. Where 8 in 10 of
+  a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
+  keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
+  and the connector still read both.
+- **Gaps from their own sheets** (`lib/sheet_gaps.js`), three readings. A count under the figure its own line says to order at ("On hand" under "Reorder at"),
+  where the sheet has one column of each and none about an order already placed. A day its heading calls the last one ("Good until") that has gone by. And a
   day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
   shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
   unfinished: it says how many are past the day under that heading, three by name, and that the sheet doesn't say whether they are finished. A
