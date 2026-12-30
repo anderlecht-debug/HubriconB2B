@@ -276,7 +276,8 @@ export const clickJourneys = ({ intuitPage }) => [
       await page.locator('a[href="#built"]').first().click();
       const built = page.locator('[data-built-row="made-p1"], [data-built-row]', { hasText: /./ }).filter({ has: page.locator('a[href*="piece=p1"]') }).first();
       check("Build says it is running", await until(async () => (await built.getAttribute("data-state")) === "on"), await page.locator(".ow-main").innerText()); await shot("build-on");
-      await built.locator('a[href*="piece=p1"]').first().click(); await press("Take it out"); await until(async () => /It is taken out/.test(await said()));
+      await built.locator('a[href*="piece=p1"]').first().click(); await top.getByRole("button", { name: "Take it out" }).waitFor(); await page.waitForLoadState("networkidle");   // taken out while it still opens is app/own-software's to check
+      await press("Take it out"); await until(async () => /It is taken out/.test(await said()));
       await page.locator('a[href="#built"]').first().click();
       check("taken out, Build no longer says it is running", await until(async () => (await page.locator('[data-built-row][data-state="on"] a[href*="piece=p1"]').count()) === 0 && (await page.locator(".ow-main").innerText()).length > 200), await page.locator(".ow-main").innerText()); await shot("build-out");
       await page.goBack(); await page.getByRole("button", { name: "Put it back" }).click(); await until(async () => /Take it out/.test(await said()));

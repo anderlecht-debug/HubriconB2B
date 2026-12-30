@@ -2512,6 +2512,11 @@ await context.setOffline(true);
       await page.waitForFunction(() => /f\.item/.test(document.querySelector("[data-download]")?.dataset.download ?? ""));
       f = await saved(page, page.getByRole("button", { name: xlsx }));
       check("a file asked for right after a filter is filtered, and its name says so", early.every((n) => /item/.test(n)) && /item/.test(f.name) && /Only,/.test(f.sheets["About this file"].join("\n")), `${early.join(", ")}: ${f.sheets["About this file"].join(" | ")}`);
+      // pressed in the very instant of the filter, before the page has heard its address change: that press takes nothing out either
+      await open("tool=Sold+in+lines", "[data-download]"); early.length = 0;
+      await page.evaluate(() => { document.querySelector('.ob-built a[href*="f.item"]').click(); document.querySelector("[data-download]").click(); });
+      await page.waitForFunction(() => /f\.item/.test(document.querySelector("[data-download]")?.dataset.download ?? "")); await page.waitForTimeout(1500);
+      check("pressed in the same instant as the filter, the list just left is never saved", early.every((n) => /item/.test(n)), early.join(", "));
 
       // the weekly report: Wednesday first, so Monday's Today says nothing of it, then Monday
       await go("#built", "[data-room-body=built]");

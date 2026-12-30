@@ -92,13 +92,19 @@ export const MADE = [
       check("and says what became of what was entered", /What was entered in it is kept/.test(await page.locator("[data-made]").innerText()), "");
       await page.locator("[data-made]").getByRole("button", { name: "Put it back" }).click();
       check("put back, with what was entered", await until(async () => /Blue truck/.test(await text())), await page.locator("[data-made]").innerText());
+      // taken out while it was still asking for its lines: what it is refused then is no news to the owner, who sees only what they did
+      await page.route("**/api/owner", async (r) => { const b = r.request().postData() ?? ""; if (/"do":"read"/.test(b)) { await wait(400); return r.continue(); } if (/"do":"out"/.test(b)) { const res = await r.fetch(); await wait(900); return r.fulfill({ response: res }); } return r.continue(); });
+      await page.reload({ waitUntil: "load" }); await page.evaluate(() => { window.saw = []; new MutationObserver(() => { const t = document.querySelector(".md-said")?.innerText ?? ""; if (t && window.saw.at(-1) !== t) window.saw.push(t); }).observe(document.body, { childList: true, subtree: true, characterData: true }); });
+      const refused = page.waitForResponse((r) => r.status() === 409, { timeout: 5000 }).then(() => true, () => false); await press("Take it out"); await until(async () => /is out/.test(await page.locator("[data-made]").innerText())); const saw = await page.evaluate(() => window.saw);
+      check("taken out while it was still opening, nothing speaks of a newer version or of a fault", await refused && !saw.some((t) => /There is a newer version|Another version|went wrong/.test(t)), `refused ${await refused}: ${saw.join(" / ")}`);
+      await page.unroute("**/api/owner"); await page.locator("[data-made]").getByRole("button", { name: "Put it back" }).click(); await until(async () => /Blue truck/.test(await text()));
       // somebody on the team
       await page.goto(`${url}/as/warehouse#business?piece=p1`, { waitUntil: "load" });
       check("the warehouse opens it, with nothing that is the owner's to press", await until(async () => /Blue truck/.test(await text())) && !(await page.locator(".md-top").innerText()).match(/Turn|Take|Put/), await page.locator(".md-top").innerText());
       await shot("warehouse");
       check("and a draft is not theirs to open", (await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "read", piece: "p1", n: 2, asks: [{ kind: "truck" }] } }) }).then(async (r) => [r.status, Object.keys(await r.json()).sort().join()]))).join(" ") === "409 code,say", "");
     },
-    allow: [/40[49] \/api\/owner/, /status of 40[49]/],
+    allow: [/40[49] \/api\/owner/, /status of 40[49]/, /^uncaught: There is a newer version\. It opens in a moment\.$/],   // the last: its own code, refused as it was taken out
   },
   {
     surface: "app", name: "own-request-out-and-back", says: "the owner takes a request out of Build with the mouse, is asked first, undoes it at once, and after a reload; a manager is shown none of the owner's and can't take one out by any way; and who wrote a piece goes by the name it signed in with",

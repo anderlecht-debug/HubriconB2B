@@ -154,10 +154,11 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
   }
   /** The question of what its code writes beside prices stands with the press that lets somebody in, while nobody it is asked about is in yet. */
   const asksHere = () => { const b = data.said?.beside; return Boolean(b?.ask.some((x) => x.state === "open") && b.as.length && b.as.every((p) => !p.open)); };
-  let after = null, act_ = null, over = false;   // over: another version is on than the one on this screen, which stays said until it is opened again
+  let after = null, act_ = null, over = false, doing = false;   // over: another version is on than the one on this screen, which stays said until it is opened again
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
   function went(said, to = null, way = null) { moved(); after = said; act_ = way; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
-  const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, what === "clear" ? null : { piece: data.piece }); };
+  // while it is taken out or put back, what the piece on screen is refused is no news: the screen is about to be another
+  const act = (what) => async () => { doing = true; const { status, data: d } = await post({ do: what, piece: data.piece }).finally(() => { doing = false; }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, what === "clear" ? null : { piece: data.piece }); };
 
   async function open(as = null) {
     const el = root(); if (!el) return;
@@ -228,10 +229,10 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const mine = turn, held = flag(data.piece), told = new Set(), key = `${data.n}`;
     const no_ = loose(); if (no_) return stopped(no_);
     const p = await runPiece({ box: parts.box, data, post, as, on: {
-      error(words) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); no(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
+      error(words) { if (doing || told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); no(data.draft ? `Its code stopped at something: ${words}` : "Something in this one went wrong, so part of it may not work.", backOffer()); },
       // asked for wrongly by its own code: its writer reads what, ids and all, and the owner that something is off
       refused(words, code) { if (ITS.includes(code)) { if (told.has(words)) return; told.add(words); if (told.size <= 5) failed("error", words); return no(data.draft ? `Its code asked for something in a way that can't be answered, so part of it may not work. ${Llm()} can see what.` : "Something in this one went wrong, so part of it may not work.", backOffer()); }
-        if (over && code !== "newer") return; over = code === "newer"; no(words, code === "newer" ? button("Open it again", () => open()) : null); },
+        if (doing && code === "newer" || over && code !== "newer") return; over = code === "newer"; no(words, code === "newer" ? button("Open it again", () => open()) : null); },
       saved(got) { if (data.draft) { data.tried = got.tried ?? data.tried; data.came = got.came ?? data.came; cleared(); } today(); if (got.save) say(data.draft ? "Kept in this draft." : `Kept.${got.unseen ? ` ${got.unseen}` : ""}`, undoes(got.save)); else if (!over && parts.said.classList.contains("is-no")) say(""); },
       open(kind, k) { location.hash = hash({ thing: kind, key: k }).slice(1); },
       hung() { failed("hung", "It stopped answering for 5 seconds."); running = null; stopped("It stopped answering, so I took it off the screen. What was kept before that is safe."); },
