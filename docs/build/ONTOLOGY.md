@@ -730,6 +730,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
   keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
   and the connector still read both.
+- **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
+  kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.
+  Terms that are no count of days from the invoice ("15th of next month") and two lines that disagree are left empty.
 - **Gaps from their own sheets** (`lib/sheet_gaps.js`), three readings. A count under the figure its own line says to order at ("On hand" under "Reorder at"),
   where the sheet has one column of each and none about an order already placed. A day its heading calls the last one ("Good until") that has gone by. And a
   day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
