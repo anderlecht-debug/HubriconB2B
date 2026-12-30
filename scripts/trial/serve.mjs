@@ -283,7 +283,7 @@ location.replace("/app" + location.hash);
     await made({ do: "on", piece: id, n: 1 });
     await made({ do: "save", piece: id, n: 1, ops: [{ do: "add", kind: "truck", values: { truck: "Blue truck", pallets: 12 } }, ...who.map((customer, i) => ({ do: "add", kind: "drop", values: { drop: `Drop ${i + 1}`, customer, truck: "Blue truck", goes: at.slice(0, 10), pallets: 2 + i, step: "Planned" } }))] });
   }
-  Object.assign(app, { fetch: fetchApp, connect, built, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit });
+  Object.assign(app, { fetch: fetchApp, connect, built, saw, business: setup.business, owner: setup.owner, day, mails, signIn, store, db, id: ID, keep, live, intuit, now });
   return app;
 }
 

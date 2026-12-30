@@ -98,7 +98,8 @@ export const ASKED = [
 export async function answers(inputs) {
   const KIND = { rows: "invoices", bills: "bills", sheet: "stock_count", pos: "purchase_orders", setup: "setup" };
   const held = Object.entries(KIND).filter(([k]) => inputs[k]).map(([k, kind]) => ({ kind, name: kind === "invoices" ? inputs.files?.invoices ?? "sales.csv" : null, rows: inputs[k] }));
-  const ctx = { hubris: async () => ({ inputs: held }), now: () => new Date() };
+  const ctx = { hubris: async () => ({ inputs: held }), // read on the day its files end, so the page says the same every day
+    now: () => new Date(`${ontologyOf(inputs).asOf}T17:00:00Z`) };
   return Promise.all(ASKED.map(async ([words, args, cols]) => {
     const { data } = await objects(ctx, args), kind = args.walk ? "price" : args.kind, fields = propertiesOf(kind);
     return { words, total: data.total, kind: THINGS[kind].plural.toLowerCase(), cols: cols.map((c) => [cap(propSaid(c)), fields[c].type === "number"]), rows: data.objects.map((o) => cols.map((c) => cellSaid(o[c], fields[c]))) };

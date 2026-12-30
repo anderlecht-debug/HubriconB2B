@@ -47,7 +47,7 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
 - **What the owner decides is kept.** One marked handled is away for 28 days of the calendar [inference], one answered until
   its own day (`docs/build/HANDS.md`), and it
   comes back at once when anything in it has changed since: another late invoice, a further rise, or the same order late again against a new date. Another small
-  reason to call that customer waits too; money they owe never does. It is kept in `setup.handled` and logged as
+  reason to call that customer waits too. Money they owe waits only where the row handled had named it and it is no later than usual for them. It is kept in `setup.handled` and logged as
   `gap_handled` with what was at stake.
 - **A fixed day is counted to today; a wait is counted to the day the files end.** An invoice's due day is fixed, so it is held to today
   (`dueDay` in `lib/past_due.js`, `ont.dueTo`), whoever asks and on every screen. How long since they ordered, or since an invoice was
