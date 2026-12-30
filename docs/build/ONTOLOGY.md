@@ -349,6 +349,7 @@ links.
   a table for every linked kind, newest first.
 - **Search** (`lib/ontology_search.js`): one box across everything on the map, by letters and by meaning (below). Words that name a kind narrow to it; an
   item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
+  A code typed whole is read whole: "WRS-34-20" brings what carries that code, never what holds a 34 and a 20 somewhere.
 - **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
   number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
