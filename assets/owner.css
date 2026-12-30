@@ -278,7 +278,7 @@
 .ws-tool-acts .ob-try-all:has(.ob-act[open]) { flex: 1 0 100%; }
 .ws-tool-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-1) var(--s-4); margin: 0 0 var(--s-4); }
 .ws-tool-t { margin: 0; font: var(--strong) var(--t-20) / var(--l-20) var(--font); letter-spacing: -0.01em; }
-.ws-tool-w { margin: 0; font-size: var(--t-14); color: var(--ink-3); flex: 1 1 20rem; }
+.ws-tool-w { margin: 0; font-size: var(--t-14); color: var(--ink-3); flex: 1 1 100%; }
 /* figures: one strip of cells that share their lines, never a row of loose boxes */
 .ws-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin: 0 0 var(--s-4); background: var(--rule); border: 1px solid var(--rule); border-radius: 3px; overflow: hidden; }
 .ws-figure { padding: var(--s-2) var(--s-4); background: var(--paper-3); }
@@ -294,7 +294,7 @@
 .ws-charts > :only-child { grid-column: 1 / -1; }
 .ws-hbar { list-style: none; margin: var(--s-2) 0 0; padding: 0; display: grid; gap: 8px; }
 .ws-hbar li { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) minmax(4.5rem, auto); align-items: center; gap: var(--s-3); font-size: var(--t-14); }
-.ws-hbar-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ws-hbar-n { overflow-wrap: anywhere; }
 .ws-hbar-t { display: flex; height: 14px; }
 .ws-hbar-t i { display: block; min-width: 2px; }
 .ws-hbar .ws-num { text-align: right; }
@@ -346,7 +346,7 @@
    button of the row (--more, set by assets/owner-app.js foldActs) */
 .act-more input { position: absolute; opacity: 0; pointer-events: none; }
 :is(.ws-tool-acts, .om-obj-acts):has(> .act-more) { position: relative; }
-:is(.ws-tool-acts, .om-obj-acts):has(> .act-more) :is(.ws-actions, .ob-docs) { display: contents; }
+:is(.ws-tool-acts, .om-obj-acts):has(> .act-more) :is(.ws-actions, .ob-docs):not(form *) { display: contents; }
 :is(.ws-tool-acts, .om-obj-acts) > label.ws-btn.act-more { display: inline-flex; align-items: center; justify-content: center; position: absolute; top: 0; left: var(--more, calc(100% - 64px)); color: var(--blue-ink); }
 .ws-tool-acts > label.ws-btn.act-more { top: var(--s-2); }
 /* the app marks a row that all fits (assets/owner-app.js foldActs): nothing to open, so no More */
@@ -918,7 +918,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ob > [data-business-said]:empty { display: none; }
 
 /* a built list, opened (lib/owner_tool.js) */
-.ob-built > .ow-note, .ob-built > .ow-greeting, .ob-built > .ow-line, .ob-built > .ow-said { margin-inline: var(--s-4); }
+.ob-built > .ow-line { margin: var(--s-1) 0 var(--s-4); }
 .ob-built > .ow-said:empty { display: none; }
 .ob-built > .ws-actions { align-items: center; border-bottom: 0; }
 .ob-built a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
@@ -929,7 +929,9 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ob-act > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
 .ob-act > summary::-webkit-details-marker { display: none; }
 .ob-act[open] { display: block; width: 100%; margin-block: var(--s-2); }
-.ob-act-f { display: grid; gap: var(--s-3); max-width: 520px; margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper); }
+/* an open form stands under the whole row, so the other buttons keep their places */
+:is(.ws-tool-acts, .om-obj-acts) .ob-act[open] { order: 2; margin-block: 0; }
+.ob-act-f { display: grid; gap: var(--s-3); max-width: 520px; margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-3); }
 /* every field: its name above it at 12px, then a white box 32px tall on a hairline */
 .ob-in { display: grid; align-content: start; gap: var(--s-1); font-size: var(--t-14); }
 .ob-in-l { font: var(--strong) var(--t-12) / var(--l-12) var(--font); color: var(--ink-2); }
@@ -998,7 +1000,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
   .ok-end { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2) var(--s-4); padding-top: 0; }
 }
 /* a tool built or changed by hand (lib/shape.js): the boxes, and beside them the tool on the owner's own numbers */
-.sh-cols { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: var(--s-5); align-items: start; padding: 0 var(--s-4) var(--s-6); }
+.sh-cols { display: grid; grid-template-columns: minmax(320px, 400px) minmax(0, 1fr); gap: var(--s-5); align-items: start; padding: 0 0 var(--s-6); }
 .sh > .ow-line { margin-bottom: var(--s-4); }
 .sh-form { min-width: 0; }
 .sh-part { margin: 0 0 var(--s-4); }
@@ -1046,7 +1048,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 @media (max-width: 600px) { .sh .ob-in :is(input, select), .sh .ws-btn { min-height: 44px; font-size: 16px; } .sh-mv { width: 44px; } }
 /* a rule the owner sets (lib/rule_page.js): what it would do, week by week, and what it has done */
 .ru-said { margin: 0 0 var(--s-4); font-size: var(--t-16); font-weight: var(--strong); }
-.ru-one { padding: 0 var(--s-4); }
+.ru-one { padding: 0; }
 .ru-one p { margin: 0; }
 .ru-big { margin: 0; font-size: var(--t-20, 20px); font-weight: var(--strong); }
 .ru-runs, .ru-weeks { list-style: none; margin: 0; padding: 0; }
@@ -1306,6 +1308,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 /* Settings: a panel a setting, its icon, what it is, and its one action */
 .ow-app .ow-wiring { max-width: 960px; }
 .ow-app .st-row > .ow-note:empty { display: none; }
+/* a step that is not in yet has no mark: an empty ring beside a name reads as something to press */
+.ow-app .ow-setup .is-todo .ow-ring { display: none; }
+.ow-app .ow-setup .ow-panels.ow-has:not(:has(.is-done)) > .ow-panel .ow-panel-h .ow-done { grid-template-columns: 0 11rem minmax(0, 1fr); column-gap: 0; }
 .ow-app .st-row .ow-later { min-height: 32px; }
 .ow-app .st-row > .ow-row > .ow-later:last-child { margin-right: calc(-1 * var(--s-2)); }
 .ow-app .st-rows { display: grid; gap: var(--s-3); max-width: none; margin: var(--s-4) 0 0; padding: 0; border: 0; }
@@ -1764,7 +1769,6 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 @media screen { .dc-paper.is-wide { overflow-x: auto; } }
 /* taking a screen out (lib/get_out.js), and what goes in the weekly report (lib/report_page.js) */
 .ob-docs { flex-wrap: wrap; }
-.ob-built > .ob-docs { margin-inline: var(--s-4); }
 .ob-docs .ow-note { margin: 0; }
 .wp-form { display: grid; gap: var(--s-4); padding: var(--s-4); }
 .wp-form fieldset { display: grid; gap: var(--s-2); margin: 0; padding: 0; border: 0; }
@@ -1984,7 +1988,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .sh-or { display: grid; gap: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--rule); }
 .sh .sh-from-h { margin-top: var(--s-6); }
 /* examples to start a new tool from, over the form */
-.sh-ex { padding: 0 var(--s-4) var(--s-4); }
+.sh-ex { padding: 0 0 var(--s-4); }
 .sh-ex .ob-why { margin: 0 0 var(--s-2); }
 .sh-ex ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s-2); }
 .sh-ex a { gap: var(--s-2); text-decoration: none; }
@@ -2005,7 +2009,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .pg .pg-part .ws-table :is(th, td):nth-child(n) { display: table-cell; }
 .pg .pg-part .ws-table td:not(.ws-num) { white-space: normal; }
 .pg-g + .ow-note { margin-top: var(--s-3); }
-.pg > .pg-g { padding: 0 var(--s-4) var(--s-6); }
+.pg > .pg-g { padding: 0 0 var(--s-6); }
+.pg:not(.wall) > .ow-note { margin-block: var(--s-2) var(--s-4); }
+.pg > .ow-said:not(:empty) { margin-bottom: var(--s-3); }
 .pg-today { margin: 0 0 var(--s-5); }
 :is(.pg-today, .sh-preview.pg) > .pg-g { padding: 0; }
 .pg-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0 0 var(--s-3); }
@@ -2020,7 +2026,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .pg-l li > a:first-child { color: var(--ink); }
 .pg-l .ws-btn { margin-left: auto; }
 .pg-l .ow-note { margin: 0; }
-.pg-built .ow-said { padding: 0 var(--s-4); }
+.pg-built .ow-said { padding: 0; }
 .pg-built > .ws-actions { border: 0; }
 .pg-built :is(.ow-said):empty { display: none; }
 .pg-edit .pg-wide { grid-column: 1 / -1; }
@@ -2063,6 +2069,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .wall .ws-hbar { flex: 1 0 auto; align-content: space-evenly; gap: .2em; margin: 0; }
 .wall .ws-hbar li { font-size: 1em; line-height: 1.25; grid-template-columns: minmax(0, 13em) minmax(0, 1fr) auto; gap: .7em; }
 .wall .ws-hbar-t { height: .8em; }
+.wall .ws-hbar-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wall .is-note .pg-b { display: grid; align-content: center; }
 .wall .ws-bar .ws-legend { font-size: clamp(14px, 1.9vh, 36px); flex: none; }
 .wall .ws-pie { height: 100%; padding: 1vh 1vw; gap: 1.2em; }
