@@ -156,7 +156,7 @@ let drawnAt = innerWidth;   // the width the page was last laid out for
 let drawnStage = null;   // the step of onboarding on the page (lib/onboarding.js)
 let work = null, software = null, made = null;
 // their own LLM: Build it, the panel it connects in, and the moment it is seen (assets/your-llm.js)
-const llm = mountLlm({ api, view: () => view, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin() });
+const llm = mountLlm({ api, view: () => view, took: (next) => { view = { ...next, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; }, showSignin: () => showSignin(), gave: () => made?.wake() });
 let buildHere = null, actOpened = "";
 /** An address that names an action opens its form, ready to be typed in (lib/build_map.js planNow). */
 function openAct() {
@@ -623,9 +623,22 @@ async function freshToday() {
 // their own AI, at work while they watch (assets/ai-here.js): what it puts in front of them is on Today as it lands
 const aiHere = mountAiHere({ api, view: () => view, arrived: async () => { if (roomNow() === "home" && !writing() && await freshToday() && roomNow() === "home" && !writing()) draw(); } });
 document.addEventListener("visibilitychange", async () => {
-  if (document.hidden || !view || view.state === "setup" || roomNow() !== "home" || writing() || Date.now() - todayAt < TODAY_REST) return;
-  if (await freshToday() && roomNow() === "home" && !writing()) draw();
+  if (document.hidden || !view || view.state === "setup" || !["home", "built"].includes(roomNow()) || writing() || Date.now() - todayAt < TODAY_REST) return;
+  if (await freshToday() && ["home", "built"].includes(roomNow()) && !writing()) draw();
 });
+/**
+ * What their LLM wrote, or what is on, is another than this page was drawn from: whichever screen it is, setup's too, is asked for again and drawn where it
+ * stands. Never while somebody is typing on it: the next look asks again (assets/made.js). -> whether it was drawn
+ */
+async function madeMoved() {
+  todayMoved = true;
+  const at = location.hash, still = () => location.hash === at && !writing($("[data-gap-words]"));
+  if (!still() || !await freshToday() || !still()) return false;
+  if (businessNow() != null && await loadBusiness() !== 200) return false;
+  if (!still()) return false;
+  const y = scrollY; keepPicture(draw); scrollTo({ top: y, behavior: "instant" });
+  return true;
+}
 let shownAt = location.href;   // the address of the screen drawn now
 // where each screen was left, so going back to a long list lands on the row it was left at (the newest 40 screens). A
 // screen already seen carries a mark in the browser's history, which is how going back is told from opening it anew
@@ -686,7 +699,7 @@ addEventListener("hashchange", async () => {
     if (status === 401 || status === PASSED || move !== moves) return;
     if (lost(status)) { for (const el of outs) el.inert = false; return stayed(); }
   }
-  if (todayMoved && ["home", "built"].includes(roomNow())) await freshToday();
+  if (todayMoved && (view.state === "setup" || ["home", "built"].includes(roomNow()))) await freshToday();
   // back on Home from an account's page: the camera starts on that branch and glides out
   if (wasAccount && roomNow() === "home") leftAccount = wasAccount;
   wasAccount = accountNow();
@@ -1138,8 +1151,8 @@ document.addEventListener("click", async (e) => {
 let resizing;
 // drawing again empties every box, so a phone's keyboard opening (a new height, the same width) draws nothing, and a
 // screen that did turn waits while the owner is writing, or has a document open to print
-const writing = () => document.activeElement?.matches("#app textarea, #app input") || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]")
-  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
+const writing = (but = null) => (document.activeElement !== but && document.activeElement?.matches("#app textarea, #app input")) || $("#app .ow-pick, [data-doc], [data-paperwork], [data-own-sheet-view], [data-kind-form]")
+  || [...document.querySelectorAll("#app textarea, #app input:not([type=file])")].some((el) => el !== but && (el.type === "checkbox" ? el.checked !== el.defaultChecked : el.value !== el.defaultValue))
   || [...document.querySelectorAll("#app select")].some((el) => el.selectedIndex !== Math.max(0, [...el.options].findIndex((o) => o.defaultSelected)));
 // only a new width changes the page. A phone's bars and its file chooser change the height, and drawing again then would take
 // away the very button a file is being chosen with, and lose the file
@@ -1354,7 +1367,8 @@ software = mountSoftware({ api, today, signin: () => showSignin(), address: busi
   async fresh() { const { status, data } = await api("GET"); if (status === 200) { if (data.made) await askReminders(); view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
 // software their own Claude wrote (lib/built/door.js), in its closed frame
-made = mountMade({ api, signin: () => showSignin(), builds: () => view?.made != null && Boolean(view.ai?.on || $("[data-give-said]")) });
+made = mountMade({ api, signin: () => showSignin(), builds: () => view?.made != null && Boolean(view.ai?.on || $("[data-give-said]")),
+  stands: () => view?.stands, moved: (now) => (now ? madeMoved() : (todayMoved = true, false)), wrote: (request, piece) => llm.wrote(request, piece) });
 // a page of several kept lists: made, changed, and left open on a screen, which checks itself (lib/pages.js)
 pages = mountPages({ api, today, signin: () => showSignin(), address: businessNow,
   html(html) { if (view) { view = { ...view, businessMap: { html } }; draw(); } },

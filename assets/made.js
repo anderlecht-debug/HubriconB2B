@@ -23,8 +23,12 @@ function loose() {
   const chromium = navigator.userAgentData?.brands?.find((b) => b.brand === "Chromium"); return chromium && Number(chromium.version) < 152 ? "This browser is too old to keep your software closed in. Update it, then open this again." : null;
 }
 
-/** builds(): whether their own Claude may write software here and is connected, so a check of it may be asked for on any page they have open. */
-export function mountMade({ api, signin, builds = () => false }) {
+/**
+ * builds(): whether their own Claude may write software here and is connected, so a check of it may be asked for on any page they have open.
+ * stands(): what is on, waiting and taken out, as the page was drawn from it (lib/built/requests.js standsAs). Another answer to a look means the page is out
+ * of date: moved(true) draws it again where it stands and resolves to whether it did, moved() only marks it, for the next screen that shows software.
+ */
+export function mountMade({ api, signin, builds = () => false, stands = () => undefined, moved = () => false, wrote = () => {} }) {
   let stamp = null, asked = null, running = null, data = null, seen = null, timer = null, since, turn = 0, reporting = false, parts = {}, soon = false, waitedFrom = 0, first = true, last = -Infinity, due = false;
   const root = () => document.querySelector("[data-made]");
   const post = async (made) => { const r = await api("POST", { made }); if (r.status === 401) signin(); if (r.status === 200 && ["open", "list"].includes(made.do)) named(r.data?.llm ?? null); return r; };
@@ -136,7 +140,7 @@ export function mountMade({ api, signin, builds = () => false }) {
   const asksHere = () => { const b = data.said?.beside; return Boolean(b?.ask.some((x) => x.state === "open") && b.as.length && b.as.every((p) => !p.open)); };
   let after = null, act_ = null, over = false;   // over: another version is on than the one on this screen, which stays said until it is opened again
   /** Something changed what runs: the screen is opened again, with what was done said on it. */
-  function went(said, to = null, way = null) { after = said; act_ = way; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
+  function went(said, to = null, way = null) { moved(); after = said; act_ = way; if (to && location.hash !== hash(to)) { location.hash = hash(to).slice(1); return; } open(); }
   const act = (what) => async () => { const { status, data: d } = await post({ do: what, piece: data.piece }); if (status !== 200) return say(d?.say ?? LOST); went(d.said, what === "clear" ? null : { piece: data.piece }); };
 
   async function open(as = null) {
@@ -239,7 +243,7 @@ export function mountMade({ api, signin, builds = () => false }) {
     if (mine !== turn || root() !== el) return;
     if (status === 401 || status === 403) return;
     if (status === 200) {
-      soon = d.soon === true;
+      soon = d.soon === true; if (d.stands !== undefined && d.stands !== stands()) moved();
       if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
       else if (id !== "all" && data && !over) {
         // examples came in, or went, through the connector: the piece draws again and the line over it says how many
@@ -265,7 +269,7 @@ export function mountMade({ api, signin, builds = () => false }) {
     if (root() || !builds()) return away();
     const said = document.querySelector("[data-give-said]"), request = said?.closest("[data-give]")?.dataset.give, { status, data: d } = await api("POST", { made: { do: "look", piece: said ? "new" : "", ...(said ? { request, ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
     if (root() || status === 401 || status === 403 || status === 404) return;   // signed out, or it is not theirs: nothing here asks again
-    if (status === 200) { soon = d.soon === true; waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { said.replaceChildren("Your LLM wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); }
+    if (status === 200) { soon = d.soon === true; waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { wrote(request, d.piece); said.replaceChildren("Your LLM wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); if (d.stands !== undefined && d.stands !== stands() && await moved(true)) return; }
     away();
   }
   /**
@@ -311,5 +315,5 @@ export function mountMade({ api, signin, builds = () => false }) {
     return true;
   }
 
-  return { around, drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else { if (running || timer) halt(); away(); } } };
+  return { around, wake() { if (!root()) away(); }, drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else { if (running || timer) halt(); away(); } } };
 }
