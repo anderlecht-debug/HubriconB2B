@@ -18,7 +18,7 @@ async function sendAll({ page, url, check, shot }, where, boards) {
     if (place) { await page.goto(`${url}#${place}`, { waitUntil: "load" }); }
     await box().waitFor({ state: "attached" });
     const f = bytesOf(b.file); await box().setInputFiles({ name: f.name, mimeType: "application/octet-stream", buffer: Buffer.from(f.bytes) });
-    const ok = await side(b.called).waitFor({ timeout: 15000 }).then(() => true, () => false), said = await page.locator(".ow-app").first().innerText(), n = ok ? await side(b.called).locator(".ws-num").innerText() : "none";
+    const ok = await side(b.called).waitFor({ timeout: 15000 }).then(() => true, () => false), said = await page.locator(".ow-app[data-room]").first().innerText(), n = ok ? await side(b.called).locator(".ws-num").innerText() : "none";
     if (i < 3) check(`${b.trade}: the reading is gone once the map is up`, await page.locator("[data-pile-now]").waitFor({ state: "detached", timeout: 3000 }).then(() => true, () => false), "Putting it all on your map stays");
     check(`${b.trade}: ${b.jobs} ${b.called.toLowerCase()}, nothing asked`, n === String(b.jobs) && !asked.test(said), `${n} on the map. ${said.slice(0, 500)}`);
     if (i < 3 || !ok) { await page.evaluate(() => scrollTo(0, 0)); await shot(`${where}-${b.trade.replace(/\W+/g, "-")}`); }

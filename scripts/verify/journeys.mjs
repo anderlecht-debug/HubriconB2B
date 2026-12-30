@@ -26,6 +26,7 @@ import { clickJourneys } from "./journeys_click.mjs";
 import { TODAY, byHand } from "./journeys_today.mjs";
 import { pileJourneys } from "./journeys_pile.mjs";
 import { boardJourneys } from "./journeys_boards.mjs";
+import { dayJourneys } from "./journeys_days.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
 
@@ -3091,6 +3092,7 @@ await context.setOffline(true);
   ...clickJourneys({ intuitPage }),
   ...pileJourneys,
   ...boardJourneys,
+  ...dayJourneys,
   ...BUILD,
   ...TODAY,
   ...TOGETHER,
