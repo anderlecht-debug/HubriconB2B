@@ -1282,6 +1282,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-app .ow-yours > .ob-open > .ob-open-go { grid-column: 3; font-size: var(--t-16); color: var(--ink-3); }
 .ow-app .yr-gap-x { color: var(--blue-ink); text-decoration: none; }
 .ow-app .yr-gap-x:hover { text-decoration: underline; }
+.op-un-x { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-4); }
+.ow-app .op-un-x .yr-gap-x { font-size: var(--t-14); line-height: var(--l-14); }
 .ow-app .ow-yours > .ow-greeting, .ow-app .ow-yours > .ow-line { margin: 0 0 2px; }
 .ow-app .yr-say .ow-note { font-size: var(--t-14); line-height: var(--l-run); }
 
@@ -1944,9 +1946,9 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 
 /* the map's tables and drawing (lib/ontology_page.js) */
 .om-graph a { text-decoration: none; }
-.om-node:hover rect, .om-node:focus-visible rect { fill: var(--blue-wash); stroke: var(--blue); }
+.om-node:hover .om-node-b, .om-node:focus-visible .om-node-b { fill: var(--blue-wash); stroke: var(--blue); }
 .om-node:focus-visible { outline: none; }
-.om-node:focus-visible rect { stroke-width: 3; }
+.om-node:focus-visible .om-node-b { stroke-width: 3; }
 .om-in-full { margin-top: var(--s-4); }
 .ow-note + .fs-last { margin-top: 0; }
 .om-all > .ws-scroll { max-height: none; }
@@ -2734,7 +2736,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-facts dt { color: var(--ink-2); }
 .td-facts dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .td-facts b { font-weight: var(--strong); }
-.td-gap > .td-do { margin-top: var(--s-4); }
+.td-gap > .td-do { gap: var(--s-2) var(--s-4); margin-top: var(--s-4); }
 [data-td-hand] { border-top: 1px solid var(--rule); padding-bottom: var(--s-3); }
 [data-td-hand] > summary { padding: var(--s-3) var(--s-4); color: var(--ink-2); font-size: var(--t-14); cursor: pointer; }
 [data-td-hand] > summary:hover { color: var(--ink); }
@@ -2879,6 +2881,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-say { flex: none; padding: var(--s-3); border-top: 1px solid var(--rule); }
 .hb-say textarea { display: block; box-sizing: border-box; width: 100%; min-height: 72px; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-run) var(--font); resize: vertical; }
 .hb-say-f { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-3); }
+.hb-say .ow-over { margin: var(--s-3) 0 0; }
 .hb-say-f p { margin: 0; min-width: 0; line-height: var(--l-run); }
 .hb-say-f .ow-yes { flex: none; margin-left: auto; }
 .hb-tries { margin: var(--s-4) 0 0; padding: 0; list-style: none; border-top: 1px solid var(--rule); }

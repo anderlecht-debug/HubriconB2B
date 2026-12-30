@@ -462,8 +462,8 @@ test("before their first file is in, while the welcome is up, a piece opens by i
   } finally { [app, map] = was; on.server.close(); }
 });
 test("Build names the software their Claude wrote and opens it", async () => {
-  await write(...trucks("lorry_shelf")); const s = await screen("all"); await s.p.goto(`${url}/#build`); await s.p.reload();
-  await s.p.getByRole("link", { name: /^Your own software/ }).click(); assert.ok(await s.until(async () => /Trucks/.test(await s.around()))); await s.close();
+  const { pid } = await write(...trucks("lorry_shelf")); const s = await screen("all"); await s.p.goto(`${url}/#build`); await s.p.reload();
+  const row = s.p.locator(`[data-built-row] a[href="#business?piece=${pid}"]`).first(); assert.equal(await row.innerText(), "Trucks"); await row.click(); assert.ok(await s.until(async () => /Trucks/.test(await s.around()))); await s.close();
 });
 test("a first version written the moment the screen says it is waiting opens there by itself", async () => {
   // a business with nothing written yet, and the piece written by its server's own clock, which is not this machine's

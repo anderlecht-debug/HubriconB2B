@@ -39,6 +39,7 @@ async function boxPicked(page, kind, { check, shot, name }) {
   check("it says what it is: some of them by name, its links in words", /Some of them/.test(said) && (await panel.locator("[data-pick-go]").count()) > 0 && (await panel.locator("dd a, dd li").count()) > 0, said);
   const gaps = await panel.locator("[data-pick-gap]").count(), mark = await box.locator(".om-node-g").count();
   check("its mark says how many gaps are about it, and they are named", mark === (gaps ? 1 : 0) && (!gaps || Number(await box.locator(".om-node-g text").textContent()) === gaps), `${gaps} named, ${mark} marks`);
+  if (mark) { await box.hover(); check("and the number is read with the mouse still on the box", await box.evaluate((b) => getComputedStyle(b.querySelector(".om-node-g rect")).fill !== getComputedStyle(b.querySelector(".om-node-b")).fill), "the mark has the box's own color"); await page.mouse.move(2, 300); await page.waitForTimeout(200); }
   // pressed at each size, the panel comes whole into the window
   await atBoth(page, async (w, size) => {
     await page.keyboard.press("Escape"); await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -275,7 +276,7 @@ export const clickJourneys = ({ intuitPage }) => [
       check("a gap on Today has Build it, and says which", (await today.innerText()) === "Build it" && /^Build it: ./.test(await today.getAttribute("aria-label")), await today.innerText());
       await atBoth(page, (w) => shot(`today-${w}`));
       for (const [width, height] of [[1280, 800], [1440, 900]]) {
-        await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(500); // a new width draws it again 150 ms after
         const at = await page.evaluate(() => { const p = document.querySelector("[data-tp-right]"), b = [...p.querySelectorAll(".ow-yes, .ws-btn-1")].filter((x) => x.checkVisibility()), f = p.querySelector(".td-facts"); return { filled: b.map((x) => x.textContent), top: p.scrollTop, cut: p.scrollWidth > p.clientWidth + 1, facts: f.getBoundingClientRect().bottom <= b[0].getBoundingClientRect().top }; });
         check(`at ${width}x${height} the facts, then Build it, the one filled button, with no scroll and nothing cut off`, at.filled.join() === "Build it" && at.top === 0 && !at.cut && at.facts && await inSight(today), JSON.stringify(at));
       }
