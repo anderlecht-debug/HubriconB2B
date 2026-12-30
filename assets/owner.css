@@ -550,6 +550,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .mm-p header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; }
 .mm-p h2 { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .mm-p h3 { margin: var(--s-4) 0 var(--s-1); font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; }
+.mm:not(.has-pick) [data-mm-first] [data-mm-close] { display: none; }
 .mm-r { margin-top: var(--s-2); }
 .mm-r p { margin: var(--s-1) 0 0; font-size: var(--t-14); line-height: var(--l-run); color: var(--ink-2); }
 .mm-l { list-style: none; margin: 0; padding: 0; }

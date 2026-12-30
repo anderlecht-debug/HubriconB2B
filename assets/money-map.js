@@ -21,8 +21,11 @@ export function mountMoneyMap() {
   const pick = (id) => {
     const root = map(); if (!root) return;
     const panel = id && root.querySelector(`[data-mm-panel="${q(id)}"]`); picked = panel ? id : null;
-    for (const p of $$("[data-mm-panel]", root)) p.hidden = p !== panel;
-    for (const b of $$("[data-mm]", root)) { b.classList.toggle("is-picked", b.dataset.mm === picked); b.setAttribute("aria-expanded", String(b.dataset.mm === picked)); }
+    // with nothing pressed, the one the server opened on, where it opened on one (lib/money_map.js)
+    const open = panel || root.querySelector("[data-mm-first]");
+    for (const p of $$("[data-mm-panel]", root)) p.hidden = p !== open;
+    for (const b of $$("[data-mm]", root)) { const is = b.dataset.mm === open?.dataset.mmPanel; b.classList.toggle("is-picked", is); b.setAttribute("aria-expanded", String(is)); }
+    root.classList.toggle("has-pick", Boolean(picked));
     // what is missing about it alone; all of it comes back with the drawing
     const card = root.querySelector("[data-missing]"), of = new Set((panel?.dataset.gaps ?? "").split(" ").filter(Boolean));
     if (card) {
