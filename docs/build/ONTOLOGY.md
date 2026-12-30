@@ -91,14 +91,17 @@ The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [cou
 
 No name says by itself whether somebody sells it: "Delivery" is a fee at one shop and the whole business at the next. So
 Hubris reads each name first, from what the files show of it, uses that reading, and asks the owner once about the ones it can't be
-sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many bills it is on, what
+sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many invoices it is on, what
 it comes to, and four choices with our reading chosen (something we sell, a fee or freight, money off, a deposit). One press
-keeps them all. The answer is kept by name (`setup.line_names`), decides everywhere, and is changed on the item's own page.
+keeps them all. The answer is kept in `setup.line_names`, decides everywhere, and is changed on the item's own page. An item is asked
+about by itself, with its own invoices and money: "Belt 3/4 x 20" and "Belt 1/2 x 20" are two. It is kept by its code, or by its
+words where it has none, and holds when a newer file gives it the other. Only a fee or a deposit is one name whatever number stands in
+it ("Deposit on order 48113").
 Later only a name nobody has answered is asked about.
 
 - **It holds nothing back.** Setup doesn't wait for it. Until there is an answer, a figure or a day that rests on a name in doubt
   says so where it shows, on the customer's page, search, lists, Today, downloads and the connector: "“Bank wire” is read as
-  something you sell, so a bill for it alone counts as an order." There is one note to a screen, and only where the reading changes a
+  something you sell, so an invoice for it alone counts as an order." There is one note to a screen, and only where the reading changes a
   figure on it, so never on past due. Whoever may answer gets the way to. Every row of Today about a customer carries the note their page
   does (`restsOnThem`), and words written for a customer leave out the day, how often they order and the item till then (`daysWait`,
   `lib/gap_work.js`). Their own Claude is held to the same (`lib/mcp/drafts.js`).
