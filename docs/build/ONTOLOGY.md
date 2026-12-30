@@ -647,9 +647,14 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   `lib/pile_door.js`). Two or three files sent later are read one by one, as before.
 - **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. One press takes
   the last drop back out. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
-- **Gaps from their own sheets** (`lib/sheet_gaps.js`): a day its heading calls the last one that has gone by, and a due day gone by on a
-  line that says "Not started". Two lines on one day for one truck, and a count nobody gave a least to, are left alone: the sheet
-  can't say whether those are wrong.
+- **Gaps from their own sheets** (`lib/sheet_gaps.js`), two readings. A day its heading calls the last one ("Good until") that has gone by. And a
+  day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
+  shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
+  unfinished: it says how many are past the day under that heading, three by name, and that the sheet doesn't say whether they are finished. A
+  line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
+  them more than 30 days gone by when the file came in. That limit came from `scripts/trial/due_bench.mjs`, on invented sheets [inference].
+  They stand under the map, on Build and, once sales are in, on Today, where Build it is the one thing to press: they are not put
+  away as handled, since the next file says it. Two lines on one day for one truck are left alone, since the sheet can't say which it is.
 - **Limits, said on the file's own line:** 200 files a drop, 30 million letters, and 4.4 MB once squeezed [measured: `assets/pile.js`] [count]. A PDF or a picture is sent by
   itself. A file with a password, a Numbers file and an old .xls are refused with what to do instead.
 

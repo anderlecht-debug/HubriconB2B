@@ -385,6 +385,10 @@ Nothing.
 
 ## Everything a shop keeps, in one drop
 
+`node scripts/trial/due_bench.mjs` (about 5 seconds; `--why`, `--by`) sets what `lib/sheet_gaps.js` says of days gone by beside what is true of
+each line of 360 invented boards and logs: run it after a change to `lib/line_over.js` or `lib/sheet_gaps.js`. A line that is over counted in a gap, or any
+gap on an old log, is wrong.
+
 `node scripts/trial/pile_bench.mjs` (about 20 seconds; `--why` names each miss, `--seed 2` makes other shops) sets what `lib/pile.js` makes of
 104 invented shops' files beside a careful person's reading. Run it after a change to `lib/pile*.js`, `lib/job_board.js` or
 `lib/built/sheet_*.js`. What it found is in `docs/build/ONTOLOGY.md`, "Everything at once". None of its sets is unseen any more: to
