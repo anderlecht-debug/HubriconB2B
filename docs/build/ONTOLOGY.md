@@ -722,6 +722,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   it. One with no headings goes by the letters of its columns, a column a stage is a line a job, and "Aug 28" takes its year where all the
   other days say one. It is never sales, never a bank statement, and never asked for an invoice's date. A shop with a word of
   its own for its jobs ("Work orders", "Pianos") keeps it.
+- **A stock count's day** comes from its lines, else its title, tab or name. A name with no year ("Count Dec 21") means the last such day
+  before the file was saved, and only within half a year of it [inference]; the file's row says the day and where it came from. A count that also
+  says how few is too few ("Min", "Reorder at") is stock and a list of their own both, so its own least still speaks on Today.
 - **Certain, or asked.** Days that read two ways, two files that differ and two possible names are asked about on one panel, one press
   each, with "Leave it out". Everything else is on the map meanwhile. A list that goes by the name of one an importer reads, and
   can't be read by it, is kept as their own and says what it lacks.
