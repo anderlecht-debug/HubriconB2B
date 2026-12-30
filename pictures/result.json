@@ -1,0 +1,291 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "id": "app/how-many",
+      "width": "desktop",
+      "says": "the shop floor and sales read how many to make on the owner's own list, and in the software that reads it, with nothing hidden for their role",
+      "pass": true,
+      "seconds": 18.8,
+      "checks": [
+        {
+          "what": "warehouse reads the quantity on the list",
+          "ok": true
+        },
+        {
+          "what": "and warehouse in the software",
+          "ok": true
+        },
+        {
+          "what": "sales reads the quantity on the list",
+          "ok": true
+        },
+        {
+          "what": "and sales in the software",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-how-many-desktop-list-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-how-many-desktop-list-1440.png"
+      ]
+    },
+    {
+      "id": "app/nothing-moves",
+      "width": "desktop",
+      "says": "their LLM asks for something and puts a list in front of them while they are on a page: nothing on the page moves, the button in the bar says one is new, and its panel says what",
+      "pass": true,
+      "seconds": 13.1,
+      "checks": [
+        {
+          "what": "it is told on the button",
+          "ok": true
+        },
+        {
+          "what": "and nothing on the page moved",
+          "ok": true
+        },
+        {
+          "what": "its panel says what",
+          "ok": true
+        },
+        {
+          "what": "and one press opens it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-nothing-moves-desktop-bar-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-nothing-moves-desktop-bar-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-nothing-moves-desktop-panel-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-nothing-moves-desktop-panel-1440.png"
+      ]
+    },
+    {
+      "id": "app/said-truly",
+      "width": "desktop",
+      "says": "a list from a file is said to come from that file and never as typed in, staff who may not open the software are told nothing of it, and where no PDF can be read one line says so with what to send instead",
+      "pass": true,
+      "seconds": 22.5,
+      "checks": [
+        {
+          "what": "what it works with names the file",
+          "ok": true
+        },
+        {
+          "what": "owner: the file by its name, and nothing said of software they may not open",
+          "ok": true
+        },
+        {
+          "what": "sales: the file by its name, and nothing said of software they may not open",
+          "ok": true
+        },
+        {
+          "what": "manager: the file by its name, and nothing said of software they may not open",
+          "ok": true
+        },
+        {
+          "what": "in a pile, the PDF is said once to be unread",
+          "ok": true
+        },
+        {
+          "what": "by itself, the same, once",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-works-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-works-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-came-owner-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-came-owner-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-came-sales-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-came-sales-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-came-manager-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-came-manager-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-pdf-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-said-truly-desktop-pdf-1440.png"
+      ]
+    },
+    {
+      "id": "app/sent-and-made",
+      "width": "desktop",
+      "says": "what was sent to Build leaves its box empty for the next, all of a long list ticks as many sheets as one go makes, and the whole map is inside its drawing",
+      "pass": true,
+      "seconds": 9.9,
+      "checks": [
+        {
+          "what": "the box is empty once what was in it is kept",
+          "ok": true
+        },
+        {
+          "what": "and what is half typed is still there",
+          "ok": true
+        },
+        {
+          "what": "each row says what is on it",
+          "ok": true
+        },
+        {
+          "what": "all of them ticks as many as one go makes",
+          "ok": true
+        },
+        {
+          "what": "and they are made",
+          "ok": true
+        },
+        {
+          "what": "the ones not made yet come first the next time",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-sent-and-made-desktop-build-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-sent-and-made-desktop-build-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-sent-and-made-desktop-sheets-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-sent-and-made-desktop-sheets-1440.png"
+      ]
+    },
+    {
+      "id": "app/team-answer",
+      "width": "desktop",
+      "says": "sales says a customer that went quiet is buying elsewhere: it is handled on their own Today, and the owner still has it on Today and in What's missing, with who said it and the day, until the owner marks it handled",
+      "pass": true,
+      "seconds": 24.2,
+      "checks": [
+        {
+          "what": "nothing said yet",
+          "ok": true
+        },
+        {
+          "what": "handled on their own Today",
+          "ok": true
+        },
+        {
+          "what": "the owner still has it, with who and when",
+          "ok": true
+        },
+        {
+          "what": "and in What's missing",
+          "ok": true
+        },
+        {
+          "what": "the owner's own press takes it off",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-team-answer-desktop-today-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-team-answer-desktop-today-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-team-answer-desktop-missing-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-team-answer-desktop-missing-1440.png"
+      ]
+    },
+    {
+      "id": "app/undo-whole",
+      "width": "desktop",
+      "says": "one press in their software saves 142 things 50 at a time, and one Undo takes all of them back and says so",
+      "pass": true,
+      "seconds": 8.9,
+      "checks": [
+        {
+          "what": "nothing in yet",
+          "ok": true
+        },
+        {
+          "what": "142 are in",
+          "ok": true
+        },
+        {
+          "what": "all are back out, and it says how many",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-undo-whole-desktop-undone-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-undo-whole-desktop-undone-1440.png"
+      ]
+    },
+    {
+      "id": "app/whose-list",
+      "width": "desktop",
+      "says": "a list from the owner's file that their software reads: a manager has no press that takes it off, the owner reads which software stands on it first, Build says what is gone and never that it runs, and one press puts it back",
+      "pass": true,
+      "seconds": 33.5,
+      "checks": [
+        {
+          "what": "a manager is shown no press that takes it off",
+          "ok": true
+        },
+        {
+          "what": "and one sent by hand is refused",
+          "ok": true
+        },
+        {
+          "what": "the owner reads what stands on it",
+          "ok": true
+        },
+        {
+          "what": "Build says what is gone, and not that it runs",
+          "ok": true
+        },
+        {
+          "what": "its own page says the same, with the press beside it",
+          "ok": true
+        },
+        {
+          "what": "one press, and it shows them again",
+          "ok": true
+        },
+        {
+          "what": "and Build says it runs",
+          "ok": true
+        },
+        {
+          "what": "put back from its row in Build",
+          "ok": true
+        },
+        {
+          "what": "who saw what is in words",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-manager-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-manager-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-gone-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-gone-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-piece-1280.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-piece-1440.png",
+        ".cache/verify/2026-12-30T14-20-43-508Z/app-whose-list-desktop-who-saw-what.png"
+      ]
+    }
+  ]
+}

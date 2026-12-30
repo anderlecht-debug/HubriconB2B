@@ -1,0 +1,12 @@
+
+> verify
+> node scripts/verify/verify.mjs app/whose-list app/team-answer app/how-many app/undo-whole app/nothing-moves app/said-truly app/sent-and-made
+
+PASS app/how-many at desktop (5 checks, 18.8 s)
+PASS app/team-answer at desktop (6 checks, 24.2 s)
+PASS app/undo-whole at desktop (4 checks, 8.9 s)
+PASS app/whose-list at desktop (10 checks, 33.5 s)
+PASS app/nothing-moves at desktop (5 checks, 13.1 s)
+PASS app/sent-and-made at desktop (7 checks, 9.9 s)
+PASS app/said-truly at desktop (7 checks, 22.5 s)
+7 of 7 passed. Pictures and result.json: .cache/verify/2026-12-30T14-20-43-508Z
