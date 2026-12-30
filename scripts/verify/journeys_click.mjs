@@ -275,7 +275,7 @@ export const clickJourneys = ({ intuitPage }) => [
       check("a gap on Today has Build it, and says which", (await today.innerText()) === "Build it" && /^Build it: ./.test(await today.getAttribute("aria-label")), await today.innerText());
       await atBoth(page, (w) => shot(`today-${w}`));
       for (const [width, height] of [[1280, 800], [1440, 900]]) {
-        await page.setViewportSize({ width, height }); await page.waitForTimeout(150);
+        await page.setViewportSize({ width, height }); await page.waitForTimeout(500); // a new width draws it again 150 ms after
         const at = await page.evaluate(() => { const p = document.querySelector("[data-tp-right]"), b = [...p.querySelectorAll(".ow-yes, .ws-btn-1")].filter((x) => x.checkVisibility()), f = p.querySelector(".td-facts"); return { filled: b.map((x) => x.textContent), top: p.scrollTop, cut: p.scrollWidth > p.clientWidth + 1, facts: f.getBoundingClientRect().bottom <= b[0].getBoundingClientRect().top }; });
         check(`at ${width}x${height} the facts, then Build it, the one filled button, with no scroll and nothing cut off`, at.filled.join() === "Build it" && at.top === 0 && !at.cut && at.facts && await inSight(today), JSON.stringify(at));
       }

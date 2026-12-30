@@ -1122,18 +1122,18 @@ await context.setOffline(true);
       const said = await near.innerText(), at = page.url();
       check("their words are on it, and no sentence is about them", said.includes(words) && !ABOUT_WORDS.test(said), said);
       await page.goto(`${url}/#built`, { waitUntil: "load" });
-      const row = page.locator('[data-built-row][data-state="plan"]', { hasText: words });
+      const row = page.locator("[data-missing] [data-gap-row]", { hasText: words });
       await row.waitFor();
       await shot("built");
-      await row.locator("th a").click();
+      await row.getByRole("link", { name: "Say it another way" }).click();
       await near.waitFor();
       check("its row in Build opens the same screen", page.url() === at, `${page.url()} and ${at}`);
       await page.fill("[data-gap-words]", next);
       await page.click("[data-gap-form] button[type=submit]");
       await near.getByText(next).first().waitFor();
       await page.goto(`${url}/#built`, { waitUntil: "load" });
-      await page.locator(".bt-all").waitFor();
-      check("said another way, the first way of saying it is gone", (await page.locator(".bt-all").innerText()).includes(next) && !(await page.locator(".bt-all").innerText()).includes(words), await page.locator(".bt-all").innerText());
+      await page.locator("[data-missing]").waitFor();
+      check("said another way, the first way of saying it is gone", (await page.locator("[data-missing]").innerText()).includes(next) && !(await page.locator("[data-missing]").innerText()).includes(words), await page.locator("[data-missing]").innerText());
     },
   },
   {
@@ -1864,6 +1864,7 @@ await context.setOffline(true);
       await page.goto(`${url}/#business`, { waitUntil: "load" });
       await page.locator('.om-graph a[href="#business?thing=customer"]').first().focus();
       await page.keyboard.press("Enter");
+      await page.locator('.om-pick[data-pick="customer"]').getByRole("link", { name: /^Open all/ }).click();
       await page.waitForFunction(() => location.hash === "#business?thing=customer");
       await page.getByRole("link", { name: "See all" }).click();
       await page.getByRole("link", { name: "Calloway Precision" }).first().click();
@@ -2510,7 +2511,8 @@ await context.setOffline(true);
 
       // the weekly report: Wednesday first, so Monday's Today says nothing of it, then Monday
       await go("#built", "[data-room-body=built]");
-      await page.getByRole("link", { name: /Weekly report/ }).click();
+      check("Build offers no report to somebody who has none", (await page.getByRole("link", { name: /Weekly report/ }).count()) === 0, "offered");
+      await open("report=1", "form[data-report]");
       await page.waitForSelector("form[data-report]");
       await shot("report-new");
       const pick = async (day) => { await page.locator('form[data-report] select[name="day"]').selectOption({ label: `${day} morning` }); await page.locator('form[data-report] button[type="submit"]').click(); await page.waitForFunction((d) => document.querySelector("[data-report-said]")?.textContent.includes(`every ${d} morning`), day); };
@@ -2526,6 +2528,8 @@ await context.setOffline(true);
       await pick("Monday");
       check("what was kept is said where the owner is looking", await page.locator("[data-report-said]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
       await shot("report");
+      await go("#built", "[data-room-body=built]");
+      check("one that is set up opens from Build", (await page.getByRole("link", { name: /Weekly report/ }).count()) === 1, "not there");
       await go("#home", ".td");
       await toFolder(page, "month");
       await page.waitForSelector("[data-report-ready]");

@@ -1245,6 +1245,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-app .ow-yours > .ob-open > .ob-open-go { grid-column: 3; font-size: var(--t-16); color: var(--ink-3); }
 .ow-app .yr-gap-x { color: var(--blue-ink); text-decoration: none; }
 .ow-app .yr-gap-x:hover { text-decoration: underline; }
+.op-un-x { display: flex; flex-wrap: wrap; gap: var(--s-4); }
 .ow-app .ow-yours > .ow-greeting, .ow-app .ow-yours > .ow-line { margin: 0 0 2px; }
 .ow-app .yr-say .ow-note { font-size: var(--t-14); line-height: var(--l-run); }
 

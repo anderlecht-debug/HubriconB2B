@@ -2,6 +2,7 @@
  * Hubris, Poneglyph, Argo and Hermes seen working as one (docs/build/TOGETHER.md): journeys of the signed-in app, in the shape
  * journeys.mjs says. One of them drives the real connector over its own protocol, with the key made in the app.
  */
+import { byHand } from "./journeys_today.mjs";
 import { assistant } from "../trial/connector.mjs";
 import { PLANTED } from "../trial/next_files.mjs";
 
@@ -86,6 +87,7 @@ export const TOGETHER = [
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
       await page.locator("[data-td-row]").first().waitFor();
+      await byHand(page);
       await way.waitFor();
       await way.click();
       await page.locator("[data-wiring]").waitFor();
