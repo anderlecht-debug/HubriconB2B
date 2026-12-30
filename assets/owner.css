@@ -2841,6 +2841,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .tp-r:has(.td-gap) { background: var(--paper-3); }
 .td-gap { padding: var(--s-3) var(--s-4) var(--s-4); font-size: var(--t-14); }
 .td-gs { margin: 0 0 var(--s-3); color: var(--ink); }
+.td-team, .op-un .op-team { color: var(--ink); font-weight: 600; }
+.td-team { margin: 0 0 var(--s-2); }
+.td-o small[data-team-said] { color: var(--ink); font-weight: 600; }
 .td-facts { display: grid; gap: var(--s-2); margin: 0; padding: var(--s-3) 0; border: solid var(--rule); border-width: 1px 0; }
 .td-facts > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--s-3); }
 .td-facts dt { color: var(--ink-2); }

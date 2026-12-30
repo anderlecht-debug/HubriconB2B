@@ -12,15 +12,17 @@ export const FILES = [
   ["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Qty", "Unit price", "Amount"], ...Array.from({ length: 24 }, (_, i) => [`INV-${100 + i}`, `2026-0${1 + (i % 5)}-${10 + i % 18}`, WHO[i % 3], "Impeller", 2, 40, 80])]],
   ["MADE-UP-molds.csv", [["Mold no", "Customer", "Qty", "Due", "Where"], ["M-101", WHO[0], 4, "2027-01-08", "Rack 1"], ["M-102", WHO[1], 12, "2027-01-15", "Rack 2"], ["M-103", WHO[2], 8, "2027-02-02", "Rack 1"]]],
 ];
+/** The same shop's sales with one customer that ordered every two weeks and stopped in November. */
+const STOPPED = [["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Qty", "Unit price", "Amount"], ...WHO.flatMap((who, c) => Array.from({ length: 26 }, (_, i) => [`INV-${c}${100 + i}`, new Date(Date.UTC(2026, 0, 5 + c + i * 14)).toISOString().slice(0, 10), who, "Impeller", 2, 40, 80]).filter((r) => c || r[1] < "2026-11-10"))]]];
 /** A board on a list of theirs, which it reads whole. */
-export const board = (kind, props) => ({
-  "manifest.json": JSON.stringify({ name: "Mold board", does: "Shows every mold by the rack it is on.", adds: [{ id: "visit", name: "Visit", plural: "Visits", means: "one look at a mold", key: "visit", properties: { visit: { type: "text", means: "which" } } }], reads: { [kind]: props }, changes: [], open_to: [] }),
+export const board = (kind, props, open_to = []) => ({
+  "manifest.json": JSON.stringify({ name: "Mold board", does: "Shows every mold by the rack it is on.", adds: [{ id: "visit", name: "Visit", plural: "Visits", means: "one look at a mold", key: "visit", properties: { visit: { type: "text", means: "which" } } }], reads: { [kind]: props }, changes: [], open_to }),
   "index.html": "<main><div id=\"all\"></div></main>",
   "app.js": `const all = await hub.read({ kind: ${JSON.stringify(kind)} }); kit.table("#all", { rows: all.rows, columns: ${JSON.stringify(props.map((p) => ({ name: p.replace(/_/g, " "), of: p })))}, empty: "No molds yet." });`,
 });
 
 /** The shop as the walks start it: both files in, Today open, and the board on where one is asked for. */
-export async function shopOf({ page, url, world }, { built = true, files = FILES } = {}) {
+export async function shopOf({ page, url, world }, { built = true, files = FILES, open_to = [] } = {}) {
   const until = async (fn, ms = 15000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
   const post = (body) => page.evaluate((b) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }).then(async (r) => ({ status: r.status, ...(await r.json()) })), body);
   await page.goto(url, { waitUntil: "load" });
@@ -30,8 +32,8 @@ export async function shopOf({ page, url, world }, { built = true, files = FILES
   let ai = null;
   if (built) {
     ai = assistant(await world.app.connect(url)); await ai.start();
-    const wrote = await ai.use("software_write", { files: board(kind, Object.keys((await setup()).kinds[kind].properties)) }); if (!wrote.ok) throw new Error(wrote.says);
-    const on = await post({ made: { do: "on", piece: "p1", n: 1 } }); if (on.status !== 200) throw new Error(on.say);
+    const wrote = await ai.use("software_write", { files: board(kind, Object.keys((await setup()).kinds[kind].properties), open_to) }); if (!wrote.ok) throw new Error(wrote.says);
+    const on = await post({ made: { do: "on", piece: "p1", n: 1, ...(open_to.length ? { open_to } : {}) } }); if (on.status !== 200) throw new Error(on.say);
   }
   /** A room or an address, as the owner or somebody on the team. */
   const as = async (who, hash) => { await page.goto(`${url}/${who ? `as/${who}` : ""}`, { waitUntil: "load" }); await page.evaluate((h) => { location.hash = h; }, hash); await wait(1200); };
@@ -69,6 +71,25 @@ export const SAFE = [
       check("put back from its row in Build", await s.until(async () => (await row.getAttribute("data-state")) === "on"), await row.innerText());
       await s.as("manager", "home"); await s.as("", "wiring"); const log = page.locator(".pp-log"); await log.waitFor(); await log.locator("summary").click();
       check("who saw what is in words", !/<td>(kind|thing|act|did)<\/td>/.test(await log.innerHTML()), await log.innerText()); await log.scrollIntoViewIfNeeded(); await shot("who-saw-what");
+    },
+  },
+  {
+    surface: "app", name: "team-answer", says: "sales says a customer that went quiet is buying elsewhere: it is handled on their own Today, and the owner still has it on Today and in What's missing, with who said it and the day, until the owner marks it handled",
+    widths: ["desktop"], world: { fresh: true, today: "2026-12-30" },
+    async go({ page, url, world, check, shot }) {
+      const s = await shopOf({ page, url, world }, { built: false, files: STOPPED }), rows = page.locator('[data-td-of^="quiet."]'), said = page.locator("[data-team-said]");
+      await s.as("", "home"); await rows.first().waitFor(); const were = await rows.count(), id = await rows.first().getAttribute("data-td-of"), row = page.locator(`[data-td-of="${id}"]`);
+      check("nothing said yet", !(await said.count()));
+      await s.as("sales", "home"); await row.locator("[data-td-row]").click(); await page.getByRole("button", { name: "Buying elsewhere" }).first().click();
+      check("handled on their own Today", await s.until(async () => (await row.count()) === 0), await s.text());
+      await s.as("", "home"); await rows.first().waitFor();
+      check("the owner still has it, with who and when", (await rows.count()) === were && /in sales: buying elsewhere, [A-Z][a-z]{2} \d/.test(await row.innerText()), await row.innerText().catch(() => "gone"));
+      await row.locator("[data-td-row]").click(); await atBoth(page, (w) => shot(`today-${w}`));
+      await s.as("", "business"); await page.locator("[data-gap-row]").first().waitFor();
+      check("and in What's missing", (await said.count()) >= 1 && /in sales: buying elsewhere/.test(await said.first().innerText()), await s.text());
+      await atBoth(page, (w) => shot(`missing-${w}`));
+      await s.as("", "home"); await row.locator("[data-td-tick]").check(); await page.getByRole("button", { name: /^Mark (1 |it )?handled|^Handled$/ }).first().click();
+      check("the owner's own press takes it off", await s.until(async () => (await row.count()) === 0), await s.text());
     },
   },
 ];

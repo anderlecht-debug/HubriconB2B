@@ -51,6 +51,10 @@ How long each answer holds is in `lib/gap_answers.js`, `ANSWERS`: from 7 to 90 d
 about again after `FIX_DAYS`, 14 days [inference]. All are judgements, not measurements. The day is on the row and the owner can move it.
 One still open can be put off to a day too.
 
+**An answer of somebody on the team never closes the owner's row** (`lib/team_said.js`). It is handled on the Today of whoever
+gave it. On the owner's Today and What's missing the row stays, with who said what and when under its name ("Sam in sales:
+buying elsewhere, Dec 30"), until the owner marks it handled themself.
+
 **Every press is there to be undone.** "Two, both are right" and "this one is right" stand under Handled with Undo like the rest.
 
 Open says how many there are and shows the first of them; "Show all" opens the rest. "New" is said of the few that came since

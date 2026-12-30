@@ -37,7 +37,9 @@ as that person may see it, and `lib/today_screen.js` draws it as it draws the ow
   lists, every day, with those shown only when opened named and linked.
 
 They keep what a customer said and what became of an order, and undo what they pressed themselves (`mayPress`, checked again on
-the server). A new price, Handled, putting off, keeping a list, changing one and Build stay the owner's and a full manager's. What
+the server). A new price, Handled, putting off, keeping a list, changing one and Build stay the owner's and a full manager's. An
+answer of theirs stands for them alone: the owner's Today and What's missing keep the row, with the answer, the name and the day on it, and only
+the owner's own answer takes it off (`lib/team_said.js`). A line worth a look is the owner's alone to settle. What
 comes back after a press, one refused, or a lost answer asked about, is their own Today and never the owner's.
 
 A list opens for a person only if nothing hidden from them decides who is on it or in what order it is cut off
