@@ -186,7 +186,7 @@ test("what each of their staff sees", async () => {
 });
 
 test("what their AI is answered, and what goes out by itself", async () => {
-  for (const [t, a] of [["describe", {}], ["map", {}], ["map", { build: true }], ["recall", { question: `what is ${WORD}` }], ["recall", { question: `${W("agreed")} for the year` }], ["recall", { question: "what was quoted" }], ["objects", { kind: "customer", key: who._key }], ["objects", { kind: "quote" }], ["objects", { kind: "job" }], ["objects", { kind: "customer", q: "a" }], ["query", { table: "invoice_lines", limit: 2 }], ["readings", { which: ["slipping"] }], ["act", { action: "log_quote", target: on, args: CASES.log_quote[1] }], ["ask_for_a_part", { words: W("part"), tried: W("tried") }]]) await use(t, a);
+  for (const [t, a] of [["describe", {}], ["map", {}], ["recall", { question: `what is ${WORD}` }], ["recall", { question: `${W("agreed")} for the year` }], ["recall", { question: "what was quoted" }], ["objects", { kind: "customer", key: who._key }], ["objects", { kind: "quote" }], ["objects", { kind: "job" }], ["objects", { kind: "customer", q: "a" }], ["query", { table: "invoice_lines", limit: 2 }], ["readings", { which: ["gaps"] }], ["act", { action: "log_quote", target: on, args: CASES.log_quote[1] }], ["ask_for_a_part", { words: W("part"), tried: W("tried") }]]) await use(t, a);
   const had = (await S()).setup;
   await store.putInput(id, "setup", { rows: { ...had, steps: { ...had.steps, opened_at: "2026-06-13T15:00:00Z" } }, at: new Date().toISOString() });
   for (const d of ["2026-06-14", "2026-06-15", "2026-06-16"]) await lookOn(d);

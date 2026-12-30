@@ -174,6 +174,24 @@ def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_enter
     assert "1 piece(s) of your own software" in z.read("MANIFEST.txt").decode()
 
 
+def test_the_export_holds_every_list_of_their_own_and_the_lines_of_every_file_they_sent():
+    db = _db()
+    db.store["hubris_inputs"] = [
+        {"client_id": "c1", "kind": "setup", "rows": {
+            "kinds": {"mold": {"name": "Mold", "plural": "Molds"}}, "kinds_off": {"rack": {"spec": {"plural": "Racks"}}},
+            "entered": {"mold": [{"mold": "M-1", "price_a_shot": 1.25, "_is": "ab12"}], "rack": [{"rack": "R-9"}], "press": []},
+            "taken_out": {"mold": [{"row": {"mold": "M-2"}, "at": "2026-05-01"}]}}},
+        {"client_id": "c1", "kind": "invoices", "rows": [{"who": "Harrow Pump", "cents": 1250}]},
+        {"client_id": "c2", "kind": "setup", "rows": {"kinds": {}, "entered": {"mold": [{"mold": "Not yours"}]}}}]
+    z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
+    molds = z.read("lists/molds.csv").decode()
+    assert "M-1" in molds and "1.25" in molds and "M-2" in molds and "ab12" not in molds        # taken out, and still theirs
+    assert "R-9" in z.read("lists/racks.csv").decode()                                          # a list off the map, and still theirs
+    assert "Harrow Pump" in z.read("sent/invoices.csv").decode()
+    assert not any(b"Not yours" in z.read(n) for n in z.namelist())
+    assert "lists/molds.csv" in z.read("MANIFEST.txt").decode()
+
+
 def test_the_export_goes_out_while_the_software_tables_are_not_there(monkeypatch):
     db, real = _db(), cli.dbmod.fetch_all
 

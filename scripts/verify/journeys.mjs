@@ -24,6 +24,8 @@ import { MAX_OWN } from "../../lib/own.js";
 import { ABOUT_WORDS, BUILD } from "./journeys_build.mjs";
 import { clickJourneys } from "./journeys_click.mjs";
 import { TODAY, byHand } from "./journeys_today.mjs";
+import { pileJourneys } from "./journeys_pile.mjs";
+import { boardJourneys } from "./journeys_boards.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
 
@@ -1195,10 +1197,11 @@ await context.setOffline(true);
       const two = (n) => String(n).padStart(2, "0");
       // the second file's days read either way, in no order that settles it
       await send([csv("MADE-UP-2025.csv", [HEAD, ...year(2025, (y, m, d) => `${y}-${two(m)}-${two(d)}`)]), csv("MADE-UP-2026.csv", [HEAD, ...year(2026, (y, m, d) => `${two(d + (m % 3))}/${two(m)}/${y}`)])]);
-      await page.waitForSelector('.ow-pick select[name="dates"]');
+      // asked over the map, with the first file on it already
+      await page.waitForSelector("[data-pile-row]");
+      check("one question, naming its file", (await page.locator("[data-pile-row]").count()) === 1 && /MADE-UP-2026\.csv/.test(await page.locator("[data-pile-row]").innerText()), await page.locator("[data-pile]").innerText());
       await shot("which-day");
-      await page.selectOption('.ow-pick select[name="dates"]', "day");
-      await page.click(".ow-pick button");
+      await page.locator('[data-pile-ask][value="d"]').click();
       await page.locator(APP).getByText(/66 invoice lines read/).waitFor();
       const map = await page.locator(APP).innerText();
       check("both files are in: 66 lines, over both years", /66 invoice lines read, Jan 2, 2025 to \w+ \d+, 2026: 3 customers/.test(map), map.slice(0, 600));
@@ -3090,6 +3093,8 @@ await context.setOffline(true);
     },
   },
   ...clickJourneys({ intuitPage }),
+  ...pileJourneys,
+  ...boardJourneys,
   ...BUILD,
   ...TODAY,
   ...TOGETHER,

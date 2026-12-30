@@ -203,7 +203,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await give.locator("[data-mcp-copy]").waitFor();
       console.log(`     from its first call to the gap handed over: ${((Date.now() - from) / 1000).toFixed(1)} s; Build it to connected: ${presses} presses of ours, one of them a copy`);
       check("the panel closed by itself and the same place hands the same gap over", !(await dialog.evaluate((d) => d.open)) && (await row.locator("h3").first().innerText()) === title && (await give.locator("[data-mcp-copy]").getAttribute("data-mcp-copy")).includes(title), await give.innerText());
-      check("it says plainly that their LLM builds it", /Paste this to your own Claude or other LLM\. It builds it on your files/.test(await give.innerText()), await give.innerText());
+      check("it says plainly that their LLM builds it", /Paste this to your LLM\. It builds it on your files/.test(await give.innerText()), await give.innerText());
       check("the bar says it is connected, in plain words", /^Your LLM/.test(await bar.innerText()) && (await bar.evaluate((b) => b.matches(".is-on:not(.is-quiet)"))), await bar.innerText());
       await atBoth(page, async (w) => { await give.locator("[data-mcp-copy]").waitFor(); await give.scrollIntoViewIfNeeded(); await shot(`handed-${w}`); });
       await give.locator("[data-mcp-copy]").click();
@@ -323,10 +323,10 @@ export const clickJourneys = ({ intuitPage }) => [
       // the same through the connector, as an owner's LLM asks
       const { key } = await page.evaluate(async () => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ mcp: { do: "key" } }) }); return { key: JSON.stringify(await r.json()).match(/mcp\/([\w-]+)/)[1] }; });
       const hello = await ask(url, key, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "A stand-in", version: "1" } }), tools = await ask(url, key, "tools/list", {}), use = async (name, args) => JSON.stringify(await ask(url, key, "tools/call", { name, arguments: args }));
-      for (const [what, said] of [["the connector's own rules", JSON.stringify(hello)], ["its tools", JSON.stringify(tools)], ["describe", await use("describe", {})], ["map, to build", await use("map", { build: true })]]) check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
+      for (const [what, said] of [["the connector's own rules", JSON.stringify(hello)], ["its tools", JSON.stringify(tools)], ["describe", await use("describe", {})], ["map", await use("map", {})]]) check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
       for (const name of ["try_list", "keep_list"]) for (const args of [{ asked: "what is running low" }, { asked: "who went quiet", recipe: "gone_quiet" }, { asked: "who went quiet", name: "Gone quiet" }]) {
         const said = await use(name, args);
-        check(`${name} takes no list by ${args.recipe ? "a recipe" : "words alone"}`, /"isError":true|"error"/.test(said) && !READY_MADE.test(said.replace(/no ready-made lists/g, "")), said.slice(0, 300));
+        check(`${name} is gone, by ${args.recipe ? "a recipe" : "words alone"}`, /"isError":true|"error"/.test(said) && !READY_MADE.test(said.replace(/no ready-made lists/g, "")), said.slice(0, 300));
       }
       check("nothing waits for a yes and nothing was turned on", (await world.app.store.proposals(world.app.id)).length === 0, "something waits");
     },

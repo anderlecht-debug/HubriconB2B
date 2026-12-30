@@ -65,6 +65,7 @@ import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 import { mcpAnswer } from "../../lib/owner_mcp.js";
+import { LISTS_BEFORE } from "../../lib/mcp/lists_before.mjs";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { handleConnect } from "../../lib/connect.js";
 import { knownClient } from "../../lib/client_document.js";
@@ -153,7 +154,8 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   // the trial's day, an hour after its last run, and on from there at the wall clock's pace
   // (or a day it is told is today, with no morning run between: the files are then as old as that makes them)
   const base = today ? Date.parse(`${today}T16:00:00Z`) : Date.parse(`${SIGNUP}T15:00:00Z`) + day * DAY + 3600000, began = Date.now(), at = new Date(base).toISOString();
-  const now = () => new Date(base + (Date.now() - began));
+  let ahead = 0;   // app.later(ms): the same business on another day
+  const now = () => new Date(base + ahead + (Date.now() - began));
 
   if (slips && !fresh) await slipInto(store, at);
 
@@ -217,7 +219,7 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   // the software the owner's own Claude writes (docs/build/BUILDER.md): held in memory, one store for the app and the connector
   const madeWith = built && { store: built, cache: keptBy(), limiter: new SlidingWindow(MADE_RATE) };
 
-  const app = { client: (id) => knownClient(id) };
+  const app = { client: (id) => knownClient(id), later: (ms) => { ahead += ms; } };
   const door = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Hubricon.com</title></head><body><script>
 localStorage.removeItem("hubricon_sitting");
 location.replace("/app" + location.hash);
@@ -231,7 +233,7 @@ location.replace("/app" + location.hash);
     if (p === "/api/owner") return handleOwner(request, { env, db, makeStore: () => store, makeLive: () => live, reach, makeStripe: null, makeAnthropic: papers ? () => standIn() : null, hagen: null, signIn: () => signIn, built: madeWith, now });
     // the owner's own AI, with the key they made in the app: the real connector over this company's store (scripts/trial/connector.mjs), so
     // any AI on this machine can be connected to the invented business with the link the app gives
-    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), built: madeWith, now });
+    if (p === "/mcp" || p.startsWith("/mcp/")) return handleMcp(p === "/mcp" ? request : new Request(`${url.origin}/api/mcp?k=${encodeURIComponent(p.slice(5))}`, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }), { env, makeDb: () => connectorDb({ db, store, id: ID, business: setup.business, now }), built: madeWith, more: lists ? LISTS_BEFORE : [], now });
     // the owner's LLM signing in (lib/connect.js), at the addresses vercel.json gives it. client: a stand-in for reading an app's own file
     const to = REWRITES.find((r) => r.source === p && r.destination.startsWith("/api/connect?"))?.destination ?? (p === "/api/connect" ? p + url.search : null);
     if (to) return handleConnect(new Request(url.origin + to, { method: request.method, headers: request.headers, body: request.method === "POST" ? await request.text() : undefined }),

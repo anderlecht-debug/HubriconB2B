@@ -43,7 +43,7 @@ Checked strictly: an unknown field is refused with what to fix (`lib/built/manif
 - `rules` say once what may not be saved, `{ kind: "job_bar", never: [{ property: "bar.cert", op: "empty" }], say: "A bar with no cert can't be put
   in a job." }` (`lib/built/rules.js`). `never` is 1 to 6 conditions, as `where` has them, that may not all be true of one thing. A property is its
   own or `link.property` of what it names, and a condition can be a total, as on Today. The server looks at what a save leaves, and refuses all of
-  it: from any form of any piece, by the owner too, through a change to the other end of the link, a sheet (those lines stay out, each named), an
+  it: from any form of any piece, by the owner too, through a change to the other end of the link, a sheet (those lines stay out, each named with the rule it broke itself), an
   example, an undo, a sheet taken back out, and Turn it on. Two people saving at once can't go round one between them. With `ask: ["office"]` it is
   asked first, by the page around the piece and after a person's press, which code can't answer; only those roles and the owner can say yes, and
   who did is kept on the entry (`agreed`) and shown in its history. What was so before the rule stays, and can be changed in every other way: the
@@ -264,6 +264,8 @@ What is the person's own stays theirs, whatever a piece does:
 - **The line that says who wrote it is always in sight.** It stands under our own top bar, never over it, however far down they are, and says never to
   type a password or a card number into a piece. What a piece says of itself (its line, what it doesn't do, what a sign-off means) is in quotes, as its
   writer's words, never under a heading of ours. Its name holds no phone number, web, email or street address.
+- **Who wrote it goes by the name it signed in with** (`llmApp` in `lib/agent_store.js`, `assets/made-llm.js`): "Claude" or "ChatGPT" where every way in this business ever
+  gave was to that one app, else "your LLM". A key copied by hand says nothing of who uses it.
 - **How far down they are.** Code in the frame can't scroll the page. Where a browser would do it by itself, because code moved focus or went to a
   place in its own page, the page goes back to where they were.
 - **The keys.** Nothing in a piece takes focus while they type around it. For a few seconds after a press in a piece Chrome would let it,
@@ -280,6 +282,8 @@ answered comes as null, and `kit.given(value, type, property)` says it as "Not g
 The frame is `/built-frame`, a small file of ours in an `<iframe sandbox="allow-scripts">`. It has no cookies, storage,
 network, pop-ups, downloads, forms or way to move the page around it. What it prints or saves is made by the page, outside the frame.
 
+- **A box that must be filled in says "Needed" beside its name** in `kit.form`, and a press with one empty says so under each and brings the first into sight. A piece can't move our page, so
+  the frame says where the box stands and the page goes there, only close after a person's press and once for each (`bring` in `assets/built-frame.js`).
 - **Its own policy** starts from nothing allowed: inline code and styles, pictures as `data:`, and no address at all.
 - **`/app` has a policy too.** A frame can send data out by navigating itself, which its own policy doesn't stop. The page
   allows a frame at `/built-frame` only. A frame that loads twice is stopped. What follows a `?` on our own address
@@ -330,7 +334,7 @@ and buttons past the edge of a table that rolls sideways, words cut off in their
 with the screen as it stood at the end, what every role in `open_to` would see, what Today would say and on which day, and how a sheet the owner handed over would fit. A sheet that can't be
 read for a check is named and the rest of the check runs. The runs
 are apart from the open screen, and their calls don't count against it. The roles come first, each with 9 seconds of its own; then the checks, 10
-seconds each, until 30 have gone by since the start. One that ran out of time is said to be that, never a fault: whether it was the one running when the time was up or never began, and which checks, by name, or drawing the piece had the seconds.
+seconds each, until 30 have gone by since the start. A browser lets a page behind another window do its waiting once a second, so while ours is hidden a second counts as half of one (`assets/in-sight.js`); in sight each counts whole, and a piece that hangs is stopped in both. One that ran out of time is said to be that, never a fault: whether it was the one running when the time was up or never began, and which checks, by name, or drawing the piece had the seconds.
 A role nobody could look as is said in capitals to their Claude, and to the owner before Turn it on. Of a check it is said what it did: a failed `t` call
 fails it even where its code catches the error, a `t` call that compares nothing the screen or `hub` gave (no words, two constants) isn't counted, and an
 error or a refusal in it has its own words. The owner reads "Ran", never "Passed", since anybody can write a weak check. Everything a run drew or said, as any role, stands between two lines made up fresh for that
@@ -380,10 +384,13 @@ while the welcome is still up.
 a piece's own page). That is only while something was written or checked in the last ten minutes, or while they wait for its first version: else a page looks just after it opens, whenever the owner comes back to its window, and every 30 seconds, because every look costs a call and a page may stay open all day. A page behind another window is let look about once a minute by the browser, so one seen in the last 75 seconds counts as open, and runs it out of sight at the width a piece's own page has. What they have open, and what they were typing in it, stays as it was. A browser too old to close the frame runs nothing.
 
 **What they asked for in Build, and the software for it** (`lib/built/requests.js`). What they type in Build is kept, and with software on there is one way from there:
-"Copy for your Claude" gives their words with "(Hubricon request id)" under them, says how to connect a Claude that isn't, and "Start from a spreadsheet" leads to the page that takes
+"Copy your request" gives their words with "(Hubricon request id)" under them, says how to connect an LLM that isn't, and "Start from a spreadsheet" leads to the page that takes
 one. `software_write` takes that id as `request`, and `build_guide` lists the requests nothing answers yet. An id we don't know is kept out and never refused. A
 request whose very words stand in what the piece was asked is tied too. Build then shows the row as a draft or as running, with a link. Where neither happened,
 the piece's page asks "Did you ask for this in Build?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
+A request is the person's who typed it (`whose` in `lib/owner_gaps.js`): the owner's is taken out by the owner alone, a manager's by that manager or the owner, asked
+first, with Undo beside what is said. After that it waits in their table as "Taken out" with "Put it back", for as long as they like (`outView`), and comes back with its words, its place and its software. Somebody on the team is shown their own requests only, and one that is built only where they may open the software. Software that is on, or a
+draft, stands in the owner's table with or without a request (`besides` in `lib/owner_route.js`).
 
 ## 6. Turning it on, putting it back, and when it breaks
 

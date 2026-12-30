@@ -91,6 +91,10 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-form { display: grid; gap: var(--s-4); max-width: 460px; }
 .k-field { display: grid; gap: var(--s-1); }
 .k-field label { font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
+.k-name { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
+.k-need { color: var(--ink-3); font-size: var(--t-12); }
+.k-miss { color: var(--ws-red); font-size: var(--t-12); font-weight: 500; }
+.k-field [aria-invalid] { border-color: var(--ws-red); }
 .k-field input, .k-field select, .k-field textarea { width: 100%; min-height: 36px; padding: 6px var(--s-2); border: 1px solid var(--rule-2); border-radius: 4px; background: var(--paper-3); }
 .k-field.is-check { grid-template-columns: auto 1fr; align-items: center; gap: var(--s-2); }
 .k-field.is-check input { order: -1; width: 18px; min-height: 18px; }

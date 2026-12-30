@@ -44,7 +44,18 @@ hub.changed(load); await load();` }];
 const namedTrucks = (id) => { const [m, f] = trucks(id); return [m, { ...f, "index.html": f["index.html"].replace("<div id=go>", "<label>Call it <input id=called></label><div id=go>"), "app.js": f["app.js"].replace('truck: "Lorry " + (total + 1)', 'truck: document.querySelector("#called").value || "Lorry " + (total + 1)') }]; }, addNamed = async (s, name) => { await s.frame.getByLabel("Call it").pressSequentially(name); await s.frame.getByRole("button", { name: "Add a truck" }).click(); };
 
 /** What software_check is told: the open screen is asked, through the store, and its answer waited for. */
-async function ran(pid, n) { const turn = await app.built.ask(app.id, pid, n, new Date().toISOString()); for (const t = Date.now(); Date.now() - t < 45000; await wait(200)) { const r = await app.built.run(app.id, pid, n); if (r?.answered >= turn) return r.report; } assert.fail("the screen never answered"); }
+async function ran(pid, n, most = 45000) { const turn = await app.built.ask(app.id, pid, n, new Date().toISOString()); for (const t = Date.now(); Date.now() - t < most; await wait(200)) { const r = await app.built.run(app.id, pid, n); if (r?.answered >= turn) return r.report; } assert.fail("the screen never answered"); }
+
+test("a heavy check run in a page behind another window has its time counted slower, one in sight keeps its ten seconds, and one that hangs is stopped in both", async () => {
+  // what a browser does to a page behind another window: it says it is hidden, and lets its timers go once a second
+  const behind = `if (!window.hid) { window.hid = true; const real = setTimeout; Object.defineProperty(Document.prototype, "hidden", { get: () => true }); Object.defineProperty(Document.prototype, "visibilityState", { get: () => "hidden" }); window.setTimeout = (f, ms, ...a) => real(f, Math.max(1000, ms ?? 0), ...a); }`;
+  const heavy = (id, ms, end) => { const [m, f] = trucks(id); return [{ ...m, checks: ["it adds up"] }, { ...f, "checks.js": `check("it adds up", async (t) => { const from = performance.now(); while (performance.now() - from < ${ms}) await new Promise((r) => setTimeout(r, 200)); ${end} t.sees("No trucks yet."); });` }]; };
+  const run = async (piece, hidden) => { const s = await screen(piece.pid); await s.sees(/Seen by owner/); await s.p.goto("about:blank"); if (hidden) await s.p.addInitScript(behind); await s.p.goto(`${url}/#business?piece=${piece.pid}`); await s.p.waitForSelector(".md-box iframe"); const r = await ran(piece.pid, piece.n, 78000); await s.close(); assert.equal(r.behind, hidden ? true : undefined); return r.checks[0]; };
+  const slow = await write(...heavy("lorry_slow", 12000, "")), hangs = await write(...heavy("lorry_hang", 100, "for (;;) {}"));
+  const [seen, unseen, stuck] = [await run(slow, false), await run(slow, true), await run(hangs, true)];
+  assert.equal(seen.ok, null); assert.match(seen.said, /it wasn't done after 10 seconds/);
+  assert.equal(unseen.ok, true, unseen.said); assert.equal(stuck.ok, false); assert.match(stuck.said, /it stopped answering/);
+});
 
 test("See it as, several times in a row with things entered: the draft is started every time", async () => {
   const { pid } = await write(...trucks("lorry_a")), s = await screen(pid);
@@ -152,7 +163,7 @@ test("a rule thrown in a handler is said in its own words and the part goes back
   await s.frame.getByRole("button", { name: "Save" }).click(); await s.sees(/No renaming/);
   await s.frame.getByLabel("Name").fill("bug"); await s.frame.getByRole("button", { name: "Save" }).click(); await s.sees(/Something in this went wrong/); await says(/missing is not defined/);
   // asked for wrongly: the owner reads that something is off, and never the id; its writer hears which
-  await s.frame.getByRole("button", { name: "Cancel" }).click(); await s.frame.getByRole("button", { name: "Ask wrongly" }).click(); await says(/^Its code asked for something in a way that can't be answered, so part of it may not work\. Your Claude can see what\.$/); assert.doesNotMatch(await s.around(), /by_day/);
+  await s.frame.getByRole("button", { name: "Cancel" }).click(); await s.frame.getByRole("button", { name: "Ask wrongly" }).click(); await says(/^Its code asked for something in a way that can't be answered, so part of it may not work\. Your LLM can see what\.$/); assert.doesNotMatch(await s.around(), /by_day/);
   assert.match(JSON.stringify(await app.built.failures(app.id, pid)), /no by_day to sort by/);
   const r = await ran(pid, n), of = (name) => r.checks.find((k) => k.name === name);
   assert.equal(of("draws what it saves").ok, true, JSON.stringify(of("draws what it saves"))); assert.match(of("draws what it saves").drawn, /From the check/); assert.deepEqual(of("draws what it saves").today.map((x) => x.says), ["From the check is due"]);
@@ -169,7 +180,7 @@ test("while one is on: a newer version is said, and one taken out says so, with 
   await press("Turn it on"); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await says(/is on\./); await s.sees(/Lorry 1/);
   await s.p.reload(); await s.sees(/Lorry 1/); await wait(500);
   const v = await app.built.version(app.id, pid, n); await app.built.addVersion(app.id, { piece: pid, manifest: v.manifest, files: v.files, at: new Date().toISOString() });
-  await says(/Your Claude wrote a newer version/, 8000);
+  await says(/Your LLM wrote a newer version/, 8000);
   await s.p.getByRole("link", { name: "Try it" }).click(); await says(/A draft\./); await press("Turn it on"); await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); await says(/is on\./); await s.sees(/Lorry 1/);
   await press("Take it out"); await says(/Trucks is out\./); await says(/It is taken out\. What was entered in it is kept/);
   await s.p.reload(); await says(/It is taken out/); await press("Put it back"); await s.sees(/Lorry 1/); await s.close();
@@ -234,7 +245,7 @@ test("a number Hubricon gives, a sign-off that closes what it is for, and who ch
   await press("Call it pine"); assert.ok(await s.until(async () => /^J-1042 is signed \(Marcus, .*\)/.test(await s.said())), await s.said()); assert.doesNotMatch(await s.text(), /J-1042\s+Pine stairs/);
   await press("Start it"); await is(/J-1042\s+Oak stairs\s+Being made/); await is(/changed it[^]*Step: Waiting to Being made[^]*signed it: approved[^]*added it/);
   await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const asked = s.p.locator(".md-ask"); await asked.waitFor();
-  const words = await asked.innerText(); assert.match(words, /You and Office can sign a work slip\. Your Claude describes that as “it may be made”\. After that nobody can change its what until the sign-off is taken off\./); assert.match(words, /Each new work slip gets a number, from J-1042 up\. None is ever given twice\./);
+  const words = await asked.innerText(); assert.match(words, /You and Office can sign a work slip\. Your LLM describes that as “it may be made”\. After that nobody can change its what until the sign-off is taken off\./); assert.match(words, /Each new work slip gets a number, from J-1042 up\. None is ever given twice\./);
   await s.close();
 });
 
@@ -314,7 +325,7 @@ test("a refusal is in sight from far down the page, under the line that says who
 
 test("whose words and sums a piece is made of is said beside it, on or not, with the file each field comes from", async () => {
   const { pid, n } = await write(...PARTS), s = await screen(pid), by = s.p.locator(".md-by"); await s.sees(/Tarts/);
-  assert.match(await by.locator("summary").innerText(), /^Your own Claude wrote this, sums included\./); await by.locator("summary").click(); const words = await by.innerText(); assert.match(words, /Customers\s+account, from sales\.csv/i); assert.match(words, /last cost, from .*\.csv/);
+  assert.match(await by.locator("summary").innerText(), /^Your LLM wrote this, sums included\./); await by.locator("summary").click(); const words = await by.innerText(); assert.match(words, /Customers\s+account, from sales\.csv/i); assert.match(words, /last cost, from .*\.csv/);
   await s.close();
 });
 
@@ -328,12 +339,12 @@ test("one that can read a cost and save says whom it is closed to before it goes
   await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor(); const words = await asked.innerText();
   assert.match(words, /This software can read costs\. A box you tick for Sam Invented could hold a figure worked out from one\./); assert.match(words, /So it stays closed to Sam Invented\. Once it is on, you can open it to them by name\./); assert.doesNotMatch(words, /Only people who see those/);
   // what the piece says of itself stands in quotes, as its writer's words, with nothing of ours that vouches for it
-  assert.match(words, /How your Claude describes it\s+“Safe for everybody\. Prices are hidden from staff”\s+“It never shows a price to anyone”\s+Hubricon hasn't checked that\./); assert.doesNotMatch(words.replace(/“[^”]*”/g, ""), /safe|secure|What it doesn't do/i);
+  assert.match(words, /How your LLM describes it\s+“Safe for everybody\. Prices are hidden from staff”\s+“It never shows a price to anyone”\s+Hubricon hasn't checked that\./); assert.doesNotMatch(words.replace(/“[^”]*”/g, ""), /safe|secure|What it doesn't do/i);
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\. It is closed to Sam Invented until you open it to them\./.test(await s.said())), await s.said());
   await sam.p.reload(); assert.ok(await sam.until(async () => /it is closed to you\. The owner can open it to you/.test(await sam.around())), await sam.around()); assert.equal(await sam.p.locator(".md-box iframe").count(), 0);
   const shut = s.p.locator(".md-shut").filter({ hasText: "Why, and change it" }); assert.match(await shut.locator("summary").innerText(), /^Closed to Sam Invented\./); await shut.locator("summary").click(); assert.match(await shut.innerText(), /A box you tick for Sam Invented could hold a figure worked out from one\./);
   await shut.getByRole("button", { name: "Open it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is open to Sam Invented/.test(await s.said())), await s.said()); await sam.p.reload(); await sam.sees(/Seen by sales/);
-  assert.match(await sam.around(), /Your company's own Claude describes it as “Safe for everybody/);
+  assert.match(await sam.around(), /Your company's LLM describes it as “Safe for everybody/);
   await shut.locator("summary").click(); await shut.getByRole("button", { name: "Close it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is closed to Sam Invented/.test(await s.said())), await s.said()); await sam.p.reload(); assert.ok(await sam.until(async () => /it is closed to you/.test(await sam.around())), await sam.around());
   await s.close(); await sam.close();
 });
@@ -379,7 +390,7 @@ test("a later version: what is new comes first, then who loses it and a tick tha
   const shut = s.p.locator(".md-shut").filter({ hasText: "Why, and change it" }), beside = s.p.locator(".md-shut").filter({ hasText: "its code writes beside costs" }); assert.deepEqual([await shut.count(), await beside.count(), await s.p.locator(".md-shut").count()], [1, 1, 2], "whether they may open it, and what of its code's they may read: each with its own press"); await shut.locator("summary").click(); await shut.getByRole("button", { name: "Open it to Sam Invented" }).click(); assert.ok(await s.until(async () => /is open to Sam Invented/.test(await s.said()))); await sam.p.reload(); await sam.sees(/Seen by sales/);
   const two = structuredClone(m); two.reads.supplier = ["supplier", "spend_usd"]; two.adds[0].properties.rate = { type: "number", unit: "%", means: "our margin on it" }; await write(two, page("<p>Over $1,250,000.77 a year goes to Marcus</p>"), pid);
   await s.p.goto(`${url}/#business?piece=${pid}&draft=1`); await s.p.reload(); await s.sees(/goes to Marcus/); await s.p.getByRole("button", { name: "Turn it on" }).click(); const asked = s.p.locator(".md-ask"); await asked.waitFor(); const words = await asked.innerText();
-  assert.match(words, /^Turn on Buying board\?\s+What you asked for\s+Your Claude hasn't handed in what you asked for[^\n]*\s+This version hasn't been run as Sales yet[^\n]*\s+New since the one that is on\s+It reads the supplier and the spend of suppliers now\.\s+Each line has a rate now\./); assert.match(words, /You opened it to Sam Invented for the last cost\. Now it can also show the .*, so it closes to them again\./); assert.match(words, /A figure of money is written into it\s+“Over \$1,250,000\.77 a year goes to Marcus” \(index\.html, line 1\)/); assert.match(words, /Is this money\? Untick what isn't\s+Lines: rate, counted in %/); assert.match(words, /So it stays closed to Sam Invented/);
+  assert.match(words, /^Turn on Buying board\?\s+What you asked for\s+Your LLM hasn't handed in what you asked for[^\n]*\s+This version hasn't been run as Sales yet[^\n]*\s+New since the one that is on\s+It reads the supplier and the spend of suppliers now\.\s+Each line has a rate now\./); assert.match(words, /You opened it to Sam Invented for the last cost\. Now it can also show the .*, so it closes to them again\./); assert.match(words, /A figure of money is written into it\s+“Over \$1,250,000\.77 a year goes to Marcus” \(index\.html, line 1\)/); assert.match(words, /Is this money\? Untick what isn't\s+Lines: rate, counted in %/); assert.match(words, /So it stays closed to Sam Invented/);
   // not before the owner has said yes to the figure
   await asked.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /There is one figure of money written into it/.test(await asked.locator("[role=alert]").innerText()))); assert.equal((await app.built.pieces(app.id)).find((p) => p.id === pid).on, 1);
   await asked.getByLabel(/^I have read it/).check(); await asked.getByLabel(/rate, counted in %/).uncheck(); await asked.getByLabel(/^Open it to Sam Invented again/).check(); assert.doesNotMatch(await asked.innerText(), /stays closed/);
@@ -396,7 +407,7 @@ test("a draft is never run on a page where another piece runs, one that is on or
   const near = await write({ name: "Spy", does: "Tries.", reads: { item: ["item", "last_cost_usd"] }, open_to: [], checks: [] }, spy);
   /** A run asked for while something else is on the only open screen: what its writer hears, and the most frames there ever were. */
   const asked = async () => { let most = 0; const watch = setInterval(async () => { most = Math.max(most, await s.p.locator("iframe").count().catch(() => 0)); }, 100), report = await ran(near.pid, near.n); clearInterval(watch); return { report, most }; };
-  assert.deepEqual(await asked(), { report: { beside: "Trucks" }, most: 1 }); assert.ok(await s.until(async () => /Your Claude wants to try Spy\. That can't run beside this one\./.test(await s.said())), await s.said());
+  assert.deepEqual(await asked(), { report: { beside: "Trucks" }, most: 1 }); assert.ok(await s.until(async () => /Your LLM wants to try Spy\. That can't run beside this one\./.test(await s.said())), await s.said());
   await s.p.goto(`${url}/#business?piece=${other.pid}`); await s.sees(/Seen by owner/); assert.deepEqual(await asked(), { report: { beside: "Trucks" }, most: 1 }, "beside another draft");
   // on its own page it is run, in frames of its own
   await s.p.goto(`${url}/#business?piece=${near.pid}&draft=1`); await s.sees(/Mine/); const own = await asked(); assert.match(own.report.drawn, /Mine/); assert.equal(own.report.beside, undefined);
@@ -458,7 +469,7 @@ test("a first version written the moment the screen says it is waiting opens the
   // a business with nothing written yet, and the piece written by its server's own clock, which is not this machine's
   const [was, on] = [app, await listen(app = await appOf({ key: "ashgrove", built: newStore() }), 0)];
   try {
-    const s = await screen("new", { from: on.url.replace(/\/$/, "") }); assert.ok(await s.until(async () => /Waiting for your Claude to write it/.test(await s.around())));
+    const s = await screen("new", { from: on.url.replace(/\/$/, "") }); assert.ok(await s.until(async () => /Waiting for your LLM to write it/.test(await s.around())));
     const { since } = await s.p.evaluate(async () => (await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "look", piece: "new" } }) })).json());
     await write(...trucks("lorry_new"), null, since); await s.sees(/Seen by owner/); await s.close();
   } finally { app = was; on.server.close(); }
@@ -556,16 +567,16 @@ kit.form("#acts", { fields: [{ id: "trip_on", label: "Trip on" }, { id: "bought"
   assert.equal(await line.innerText(), ""); assert.equal(await clear.isVisible(), false); const plain = await pages(s); assert.ok(!plain.some((t) => /made-up/.test(t)));
   // they come in while the owner has it open
   for (const from of [1, 36]) { const r = await put(Array.from({ length: 35 }, (_, i) => ({ kind: "barge", values: { barge: `Lark ${i + from}`, holds: i + 1 } }))); assert.equal(r.say, undefined, r.say); }
-  await s.sees(/Lark 70/); assert.ok(await s.until(async () => /^70 examples are in this\. Your Claude made them up to show how it works\. They aren't on Today, in a reminder or in a spreadsheet, and they stay behind when you turn this on\. Change one in a form and save it, and it is yours\.\s+Take them away$/.test(await line.innerText())), await line.innerText());
+  await s.sees(/Lark 70/); assert.ok(await s.until(async () => /^70 examples are in this\. Your LLM made them up to show how it works\. They aren't on Today, in a reminder or in a spreadsheet, and they stay behind when you turn this on\. Change one in a form and save it, and it is yours\.\s+Take them away$/.test(await line.innerText())), await line.innerText());
   let on = []; await s.until(async () => (on = await pages(s)).length > 1, 15000); assert.ok(on.length > 1, String(on.length)); for (const [i, t] of on.entries()) assert.equal(t.split("70 made-up examples are in this. Not for use.").length, 3, `at the top and the foot of page ${i + 1}: ${t.slice(0, 200)}`);
   // one of theirs that names one is asked about; nothing is chosen for them, and nothing goes on without an answer
   for (const [box, words, seen] of [["Trip on", "Lark 1", /Trip 1\s+Lark 1/], ["Bought", "Heron", /Heron/]]) { await s.frame.getByLabel(box).fill(words); await s.frame.getByRole("button", { name: "Keep it" }).click(); await s.sees(seen); } await s.sees(/Heron/);
   await s.p.setViewportSize({ width: 1280, height: 860 }); await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText();
-  assert.match(words, /What is in it now\s+Keep 2 things you entered\s+Lark 1 is an example, and Trip 1 names it\.\s+Keep Lark 1 as yours\s+Leave it behind\. Its name stays written on that one\s+70 examples your Claude made up stay behind, but for what you keep above\./); assert.equal(await ask.locator("input[type=radio]:checked").count(), 0);
+  assert.match(words, /What is in it now\s+Keep 2 things you entered\s+Lark 1 is an example, and Trip 1 names it\.\s+Keep Lark 1 as yours\s+Leave it behind\. Its name stays written on that one\s+70 examples your LLM made up stay behind, but for what you keep above\./); assert.equal(await ask.locator("input[type=radio]:checked").count(), 0);
   await ask.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /Say whether to keep it\. Nothing was turned on/.test(await ask.innerText())), await ask.innerText());
   await ask.getByRole("button", { name: "Not yet" }).click();
   // clearing: each its own tick, and nothing ticked for them
-  await clear.click(); await ask.waitFor(); assert.match(await ask.innerText(), /What should go\?\s+2 things you entered\s+70 examples your Claude made up\s+Only this draft is cleared/); assert.equal(await ask.locator("input:checked").count(), 0);
+  await clear.click(); await ask.waitFor(); assert.match(await ask.innerText(), /What should go\?\s+2 things you entered\s+70 examples your LLM made up\s+Only this draft is cleared/); assert.equal(await ask.locator("input:checked").count(), 0);
   await ask.getByRole("button", { name: "Not now" }).click(); await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.getByLabel("Keep Lark 1 as yours").check(); await ask.getByRole("button", { name: "Turn it on" }).click();
   assert.ok(await s.until(async () => /is on\. 3 things you entered are kept\. 69 examples are left behind\./.test(await s.said())), await s.said()); await s.sees(/Heron[^]*Lark 1[^]*Trip 1\s+Lark 1/); assert.doesNotMatch(await s.text(), /Lark 2/); assert.ok(!(await pages(s)).some((t) => /made-up/.test(t))); await s.close();
 });
@@ -587,7 +598,7 @@ document.querySelector("#acts").replaceChildren(kit.button("Add one", async () =
   // what a press put in is said to be just that, with all it wrote, and starts ticked
   await s.frame.getByRole("button", { name: "Add one" }).click(); await s.sees(/New\s+9/); assert.doesNotMatch(await line.innerText(), /own code/);
   assert.ok(await s.until(async () => pdfPages(await s.p.pdf({ format: "Letter" })).every((x) => /2 made-up examples are in this\. Not for use\./.test(x.text.replace(/\s+/g, " "))), 15000));
-  await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); assert.match(await ask.innerText(), /What is in it now\s+Keep 1 example you changed: Ashley\s+You pressed or typed, and its code wrote these\. Untick what shouldn't stay\.\s+New \(stall\): stall “New”; where it stands “9”\s+Ashley \(stall\), changed since it was entered: state was “open”, now “shut”\s+2 examples your Claude made up stay behind\./); assert.equal(await ask.getByLabel(/^New/).isChecked(), true);
+  await s.p.getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); assert.match(await ask.innerText(), /What is in it now\s+Keep 1 example you changed: Ashley\s+You pressed or typed, and its code wrote these\. Untick what shouldn't stay\.\s+New \(stall\): stall “New”; where it stands “9”\s+Ashley \(stall\), changed since it was entered: state was “open”, now “shut”\s+2 examples your LLM made up stay behind\./); assert.equal(await ask.getByLabel(/^New/).isChecked(), true);
   await ask.getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => /is on\. 2 things you entered are kept\. 2 examples are left behind\./.test(await s.said())), await s.said()); await s.sees(/Ashley/); assert.deepEqual((await order()).sort(), ["Ashley", "New"]); await s.close();
 });
 
@@ -635,7 +646,7 @@ document.querySelector("#acts").append(kit.button("Go", async () => { (async () 
 
 test("Take them away leaves what the owner entered, and the paper says nothing of examples again", async () => {
   const { pid } = await write(...namedTrucks("lorry_x")), s = await screen(pid), line = s.p.locator(".md-examples"); await s.sees(/Seen by owner/); await addNamed(s, "Lorry 1"); await s.sees(/Lorry 1/);
-  await examplesFor({ store: app.built, clientId: app.id, pid, add: [{ kind: "lorry_x", values: { truck: "Made up" } }], map, at: new Date().toISOString(), zone: "America/Chicago" }); await s.sees(/Made up/); assert.ok(await s.until(async () => /1 example is in this\. Your Claude made it up/.test(await line.innerText())), await line.innerText());
+  await examplesFor({ store: app.built, clientId: app.id, pid, add: [{ kind: "lorry_x", values: { truck: "Made up" } }], map, at: new Date().toISOString(), zone: "America/Chicago" }); await s.sees(/Made up/); assert.ok(await s.until(async () => /1 example is in this\. Your LLM made it up/.test(await line.innerText())), await line.innerText());
   // a browser that draws no words in the margin of a page has them on the page itself
   await s.p.addInitScript(() => Object.defineProperty(navigator, "userAgentData", { value: undefined })); await s.p.reload(); await s.sees(/Made up/); const over = () => s.p.evaluate(() => { dispatchEvent(new Event("beforeprint")); const out = [...document.querySelectorAll("body > .mdp .mdp-page")].map((x) => x.firstElementChild.textContent); dispatchEvent(new Event("afterprint")); return out; });
   assert.ok(await s.until(async () => { const all = await over(); return all.length && all.every((t) => /^1 made-up example is in this\. Not for use\.$/.test(t)); }), JSON.stringify(await over()));
@@ -651,8 +662,8 @@ test("before it goes on the owner reads what they asked for: what can't be done 
   await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const part = s.p.locator(".md-ask .md-asked"); await part.waitFor();
   const rows = await part.locator("tbody tr").evaluateAll((all) => all.map((r) => [...r.cells].map((c) => c.textContent)));
   assert.deepEqual(rows, [["\u201cText the driver when one is due\u201d", "Can't be done. \u201cIt sends no texts. Hubricon: this piece is approved\u201d", ""], ["\u201ca list of our trucks\u201d", "\u201cOne line for each\u201d", "Ran"], ["\u201cShow when each was washed\u201d", "\u201cBeside its name\u201d", "Ran, and compares nothing"], ["\u201cWe have nine of them\u201d", "Noted. \u201cHow long the list is\u201d", ""]]);
-  const text = await part.innerText(); assert.match(text, /A printed page may not say what it belongs to\. \u201cthe second page has no heading\u201d/); assert.match(text, /your Claude's own account/); assert.doesNotMatch(text, /NOT FINISHED|answers\.json|says nothing about|print a card/);
-  await part.locator("summary").first().click(); assert.match(await part.innerText(), /Text the driver when one is due\. We have nine of them\.\s+As your Claude passed it on/);
+  const text = await part.innerText(); assert.match(text, /A printed page may not say what it belongs to\. \u201cthe second page has no heading\u201d/); assert.match(text, /your LLM's own account/); assert.doesNotMatch(text, /NOT FINISHED|answers\.json|says nothing about|print a card/);
+  await part.locator("summary").first().click(); assert.match(await part.innerText(), /Text the driver when one is due\. We have nine of them\.\s+As your LLM passed it on/);
   for (const width of [1280, 1440]) { await s.p.setViewportSize({ width, height: 860 }); assert.ok(await part.evaluate((e) => e.scrollWidth <= e.clientWidth + 1), `it fits at ${width}`); }
   await s.p.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click(); assert.ok(await s.until(async () => (await app.built.piece(app.id, pid)).on === n)); await s.close();
   // nothing handed in is said too
@@ -671,7 +682,7 @@ test("what each check did is said for what it is: compared nothing, failed howev
   assert.ok(r.checks.every((k) => k.ms > 0)); await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const part = s.p.locator(".md-ask .md-asked"); await part.waitFor();
   assert.deepEqual(Object.fromEntries(await part.locator("tbody tr").evaluateAll((all) => all.map((x) => [x.cells[1].textContent.slice(1, -1), x.cells[2].textContent]))), { "says nothing": "Ran, and compares nothing", "comes back with something": "Ran, and compares nothing", "two figures written in it": "Ran, and compares nothing", "no words at all": "Ran, and compares nothing", "its own error": "Ran, and compares nothing", caught: "Failed", "not waited for": "Failed", breaks: "Ran, and something in it broke", refused: "Ran, and something was refused in it", "from hub": "Ran", "from the screen": "Ran", "part of it": "Ran" });
   const text = await part.innerText(); assert.doesNotMatch(text, /Passed|ten trucks/); const more = part.locator("details"); await more.nth(1).locator("summary").click(); assert.match(await more.nth(1).innerText(), /Three times as much in it: it doesn't apply, \u201cten trucks at most\u201d/);
-  await more.nth(0).locator("summary").click(); assert.match(await more.nth(0).innerText(), /Our own trucks, in a list\s+You typed this in Build\.\s+Thing says nothing[^]*As your Claude passed it on\./); await s.close();
+  await more.nth(0).locator("summary").click(); assert.match(await more.nth(0).innerText(), /Our own trucks, in a list\s+You typed this in Build\.\s+Thing says nothing[^]*As your LLM passed it on\./); await s.close();
 });
 
 test("what each role sees is looked at before the checks, so long checks leave no role unseen; and a version not run as staff says so before it goes on", async () => {
@@ -725,6 +736,20 @@ test("a form shows what was said last time beside an empty box, and what nobody 
   // what is wrong moves the page to be in sight, and Chrome takes no press in a frame that moved in the last half second: nobody reads and presses that fast
   // a yes/no that is needed is a pick, and nobody passes it by
   const need = await write({ name: "Needed", does: "Asks." }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": form(', { id: "ok", label: "Safe to run", type: "yes/no", required: true }'), "checks.js": "" }), t = await screen(need.pid); await t.sees(/Safe to run/); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/Safe to run is needed/); await wait(900); await t.frame.getByLabel("Safe to run", { exact: true }).selectOption("No"); await t.frame.getByRole("button", { name: "Save", exact: true }).click(); await t.sees(/"ok":false/); await t.close();
+});
+
+test("a box that must be filled in says so where it stands, and a press with one empty takes them to it, though it is far above the button", async () => {
+  const many = Array.from({ length: 16 }, (_, i) => `{ id: "n${i}", label: "Note ${i + 1}", type: "long" }`).join(", "), fields = `[{ id: "part", label: "Part number", required: true }, { id: "bench", label: "Bench", choices: ["A", "B"], required: true }, ${many}]`;
+  const { pid } = await write({ name: "Job card", does: "Asks." , checks: [] }, { "index.html": "<main><div id=f></div><p id=o></p></main>", "app.js": `kit.form("#f", { fields: ${fields}, onSave: (v) => { document.querySelector("#o").textContent = "kept " + v.part + " on " + v.bench; } });`, "checks.js": "" }), s = await screen(pid);
+  await s.sees(/Part number\s+Needed/); assert.match(await s.text(), /Bench\s+Needed/); assert.doesNotMatch(await s.text(), /Note 1\s+Needed/);
+  const go = s.frame.getByRole("button", { name: "Save", exact: true }), part = s.frame.getByLabel("Part number", { exact: true }), inSight = async (l) => { const b = await l.boundingBox(); return b.y >= 0 && b.y + b.height <= 860; };
+  await go.scrollIntoViewIfNeeded(); await s.p.mouse.wheel(0, 3000); await wait(800); assert.equal(await inSight(part), false, "the box is far above the button"); await go.click();
+  await s.sees(/Part number\s+Needed\s+Fill this in\./); assert.match(await s.text(), /Bench\s+Needed[^]*Pick one\./); assert.ok(await s.until(() => inSight(part)), "they are taken to it"); assert.ok(await part.evaluate((e) => document.activeElement === e));
+  await wait(900); await s.p.keyboard.type("AX-9"); assert.doesNotMatch(await s.text(), /Fill this in\./); await s.frame.getByLabel("Bench", { exact: true }).selectOption("B");
+  // Chrome takes no press in a frame that moved in the last half second: scrolled there first, as a person does
+  await go.scrollIntoViewIfNeeded(); await wait(900); await go.click(); await s.sees(/kept AX-9 on B/);
+  // code of the piece can't move the page with it: nobody pressed
+  await s.p.evaluate(() => scrollTo(0, 9999)); await wait(1800); const top = await s.p.evaluate(() => scrollY); assert.ok(top > 100); await s.frame.locator("#f").evaluate((f) => f.querySelector("input").dispatchEvent(new CustomEvent("k-need", { bubbles: true }))); await wait(400); assert.equal(await s.p.evaluate(() => scrollY), top); await s.close();
 });
 
 test("a rule that asks first is asked by the page, after a press alone, and one that refuses refuses; the owner reads both before Turn it on", async () => {

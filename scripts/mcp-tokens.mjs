@@ -24,17 +24,15 @@ import { ENV, KEY_A, fakeDb } from "../lib/mcp/fixtures.mjs";
 
 const VERSION = "2025-06-18";
 const NOW = () => new Date("2026-11-30T18:00:00Z");
-const OIL = { name: "Fryer oil watch", asked: "Every Monday, show me anyone who buys fryer oil and hasn't in two weeks", measure: "days_since_item", item: "FRY35", op: "over", value: 14, every: "monday" };
 
-/** The calls of the live test, in its order. */
+/** The calls of the live test, in its order; the two that tried and proposed a list went with them on 2026-12-29. */
 export const CALLS = [
   ["describe", {}],
   ["query", { table: "items", where: [{ field: "item", op: "contains", value: "fryer" }] }],
-  ["try_list", OIL],
-  ["keep_list", OIL],
-  ["readings", { which: ["account"], account: "Blue Door Catering" }],
-  ["readings", { which: ["slipping", "stale_prices"] }],
-  ["ask_for_a_part", { words: "Text me the moment a fryer oil account goes two weeks without ordering", tried: "keep_list shows it on Today every Monday; nothing sends a text" }],
+  ["query", { table: "invoice_lines", where: [{ field: "item", op: "contains", value: "fryer oil" }], group_by: ["account"], measures: [{ op: "max", field: "date" }] }],
+  ["query", { table: "accounts", where: [{ field: "account", op: "=", value: "Blue Door Catering" }] }],
+  ["readings", { which: ["gaps"] }],
+  ["ask_for_a_part", { words: "Text me the moment a fryer oil account goes two weeks without ordering", tried: "query gives who hasn't ordered; nothing sends a text" }],
 ];
 
 export const tokens = (s) => Math.ceil(String(s ?? "").length / 4);

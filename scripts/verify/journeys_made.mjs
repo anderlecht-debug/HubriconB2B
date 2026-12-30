@@ -41,7 +41,7 @@ export const MADE = [
       const press = (name) => page.locator(".md-top").getByRole("button", { name }).click();
       await ai.start();
       await page.goto(`${url}/#business?piece=new`, { waitUntil: "load" });
-      await page.getByText("Waiting for your Claude to write it").waitFor(); await wait(2500);
+      await page.getByText("Waiting for your LLM to write it").waitFor(); await wait(2500);
       const wrote = await ai.use("software_write", { files: EXAMPLES.deliveries });
       check("the connector took it as a draft", wrote.ok && /version 1/.test(wrote.says), wrote.says);
       check("it opened by itself on the waiting screen", await until(async () => /Plan a drop/.test(await text())), await page.locator("[data-made]").innerText());
@@ -54,7 +54,7 @@ export const MADE = [
       await press("Turn it on");
       const asks = await page.locator(".md-ask").innerText(); await shot("ask");
       await onInSight(page, check, shot, "ask");
-      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your Claude describes it", "Hubricon hasn't checked that.", "Keep 1 thing you entered"].every((w) => asks.includes(w)), asks);
+      check("before it goes on, the owner reads what it reads, keeps and changes, and who opens it", ["Reads", "Keeps", "Can change", "Who can open it", "How your LLM describes it", "Hubricon hasn't checked that.", "Keep 1 thing you entered"].every((w) => asks.includes(w)), asks);
       await page.locator(".md-ask").getByRole("button", { name: "Turn it on" }).click();
       check("it is on", await until(async () => /Deliveries is on/.test(await said())), await page.locator("[data-made]").innerText());
       check("what they entered while trying is kept, as they left ticked", await until(async () => /Tried truck/.test(await text())), await text());
@@ -90,6 +90,32 @@ export const MADE = [
       check("and a draft is not theirs to open", (await page.evaluate(() => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: { do: "read", piece: "p1", n: 2, asks: [{ kind: "truck" }] } }) }).then(async (r) => [r.status, Object.keys(await r.json()).sort().join()]))).join(" ") === "409 code,say", "");
     },
     allow: [/40[49] \/api\/owner/, /status of 40[49]/],
+  },
+  {
+    surface: "app", name: "own-request-out-and-back", says: "the owner takes a request out of Build with the mouse, is asked first, undoes it at once, and after a reload; a manager is shown none of the owner's and can't take one out by any way; and who wrote a piece goes by the name it signed in with",
+    widths: ["desktop"], world: { builder: true },
+    async go({ page, url, world, check, shot }) {
+      const WORDS = "Write down when each truck was washed and by whom", row = page.locator("[data-built-row]").filter({ hasText: WORDS }), told = () => page.locator("[data-yours-said]").first().innerText(), asked = []; let yes = false;
+      const until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(120)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+      page.on("dialog", async (d) => { asked.push(d.message()); await (yes ? d.accept() : d.dismiss()); });
+      const stands = () => until(async () => /Not built yet/.test(await row.innerText()) && (await row.getByRole("button", { name: "Take it out" }).count()) === 1), post = (gap) => page.evaluate((g) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ gap: g }) }).then(async (r) => ({ status: r.status, ...(await r.json()) })), gap);
+      await page.goto(`${url}/#built`, { waitUntil: "load" }); const { open } = await post({ do: "say", words: WORDS }), id = new URLSearchParams(open.split("?")[1]).get("build").slice(4);
+      await page.reload(); check("what they asked for is in the table", await stands(), await page.locator(".ow-main").innerText());
+      await row.getByRole("button", { name: "Take it out" }).click(); await wait(400); check("asked first, and a no leaves it", asked.length === 1 && await stands(), asked.join(" "));
+      yes = true; await row.getByRole("button", { name: "Take it out" }).click();
+      check("gone, with Undo beside what is said", await until(async () => /Taken out of Build\./.test(await told()) && (await page.getByRole("button", { name: "Undo" }).count()) === 1), await told()); await shot("taken-out");
+      await page.getByRole("button", { name: "Undo" }).click(); check("Undo puts it back at once", await until(async () => /back in Build/.test(await told())) && await stands(), await told());
+      await row.getByRole("button", { name: "Take it out" }).click(); await until(async () => /Taken out/.test(await told())); await page.reload();
+      check("after a reload it waits as taken out", await until(async () => /You took it out on/.test(await row.innerText()) && /Taken out/.test(await row.innerText())), await row.innerText()); await shot("after-a-reload");
+      await row.getByRole("button", { name: "Put it back" }).click(); check("and one press puts it back", await stands(), await row.innerText());
+      const ai = assistant(await world.app.connect(url)); await ai.start(); await ai.use("software_write", { files: STOP_FILES });
+      const by = () => page.locator(".md-by").first().innerText(); await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); check("a key made by hand says nothing of who wrote it", await until(async () => /^Your LLM wrote this/.test(await by())), await by());
+      const real = world.app.store.llmApp; world.app.store.llmApp = async () => "Claude"; await page.reload(); check("one that signed in is called by its name", await until(async () => /^Claude wrote this/.test(await by())), await by()); await shot("claude-wrote-this"); world.app.store.llmApp = real;
+      await page.goto(`${url}/as/manager`, { waitUntil: "load" }); await page.evaluate(() => { location.hash = "built"; }); await wait(1500);
+      check("a manager is shown none of it", !(await page.locator(".ow-main").innerText()).includes(WORDS) && (await page.locator("[data-gap-drop], [data-gap-back]").count()) === 0, await page.locator(".ow-main").innerText()); await shot("manager");
+      const r = await page.context().request.post(`${url}/api/owner`, { headers: { origin: url, "sec-fetch-site": "same-origin" }, data: { gap: { do: "drop", id } } }), no = { status: r.status(), ...(await r.json()) }; check("and can't take it out by asking the server", no.status === 403 && /only they can take it out/.test(no.say), JSON.stringify(no));
+      await page.goto(`${url}/#built`, { waitUntil: "load" }); check("it still stands", await stands(), await page.locator(".ow-main").innerText());
+    },
   },
   {
     surface: "app", name: "own-software-sheet", says: "the messy spreadsheet a dispatcher already keeps: put here first, the software written to fit it, brought into the draft, kept when it goes on, sent again without doubling, and taken back out",
@@ -181,7 +207,7 @@ export const MADE = [
       await page.reload({ waitUntil: "load" }); await until(async () => /Dock 4 lease/.test(await frame.locator("body").innerText()));
       check("a draft puts nothing on Today", !(await post({ do: "reminders" })).reminders?.on.length, "");
       await page.locator(".md-top").getByRole("button", { name: "Turn it on" }).click(); await ask.waitFor(); const words = await ask.innerText(); await onInSight(page, check, shot, "reminds-ask-button"); await ask.locator(".md-remind").first().scrollIntoViewIfNeeded(); await both("reminds-ask");
-      for (const [what, re] of [["what each rule says, in our words", /60 days before the "last day" of each contract\./], ["how many go the first morning", /2 to say on [^\n]*in one alert: “Dock 4 lease” and “Forklift service”/], ["the next", /Then “Yard lease”, /], ["the limit", /When racks come to more than 40 pallets for one customer/], ["whose words they are", /Your Claude's words with it/], ["what has no day", /No "last day" on 1 contract[^\n]*Shed lease/], ["when they go out", /once, in the morning/]]) check(`before it goes on it says ${what}`, re.test(words), words);
+      for (const [what, re] of [["what each rule says, in our words", /60 days before the "last day" of each contract\./], ["how many go the first morning", /2 to say on [^\n]*in one alert: “Dock 4 lease” and “Forklift service”/], ["the next", /Then “Yard lease”, /], ["the limit", /When racks come to more than 40 pallets for one customer/], ["whose words they are", /Your LLM's words with it/], ["what has no day", /No "last day" on 1 contract[^\n]*Shed lease/], ["when they go out", /once, in the morning/]]) check(`before it goes on it says ${what}`, re.test(words), words);
       const you = ask.locator(".md-remind").nth(1).getByLabel("You"); await you.uncheck(); check("with nobody ticked it says so", await until(async () => /Nobody hears this one/.test(await ask.innerText())), await ask.innerText()); await you.check();
       await ask.getByRole("button", { name: "Turn it on" }).click(); check("it is on", await until(async () => /is on/.test(await said())), await page.locator("[data-made]").innerText());
       // Today, with the software closed

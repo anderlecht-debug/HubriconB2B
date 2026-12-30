@@ -3,13 +3,17 @@
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
+import { sightClock } from "/assets/in-sight.js";
 import { hand, typing } from "/assets/typed.js";
 import { hold, paperFaults, pressed, printNow, save, saidYes, sheetsOf } from "/assets/made-paper.js";
 
 const FRAME = "/built-frame", PER = { calls: 60, apart: 400, ms: 10000 }, CHECK = { one: 10000, all: 30000 }, CHARS = 100000, FILE = 4000000, TALL = 12000, PING = 1000, QUIET = 5000, PRESS = 5000, STEPS = 20;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+/** What a run is allowed is counted on this: whole in sight, half while this page is behind another window. */
+const clock = sightClock();
 let shell = null;
 
+const within = (it, ms) => { let done = false; it.then(() => { done = true; }); return Promise.race([it, clock.limit(ms, () => done)]); };
 /** From here on this page may hold a frame at that one address and nowhere else, so a frame that sends itself away takes nothing with it. */
 function narrow() {
   if (document.querySelector("meta[data-built-frame]")) return;
@@ -44,7 +48,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   const trial = apart || empty ? [] : null;
   narrow();
   const given = await shellOf(), frame = document.createElement("iframe"), calls = [], printed = [], asked = new Map(), filled = typing(), hands_ = hand();
-  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, inIt = -Infinity, stepped = 0, taken = false;
+  let port = null, loads = 0, over = false, heard = performance.now(), pings = 0, ticking = null, up = null, press = -Infinity, brought = null, inIt = -Infinity, stepped = 0, taken = false;
   const began = history.length, topped = tops();
   const ready = new Promise((r) => { up = r; });
   frame.setAttribute("sandbox", "allow-scripts");
@@ -104,6 +108,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (m.pressed === true) { press = heard; if (m.pointer === true) inIt = heard; return; }
     if (m.hand === true) return hands_.pressed(heard);
     if (m.filled !== undefined) return filled.heard(m.filled);
+    if (m.bring !== undefined) return bring(m.bring);
     if (m.moves === true) { freed = heard; return; }
     if (m.pong !== undefined && m.pong === asking) return judged(m.took === true);
     if (typeof m.stepped === "boolean") return back(m.stepped);
@@ -157,9 +162,16 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     if (to > frame.clientHeight) { grown = now - grewAt < 400 ? grown + 1 : 0; grewAt = now; if (grown > 5) return; }
     frame.style.height = `${to}px`; sight();
   }
+  /** To a box of its form that was left empty, close after a press of theirs and once for each: no further than it takes, and never past the frame. By itself a piece moves nothing. */
+  function bring(b) {
+    const now = performance.now(); if (over || trial || now - press > 1500 || brought === press || !Number.isFinite(b?.top) || !Number.isFinite(b?.bottom)) return; brought = press;
+    const r = frame.getBoundingClientRect(), at = (y) => r.top + Math.min(r.height, Math.max(0, y)), top = at(b.top) - 40, bottom = at(b.bottom) + 40, by = top < edge() ? top - edge() : bottom > innerHeight ? bottom - innerHeight : 0;
+    if (by) { moved(); scrollBy({ top: by, behavior: "instant" }); here(); }
+  }
+  const edge = () => Math.max(0, ...[...(box.parentElement?.querySelectorAll("[data-over], .md-said.is-no") ?? [])].map((e) => e.getBoundingClientRect().bottom));
   /** Which part of it is in sight, told each time that changes. The line that says who wrote it (data-over) always stands over it, and so does what was refused. */
   function sight() {
-    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), edge = Math.max(0, ...[...(box.parentElement?.querySelectorAll("[data-over], .md-said.is-no") ?? [])].map((e) => e.getBoundingClientRect().bottom)), top = Math.max(0, edge - r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(edge, r.top));
+    if (over || !port || trial) return; const r = frame.getBoundingClientRect(), low = edge(), top = Math.max(0, low - r.top), height = Math.max(0, Math.min(innerHeight, r.bottom) - Math.max(low, r.top));
     port.postMessage({ view: { top: Math.round(top), height: Math.round(height) } });
   }
   addEventListener("scroll", sight, { passive: true }); addEventListener("resize", sight);
@@ -186,11 +198,13 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   });
   frame.src = FRAME; if (!trial) hold(frame, data.name, null);
   box.append(frame); keys(true); hands(true); if (!frame.isConnected) stop();
-  const ask = (key, m, ms) => (over ? Promise.resolve(null) : Promise.race([new Promise((r) => { asked.set(key, r); port.postMessage(m); }), wait(ms).then(() => null)]));
+  const ask = (key, m, ms) => (over ? Promise.resolve(null) : within(new Promise((r) => { asked.set(key, r); port.postMessage(m); }), ms));
   // taken off the page before it had loaded, it would never say it is up
-  const up_ = () => Promise.race([ready, wait(15000).then(() => false)]);
+  const up_ = () => within(ready, 15000);
+  /** Whether it has stopped: silent for longer than a piece at work ever is. Behind another window nobody asked it for a sign of life, so it is asked now. */
+  async function stuck() { if (performance.now() - heard <= 3000) return false; if (!document.hidden || over) return true; const from = heard; port?.postMessage({ ping: (pings += 1) }); await clock.limit(3000, () => heard > from); return heard <= from; }
   let looks = 0, drawn = 0;
-  return { stop, ready, frame, sight, printed, silent: () => performance.now() - heard, changed: () => { if (!over) port?.postMessage({ changed: true }); },
+  return { stop, ready, frame, sight, printed, silent: () => performance.now() - heard, stuck, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await up_()) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
     async picture(m = {}) { return (await up_()) ? ask(`picture${(drawn += 1)}`, { ...m, picture: drawn }, 9000) : null; },
     async check(name, ms = CHECK.one) { return (await up_()) ? ask(`check ${name}`, { check: name }, ms) : null; },
@@ -226,9 +240,9 @@ const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: 
  * is not one that failed, and says so: ok is null.
  */
 export async function reportOf({ data, post, aside, width }) {
-  const start = performance.now(), until = start + CHECK.all, late = () => performance.now() > until || !aside.isConnected, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
+  const began_ = performance.now(), start = clock.now(), until = start + CHECK.all, late = () => clock.now() > until || !aside.isConnected, run = (more = {}, of = data) => runPiece({ box: aside, data: of, post, apart: true, width, ...more }), days = data.today > 0;
   // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
-  const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [first.silent() > 3000 ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
+  const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [await first.stuck() ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
   const papers = new Map(), shots = album(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
   const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] };
@@ -240,21 +254,21 @@ export async function reportOf({ data, post, aside, width }) {
   } else narrow?.stop();
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
-    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && p.silent() > 3000; if (l) await shots.add(20, `the screen as ${as} sees it`, p, { top: 0 }); p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
+    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && await p.stuck(); if (l) await shots.add(20, `the screen as ${as} sees it`, p, { top: 0 }); p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
   }));
   // all of them share one half minute, less what drawing the piece took. One that didn't get its time says what had it, by name
-  const drew_ms = Math.round(performance.now() - start), secs = (ms) => `${(ms / 1000).toFixed(1)} s`, spent = (but = null) => { const all = [["drawing the piece and what each role sees", drew_ms], ...report.checks.filter((k) => k !== but && k.ms).map((k) => [`"${String(k.name).slice(0, 80).replace(/"/g, "'")}"`, k.ms])].sort((a, b) => b[1] - a[1]).slice(0, 3); return `Of the ${CHECK.all / 1000} seconds they share, ${all.map(([w, ms]) => `${w} had ${secs(ms)}`).join(", ")}`; };
+  const drew_ms = Math.round(clock.now() - start), secs = (ms) => `${(ms / 1000).toFixed(1)} s`, spent = (but = null) => { const all = [["drawing the piece and what each role sees", drew_ms], ...report.checks.filter((k) => k !== but && k.ms).map((k) => [`"${String(k.name).slice(0, 80).replace(/"/g, "'")}"`, k.ms])].sort((a, b) => b[1] - a[1]).slice(0, 3); return `Of the ${CHECK.all / 1000} seconds they share, ${all.map(([w, ms]) => `${w} had ${secs(ms)}`).join(", ")}`; };
   // the looks first: what the owner's own lines show matters most
   for (const [name, look] of [...(data.looks ?? []).map((x) => [x, true]), ...(data.checks ?? []).map((x) => [x, false])]) {
     if (late()) { report.checks.push({ name, ...(look ? { look } : {}), ok: null, said: `it never started. ${spent()}` }); continue; }
     // each beside itself as a smaller screen draws it, while there is time: what is cut off there only once something is pressed is seen too
-    const began = performance.now(), how = look ? {} : { empty: true }, has = Math.min(CHECK.one, Math.max(1500, until - began)); let ms = 0; const [p, q] = await Promise.all([run(how), slim && began < half ? run({ ...how, width: less }) : null]);
-    const [r, there] = await Promise.all([p.check(name, has).then((x) => { ms = Math.round(performance.now() - began); return x; }), q?.check(name, has)]), hung = !r && p.silent() > 3000, cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop();
+    const began = clock.now(), how = look ? {} : { empty: true }, has = Math.min(CHECK.one, Math.max(1500, until - began)); let ms = 0; const [p, q] = await Promise.all([run(how), slim && began < half ? run({ ...how, width: less }) : null]);
+    const [r, there] = await Promise.all([p.check(name, has).then((x) => { ms = Math.round(clock.now() - began); return x; }), q?.check(name, has)]), hung = !r && await p.stuck(), cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop();
     report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...Object.fromEntries(["again", "past"].map((w) => [w, (Array.isArray(r?.[w]) ? r[w] : []).filter((x) => typeof x === "string" && /^[\w.]{1,121}$/.test(x)).slice(0, 40)]).filter(([, xs]) => xs.length)), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : has < CHECK.one ? `it was the one running when the time was up, ${secs(ms)} after it began. ${spent()}` : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: [...words(r?.wide, 300), ...cut], paper: onPaper(p, r, data.name, papers), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
     if (look && r) await shots.add(10, `the screen when look ${data.looks.indexOf(name) + 1} ended`, p); p.stop();
   }
   // what a press prints before what the browser's own Print would make of the whole
   let sheets = 0; const given = [...papers.values()].filter((x) => x.given || x.whole).sort((a, b) => b.given - a.given); if (drew) for (const { tree, given: by } of given) { const all = sheetsOf(tree, data.name); for (const [k, s] of all.entries()) { if ((sheets += 1) > SHOTS.sheets) break; await shots.add(1, `on paper${given.length > 1 ? `, ${by ? "one it prints" : "all of it, as the browser prints it"}` : ""}, sheet ${k + 1} of ${all.length}`, first, s); } }
-  first.stop(); const { pictures, ...rest } = shots.all();
+  first.stop(); const { pictures, ...rest } = shots.all(); if (clock.slowed(began_)) report.behind = true;
   return aside.isConnected ? { report: { ...report, ...rest, ...(sheets > SHOTS.sheets ? { more_paper: true } : {}), ...(given.some((x) => x.given) ? {} : { pressed_paper: false }) }, pictures } : null;
 }
