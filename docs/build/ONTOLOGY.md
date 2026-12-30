@@ -768,7 +768,8 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
 - **Still on order** (`lib/still_open.js`). The invoices say what was billed, and an order board says what is being made. A customer with an open line on
   a sheet whose lines come to an end (a "Shipped" or "Finished" box, a status, a tab), or an open job entered in Hubris, has not gone quiet, and has not
   stopped buying the item that line names: no gap, list or page says so. The line must have come in after the last invoice it is held to, since an older one
-  left unmarked may be the very order that was billed. A log of inspections and a list of customers hold no orders. What Today says of a customer is
+  left unmarked may be the very order that was billed. One 90 days past its due day, or in for 90 days with none, was forgotten and counts no more [count: `FORGOTTEN`].
+  A log of inspections and a list of customers hold no orders. What Today says of a customer is
   followed back to the lines that claim stands on first, then the newest of the rest (`lib/together.js` trailOf).
 - **Limits, said on the file's own line:** 200 files a drop, 30 million letters, and 4.4 MB once squeezed [measured: `assets/pile.js`] [count]. A PDF or a picture is sent by
   itself. A file with a password, a Numbers file and an old .xls are refused with what to do instead.
