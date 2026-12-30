@@ -29,6 +29,7 @@ import { boardJourneys } from "./journeys_boards.mjs";
 import { dayJourneys } from "./journeys_days.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
+import { SAFE } from "./journeys_safe.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The widths a journey runs at. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only." The public site, booking and the join page still open on a phone. */
@@ -3109,4 +3110,5 @@ await context.setOffline(true);
   ...TODAY,
   ...TOGETHER,
   ...MADE,
+  ...SAFE,
 ];

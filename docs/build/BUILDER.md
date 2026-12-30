@@ -406,6 +406,8 @@ it was asked for first. A request whose software is on is no longer listed under
 - **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
   have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
   is the way forward again, unless a newer one already waits.
+- **Something it reads is gone** (`lib/gone.js`): a list of theirs came off the map, or a file was taken back out. Its row in Build says "Missing something" and not
+  that it runs, with what is gone, who took it and when, and the press that puts it back; its own page and the map say the same, and what it found today is left empty.
 - **A save and a turn at the same moment.** Every save names the version it was made under. If that is no longer the one on, it is refused in the same
   database transaction, and nothing is left at a step that is gone (`lib/built/turns.test.mjs`).
 - **Our words never show a property's id** (`lib/built/words.js`, `called` in `lib/built/manifest.js`): not in what it keeps, a refusal, a sheet or a

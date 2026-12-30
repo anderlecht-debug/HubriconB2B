@@ -839,6 +839,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pp-l { list-style: none; margin: var(--s-3) 0 0; padding: 0; }
 .pp-row { padding: var(--s-2) 0; border-bottom: var(--line-hair) solid var(--rule); }
 .pp-f { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); font-size: var(--t-14); }
+.pp-row .pp-f > :is(button, select) { box-sizing: border-box; height: 32px; min-height: 32px; padding-block: 0; }
 .pp-n { flex: 1 1 200px; display: grid; margin: 0; overflow-wrap: anywhere; }
 .pp-n span { color: var(--ink-2); font-size: var(--t-12); }
 .pp-f select { font: inherit; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }

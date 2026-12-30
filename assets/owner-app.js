@@ -386,12 +386,13 @@ function undoFiles(data, said) {
   b.dataset.filesBack = data.back.drop; said.append(" ", b);
 }
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest?.("[data-files-back]"); if (!b) return;
-  const all = [...document.querySelectorAll("[data-files-back]")]; for (const x of all) x.disabled = true;
-  const { status, data } = await api("POST", { drop: { do: "back", at: b.dataset.filesBack } });
+  // a list of their own that came off the map, put back from the row of the software that reads it (lib/built_table.js)
+  const b = e.target.closest?.("[data-files-back], [data-list-back]"); if (!b) return;
+  const all = [...document.querySelectorAll("[data-files-back], [data-list-back]")], kind = b.dataset.listBack; for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", kind ? { define: { do: "back", id: kind } } : { drop: { do: "back", at: b.dataset.filesBack } });
   if (status === 401) return showSignin();
-  if (status === 200) { view = data.view; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
-  const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";
+  if (status === 200) { const now = data.view ?? (await api("GET").catch(() => null))?.data?.view; if (now) view = now; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
+  const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-yours-said]") ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";
 });
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
