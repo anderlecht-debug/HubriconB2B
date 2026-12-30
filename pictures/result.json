@@ -1,0 +1,941 @@
+{
+  "pass": false,
+  "results": [
+    {
+      "id": "app/board",
+      "width": "desktop",
+      "says": "a shop with its own machines has a board of them by state and a calendar of their services, moves cards from the Move button, by keyboard and by dragging, on a slow or lost connection too, gives one to someone, and each move is on the machine's page and in the log",
+      "pass": true,
+      "seconds": 52.8,
+      "checks": [
+        {
+          "what": "a column for each state, in the order they were set up",
+          "ok": true
+        },
+        {
+          "what": "it offers the other states and not the one it is in",
+          "ok": true
+        },
+        {
+          "what": "it is kept",
+          "ok": true
+        },
+        {
+          "what": "the keyboard is still on the card that was moved",
+          "ok": true
+        },
+        {
+          "what": "the log says who moved what, from where and to where",
+          "ok": true
+        },
+        {
+          "what": "put back, it is as it was",
+          "ok": true
+        },
+        {
+          "what": "dragged, it is kept the same way",
+          "ok": true
+        },
+        {
+          "what": "a card somebody else moved is not moved over",
+          "ok": true
+        },
+        {
+          "what": "with no connection the card goes back where it was",
+          "ok": true
+        },
+        {
+          "what": "a move whose answer was lost stands where it was put",
+          "ok": true
+        },
+        {
+          "what": "on the page at once, before it is kept",
+          "ok": true
+        },
+        {
+          "what": "on a slow connection both moves are kept, in order",
+          "ok": true
+        },
+        {
+          "what": "what has no day yet is under the month",
+          "ok": true
+        },
+        {
+          "what": "a day given to it is kept",
+          "ok": true
+        },
+        {
+          "what": "dragged to another day, it is kept",
+          "ok": true
+        },
+        {
+          "what": "kept, it is one of the owner's lists",
+          "ok": true
+        },
+        {
+          "what": "a note half typed stays while somebody else's move comes in",
+          "ok": true
+        },
+        {
+          "what": "the change is on the machine's own page",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-board.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-move.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-moved.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-calendar.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-day.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-week.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-kept.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-given.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-board-desktop-page.png"
+      ]
+    },
+    {
+      "id": "app/boards-business",
+      "width": "desktop",
+      "says": "the same boards sent from Your business",
+      "pass": true,
+      "seconds": 58.5,
+      "checks": [
+        {
+          "what": "headstone engraving: the reading is gone once the map is up",
+          "ok": true
+        },
+        {
+          "what": "headstone engraving: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "embroidery: the reading is gone once the map is up",
+          "ok": true
+        },
+        {
+          "what": "embroidery: 9 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "stained glass: the reading is gone once the map is up",
+          "ok": true
+        },
+        {
+          "what": "stained glass: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "piano rebuilding: 5 pianos, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "knife making: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "saddle making: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "flag making: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "ski building: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "trophies and engraving: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "letterpress printing: 7 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "canoe building: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "violin repair: 5 repairs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "tent making: 7 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "neon signs: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "clock restoring: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "bookbinding: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "tile making: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "taxidermy: 4 mounts in shop, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "costume making: 5 builds, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "chair caning: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-boards-business-desktop-business-headstone-engraving.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-boards-business-desktop-business-embroidery.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-boards-business-desktop-business-stained-glass.png"
+      ]
+    },
+    {
+      "id": "app/click-allow",
+      "width": "desktop",
+      "says": "the page an LLM opens: signed out, the owner signs in there and is back on the same question; staff are told no, a bad link says so, No goes back as a no, and no other site can frame it",
+      "pass": true,
+      "seconds": 14.4,
+      "checks": [
+        {
+          "what": "signed out, it is the sign-in screen, and says nothing of who asks",
+          "ok": true
+        },
+        {
+          "what": "signed in, the same question, at the same address",
+          "ok": true
+        },
+        {
+          "what": "No goes back as a no, with no code",
+          "ok": true
+        },
+        {
+          "what": "staff are told who can",
+          "ok": true
+        },
+        {
+          "what": "a link that would send them elsewhere is refused, and sends them nowhere",
+          "ok": true
+        },
+        {
+          "what": "no other site can put it in a frame",
+          "ok": true
+        },
+        {
+          "what": "an app on this computer is said to be one",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-click-allow-desktop-signed-out.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-click-allow-desktop-staff.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-click-allow-desktop-refused.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-click-allow-desktop-this-computer.png"
+      ]
+    },
+    {
+      "id": "app/drop-folder-off",
+      "width": "desktop",
+      "says": "while live connections are off, sending a file is the one way in Settings offers",
+      "pass": true,
+      "seconds": 6.6,
+      "checks": [
+        {
+          "what": "no drop folder is offered",
+          "ok": true
+        },
+        {
+          "what": "nor any other connection, and a file is",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-drop-folder-off-desktop-settings.png"
+      ]
+    },
+    {
+      "id": "app/first-file-watched",
+      "width": "desktop",
+      "says": "a new client sends their first file and sees it read and joined, and then the map of their own business",
+      "pass": true,
+      "seconds": 10.9,
+      "checks": [
+        {
+          "what": "it was seen read and joined, and then the map itself is on the screen",
+          "ok": true
+        },
+        {
+          "what": "and it opens again before setup is over",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-first-file-watched-desktop-first.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-first-file-watched-desktop-again.png"
+      ]
+    },
+    {
+      "id": "app/in-one-box",
+      "width": "desktop",
+      "says": "what a supplier bills by the box and the shop sells one by one gets no number until the owner says how many are in a box, once; the order is then in whole boxes; and a count that names no unit is asked about once for the whole sheet",
+      "pass": true,
+      "seconds": 13.6,
+      "checks": [
+        {
+          "what": "the screen asks how many are in one box, and what made it ask",
+          "ok": true
+        },
+        {
+          "what": "and the item has no number until it is answered",
+          "ok": true
+        },
+        {
+          "what": "one answer gives the number, in whole boxes, and says both",
+          "ok": true
+        },
+        {
+          "what": "and it isn't asked again",
+          "ok": true
+        },
+        {
+          "what": "the line links to where the number is kept",
+          "ok": true
+        },
+        {
+          "what": "the last answer can still be put back",
+          "ok": true
+        },
+        {
+          "what": "and then it is asked again, with no number until it is",
+          "ok": true
+        },
+        {
+          "what": "it is kept: the order has its number the next time too",
+          "ok": true
+        },
+        {
+          "what": "a count that says no unit is asked about once, with its own line read both ways",
+          "ok": true
+        },
+        {
+          "what": "and what it holds has no number until then",
+          "ok": true
+        },
+        {
+          "what": "It's mixed opens those items only",
+          "ok": true
+        },
+        {
+          "what": "one press reads the whole sheet by it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-in-one-box-desktop-asked.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-in-one-box-desktop-answered.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-in-one-box-desktop-next-time.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-in-one-box-desktop-count.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-in-one-box-desktop-count-mixed.png"
+      ]
+    },
+    {
+      "id": "app/interrupted",
+      "width": "desktop",
+      "says": "a dropped connection or a window made smaller does not lose what the owner was writing",
+      "pass": true,
+      "seconds": 6.8,
+      "checks": [
+        {
+          "what": "the words are still there after the window changed size",
+          "ok": true
+        },
+        {
+          "what": "a dropped connection is said",
+          "ok": true
+        },
+        {
+          "what": "the button works again",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-interrupted-desktop-offline.png"
+      ]
+    },
+    {
+      "id": "app/offline-map",
+      "width": "desktop",
+      "says": "a screen that can't be fetched leaves the owner where they were, and says so",
+      "pass": true,
+      "seconds": 7.1,
+      "checks": [
+        {
+          "what": "the words they searched for are kept",
+          "ok": true
+        },
+        {
+          "what": "the same search works once they are back",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-offline-map-desktop-offline.png"
+      ]
+    },
+    {
+      "id": "app/said-loosely",
+      "width": "desktop",
+      "says": "an owner fills an action's form the way they write: what can be read is kept and said back, what can't is said and stays typed, a half-written note survives, and a mistake is taken back out",
+      "pass": true,
+      "seconds": 11.8,
+      "checks": [
+        {
+          "what": "a price that could be two is asked about, and everything typed is still there",
+          "ok": true
+        },
+        {
+          "what": "the note half written is still there",
+          "ok": true
+        },
+        {
+          "what": "the price agreed is beside the one they pay",
+          "ok": true
+        },
+        {
+          "what": "one entered by mistake comes back out, on the customer's page",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-said-loosely-desktop-asked.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-said-loosely-desktop-kept.png"
+      ]
+    },
+    {
+      "id": "app/sign-out",
+      "width": "desktop",
+      "says": "signing out shows the sign-in screen, and going back does not get in",
+      "pass": true,
+      "seconds": 11.3,
+      "checks": [
+        {
+          "what": "the business is not shown to someone signed out",
+          "ok": true
+        },
+        {
+          "what": "the sign-in screen asks who they are",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-sign-out-desktop-signed-out.png"
+      ]
+    },
+    {
+      "id": "app/today-kept",
+      "width": "desktop",
+      "says": "one that wasn't kept is named and stays until it is read, though a later one goes through; a step in their own software whose answer was lost can still be taken back",
+      "pass": true,
+      "seconds": 29,
+      "checks": [
+        {
+          "what": "what wasn't kept is named",
+          "ok": true
+        },
+        {
+          "what": "a later one that is kept leaves it in sight",
+          "ok": true
+        },
+        {
+          "what": "in another folder too",
+          "ok": true
+        },
+        {
+          "what": "Go to it opens that row",
+          "ok": true
+        },
+        {
+          "what": "pressed again and kept, it is no longer named",
+          "ok": true
+        },
+        {
+          "what": "OK puts it away",
+          "ok": true
+        },
+        {
+          "what": "it says the step was kept",
+          "ok": true
+        },
+        {
+          "what": "Undo takes it back",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-today-kept-desktop-not-kept.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-today-kept-desktop-taken-back.png"
+      ]
+    },
+    {
+      "id": "app/whose-list",
+      "width": "desktop",
+      "says": "a list from the owner's file that their software reads: a manager has no press that takes it off, the owner reads which software stands on it first, Build says what is gone and never that it runs, and one press puts it back",
+      "pass": true,
+      "seconds": 23.6,
+      "checks": [
+        {
+          "what": "a manager is shown no press that takes it off",
+          "ok": true
+        },
+        {
+          "what": "and one sent by hand is refused",
+          "ok": true
+        },
+        {
+          "what": "the owner reads what stands on it",
+          "ok": true
+        },
+        {
+          "what": "Build says what is gone, and not that it runs",
+          "ok": true
+        },
+        {
+          "what": "its own page says the same, with the press beside it",
+          "ok": true
+        },
+        {
+          "what": "one press, and it shows them again",
+          "ok": true
+        },
+        {
+          "what": "and Build says it runs",
+          "ok": true
+        },
+        {
+          "what": "put back from its row in Build",
+          "ok": true
+        },
+        {
+          "what": "who saw what is in words",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-manager-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-manager-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-gone-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-gone-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-piece-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-piece-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/app-whose-list-desktop-who-saw-what.png"
+      ]
+    },
+    {
+      "id": "book/empty",
+      "width": "desktop",
+      "says": "an empty application says what is missing and stays put",
+      "pass": true,
+      "seconds": 2,
+      "checks": [
+        {
+          "what": "it says what is missing",
+          "ok": true
+        },
+        {
+          "what": "it stays on the application",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-empty-desktop-error.png"
+      ]
+    },
+    {
+      "id": "book/empty",
+      "width": "phone",
+      "says": "an empty application says what is missing and stays put",
+      "pass": true,
+      "seconds": 1.1,
+      "checks": [
+        {
+          "what": "it says what is missing",
+          "ok": true
+        },
+        {
+          "what": "it stays on the application",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-empty-phone-error.png"
+      ]
+    },
+    {
+      "id": "book/no-room-yet",
+      "width": "desktop",
+      "says": "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
+      "pass": false,
+      "seconds": 39.9,
+      "checks": [
+        {
+          "what": "days ahead the way in says when it is for",
+          "ok": true
+        },
+        {
+          "what": "the email says the same",
+          "ok": true
+        },
+        {
+          "what": "the button is that demo's own address",
+          "ok": true
+        },
+        {
+          "what": "pressed early, it is the right place and says when",
+          "ok": true
+        },
+        {
+          "what": "nothing of ours is on it",
+          "ok": true
+        },
+        {
+          "what": "early is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "minutes before, it says to stay and how to reach us",
+          "ok": true
+        },
+        {
+          "what": "soon is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "once its time has come the page says so by itself",
+          "ok": true
+        },
+        {
+          "what": "late is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "no owner was sent anywhere yet",
+          "ok": true
+        },
+        {
+          "what": "Today names the demo and says how to get a link",
+          "ok": true
+        },
+        {
+          "what": "the box is on the first screen",
+          "ok": true
+        },
+        {
+          "what": "the demo itself asks too, once",
+          "ok": true
+        },
+        {
+          "what": "what he pasted is still there to mend",
+          "ok": true
+        },
+        {
+          "what": "and nothing was kept",
+          "ok": true
+        },
+        {
+          "what": "the box is gone and it says what happened",
+          "ok": true
+        },
+        {
+          "what": "one button goes into the room, with what lets the owner in",
+          "ok": true
+        },
+        {
+          "what": "that button is on the screen without sliding the table",
+          "ok": true
+        },
+        {
+          "what": "the same press goes to the room",
+          "ok": true
+        },
+        {
+          "what": "the owner still waiting was taken there by the page itself",
+          "ok": false,
+          "saw": ""
+        },
+        {
+          "what": "Today asks for nothing now",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-confirmed.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-early.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-soon.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-late.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-asked-today.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-asked-one.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-asked-demos.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-refused.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-room-set.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-desktop-today-after.png"
+      ]
+    },
+    {
+      "id": "book/no-room-yet",
+      "width": "phone",
+      "says": "an owner who presses join before there is a room gets a page that says so and waits, Hagen is asked for the link, and the same press then goes to the room",
+      "pass": false,
+      "seconds": 39.5,
+      "checks": [
+        {
+          "what": "days ahead the way in says when it is for",
+          "ok": true
+        },
+        {
+          "what": "the email says the same",
+          "ok": true
+        },
+        {
+          "what": "the button is that demo's own address",
+          "ok": true
+        },
+        {
+          "what": "pressed early, it is the right place and says when",
+          "ok": true
+        },
+        {
+          "what": "nothing of ours is on it",
+          "ok": true
+        },
+        {
+          "what": "early is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "minutes before, it says to stay and how to reach us",
+          "ok": true
+        },
+        {
+          "what": "soon is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "once its time has come the page says so by itself",
+          "ok": true
+        },
+        {
+          "what": "late is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "no owner was sent anywhere yet",
+          "ok": true
+        },
+        {
+          "what": "Today names the demo and says how to get a link",
+          "ok": true
+        },
+        {
+          "what": "the box is on the first screen",
+          "ok": true
+        },
+        {
+          "what": "the demo itself asks too, once",
+          "ok": true
+        },
+        {
+          "what": "what he pasted is still there to mend",
+          "ok": true
+        },
+        {
+          "what": "and nothing was kept",
+          "ok": true
+        },
+        {
+          "what": "the box is gone and it says what happened",
+          "ok": true
+        },
+        {
+          "what": "one button goes into the room, with what lets the owner in",
+          "ok": true
+        },
+        {
+          "what": "that button is on the screen without sliding the table",
+          "ok": true
+        },
+        {
+          "what": "the same press goes to the room",
+          "ok": true
+        },
+        {
+          "what": "the owner still waiting was taken there by the page itself",
+          "ok": false,
+          "saw": ""
+        },
+        {
+          "what": "Today asks for nothing now",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-confirmed.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-early.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-soon.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-late.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-asked-today.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-asked-one.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-asked-demos.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-refused.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-room-set.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/book-no-room-yet-phone-today-after.png"
+      ]
+    },
+    {
+      "id": "site/page-careers",
+      "width": "desktop",
+      "says": "/careers opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 6.8,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/site-page-careers-desktop-top.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/site-page-careers-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-careers",
+      "width": "phone",
+      "says": "/careers opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 8,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-401Z/site-page-careers-phone-top.png",
+        ".cache/verify/2026-12-30T14-20-42-401Z/site-page-careers-phone-whole.png"
+      ]
+    }
+  ]
+}
