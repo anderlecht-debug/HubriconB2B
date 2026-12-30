@@ -104,7 +104,8 @@ export async function saysOf(byKind, { most = Infinity, today = null } = {}) {
     x.notes.last = { page: noted(top), table: Boolean(waits), search: about(asked.doubts), download: about(paper), connector: about(ai.data.doubts), query: about(query1(who).doubts), orders: true, today: about(quiet?.doubts) };
     // every row Today can have about them carries what their page does, and the words it has ready for them name a day only where it is sure
     const rows = [...gaps.filter((g) => g.on.thing === "customer" && g.on.key === key), ...["quiet", "talk", "unpaid"].map((k) => gapOn(ont, k, { kind: "customer", key })).filter(Boolean)];
-    if (x.notes.last.page) x.bare = [...new Set(rows.filter((g) => !about(g.doubts)).map((g) => g.kind))];
+    // only a row about how often they order rests on those names: money owed, or another item they stopped buying, does not
+    if (x.notes.last.page) x.bare = [...new Set(rows.filter((g) => ["quiet", "talk"].includes(g.kind) && !about(g.doubts)).map((g) => g.kind))];
     const written = rows.map((g) => workOf(g, { inputs, ont, person: "Sam", business: "A business" })?.note?.body ?? "").find((s) => /Your last order was|Thanks for your order of/.test(s));
     if (written) x.last.email = written.includes(dayLong(c.last_order, asOf)) ? c.last_order : written;
     if (sent) {
