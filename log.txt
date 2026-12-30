@@ -1,0 +1,27 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-home site/page-hubris book/join-page demo/walk app/drop-folder app/try-on-list app/first-file app/ask app/on-its-way app/jobs-board admin/team-and-practice app/click-nothing-ready app/boards-settings app/today-price app/ai-builds app/team-answer
+
+PASS site/page-hubris at desktop (6 checks, 4.7 s)
+PASS site/page-home at desktop (6 checks, 7.4 s)
+PASS site/page-home at phone (6 checks, 8.5 s)
+join: reading the demo's room: relation "public.meets" does not exist
+PASS site/page-hubris at phone (6 checks, 6.5 s)
+PASS book/join-page at phone (12 checks, 3.5 s)
+join: reading the demo's room: relation "public.meets" does not exist
+PASS book/join-page at desktop (12 checks, 11 s)
+PASS app/try-on-list at desktop (3 checks, 6.9 s)
+PASS app/drop-folder at desktop (5 checks, 14.9 s)
+PASS app/first-file at desktop (5 checks, 7.3 s)
+PASS app/ask at desktop (7 checks, 15.8 s)
+PASS demo/walk at desktop (66 checks, 34.2 s)
+PASS app/jobs-board at desktop (8 checks, 16.5 s)
+PASS admin/team-and-practice at desktop (8 checks, 10.8 s)
+PASS admin/team-and-practice at phone (8 checks, 10.8 s)
+PASS app/today-price at desktop (13 checks, 14.1 s)
+PASS app/boards-settings at desktop (24 checks, 55.1 s)
+PASS app/ai-builds at desktop (20 checks, 39.8 s)
+PASS app/click-nothing-ready at desktop (46 checks, 71.5 s)
+PASS app/team-answer at desktop (6 checks, 14.5 s)
+PASS app/on-its-way at desktop (9 checks, 5.5 s)
+20 of 20 passed. Pictures and result.json: .cache/verify/2026-12-30T14-20-42-687Z

@@ -1,0 +1,1422 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "id": "admin/team-and-practice",
+      "width": "desktop",
+      "says": "a team is made from names, what is typed is never lost, and a practice call never reaches a real one",
+      "pass": true,
+      "seconds": 10.8,
+      "checks": [
+        {
+          "what": "an empty page says the one next thing",
+          "ok": true
+        },
+        {
+          "what": "both people are on the team",
+          "ok": true
+        },
+        {
+          "what": "a name half typed is still there after a list went in",
+          "ok": true
+        },
+        {
+          "what": "what the owner says is on the screen",
+          "ok": true
+        },
+        {
+          "what": "nothing of a practice call is sent",
+          "ok": true
+        },
+        {
+          "what": "the first real call starts at the first step, with no consent ticked",
+          "ok": true
+        },
+        {
+          "what": "and saves no consent and no objection",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/admin-team-and-practice-desktop-today.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/admin-team-and-practice-desktop-team.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/admin-team-and-practice-desktop-practice.png"
+      ]
+    },
+    {
+      "id": "admin/team-and-practice",
+      "width": "phone",
+      "says": "a team is made from names, what is typed is never lost, and a practice call never reaches a real one",
+      "pass": true,
+      "seconds": 10.8,
+      "checks": [
+        {
+          "what": "an empty page says the one next thing",
+          "ok": true
+        },
+        {
+          "what": "both people are on the team",
+          "ok": true
+        },
+        {
+          "what": "a name half typed is still there after a list went in",
+          "ok": true
+        },
+        {
+          "what": "what the owner says is on the screen",
+          "ok": true
+        },
+        {
+          "what": "nothing of a practice call is sent",
+          "ok": true
+        },
+        {
+          "what": "the first real call starts at the first step, with no consent ticked",
+          "ok": true
+        },
+        {
+          "what": "and saves no consent and no objection",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/admin-team-and-practice-phone-today.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/admin-team-and-practice-phone-team.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/admin-team-and-practice-phone-practice.png"
+      ]
+    },
+    {
+      "id": "app/ai-builds",
+      "width": "desktop",
+      "says": "the owner's own AI, over the real connector, builds a list while they watch: it arrives as a draft, they turn it on, change it, put it back and say no, and their AI is told each time",
+      "pass": true,
+      "seconds": 39.8,
+      "checks": [
+        {
+          "what": "an owner with no AI connected is shown no strip about one",
+          "ok": true
+        },
+        {
+          "what": "it tries the list on their files first",
+          "ok": true
+        },
+        {
+          "what": "and proposes it",
+          "ok": true
+        },
+        {
+          "what": "nothing is on because their AI asked",
+          "ok": true
+        },
+        {
+          "what": "the draft says who asked and in whose words, what it reads, what it shows today and what Argo checked",
+          "ok": true
+        },
+        {
+          "what": "beside the yes it says that turning it on sends nothing",
+          "ok": true
+        },
+        {
+          "what": "and how it is built is drawn from their files",
+          "ok": true
+        },
+        {
+          "what": "the owner's yes turns it on",
+          "ok": true
+        },
+        {
+          "what": "their AI is told",
+          "ok": true
+        },
+        {
+          "what": "a new version is set beside the one they have",
+          "ok": true
+        },
+        {
+          "what": "how many more it holds is what the two lists really differ by",
+          "ok": true
+        },
+        {
+          "what": "while their AI is at work, the box to say a change is still in sight and the page doesn't scroll",
+          "ok": true
+        },
+        {
+          "what": "How it's built, with a long table in it, doesn't make the page scroll on into nothing",
+          "ok": true
+        },
+        {
+          "what": "Argo's card says who did what and keeps the one before",
+          "ok": true
+        },
+        {
+          "what": "one press puts the earlier one back",
+          "ok": true
+        },
+        {
+          "what": "a no leaves it off, and their AI is told",
+          "ok": true
+        },
+        {
+          "what": "one changed first is on as they made it, and their AI is told so",
+          "ok": true
+        },
+        {
+          "what": "a list it made up from nothing is refused with what to fix",
+          "ok": true
+        },
+        {
+          "what": "its key turned off, it is cut off at once",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ai-builds-desktop-arrives.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ai-builds-desktop-draft.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ai-builds-desktop-beside.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ai-builds-desktop-versions.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ai-builds-desktop-put-back.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ai-builds-desktop-changed.png"
+      ]
+    },
+    {
+      "id": "app/ask",
+      "width": "desktop",
+      "says": "an owner taps a question, reads the answer, keeps it as a list, and is told when a question can't be answered",
+      "pass": true,
+      "seconds": 15.8,
+      "checks": [
+        {
+          "what": "the map offers questions to tap",
+          "ok": true
+        },
+        {
+          "what": "the tapped question is answered, with how it was read and which file",
+          "ok": true
+        },
+        {
+          "what": "the names it lists open their pages",
+          "ok": true
+        },
+        {
+          "what": "a question the files can't answer gets no figure, and others to ask",
+          "ok": true
+        },
+        {
+          "what": "the kept list is in Build",
+          "ok": true
+        },
+        {
+          "what": "it fits a smaller desktop",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ask-desktop-offered.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ask-desktop-answer.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ask-desktop-kept.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ask-desktop-unsure.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ask-desktop-built.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-ask-desktop-smaller.png"
+      ]
+    },
+    {
+      "id": "app/boards-settings",
+      "width": "desktop",
+      "says": "the same boards sent from Settings",
+      "pass": true,
+      "seconds": 55.1,
+      "checks": [
+        {
+          "what": "headstone engraving: the reading is gone once the map is up",
+          "ok": true
+        },
+        {
+          "what": "headstone engraving: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "embroidery: the reading is gone once the map is up",
+          "ok": true
+        },
+        {
+          "what": "embroidery: 9 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "stained glass: the reading is gone once the map is up",
+          "ok": true
+        },
+        {
+          "what": "stained glass: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "piano rebuilding: 5 pianos, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "knife making: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "saddle making: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "flag making: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "ski building: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "trophies and engraving: 6 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "letterpress printing: 7 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "canoe building: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "violin repair: 5 repairs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "tent making: 7 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "neon signs: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "clock restoring: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "bookbinding: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "tile making: 4 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "taxidermy: 4 mounts in shop, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "costume making: 5 builds, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "chair caning: 5 jobs, nothing asked",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-boards-settings-desktop-settings-headstone-engraving.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-boards-settings-desktop-settings-embroidery.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-boards-settings-desktop-settings-stained-glass.png"
+      ]
+    },
+    {
+      "id": "app/click-nothing-ready",
+      "width": "desktop",
+      "says": "no screen of the app and no answer of the connector offers a ready-made list; Today, Build and a gap's own screen each have Build it, to the owner's own LLM",
+      "pass": true,
+      "seconds": 71.5,
+      "checks": [
+        {
+          "what": "Today offers no list",
+          "ok": true
+        },
+        {
+          "what": "a gap on Today has Build it, and says which",
+          "ok": true
+        },
+        {
+          "what": "at 1280x800 the facts, then Build it, the one filled button, with no scroll and nothing cut off",
+          "ok": true
+        },
+        {
+          "what": "at 1440x900 the facts, then Build it, the one filled button, with no scroll and nothing cut off",
+          "ok": true
+        },
+        {
+          "what": "what they can do by hand is closed under it",
+          "ok": true
+        },
+        {
+          "what": "one press opens it, with nothing filled in it",
+          "ok": true
+        },
+        {
+          "what": "Build offers no list",
+          "ok": true
+        },
+        {
+          "what": "what they said, on its own screen offers no list",
+          "ok": true
+        },
+        {
+          "what": "it holds their words and one way on",
+          "ok": true
+        },
+        {
+          "what": "Build with it in offers no list",
+          "ok": true
+        },
+        {
+          "what": "Build has the gaps first, the box for their own words beside them, then their software",
+          "ok": true
+        },
+        {
+          "what": "Build has one filled button, the first gap's",
+          "ok": true
+        },
+        {
+          "what": "and what is on says what it holds today",
+          "ok": true
+        },
+        {
+          "what": "their words in Build have Build it",
+          "ok": true
+        },
+        {
+          "what": "Your business offers no list",
+          "ok": true
+        },
+        {
+          "what": "what is missing stays beside the map after setup",
+          "ok": true
+        },
+        {
+          "what": "a name pressed lights the lines its own goods run along, and no other",
+          "ok": true
+        },
+        {
+          "what": "beside it is only what is wrong with it, with Build it",
+          "ok": true
+        },
+        {
+          "what": "Escape puts all of it back",
+          "ok": true
+        },
+        {
+          "what": "what is built says so on the map, with where it opens",
+          "ok": true
+        },
+        {
+          "what": "a box pressed stays lit with its links, and the rest is quiet",
+          "ok": true
+        },
+        {
+          "what": "it says what it is: some of them by name, its links in words",
+          "ok": true
+        },
+        {
+          "what": "its mark says how many gaps are about it, and they are named",
+          "ok": true
+        },
+        {
+          "what": "at 1440 what it is stands whole in the window",
+          "ok": true
+        },
+        {
+          "what": "at 1280 what it is stands whole in the window",
+          "ok": true
+        },
+        {
+          "what": "a kind the software keeps opens in that software",
+          "ok": true
+        },
+        {
+          "what": "Today shows the same count",
+          "ok": true
+        },
+        {
+          "what": "business offers no list",
+          "ok": true
+        },
+        {
+          "what": "business?q=running+low offers no list",
+          "ok": true
+        },
+        {
+          "what": "business?q=who+has+gone+quiet offers no list",
+          "ok": true
+        },
+        {
+          "what": "business?build=Running+low offers no list",
+          "ok": true
+        },
+        {
+          "what": "business?tool=Past+due+invoices offers no list",
+          "ok": true
+        },
+        {
+          "what": "business?app=new&words=Which+machines+are+down offers no list",
+          "ok": true
+        },
+        {
+          "what": "wiring offers no list",
+          "ok": true
+        },
+        {
+          "what": "the connector's own rules offers no list",
+          "ok": true
+        },
+        {
+          "what": "its tools offers no list",
+          "ok": true
+        },
+        {
+          "what": "describe offers no list",
+          "ok": true
+        },
+        {
+          "what": "map offers no list",
+          "ok": true
+        },
+        {
+          "what": "try_list is gone, by words alone",
+          "ok": true
+        },
+        {
+          "what": "try_list is gone, by a recipe",
+          "ok": true
+        },
+        {
+          "what": "try_list is gone, by words alone",
+          "ok": true
+        },
+        {
+          "what": "keep_list is gone, by words alone",
+          "ok": true
+        },
+        {
+          "what": "keep_list is gone, by a recipe",
+          "ok": true
+        },
+        {
+          "what": "keep_list is gone, by words alone",
+          "ok": true
+        },
+        {
+          "what": "nothing waits for a yes and nothing was turned on",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-today-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-today-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-today-hand-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-today-hand-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-today-pressed.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-said-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-said-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-build-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-build-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-build-pressed.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-business-name-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-business-name-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-business-picked-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-business-picked-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-business-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-click-nothing-ready-desktop-business-1280.png"
+      ]
+    },
+    {
+      "id": "app/drop-folder",
+      "width": "desktop",
+      "says": "an owner turns a drop folder on, sees what it read, and turns it off (live connections switched on for this journey only)",
+      "pass": true,
+      "seconds": 14.9,
+      "checks": [
+        {
+          "what": "what they typed is still there, but not the secret",
+          "ok": true
+        },
+        {
+          "what": "it says what it read",
+          "ok": true
+        },
+        {
+          "what": "it is still on after a reload",
+          "ok": true
+        },
+        {
+          "what": "nothing is on",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-drop-folder-desktop-refused.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-drop-folder-desktop-on.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-drop-folder-desktop-kept.png"
+      ]
+    },
+    {
+      "id": "app/first-file",
+      "width": "desktop",
+      "says": "a first-time owner sends the wrong report and is told which to run, then two years at once, answers the one question, and is on the map of their own business",
+      "pass": true,
+      "seconds": 7.3,
+      "checks": [
+        {
+          "what": "a summary is named, with the report to run instead",
+          "ok": true
+        },
+        {
+          "what": "one question, naming its file",
+          "ok": true
+        },
+        {
+          "what": "both files are in: 66 lines, over both years",
+          "ok": true
+        },
+        {
+          "what": "their own customers are named on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-first-file-desktop-wrong-report.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-first-file-desktop-which-day.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-first-file-desktop-map.png"
+      ]
+    },
+    {
+      "id": "app/jobs-board",
+      "width": "desktop",
+      "says": "the warehouse finishes a job on the jobs board and puts it back, a job is moved to another day on the calendar, and nobody without the right is offered a move",
+      "pass": true,
+      "seconds": 16.5,
+      "checks": [
+        {
+          "what": "three jobs are logged",
+          "ok": true
+        },
+        {
+          "what": "what is past its day is said to be late",
+          "ok": true
+        },
+        {
+          "what": "the job is due a week later",
+          "ok": true
+        },
+        {
+          "what": "warehouse: the jobs and not a dollar",
+          "ok": true
+        },
+        {
+          "what": "the job is done, with the day it was done",
+          "ok": true
+        },
+        {
+          "what": "put back, it is open with no day done",
+          "ok": true
+        },
+        {
+          "what": "sales: the board says who can move them, and offers no move",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-jobs-board-desktop-due.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-jobs-board-desktop-warehouse.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-jobs-board-desktop-done.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-jobs-board-desktop-sales.png"
+      ]
+    },
+    {
+      "id": "app/on-its-way",
+      "width": "desktop",
+      "says": "a shop that keeps no purchase orders: what is on order says it isn't known, each supplier's order asks once what is already on its way, with no number until it is answered, and the answer takes it off",
+      "pass": true,
+      "seconds": 5.5,
+      "checks": [
+        {
+          "what": "what is on order is said not to be known, never none",
+          "ok": true
+        },
+        {
+          "what": "each supplier's order asks once what is already on its way",
+          "ok": true
+        },
+        {
+          "what": "until then the box is empty and the line isn't ticked",
+          "ok": true
+        },
+        {
+          "what": "nothing on its way is none on order, and gives the number",
+          "ok": true
+        },
+        {
+          "what": "it can be asked again, and then there is no number",
+          "ok": true
+        },
+        {
+          "what": "words that are no number are refused beside the box, and stay typed",
+          "ok": true
+        },
+        {
+          "what": "what is coming counts as on order, and that many fewer are ordered",
+          "ok": true
+        },
+        {
+          "what": "the screen says what was answered, and that it is today's",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-on-its-way-desktop-asked.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-on-its-way-desktop-nothing.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-on-its-way-desktop-some-is.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-on-its-way-desktop-answered.png"
+      ]
+    },
+    {
+      "id": "app/team-answer",
+      "width": "desktop",
+      "says": "sales says a customer that went quiet is buying elsewhere: it is handled on their own Today, and the owner still has it on Today and in What's missing, with who said it and the day, until the owner marks it handled",
+      "pass": true,
+      "seconds": 14.5,
+      "checks": [
+        {
+          "what": "nothing said yet",
+          "ok": true
+        },
+        {
+          "what": "handled on their own Today",
+          "ok": true
+        },
+        {
+          "what": "the owner still has it, with who and when",
+          "ok": true
+        },
+        {
+          "what": "and in What's missing",
+          "ok": true
+        },
+        {
+          "what": "the owner's own press takes it off",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-team-answer-desktop-today-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-team-answer-desktop-today-1440.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-team-answer-desktop-missing-1280.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-team-answer-desktop-missing-1440.png"
+      ]
+    },
+    {
+      "id": "app/today-price",
+      "width": "desktop",
+      "says": "a price that isn't one is refused in a plain sentence, one ten times off waits for a yes, and both answers to a bill that looks billed twice, or a price that looks wrong, can be taken back",
+      "pass": true,
+      "seconds": 14.1,
+      "checks": [
+        {
+          "what": "\"0\" is refused in words, and can't be used",
+          "ok": true
+        },
+        {
+          "what": "\"-5\" is refused in words, and can't be used",
+          "ok": true
+        },
+        {
+          "what": "\"abc\" is refused in words, and can't be used",
+          "ok": true
+        },
+        {
+          "what": "\"\" is refused in words, and can't be used",
+          "ok": true
+        },
+        {
+          "what": "\"26,50\" is refused in words, and can't be used",
+          "ok": true
+        },
+        {
+          "what": "one a hundred times too high asks first",
+          "ok": true
+        },
+        {
+          "what": "a price that is one can be used, and the picture is of it",
+          "ok": true
+        },
+        {
+          "what": "nothing was kept by typing",
+          "ok": true
+        },
+        {
+          "what": "billed_twice: kept as right",
+          "ok": true
+        },
+        {
+          "what": "billed_twice: under Handled, taken back, and open again",
+          "ok": true
+        },
+        {
+          "what": "far_off: kept as right",
+          "ok": true
+        },
+        {
+          "what": "far_off: under Handled, taken back, and open again",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-today-price-desktop-refused.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-today-price-desktop-far.png"
+      ]
+    },
+    {
+      "id": "app/try-on-list",
+      "width": "desktop",
+      "says": "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
+      "pass": true,
+      "seconds": 6.9,
+      "checks": [
+        {
+          "what": "it says what 4% more on all of them comes to",
+          "ok": true
+        },
+        {
+          "what": "a filter chosen, the change is offered on those alone",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-try-on-list-desktop-form.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/app-try-on-list-desktop-tried.png"
+      ]
+    },
+    {
+      "id": "book/join-page",
+      "width": "desktop",
+      "says": "the address to join a moved, cancelled, passed, unknown or failing call says which it is and what to do",
+      "pass": true,
+      "seconds": 11,
+      "checks": [
+        {
+          "what": "moved: Your call was moved.",
+          "ok": true
+        },
+        {
+          "what": "moved: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "cancelled: This call was cancelled.",
+          "ok": true
+        },
+        {
+          "what": "cancelled: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "passed: This call's time has passed.",
+          "ok": true
+        },
+        {
+          "what": "passed: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "unknown: We couldn't find your call.",
+          "ok": true
+        },
+        {
+          "what": "unknown: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "failing: Your call didn't load.",
+          "ok": true
+        },
+        {
+          "what": "failing: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "Try again opens it once it answers",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-desktop-moved.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-desktop-cancelled.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-desktop-passed.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-desktop-unknown.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-desktop-failing.png"
+      ]
+    },
+    {
+      "id": "book/join-page",
+      "width": "phone",
+      "says": "the address to join a moved, cancelled, passed, unknown or failing call says which it is and what to do",
+      "pass": true,
+      "seconds": 3.5,
+      "checks": [
+        {
+          "what": "moved: Your call was moved.",
+          "ok": true
+        },
+        {
+          "what": "moved: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "cancelled: This call was cancelled.",
+          "ok": true
+        },
+        {
+          "what": "cancelled: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "passed: This call's time has passed.",
+          "ok": true
+        },
+        {
+          "what": "passed: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "unknown: We couldn't find your call.",
+          "ok": true
+        },
+        {
+          "what": "unknown: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "failing: Your call didn't load.",
+          "ok": true
+        },
+        {
+          "what": "failing: how to reach us",
+          "ok": true
+        },
+        {
+          "what": "Try again opens it once it answers",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-phone-moved.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-phone-cancelled.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-phone-passed.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-phone-unknown.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/book-join-page-phone-failing.png"
+      ]
+    },
+    {
+      "id": "demo/walk",
+      "width": "desktop",
+      "says": "the arrow key shows every screen, each fits the window, and none shows the price",
+      "pass": true,
+      "seconds": 34.2,
+      "checks": [
+        {
+          "what": "screen 1 (open) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 1 (open) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 1 (open) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 1 (open) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 2 (listen) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 2 (listen) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 2 (listen) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 2 (listen) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 3 (takeover) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 3 (takeover) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 3 (takeover) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 3 (takeover) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 4 (map) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 4 (map) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 4 (map) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 4 (map) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 5 (object) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 5 (object) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 5 (object) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 5 (object) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 6 (built) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 6 (built) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 6 (built) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 6 (built) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 7 (better) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 7 (better) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 7 (better) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 7 (better) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 8 (fde) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 8 (fde) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 8 (fde) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 8 (fde) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 9 (trust) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 9 (trust) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 9 (trust) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 9 (trust) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 10 (gets) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 10 (gets) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 10 (gets) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 10 (gets) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 11 (gets) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 11 (gets) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 11 (gets) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 11 (gets) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 12 (gets) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 12 (gets) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 12 (gets) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 12 (gets) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 13 (gets) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 13 (gets) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 13 (gets) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 13 (gets) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 14 (gets) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 14 (gets) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 14 (gets) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 14 (gets) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 15 (gets) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 15 (gets) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 15 (gets) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 15 (gets) shows no price",
+          "ok": true
+        },
+        {
+          "what": "screen 16 (setup) has words on it",
+          "ok": true
+        },
+        {
+          "what": "screen 16 (setup) is not the one before",
+          "ok": true
+        },
+        {
+          "what": "screen 16 (setup) fits a laptop without scrolling",
+          "ok": true
+        },
+        {
+          "what": "screen 16 (setup) shows no price",
+          "ok": true
+        },
+        {
+          "what": "the back arrow returns to the first screen",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-01-open.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-02-listen.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-03-takeover.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-04-map.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-05-object.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-06-built.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-07-better.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-08-fde.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-09-trust.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-10-gets.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-11-gets.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-12-gets.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-13-gets.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-14-gets.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-15-gets.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/demo-walk-desktop-16-setup.png"
+      ]
+    },
+    {
+      "id": "site/page-home",
+      "width": "desktop",
+      "says": "/ opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 7.4,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-home-desktop-top.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-home-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-home",
+      "width": "phone",
+      "says": "/ opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 8.5,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-home-phone-top.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-home-phone-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-hubris",
+      "width": "desktop",
+      "says": "/hubris opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 4.7,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-hubris-desktop-top.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-hubris-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-hubris",
+      "width": "phone",
+      "says": "/hubris opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 6.5,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-hubris-phone-top.png",
+        ".cache/verify/2026-12-30T14-20-42-687Z/site-page-hubris-phone-whole.png"
+      ]
+    }
+  ]
+}
