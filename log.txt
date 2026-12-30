@@ -1,0 +1,25 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-argo site/page-privacy book/long-words app/kept-list app/papers app/worked-software app/list-whole app/running-low app/shape app/work app/click-file app/pile-one app/build-walk app/file-through app/own-software-sheet-changed app/said-truly
+
+PASS site/page-argo at desktop (6 checks, 2.3 s)
+PASS site/page-privacy at desktop (6 checks, 2.8 s)
+PASS site/page-argo at phone (6 checks, 3.3 s)
+PASS book/long-words at phone (3 checks, 1 s)
+PASS book/long-words at desktop (3 checks, 4.3 s)
+PASS site/page-privacy at phone (6 checks, 7.4 s)
+PASS app/papers at desktop (7 checks, 17 s)
+PASS app/kept-list at desktop (7 checks, 23 s)
+PASS app/running-low at desktop (4 checks, 6.9 s)
+PASS app/worked-software at desktop (7 checks, 26.8 s)
+PASS app/list-whole at desktop (4 checks, 13.9 s)
+     from the file dropped to the map: 3.1 s
+PASS app/work at desktop (12 checks, 26 s)
+PASS app/click-file at desktop (21 checks, 31.7 s)
+PASS app/shape at desktop (19 checks, 47.2 s)
+PASS app/build-walk at desktop (10 checks, 18.6 s)
+PASS app/pile-one at desktop (12 checks, 27.4 s)
+PASS app/file-through at desktop (10 checks, 13.3 s)
+PASS app/own-software-sheet-changed at desktop (19 checks, 19.1 s)
+PASS app/said-truly at desktop (7 checks, 20.8 s)
+19 of 19 passed. Pictures and result.json: .cache/verify/2026-12-30T14-20-38-724Z
