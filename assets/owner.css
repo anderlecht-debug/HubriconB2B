@@ -517,24 +517,33 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-kinds-h { margin: 0 0 var(--s-3); font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
 .mm { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s-4); align-items: start; }
 .mm > .ws-card, .mm-s > .ws-card { margin: 0; }
+/* what is missing is as tall as the drawing and scrolls in its own box, so nothing stands empty under the drawing; a name pressed has the room it needs */
+.mm:not(.has-pick) > .mm-s:has(> [data-missing]) { position: relative; align-self: stretch; min-height: 460px; }
+.mm:not(.has-pick) > .mm-s > [data-missing] { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.mm:not(.has-pick) > .mm-s > [data-missing] > .ws-card-h { position: sticky; top: 0; z-index: 1; background: var(--paper-3); }
 .mm-d { position: sticky; top: var(--s-4); padding: var(--s-3) var(--s-4); background: var(--ws-page); }
 .mm-w { position: relative; }
 .mm-w > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mm-w > svg path { fill: none; stroke: var(--ink-4); vector-effect: non-scaling-stroke; opacity: 0.4; }
 .mm-w > svg path:is(.is-stopped, .is-dearer, .is-waits) { stroke: var(--ws-red); opacity: 1; }
+.mm-w > svg path.is-loose { opacity: 0.25; }
+.mm:not(.is-lit) .mm-w > svg path.is-more { opacity: 0; }
 .mm-w > svg path.is-stopped { stroke-dasharray: 6 4; }
 .mm-w > svg path.is-dearer { opacity: 0.55; }
 .mm-h { position: absolute; top: 0; display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); line-height: var(--l-14); color: var(--ink); text-decoration: none; white-space: nowrap; }
 .mm-h > span:last-child { font-weight: var(--regular); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.mm-h b { font-weight: var(--strong); }
+.mm-h b { font-weight: var(--strong); overflow: hidden; text-overflow: ellipsis; }
+.mm-h > :not(b) { flex: none; }
 .mm-h:hover { color: var(--blue-ink); }
 .mm-n { position: absolute; box-sizing: border-box; display: grid; align-items: center; height: 56px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); text-align: left; text-decoration: none; cursor: pointer; }
 .mm-n-w { min-width: 0; display: grid; }
 .mm-n-t { font-weight: var(--strong); overflow-wrap: anywhere; }
 .mm-n-s { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-12); line-height: var(--l-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.mm-n-s { color: var(--ws-red); }
+.mm-n-s { display: flex; justify-content: space-between; gap: var(--s-2); color: var(--ws-red); }
+.mm-n-s > span { overflow: hidden; text-overflow: ellipsis; }
+.mm-n-s b { flex: none; font-weight: var(--regular); color: var(--ink-3); }
 .mm-n.is-wrong { border-color: var(--ws-red); }
-.mm-n-g { position: absolute; top: -8px; right: -8px; min-width: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--ws-red); color: var(--paper-3); font: var(--strong) var(--t-12) / 18px var(--font); text-align: center; }
+.mm-n-g { position: absolute; top: -9px; right: 6px; min-width: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--ws-red); color: var(--paper-3); font: var(--strong) var(--t-12) / 18px var(--font); text-align: center; }
 .mm-more { background: none; border-style: dashed; }
 .mm-more .mm-n-t { font-weight: var(--regular); color: var(--ink-2); }
 .mm-n:hover, .mm-n:focus-visible { border-color: var(--ws-block); outline: none; box-shadow: 0 0 0 1px var(--ws-block); }
@@ -595,7 +604,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .pl-ask .ws-btn, .pl-ask .ow-later { min-height: 30px; }
 .pl-files { border-top: 1px solid var(--rule); font-size: var(--t-14); }
 .pl-files > summary { padding: var(--s-2) var(--s-4); color: var(--blue-ink); cursor: pointer; }
-.pl-table { max-height: 420px; overflow: auto; border-top: 1px solid var(--rule); }
+.pl-table { overflow-x: auto; border-top: 1px solid var(--rule); }
 .pl-table th[scope="row"] { font-weight: var(--regular); vertical-align: top; }
 .pl-table td { vertical-align: top; }
 .pl-table td:last-child { min-width: 320px; white-space: normal; }

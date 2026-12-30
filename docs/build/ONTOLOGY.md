@@ -285,14 +285,20 @@ what broke, and all that it touches. So Your business now opens on that.
 
 - **Lanes of names.** Suppliers, items, customers, and a kind only this shop has beside what it is joined to (what their
   software keeps too), four lanes at most. A lane has room for eight names: those with something wrong first, then those the
-  most money goes through. The rest are one box, so no dollar is left off.
+  most money goes through. The rest are one box, so no dollar is left off. Beside suppliers, items and customers, a kind of
+  their own has a lane only from five things up or where something in it is wrong, and never where it says the names beside
+  it over again. A kind is counted there as its own list counts it.
 - **A line is as thick as the money along it** in the 365 days to the last invoice, less what came back. Freight and fees are no goods.
+  One scale holds between two names. What runs to the box of the rest is many lines in one, so it is thin and off the scale.
+- **At rest it is quiet:** what is wrong, the four biggest between two lanes, and the biggest of each name. A name pointed at or
+  pressed shows every line it has.
 - **Red is where it is wrong.** On the name in a few words, and on the line: broken where a customer stopped buying an item,
-  solid where a supplier raised it or where a job past its day has somebody waiting.
+  solid where a supplier raised it or where a job past its day has somebody waiting. A red name says what it is worth in the
+  year beside its state, where that fits whole, so it is plain which to call first. No other name carries a figure.
 - **Pointed at, a name lights what its own goods run along,** walked name by name to both ends (`on`), never through the box
   of the rest. **Pressed,** what is wrong with it comes first with its one Build it, then what rests on it: the items bought
   only from that supplier and how many customers buy them, who takes the most of an item, when the next order is due.
-- **What's missing stands beside it.** Pointing at a gap lights whoever it is about (`assets/money-map.js`).
+- **What's missing stands beside it,** as tall as the drawing, and scrolls in its own box. Pointing at a gap lights whoever it is about (`assets/money-map.js`).
 - **A shop with one sheet has a map too.** The sheet's own columns are read: who each line is for before it, where it stands
   after it. All 20 invented job boards of `scripts/trial/pile/boards.mjs` draw [measured, 2026-12-30].
 - **A role's hidden figures stay hidden.** With no prices a line is as thick as how often it was sold, and no dollar is said.
