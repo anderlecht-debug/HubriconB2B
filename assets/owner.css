@@ -1641,6 +1641,7 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .dc-stack { display: grid; gap: var(--s-5); min-width: 0; }
 .dc-said { white-space: pre-line; }
 .mk { display: grid; gap: var(--s-4); }
+.ow-line + .mk { margin-top: var(--s-4); }
 .mk > *, .mk-card { min-width: 0; margin: 0; }
 .mk-card .ws-scroll { max-height: none; }
 .mk-card > .ws-card-h { flex-wrap: wrap; gap: var(--s-2) var(--s-4); }

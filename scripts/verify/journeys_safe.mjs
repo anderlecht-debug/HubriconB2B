@@ -154,4 +154,22 @@ export const SAFE = [
       check("by itself, the same, once", (await s.text()).split("can't be read yet").length === 2 && !/switched on|add up/.test(await s.text()), await s.text()); await atBoth(page, (w) => shot(`pdf-${w}`));
     },
   },
+  {
+    surface: "app", name: "sent-and-made", says: "what was sent to Build leaves its box empty for the next, all of a long list ticks as many sheets as one go makes, and the whole map is inside its drawing",
+    widths: ["desktop"], world: { fresh: true },
+    async go({ page, url, world, check, shot }) {
+      const tags = ["MADE-UP-tags.csv", [["Tag", "Customer", "Next due", "Kept at"], ...Array.from({ length: 142 }, (_, i) => [`T${1000 + i}`, WHO[i % 3], `2027-0${1 + i % 9}-1${i % 9}`, `Bay ${i % 4}`])]];
+      const s = await shopOf({ page, url, world }, { built: false, files: [FILES[0], tags] }), box = page.locator("[data-gap-words]"), words = "Every mold is tried before it ships and the results live on a clipboard";
+      const press = (name) => page.locator(".ow-top").getByRole("link", { name, exact: true }).click();
+      await press("Build"); await box.fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); await page.locator("[data-near-screen]").waitFor();
+      await press("Build"); await page.locator("[data-near-screen]").waitFor({ state: "detached" }); check("the box is empty once what was in it is kept", (await box.inputValue()) === "", await box.inputValue()); await atBoth(page, (w) => shot(`build-${w}`));
+      await box.fill("Half a thought"); await press("Your business"); await press("Build"); await box.waitFor(); check("and what is half typed is still there", (await box.inputValue()) === "Half a thought", await box.inputValue()); await box.fill("");
+      await s.as("", `business?thing=${s.kind}&batch=sheet`); const make = page.locator("[data-pw-make]"); await make.waitFor();
+      check("each row says what is on it", /T1000[\s\S]{0,20}Customer: Harrow Pump LLC/.test(await s.text()), (await s.text()).slice(0, 700));
+      await page.locator("[data-pw-all]").check(); check("all of them ticks as many as one go makes", /Make 100 sheets/.test(await make.innerText()), await make.innerText()); await atBoth(page, (w) => shot(`sheets-${w}`));
+      await make.click(); check("and they are made", await s.until(async () => /made=/.test(page.url())), await s.text());
+      await s.as("", `business?thing=${s.kind}&batch=sheet`); await make.waitFor(); await page.locator("[data-pw-all]").check(); const first = await page.locator("[data-pw-row]:has([data-pw-tick]:checked)").evaluateAll((xs) => xs.filter((x) => !x.dataset.last).length);
+      check("the ones not made yet come first the next time", first === 42, `${first} of 42`);
+    },
+  },
 ];

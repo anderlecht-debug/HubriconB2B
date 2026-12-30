@@ -168,13 +168,17 @@ function openAct() {
   const d = form.closest("details"); if (d) d.open = true;
   const box = form.querySelector("textarea, input:not([type=hidden])"); box?.focus(); box?.scrollIntoView({ block: "center" });
 }
+/** What is half typed in Build, by the screen its box stands on: a new request, one about a thing, or another way of saying one that is kept. */
+const halfSaid = new Map(), boxOf = (box) => (box.closest("[data-near-screen]") ? box.form.dataset.instead : box.form.dataset.about ?? "");
 function draw({ glide = false } = {}) {
   if (!view) return;
   drawnAt = innerWidth;
   signin.hide();
   const llmWasOpen = llm.shown();
   // a gap half typed is never lost to the page being drawn again (a file read, a list kept, a new width)
-  const was = $("[data-gap-words]"), typed = was?.value ?? "", typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  const was = $("[data-gap-words]"), typing = Boolean(was) && document.activeElement === was, caret = was?.selectionStart ?? 0;
+  // by the request it is about: the words of one that is kept, shown on its own screen, never stand in the box of the next
+  if (was) { if (was.value && was.value !== was.defaultValue) halfSaid.set(boxOf(was), { words: was.value, instead: was.form.dataset.instead }); else halfSaid.delete(boxOf(was)); }
   const held = work?.half();   // who has a row of a list, half filled in
   intro.ready();
   const page = ownerPage(whole(), { room: roomNow(), sitting: Boolean(sitLoad()), introNow: intro.now(), desk: desk.ready(), root: businessNow() === "", ...sizes() });
@@ -187,7 +191,8 @@ function draw({ glide = false } = {}) {
   if (pairsNow) pairsAsked(pairsNow);
   if (held) work.put(held);
   const box = $("[data-gap-words]");
-  if (box && typed) { box.value = typed; fits(box); }
+  const said = box && halfSaid.get(boxOf(box));
+  if (said) { box.value = said.words; if (said.instead) box.form.dataset.instead = said.instead; fits(box); }
   if (box && typing) { box.focus({ preventScroll: true }); box.setSelectionRange(caret, caret); }
   // the next step of onboarding, and Today after it, start at their headline, wherever the last one was left
   const stage = view.path?.stage ?? null;
@@ -1048,7 +1053,7 @@ document.addEventListener("submit", async (e) => {
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
-  if (status === 200) { box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); if (data.give) llm.give(data.give); }
+  if (status === 200) { halfSaid.clear(); box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); if (data.give) llm.give(data.give); }
   else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; if (data.give) return llm.give(data.give); }   // said before: where it is opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
