@@ -1,0 +1,1 @@
+npm run verify -- site/page-who-we-serve book/qualified book/other-trade app/intro app/fill-in-tool app/waits app/phone-rings app/no-number app/own-sheet app/rules app/click-first-build app/boards-map app/today-slow app/follow-back app/own-software-paper 
