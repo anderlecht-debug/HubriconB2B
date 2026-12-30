@@ -162,7 +162,10 @@ export const SAFE = [
       const s = await shopOf({ page, url, world }, { built: false, files: [FILES[0], tags] }), box = page.locator("[data-gap-words]"), words = "Every mold is tried before it ships and the results live on a clipboard";
       const press = (name) => page.locator(".ow-top").getByRole("link", { name, exact: true }).click();
       await press("Build"); await box.fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); await page.locator("[data-near-screen]").waitFor();
-      await press("Build"); await page.locator("[data-near-screen]").waitFor({ state: "detached" }); check("the box is empty once what was in it is kept", (await box.inputValue()) === "", await box.inputValue()); await atBoth(page, (w) => shot(`build-${w}`));
+      await press("Build"); await page.locator("[data-near-screen]").waitFor({ state: "detached" }); check("the box is empty once what was in it is kept", (await box.inputValue()) === "", await box.inputValue());
+      const apart = await page.evaluate(() => { const b = [...document.querySelector(".hb-shelf").children].map((e) => e.getBoundingClientRect()).filter((r) => r.height); return b.slice(1).map((r, i) => Math.round(r.top - b[i].bottom)); });
+      check("the boxes on Build stand the same distance apart", apart.length > 1 && new Set(apart).size === 1, apart.join(", "));
+      await atBoth(page, (w) => shot(`build-${w}`));
       await box.fill("Half a thought"); await press("Your business"); await press("Build"); await box.waitFor(); check("and what is half typed is still there", (await box.inputValue()) === "Half a thought", await box.inputValue()); await box.fill("");
       await s.as("", `business?thing=${s.kind}&batch=sheet`); const make = page.locator("[data-pw-make]"); await make.waitFor();
       check("each row says what is on it", /T1000[\s\S]{0,20}Customer: Harrow Pump LLC/.test(await s.text()), (await s.text()).slice(0, 700));

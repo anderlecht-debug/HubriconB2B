@@ -3123,6 +3123,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .hb-fol p { margin: 2px 0 0; color: var(--ink-2); line-height: var(--l-run); }
 .hb-fol .ws-btn { flex: none; }
 .hb-shelf { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
+/* the shelf spaces its boxes itself: a margin of a box's own is added to the gap in a grid, and the boxes stood 48, 48 and 32 apart */
+.ow-app .hb-shelf > * { margin-block: 0; }
 .hb.is-working .hb-tb tbody { opacity: 0.55; }
 @media (max-width: 1180px) { [data-tp="build"] > .tp { grid-template-columns: 320px minmax(0, 1fr); } .hb-pane { padding: var(--s-4); } }
 @media (max-width: 899px) {
