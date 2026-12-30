@@ -2383,7 +2383,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .bt-tb tbody tr:not(.bt-g):hover { background: var(--blue-wash); }
 .bt-tb thead :nth-child(2) { width: 24%; }
 .bt-tb thead :nth-child(3) { width: 14%; }
-.bt-tb thead :nth-child(4) { width: 168px; }
+.bt-tb thead :nth-child(4) { width: 184px; }
 .bt-tb td { line-height: var(--l-14); }
 .bt-n { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-3); }
 .bt-n a:not([class]), .bt-t { font-weight: var(--strong); line-height: var(--l-14); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
