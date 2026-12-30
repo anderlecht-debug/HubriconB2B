@@ -646,7 +646,15 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
 - **Sent alone** a file goes the same way from the first screen, the map, Your business and Settings (`goesIn`, `isTheirWork` in
   `lib/pile_door.js`). Two or three files sent later are read one by one, as before.
 - **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. One press takes
-  the last drop back out. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
+  the last drop back out, after a question. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
+- **Every file that is in** (`lib/files_sent.js`): `setup.files_sent` holds each one, by whatever way it came, with who sent it, when and what it
+  became. "9 files in" counts these, and "What came in" lists them.
+- **Taken out, and put back** (`lib/files_out.js`). The owner may take out any file, a manager only what they sent themselves, refused on the
+  server too. A file sent before 2026-12-30 says nobody's name, so it is the owner's. The question before the press says how many files go,
+  what stops showing, and that software and what was typed into it stay. What goes is kept squeezed in `setup.files_out` before a line leaves,
+  with who and when: Undo stands beside it at once, and "Put them back" later, over the map for a week and on "What came in" for as long as it is
+  kept (the last 12 times). Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
+  Software that is on stays in Build meanwhile and says it has no invoices to read.
 - **Gaps from their own sheets** (`lib/sheet_gaps.js`), two readings. A day its heading calls the last one ("Good until") that has gone by. And a
   day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
   shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
@@ -791,7 +799,7 @@ the lines it touched, so nothing is stored for it, and it goes when the file is 
 
 A wrong file can be taken back out, from that card, from Settings or from its row in setup: the last file of each kind, named with its
 lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
-has joined, the one before it stays.
+has joined, the one before it stays. Whose it is to take out, and how it is put back, is under "Everything at once".
 
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 

@@ -86,6 +86,8 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   file. The weekly report is for a full seat. Each download is logged with what it was.
 - **Writing a quote** (`lib/quote.js`) is for a role that may log one and sees prices. It is filled from that person's
   own map, so someone who may not see costs is not told that a price is below one.
+- **Taking a file back out** (`lib/files_sent.js` `mayTakeOut`): the owner any file, a manager who sees costs and prices only what they sent
+  themselves. The press isn't drawn for anyone else, and the server refuses it.
 - **Paperwork for a whole list** (`lib/paperwork.js`): purchase orders are made by the owner or a manager, and only they
   see this week's orders on Today (`lib/buying.js`). A manager who may
   not see costs makes them with no price on the page. The rest go to anyone who may see every figure on the page: statements for who sees prices, job sheets and
