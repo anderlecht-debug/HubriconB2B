@@ -185,7 +185,7 @@ assumption, so the last 8 was kept as the one a change harms least. [measured: r
 
 What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
 used. Past due is what is left on the ones past their due day, less those same credits, the oldest due first (`past_due_usd`), so it is
-never more than what they owe. An invoice the credits cover is no days past due, and a customer whose credits cover all of
+never more than what they owe. Past due is counted to today, a wait to the files' last day (`docs/build/GAPS.md`, "The rules"). An invoice the credits cover is no days past due, and a customer whose credits cover all of
 it is never chased. A credit has no due day. Where the credits come to more than the bills, their page and search say "You owe them" and
 the amount, and "who owes us money" adds up only customers who owe and names the others apart. The page, search, the statement, the past due lists, Today, the downloads
 and the connector all read it from there, and `node scripts/trial/agree.mjs` reads it back off each of them.
@@ -468,7 +468,7 @@ and the app only shows it, so nothing about the map lives in the browser.
   them, what they usually buy at the price they pay now, what they bought and stopped (3 days or more, then nothing for
   over twice their usual wait and 45 days at least), and the quotes, jobs and agreed prices still open. An item: price,
   cost and what is left between, who buys it, who stopped, each cost it has had, who supplies it. A supplier: what went
-  up, what is still to arrive. An order: its lines and whether it is paid. Days are counted to the last day in the
+  up, what is still to arrive. An order: its lines and whether it is paid. A due day is counted to today and a wait to the last day in the
   files, a price `lib/odd.js` calls a slip is never read as what someone pays, what the files don't say is left out, and
   each fact opens its source. It is read on the whole map and drawn through the person's own (`lib/access.js`), in an
   order that never comes from dollars.

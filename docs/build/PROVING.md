@@ -159,6 +159,9 @@ figures and how each is judged are in `docs/build/GAPS.md`.
 `node scripts/trial/truth_bench.mjs` (under a minute) works out again every figure and day on the first-day screen, on
 Today and in every kept list, and fails on one the files don't bear out: run it after a change to a sentence an owner reads.
 
+`node scripts/trial/rhythm_bench.mjs` (about 10 seconds) sets how often each customer is said to order, and who is said to have gone
+quiet or come back, beside what is true of them: run it after a change to `lib/rhythm.js`. Figures: `docs/build/ONTOLOGY.md`.
+
 ### Every screen says the same
 
 `node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due, the day of their last
