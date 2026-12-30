@@ -31,9 +31,9 @@ when you open it" stays in Build.
 | Cost went up | Cost, the rise and what they keep; a price to slide; who buys it | Use this price | The new price of each item (`set_price`) | On the item, filled in on a new quote, |
 | Never came | The order's days against that supplier's usual, what was on it, a note | It came, Still coming on a day, Mark it canceled | A mark on the order (`mark_order`) | What is on order |
 | Billed twice | The two bills side by side, a note that asks which it was and says nothing of how many deliveries came | One, I'll pay it once; Two, both are right | A bill to put right (`dispute_bill`), or that the line is right | On the supplier, under "Bills to put right" |
-| Price looks wrong | The usual price beside this one | It should be the usual, or this one is right | An invoice to fix (`fix_invoice`), or that the line is right | On the customer, under "Invoices to put right" |
+| Invoice looks wrong (a price, a quantity or a sum on one line) | The usual price beside this one | It should be the usual, or this one is right | An invoice to fix (`fix_invoice`), or that the line is right | On the customer, under "Invoices to put right" |
 
-An invoice sent twice works as Billed twice does, and a supplier's price that looks wrong as Price looks wrong does. A late
+An invoice sent twice works as Billed twice does, and a supplier's bill that looks wrong as Invoice looks wrong does. A late
 job, a quote with no answer and a job not invoiced open on their own page, or are marked handled.
 
 A row of a list they built gets the same work, whatever the list is about: a customer a call and what they said; a supplier a note; an item its price or who stopped buying it; an order what became of it (`panesFor` in `lib/today_lists.js`). It is

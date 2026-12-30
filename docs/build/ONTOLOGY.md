@@ -91,14 +91,17 @@ The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [cou
 
 No name says by itself whether somebody sells it: "Delivery" is a fee at one shop and the whole business at the next. So
 Hubris reads each name first, from what the files show of it, uses that reading, and asks the owner once about the ones it can't be
-sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many bills it is on, what
+sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many invoices it is on, what
 it comes to, and four choices with our reading chosen (something we sell, a fee or freight, money off, a deposit). One press
-keeps them all. The answer is kept by name (`setup.line_names`), decides everywhere, and is changed on the item's own page.
+keeps them all. The answer is kept in `setup.line_names`, decides everywhere, and is changed on the item's own page. An item is asked
+about by itself, with its own invoices and money: "Belt 3/4 x 20" and "Belt 1/2 x 20" are two. It is kept by its code, or by its
+words where it has none, and holds when a newer file gives it the other. Only a fee or a deposit is one name whatever number stands in
+it ("Deposit on order 48113").
 Later only a name nobody has answered is asked about.
 
 - **It holds nothing back.** Setup doesn't wait for it. Until there is an answer, a figure or a day that rests on a name in doubt
   says so where it shows, on the customer's page, search, lists, Today, downloads and the connector: "“Bank wire” is read as
-  something you sell, so a bill for it alone counts as an order." There is one note to a screen, and only where the reading changes a
+  something you sell, so an invoice for it alone counts as an order." There is one note to a screen, and only where the reading changes a
   figure on it, so never on past due. Whoever may answer gets the way to. Every row of Today about a customer carries the note their page
   does (`restsOnThem`), and words written for a customer leave out the day, how often they order and the item till then (`daysWait`,
   `lib/gap_work.js`). Their own Claude is held to the same (`lib/mcp/drafts.js`).
@@ -108,6 +111,7 @@ Later only a name nobody has answered is asked about.
 - **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, one regularly bought by itself, or a big seller with a size
   in its name (`ITSELF`, `STAPLE` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
   real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
+  The note stands only by what rests on that name: how often a customer orders, that item when they stopped buying it, an invoice it is on. Never by money owed or one wrong line.
 - **Only the owner or a manager answers,** for it changes every figure.
 
 Each line of an invoice is one thing, decided once for the whole file and read by everything else:
@@ -346,6 +350,7 @@ links.
   a table for every linked kind, newest first.
 - **Search** (`lib/ontology_search.js`): one box across everything on the map, by letters and by meaning (below). Words that name a kind narrow to it; an
   item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
+  A code typed whole is read whole: "WRS-34-20" brings what carries that code, never what holds a 34 and a 20 somewhere.
 - **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
   number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
@@ -425,6 +430,8 @@ The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under 
 and numbers, and set beside each other:
 
 - **A number each has and the other lacks makes them two items**: another size, grade or count, however alike the words.
+- **Two codes that differ are two items** when a code is all either name says: "RPE-1" is not short for "RPE-12".
+  One code spelled two ways ("HX-10B", "HX10B") is still one.
 - **Words** meet as the same word, a short form ("SCR", "HYD"), another trade word (the search box's book) or a slip.
   A word each has and the other lacks ("king" beside "queen") counts against them.
 - **Another unit, pack or size to wear** makes them two as well: a quart is not a gallon, an each is not a box.
@@ -716,6 +723,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   it. One with no headings goes by the letters of its columns, a column a stage is a line a job, and "Aug 28" takes its year where all the
   other days say one. It is never sales, never a bank statement, and never asked for an invoice's date. A shop with a word of
   its own for its jobs ("Work orders", "Pianos") keeps it.
+- **A stock count's day** comes from its lines, else its title, tab or name. A name with no year ("Count Dec 21") means the last such day
+  before the file was saved, and only within half a year of it [inference]; the file's row says the day and where it came from. A count that also
+  says how few is too few ("Min", "Reorder at") is stock and a list of their own both, so its own least still speaks on Today.
 - **Certain, or asked.** Days that read two ways, two files that differ and two possible names are asked about on one panel, one press
   each, with "Leave it out". Everything else is on the map meanwhile. A list that goes by the name of one an importer reads, and
   can't be read by it, is kept as their own and says what it lacks.
@@ -749,10 +759,18 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
   unfinished: it says how many are past the day under that heading, three by name, and what the sheet does say of them: the tab they are on ("Open
   jobs", also where that tab came in alone) or how far along its status column marks them. Only of a line with neither does it say that the sheet
-  doesn't say whether it is finished. A line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
+  doesn't say whether it is finished. Where finished lines have a box filled ("Shipped"), a line with nothing there is said to have nothing there, beside the sheet's
+  own word for how far along it is (`boxesOf`). A thing lent ("Back by", "Due back", "Return by") is over once it came back: "Out" is how it began (`lends`).
+  A line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
   them more than 30 days gone by when the file came in. That limit came from `scripts/trial/due_bench.mjs`, on invented sheets [inference].
   They stand under the map, on Build and, once sales are in, on Today, where Build it is the one thing to press: they are not put
   away as handled, since the next file says it. Two lines on one day for one truck are left alone, since the sheet can't say which it is.
+- **Still on order** (`lib/still_open.js`). The invoices say what was billed, and an order board says what is being made. A customer with an open line on
+  a sheet whose lines come to an end (a "Shipped" or "Finished" box, a status, a tab), or an open job entered in Hubris, has not gone quiet, and has not
+  stopped buying the item that line names: no gap, list or page says so. The line must have come in after the last invoice it is held to, since an older one
+  left unmarked may be the very order that was billed. One 90 days past its due day, or in for 90 days with none, was forgotten and counts no more [count: `FORGOTTEN`].
+  A log of inspections and a list of customers hold no orders. What Today says of a customer is
+  followed back to the lines that claim stands on first, then the newest of the rest (`lib/together.js` trailOf).
 - **Limits, said on the file's own line:** 200 files a drop, 30 million letters, and 4.4 MB once squeezed [measured: `assets/pile.js`] [count]. A PDF or a picture is sent by
   itself. A file with a password, a Numbers file and an old .xls are refused with what to do instead.
 
@@ -879,6 +897,10 @@ spelled. Where two accounts share the name, or the file gives another number, it
 An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
 An export with an `Item` written as a code beside its `Description` is read as both, and a name that only one code has says that code,
 so the lines already here go on under the same item.
+What an item is called holds: where a newer file has another name for its code, the item keeps the name the owner knew, and its code and
+the other name both stand under its title (`desc` on a line, `holds` in `lib/file_history.js`).
+"Lines on your map" counts what is held, so a line two files both have is one (`heldOf` in `lib/files_sent.js`), and what a file's page says is on Today is
+all that Today counts.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
 
