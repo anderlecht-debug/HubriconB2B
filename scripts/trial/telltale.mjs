@@ -13,7 +13,7 @@
  */
 import { inflateRawSync } from "node:zlib";
 
-export const WORD = "zebra", TIMES = 7.13;
+export const WORD = "zebra", TIMES = 713.13;
 const BLOCK = new Set("html body main section article header footer nav aside div p ul ol li dl dt dd table thead tbody tfoot tr td th caption h1 h2 h3 h4 h5 h6 form fieldset legend label button select option optgroup summary details figure figcaption blockquote a svg".split(" "));
 const VOID = new Set("br hr img input meta link source path circle rect line use polyline polygon ellipse stop col wbr".split(" "));
 const ALOUD = ["aria-label", "title", "alt", "placeholder", "data-l", "data-hint", "aria-description"];

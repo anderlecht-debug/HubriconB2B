@@ -32,6 +32,8 @@ const owner = await signedIn("the owner"), tell = await connect(owner);
 const use = (tool, args = {}) => { plant(args); return tell(tool, args); };
 const W = (part, more = "") => `${WORD[0].toUpperCase()}${WORD.slice(1)}${part}${more}`;
 
+/** Every dollar on the map before their AI has written a word. */
+const ownFigures = new Set(JSON.stringify((await owner.screen("")).data).match(/\$[\d,]+(?:\.\d\d)?/g));
 const ont0 = ontologyOf(await S()), who = ont0.things("customer")[0], other = ont0.things("customer")[1], coded = ont0.things("item").find((i) => i.code && i.sold), order = ont0.linked(who, "places")[0], on = { kind: "customer", key: who._key }, day = "2026-06-13";
 /** Everything waiting looked at, on Your business, on Today and on its own screen, then a yes to each. */
 async function yesToAll() {
@@ -112,6 +114,8 @@ test("their AI's words are read back to it as its own, and wait for the owner ma
   await yesToAll();
   const opens = ontologyOf(await S()).things("customer").map((c) => c.open_usd).filter((v) => v > 100), show = (v) => [`$${Math.round(v).toLocaleString("en-US")}`, `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`];
   values = [...opens, opens.reduce((a, b) => a + b, 0)].flatMap((v) => show(v * (TIMES + 1))).filter((v) => v.length > 5);
+  // a figure the business has by itself is no proof of the AI's: the map draws hundreds, and at 7.13 times $10,139 was both
+  assert.deepEqual(values.filter((v) => ownFigures.has(v)), [], "a planted figure is one the business has with no AI near it: give TIMES another");
   for (const d of [{ kind: "note", to: who.account, words: `${W("note")} please pay`, asked: W("noteask") }, { kind: "price", to: who.account, items: [{ item: coded.item, unit_price_usd: 14 }], words: `${W("price")} words` }]) assert.ok((await use("draft", d)).ok, d.kind);
   await owner.today();
 });
