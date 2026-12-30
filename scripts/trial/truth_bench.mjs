@@ -50,7 +50,7 @@ class Files {
     Object.assign(this, { name, inputs, rows: been(j.rows), bills: been(j.bills) });
     // all there is, for a sentence about one line or about every month there is: one dated ahead is still a sale
     this.allRows = [...j.rows].map(exact); this.allBills = [...(j.bills ?? [])].map(exact);
-    this.end = last(this.rows).when; this.now = inputs.today > this.end ? inputs.today : this.end; this.sheet = inputs.sheet ?? []; this.pos = inputs.pos ?? [];
+    this.end = last(this.rows).when; this.now = this.end; this.sheet = inputs.sheet ?? []; this.pos = inputs.pos ?? [];
     this.byWho = Map.groupBy(this.rows, (r) => low(r.who)); this.byId = Map.groupBy(this.rows, (r) => low(r.code ?? r.what)); this.billsById = Map.groupBy(this.bills, (b) => low(b.code ?? b.what));
     this.kept = new Map();
   }
@@ -103,7 +103,7 @@ const usd = (what, said, truths) => same(what, N(said), truths, 1);
 const each = (what, said, truths) => same(what, N(said), truths, halfOf(said));
 const halfOf = (said) => 0.51 * 10 ** -Math.max(2, String(said).split(".")[1]?.length ?? 0);
 const paysIn = (f, who) => mid(f.orders(who).filter((o) => o.paid && o.paid <= f.end).slice(-6).map((o) => no(o.paid) - no(o.when)));
-/** What a customer owes whose due day has gone by today, on what the files show paid, the oldest first; with no due day in them, past what they usually take. */
+/** What a customer owes whose due day had gone by on the files' last day, on what they show paid, the oldest first; with no due day in them, past what they usually take. */
 function pastDue(f, who) {
   const late = f.orders(who).filter((o, _i, all) => !o.paid && o.cents > 0 && (all.some((x) => x.due) ? o.due && o.due < f.now : f.ago(o.when) > Math.round(paysIn(f, who))));
   // the credits they have not used come off it, the oldest due first, so nobody is told they are behind on more than they owe

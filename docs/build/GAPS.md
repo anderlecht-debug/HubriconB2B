@@ -49,11 +49,16 @@ Today opens on the gaps, and each is worked where it stands: `docs/build/HANDS.m
   comes back at once when anything in it has changed since: another late invoice, a further rise, or the same order late again against a new date. Another small
   reason to call that customer waits too. Money they owe waits only where the row handled had named it and it is no later than usual for them. It is kept in `setup.handled` and logged as
   `gap_handled` with what was at stake.
-- **A fixed day is counted to today; a wait is counted to the day the files end.** An invoice's due day is fixed, so it is held to today
-  (`dueDay` in `lib/past_due.js`, `ont.dueTo`), whoever asks and on every screen. How long since they ordered, or since an invoice was
-  sent, is a wait: it is counted to the files' last day and says so ("By Dec 24"), because what happened since isn't in them. Whether
-  it is paid is known only to that day too, so the words say "Not paid as of your files". A blank paid day in weeks nobody marked is
-  never called late; an invoice the file itself says is open is. A map cut to an earlier day counts to that day.
+- **Nothing is counted past the last day the files speak for.** How long since they ordered, or since an invoice was sent, is counted to the
+  files' last day and says so ("By Dec 24"), because what happened since isn't in them. An invoice's days late are counted the same way: to
+  the last day the file that says it is unpaid speaks for (`heldTo` in `lib/past_due.js`), never to today. One that fell due after
+  that day may have been paid, and nobody can know, so it is not called late. (From 2026-12-30 for a day they were counted to today: a due
+  day is fixed, but whether it was paid is not known.) That day is the files' last day, or where a list of open invoices said it is unpaid, that list's
+  own: the day it says it is as of, or its latest invoice or payment, and never before the last day of the sales it came beside. A sales file that
+  comes later says nothing of whether those were paid, so they stay counted to the list's day, and the words name it. A blank paid day in
+  weeks nobody marked is never called late; an invoice the file itself says is open is. A map cut to an earlier day counts to that day.
+- **"Behind on paying you" is said only of one whose oldest has waited longer than they usually take.** One past its due day and inside what
+  they always take "is past due", with what is usual for them beside it, and weighs less.
 - An order a supplier has billed is not said to have never come; one billed in part asks after the rest.
   "You've been billed for it" is said only where a bill names that order, or bills since cover its items past what that
   supplier's other orders account for.

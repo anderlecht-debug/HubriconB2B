@@ -214,7 +214,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const said = c.raw ? answered(c.byKind, c.raw) : null;
     if (said) { names.asked += said.asked.length; names.off += said.asked.filter((x) => x.as !== x.right).length; names.most = Math.max(names.most, said.asked.length); }
     for (const [when, byKind, how] of [["", c.byKind, { unsaid: Boolean(c.raw) }], ...(said?.asked.length ? [[", answered", said.byKind, {}]] : [])]) {
-      const says = [...await saysOf(byKind)], months = monthsOf(byKind), bad = [...apart(says, c.truth, how), ...apart(months)], open = c.truth ? apart(says, c.truth).length : 0, of = [...says, ...months].reduce((t, x) => t + [x.owes, x.late, x.last, x.usual, x.stands, x.away, x.back, x.sold].reduce((n, o) => n + Object.keys(o ?? {}).length, 0), 0);
+      const says = [...await saysOf(byKind)], months = monthsOf(byKind), bad = [...apart(says, c.truth, how), ...apart(months)], open = c.truth ? apart(says, c.truth).length : 0, of = [...says, ...months].reduce((t, x) => t + [x.owes, x.late, x.last, x.usual, x.longest, x.stands, x.away, x.back, x.sold].reduce((n, o) => n + Object.keys(o ?? {}).length, 0), 0);
       read += of; wrong += bad.length;
       console.log(`${c.name}${when}: ${says.length} customers, ${of} figures and days read, ${bad.length ? `${bad.length} apart` : how.unsaid ? (open ? `${open} not so, each with its note` : "all so") : "all the same"}${!when && said ? `; asked about ${said.asked.length}${said.asked.length ? `: ${said.asked.map((x) => `${x.what} (${x.as}${x.as === x.right ? "" : `, is ${x.right}`})`).join(", ")}` : ""}` : ""}`);
       for (const b of bad.slice(0, 12)) console.log(`  ${b}`);
