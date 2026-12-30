@@ -429,6 +429,8 @@ The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under 
 and numbers, and set beside each other:
 
 - **A number each has and the other lacks makes them two items**: another size, grade or count, however alike the words.
+- **Two codes that differ are two items** when a code is all either name says: "RPE-1" is not short for "RPE-12".
+  One code spelled two ways ("HX-10B", "HX10B") is still one.
 - **Words** meet as the same word, a short form ("SCR", "HYD"), another trade word (the search box's book) or a slip.
   A word each has and the other lacks ("king" beside "queen") counts against them.
 - **Another unit, pack or size to wear** makes them two as well: a quart is not a gallon, an each is not a box.
