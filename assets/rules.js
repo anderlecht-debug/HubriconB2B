@@ -63,6 +63,8 @@ export function mountRules({ post, signin, kept }) {
     const page = hit("[data-rule]"), b = hit("[data-rule-do], [data-rule-undo], [data-rule-run]");
     if (page && b) {
       const d = b.dataset, id = page.dataset.rule;
+      // gone for good, where Switch it off keeps it: asked first, as taking anything else out is
+      if (d.ruleDo === "drop" && !confirm("Take this rule out? It can't be put back. What it did stays. Switch it off to keep it and stop it.")) return;
       return send({ rule: { id, ...(d.ruleDo ? { do: d.ruleDo } : d.ruleUndo ? { do: "undo", no: Number(d.ruleUndo) } : { do: "undo", run: d.ruleRun }) } }, page.querySelectorAll("button"));
     }
     if (!hit("[data-rule-form]")) return;
