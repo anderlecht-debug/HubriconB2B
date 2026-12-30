@@ -524,13 +524,13 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .mm-w > svg path:is(.is-stopped, .is-dearer, .is-waits) { stroke: var(--ws-red); opacity: 1; }
 .mm-w > svg path.is-stopped { stroke-dasharray: 6 4; }
 .mm-w > svg path.is-dearer { opacity: 0.55; }
-.mm-h { position: absolute; top: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); color: var(--ink); text-decoration: none; white-space: nowrap; }
-.mm-h span { font-weight: var(--regular); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.mm-h { position: absolute; top: 0; display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); line-height: var(--l-14); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.mm-h > span:last-child { font-weight: var(--regular); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.mm-h b { font-weight: var(--strong); }
 .mm-h:hover { color: var(--blue-ink); }
-.mm-n { position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: center; height: 46px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); text-align: left; text-decoration: none; cursor: pointer; }
+.mm-n { position: absolute; box-sizing: border-box; display: grid; align-items: center; height: 56px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); text-align: left; text-decoration: none; cursor: pointer; }
 .mm-n-w { min-width: 0; display: grid; }
-.mm-n-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: var(--strong); }
-.mm-n-t:not(:only-child) { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.mm-n-t { font-weight: var(--strong); overflow-wrap: anywhere; }
 .mm-n-s { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-12); line-height: var(--l-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .mm-n-s { color: var(--ws-red); }
 .mm-n.is-wrong { border-color: var(--ws-red); }
