@@ -512,6 +512,63 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* pointing at a box, or at what is built on it, lights what it is joined to (assets/owner-app.js) */
 .om-graph.om-on :is(.om-node, .om-edge, .om-word):not(.om-on) { opacity: 0.3; }
 .om-graph.om-on .om-edge.om-on { stroke: var(--ws-block); stroke-width: 2; }
+/* the business as it runs (lib/money_map.js): names in lanes, a line as thick as what goes along it, red where something is wrong, and what is missing beside it */
+.om-top { margin: 0 0 var(--s-5); }
+.om-kinds-h { margin: 0 0 var(--s-3); font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
+.mm { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: var(--s-4); align-items: start; }
+.mm > .ws-card, .mm-s > .ws-card { margin: 0; }
+.mm-d { position: sticky; top: var(--s-4); padding: var(--s-3) var(--s-4); background: var(--ws-page); }
+.mm-w { position: relative; }
+.mm-w > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mm-w > svg path { fill: none; stroke: #a9b4c1; vector-effect: non-scaling-stroke; opacity: 0.55; }
+.mm-w > svg path:is(.is-stopped, .is-dearer, .is-waits) { stroke: var(--ws-red); opacity: 1; }
+.mm-w > svg path.is-stopped { stroke-dasharray: 6 4; }
+.mm-w > svg path.is-dearer { opacity: 0.55; }
+.mm-h { position: absolute; top: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.mm-h span { font-weight: var(--regular); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.mm-h:hover { color: var(--blue-ink); }
+.mm-n { position: absolute; box-sizing: border-box; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2); align-items: center; height: 46px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); text-align: left; text-decoration: none; cursor: pointer; }
+.mm-n-w { min-width: 0; display: grid; }
+.mm-n-t { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: var(--strong); }
+.mm-n-t:not(:only-child) { display: block; white-space: nowrap; text-overflow: ellipsis; }
+.mm-n-s { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-12); line-height: var(--l-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.mm-n-s { color: var(--ws-red); }
+.mm-n.is-wrong { border-color: var(--ws-red); }
+.mm-n-g { position: absolute; top: -8px; right: -8px; min-width: 18px; box-sizing: border-box; padding: 0 5px; border-radius: 9px; background: var(--ws-red); color: var(--paper-3); font: var(--strong) var(--t-12) / 18px var(--font); text-align: center; }
+.mm-more { background: none; border-style: dashed; }
+.mm-more .mm-n-t { font-weight: var(--regular); color: var(--ink-2); }
+.mm-n:hover, .mm-n:focus-visible { border-color: var(--ws-block); outline: none; box-shadow: 0 0 0 1px var(--ws-block); }
+.mm-n.is-picked { background: var(--blue-wash); border-color: var(--ws-block); box-shadow: 0 0 0 1px var(--ws-block); }
+.mm.is-lit .mm-n:not(.is-on) { opacity: 0.35; }
+.mm.is-lit .mm-w > svg path:not(.is-on) { opacity: 0.12; }
+.mm.is-lit .mm-w > svg path.is-on { stroke: var(--ws-block); opacity: 0.55; }
+.mm.is-lit .mm-w > svg path:is(.is-stopped, .is-dearer, .is-waits).is-on { stroke: var(--ws-red); opacity: 0.8; }
+.mm-k { margin: var(--s-2) 0 0; font-size: var(--t-14); line-height: var(--l-14); color: var(--ink-3); }
+.mm-s { display: grid; gap: var(--s-4); min-width: 0; }
+.mm-p { padding: var(--s-3) var(--s-4) var(--s-4); }
+.mm-p[hidden] { display: none; }
+.mm-p header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-2); align-items: center; }
+.mm-p h2 { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); letter-spacing: 0; }
+.mm-p h3 { margin: var(--s-4) 0 var(--s-1); font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; }
+.mm-r { margin-top: var(--s-2); }
+.mm-r p { margin: var(--s-1) 0 0; font-size: var(--t-14); line-height: var(--l-run); color: var(--ink-2); }
+.mm-l { list-style: none; margin: 0; padding: 0; }
+.mm-l li { display: flex; justify-content: space-between; gap: var(--s-3); padding: 3px 0; font-size: var(--t-14); line-height: var(--l-14); }
+.mm-l li span { flex: none; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.mm-l :is(a, button) { min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: var(--blue-ink); text-decoration: none; cursor: pointer; }
+.mm-l :is(a, button):hover { text-decoration: underline; }
+.mm-c { display: block; width: 100%; height: 56px; margin-top: var(--s-2); }
+.mm-c rect { fill: var(--ws-block); }
+.mm-c-x { display: flex; justify-content: space-between; margin: var(--s-1) 0 0; font-size: var(--t-12); line-height: var(--l-12); color: var(--ink-3); }
+.mm-o { margin: var(--s-4) 0 0; }
+/* what is missing, in the room beside the drawing: the press under its words */
+.mm-s .op-un { grid-template-columns: auto minmax(0, 1fr); }
+.mm-s .op-un > .op-un-p { grid-column: 2; padding: var(--s-2) 0 0; }
+.mm-s .op-un-b { grid-column: 2; margin-top: var(--s-3); }
+/* a name pressed: what is wrong with it and its one press first */
+.mm-s > .is-one { order: -1; }
+.mm-s .is-one [data-gap-build] { border-color: var(--blue); background: var(--blue); color: var(--paper-3); }
+.mm-s .op-un[hidden], .mm-s .is-one :is(.yr-say, summary), .mm-s .op-card[hidden] { display: none; }
 .om-under, .om-more { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4); align-items: start; margin: 0 0 var(--s-4); }
 .om-under > .ws-card, .om-more > .ws-card { margin: 0; }
 .om-under > :only-child { grid-column: 1 / -1; }
@@ -659,7 +716,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ws-count a, a.ws-count { color: var(--blue-ink); text-decoration: none; }
 /* a narrow window (a split screen, a tablet on its side) puts a list's filters above it and a record's halves one under the other */
 @media (max-width: 1200px) { .om-panels, .ws-tool { grid-template-columns: minmax(0, 1fr); } .ws-tool { grid-template-rows: none; } .ws-tool > :is(.ws-rail, .ws-tool-main):nth-child(n) { grid-column: 1; grid-row: auto; } }
-@media (max-width: 900px) { .om, .om-panels { grid-template-columns: minmax(0, 1fr); } .om-side { display: none; } .om-under, .om-more { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { .om, .om-panels { grid-template-columns: minmax(0, 1fr); } .om-side { display: none; } .om-under, .om-more, .mm { grid-template-columns: minmax(0, 1fr); } }
 /* One thing's page: its properties and its file lines on the left, what is linked to it on the right. On a phone the
    three are one column and the file lines, folded, come last. */
 .om-obj { row-gap: 0; }

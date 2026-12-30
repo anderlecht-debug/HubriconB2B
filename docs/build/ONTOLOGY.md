@@ -277,10 +277,32 @@ with its numbers and every bar and slice says its number on hover.
 An item is now anything sold or bought: a material that only appears on supplier bills is an item with its last cost,
 so a bill of materials can reach it.
 
-## The map, drawn (`lib/ontology_page.js`)
+## The business as it runs (`lib/money_map.js`)
 
-The first screen of Your business is the drawing (Hagen, 2026-12-29: "look for what ontology looks like", and fix what
-Poneglyph looks like). Before that it was a page of paragraphs with the drawing last. Down the side, every kind with its
+Hagen, 2026-12-30: the map was "super underwhelming for its price point". It drew kinds of things and how many. What large
+companies pay for is a map of the things themselves: which supplier, which item, which customer, what runs between them,
+what broke, and all that it touches. So Your business now opens on that.
+
+- **Lanes of names.** Suppliers, items, customers, and a kind only this shop has beside what it is joined to (what their
+  software keeps too), four lanes at most. A lane has room for eight names: those with something wrong first, then those the
+  most money goes through. The rest are one box, so no dollar is left off.
+- **A line is as thick as the money along it** in the 365 days to the last invoice, less what came back. Freight and fees are no goods.
+- **Red is where it is wrong.** On the name in a few words, and on the line: broken where a customer stopped buying an item,
+  solid where a supplier raised it or where a job past its day has somebody waiting.
+- **Pointed at, a name lights what its own goods run along,** walked name by name to both ends (`on`), never through the box
+  of the rest. **Pressed,** what is wrong with it comes first with its one Build it, then what rests on it: the items bought
+  only from that supplier and how many customers buy them, who takes the most of an item, when the next order is due.
+- **What's missing stands beside it.** Pointing at a gap lights whoever it is about (`assets/money-map.js`).
+- **A shop with one sheet has a map too.** The sheet's own columns are read: who each line is for before it, where it stands
+  after it. All 20 invented job boards of `scripts/trial/pile/boards.mjs` draw [measured, 2026-12-30].
+- **A role's hidden figures stay hidden.** With no prices a line is as thick as how often it was sold, and no dollar is said.
+
+`lib/money_map.test.mjs` holds each line, bar and sentence to the raw lines of two invented files, not to the map's own links. It is worked out in
+0.18 seconds on 131,000 invoice lines [measured, on Hagen's Mac]. With nothing joined by name, the drawing of the kinds stands alone.
+
+## The kinds, drawn (`lib/ontology_page.js`)
+
+Under it, "Everything on your map": the drawing of the kinds (Hagen, 2026-12-29: "look for what ontology looks like"). Down the side, every kind with its
 count. In the middle, a box for each kind that holds something and a line for each link in use, with the link's own word
 on it, laid out as work runs: customers on the left, what is sold between, items, then suppliers on the right. The
 business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
@@ -290,7 +312,7 @@ lit, quiets the rest and opens a panel under the drawing: a few of its things by
 about it (`picked`). A box with gaps about it carries a small mark with how many. What the owner's software keeps is on the
 map too, with its counts and links (`lib/built/on_map.js`, `lib/with_built.js`), as far as that person's role allows.
 
-Under the drawing: **What's missing**, every gap with Build it, in setup and after it (`missingCard` in
+Beside the map by name, or under the kinds where they stand alone: **What's missing**, every gap with Build it, in setup and after it (`missingCard` in
 `lib/onboarding_page.js`; Build shows the same card first). Then **Built on it**, every list and piece of software with the kinds it stands on, and **Not on your map
 yet**, the kinds with nothing in them and whether a file or a form fills them. Below those, what waits for the owner's word,
 then what is worth a look. One kind's own page has its properties (the one that names it marked), its actions and its

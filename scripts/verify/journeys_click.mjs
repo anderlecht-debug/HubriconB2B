@@ -19,7 +19,20 @@ async function atBoth(page, act) {
   for (const size of SIZES) { await page.setViewportSize(size); await page.waitForTimeout(500); await act(`${size.width}`, size); }
   await page.setViewportSize(SIZES[0]); await page.waitForTimeout(500);
 }
-const graph = (page) => page.locator('[data-stage="map"] .om-graph');
+/** The first drawing on the map: by name where names are joined (lib/money_map.js), else of the kinds. */
+const graph = (page) => page.locator('[data-stage="map"] :is(.mm-w, .om-graph)').first();
+/** One name of the map pressed: only what its own goods run along stays lit, and beside it is what rests on it with only what is wrong with it. */
+async function namePicked(page, { check, shot, name }) {
+  const at = page.locator(".mm-n.is-wrong").first(), id = await at.getAttribute("data-mm"), panel = page.locator(`[data-mm-panel="${id}"]`), rows = page.locator("[data-missing] [data-gap-row]:visible"), before = await rows.count();
+  await at.click(); await panel.waitFor(); await page.mouse.move(2, 300); await page.waitForTimeout(200);
+  const is = await page.evaluate((k) => { const on = document.querySelector(`[data-mm="${k}"]`).dataset.on.split(" "), ls = [...document.querySelectorAll(".mm-w path[data-i]")]; return { right: ls.every((l) => l.classList.contains("is-on") === on.includes(l.dataset.i)), lit: on.length, all: ls.length }; }, id);
+  check("a name pressed lights the lines its own goods run along, and no other", is.right && is.lit > 0 && is.lit < is.all, JSON.stringify(is));
+  const of = (await panel.getAttribute("data-gaps")).split(" "), seen = await rows.evaluateAll((l) => l.map((r) => r.dataset.gapRow));
+  check("beside it is only what is wrong with it, with Build it", seen.length > 0 && seen.every((g) => of.includes(g)) && (await rows.first().locator("[data-gap-build]").count()) === 1, `${seen} of ${of}`);
+  await atBoth(page, (w) => shot(`${name}-${w}`));
+  await page.keyboard.press("Escape");
+  check("Escape puts all of it back", !(await panel.isVisible()) && (await rows.count()) === before && !(await page.locator(".mm.is-lit").count()), `${await rows.count()} of ${before}`);
+}
 /** The map, their name on it, whole on the screen with nothing scrolled, and the first thing missing under it with its button. */
 async function mapSeen(page, { check, shot, name }) {
   await atBoth(page, async (w, size) => {
@@ -254,7 +267,9 @@ export const clickJourneys = ({ intuitPage }) => [
       const top = page.locator(".md-top"), ask = page.locator(".md-ask"), said = () => page.locator("[data-made]").innerText(), press = (name) => top.getByRole("button", { name }).click();
       await mine.getByRole("link", { name: "Try it" }).click(); await top.getByRole("button", { name: "Turn it on" }).click(); await ask.getByRole("button", { name: "Turn it on" }).click();
       check("it is on", await until(async () => /is on/.test(await said())), await said());
-      const back = async () => { await page.locator("a[data-back]").first().click(); await mine.waitFor(); };
+      const back = async () => { await page.locator("a[data-back]").first().click(); await mine.waitFor({ state: "attached" });
+        // what is built and on stands after what is still missing: under Show more where there is a lot of that
+        if (!(await mine.isVisible())) await page.locator("[data-missing] .op-more > summary").click(); await mine.waitFor(); };
       await back(); check("back on the map, the gap says Open it", await until(async () => (await mine.getByRole("link", { name: "Open it" }).count()) === 1), await mine.innerText()); await shot("on");
       // Today opens, and with it Build and the map of later
       await page.getByRole("button", { name: "Open Today" }).click(); await page.locator('.ow-app[data-room="home"]').waitFor();
@@ -365,7 +380,8 @@ export const clickJourneys = ({ intuitPage }) => [
       await row.locator("[data-give]").waitFor();
       await shot("build-pressed");
       none("Your business", await text("business"));
-      check("what is missing stays under the map after setup", (await page.locator("[data-missing] [data-gap-build]").count()) > 0 && (await page.evaluate(() => document.querySelector(".om-graph").getBoundingClientRect().bottom <= document.querySelector("[data-missing]").getBoundingClientRect().top)), "");
+      check("what is missing stays beside the map after setup", (await page.locator("[data-missing] [data-gap-build]").count()) > 0 && (await page.evaluate(() => { const [m, x] = [".mm-d", "[data-missing]"].map((q) => document.querySelector(q).getBoundingClientRect()); return m.right <= x.left && Math.abs(m.top - x.top) < 2; })), "");
+      await namePicked(page, { check, shot, name: "business-name" });
       check("what is built says so on the map, with where it opens", await page.locator('.om a[href="#business?piece=p1"]').first().isVisible(), "no Deliveries");
       const { panel } = await boxPicked(page, await page.evaluate(() => [...document.querySelectorAll(".om-node")].find((x) => /^Drops/.test(x.querySelector(".om-node-t").textContent)).dataset.k), { check, shot, name: "business-picked" });
       check("a kind the software keeps opens in that software", (await panel.getByRole("link", { name: /^Open/ }).getAttribute("href")) === "#business?piece=p1", await panel.innerText());

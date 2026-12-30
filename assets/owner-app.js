@@ -42,6 +42,7 @@ import { mountPaperwork } from "/assets/paperwork.js";
 import { heardAgain, isWatched, keepPicture, stagesIn, watching } from "/assets/together.js";
 import { tooLong } from "/lib/said_most.js";
 import { mountAiHere } from "/assets/ai-here.js";
+import { mountMoneyMap } from "/assets/money-map.js";
 
 const $ = (s, el = document) => el.querySelector(s);
 
@@ -1387,6 +1388,7 @@ mountShelf({ post: (body) => api("POST", body), signin: () => showSignin(),
   async drawn(next, words) { view = next; if (businessNow() != null) await loadBusiness(); draw(); const said = $("[data-yours-said]"); if (said) said.textContent = words; } });
 // a piece of software of their own: tried, turned on, worked in, changed (lib/software_door.js)
 mountThreePart();
+mountMoneyMap();
 software = mountSoftware({ api, today, signin: () => showSignin(), address: businessNow, went: () => { todayMoved = true; },
   async fresh() { const { status, data } = await api("GET"); if (status === 200) { if (data.made) await askReminders(); view = { ...data.view, ...(view?.businessMap ? { businessMap: view.businessMap } : {}) }; draw(); } },
   html(html) { shownAt = location.href; if (view) view = { ...view, businessMap: { html, tool: true } }; } });
