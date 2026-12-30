@@ -23,7 +23,7 @@ export const RULES = {
   foot: "a panel with over 16px more under its words than over them",
 };
 
-/** The rules every signed-in screen is held to by npm run verify (BRAND.md v21). The others are read by a person: LOOK=1 keeps them. */
+/** The rules every signed-in screen is held to by npm run verify (BRAND.md v21). The others are read by a person: --look keeps them. */
 export const HELD = new Set(["cut", "side", "top", "over", "row"]);
 
 export const flaws = (page) => page.evaluate(() => {
@@ -47,6 +47,8 @@ export const flaws = (page) => page.evaluate(() => {
     const s = st(e), size = px(s.fontSize); cv.font = `${s.fontWeight} ${size}px ${s.fontFamily}`; const m = cv.measureText(text), a = m.fontBoundingBoxAscent, d = m.fontBoundingBoxDescent;
     // each line's ink: from the top of its capitals to the foot of its descenders, never the font's own box
     const lines = []; for (const r of rects) { const base = r.top + (r.height - a - d) / 2 + a, L = { l: r.left, r: r.right, t: base - size * 0.73, b: base + m.actualBoundingBoxDescent, base }, p = lines.at(-1); if (p && Math.abs(p.base - base) < 3) { p.l = Math.min(p.l, L.l); p.r = Math.max(p.r, L.r); } else lines.push(L); }
+    // where spaces are kept, the one a line breaks at hangs past its end and is not drawn
+    if (/^(pre-wrap|break-spaces)$/.test(s.whiteSpace)) { const gap = cv.measureText(" ").width; for (const L of lines.slice(0, -1)) L.r -= gap; }
     // what a scrolling part has out of sight is not drawn
     for (let x = e; x && x !== document.body; x = x.parentElement) if (/auto|scroll/.test(st(x).overflowY + st(x).overflowX)) { const b = x.getBoundingClientRect(); for (let i = lines.length - 1; i >= 0; i--) if (lines[i].base > b.bottom || lines[i].t < b.top || lines[i].l > b.right || lines[i].r < b.left) lines.splice(i, 1); }
     if (lines.length) words.push({ e, text, lines, size });

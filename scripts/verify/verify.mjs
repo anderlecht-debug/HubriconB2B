@@ -87,7 +87,7 @@ async function runOne(browser, journey, widthName, out) {
       if (l.broken.length) check(`${name} has no broken picture`, false, l.broken.join(", "));
       if (journey.surface === "app" && !phone) {
         const seen = (await flaws(page)).map((f) => ({ at: name, ...f })), held = seen.filter((f) => HELD.has(f.rule));
-        if (process.env.LOOK) looks.push(...seen);
+        if (process.argv.includes("--look")) looks.push(...seen);
         if (held.length) check(`${name} has no words cut, crowded or drawn over others, and its buttons are level`, false, held.slice(0, 4).map((f) => `${f.rule}: "${f.text}" ${f.more}`).join("; "));
       }
     };
@@ -133,7 +133,7 @@ async function doctor() {
 async function main(args) {
   const names = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--width" && args[i - 1] !== "--out");
   const opt = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null);
-  if (args.includes("--help")) { console.log("npm run verify -- [doctor | list | site | book | demo | app | admin | <surface>/<journey> ...] [--width desktop|phone] [--out <folder>] [--json]"); return 0; }
+  if (args.includes("--help")) { console.log("npm run verify -- [doctor | list | site | book | demo | app | admin | <surface>/<journey> ...] [--width desktop|phone] [--out <folder>] [--look] [--json]"); return 0; }
   if (names[0] === "doctor") return doctor();
   if (names[0] === "list") { for (const j of JOURNEYS) console.log(`${`${j.surface}/${j.name}`.padEnd(26)} ${j.says}`); return 0; }
   const width = opt("--width");

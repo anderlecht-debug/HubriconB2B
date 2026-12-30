@@ -852,7 +852,6 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ow-app .mcp-dialog .mcp-step { gap: var(--s-3); margin: var(--s-4) 0 0; padding: 0; border: 0; font-size: var(--t-14); }
 .mcp-dialog .mcp-step p { margin: 0; }
 .mcp-dialog .mcp-lead { font-size: var(--t-14); line-height: var(--l-run); }
-.ow-app .mcp-code { padding-inline: 10px; }
 .mcp-dialog .mcp-code { white-space: pre-wrap; }
 .mcp-dialog .mcp-line { align-items: stretch; }
 .mcp-dialog .mcp-line > button { flex: none; min-height: 36px; height: auto; }
