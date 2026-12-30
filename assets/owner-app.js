@@ -400,7 +400,7 @@ async function take(files) {
   await sendAll(files.filter((f) => !isPaper(f)));
   if (!papers.length) return;
   // setup waits for the sales export, and a sitting is for setup: papers open with the owner's business
-  if (sitLoad() || view?.state === "setup") { const said = saidAt(); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here. Papers open once your business does."; return; }
+  if (sitLoad() || view?.state === "setup") { const said = saidAt(); if (said) said.textContent = "That is a paper or a photo, and Hubris starts from the rows behind it. Export the report from your software to Excel or CSV and send that here."; return; }
   return sendPapers(papers);
 }
 /** Files chosen together (last year and this year) are read one after another, and what came of each is said by its name.
@@ -1521,6 +1521,7 @@ async function sendPapers(files) {
   try {
     // the Papers screen first, so what is said has a place
     if (businessNow() !== "papers=1") { const from = location.href; history.pushState(null, "", "#business?papers=1"); const got = await loadBusiness(); if (got !== 200) { history.replaceState(null, "", from); if (got !== 401) sayLost(); return; } shownAt = location.href; draw(); }
+    if ($("[data-papers-off]")) return;   // nothing here reads one yet: the screen says so, once, and what to send instead
     const photos = files.filter(isPhoto), sum = { read: 0, used: 0, ask: 0, left: 0, notes: [] };
     const sets = [...files.filter((f) => !isPhoto(f)).map((f) => ({ name: f.name, pages: async () => (f.size * 4 / 3 > MAX_SEND ? null : [{ name: f.name, data: await base64(f) }]) })),
       ...(photos.length ? [{ name: photos.length === 1 ? photos[0].name : `${photos.length} photos`, pages: () => photoPages(photos) }] : [])];

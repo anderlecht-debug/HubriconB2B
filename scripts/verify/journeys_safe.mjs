@@ -136,4 +136,22 @@ export const SAFE = [
       await panel.getByRole("link", { name: "Look at it" }).click(); check("and one press opens it", await s.until(async () => /build=ai/.test(page.url()) && !(await panel.evaluate((d) => d.open))), page.url());
     },
   },
+  {
+    surface: "app", name: "said-truly", says: "a list from a file is said to come from that file and never as typed in, staff who may not open the software are told nothing of it, and where no PDF can be read one line says so with what to send instead",
+    widths: ["desktop"], world: { fresh: true, builder: true }, allow: [/^503 /],
+    async go({ page, url, world, check, shot }) {
+      const s = await shopOf({ page, url, world }), pdf = { name: "MADE-UP-bill.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 made up") };
+      await s.as("", "business?piece=p1"); await page.getByText("What it works with").click();
+      const works = page.locator(".md-by, .md-top").filter({ hasText: "What it works with" }).first();
+      check("what it works with names the file", /MADE-UP-molds\.csv/.test(await works.innerText()) && !/entered in Hubricon/.test(await works.innerText()), await works.innerText()); await atBoth(page, (w) => shot(`works-${w}`));
+      for (const who of ["", "sales", "manager"]) {
+        await s.as(who, "business?moved=1"); await page.locator(".mv, [data-wiring]").first().waitFor(); const text = await s.text();
+        check(`${who || "owner"}: the file by its name, and nothing said of software they may not open`, /MADE-UP-molds\.csv/.test(text) && !/What you enter|Nothing is built yet|Kept in Hubris/.test(text), text); await atBoth(page, (w) => shot(`came-${who || "owner"}-${w}`));
+      }
+      await s.as("", "business"); await page.locator("input[data-upload]").first().setInputFiles([...["racks", "bins", "carts"].map((x) => ({ name: `MADE-UP-${x}.csv`, mimeType: "text/csv", buffer: Buffer.from(`${x} no,Aisle\n${x[0]}-1,A\n${x[0]}-2,B\n${x[0]}-3,C`) })), pdf]);
+      check("in a pile, the PDF is said once to be unread", await s.until(async () => (await s.setup()).files_sent?.some((f) => /bill/.test(f.name))) && await s.as("", "business?moved=1") === undefined && await s.until(async () => { return /MADE-UP-bill\.pdf/.test(await s.text()) && (await s.text()).split("can't be read yet").length === 2; }) && !/reads it as a paper/.test(await s.text()), await s.text());
+      await s.as("", "business"); await page.locator("input[data-upload]").first().setInputFiles([pdf]); await page.locator("[data-papers-off]").waitFor(); await wait(800);
+      check("by itself, the same, once", (await s.text()).split("can't be read yet").length === 2 && !/switched on|add up/.test(await s.text()), await s.text()); await atBoth(page, (w) => shot(`pdf-${w}`));
+    },
+  },
 ];

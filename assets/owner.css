@@ -2388,6 +2388,7 @@ button.ow-menu-i { width: 100%; border: 0; background: none; text-align: left; f
 .bw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(28px, 40px) minmax(0, 1fr) minmax(28px, 40px) minmax(0, 1.1fr) minmax(28px, 40px) minmax(0, 1fr); align-items: start;
   padding: var(--s-4); border-top: 1px solid var(--rule); background: var(--ws-page); }
 .bw.is-three { grid-template-columns: minmax(0, 1fr) minmax(28px, 120px) minmax(0, 1fr) minmax(28px, 120px) minmax(0, 1.2fr); }
+.bw.is-two { grid-template-columns: minmax(0, 1fr) minmax(28px, 120px) minmax(0, 1fr); }
 .bw h3 { height: 18px; margin: 0 0 var(--s-3); font: var(--regular) var(--t-12) / var(--l-12) var(--font); color: var(--ink-2); }
 .bw > .bw-l { margin-top: 30px; }
 .bw ul { display: grid; align-content: center; gap: 12px; height: var(--bw-h); margin: 0; padding: 0; list-style: none; }
