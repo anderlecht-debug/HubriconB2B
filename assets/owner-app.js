@@ -658,8 +658,20 @@ async function madeMoved() {
   if (!still() || !await freshToday() || !still()) return false;
   if (businessNow() != null && await loadBusiness() !== 200) return false;
   if (!still()) return false;
-  const y = scrollY; keepPicture(draw); scrollTo({ top: y, behavior: "instant" });
+  const y = scrollY, back = gapsAsLeft(); keepPicture(draw); back(); scrollTo({ top: y, behavior: "instant" });
   return true;
+}
+/** What is missing scrolls in its own card, with the rest folded: drawn again by itself, it stands open and scrolled as it was. -> puts it back */
+function gapsAsLeft() {
+  const card = () => $("[data-missing]"), folds = (el) => [...(el?.querySelectorAll("details") ?? [])].map((d) => ({ d, key: `${d.closest("[data-gap-row]")?.dataset.gapRow ?? ""}/${d.className}` }));
+  const head = card()?.getBoundingClientRect().top ?? 0, first = card()?.scrollTop ? [...card().querySelectorAll("[data-gap-row]")].find((r) => r.getClientRects().length && r.getBoundingClientRect().bottom > head + 60) : null;
+  const id = first?.dataset.gapRow, off = first ? first.getBoundingClientRect().top - head : 0, open = new Set(folds(card()).filter((x) => x.d.open).map((x) => x.key));
+  const back = () => {
+    for (const { d, key } of folds(card())) if (open.has(key)) d.open = true;
+    const row = id && card()?.querySelector(`[data-gap-row="${CSS.escape(id)}"]`); if (row) card().scrollTop += row.getBoundingClientRect().top - card().getBoundingClientRect().top - off;
+  };
+  // the hand-overs that stood open are put back a frame later (assets/your-llm.js), and make the rows above taller again
+  return () => { back(); requestAnimationFrame(() => requestAnimationFrame(back)); };
 }
 let shownAt = location.href;   // the address of the screen drawn now
 // where each screen was left, so going back to a long list lands on the row it was left at (the newest 40 screens). A
