@@ -486,7 +486,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 
 - **In a piece** (`lib/built/sheet.js`, `lib/built/sheet_door.js`, `assets/made-sheet.js`): "Bring in a spreadsheet" beside a draft or one that
   is on takes a file, or lines pasted. What would be kept is shown line by line, with what can't be read and what is left out. One press keeps
-  it, in one save.
+  it, in one save. What is shown ticked is what that press does, and the button and the note after it say all of it: "Add 1 job and change 2". What stands
+  here because somebody typed it here, or another list brought it, is shown unticked and stays until it is ticked (`waits` in `lookAt`).
 - **A total its lines don't add up to** (`sumsOff` in `lib/built/sheet_lines.js`): the owner is told on the page that takes the sheet and when it is brought in, and their Claude in
   `software_sheets` and `software_check`: "Line 5 says 116 under Hours. The lines above it come to 103.5." Each total is held to the lines since the total before it, since any heading over
   it, and all of them; one that is a count or an average of them, or whose column has a box that can't be read, is let be.

@@ -39,4 +39,31 @@ export const SIX_B = [
       check("the rest of the gaps are still open, where they were being read", (await more.getAttribute("open")) != null && top > 0 && Math.abs((await place()) - was) < 4, `scrolled ${top}, the first one at ${was}, now ${await place()}, open: ${await more.getAttribute("open")}`);
     },
   },
+  {
+    surface: "app", name: "sheet-one-press", says: "a newer sheet brought into their software: what is ticked is what the one button does and says, before and after, and what somebody typed there since is shown unticked and stays",
+    widths: ["desktop"], world: { builder: true },
+    async go({ page, url, world, check, shot }) {
+      const until = untilOf(page), ai = assistant(await world.app.connect(url)), T = (means) => ({ type: "text", means }); await ai.start();
+      const files = { "manifest.json": JSON.stringify({ name: "Bench board", does: "Every job by the step it is at.", adds: [{ id: "bench_job", name: "Job", plural: "Jobs", means: "one job on a bench", key: "job", properties: { job: T("its number"), step: T("the step it is at"), bench: T("which bench it is on") } }], changes: [{ kind: "bench_job", may: ["add", "edit"], roles: [] }], open_to: [] }),
+        "index.html": "<main><div id=list></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "bench_job", sort: "job" }); kit.table("#list", { rows, columns: [{ name: "Job", of: "job" }, { name: "Step", of: "step" }, { name: "Bench", of: "bench" }], empty: "No jobs yet." }); } hub.changed(load); await load();` };
+      const wrote = await ai.use("software_write", { files }); check("the software is written", wrote.ok, wrote.says);
+      await page.goto(`${url}/#business`, { waitUntil: "load" }); await page.waitForSelector(".ow-app[data-room]");
+      const made = (body) => page.evaluate(async (m) => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: m }) }); return r.json(); }, { piece: "p1", n: 1, ...body });
+      await made({ do: "on" }); await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" });
+      const text = () => page.frameLocator(".md-box iframe").locator("body").innerText(), panel = page.locator(".md-sheet"), said = () => page.locator(".md-said").innerText();
+      const put = async (name, rows) => { await page.locator(".md-top").getByRole("button", { name: "Bring in a spreadsheet" }).click(); await panel.locator("input[type=file]").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(["Job,Step,Bench", ...rows].join("\n")) }); await panel.locator(".md-look").waitFor(); };
+      await until(async () => /No jobs yet/.test(await text())); await put("Board week 1.csv", ["B-1,Cutting,North", "B-2,Welding,South", "B-3,Welding,East", "B-4,Cutting,West"]); await panel.getByRole("button", { name: "Add 4 jobs" }).click(); await until(async () => /B-4/.test(await text()));
+      // somebody moves one in the software itself
+      const rows = (await made({ do: "read", asks: { kind: "bench_job", limit: 20 } })).read.rows, three = rows.find((r) => r.job === "B-3"); await made({ do: "save", ops: [{ do: "edit", kind: "bench_job", key: three.key, was: { step: "Welding" }, values: { step: "Painting" } }] });
+      await put("Board week 2.csv", ["B-1,Shipped,North", "B-2,Painting,South", "B-3,Testing,East", "B-4,Cutting,West", "B-5,Cutting,North"]);
+      const line = (job) => panel.locator("li", { hasText: `${job}: ` }).getByRole("checkbox"), main = () => panel.locator(".md-acts .ws-btn-1").first().innerText(); await atBoth(page, (w) => shot(`look-${w}`));
+      check("the two that differ are ticked, and the button says them with the new one", (await line("B-1").isChecked()) && (await line("B-2").isChecked()) && (await main()) === "Add 1 job and change 2", await panel.innerText());
+      check("the one moved here is shown, unticked, with why", !(await line("B-3").isChecked()) && /from Painting to Testing/.test(await panel.innerText()) && /stays unless you tick it/.test(await panel.innerText()), await panel.innerText());
+      await line("B-3").click(); check("ticked, the button counts it", await until(async () => (await main()) === "Add 1 job and change 3"), await main());
+      await line("B-3").click(); await until(async () => (await main()) === "Add 1 job and change 2"); await line("B-2").click(); check("one unticked, the button leaves it out", await until(async () => (await main()) === "Add 1 job and change 1"), await main());
+      await panel.locator('input[data-line="3"]').click(); await until(async () => (await main()) === "Add 1 job and change 2");
+      await panel.locator(".md-acts .ws-btn-1").first().click(); check("one press did all of it, and the note says all of it", await until(async () => /1 job added, 2 jobs changed\./.test(await said())), await said());
+      check("what was moved here is as it was left", await until(async () => /B-1\s+Shipped/.test(await text())) && /B-2\s+Painting/.test(await text()) && /B-3\s+Painting/.test(await text()) && /B-5/.test(await text()), await text()); await atBoth(page, (w) => shot(`kept-${w}`));
+    },
+  },
 ];

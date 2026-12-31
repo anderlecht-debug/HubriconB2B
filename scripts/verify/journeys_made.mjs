@@ -168,9 +168,8 @@ export const MADE = [
       check("the same sheet again has nothing to keep", await until(async () => /40 stops already here and the same/.test(await panel.innerText()) && /nothing here to keep/.test(await panel.innerText())), await panel.innerText());
       await panel.getByRole("button", { name: "Close" }).click(); await press("Bring in a spreadsheet"); await put("Stops week 24.xlsx", stopBook({ moved: true }));
       check("a day later: one more and one changed", await until(async () => /1 stop to add/.test(await panel.innerText()) && /1 stop already here with something different/.test(await panel.innerText())), await panel.innerText()); await both("again");
-      check("what is here already stays until they say so", (await panel.getByRole("button", { name: "Add 1 stop", exact: true }).count()) === 1 && !(await panel.getByLabel("Change this one").isChecked()), await panel.innerText());
-      await panel.getByLabel("Change this one").check();
-      await panel.getByRole("button", { name: "Add 1 stop and change 1" }).click(); check("both are in", await until(async () => /41 stops,/.test(await text())), await text());
+      check("what differs is shown ticked, and the one button says all that is ticked", (await panel.locator("li", { hasText: / from / }).getByRole("checkbox").first().isChecked()) && (await panel.getByRole("button", { name: "Add 1 stop and change 1", exact: true }).count()) === 1, await panel.innerText());
+      await panel.getByRole("button", { name: "Add 1 stop and change 1" }).click(); check("both are in, and it says both", await until(async () => /41 stops,/.test(await text())) && /1 stop added, 1 stop changed\./.test(await said()), await said());
       await page.locator(".md-said").getByRole("button", { name: "Take it back out" }).click(); check("one press takes that sheet back out", await until(async () => /40 stops,/.test(await text())), await page.locator("[data-made]").innerText());
       await press("Bring in a spreadsheet"); await panel.getByRole("button", { name: "Take it back out" }).first().click();
       check("and the one before it", await until(async () => /No stops yet/.test(await text())), await page.locator("[data-made]").innerText()); await both("out");
