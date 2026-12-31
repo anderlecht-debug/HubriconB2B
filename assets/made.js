@@ -303,9 +303,16 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
   async function awayLook() {
     last = performance.now(); due = false;
     if (root() || !builds()) return away();
-    const said = document.querySelector("[data-give-said]"), request = said?.closest("[data-give]")?.dataset.give, { status, data: d } = await api("POST", { made: { do: "look", piece: said ? "new" : "", ...(said ? { request, ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
+    // each hand-over that stands open waits for its own request, and is told only of what was written for that one
+    const gives = [...document.querySelectorAll("[data-give]")].filter((x) => x.querySelector("[data-give-said]")), { status, data: d } = await api("POST", { made: { do: "look", piece: gives.length ? "new" : "", ...(gives.length ? { requests: gives.map((x) => x.dataset.give), ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
     if (root() || status === 401 || status === 403 || status === 404) return;   // signed out, or it is not theirs: nothing here asks again
-    if (status === 200) { soon = d.soon === true; waits = said ? waits ?? d.since : null; if (said?.isConnected && d.piece) { wrote(request, d.piece); said.replaceChildren("Your LLM wrote it. ", h("a", { href: hash({ piece: d.piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); waits = null; } take(d.run); if (d.stands !== undefined && d.stands !== stands() && await moved(true)) return; }
+    if (status === 200) {
+      soon = d.soon === true; waits = gives.length ? waits ?? d.since : null;
+      for (const { request, piece } of d.wrote ?? []) for (const give of gives) if (give.isConnected && give.dataset.give === request) {
+        wrote(request, piece); const said = give.querySelector("[data-give-said]"); said.replaceChildren("Your LLM wrote it. ", h("a", { href: hash({ piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); said.removeAttribute("data-give-said");
+      }
+      take(d.run); if (d.stands !== undefined && d.stands !== stands() && await moved(true)) return;
+    }
     away();
   }
   /**
