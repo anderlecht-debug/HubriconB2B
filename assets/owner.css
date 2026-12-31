@@ -2068,13 +2068,13 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .om-all > .ws-scroll { max-height: none; }
 .om .ws-count a { white-space: nowrap; }
 /* beside the properties a long name takes a second line, so the figures after it stay on the page */
+.ws-table td.om-long { white-space: normal; min-width: 9em; }
+.ws-table.is-wide :is(th, td):not(:first-child) { padding-left: var(--s-2); }
+.ws-table.is-wide :is(th, td):not(:last-child) { padding-right: var(--s-2); }
 .om-panels .ws-table :is(tbody th, .om-name) { white-space: normal; min-width: 7em; }
 @media (max-width: 700px) {
   /* Today's table drops three columns on a phone; one of the map's that is not stacked keeps every one and scrolls sideways, the first staying narrow */
   .om .ws-table:not(.om-rows) :is(th, td):nth-child(n) { display: table-cell; white-space: nowrap; }
-.ws-table td.om-long { white-space: normal; min-width: 9em; }
-.ws-table.is-wide :is(th, td):not(:first-child) { padding-left: var(--s-2); }
-.ws-table.is-wide :is(th, td):not(:last-child) { padding-right: var(--s-2); }
   .om .ws-table:not(.om-rows) :is(th, td):first-child { white-space: normal; min-width: 9em; }
   .om .om-lineage .ws-table .om-what { white-space: normal; }
 }

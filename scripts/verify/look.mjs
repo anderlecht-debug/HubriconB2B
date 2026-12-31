@@ -51,6 +51,8 @@ export const flaws = (page) => page.evaluate(() => {
     if (/^(pre-wrap|break-spaces)$/.test(s.whiteSpace)) { const gap = cv.measureText(" ").width; for (const L of lines.slice(0, -1)) L.r -= gap; }
     // what a scrolling part has out of sight is not drawn
     for (let x = e; x && x !== document.body; x = x.parentElement) if (/auto|scroll/.test(st(x).overflowY + st(x).overflowX)) { const b = x.getBoundingClientRect(); for (let i = lines.length - 1; i >= 0; i--) if (lines[i].base > b.bottom || lines[i].t < b.top || lines[i].l > b.right || lines[i].r < b.left) lines.splice(i, 1); }
+    // nor is a line wholly under the foot of a part that hides what doesn't fit: the second row of buttons behind More
+    for (let x = e; x && x !== document.body; x = x.parentElement) if (/hidden|clip/.test(st(x).overflowY)) { const b = x.getBoundingClientRect(); for (let i = lines.length - 1; i >= 0; i--) if (lines[i].t > b.bottom) lines.splice(i, 1); }
     if (lines.length) words.push({ e, text, lines, size });
   }
   // the map: a name and its count inside their box
