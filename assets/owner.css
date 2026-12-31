@@ -530,9 +530,9 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .mm:not(.is-lit) .mm-w > svg path.is-more { opacity: 0; }
 .mm-w > svg path.is-stopped { stroke-dasharray: 6 4; }
 .mm-w > svg path.is-dearer { opacity: 0.55; }
-.mm-h { position: absolute; top: 0; display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); line-height: var(--l-14); color: var(--ink); text-decoration: none; white-space: nowrap; }
+.mm-h { position: absolute; top: 0; min-height: 36px; display: flex; align-items: center; gap: var(--s-2); font-size: var(--t-14); line-height: var(--l-14); color: var(--ink); text-decoration: none; }
 .mm-h > span:last-child { font-weight: var(--regular); color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.mm-h b { font-weight: var(--strong); overflow: hidden; text-overflow: ellipsis; }
+.mm-h b { font-weight: var(--strong); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mm-h > :not(b) { flex: none; }
 .mm-h:hover { color: var(--blue-ink); }
 .mm-n { position: absolute; box-sizing: border-box; display: grid; align-items: center; height: 56px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); text-align: left; text-decoration: none; cursor: pointer; }
