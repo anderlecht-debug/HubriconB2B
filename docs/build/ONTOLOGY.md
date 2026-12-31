@@ -331,7 +331,7 @@ Under it, "Everything on your map": the drawing of the kinds (Hagen, 2026-12-29:
 count. In the middle, a box for each kind that holds something and a line for each link in use, with the link's own word
 on it, laid out as work runs: customers on the left, what is sold between, items, then suppliers on the right. The
 business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
-the fewest boxes, and each word stands where it covers nothing (`lib/ontology_page.test.mjs` measures it). Pointing at a
+the fewest boxes, and each word stands where it covers nothing and no other line runs through it (`lib/ontology_page.test.mjs` measures it). Pointing at a
 box, or at a piece of software, lights what it is joined to (`lightMap` in `assets/owner-app.js`). Pressing one keeps it
 lit, quiets the rest and opens a panel under the drawing: a few of its things by name, its links in words, and the gaps
 about it (`picked`). A box with gaps about it carries a small mark with how many. What the owner's software keeps is on the
