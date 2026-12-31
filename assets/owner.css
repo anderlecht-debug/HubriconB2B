@@ -3313,9 +3313,10 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-warn { margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); font-size: var(--t-14); }
 .md-box iframe { display: block; width: 100%; min-height: max(480px, calc(100dvh - 186px)); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
 .md-stopped { margin: 0; padding: var(--s-6) 0 var(--s-3); font-size: var(--t-16); }
-/* where a run is made out of sight: laid out in full, so what is too wide shows, and never on the screen */
-.md-aside { position: fixed; top: 0; left: -20000px; visibility: hidden; }
-.md-aside iframe { display: block; height: 800px; border: 0; }
+/* where a run is made and never shown: laid out in full, so what is too wide shows. It stands within the window, each frame at its top left corner:
+   Chrome lets a frame outside the window have its timers once a second, and the checks then run out of time (built_alone.mjs measures it) */
+.md-aside { position: fixed; top: 0; left: 0; visibility: hidden; pointer-events: none; }
+.md-aside iframe { position: absolute; top: 0; left: 0; display: block; height: 800px; border: 0; }
 .md-ask { display: grid; gap: var(--s-3); max-width: 860px; padding: var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); font-size: var(--t-14); }
 /* Turn it on: what there is to read scrolls inside, and the button stays in sight under it. 40px is the bar, 48px the line that says whose it is */
 .md-ask:has(> .md-in) { display: flex; flex-direction: column; box-sizing: border-box; max-height: calc(100dvh - 40px - 48px - var(--s-6)); scroll-margin: 96px 0 var(--s-3); }

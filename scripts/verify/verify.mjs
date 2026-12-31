@@ -36,9 +36,11 @@ function playwright() {
 export const ONLY_HERE = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1 , EXCLUDE localhost";
 
 /** Chrome as this machine has it. args: more switches for it. lookups: names are looked up as anywhere, for a test that counts them (built_frame.mjs). */
-export async function openBrowser({ args = [], lookups = false } = {}) {
+// what a driven Chrome is told and an owner's isn't: never to slow a page or a frame nobody sees. slows: true leaves it as an owner has it
+const SLOWS = ["--disable-background-timer-throttling", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding"];
+export async function openBrowser({ args = [], lookups = false, slows = false } = {}) {
   const { chromium } = playwright(), found = CHROMES.find(existsSync);
-  return chromium.launch({ ...(found ? { executablePath: found } : {}), args: [...(lookups ? [] : [ONLY_HERE]), ...args, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
+  return chromium.launch({ ...(found ? { executablePath: found } : {}), ...(slows ? { ignoreDefaultArgs: SLOWS } : {}), args: [...(lookups ? [] : [ONLY_HERE]), ...args, ...(process.getuid?.() === 0 ? ["--no-sandbox"] : [])] });
 }
 
 /** The journeys these names mean: a surface, or surface/name. Throws on a name that means none. */

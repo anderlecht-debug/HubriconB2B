@@ -59,3 +59,15 @@ test("a page rests while nothing is being built, and looks often again once some
   looks = 0; await s.p.evaluate(() => { dispatchEvent(new Event("focus")); dispatchEvent(new Event("focus")); }); await wait(1500); assert.equal(looks, 1, "back from another window: it looks at once, and once");
   soon = true; await s.p.reload(); await s.frame.getByRole("cell", { name: "Van 7" }).waitFor(); assert.ok(await s.until(async () => looks >= 1, 6000), "a page just opened looks soon after"); looks = 0; await wait(7000); assert.ok(looks >= 3, `${looks} looks in seven seconds while something is built`); await s.close();
 });
+test("every check runs in Chrome as an owner has it, which slows a frame that stands outside the window", async () => {
+  const names = Array.from({ length: 6 }, (_, i) => `van ${i + 1} is put in and seen`), files = SERVICE("crane_service"), theirs = await openBrowser({ slows: true });
+  files["manifest.json"] = JSON.stringify({ ...JSON.parse(files["manifest.json"]), checks: names });
+  files["checks.js"] = names.map((n, i) => `check("${n}", async (t) => { for (const v of ["A", "B", "C"]) { await t.fill("Van", "Van ${i + 1}" + v); await t.press("Put it in"); } t.is((await hub.read({ kind: "crane_service" })).rows.length, 3, "vans"); t.sees("Van ${i + 1}C"); });`).join("\n");
+  try {
+    const p = await (await theirs.newContext({ viewport: { width: 1440, height: 900 } })).newPage(); await p.goto(`${url}/#built`); await wait(1500);
+    const { says } = await ai.use("software_check", { piece: /piece (p\d+)/.exec((await ai.use("software_write", { files })).says)[1] });
+    assert.match(says, /\nFINISHED, as far as a run can tell: nothing broke and every check ran/, says); assert.match(says, /6 of 6 passed/); assert.doesNotMatch(says, /What took longest/);
+    // it stands within the window and is never seen or pressed
+    const at = await p.evaluate(() => { const a = document.querySelector(".md-aside"), r = a.getBoundingClientRect(), c = getComputedStyle(a); return [r.left, r.top, c.visibility, c.pointerEvents, document.elementFromPoint(300, 300).closest(".md-aside") === null, document.documentElement.scrollWidth <= innerWidth]; }); assert.deepEqual(at, [0, 0, "hidden", "none", true, true]);
+  } finally { await theirs.close(); }
+});
