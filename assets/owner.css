@@ -948,6 +948,8 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .cn-acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-2); }
 .cn-home { display: grid; place-items: center; text-decoration: none; }
 .ow-app .st-row > .ow-said:empty { display: none; }
+/* what happened stands under the row, on a line of its own, and squeezes nothing in it */
+.ow-app .st-row > .ow-said { flex: 1 0 100%; }
 @media (max-width: 760px) {
   .lv-one > .ow-row { grid-column: 1; grid-row: auto; }
   .lv-box :is(input, textarea) { min-height: 44px; font-size: 16px; }
@@ -1410,6 +1412,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ow-app .wr-plates { gap: 0; border-top: 1px solid var(--rule); }
 .ow-app .wr-plate { padding: var(--s-2) 0; border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; }
 .ow-app .wr-plate:last-child { border-bottom: 0; }
+/* the last file's name goes under what the row says, never beside it, where the two would share one width */
+.ow-app .wr-plate > [data-sent] { flex: 1 0 100%; }
 .ow-app .wr-name { font: 500 var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; text-transform: lowercase; }
 .ow-app .wr-name::first-letter { text-transform: uppercase; }
 .ow-app .wr-said { font-size: var(--t-14); }
