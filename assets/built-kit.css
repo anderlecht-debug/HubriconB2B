@@ -72,6 +72,12 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-table.is-set:not(.is-tight) table { table-layout: fixed; }
 .k-table td.is-num + td:not(.is-num), .k-table th.is-num + th:not(.is-num) button { padding-left: var(--s-3); }
 .k-table td .k-btn { min-height: 28px; margin: -3px 0; }
+/* where a table is still wider than its room, what a row's last button does stays in sight, and the bar under it shows without being touched */
+.k-table td:last-child:has(> .k-btn) { position: sticky; right: 0; background: var(--paper-3); }
+.k-table tr.is-press:hover td:last-child:has(> .k-btn) { background: var(--paper); }
+.k-table::-webkit-scrollbar { height: 10px; }
+.k-table::-webkit-scrollbar-track { background: var(--paper); }
+.k-table::-webkit-scrollbar-thumb { background: var(--ink-4); border: 2px solid var(--paper); border-radius: 5px; }
 .k-table .has-tone > :first-child { padding-left: var(--s-3); }
 .k-table .is-late > :first-child { box-shadow: inset 3px 0 var(--ws-red); }
 .k-table .is-done > td { color: var(--ink-3); }

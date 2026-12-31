@@ -109,7 +109,9 @@ function table(el, { rows: every, columns, onOpen, empty, most = 200, find = fal
       h("tbody", {}, list.slice(0, shown).map(line)))),
     rows.length > shown ? h("p", { class: "k-more k-no-paper" }, `Showing ${number(shown)} of ${number(rows.length)}. `, button("Show more", () => { shown += most; draw(); })) : "");
     // shares of the width hold while each fits what stands in it: a figure over its neighbour is worse than two tables that don't line up
-    const t = set && box.querySelector(".k-table.is-set"); if (t && [...t.querySelectorAll(".is-num, .is-day")].some((c) => c.scrollWidth > c.clientWidth + 1)) t.classList.add("is-tight");
+    const t = set && box.querySelector(".k-table.is-set"); if (t) { const fit = () => { t.classList.remove("is-tight"); t.classList.toggle("is-tight", [...t.querySelectorAll(".is-num, .is-day, td:has(> .k-btn)")].some((c) => c.scrollWidth > c.clientWidth + 1)); }; fit();
+      // and again when the room changes: a sheet that opens beside it takes a third of it
+      let was = t.clientWidth; new ResizeObserver(() => { if (t.clientWidth !== was) { was = t.clientWidth; requestAnimationFrame(fit); /* in the frame after: a change made while sizes are told is an error of its own */ } }).observe(t); }
     if (rows.length > shown) box.querySelector("tbody")._rest = () => list.slice(shown).map(line);   // for paper, which leaves none out (assets/built-paper.js)
   };
   if (find) {
