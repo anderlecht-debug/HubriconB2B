@@ -106,6 +106,10 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   "On order", which alone could be the least they sell it for. "Value on hand" and "Total in stock" stay held back. The owner's software and their LLM go by the same rule. A kind named or titled by a figure is held back whole.
   Only the owner, or a manager who sees both, sets one up, changes one or takes one off the map (`lib/own_kind.js`), a manager
   only what the owner's files and software don't stand on, and the form says which numbers others won't see.
+- **Who changed a line** (`lib/line_changes.js`). A manager may change what a line of the business's own lists says, one the
+  owner sent included: that is their daily work. Each change is kept in `setup.line_changes` (the last 300) with who, from
+  what, to what and when. The owner alone reads it, on the line ("What was changed here") and on the list ("Changed by your
+  team"), and puts it back in one press, through the same checks as any edit, and only while the line still says it.
 - **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
