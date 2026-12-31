@@ -102,7 +102,8 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   meaning speaks of money is held back from anyone who does not see both, and so is a number nobody gave a unit. Give a
   number its unit ("hours") and it is open. A heading that says it counts things ("Qty", "How many", "Pieces left") is open
   without one, since the shop has to see how many to make; one that could stand over prices ("Qty 100", "Pcs") is not
-  (`countsThings`). The owner's software and their LLM go by the same rule. A kind named or titled by a figure is held back whole.
+  (`countsThings`). So is one that counts the shelf ("On hand", "In stock", "Reorder at"), and beside it "Min", "Max", "Par" or
+  "On order", which alone could be the least they sell it for. "Value on hand" and "Total in stock" stay held back. The owner's software and their LLM go by the same rule. A kind named or titled by a figure is held back whole.
   Only the owner, or a manager who sees both, sets one up, changes one or takes one off the map (`lib/own_kind.js`), a manager
   only what the owner's files and software don't stand on, and the form says which numbers others won't see.
 - **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
