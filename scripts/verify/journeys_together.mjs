@@ -21,7 +21,7 @@ export const toFolder = (page, key) => page.locator(`[data-td-folder="card:${key
 
 export const TOGETHER = [
   {
-    surface: "app", name: "file-through", says: "an owner sends this week's invoices and watches the file go through, then opens the same picture again and follows one new thing on it back to its line",
+    surface: "app", name: "file-through", world: { lists: true }, says: "an owner sends this week's invoices and watches the file go through, then opens the same picture again and follows one new thing on it back to its line",
     async go({ page, url, check, shot }) {
       const text = await nextFile(url, "invoices");
       await page.goto(`${url}/#home`, { waitUntil: "load" });
@@ -78,19 +78,22 @@ export const TOGETHER = [
     },
   },
   {
-    surface: "app", name: "follow-back", says: "an owner follows one thing on Today back to the lines of their own file, and from there forward to what that file changed",
+    surface: "app", name: "follow-back", says: "an owner follows one row of a list they keep back to the lines of their own file, and from there forward to what that file changed",
+    world: { lists: true },
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.waitForSelector(APP);
       await sendWatched(page, FILE, await nextFile(url, "invoices"));
       await page.goto(`${url}/#home`, { waitUntil: "load" });
+      await page.locator('[data-td-folder="list:Late on their usual"]').click();
+      await page.locator("[data-td-of] [data-td-row]").first().click();
       const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
       await page.locator("[data-td-row]").first().waitFor();
       await way.waitFor();
       await way.click();
       await page.locator("[data-wiring]").waitFor();
       const words = await page.locator(APP).innerText();
-      check("it is drawn from their files to Today", /Your files/.test(words) && /Needs you/.test(words) && /What Hubris watches for/.test(words), words.slice(0, 400));
+      check("it is drawn from their files to the list it is on, with no finding of Hubris's own between", /Your files/.test(words) && /Your lists\s+On (?:one|\d+) of them/.test(words) && !/Needs you|What Hubris watches for/.test(words), words.slice(0, 400));
       const lines = await page.locator(".mv-lines tbody tr").allInnerTexts();
       check("and stands on numbered lines of a file they sent", lines.length > 0 && lines.some((l) => /\.csv/.test(l) && /\d/.test(l)), lines.slice(0, 2).join(" | "));
       await shot("back", { fullPage: true });

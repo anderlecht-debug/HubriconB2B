@@ -134,6 +134,8 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
     const act = t.closest("[data-td-act]");
     if (act) { const r = row(); return void step(r, r.acts[Number(act.dataset.tdAct)].body); }
     if (t.closest("[data-td-undo]")) { const r = row(); return void step(r, r.done.undo); }
+    // Cancel beside a row's boxes puts them back as they were
+    if (t.closest("[data-bs-shut]")) return void t.closest("form").reset();
     const tr = t.closest("[data-td-of]");
     if (tr && !t.closest("a, input, label")) open(tr.dataset.tdOf, $("[data-td-row]", tr));
   });

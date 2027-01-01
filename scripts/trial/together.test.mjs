@@ -72,12 +72,12 @@ test("one half read says how much was left out and why, and counts only what was
   assert.ok(stage(r, "read").left.some((l) => /no date/.test(l)));
 });
 
-test("anything on Today is followed back to the lines of the file it came from", async () => {
-  const { data: { view } } = await owner.get(""), gap = view.gaps.find((g) => g.on), html = await owner.screen({ thing: gap.on.thing, key: gap.on.key, trail: "1" });
-  assert.ok(html.includes("Needs you") && html.includes("data-wiring"), "the drawing, on to Today");
+test("a row of any list they keep is followed back to the lines of the file it came from", async () => {
+  const { data: { view } } = await owner.get(""), { page } = view.yours.lists.flatMap((l) => l.rows).find((r) => /thing=customer/.test(r.page)), html = await owner.screen({ ...Object.fromEntries(new URLSearchParams(page.split("?")[1])), trail: "1" });
+  assert.ok(/On (?:one|\d+) of them/.test(html) && html.includes("data-wiring"), "the drawing, on to where they see it");
   assert.match(html, /sales\.csv|MADE-UP-invoices-this-week\.csv/);
   assert.match(html, /<td[^>]*>[\d,]+<\/td>|line [\d,]+/);
-  assert.ok(html.includes("What Hubris watches for"));
+  assert.ok(!/Needs you|What Hubris watches for/.test(html), "and no finding of Hubris's own stands between (off every screen since 2026-12-31)");
 });
 
 test("a warehouse hand and a salesperson see the same file only as far as their seat goes", async () => {
