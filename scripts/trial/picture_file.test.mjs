@@ -36,7 +36,7 @@ test("a file with no numbers is asked about once: yes takes the place of its day
   assert.equal((await co.file("feb again.csv", NOW, { whole: "yes" })).status, 200);
   assert.deepEqual(await co.bought(), ["Ash Mill 02-02 Bolt 100", "Bay Cab 02-09 Nut 80", "Dell Works 02-20 Nut 90", "Dell Works 02-23 Bolt 20", "Ash Mill 02-27 Nut 30", "Ash Mill 03-02 Pin 60"]);
   const page = await co.page("moved=last");
-  for (const said of [/COLE FAB/, /\$50\.00/, /\$70\.00/, /\$80\.00/]) assert.match(page, said);
+  for (const said of [/Cole Fab/, /\$50\.00/, /\$70\.00/, /\$80\.00/]) assert.match(page, said);
   // the wrong answer is taken back with the file: every line is here again
   assert.equal((await co.post({ take_out: { kind: "bills" } })).status, 200);
   assert.equal((await co.bought()).length, 5);
@@ -84,7 +84,7 @@ test("the question stays on that supplier's page until it is answered, one press
   assert.deepEqual([await on(mill), await on(at("Bay Cab")), await on("moved=last")], [true, false, true]);
   const before = await spent(), one = await said(co, r, "one");
   assert.equal(one.status, 200);
-  assert.match(one.data.said, /^One bill: ASH MILL, \$40\.00 on Feb 28, 2026\. \$30\.00 on Feb 27, 2026 no longer counts\.$/);
+  assert.match(one.data.said, /^One bill: Ash Mill, \$40\.00 on Feb 28, 2026\. \$30\.00 on Feb 27, 2026 no longer counts\.$/);
   assert.deepEqual([await spent(), await on(mill)], [before - 3000, false]);
   assert.equal((await said(co, r, "two")).status, 409, "answered already");
   assert.equal((await said(co, r, "undo")).status, 200);

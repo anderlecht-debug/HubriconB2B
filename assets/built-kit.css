@@ -87,6 +87,7 @@ button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }
 .k-table th[aria-sort="descending"] button::after { content: " \2193"; }
 .k-table td { padding: var(--s-2) var(--s-3) var(--s-2) 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .k-table td { overflow-wrap: break-word; }
+.k-table.is-measured td:not(.is-long) { overflow-wrap: normal; }   /* while its columns are measured, a word too wide for its own says so */
 .k-table td.is-long { overflow-wrap: anywhere; }
 .k-table .is-day { white-space: nowrap; }
 .k-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

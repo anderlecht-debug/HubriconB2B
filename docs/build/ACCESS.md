@@ -112,6 +112,10 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   owner sent included: that is their daily work. Each change is kept in `setup.line_changes` (the last 300) with who, from
   what, to what and when. The owner alone reads it, on the line ("What was changed here") and on the list ("Changed by your
   team"), and puts it back in one press, through the same checks as any edit, and only while the line still says it.
+- **Taking out what was logged** (`lib/lines_out.js`): a job, a quote, an agreed price, a material, what a customer said or a wrong bill, entered by mistake. Whoever may
+  log one may take one out, whoever logged it, since the office tidies up its own and the owner's alike. It waits whole in `setup.taken_out`, a quote with its lines. The
+  owner reads who took it out, for a week on the map and always on the page of its kind, and puts it back; anybody else puts back only what they took out themselves. Its number is
+  never given to another.
 - **A trend follows what it counts** (`lib/trend.js`): a customer's is a price, a supplier's a cost, an item's open to
   everyone in units and a price where it is counted in dollars. It is read on the whole map, then shown or left out.
 - **A line worth a look follows its file** (`lib/odd.js`): a customer's is made of prices, a supplier's of costs. It is
