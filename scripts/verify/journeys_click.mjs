@@ -8,6 +8,7 @@
 import { BACK, DOCS, appOf as llmApp, standIn } from "../../lib/connect_fakes.mjs";
 import { EXAMPLES } from "../../lib/mcp/build_guide.js";
 import { assistant } from "../trial/connector.mjs";
+import { handKept } from "../trial/hand_kept.mjs";
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }];
 /** What a screen that offered a list of ours used to say. */
@@ -80,10 +81,24 @@ async function claudePage(page, world) {
   await page.context().route("https://claude.ai/**", (r) => { if (r.request().url().startsWith(BACK)) back.push(new URL(r.request().url())); return r.fulfill({ contentType: "text/html", body: "<!doctype html><html lang=en><title>A stand-in</title><p>A stand-in for Claude's page.</p></html>" }); });
   return back;
 }
+/** A list the shop keeps by hand, naming customers of theirs, two of its lines past the day they were due back: what is missing once it is in (docs/build/GAPS.md). */
+const GAUGES = "Gauge no,Customer,Went out,Due back,Came back\nG-1,Calloway Precision,2026-03-02,2026-03-16,2026-03-15\nG-2,Thistle Precision,2026-04-06,2026-04-20,\nG-3,Calloway Precision,2026-04-09,2026-04-23,\nG-4,Thistle Precision,2026-05-01,2026-05-08,2026-05-08\n";
+const GAP = "tracked by hand on MADE-UP-gauges.csv";
+/** Three more lists kept by hand, so each place that has Build it has one of its own to press. */
+const MORE = [
+  ["MADE-UP-skids.csv", "Skid no,Customer,Started,Promised,Finished\nK-1,Calloway Precision,2026-03-02,2026-03-16,2026-03-15\nK-2,Thistle Precision,2026-04-06,2026-04-20,\nK-3,Calloway Precision,2026-04-09,2026-04-23,\n"],
+  ["MADE-UP-permits.csv", "Permit no,Customer,Asked for,Due by,Granted\nP-1,Calloway Precision,2026-03-02,2026-03-16,2026-03-15\nP-2,Thistle Precision,2026-04-06,2026-04-20,\nP-3,Calloway Precision,2026-04-09,2026-04-23,\n"],
+  ["MADE-UP-molds.csv", "Mold no,Customer,Sent out,Due back,Came back\nM-1,Calloway Precision,2026-03-02,2026-03-16,2026-03-15\nM-2,Thistle Precision,2026-04-06,2026-04-20,\nM-3,Calloway Precision,2026-04-09,2026-04-23,\n"],
+];
+async function listIn(page, name, text) {
+  await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+  await page.locator("[data-missing] [data-gap-row]", { hasText: `by hand on ${name}` }).first().waitFor({ state: "attached" });
+}
+const gaugesIn = (page) => listIn(page, "MADE-UP-gauges.csv", GAUGES);
 async function firstFile(page, url) {
   await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
   await page.locator("input[data-upload]").first().setInputFiles({ name: "MADE-UP-invoices.csv", mimeType: "text/csv", buffer: Buffer.from(await (await fetch(`${url}/files/invoices.csv`)).text()) });
-  await graph(page).waitFor();
+  await graph(page).waitFor(); await gaugesIn(page);
 }
 
 export const clickJourneys = ({ intuitPage }) => [
@@ -115,7 +130,7 @@ export const clickJourneys = ({ intuitPage }) => [
     },
   },
   {
-    surface: "app", name: "click-file", says: "a new client drops one file, and the map of their own business is the next thing on the screen, with what is missing under it",
+    surface: "app", name: "click-file", says: "a new client drops one file, and the map of their own business is the next thing on the screen; a sales export alone claims nothing is missing and asks, and a list kept by hand is what is missing once it is in",
     world: { fresh: true },
     async go({ page, url, check, shot }) {
       await page.goto(url, { waitUntil: "load" });
@@ -129,24 +144,28 @@ export const clickJourneys = ({ intuitPage }) => [
       await graph(page).waitFor();
       const took = ((Date.now() - from) / 1000).toFixed(1);
       console.log(`     from the file dropped to the map: ${took} s`);
-      const said = await wordsOf(page), rows = page.locator("[data-missing] [data-gap-row]");
+      const alone = await wordsOf(page), rows = page.locator("[data-missing] [data-gap-row]");
+      check("from a sales export alone nothing is claimed, and it asks what they still do by hand", (await rows.count()) === 0 && /by hand/i.test(await page.locator("[data-missing]").innerText()), alone);
+      await mapSeen(page, { check, shot, name: "map" });
+      await gaugesIn(page);
+      const said = await wordsOf(page);
       check("what is missing is under the map, each with Build it", (await rows.count()) > 0 && (await page.locator("[data-missing] [data-gap-build]").allInnerTexts()).filter(Boolean).every((t) => t === "Build it"), said);
       check("each button says which it is, to somebody who hears the page", (await page.locator("[data-missing] [data-gap-build]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label")))).every((t) => /^Build it: .{5,}/.test(t)), "no name");
       check("one button on the screen is filled", (await filled(page)).length === 1, (await filled(page)).join("|"));
       check("no list is offered", !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
       check("no dash, no exclamation mark", !RULES.test(said), said.match(RULES)?.[0]);
-      await mapSeen(page, { check, shot, name: "map" });
       await shot("whole", { fullPage: true });
       // the map is theirs to open before anything else is: a box on it, one customer, and back
-      const { panel, gaps } = await boxPicked(page, "customer", { check, shot, name: "picked" });
-      check("some of what is missing is about their customers", gaps > 0, await panel.innerText());
+      const own = await page.locator(".om-node", { has: page.locator(".om-node-g") }).first().getAttribute("data-k");
+      const { panel, gaps } = await boxPicked(page, own, { check, shot, name: "picked" });
+      check("what is missing is about the list they keep by hand, and no mark stands on their customers", gaps === 1 && own !== "customer" && !(await page.locator('.om-node[data-k="customer"] .om-node-g').count()), await panel.innerText());
       await panel.locator("[data-pick-gap]").first().click();
       await page.waitForTimeout(900); // the page glides there
       check("one of them pressed leads to its Build it", await page.evaluate(() => document.activeElement.matches("[data-gap-build]")) && await inSight(page.locator("[data-gap-build]:focus")), "not there");
       await page.keyboard.press("Escape");
       check("Escape puts it away", !(await panel.isVisible()) && !(await page.locator(".om-graph.om-on").count()), "still lit");
       await page.locator('.om-node[data-k="customer"]').click();
-      await panel.getByRole("link", { name: /^Open/ }).click();
+      await page.locator('.om-pick[data-pick="customer"]').getByRole("link", { name: /^Open/ }).click();
       await page.locator("[data-room=business] .ws-table tbody a").first().click();
       await page.waitForFunction(() => /key=/.test(location.hash) && document.querySelector(".om-thing-h"));
       check("a box on the map opens, and a customer in it", /Order/.test(await wordsOf(page)), (await wordsOf(page)).slice(0, 400));
@@ -251,6 +270,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await noted(page);
       const until = async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
       await page.goto(url, { waitUntil: "load" }); await firstFile(page, url);
+      for (const [name, text] of MORE) await listIn(page, name, text);
       let loads = 0; page.on("load", () => { loads += 1; });
       const row = page.locator("[data-missing] [data-gap-row]").first(), title = await row.locator("h3").first().innerText(), mine = page.locator("[data-gap-row]", { hasText: title }).first();
       await row.locator("[data-gap-build]").click(); await row.locator("[data-mcp-open]").click();
@@ -340,7 +360,8 @@ export const clickJourneys = ({ intuitPage }) => [
       const none = (what, said) => check(`${what} offers no list`, !READY_MADE.test(said), said.match(READY_MADE)?.[0]);
       none("Today", await text("home"));
       const today = page.locator("[data-tp-right] [data-gap-build]");
-      await page.locator("[data-td-row]").first().click();
+      { const { store, id } = world.app, had = await store.inputs(id); await store.putInput(id, "setup", { rows: handKept(had.setup, { rows: had.rows, bills: had.bills, name: "MADE-UP-gauges.csv", text: GAUGES }), at: new Date().toISOString() }); await text("home"); }
+      await page.locator("[data-td-row]", { hasText: GAP }).click();
       await today.waitFor();
       check("a gap on Today has Build it, and says which", (await today.innerText()) === "Build it" && /^Build it: ./.test(await today.getAttribute("aria-label")), await today.innerText());
       await atBoth(page, (w) => shot(`today-${w}`));
@@ -349,12 +370,7 @@ export const clickJourneys = ({ intuitPage }) => [
         const at = await page.evaluate(() => { const p = document.querySelector("[data-tp-right]"), b = [...p.querySelectorAll(".ow-yes, .ws-btn-1")].filter((x) => x.checkVisibility()), f = p.querySelector(".td-facts"); return { filled: b.map((x) => x.textContent), top: p.scrollTop, cut: p.scrollWidth > p.clientWidth + 1, facts: f.getBoundingClientRect().bottom <= b[0].getBoundingClientRect().top }; });
         check(`at ${width}x${height} the facts, then Build it, the one filled button, with no scroll and nothing cut off`, at.filled.join() === "Build it" && at.top === 0 && !at.cut && at.facts && await inSight(today), JSON.stringify(at));
       }
-      const hand = page.locator("[data-td-hand]");
-      check("what they can do by hand is closed under it", !(await hand.locator("textarea").first().isVisible()), await hand.innerText());
-      await hand.locator("> summary").click();
-      check("one press opens it, with nothing filled in it", await hand.locator("textarea").first().isVisible() && (await hand.locator(".ow-yes, .ws-btn-1").count()) === 0, await hand.innerText());
-      await atBoth(page, (w) => shot(`today-hand-${w}`));
-      await hand.locator("> summary").click();
+      check("no note to write, no customer to chase beside it", !(await page.locator("[data-tp-right] :is([data-td-hand], [data-td-press], textarea)").count()), await page.locator("[data-tp-right]").innerText());
       await today.click();
       await page.locator("[data-tp-right] [data-give]").waitFor();
       await shot("today-pressed");

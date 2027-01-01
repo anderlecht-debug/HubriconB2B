@@ -264,7 +264,8 @@ the orders to a bar (`docs/build/PROVING.md`). What is left silent is mostly wha
 since the last bill, goods in that are not billed yet, a season last year's lines hardly show, and an item within a day or
 two of its reorder point, where a small difference in how long a supplier takes is the difference between an order and none.
 
-**Statements.** Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
+**Statements.** Not made on any screen since 2026-12-31: they chase a customer for money, which is not the offer (`docs/build/GAPS.md`). The code and
+its tests are kept. Every open invoice of that customer, with what is left to pay on each. A part payment is taken off, and so
 is a credit still open. How many days late each is, and what is past due in all, are counted to the last day the files
 speak for, as on the screen, and the page names that day. Where two customers' invoices share a number, what is left goes to the one of the same amount, and to neither
 when that does not tell them apart. A credit the files say nothing of is named on the screen and not taken off. One

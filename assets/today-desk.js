@@ -1,18 +1,15 @@
 /**
- * Today in the browser (lib/today_screen.js, docs/build/HANDS.md): which folder and row are open, what is ticked, moved and typed and not
- * kept yet, and each press, which the server keeps and answers with Today as it now stands (lib/today_press.js).
+ * Today in the browser (lib/today_screen.js, docs/build/HANDS.md): which folder and row are open, and each press, which the server keeps and answers with Today as it now stands (lib/today_press.js).
  *
  *   mountDesk({ api, view, took, showSignin, reminded })
  *        view()       the view as the app has it; took(next)  the app takes the one an answer brought
  *        reminded()   asks again for what the reminders of software their own Claude wrote hold
  *     -> { state(), ready(phone), drawn() }   the state lib/owner_page.js draws from; ready before a whole drawing, drawn after it
  *
- * What is typed or moved is this page's until it is kept, so a press that didn't go through loses none of it. No press is
- * ever dropped: made while another is being kept, it waits its turn, and until then its own buttons say they are taken. One
+ * No press is ever dropped: made while another is being kept, it waits its turn, and until then its own buttons say they are taken. One
  * whose answer never came back is asked about, so what is said of it is what stands.
  */
-import { mailOf, priceIn, priceNow, priceSaid, startOf } from "/lib/today_panes.js";
-import { freshState, rowsOf, settle, todayParts } from "/lib/today_screen.js";
+import { freshState, settle, todayParts } from "/lib/today_screen.js";
 import { todayAct, todayFiles, todayFolders } from "/lib/owner_page.js";
 import { closeThing, mountThreePart, onPhone, openThing } from "/assets/three-part.js";
 
@@ -34,14 +31,13 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
   function paint(parts = ["left", "middle", "right"], said = null) {
     const f = frame();
     if (!f) return;
-    const p = todayParts(view(), st, opts()), on = document.activeElement, key = on?.id ? `#${CSS.escape(on.id)}` : ["data-td-folder", "data-td-kind", "data-td-tick", "data-td-inv", "data-td-note"].map((a) => on?.getAttribute?.(a) != null && `[${a}="${CSS.escape(on.getAttribute(a))}"]`).find(Boolean);
-    const caret = on?.matches?.("[data-td-note]") ? [on.selectionStart, on.selectionEnd] : null;
+    const p = todayParts(view(), st, opts()), on = document.activeElement, key = on?.id ? `#${CSS.escape(on.id)}` : on?.getAttribute?.("data-td-folder") != null ? `[data-td-folder="${CSS.escape(on.getAttribute("data-td-folder"))}"]` : null;
     const across = () => f.querySelectorAll("[data-tp-left], [data-tp-left] .tp-f, .td-folds"), wide = [...across()].map((x) => x.scrollLeft);
     for (const k of parts) { const at = $(`[data-tp-${k}]`, f), top = at?.scrollTop ?? 0; if (at) { at.innerHTML = p[k]; at.scrollTop = top; } }
     // on a phone the folders are rows that move sideways: they stay where they were pushed to
     if (parts.includes("left")) [...across()].forEach((x, i) => { x.scrollLeft = wide[i] ?? 0; });
     f.querySelector(".tp").classList.toggle("no-right", !p.right);
-    if (key && on !== document.activeElement) { const now = $(key, f); now?.focus({ preventScroll: true }); if (caret) now?.setSelectionRange?.(...caret); }
+    if (key && on !== document.activeElement) { const now = $(key, f); now?.focus({ preventScroll: true }); }
     hold();
     if (said != null) say(said);
   }
@@ -56,9 +52,9 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
 
   /** The buttons of a row whose press is on its way can't be pressed again; every other row's can. */
   function hold() {
-    const f = frame(), mine = going.some((g) => g.row === st.open), many = going.some((g) => g.many);
-    for (const b of f?.querySelectorAll("[data-tp-right] :is(button, summary, input[type=date]), [data-td-done]") ?? []) {
-      const on = b.matches("[data-td-done]") ? many : mine && !b.matches("[data-tp-back]");
+    const f = frame(), mine = going.some((g) => g.row === st.open);
+    for (const b of f?.querySelectorAll("[data-tp-right] button") ?? []) {
+      const on = mine && !b.matches("[data-tp-back]");
       if (on && !b.disabled) { b.disabled = true; b.dataset.held = ""; } else if (!on && b.dataset.held != null) { b.disabled = false; delete b.dataset.held; }
     }
   }
@@ -66,7 +62,7 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
   function press(body, how = {}) {
     const key = JSON.stringify(body), had = going.find((g) => g.key === key);
     if (had) return had.sent;
-    const many = Array.isArray(body.press?.gap), g = { key, row: st.open, many, name: many ? namesOf(body.press.gap) : row()?.name ?? "", folder: st.folder };
+    const g = { key, row: st.open, name: row()?.name ?? "", folder: st.folder };
     going.push(g);
     say(going.length > 1 ? "Kept next, after the one before it." : "Keeping it.");
     hold();
@@ -74,10 +70,9 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
     g.sent = line = line.then(() => send(body, key, how, done, g)).catch(() => { done(); failed(g, FAIL); return false; });
     return g.sent;
   }
-  const namesOf = (ids) => { const all = [...(view().gaps ?? []), ...(view().restGaps ?? [])].filter((x) => ids.includes(x.id)).map((x) => x.on.title); return `${all.slice(0, 2).join(" and ")}${all.length > 2 ? ` and ${all.length - 2} more` : ""}`; };
   /** Said by name at the top of the list, and it stays until it is read or that press goes through (lib/today_screen.js failedList). */
   function failed(g, words) {
-    st.failed = [...st.failed.filter((f) => f.key !== g.row + g.name), { key: g.row + g.name, id: g.many ? null : g.row, name: g.name, say: words, folder: g.folder }];
+    st.failed = [...st.failed.filter((f) => f.key !== g.row + g.name), { key: g.row + g.name, id: g.row, name: g.name, say: words, folder: g.folder }];
     paint(["middle"]);
     say(g.name ? `${g.name}. ${words}` : words, true);
   }
@@ -122,108 +117,32 @@ export function mountDesk({ api, view, took, showSignin, reminded = async () => 
     const back = Boolean(r.done), ok = await press(body.made ? body : { software: { ...body.software, today: view().calendar } }, { soft: (said, undo) => { if (back) delete st.did[r.id]; else st.did[r.id] = { row: r, said, undo: undo ? (body.made ? { made: undo } : { software: undo }) : null }; } });
     return ok;
   }
-  const at = (r, more) => ({ press: { ...r.press, ...more } });
-
-  // what they can do by hand stays open where they opened it, however often the panel is drawn again
-  document.addEventListener("toggle", (e) => { if (e.target.matches?.("[data-td-hand]") && st.open) (st.hand ??= {})[st.open] = e.target.open; }, true);
   document.addEventListener("click", async (e) => {
     const t = e.target, f = t.closest?.('[data-tp="today"]');
     if (!f) return;
     const folder = t.closest("[data-td-folder]");
     if (folder) {
-      Object.assign(st, { folder: folder.dataset.tdFolder, open: null, ticked: [], kinds: [] });
+      Object.assign(st, { folder: folder.dataset.tdFolder, open: null });
       settle(view(), st, { phone: onPhone() });
       paint(undefined, "");
       $("[data-tp-middle]", f).scrollTop = 0;
       return;
     }
-    if (t.closest("[data-td-tick]")) return;
     const see = t.closest("[data-td-see]"), read = t.closest("[data-td-read]");
-    if (see) { const f1 = st.failed[Number(see.dataset.tdSee)]; Object.assign(st, { folder: f1.folder, open: f1.id, kinds: [] }); settle(view(), st, { phone: onPhone() }); paint(undefined, ""); return void openThing(f, see); }
+    if (see) { const f1 = st.failed[Number(see.dataset.tdSee)]; Object.assign(st, { folder: f1.folder, open: f1.id }); settle(view(), st, { phone: onPhone() }); paint(undefined, ""); return void openThing(f, see); }
     if (read) { st.failed = st.failed.filter((_, i) => i !== Number(read.dataset.tdRead)); return paint(["middle"], ""); }
-    const press1 = t.closest("[data-td-press]");
-    if (press1) return void press(at(row(), JSON.parse(press1.dataset.tdPress)));
     const act = t.closest("[data-td-act]");
     if (act) { const r = row(); return void step(r, r.acts[Number(act.dataset.tdAct)].body); }
-    if (t.closest("[data-td-undo]")) { const r = row(); if (r.pane === "app") return void step(r, r.done.undo); return void press(r.done.undo ?? at(r, { do: "undo" })); }
-    if (t.closest("[data-td-use]")) {
-      const r = row(), read = r.work.items.map((p) => ({ key: p.key, ...priceIn(r, st, p), sure: Boolean(st.sure?.[r.id]?.includes(p.key)) }));
-      // nothing is kept while one of the boxes holds no price: it says which, and what to type
-      if (read.some((p) => p.say)) return void $("[data-td-typed][aria-invalid]", f)?.focus();
-      if (await press(at(r, { do: "price", prices: read.map(({ key, price, sure }) => ({ key, price, ...(sure ? { sure } : {}) })) }))) { delete st.prices[r.id]; delete st.typed[r.id]; delete st.sure?.[r.id]; }
-      return;
-    }
-    if (t.closest("[data-td-done]")) { const ids = st.ticked.length ? st.ticked : st.open ? [st.open] : []; if (ids.length) { const ok = await press({ press: { gap: ids, do: "done" } }); if (ok) { st.ticked = []; paint(["left", "middle"]); } } return; }
-    if (t.closest("[data-td-sure]")) { const box = t.closest("[data-td-price]"), r = row(), p = itemOf(box), x = priceIn(r, st, p).price; st.sure = { ...st.sure, [r.id]: [...(st.sure?.[r.id] ?? []), p.key] }; return move(box, x); }
-    if (t.closest("[data-td-all]")) { st.all = true; return paint(["left", "middle"]); }
-    if (t.closest("[data-td-anyway]")) { st.anyway[row().id] = true; return paint(["right"]); }
-    const nudge = t.closest("[data-td-step]");
-    if (nudge) { const box = nudge.closest("[data-td-price]"), now = priceAt(box); return move(box, Math.round((now + Number(nudge.dataset.tdStep)) * 100) / 100); }
-    if (t.closest("[data-td-copy]")) return void copy($("[data-td-note]", f).value);
-    const mail = t.closest("[data-td-mail]");
-    if (mail && !mailNow().whole) return void copy($("[data-td-note]", f).value);
+    if (t.closest("[data-td-undo]")) { const r = row(); return void step(r, r.done.undo); }
+    // Cancel beside a row's boxes puts them back as they were
+    if (t.closest("[data-bs-shut]")) return void t.closest("form").reset();
     const tr = t.closest("[data-td-of]");
     if (tr && !t.closest("a, input, label")) open(tr.dataset.tdOf, $("[data-td-row]", tr));
   });
 
-  // ── the note ──
-  const mailNow = () => { const r = row(); return mailOf(r.work.to, { subject: r.work.note.subject, body: $("[data-td-note]").value }); };
-  const noteSaid = (t) => { const p = $("[data-td-note-said]"); if (p) p.textContent = t; };
-  async function copy(words) {
-    try { await navigator.clipboard.writeText(words); noteSaid("Copied."); } catch { $("[data-td-note]").select(); noteSaid("Press Copy on your keyboard: the words are picked."); }
-  }
-
-  // ── a price, moved ──
-  const itemOf = (box) => row().work.items.find((p) => p.key === box.dataset.tdPrice), priceAt = (box) => { const r = row(), p = itemOf(box); return st.prices[r.id]?.[p.key] ?? startOf(p); };
-  /** Is every price on this row one that can be kept? The button says so, and each box says what is wrong with its own. */
-  function check(box) {
-    const r = row(), p = itemOf(box), got = priceIn(r, st, p), typed = $("[data-td-typed]", box);
-    $("[data-td-bad]", box).innerHTML = priceSaid(got);
-    $("[data-td-pic]", box).hidden = Boolean(got.say);
-    if (got.say) typed.setAttribute("aria-invalid", "true"); else typed.removeAttribute("aria-invalid");
-    const use = $("[data-td-use]");
-    if (use && use.dataset.held == null) use.disabled = r.work.items.some((x) => priceIn(r, st, x).say);
-    return got;
-  }
-  function move(box, x, from = null) {
-    const r = row(), p = itemOf(box), slide = $("[data-td-slide]", box), typed = $("[data-td-typed]", box);
-    // under a cent is no price: the buttons stop there
-    x = Math.max(0.01, x);
-    if (st.typed[r.id]) delete st.typed[r.id][p.key];
-    st.prices[r.id] = { ...st.prices[r.id], [p.key]: x };
-    if (from !== slide) slide.value = x;
-    if (from !== typed) typed.value = x.toFixed(2);
-    $("[data-td-pic]", box).innerHTML = priceNow(p, x);
-    check(box);
-  }
-  /** What is typed stays as it was typed, and is a price only once it reads as one. */
-  function type(box, t) {
-    const r = row(), p = itemOf(box);
-    st.typed[r.id] = { ...st.typed[r.id], [p.key]: t.value };
-    if (st.sure?.[r.id]) st.sure[r.id] = st.sure[r.id].filter((k) => k !== p.key);
-    const got = check(box);
-    if (!got.say) move(box, got.price, t);
-  }
-  document.addEventListener("input", (e) => {
-    const t = e.target;
-    if (!t.closest?.('[data-tp="today"]')) return;
-    if (t.matches("[data-td-slide]")) return move(t.closest("[data-td-price]"), Number(t.value), t);
-    if (t.matches("[data-td-typed]")) return type(t.closest("[data-td-price]"), t);
-    if (t.matches("[data-td-note]")) { st.notes[row().id] = t.value; const m = mailNow(); $("[data-td-mail]").href = m.href; noteSaid(m.whole ? "" : "This note is too long to open in an email. Copy it, then paste it in."); }
-  });
-  document.addEventListener("change", (e) => {
-    const t = e.target;
-    if (!t.closest?.('[data-tp="today"]')) return;
-    if (t.matches("[data-td-tick]")) { st.ticked = t.checked ? [...st.ticked, t.dataset.tdTick] : st.ticked.filter((x) => x !== t.dataset.tdTick); return paint(["middle"]); }
-    if (t.matches("[data-td-kind]")) { st.kinds = t.checked ? [...st.kinds, t.dataset.tdKind] : st.kinds.filter((x) => x !== t.dataset.tdKind); if (!rowsOf(view(), st).some((r) => r.id === st.open)) st.open = onPhone() ? null : rowsOf(view(), st)[0]?.id ?? null; return paint(); }
-    if (t.matches("[data-td-inv]")) { const id = row().id, off = st.off[id] ?? []; st.off[id] = t.checked ? off.filter((x) => x !== t.dataset.tdInv) : [...off, t.dataset.tdInv]; paint(["right"]); if (st.notes[id] != null) noteSaid("You changed this note by hand, so it stays as you left it."); return; }
-    if (t.matches("[data-td-until]") && t.value) return void press(at(row(), { do: "until", day: t.value }));
-  });
   document.addEventListener("submit", async (e) => {
     const f = e.target;
     if (!f.closest?.('[data-tp="today"]')) return;
-    if (f.matches("[data-td-day]")) { e.preventDefault(); return void press(at(row(), { do: "coming", day: f.elements.day.value })); }
-    if (f.matches("[data-td-later]")) { e.preventDefault(); return void press(at(row(), { do: "until", day: f.elements.day.value })); }
     // the work Build does on a row of a kept list (lib/row_work.js), kept the same way
     if (f.matches("[data-bs-row]")) { e.preventDefault(); e.stopImmediatePropagation(); const r = row(); return void press({ build: { do: "row", list: r.list, kind: r.thing.kind, key: r.thing.key, args: Object.fromEntries(new FormData(f)) } }); }
   }, true);

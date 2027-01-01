@@ -142,9 +142,9 @@ on a customer's own page. The same tabs, the same parts, the same words.
 
 Since Hagen's card of 2026-12-19 ("Only what owners name or keep") Hubris makes no move of its own: no win-back note,
 reorder reminder or price change is sealed, queued or sent, and on 2026-12-20 the code that made them was taken out
-(the house rules, the stop window, Coming up, the share button and the notes to buyers with it). What it finds in the files is
-offered in Build as a list to keep (`lib/own_propose.js` `FOUND`: prices behind cost, suppliers that went up, slow
-payers, accounts gone quiet), after what the owner said and before their own items. So the screen changed with it:
+(the house rules, the stop window, Coming up, the share button and the notes to buyers with it). Since
+2026-12-31 it says nothing it found about their customers, payers or prices either: what is missing is what the owner
+said, then each list they keep by hand (`docs/build/GAPS.md`). So the screen changed with it:
 
 | Piece | Now |
 |---|---|

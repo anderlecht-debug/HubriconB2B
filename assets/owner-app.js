@@ -1231,7 +1231,7 @@ document.addEventListener("click", async (e) => {
   const b = e.target.closest?.("[data-join], [data-draft], [data-proposal]");
   if (!b || answering || performance.now() - answeredAt < ANSWER_REST) return;
   answering = true; b.disabled = true;
-  const first = Boolean(b.closest("[data-first]")), today = first || Boolean(b.closest("[data-needs]")), from = location.hash;
+  const today = Boolean(b.closest("[data-needs]")), from = location.hash;
   const { status, data } = await api("POST", b.dataset.draft ? { draft: { id: b.dataset.draft, do: b.dataset.draftDo } }
     : b.dataset.proposal ? { proposal: { id: b.dataset.proposal, yes: b.dataset.proposalYes === "1", over: b.dataset.over, today: true } }
     : { join: { key: b.dataset.join, yes: b.dataset.joinYes === "1", today: true } }).catch(() => ({ status: 0, data: {} }));
@@ -1245,7 +1245,7 @@ document.addEventListener("click", async (e) => {
   if (again) { if (data.view) view = data.view; await loadBusiness(); draw(); answeredAt = performance.now(); }
   else if (view && (data.view || data.html)) {
     // an account opened while the answer was on its way stays open: only what waits is taken from the reply
-    const next = data.view && view.account ? { ...view, needs: data.view.needs, first: data.view.first, ...Object.fromEntries(["gaps", "restGaps", "unpaidMore", "moreGaps", "handled", "away", "lists", "stale"].map((k) => [k, data.view[k]])) } : data.view ?? view;
+    const next = data.view && view.account ? { ...view, needs: data.view.needs, ...Object.fromEntries(["missing", "answers", "software", "lists", "stale"].map((k) => [k, data.view[k]])) } : data.view ?? view;
     // so does another page of the map opened meanwhile: the reply carries the one the answer was given on
     const away = Boolean(businessNow()) && location.hash !== from, map = data.html && !away ? { ...view.businessMap, html: data.html } : view.businessMap;
     view = { ...next, ...(map ? { businessMap: map } : {}) };
@@ -1253,7 +1253,7 @@ document.addEventListener("click", async (e) => {
     answeredAt = performance.now();
   }
   // beside the card, where the tap was, on the line that card has of its own; at the top of Today once the last one is answered
-  const said = (today && $(first ? "[data-first-said]" : "[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]") || $("[data-yours-said]");
+  const said = (today && $("[data-needs-said]")) || $(today ? "[data-said]" : b.dataset.proposal ? "[data-business-said]" : `[data-join-said="${b.dataset.join?.split("|")[0]}"]`) || $("[data-join-said]") || $("[data-yours-said]");
   if (!said) return;
   said.textContent = data.said ?? data.say ?? "That didn't go through. Try it again.";
   if (today) { said.tabIndex = -1; said.focus({ preventScroll: true }); }

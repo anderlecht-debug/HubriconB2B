@@ -164,8 +164,8 @@ said to have gone quiet or come back, beside what is true of them: run it after 
 
 ### Every screen says the same
 
-`node scripts/trial/agree.mjs` (about a minute) reads what each customer owes, what of it is past due, the day of their last
-order, how often they order and where they stand off each place an owner meets them: their page, search, the statement, the past due lists, Today, the downloads and the connector. It reads
+`node scripts/trial/agree.mjs` (about a minute) reads what each customer's open invoices come to, what an answer to a typed question says is past due, and the day of their last
+order off each place an owner meets them: their page, search, the downloads and the connector. It also fails where any of them says how often a customer orders, or that they are late, quiet or gone (off every screen since 2026-12-31, `docs/build/GAPS.md`). It reads
 what was sold in each month by month, by item and by customer too, and fails where any two differ, or differ from the truth where the
 company marks its own lines (`lib/charges_company.mjs`). Each marked company is read twice: with no name on its invoices answered, where a figure
 that isn't so has to carry its note, and with its owner's true answers, where every figure has to be so. `--seeds 911` runs one seed of each large company, `--only freight` one shop. Run it after a

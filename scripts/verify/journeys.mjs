@@ -23,7 +23,7 @@ import { manyTools } from "../trial/kept_bench.mjs";
 import { MAX_OWN } from "../../lib/own.js";
 import { ABOUT_WORDS, BUILD } from "./journeys_build.mjs";
 import { clickJourneys } from "./journeys_click.mjs";
-import { TODAY, byHand } from "./journeys_today.mjs";
+import { TODAY } from "./journeys_today.mjs";
 import { pileJourneys } from "./journeys_pile.mjs";
 import { boardJourneys } from "./journeys_boards.mjs";
 import { dayJourneys } from "./journeys_days.mjs";
@@ -31,12 +31,19 @@ import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
 import { SAFE } from "./journeys_safe.mjs";
 import { SIX_B } from "./journeys_six_b.mjs";
+import { SIX_A } from "./journeys_six_a.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The widths a journey runs at. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only." The public site, booking and the join page still open on a phone. */
 export const widthsOf = (j) => (j.surface === "app" ? ["desktop"] : j.widths ?? Object.keys(WIDTHS));
 /** The signed-in app. The sign-in screen wears the same class, and has no room. */
 const APP = ".ow-app[data-room]";
+/** A quote is written by its own address since 2026-12-31: the customer's page that is open offers none. */
+async function quoteFrom(page, url, check) {
+  await page.locator('[data-thing-top="customer"]').waitFor();
+  check("the customer's page offers no quote to write", !(await page.locator('a[href*="write_quote"]').count()) && !/Write a quote/.test(await page.locator(APP).innerText()), "offered");
+  await page.goto(`${url}/?quote${new URL(page.url()).hash}&doc=write_quote`, { waitUntil: "load" }); await page.waitForSelector("form[data-quote]");
+}
 /** On a phone the bar's search box opens from its button; on a desktop it is always there. True when it had to be opened. */
 async function openSearch(page) {
   await page.waitForSelector(".ow-find", { state: "attached" });
@@ -495,7 +502,7 @@ export const JOURNEYS = [
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await page.locator('[data-td-folder="list:Suppliers that went up"]').click();
       await page.locator("[data-td-of] [data-td-row]").first().click();
-      check("Today has it, with a price to set on its first row", (await page.locator("[data-td-use]").count()) === 1, await page.locator(APP).innerText());
+      check("Today has it, its first row open with the way back to their files and no price worked out for them", (await page.locator("[data-td-use]").count()) === 0 && await page.locator("[data-tp-right] a", { hasText: "Follow it back to your files" }).isVisible(), await page.locator(APP).innerText());
       await shot("today");
     },
   },
@@ -876,118 +883,69 @@ await context.setOffline(true);
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
-    surface: "app", name: "try-on-list", world: { lists: true }, says: "a price change is tried on every item a built list shows, follows its filter, and nothing is kept",
+    surface: "app", name: "try-on-list", world: { lists: true }, says: "a built list opens with its rows and its filter, and offers no change to try",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "What we sell most", asked: "which items bring in the most", tool: { of: "item", name: "What we sell most", where: [{ property: "sales_usd", op: ">", value: 5000 }], filters: ["supplier"], blocks: [
         { id: "rows", block: "table", show: ["item", "supplier", "sales_usd", "margin_pct"], sort: [{ by: "sales_usd", dir: "desc" }] }] } });
-      const address = `${url}/#business?tool=What+we+sell+most`;
-      await page.goto(address, { waitUntil: "load" });
+      await page.goto(`${url}/#business?tool=What+we+sell+most`, { waitUntil: "load" });
       await page.waitForSelector(".ws-tool");
-      const open = page.locator(".ws-tool summary", { hasText: "Try a change on" }), all = Number((await open.innerText()).match(/\d+/)?.[0] ?? 1);
-      await open.click();
-      await shot("form");
-      await page.fill('form[data-to] input[name="price"]', "4");
-      await page.click("form[data-to] button");
-      await page.waitForSelector(".ob-try");
-      const said = await page.locator(".ob-try").innerText();
-      check("it says what 4% more on all of them comes to", new RegExp(`${all} items: prices up 4%`, "i").test(said) && /You keep \$[\d,]+ more/.test(said), said.slice(0, 400));
-      await shot("tried");
-      const one = page.locator(".ws-rail a").first();
-      await one.click();
-      await page.waitForFunction(() => !document.querySelector(".ob-try") && document.querySelector('.ws-rail a[aria-current="true"]'));
-      const fewer = await page.locator(".ws-tool summary", { hasText: "Try a change on" }).innerText();
-      check("a filter chosen, the change is offered on those alone", Number(fewer.match(/\d+/)?.[0] ?? 1) < all, `${fewer}, of ${all}`);
+      const rows = () => page.locator(".ws-tool tbody tr").count(), all = await rows(), none = async (at) => check(`${at}: no change to try`, !/Try a change/i.test(await page.locator(APP).innerText()) && !(await page.locator(".ob-try, form[data-to]").count()), "offered");
+      check("it has its rows", all > 1, String(all)); await none("as it opens"); await shot("list");
+      await page.locator(".ws-rail a").first().click();
+      await page.waitForFunction(() => document.querySelector('.ws-rail a[aria-current="true"]'));
+      check("a filter chosen shows fewer", (await rows()) < all, `${await rows()} of ${all}`); await none("filtered");
+      await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" }); await page.locator(".om-every tbody a").first().click(); await page.locator('[data-thing-top="customer"]').waitFor(); await none("on a customer's page");
     },
   },
   {
-    surface: "app", name: "odd", says: "mistakes typed into the files are on the map, each opens its own line, and the item's page shows its own",
+    surface: "app", name: "odd", says: "a price, a quantity or a bill that looks wrong is raised nowhere: the map, a customer, an item and a line open as plain facts",
     async go({ page, url, check, shot }) {
+      const plain = async (at) => { const t = await page.locator(APP).innerText(); check(`${at}: nothing is said to look wrong`, t.length > 200 && !(await page.locator(".ob-odd").count()) && !/slipped decimal|zero too many|is there twice|looks wrong|worth a look/i.test(t), t.slice(0, 400)); };
       await page.goto(`${url}/#business`, { waitUntil: "load" });
-      await page.waitForSelector(".ob-odd");
-      const said = await page.locator(".ob-odd").innerText();
-      check("a slipped decimal, a zero too many and a bill there twice are each said", /slipped decimal/.test(said) && /zero too many/.test(said) && /is there twice/.test(said), said.slice(0, 400));
-      await shot("map");
-      const row = page.locator(".ob-odd li", { hasText: "slipped decimal" });
-      await row.locator("a").click();
-      await page.waitForSelector(".om-thing-h");
-      check("it opens the line itself, which says the same", /thing=order_line/.test(page.url()) && /slipped decimal/.test(await page.locator(".ob-odd").innerText()), page.url());
-      await page.locator('.om-panels a[href*="thing=item"]').first().click();
-      await page.waitForFunction(() => /thing=item/.test(location.hash) && document.querySelector(".ob-odd") && document.querySelector(".ob-tr"));
-      const own = await page.locator(".ob-odd").innerText();
-      check("the item's own page carries it, and only its own", /slipped decimal/.test(own) && !/is there twice/.test(own), own.slice(0, 300));
-      await shot("item");
-      await page.goto(`${url}/#business`, { waitUntil: "load" });
-      await row.getByRole("button", { name: "This is right" }).click();
-      await page.waitForFunction(() => /You said 1 line is right/.test(document.querySelector(".ob-odd")?.innerText ?? ""));
-      const left = await page.locator(".ob-odd").innerText();
-      check("one the owner says is right goes, the others stay, and it says so on the card", !/slipped decimal/.test(left) && /zero too many/.test(left) && /won't show that one again/.test(left), left.slice(0, 500));
-      await shot("right");
-      await page.reload({ waitUntil: "load" });
-      await page.waitForSelector(".ob-odd-r");
-      check("it is still gone the next time", !/slipped decimal/.test(await page.locator(".ob-odd").innerText()));
-      await page.getByRole("button", { name: "Show it again" }).click();
-      await page.waitForFunction(() => /slipped decimal/.test(document.querySelector(".ob-odd")?.innerText ?? ""));
-      check("and comes back when they ask for it", !(await page.locator(".ob-odd-r").count()));
+      await page.locator(".ws-customers tbody a").first().waitFor(); await plain("the map"); await shot("map");
+      for (const [kind, name] of [["customer", "customer"], ["item", "item"], ["order_line", "line"], ["supplier", "supplier"]]) {
+        await page.goto(`${url}/?${kind}#business?thing=${kind}`, { waitUntil: "load" }); await page.locator(".om-every tbody a").first().waitFor(); await plain(`every ${name}`);
+        await page.locator(".om-every tbody a").first().click(); await page.waitForFunction(() => /key=/.test(location.hash) && document.querySelector(".om-thing-h")); await plain(`one ${name}`);
+      }
+      await shot("supplier");
     },
   },
   {
-    surface: "app", name: "today", world: { lists: true }, says: "Today opens on the work in few words: rows are ticked and handled together, one is taken back, a press made with no connection loses nothing, and what they have on is there whatever its day",
+    surface: "app", name: "today", world: { lists: true }, says: "Today opens on what they said is missing, in few words, with every list they keep there whatever its day; a press made on a list with no connection loses nothing, and their customers are a plain table",
     async go({ page, url, context, check, shot, world }) {
-      const row = (kind) => page.locator(`[data-td-of^="${kind}."]`).first(), said = page.locator("[data-td-said]").first(), kept = () => page.waitForResponse((r) => r.request().method() === "POST"), folder = (key) => page.locator(`[data-td-folder="${key}"]`);
-      const count = async (key) => Number((await folder(key).innerText()).match(/\d+\s*$/)?.[0] ?? 0);
+      const said = page.locator("[data-td-said]").first(), folder = (key) => page.locator(`[data-td-folder="${key}"]`), { store, id } = world.app, kept = async () => JSON.stringify((await store.inputs(id)).setup);
       await page.goto(`${url}/`, { waitUntil: "load" });
-      await row("quiet").waitFor();
+      await page.locator("[data-td-of]").first().waitFor();
       const words = (await page.locator(APP).innerText()).split(/\s+/).filter(Boolean).length;
       check("it opens in few words", words < 600, String(words));
       check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       check("the first row is open beside the list", (await page.locator("[data-td-pane]:visible").count()) === 1);
+      const open = await page.locator("[data-td-of]").count();
+      check("the count beside Today is the rows on it, and the first has one button, Build it", Number((await folder("open").innerText()).match(/\d+\s*$/)?.[0]) === open && (await page.locator("[data-tp-right] .ow-yes:visible").allInnerTexts()).join() === "Build it", await page.locator("[data-tp-left]").innerText());
+      check("no folder for what was handled or waits on a customer, and nothing to tick", !(await page.locator('[data-td-folder="handled"], [data-td-folder="waiting"], [data-td-tick]').count()));
       await shot("home");
-      const open = await count("open");
-      await row("quiet").locator("[data-td-tick]").check();
-      await row("dropped").locator("[data-td-tick]").check();
-      let sent = kept();
-      await page.getByRole("button", { name: "Mark 2 handled" }).click();
-      await sent;
-      await page.waitForFunction((n) => Number(document.querySelector('[data-td-folder="open"]')?.innerText.match(/\d+\s*$/)?.[0]) === n, open - 2);
-      check("two ticked are handled together, and the counts say so at once", (await count("handled")) === 2, String(await count("handled")));
-      await folder("handled").click();
-      check("each stands under Handled with the day it comes back", (await page.locator("[data-td-of]").count()) === 2 && /[A-Z][a-z]{2} \d/.test(await page.locator("[data-td-of]").first().innerText()));
-      await shot("handled");
-      await page.locator("[data-td-of] [data-td-row]").first().click();
-      sent = kept();
-      await page.locator("[data-td-undo]").click();
-      await sent;
-      await folder("open").click();
-      check("and one press opens one again", (await count("open")) === open - 1, String(await count("open")));
-      // with the keyboard, and the connection lost midway
-      await row("unpaid").locator("[data-td-row]").focus();
-      await page.keyboard.press("Enter");
-      await byHand(page);
-      const note = page.locator("[data-td-note]");
-      await note.fill(`${await note.inputValue()}\n\nThanks, "Marcus" & the counter.`);
-      const href = decodeURIComponent(await page.locator("[data-td-mail]").getAttribute("href"));
-      check("the note is in the email link as it was typed", /^mailto:/.test(href) && href.includes('Thanks, "Marcus" & the counter.'), href.slice(-120));
-      await context.setOffline(true);
-      await page.getByRole("button", { name: "Paying this week" }).click();
-      await page.waitForFunction(() => [...document.querySelectorAll("[data-td-said]")].some((p) => /can't reach Hubricon/.test(p.textContent)));
-      check("with no connection it says it can't tell yet, and what was typed stays", (await note.inputValue()).includes("the counter."), await said.innerText());
-      await context.setOffline(false);
-      sent = kept();
-      await page.getByRole("button", { name: "Paying this week" }).click();
-      await sent;
-      await page.locator("[data-td-undo]").waitFor();
-      check("then it is kept", (await count("waiting")) === 1);
       // what they have on, whatever day it is
-      const own = (await world.app.store.inputs(world.app.id)).own.filter((o) => o.every !== 0);
+      const own = (await store.inputs(id)).own.filter((o) => o.every !== 0);
       for (const o of own) check(`${o.name} is on Today`, (await folder(`list:${o.name}`).count()) === 1);
+      // with the keyboard, and the connection lost midway
       await folder("list:Late on their usual").click();
-      await page.locator("[data-td-of] [data-td-row]").first().click();
-      check("a row of it opens with the work to do on it", (await page.locator("[data-td-pane] [data-td-press]").count()) > 0, await page.locator("[data-tp-right]").innerText());
+      await page.locator("[data-td-of] [data-td-row]").first().focus(); await page.keyboard.press("Enter");
+      const form = page.locator("[data-tp-right] form").first(), note = form.locator("textarea, input:not([type=hidden]):not([type=date])").first(), typed = 'Thanks, "Marcus" & the counter.', was = await kept();
+      await note.fill(typed);
+      await context.setOffline(true);
+      await form.getByRole("button", { name: "Keep it" }).click();
+      await page.waitForFunction(() => [...document.querySelectorAll("[data-td-said]")].some((p) => /can't reach Hubricon/.test(p.textContent)));
+      check("with no connection it says it can't tell yet, and what was typed stays", (await note.inputValue()) === typed && (await kept()) === was, await said.innerText());
+      await shot("no-connection");
+      await context.setOffline(false);
+      await form.getByRole("button", { name: "Keep it" }).click();
+      for (let i = 0; i < 60 && (await kept()) === was; i++) await page.waitForTimeout(150);
+      const answers = (await store.inputs(id)).setup.entered?.answer ?? [];
+      check("then it is kept, as it was typed, once", answers.filter((a) => a.said === typed).length === 1, JSON.stringify(answers));
       await shot("their-software");
       await page.goto(`${url}/#business`, { waitUntil: "load" });
-      await page.locator('[data-customers-show="slipping"]').click();
-      const states = await page.locator("[data-customers] tbody tr:visible").evaluateAll((rs) => [...new Set(rs.map((r) => r.dataset.state))]);
-      check("every customer is on Your business, and those slipping are a press away", states.join() === "slipping" && /bought \$[\d,]+ from you/.test(await page.locator(".cu-says:visible").innerText()), states.join());
+      await page.locator("[data-customers] tbody tr").first().waitFor();
+      check("every customer is on Your business, and none is sorted by who is slipping", (await page.locator("[data-customers] tbody tr").count()) > 3 && !(await page.locator('[data-customers-show]:not([data-customers-show="all"]), [data-customers] tr[data-state]').count()) && !/slipping|gone quiet|stopped ordering/i.test(await page.locator(APP).innerText()));
       if (!(await openSearch(page))) await page.keyboard.press("/");
       await page.keyboard.type("cutting fluid");
       await page.keyboard.press("Enter");
@@ -998,85 +956,26 @@ await context.setOffline(true);
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
-    surface: "app", name: "worked", world: { lists: true }, says: "an owner works one row of each kind on Today, and each press shows somewhere else in the app",
+    surface: "app", name: "worked", world: { lists: true }, says: "nothing an analysis of their files finds is a row on Today; an owner works a row of a list they keep, and what they keep there shows on that customer's page and nowhere as a finding",
     async go({ page, url, check, shot }) {
-      const kept = () => page.waitForResponse((r) => r.request().method() === "POST"), words = () => page.locator(APP).innerText();
-      const open = async (kind) => { await page.goto(`${url}/?${kind}#home`, { waitUntil: "load" }); const b = page.locator(`[data-td-of^="${kind}."] [data-td-row]`).first(); await b.waitFor(); await b.click(); await page.locator("[data-td-pane]:visible").waitFor(); await byHand(page); return page.locator("[data-tp-title]").innerText(); };
-      const press = async (go) => { const r = kept(); await go(); await r; await page.locator(".td-ok").waitFor(); return page.locator(".td-ok").innerText(); };
-      const goto = async (href, wait) => { await page.goto(`${url}/?at=${Date.now()}${href}`, { waitUntil: "load" }); await page.locator(wait).first().waitFor(); };
-      const href = () => page.locator("[data-td-open]").getAttribute("href");
-
-      await open("quiet");
-      check("gone quiet opens on what they bought and their usual order, and no note to win them back", (await page.locator(".td-ms .td-m").count()) === 12 && /Their usual order/.test(await words()) && (await page.locator("[data-td-note]").count()) === 0);
-      await shot("quiet");
-      let at = await href(), said = await press(() => page.getByRole("button", { name: "Order's coming" }).click());
-      check("it says what was kept and the day it comes back", /Order's coming/.test(said) && /Back here/.test(said), said);
-      await goto(at, "[data-room-body=business]");
-      check("what they said is on that customer's page", /Order's coming/.test(await words()), (await words()).slice(0, 600));
-
-      await open("unpaid");
-      const box = page.locator("[data-td-inv]").first(), no = (await page.locator("[data-tp-right] .is-tick tr").first().innerText()).match(/Invoice (\S+)/)?.[1], note = () => page.locator("[data-td-note]").inputValue();
-      check("behind on paying opens on the invoices, and they are in the note", Boolean(no) && (await note()).includes(no), no);
-      await box.uncheck();
-      check("one unticked leaves the note", !(await note()).includes(no), await note());
-      await shot("unpaid");
-      at = await href();
-      await press(() => page.getByRole("button", { name: "Something's wrong with it" }).click());
-      await goto(at, "[data-room-body=business]");
-      check("and that is on their page too", /Something's wrong with it/.test(await words()));
-
-      await open("dropped");
-      await shot("dropped");
-      at = await href();
-      await press(() => page.getByRole("button", { name: "Buying elsewhere" }).click());
-      await goto(at, "[data-room-body=business]");
-      check("why they stopped an item is on their page", /Buying elsewhere/.test(await words()));
-
-      await open("cost_up");
-      const item = page.locator("[data-td-price]").first(), typed = item.locator("[data-td-typed]"), was = await item.locator("[data-td-pic]").innerText(), itemAt = await item.locator(".ow-named").getAttribute("href");
-      await item.locator('[data-td-step="0.05"]').click();
-      check("the price moves, and what they keep moves with it", (await item.locator("[data-td-pic]").innerText()) !== was);
-      const price = `$${await typed.inputValue()}`;
-      await shot("price");
-      said = await press(() => page.locator("[data-td-use]").click());
-      check("the price kept is the one on the page", said.includes(price) || /new prices/.test(said), said);
-      await goto(itemAt, "[data-room-body=business]");
-      check("the item has the new price", (await words()).includes(price), (await words()).slice(0, 700));
-
-      await open("not_arrived");
-      await page.locator('[data-td-day] [name="day"]').fill(await page.locator('[data-td-day] [name="day"]').getAttribute("min"));
-      await shot("never-came");
-      at = await href();
-      said = await press(() => page.locator("[data-td-day] button").click());
-      check("the order says the day it is coming", /Coming [A-Z][a-z]{2} \d+/.test(said), said);
-      await goto(at, "[data-room-body=business]");
-      check("its supplier's page has the day it is expected", /Coming [A-Z][a-z]{2} \d+/.test(await words()), (await words()).slice(0, 700));
-
-      await open("billed_twice");
-      check("billed twice opens on both bills, and a note asking about it that doesn't say how many came", (await page.locator(".td-paper").count()) === 2 && /twice/.test(await page.locator("[data-td-note]").inputValue()) && !/We had one delivery/i.test(await page.locator("[data-td-note]").inputValue()), await page.locator("[data-td-note]").inputValue());
-      await shot("billed-twice");
-      said = await press(() => page.getByRole("button", { name: "One, I'll pay it once" }).click());
-      at = await page.locator("[data-td-pane] .td-q .ow-named").getAttribute("href");
-      check("it waits until it is put right", /Pay it once/.test(said) && /Back here/.test(said), said);
-      await goto(at, "[data-room-body=business]");
-      check("the bill to put right is on that supplier's page", /Bills to put right[\s\S]*Billed twice[\s\S]*Not yet/i.test(await words()), (await words()).slice(0, 900));
-
-      await open("far_off");
-      await shot("wrong-price");
-      await press(() => page.getByRole("button", { name: /I'll fix it$/ }).click());
-      at = await page.locator("[data-td-pane] .td-q .ow-named").getAttribute("href");
-      await goto(at, "[data-room-body=business]");
-      check("the invoice to put right is on that customer's page, with what it should be", /Invoices to put right[\s\S]*Wrong price[\s\S]*\$[\s\S]*Not yet/i.test(await words()), (await words()).slice(0, 900));
-
-      await page.goto(`${url}/?end#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="waiting"]').click();
-      check("those who will come back to them wait in one place", (await page.locator("[data-td-of]").count()) === 5, String(await page.locator("[data-td-of]").count()));
-      await shot("waiting");
+      const words = () => page.locator(APP).innerText(), goto = async (href, wait) => { await page.goto(`${url}/?at=${Date.now()}${href}`, { waitUntil: "load" }); await page.locator(wait).first().waitFor(); };
+      await goto("#home", "[data-td-of]");
+      const ids = await page.locator("[data-td-of]").evaluateAll((all) => all.map((t) => t.dataset.tdOf));
+      check("what is missing is what they said or keep by hand, and no kind of finding", ids.length > 0 && ids.every((x) => /^(?:hand:|call-|gap)/.test(x)), ids.join(" "));
+      check("there is nothing to tick, put off or mark handled", !(await page.locator('[data-td-tick], [data-td-done], [data-td-folder="handled"], [data-td-folder="waiting"]').count()) && !/At stake|Mark handled/.test(await words()), await words()); await shot("today");
+      // a row of a list they keep: what the customer said
+      await page.locator('[data-td-folder="list:Late on their usual"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
+      const right = page.locator("[data-tp-right]"), at = await right.locator("a", { hasText: "Follow it back" }).getAttribute("href"); await shot("list-row");
+      const note = right.locator("form").first(), page1 = at.replace(/&trail=1|trail=1&/, "");
+      await note.locator("input:not([type=hidden]):not([type=date]), textarea").first().fill("Back in July, they said");
+      await note.getByRole("button", { name: "Keep it" }).click(); await page.waitForFunction(() => /kept/i.test([...document.querySelectorAll("[data-td-said], [data-tp-right]")].map((x) => x.textContent).join(" ")));
+      await goto(page1, "[data-room-body=business]"); check("what they said is on that customer's page", /Back in July, they said/.test(await words()), (await words()).slice(0, 900)); await shot("customer");
+      // and a price, from the list of those
+      await goto("#home", "[data-td-of]"); await page.locator('[data-td-folder="list:Prices left behind"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
+      const who = (await page.locator("[data-td-of] [data-td-row]").first().innerText()).split("\n")[0];
+      await right.locator("form input:not([type=hidden])").first().fill("43.15"); await right.getByRole("button", { name: "Keep it" }).click(); await page.waitForFunction(() => /kept|43\.15/i.test(document.querySelector("[data-tp-right]")?.textContent ?? ""));
+      await goto("#business?thing=customer&key=" + encodeURIComponent(who.toLowerCase()), '[data-thing-top="customer"]'); check("the price kept is on the page of who it is for", /43\.15/.test(await words()), (await words()).slice(0, 900));
       check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-      await page.locator('[data-td-of^="billed_twice."] [data-td-row]').first().click();
-      await byHand(page);
-      said = await press(() => page.locator("[data-tp-right]").getByRole("button", { name: "Yes, it's put right" }).click());
-      check("put right, it is handled", /Put right/.test(said), said);
     },
   },
   {
@@ -1144,25 +1043,18 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "waits", says: "a customer who stopped paying and a purchase order that never came are on the map, and their page lists what waits",
+    surface: "app", name: "waits", says: "who pays late and what never came are said on no screen: an open invoice is a plain line on the customer's page, and opens the invoice itself",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business`, { waitUntil: "load" });
-      await page.waitForSelector(".ob-flow");
-      const card = page.locator(".ob-flow"), said = await card.innerText();
-      check("invoices and purchase orders each say how many are past the usual", /Invoices to be paid[\s\S]*\d+ past the usual/.test(said) && /Purchase orders to arrive[\s\S]*\d+ past the usual/.test(said), said.slice(0, 600));
-      await card.scrollIntoViewIfNeeded();
-      await shot("map");
-      const first = card.locator(".ob-odd-l a").first(), name = await first.innerText();
-      await first.click();
-      await page.waitForFunction((n) => document.querySelector(".om-thing-h")?.textContent.includes(n) && document.querySelector(".ob-flow"), name);
-      const own = await page.locator(".ob-flow").innerText();
-      check("their page says how their invoices stand and their own usual", /Invoices to be paid[\s\S]*\d+ waiting/.test(own) && own.includes(`${name} usually pays`), own.slice(0, 600));
-      const unpaid = page.locator(".tt-c", { hasText: "Not paid yet" }), first1 = (await unpaid.locator("tbody a").first().innerText()).trim();
-      check("each unpaid invoice is on the page once, in the table of them", !own.includes(first1), `${first1} is in both`);
-      await shot("customer");
+      await page.locator(".ws-customers tbody a").first().waitFor();
+      const plain = async (at) => { const t = await page.locator(APP).innerText(); check(`${at}: nothing of who is late or what never came`, !(await page.locator(".ob-flow").count()) && !/past the usual|past due|days late|never came/i.test(t), t.slice(0, 600)); };
+      await plain("the map"); await shot("map");
+      await page.locator(".ws-customers tbody a").first().click();
+      const unpaid = page.locator(".tt-c", { hasText: "Not paid yet" }); await unpaid.locator("tbody a").first().waitFor();
+      await plain("a customer's page"); await shot("customer");
       await unpaid.locator("tbody a").first().click();
-      await page.waitForFunction(() => /thing=order/.test(location.hash));
-      check("each opens the invoice itself", /thing=order/.test(page.url()), page.url());
+      await page.waitForFunction(() => /thing=order/.test(location.hash) && document.querySelector('[data-thing-top="order"]'));
+      check("each open invoice opens the invoice itself", /Not paid/.test(await page.locator('[data-thing-top="order"]').innerText()), page.url()); await plain("the invoice");
     },
   },
   {
@@ -1290,7 +1182,7 @@ await context.setOffline(true);
       await toFolder(page, "since");
       const words = await page.locator("[data-since]").innerText();
       check("the new orders and the new customer", /2 new orders, \$/.test(words) && /1 customer ordered for the first time in your files/.test(words) && /Brand New Shop/.test(words), words);
-      check("the cost that went up", /1 cost went up/.test(words) && /up 10/.test(words), words);
+      check("nothing is said of a cost that went up", !/went up|up 10/.test(words), words);
       check("the invoice left out, by number", new RegExp(`not in this file[\\s\\S]*${gone}`).test(words), words);
       await shot("since");
       await page.click("[data-file-gone]");
@@ -1366,7 +1258,7 @@ await context.setOffline(true);
       const top = page.locator('[data-thing-top="customer"]');
       await top.waitFor();
       const name = await page.locator(".om-thing-h h1").innerText(), said = await top.innerText();
-      check("what they owe, when they last ordered and what they buy are at the top", /Owes you/.test(said) && /Last ordered/.test(said) && /usually order every \d+ day|too few|which happens with them/.test(said) && /what they usually buy/i.test(said), said.slice(0, 500));
+      check("what they owe, when they last ordered and what they buy are at the top", /Not paid yet/.test(said) && /Last ordered/.test(said) && /what they buy/i.test(said) && !/past due|days late|usually order every|stopped/i.test(said), said.slice(0, 500));
       check("nothing there is empty", !/No value|undefined|NaN/.test(said));
       check("the answer is on the first screen", (await page.locator(".tt-facts").boundingBox()).y < 400, JSON.stringify(await page.locator(".tt-facts").boundingBox()));
       await shot("customer");
@@ -1381,7 +1273,7 @@ await context.setOffline(true);
       await shot("item");
       await page.locator('[data-top="suppliers"] tbody a').first().click();
       await page.locator('[data-thing-top="supplier"]').waitFor();
-      check("a supplier says what is bought and what went up", /what you buy from them/i.test(await page.locator('[data-thing-top="supplier"]').innerText()));
+      check("a supplier says what is bought, and nothing of what went up", /what you buy from them/i.test(await page.locator('[data-thing-top="supplier"]').innerText()) && !/went up/i.test(await page.locator('[data-thing-top="supplier"]').innerText()));
       await shot("supplier");
     },
   },
@@ -1492,12 +1384,11 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "quote", says: "an owner writes a quote with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
+    surface: "app", name: "quote", says: "no customer's page offers a quote to write; by its own address an owner writes one with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
     async go({ page, url, check, shot }) {
       await page.goto(`${url}/#business?thing=customer`, { waitUntil: "load" });
       await page.locator(".om-every tbody a").first().click();
-      await page.getByRole("link", { name: "Write a quote" }).click();
-      await page.waitForSelector("form[data-quote]");
+      await quoteFrom(page, url, check);
       const box = (i, name) => page.locator("[data-quote-line]").nth(i).locator(`[name=${name}]`), money = (s) => Number(s.replace(/[^\d.]/g, ""));
       const said = async (words) => page.waitForFunction((w) => document.querySelector("[data-quote-said]")?.textContent.includes(w), words);
       // the items the form offers, the ones that sell most first
@@ -1541,8 +1432,7 @@ await context.setOffline(true);
       await job.getByRole("button", { name: "Keep" }).click();
       await page.locator(APP).getByText("J-1", { exact: true }).first().waitFor();
 
-      await page.getByRole("link", { name: "Write a quote" }).click();
-      await page.waitForSelector("form[data-quote]");
+      await quoteFrom(page, url, check);
       const line = page.locator("[data-quote-line]").first();
       await line.locator("[name=item]").fill("Cut to length"); await line.locator("[name=qty]").fill("1250"); await line.locator("[name=price]").fill("18.50");
       await shot("quote");
@@ -1608,7 +1498,7 @@ await context.setOffline(true);
         .concat([{ line: 99999, po: "N-LOST", supplier: items[4].supplier, code: items[4].code, what: items[4].what, qty: Math.ceil(pace.get(items[4].code) * 20), ordered: back(end, 70), received: null }]) });
       await page.goto(`${url}/?again#home`, { waitUntil: "load" });
       const gaps = await page.locator("[data-tp-middle]").innerText();
-      check("an order that never came is a gap on Today", /N-LOST from .* never came/.test(gaps), gaps.slice(0, 300));
+      check("an order that never came is not on Today", gaps.length > 0 && !/N-LOST|never came/.test(gaps), gaps.slice(0, 300));
       check("and nothing on Today says what to order", (await page.locator('[data-td-folder="card:orders"], [data-buying], [data-stock]').count()) === 0 && !/What to order|This week's orders/.test(await page.locator(APP).innerText()));
       await shot("today");
       await page.goto(`${url}/?orders#business?thing=stock&batch=purchase_order`, { waitUntil: "load" });
@@ -1795,7 +1685,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "paperwork", amounts: true, says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; then statements for the customers who owe",
+    surface: "app", name: "paperwork", amounts: true, says: "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; and no statement is made for anybody",
     allow: [/400/],
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, had = await store.inputs(id), end = had.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
@@ -1850,23 +1740,15 @@ await context.setOffline(true);
       await page.locator("[data-pw-back]").first().click();
       await page.waitForFunction(() => /taken back/.test(document.querySelector("[data-business-said]")?.textContent ?? ""));
       check("one that was never sent is short again", (await page.locator("[data-pw-row]").count()) > was, `${await page.locator("[data-pw-row]").count()} rows`);
-      // statements
-      await page.goto(`${url}/#business?thing=customer`);
-      await page.getByRole("link", { name: "Make statements" }).click();
-      await page.waitForSelector("form[data-paperwork=statement]");
-      await page.locator("[data-pw-all]").check(); await page.locator("[data-pw-all]").uncheck();
-      check("with none ticked there is nothing to press", await button.isDisabled(), await button.innerText());
-      for (const i of [0, 1]) await page.locator("[data-pw-tick]").nth(i).check();
-      await shot("customers");
-      await button.click();
-      await page.waitForSelector(".dc-stack");
-      const owed = await page.$$eval(".dc-paper", (ps) => ps.map((p) => { const cents = (t) => Math.round(Number(t.replace(/[^\d.-]/g, "")) * 100); return [[...p.querySelectorAll(".dc-table tbody tr:not([class])")].reduce((t, r) => t + cents(r.lastElementChild.textContent), 0), cents(p.querySelector(".dc-total b").textContent)]; }));
-      check("two statements, each adding up to its total", owed.length === 2 && owed.every(([a, b]) => a === b && b > 0), JSON.stringify(owed));
-      await shot("statements", { fullPage: true });
+      // no statement to any customer, by a button or by its old address
+      const offered = async (at) => check(`${at}: no statement is offered`, !(await page.locator('a[href*="statement"], form[data-paperwork=statement]').count()) && !/Make statements|\bStatement\b/.test(await page.locator(APP).innerText()), (await page.locator(APP).innerText()).slice(0, 400));
+      await page.goto(`${url}/?c#business?thing=customer`); await page.locator(".om-every tbody a").first().waitFor(); await offered("every customer");
+      await page.locator(".om-every tbody a").first().click(); await page.locator('[data-thing-top="customer"]').waitFor(); await offered("one customer");
+      await page.goto(`${url}/?s#business?thing=customer&batch=statement`); await page.getByText("That page isn't made here any more").waitFor(); check("its old address says it is not made any more", !(await page.locator(".dc-paper").count())); await shot("no-statements");
     },
   },
   {
-    surface: "app", name: "who-buys", says: "an owner clicks from the map to a customer, sees what they stopped buying, opens that item, and sees who buys it and what each pays",
+    surface: "app", name: "who-buys", says: "an owner clicks from the map to a customer, sees what they buy and nothing of what they stopped buying, opens an item, and sees who buys it and what each pays",
     async go({ page, url, check, shot }) {
       const app = page.locator(APP), card = page.locator(".tt");
       await page.goto(`${url}/#business`, { waitUntil: "load" });
@@ -1877,9 +1759,9 @@ await context.setOffline(true);
       await page.getByRole("link", { name: "See all" }).click();
       await page.getByRole("link", { name: "Calloway Precision" }).first().click();
       await card.waitFor();
-      check("what they stopped buying is said", await card.locator('[data-top="stopped"] tbody tr').count() > 0, (await card.innerText()).slice(0, 300));
+      check("what they buy is said, and nothing they stopped buying", await card.locator('[data-top="buys"] tbody tr').count() > 0 && !(await card.locator('[data-top="stopped"]').count()) && !/stopped buying|not buying/i.test(await card.innerText()), (await card.innerText()).slice(0, 300));
       await shot("customer");
-      const item = card.locator('[data-top="stopped"] tbody th a').first(), name = (await item.innerText()).trim();
+      const item = card.locator('[data-top="buys"] tbody th a').first(), name = (await item.innerText()).trim();
       await item.click();
       await page.locator('[data-thing-top="item"]').waitFor();
       check("the item opens on who buys it", (await app.innerText()).includes(name) && (await card.innerText()).includes("Calloway Precision"), (await card.innerText()).slice(0, 300));
@@ -3115,4 +2997,5 @@ await context.setOffline(true);
   ...MADE,
   ...SAFE,
   ...SIX_B,
+  ...SIX_A,
 ];

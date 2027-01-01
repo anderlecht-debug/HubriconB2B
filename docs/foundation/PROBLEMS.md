@@ -40,7 +40,7 @@ with senior engineers that has done this many times: name the outcome, then stop
 
 - A feature, a template, a ready-made app or a menu of problems. The offer builds whatever this business is missing.
 - What an analysis of their files would find: savings, price changes, late payers, customers who stopped buying. The engineer
-  ties into whatever they run on, and the owner's own gap is the start.
+  ties into whatever they run on, and the owner's own gap is the start. The software doesn't say it either (`docs/build/GAPS.md`).
 - Anything aimed at the owner's customers instead of the owner's business.
 - Coined words that read as made up by a machine. Say "logged", "measured", "an action", "results".
 - "Keep your current software" as a reassurance. We work alongside it, and say so plainly (`COMPANY.md`).

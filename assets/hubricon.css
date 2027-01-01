@@ -2349,3 +2349,14 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .site .day .pledge-xl b { color: var(--btn); }
 .site .day .pledge { border-left-color: var(--btn); }
 .site .pledge-xl { font-size: clamp(1.625rem, 1.1rem + 1.7vw, 2.5rem); }
+
+/* What's missing on Build: a gap is its words and Build it, with no column kept for a picture (lib/onboarding_page.js) */
+@media (min-width: 761px) { .op-uns:not(.mm-s *) > .op-un:not(:has(> .op-un-p)) { grid-template-columns: auto minmax(0, 1fr) minmax(5rem, auto); } }
+/* The way to the list, beside Build it on Today, stands as tall as it (lib/today_panes.js missingPane) */
+.td-do[data-td-main] > .ws-btn, [data-tp="today"] .hb-wf > .ws-btn { min-height: 32px; }
+/* What was pressed on a line of a list can be a whole sentence: it wraps, and the name keeps the room its words need */
+.td-tb.is-list .is-s { white-space: normal; }
+.td-tb.is-list :is(th, td):not(:first-child) { padding-inline: var(--s-2); }
+.td-tb.is-list .is-s .td-tag { min-width: max-content; max-width: 7rem; }
+.td-tb.is-list .is-s .td-tag.is-done { min-width: 0; }
+.td-tb.is-list .td-o { grid-template-columns: 28px minmax(min-content, 1fr); }

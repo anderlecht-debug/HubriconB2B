@@ -311,13 +311,13 @@ what broke, and all that it touches. So Your business now opens on that.
   One scale holds between two names. What runs to the box of the rest is many lines in one, so it is thin and off the scale.
 - **At rest it is quiet:** what is wrong, the four biggest between two lanes, and the biggest of each name. A name pointed at or
   pressed shows every line it has.
-- **Red is where it is wrong.** On the name in a few words, and on the line: broken where a customer stopped buying an item,
-  solid where a supplier raised it or where a job past its day has somebody waiting. A red name says what it is worth in the
-  year beside its state, where that fits whole, so it is plain which to call first. No other name carries a figure.
+- **Red is a line of a list they keep by hand** (`docs/build/GAPS.md`), and nothing else: past the day its own sheet promises, under its
+  own minimum, or finished and never invoiced. It says which in a few words, and the line runs red to who waits for it. No customer,
+  item or supplier is ever red.
 - **Pointed at, a name lights what its own goods run along,** walked name by name to both ends (`on`), never through the box
   of the rest. **Pressed,** what is wrong with it comes first with its one Build it, then what rests on it: the items bought
-  only from that supplier and how many customers buy them, who takes the most of an item, when the next order is due.
-- **What's missing stands beside it,** as tall as the drawing, and scrolls in its own box. The first of each sort of gap comes before a second of any, and finished work nobody billed comes second (`inOrder` in `lib/gaps_now.js`). Pointing at a gap lights whoever it is about (`assets/money-map.js`).
+  only from that supplier and how many customers buy them, and who takes the most of an item.
+- **What's missing stands beside it,** as tall as the drawing, and scrolls in its own box. What they said comes first. Pointing at a gap lights whoever it is about (`assets/money-map.js`).
 - **A shop with one sheet has a map too.** The sheet's own columns are read: who each line is for before it, where it stands
   after it. All 20 invented job boards of `scripts/trial/pile/boards.mjs` draw [measured, 2026-12-30].
 - **A role's hidden figures stay hidden.** With no prices a line is as thick as how often it was sold, and no dollar is said.
@@ -514,11 +514,10 @@ and the app only shows it, so nothing about the map lives in the browser.
   (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
   button does nothing.
 - **The top of a page** (`lib/thing_top.js`): what answers a phone call in ten seconds, above the full properties and
-  lines. A customer: what they owe and what is past due by invoice, when they last ordered and whether that is late for
-  them, what they usually buy at the price they pay now, what they bought and stopped (3 days or more, then nothing for
-  over twice their usual wait and 45 days at least), and the quotes, jobs and agreed prices still open. An item: price,
-  cost and what is left between, who buys it, who stopped, each cost it has had, who supplies it. A supplier: what went
-  up, what is still to arrive. An order: its lines and whether it is paid. A due day and a wait are both counted to the last day in the
+  lines. A customer: which invoices are not paid yet, when they last ordered,
+  what they buy at the price they pay now, and the quotes, jobs and agreed prices still open. An item: price,
+  cost and what is left between, who buys it, each cost it has had, who supplies it. A supplier: what is still to arrive.
+  None says who is late, who stopped or what went up (`docs/build/GAPS.md`). An order: its lines and whether it is paid. A due day and a wait are both counted to the last day in the
   files, a price `lib/odd.js` calls a slip is never read as what someone pays, what the files don't say is left out, and
   each fact opens its source. It is read on the whole map and drawn through the person's own (`lib/access.js`), in an
   order that never comes from dollars.
@@ -979,6 +978,8 @@ Paper, PDFs and email come in as rows too, each checked against its own total: `
 
 ## Try a change first (`lib/what_if.js`)
 
+Off every screen since 2026-12-31 (`docs/build/GAPS.md`): the code and its tests are kept, and nothing leads to them.
+
 On an item's, a customer's or a supplier's page the owner says by what percent a price or a cost would move, and Hubris
 works it out on their own files before anything is changed. The percents travel in the page's address, so nothing is
 kept, and Back returns to the page as it was.
@@ -1007,6 +1008,8 @@ kept, and Back returns to the page as it was.
 `lib/what_if.test.mjs` holds each figure to one worked out by hand.
 
 ## Trends and what's next (`lib/trend.js`)
+
+Off every screen, and out of what the owner's LLM is told, since 2026-12-31 (`docs/build/GAPS.md`): the code and its tests are kept.
 
 A customer's, an item's and a supplier's page opens with how it is trending and a likely range for its next 4 weeks,
 read from the owner's own lines each time the page opens. Nothing is stored.
