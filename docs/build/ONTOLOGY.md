@@ -722,6 +722,8 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
 - **A stock count's day** comes from its lines, else its title, tab or name. A name with no year ("Count Dec 21") means the last such day
   before the file was saved, and only within half a year of it [inference]; the file's row says the day and where it came from. A count that also
   says how few is too few ("Min", "Reorder at") is stock and a list of their own both, so its own least still speaks on Today.
+  How many may be headed by where they stand ("On shelf", "In the bins", "Left"). One that can't be read says which heading it lacks, or which two could
+  each be it.
 - **Certain, or asked.** Days that read two ways, two files that differ and two possible names are asked about on one panel, one press
   each, with "Leave it out". Everything else is on the map meanwhile. A list that goes by the name of one an importer reads, and
   can't be read by it, is kept as their own and says what it lacks.
