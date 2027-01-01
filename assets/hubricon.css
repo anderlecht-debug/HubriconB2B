@@ -46,7 +46,7 @@
   /* the signed-in app since 2027-01-01 (BRAND.md v23): the cell the mark stands in, the quiet grounds, what is picked, the drawing, and one colour to each kind */
   --ws-cell: #edf2fd; --ws-cell-rule: #b8cdf2; --ws-logo: #000000; --ws-wash: #f6f7f9; --ws-wash-2: #edeff2; --ws-pick: #eaf1fd; --ws-pick-2: #d6e3fa;
   --ws-canvas: #edeff2; --ws-line: #8f99a8; --ws-on: #4c90f0; --ws-box: #dce0e5;
-  --k-customer: #3fa6da; --k-order: #2358b3; --k-line: #4c90f0; --k-price: #ec9a3c; --k-item: #bd6bbd; --k-stock: #af855a; --k-supplier: #eb6847; --k-bill: #13c9ba; --k-purchase: #8eb125;
+  --ws-k-customer: #3fa6da; --ws-k-order: #2358b3; --ws-k-line: #4c90f0; --ws-k-price: #ec9a3c; --ws-k-item: #bd6bbd; --ws-k-stock: #af855a; --ws-k-supplier: #eb6847; --ws-k-bill: #13c9ba; --ws-k-purchase: #8eb125;
   /* no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
 

@@ -110,11 +110,12 @@ async function waiting(asked) {
   }
 }
 /** A screen of the map is drawn on the server from the owner's own files; the view carries it while it is open. */
+let askedFor = 0;
 async function loadBusiness() {
-  const asked = location.hash;
+  const asked = location.hash, nth = ++askedFor;
   const { status, data } = await waiting(businessScreen());
-  // the owner has opened something else since: this answer is not for the screen they are on
-  if (location.hash !== asked) return PASSED;
+  // the owner has opened something else since, or a file went in and the same screen was asked for again: this answer is an old one
+  if (location.hash !== asked || nth !== askedFor) return PASSED;
   if (status === 200 && view) view = { ...view, businessMap: data };
   return status;
 }
@@ -630,7 +631,10 @@ document.addEventListener("click", (e) => {
   // onboarding (lib/onboarding.js): in a sitting, the way to the owner's own sign-in
   if (e.target.closest?.("[data-path-signin]")) showSignin("Sign in, and you're back on this step.");
 });
-document.addEventListener("change", (e) => { if (!e.target.matches("[data-upload]") || !e.target.files[0]) return; const list = chosen(e.target.files); e.target.value = ""; takeAll(list); });
+const goesIn = (input) => { const list = chosen(input.files); input.value = ""; takeAll(list); };
+document.addEventListener("change", (e) => { if (e.target.matches("[data-upload]") && e.target.files[0]) goesIn(e.target); });
+// the page can be drawn again while the owner is still choosing: the button they pressed is off the page by then, and what they chose still goes in
+document.addEventListener("click", (e) => { const b = e.target; if (b.matches?.("input[data-upload]")) b.onchange = () => { if (!b.isConnected && b.files[0]) goesIn(b); }; });
 document.addEventListener("dragover", (e) => { const z = e.target.closest?.("[data-drop]"); if (z) { e.preventDefault(); z.classList.add("is-over"); } });
 document.addEventListener("dragleave", (e) => { const z = e.target.closest?.("[data-drop]"); if (z && !z.contains(e.relatedTarget)) z.classList.remove("is-over"); });
 document.addEventListener("drop", (e) => {
