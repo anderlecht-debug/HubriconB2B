@@ -109,7 +109,7 @@ Later only a name nobody has answered is asked about.
   orders they have, what came back or the best sellers, and that isn't plainly goods. Milk crates billed by the dozen and credited later
   are asked about the way a deposit billed once is. Billed alone and later credited is the strongest sign.
 - **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, one regularly bought by itself, or a big seller with a size
-  in its name (`ITSELF`, `STAPLE` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
+  in its name, bought often or by the number (`ITSELF`, `STAPLE`, `BY_COUNT` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
   real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
   The note stands only by what rests on that name: how often a customer orders, that item when they stopped buying it, an invoice it is on. Never by money owed or one wrong line.
 - **Only the owner or a manager answers,** for it changes every figure.
