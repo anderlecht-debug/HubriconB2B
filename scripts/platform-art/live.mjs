@@ -91,7 +91,7 @@ export function built(inputs) {
 // ---- Hermes -------------------------------------------------------------------------------------------------------
 /** A question an owner puts to their own assistant, the call the assistant makes, and the columns shown here. */
 export const ASKED = [
-  ["Who is late paying me, and by how long?", { kind: "order", where: [{ property: "open", op: "=", value: true }, { property: "days_past_due", op: ">", value: 0 }], sort: { by: "days_past_due", dir: "desc" }, limit: 5 }, ["account", "order", "total_usd", "days_past_due"]],
+  ["What are my last five orders, and who are they for?", { kind: "order", sort: { by: "date", dir: "desc" }, limit: 5 }, ["account", "order", "total_usd", "date"]],
   ["What does Calloway Precision pay me for each item?", { kind: "customer", q: "Calloway Precision", walk: ["pays"], where: [{ property: "current", op: "=", value: true }], sort: { by: "unit_price_usd", dir: "desc" }, limit: 5 }, ["item", "unit_price_usd", "from"]],
   ["Who are my biggest customers?", { kind: "customer", sort: { by: "spend_usd", dir: "desc" }, limit: 5 }, ["account", "spend_usd", "orders", "last_order"]],
 ];
