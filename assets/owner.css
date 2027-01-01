@@ -621,6 +621,13 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 /* in setup the map is a step of the page, so it is as high as its drawing */
 .ow-setup .om-canvas { height: auto; min-height: 380px; }
 .ow-setup .om-graph-w { padding-bottom: 56px; }
+/* a new client's first look: what is missing stands beside the drawing, and both are whole in the window */
+.ow-setup .om-canvas.has-next { grid-template-columns: minmax(0, 1fr) 360px; height: clamp(440px, calc(100vh - 286px), 660px); }
+.ow-setup .om-below:has(+ .has-next) { padding-bottom: 0; }
+.has-next .om-graph-w { min-height: 0; } .has-next .om-graph:not(.is-zoomed) { max-height: 100%; }
+.om-next { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--paper-3); border-left: 1px solid var(--rule); scrollbar-width: thin; }
+.om-next > .ws-card { margin: 0; border: 0; border-radius: 0; } .om-next > .ws-card > .ws-card-h { position: sticky; top: 0; z-index: 1; background: var(--paper-3); }
+.has-next > .om-pick { grid-area: 1 / 2; width: auto; z-index: 2; } .has-next > .om-next { grid-area: 1 / 2; }
 .ow-app .ow-setup .om-side li > a { color: var(--ink); }
 .om-files-v .om-graph { margin: auto; }
 .om-lines-of { display: flex; flex-direction: column; height: 305px; min-height: 0; background: var(--paper-3); border-top: 1px solid var(--rule); }
@@ -666,7 +673,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .mm-h:hover { color: var(--blue-ink); }
 .mm-n { position: absolute; box-sizing: border-box; display: grid; align-items: center; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: var(--t-14) / var(--l-14) var(--font); text-align: left; text-decoration: none; cursor: pointer; }
 .mm-n-w { min-width: 0; display: grid; }
-.mm-n-t { font-weight: var(--strong); overflow-wrap: anywhere; }
+.mm-n-t { font-weight: var(--strong); overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .mm-n-s { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--t-12); line-height: var(--l-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .mm-n-s { display: flex; justify-content: space-between; gap: var(--s-2); color: var(--ws-red); }
 .mm-n-s > span { overflow: hidden; text-overflow: ellipsis; }

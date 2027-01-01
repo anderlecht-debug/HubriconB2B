@@ -1658,6 +1658,7 @@ document.addEventListener("click", (e) => {
   else if (go) { pickBox(go.dataset.pickGo); $(`.om-node[data-k="${CSS.escape(go.dataset.pickGo)}"]`)?.focus({ preventScroll: true }); }
   else if (gap) {
     const row = $(`[data-gap-row="${CSS.escape(gap.dataset.pickGap)}"]`), more = row?.closest("details"); if (more) more.open = true;
+    if (row?.closest(".om-next")) pickBox(null);   // what is missing stands under the panel there
     row?.scrollIntoView({ block: "center" }); row?.querySelector("[data-gap-build], .op-un-b a")?.focus({ preventScroll: true });
   } else if (picked && (t.closest?.("[data-pick-close]") || (t.closest?.(".om-graph-w") && !box))) { const was = picked; pickBox(null); if (t.closest("[data-pick-close]")) $(`.om-node[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true }); }
 });

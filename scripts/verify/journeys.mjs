@@ -227,7 +227,8 @@ export const JOURNEYS = [
 
       check("the same press goes to the room", JSON.stringify(await press()) === JSON.stringify([302, ROOM]), JSON.stringify(await press()));
       w.setNow(start + 5 * 60e3);
-      for (let i = 0; i < 12 && !left.length; i++) { await owner.clock.runFor(9000); await new Promise((ok) => setTimeout(ok, 500)); }
+      // on a slow machine their page looked while the clock stood on the day before, and now asks once a minute: three minutes hold two looks of it
+      for (let i = 0; i < 20 && !left.length; i++) { await owner.clock.runFor(9000); await new Promise((ok) => setTimeout(ok, 500)); }
       check("the owner still waiting was taken there by the page itself, though one look was never answered", hung > 0 && left[0] === ROOM, `${hung} looks, ${left.join(" ")}`);
       await page.goto(`${w.url}/admin#today`, { waitUntil: "load" });
       await page.waitForSelector("[data-try]");

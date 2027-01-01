@@ -39,13 +39,18 @@ async function shopIn(page, url, check) {
   await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles(SHEETS);
   check("the sheets are on the map", await page.locator(".om-graph").first().waitFor({ timeout: 60000 }).then(() => true, () => false), (await page.locator(".ow-app[data-room]").first().innerText()).slice(0, 600));
 }
-/** How far the business as it runs goes past the foot of the window, with nothing scrolled. */
-const past = (page) => page.locator(".mm-w").first().evaluate((b) => Math.round(b.getBoundingClientRect().bottom - innerHeight));
+/** How far the first look at the map goes past the foot of the window, with nothing scrolled: the drawing, and what is missing beside it with its first button. */
+const past = (page) => page.evaluate(() => Math.round(Math.max(...[".om-canvas", ".om-graph", ".om-next [data-gap-build]"].map((q) => document.querySelector(q).getBoundingClientRect().bottom)) - innerHeight));
+/** Past setup, on the map of later, where the business stands by name too. */
+async function byName(page, url) { await page.getByRole("button", { name: "Open Today" }).click(); await page.locator('.ow-app[data-room="home"]').waitFor(); await page.goto(`${url}/?by-name#business`, { waitUntil: "load" }); await page.locator(".mm-w").first().waitFor({ timeout: 60000 }); }
 const listOf = (page, name) => page.locator(".om-side a", { hasText: name }).first().getAttribute("href");
-/** Every word of the drawing another line runs under, measured on what the browser drew. */
+/** Every word of the drawing another line runs under, and every mark that stands on something, measured on what the browser drew. */
 const crossed = (page) => page.locator(".om-graph").first().evaluate((svg) => {
   const lines = [...svg.querySelectorAll(".om-edge")].map((e) => ({ e, at: Array.from({ length: 201 }, (_, i) => e.getPointAtLength((e.getTotalLength() * i) / 200)) }));
-  return [...svg.querySelectorAll(".om-word")].flatMap((t) => { const b = t.getBBox(), n = lines.filter(({ e, at }) => (e.dataset.a !== t.dataset.a || e.dataset.b !== t.dataset.b) && at.some((q) => q.x > b.x && q.x < b.x + b.width && q.y > b.y && q.y < b.y + b.height)).length; return n ? [`${t.textContent}, ${t.dataset.a} to ${t.dataset.b}: ${n}`] : []; });
+  const marks = [...svg.querySelectorAll(".om-word")], boxes = [...svg.querySelectorAll(".om-node-b")], hit = (p, q) => p.x < q.x + q.width && q.x < p.x + p.width && p.y < q.y + q.height && q.y < p.y + p.height;
+  // a mark with no word in it is a solid pill on top of the lines: one that passes is hidden behind it, and no pill may stand on a box or on another pill
+  const solid = (t) => { const r = t.querySelector("rect"), f = r && getComputedStyle(r).fill; return r && !t.querySelector("text") && /^rgb\(/.test(f) && lines.every(({ e }) => e.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING); };
+  return marks.flatMap((t, i) => { if (solid(t)) { const r = t.querySelector("rect").getBBox(), on = [...boxes, ...marks.slice(i + 1).map((m) => m.querySelector("rect"))].filter((x) => hit(r, x.getBBox())).length; return on ? [`the mark from ${t.dataset.a} to ${t.dataset.b} stands on ${on}`] : []; } const b = t.getBBox(), n = lines.filter(({ e, at }) => (e.dataset.a !== t.dataset.a || e.dataset.b !== t.dataset.b) && at.some((q) => q.x > b.x && q.x < b.x + b.width && q.y > b.y && q.y < b.y + b.height)).length; return n ? [`${t.textContent}, ${t.dataset.a} to ${t.dataset.b}: ${n}`] : []; });
 });
 /** Every box of the business as it runs whose words come nearer than 5 px to its edge, and every heading that is cut. */
 const tight = (page) => page.locator(".mm-w").first().evaluate((w) => [...[...w.querySelectorAll(".mm-n")].flatMap((n) => { const b = n.getBoundingClientRect(), x = n.querySelector(".mm-n-w").getBoundingClientRect(), k = Math.min(x.top - b.top, b.bottom - x.bottom); return k < 5 ? [`${n.innerText.replace(/\s+/g, " ")}: ${k.toFixed(1)} px`] : []; }),
@@ -105,15 +110,15 @@ export const SIX_B = [
     widths: ["desktop"], world: { fresh: true, builder: true },
     async go({ page, url, world, check, shot }) {
       const until = untilOf(page); await shopIn(page, url, check);
-      await atBoth(page, async (w) => { await page.locator(".mm-d").scrollIntoViewIfNeeded(); await shot(`map-${w}`); const t = await tight(page); check(`${w}: the map's headings are whole and its boxes have room`, t.length === 0, t.join(" | ")); });
-      await atBoth(page, async (w) => { await page.locator(".om-graph").first().evaluate((g) => g.closest(".om-draw").scrollIntoView({ block: "start" })); await shot(`graph-${w}`); const x = await crossed(page); check(`${w}: no line runs through another's word`, x.length === 0, x.join(" | ")); });
+      await atBoth(page, async (w) => { await page.locator(".om-graph").first().evaluate((g) => g.closest(".om-canvas").scrollIntoView({ block: "start" })); await shot(`graph-${w}`); const x = await crossed(page); check(`${w}: no line runs through another's word, and no mark stands on a box or another mark`, x.length === 0, x.join(" | ")); });
       // every list kept by hand in, and the whole of the business as it runs is on the screen
       await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`whole-${w}`); const foot = await past(page); check(`${w}: the map is whole on the screen`, foot <= 0, `${foot} px past the foot`); });
 
       const loans = await listOf(page, /Loaner/); await page.goto(`${url}/${loans}`, { waitUntil: "load" }); await page.locator(".om-main .ws-table").first().waitFor();
       await atBoth(page, async (w) => { await shot(`list-${w}`); const cut = await page.locator(".om-main .ws-scroll").first().evaluate((b) => b.scrollWidth - b.clientWidth); check(`${w}: a list of nine columns is all there, its notes on two lines where they need it`, cut <= 1, `${cut} px of it past the edge`); });
       const one = await page.locator(".om-main .ws-table tbody a").first().getAttribute("href");
-      await page.goto(`${url}/?again`, { waitUntil: "load" }); await page.getByRole("button", { name: "Open Today" }).click(); await until(async () => (await page.locator('.ow-app[data-room="home"]').count()) > 0);
+      await page.goto(`${url}/?again`, { waitUntil: "load" }); await byName(page, url);
+      await atBoth(page, async (w) => { await page.locator(".mm-d").scrollIntoViewIfNeeded(); await shot(`map-${w}`); const t = await tight(page); check(`${w}: the map's headings are whole and its boxes have room`, t.length === 0, t.join(" | ")); });
 
       await page.goto(`${url}/as/sales`, { waitUntil: "load" }); await page.waitForURL(`${url}/app`); await page.goto("about:blank"); await page.goto(`${url}/app${one}`, { waitUntil: "load" }); await page.locator(".om-obj").waitFor();
       await atBoth(page, async (w) => { await shot(`one-${w}`); const gap = await page.evaluate(() => document.querySelector(".om-obj").getBoundingClientRect().top - document.querySelector(".om-thing-h").getBoundingClientRect().bottom); check(`${w}: a page with no buttons keeps its details off its heading`, gap >= 12 && (await page.locator(".om-obj-acts").count()) === 0, `${gap} px, ${await page.locator(".om-obj-acts").count()} rows of buttons`); });
@@ -129,10 +134,12 @@ export const SIX_B = [
     widths: ["desktop"], world: { fresh: true },
     async go({ page, url, check, shot }) {
       await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
-      await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles([SHEETS[0], { name: "Fab shop jobs.csv", mimeType: "text/csv", buffer: Buffer.from(LONG) }]); await page.locator(".mm-w").first().waitFor({ timeout: 60000 });
-      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`map-${w}`); const t = await tight(page), foot = await past(page);
+      await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles([SHEETS[0], { name: "Fab shop jobs.csv", mimeType: "text/csv", buffer: Buffer.from(LONG) }]); await page.locator(".om-graph").first().waitFor({ timeout: 60000 });
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`first-${w}`); const foot = await past(page); check(`${w}: the map is whole on the screen, with what is missing beside it`, foot <= 0, `${foot} px past the foot`); });
+      await byName(page, url);
+      await atBoth(page, async (w) => { await page.locator(".mm-d").scrollIntoViewIfNeeded(); await shot(`map-${w}`); const t = await tight(page);
         if (w === "1280") { const two = await page.locator(".mm-n.is-wrong .mm-n-t").evaluateAll((l) => l.filter((t) => t.getBoundingClientRect().height > 30).length); check("names of two lines on the drawing have something wrong", two >= 2, String(two)); }
-        check(`${w}: every name and what is wrong under it have room`, t.length === 0, t.join(" | ")); check(`${w}: the map is whole on the screen`, foot <= 0, `${foot} px past the foot`); });
+        check(`${w}: every name and what is wrong under it have room`, t.length === 0, t.join(" | ")); });
     },
   },
   {
