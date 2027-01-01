@@ -49,7 +49,7 @@ test("a gap said after the call is said in the app: of the ten, the reader hears
   assert.deepEqual(later.filter((g) => !g.in_app?.meant).map((g) => g.id), ["quotes"]);
   assert.deepEqual(later.filter((g) => g.in_app?.needs).map((g) => [g.id, g.in_app.needs]), [
     ["shelves", "a stock count"],
-    ["resin_margin", "what your products are made of, added on each item's page in Your business"], ["zinc_dust", "a stock count of your materials"]]);
+    ["resin_margin", "what your products are made of, added on each item's page in Poneglyph"], ["zinc_dust", "a stock count of your materials"]]);
 });
 
 test("the lists the product builds from the owners' words show what is true in the world", async () => {

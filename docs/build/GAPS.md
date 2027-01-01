@@ -50,9 +50,9 @@ With only a sales export sent there is no such list. What's missing asks what th
 
 ## Where they show
 
-Beside the map, in Build under "What's missing", and on Today (`docs/build/HANDS.md`): the same list, in the same order. A row on Today and beside the map says only
+Beside the map, in Hubris under "What's missing", and on Today (`docs/build/HANDS.md`): the same list, in the same order. A row on Today and beside the map says only
 how many lines and what the sheet proves ("40 lines, 8 under their own min", `brief` in `lib/by_hand.js`); the whole of it is in the panel at the right on
-Today, on Build, and in what their LLM is given. The
+Today, on Hubris, and in what their LLM is given. The
 connector's `readings` gives their LLM the same one (`lib/mcp/readings.js`).
 
 ## What is still in the code

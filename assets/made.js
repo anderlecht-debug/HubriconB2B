@@ -114,7 +114,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const box = parts.ask?.firstElementChild, mine = turn; if (!box?.ran) return;
     const got = await post({ do: "open", piece: data.piece, draft: true }).catch(() => null); if (mine === turn && got?.status === 200 && got.data.n === data.n && box.isConnected) { data.ran = got.data.ran; box.ran(got.data.said); }
   }
-  /** What should be different about it, in their words: kept as a request and handed to their LLM where they said it, as in Build. */
+  /** What should be different about it, in their words: kept as a request and handed to their LLM where they said it, as in Hubris. */
   function changeAsk() {
     const words = h("textarea", { class: "yr-say-t", id: "md-change", rows: 4, "data-most": MOST_SAID, placeholder: "Say it the way you would say it to us." }), said_ = h("p", { class: "ow-said", role: "status", "aria-live": "polite", "data-gap-said": "" });
     const send = h("button", { class: "ws-btn ws-btn-1", type: "submit" }, BUILD_IT), shut = () => { parts.ask.replaceChildren(); parts.change?.focus(); };
@@ -147,12 +147,12 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
       shut.length ? [s.says.map((x) => h("p", {}, x)), q?.el, h("div", { class: "md-acts" }, shut.map((p) => press(p, "let", `Open it to ${p.name}`)), q ? seeAs(b, open) : null)] : null,
       opened.length ? [s.opened.map((x) => h("p", {}, x)), h("div", { class: "md-acts" }, opened.map((p) => press(p, "unlet", `Close it to ${p.name}`)))] : null);
   }
-  /** Which of what they typed in Build this piece is: said where it is known, asked where it isn't, one press either way. */
+  /** Which of what they typed in Hubris this piece is: said where it is known, asked where it isn't, one press either way. */
   function asksBox() {
     const r = data.requests; if (data.draft || !data.on || !r) return null;
     const press = (label, x, no) => button(label, async () => { const { status, data: d } = await post({ do: "answers", piece: data.piece, request: x.id, ...(no ? { no } : {}) }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }), row = (x, label, no) => h("li", {}, h("span", {}, quoted(x.words)), press(label, x, no));
-    if (r.answers.length) return h("details", { class: "md-shut md-req" }, h("summary", {}, "You asked for this in Build. ", h("span", {}, "See what you typed")), h("ul", {}, r.answers.map((x) => row(x, "Not this one", true))));
-    return r.open.length ? h("details", { class: "md-shut md-req" }, h("summary", {}, "Did you ask for this in Build? ", h("span", {}, "Pick what you typed")), h("ul", {}, r.open.map((x) => row(x, "This one", false)))) : null;
+    if (r.answers.length) return h("details", { class: "md-shut md-req" }, h("summary", {}, "You asked for this in Hubris. ", h("span", {}, "See what you typed")), h("ul", {}, r.answers.map((x) => row(x, "Not this one", true))));
+    return r.open.length ? h("details", { class: "md-shut md-req" }, h("summary", {}, "Did you ask for this in Hubris? ", h("span", {}, "Pick what you typed")), h("ul", {}, r.open.map((x) => row(x, "This one", false)))) : null;
   }
   /** The question of what its code writes beside prices stands with the press that lets somebody in, while nobody it is asked about is in yet. */
   const asksHere = () => { const b = data.said?.beside; return Boolean(b?.ask.some((x) => x.state === "open") && b.as.length && b.as.every((p) => !p.open)); };
@@ -294,7 +294,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     look();
   }
   const take = (run) => { if (run && !reporting && !loose()) { reporting = true; report(run).catch(() => {}).finally(() => { reporting = false; }); } };
-  // ── on any other page of theirs: a check their Claude asks for runs there too, out of sight, and what they wait for in Build is said when it is written ──
+  // ── on any other page of theirs: a check their Claude asks for runs there too, out of sight, and what they wait for in Hubris is said when it is written ──
   let shelf = null, waits = null;
   const away = () => { clearTimeout(timer); timer = null; if (root() || !builds()) return; const often = waited(Boolean(document.querySelector("[data-give-said]"))) || soon || first; first = false; timer = setTimeout(awayLook, often ? AWAY : REST); due = true; };
   // back from their own Claude's window: look now, and not at the end of a rest. A press inside a piece's frame and out again counts as coming back too, so never twice in five seconds

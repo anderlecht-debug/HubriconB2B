@@ -1,5 +1,5 @@
 // The owner's own software as it is on the live site, in real Chrome: opened by the owner alone (lib/built/alone.js), checked from whichever page of
-// Hubricon they have open, and asked for in Build. Pictures: .cache/built-alone/ (out of git). What stands around a piece that staff may open too is in built_screen.mjs.
+// Hubricon they have open, and asked for in Hubris. Pictures: .cache/built-alone/ (out of git). What stands around a piece that staff may open too is in built_screen.mjs.
 //   npm run verify:frame
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,7 +23,7 @@ const SERVICE = (id) => ({ "manifest.json": JSON.stringify({ name: "Van services
 kit.form("#form", { fields: [{ id: "${id}", label: "Van", required: true }, { id: "due", label: "Due", type: "date" }, { id: "cost", label: "Cost", type: "money" }], save: "Put it in", onSave: async (values) => { await hub.save([{ do: "add", kind: "${id}", values }]); await load(); } });
 hub.changed(load); await load();`, "checks.js": `check("a van can be put in", async (t) => { await t.fill("Van", "Van 1"); await t.press("Put it in"); await t.still(); const { rows } = await hub.read({ kind: "${id}" }); t.is(rows.map((r) => r.${id}), ["Van 1"], "vans"); });` });
 
-test("from Build to software that is on: typed, given to their Claude, checked while they stay on that page, tried, turned on and shown as built, with no word of staff or lists", async () => {
+test("from Hubris to software that is on: typed, given to their Claude, checked while they stay on that page, tried, turned on and shown as built, with no word of staff or lists", async () => {
   const s = await page("#built"); await s.p.locator("[data-gap-words]").fill("Keep track of when each van is due for a service and what it cost"); await s.shot("01-build-typed"); await s.p.getByRole("button", { name: "Build it", exact: true }).first().click();
   await s.p.locator("[data-give]").waitFor(); assert.doesNotMatch(await s.p.locator("[data-give]").innerText(), /\blist/i); await s.shot("02-give-it-to-your-claude"); await s.p.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
   await s.p.getByRole("button", { name: "Copy your request" }).click(); assert.ok(await s.until(async () => /Copied\. Paste it to your LLM/.test(await s.text()))); const copied = await s.p.evaluate(() => window.copied), id = /request ([0-9a-f]+)\)/.exec(copied)[1]; assert.match(copied, /^Build this for me in Hubricon:\n\nKeep track of when each van/);
@@ -45,7 +45,7 @@ test("a check of the next version runs while the one that is on is open, and wha
   const other = /piece (p\d+)/.exec((await ai.use("software_write", { files: SERVICE("lift_service") })).says)[1]; assert.match((await ai.use("software_check", { piece: other })).says, /FINISHED, as far as/); await s.p.goto(`${url}/#home`); await wait(500);
   assert.match((await ai.use("software_check", { piece: other })).says, /FINISHED, as far as/); await s.close();
 });
-test("Today says a reminder is stopped, never who hears it, and a spreadsheet is a press away from Build", async () => {
+test("Today says a reminder is stopped, never who hears it, and a spreadsheet is a press away from Hubris", async () => {
   const [{ id: piece }] = await app.built.pieces(app.id), s = await page(`#business?piece=${piece}`); await s.p.locator(".md-reminds summary").click(); await s.p.getByLabel("Remind me of this").uncheck(); await s.p.locator(".md-reminds").getByRole("button", { name: "Save" }).click(); assert.ok(await s.until(async () => /Saved\./.test(await s.text())));
   await s.p.goto(`${url}/#built`); await s.p.getByRole("link", { name: /Start from a spreadsheet/ }).click(); assert.ok(await s.until(async () => /Waiting for your LLM to write it/.test(await s.text())));   await s.p.locator(".md-take textarea").evaluate((el) => { const d = new DataTransfer(); d.setData("text/plain", "Job\tCustomer\tHours\nJ-1\tAshby\t40\nJ-2\tBirch\t38.5\nJ-3\tCole\t25\nTotal\t\t116\n"); el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); });
   assert.ok(await s.until(async () => /Line 5 says 116 under Hours\. The lines above it come to 103\.5\./.test(await s.text())), await s.text()); assert.match((await ai.use("software_sheets", {})).says, /line 5 says 116 under "Hours", and the lines above it come to 103\.5/);

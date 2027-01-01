@@ -38,7 +38,7 @@ than nine comes as several tables, one under another, each starting with what na
 
 ## The weekly report (`lib/weekly_report.js`, `lib/report_page.js`)
 
-No screen offers a weekly report to somebody who has none (2026-12-29). One already set up has its card on Build, which opens it. The owner ticks lists, picks a morning, and it is kept in `setup.report`
+No screen offers a weekly report to somebody who has none (2026-12-29). One already set up has its card on Hubris, which opens it. The owner ticks lists, picks a morning, and it is kept in `setup.report`
 (`{ lists, day, at }`; Monday first). That morning:
 
 - Today shows it first after what needs an answer, with a link to it.

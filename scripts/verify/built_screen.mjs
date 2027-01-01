@@ -457,13 +457,13 @@ test("a version that breaks once it is on says so and gives the last one back; a
   await r.p.reload(); assert.ok(await r.until(async () => /Lorry bad is no longer on your map\.\s+What stands on it may be empty or wrong until it is back\./.test(await r.around())), await r.around()); await s.close(); await r.close();
 });
 
-test("before their first file is in, while the welcome is up, a piece opens by its own link and from Build, and the welcome says it is there", async () => {
+test("before their first file is in, while the welcome is up, a piece opens by its own link and from Hubris, and the welcome says it is there", async () => {
   const was = [app, map], on = await listen(app = await appOf({ key: "ashgrove", fresh: true, built: newStore() }), 0), from = on.url.replace(/\/$/, ""); map = ontologyOf({ rows: [] });
   try {
     const welcome = await screen("all", { from }); assert.ok(await welcome.until(async () => /Nothing has been written yet/.test(await welcome.around())), await welcome.p.locator("#app").innerText());
     const { pid } = await write(...namedTrucks("lorry_w")), s = await screen(pid, { from }), page = () => s.p.locator("#app").innerText();
     await s.sees(/Seen by owner/); await addNamed(s, "Lorry 1"); await s.sees(/Lorry 1/); await turnOn(s); await s.sees(/Lorry 1/);
-    // back to where they were, which says it is there, and to it again from Build, however its address is spelled
+    // back to where they were, which says it is there, and to it again from Hubris, however its address is spelled
     await s.p.getByRole("link", { name: /Back to setting up/ }).click(); assert.ok(await s.until(async () => /Welcome/.test(await page()))); await s.p.reload();
     await s.p.getByRole("link", { name: /1 piece of your own software/ }).click(); await s.p.getByRole("link", { name: "Trucks" }).click(); await s.sees(/Lorry 1/);
     for (const hash of ["#build", "#built"]) { await s.p.goto(`${from}/${hash}`); await s.p.reload(); assert.ok(await s.until(async () => /Your software[\s\S]*Trucks[\s\S]*On/.test(await s.around())), `${hash}: ${await page()}`); }
@@ -691,7 +691,7 @@ test("what each check did is said for what it is: compared nothing, failed howev
   assert.ok(r.checks.every((k) => k.ms > 0)); await s.p.locator("[data-made]").getByRole("button", { name: "Turn it on" }).first().click(); const part = s.p.locator(".md-ask .md-asked"); await part.waitFor();
   assert.deepEqual(Object.fromEntries(await part.locator("tbody tr").evaluateAll((all) => all.map((x) => [x.cells[1].textContent.slice(1, -1), x.cells[2].textContent]))), { "says nothing": "Ran, and compares nothing", "comes back with something": "Ran, and compares nothing", "two figures written in it": "Ran, and compares nothing", "no words at all": "Ran, and compares nothing", "its own error": "Ran, and compares nothing", caught: "Failed", "not waited for": "Failed", breaks: "Ran, and something in it broke", refused: "Ran, and something was refused in it", "from hub": "Ran", "from the screen": "Ran", "part of it": "Ran" });
   const text = await part.innerText(); assert.doesNotMatch(text, /Passed|ten trucks/); const more = part.locator("details"); await more.nth(1).locator("summary").click(); assert.match(await more.nth(1).innerText(), /Three times as much in it: it doesn't apply, \u201cten trucks at most\u201d/);
-  await more.nth(0).locator("summary").click(); assert.match(await more.nth(0).innerText(), /Our own trucks, in a list\s+You typed this in Build\.\s+Thing says nothing[^]*As your LLM passed it on\./); await s.close();
+  await more.nth(0).locator("summary").click(); assert.match(await more.nth(0).innerText(), /Our own trucks, in a list\s+You typed this in Hubris\.\s+Thing says nothing[^]*As your LLM passed it on\./); await s.close();
 });
 
 test("what each role sees is looked at before the checks, so long checks leave no role unseen; and a version not run as staff says so before it goes on", async () => {

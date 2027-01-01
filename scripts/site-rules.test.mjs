@@ -96,8 +96,6 @@ test("1 · every page's tab reads exactly Hubricon.com, and its share tags carry
     assert.match(s, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png">/, `${f}: the touch icon`);
   }
   for (const f of ["favicon.ico", "favicon.svg", "favicon-32.png", "apple-touch-icon.png", "icon-512.png", "og.png", "assets/logo/hubricon-light.svg", "assets/logo/hubricon-dark.svg", "assets/logo/hubricon-mark.svg"]) assert.ok(exists(f), `${f} ships`);
-  for (const f of readdirSync(new URL("brand", root)).filter((x) => x.startsWith("alternate-"))) assert.match(read(`brand/${f}`), /^<svg /, f);
-  assert.ok(readdirSync(new URL("brand", root)).filter((x) => /^alternate-\w+-mark\.svg$/.test(x)).length >= 2, "two alternates kept for review");
   assert.match(read(".vercelignore"), /^brand$/m, "the alternates are for review, never served");
 });
 

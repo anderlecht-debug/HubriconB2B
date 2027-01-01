@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CALL, FIXES, FOOT, MARK, SIGN_IN, TABS, TAGLINE, barLine, foot, headShell, nav, siteBlocks } from "./site-blocks.mjs";
-import { ALTERNATES, MARK_D, WORD, ico, lockupSvg, markSvg, tileSvg } from "./brand.mjs";
+import { MARK_D, WORD, ico, lockupSvg, markSvg, tileSvg } from "./brand.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -74,12 +74,14 @@ test("the logo is one path in one colour, and the files are the same drawing", (
   assert.equal(read("favicon.svg"), tileSvg());
   assert.ok(read("assets/logo/hubricon-dark.svg").includes(WORD.d), "the wordmark is outlined: no file needs the font");
   assert.doesNotMatch(read("assets/logo/hubricon-light.svg"), /<text|font-family/);
-  assert.equal(Object.keys(ALTERNATES).length, 2, "two alternates for review");
+  // the logo is black or white and never another colour (Hagen, 2027-01-01)
+  for (const f of ["favicon.svg", "assets/app-icon.svg", ...["mark", "mark-white", "light", "dark", "com-light", "com-dark"].map((n) => `assets/logo/hubricon-${n}.svg`)])
+    for (const [, c] of read(f).matchAll(/fill="([^"]+)"/g)) assert.ok(["#0a0e17", "#ffffff"].includes(c), `${f}: ${c}`);
   // an .ico that holds PNGs: the header counts them
   const file = readFileSync(new URL("favicon.ico", root));
   assert.equal(file.readUInt16LE(2), 1);
   assert.equal(file.readUInt16LE(4), 3, "16, 32 and 48");
   assert.equal(ico([{ size: 16, data: Buffer.from([1, 2, 3]) }]).length, 6 + 16 + 3);
   // the mark replaced the old one everywhere a page draws it
-  for (const f of ["lib/owner_page.js", "lib/consent_page.js", "scripts/visuals.mjs"]) assert.doesNotMatch(read(f), /M13 12h5a2 2 0 0 1 2 2v15\.5h24|mark-dot/, f);
+  for (const f of ["lib/owner_page.js", "lib/consent_page.js", "scripts/visuals.mjs"]) assert.doesNotMatch(read(f), /M13 12h5a2 2 0 0 1 2 2v15\.5h24|M8 11a3 3 0 0 1 3-3h9|mark-dot/, f);
 });

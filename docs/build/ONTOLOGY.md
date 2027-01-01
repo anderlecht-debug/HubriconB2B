@@ -264,7 +264,7 @@ one. On a list the owner keeps, each card still to do says who has it, and opens
 
 A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
 yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board
-with what each column comes to. "Turn it on" makes one a list in Build, and Today then shows what is on it, less a job that is done
+with what each column comes to. "Turn it on" makes one a list in Hubris, and Today then shows what is on it, less a job that is done
 or a quote that is decided.
 
 An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a
@@ -327,15 +327,26 @@ what broke, and all that it touches. So Your business now opens on that.
 
 ## The kinds, drawn (`lib/ontology_page.js`)
 
-Under it, "Everything on your map": the drawing of the kinds (Hagen, 2026-12-29: "look for what ontology looks like"). Down the side, every kind with its
-count. In the middle, a box for each kind that holds something and a line for each link in use, with the link's own word
-on it, laid out as work runs: customers on the left, what is sold between, items, then suppliers on the right. The
-business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
-the fewest boxes, and each word stands where it covers nothing and no other line runs through it (`lib/ontology_page.test.mjs` measures it). Pointing at a
+The drawing of the kinds (Hagen, 2026-12-29: "look for what ontology looks like") fills the window. Down the side, every kind with its
+count, and every file. In the middle, a box for each kind that holds something and a straight line for each link in use, an arrow on it. The
+eleven kinds most businesses have keep fixed places (`SPOT`): money and orders across the top, customers, prices, items and stock in the
+middle, buying under them. The business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
+the fewest boxes, and each arrow stands where it covers nothing and no other line runs through it (`lib/ontology_page.test.mjs` measures it). Pointing at a
 box, or at a piece of software, lights what it is joined to (`lightMap` in `assets/owner-app.js`). Pressing one keeps it
-lit, quiets the rest and opens a panel under the drawing: a few of its things by name, its links in words, and the gaps
-about it (`picked`). A box with gaps about it carries a small mark with how many. What the owner's software keeps is on the
+lit, quiets the rest and opens a panel on the right (`picked`): the file it came from, the gaps about it, its fields, its links in words and
+a few of its things by name. A box with gaps about it carries a small mark with how many. Three buttons zoom in, out and back. What the owner's software keeps is on the
 map too, with its counts and links (`lib/built/on_map.js`, `lib/with_built.js`), as far as that person's role allows.
+
+### The three ways to look
+
+Poneglyph is the first two steps of the path on one screen each, and the top bar goes between them (`places` in `lib/owner_page.js`):
+
+- **Files** (`#business?files=1`, `lib/files_page.js`): every file that is in, with a line from it to each kind of thing it fills
+  (`fileMap` in `lib/build_map.js`). Under the drawing, the first hundred lines of the file that is open, each column saying which kind it
+  goes to. A bank statement fills no kind, so it stands there with no line. Somebody who may not see the files sees no lines of them.
+- **Map** (`#business`): the drawing above.
+- **List** (`#business?list=1`): the first kind as a table. Any kind's table sorts by the column pressed (`sort` and `down` in its address),
+  over every row and not only those shown.
 
 Beside the map by name, or under the kinds where they stand alone: **What's missing**, every gap with Build it, in setup and after it (`missingCard` in
 `lib/onboarding_page.js`; Build shows the same card first). Then **Built on it**, every list and piece of software with the kinds it stands on, and **Not on your map
@@ -394,7 +405,7 @@ finds nothing, Hubris reads the words once with the AI, inside the business's mo
 A plain question in the search box ("what does Calloway owe", "how much did we sell in October", "who buys gloves",
 "invoice 43517") gets its answer above what the search finds: the figures, how the question was read, the file it came
 from, the lines behind it with each name opening its page, and, where the answer is a list worth keeping, one tap that
-keeps it in Build. No AI service is called. The request to keep one carries the question alone; the list is worked out
+keeps it in Hubris. No AI service is called. The request to keep one carries the question alone; the list is worked out
 again on the server.
 
 - **Reading.** Trade words become a few ideas (sell, owe, late, price), periods become dates, and names are matched to
@@ -496,8 +507,8 @@ names the book leaves out, that is the next step here, inside the business's mon
 
 ## In the owner app (`lib/owner_business.js`)
 
-The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Build. A
-built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
+The map is the owner's own, in their app: the tab Poneglyph opens it (`#business`), and so does a card in Hubris. A
+built list opened keeps Hubris marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 
 - **The map** (`#business`): the drawing above, with the top bar's search box across everything on it. With no file yet
@@ -741,7 +752,7 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   what stops showing, and that software and what was typed into it stay. What goes is kept squeezed in `setup.files_out` before a line leaves,
   with who and when: Undo stands beside it at once, and "Put them back" later, over the map for a week and on "What came in" for as long as it is
   kept (the last 12 times, up to 8 million letters in all, the newest always) [count]. Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
-  Software that is on stays in Build meanwhile and says it has no invoices to read.
+  Software that is on stays in Hubris meanwhile and says it has no invoices to read.
 - **Which list is the newest.** Software that brought a sheet in keeps its own copy, so the sheet's list on the map goes old. Where 8 in 10 of
   a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
   keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
@@ -762,7 +773,7 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   own word for how far along it is (`boxesOf`). A thing lent ("Back by", "Due back", "Return by") is over once it came back: "Out" is how it began (`lends`).
   A line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
   them more than 30 days gone by when the file came in. That limit came from `scripts/trial/due_bench.mjs`, on invented sheets [inference].
-  They stand under the map, on Build and, once sales are in, on Today, where Build it is the one thing to press: they are not put
+  They stand under the map, on Hubris and, once sales are in, on Today, where Build it is the one thing to press: they are not put
   away as handled, since the next file says it. Two lines on one day for one truck are left alone, since the sheet can't say which it is.
 - **Still on order** (`lib/still_open.js`). The invoices say what was billed, and an order board says what is being made. A customer with an open line on
   a sheet whose lines come to an end (a "Shipped" or "Finished" box, a status, a tab), or an open job entered in Hubris, has not gone quiet, and has not

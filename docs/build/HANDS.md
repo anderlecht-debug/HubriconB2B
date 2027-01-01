@@ -23,7 +23,7 @@ The frame is `lib/three_part.js`, the rows `lib/today_screen.js`, the open one `
 `assets/today-desk.js`. No total stands on the screen. The view the server sends is the only truth: a press answers with a new one.
 
 A list is there every day from the moment it is on. Its weekday only decides when it is brought to the top. One shown "only
-when you open it" stays in Build.
+when you open it" stays in Hubris.
 
 ## What is true of every press
 
