@@ -57,6 +57,10 @@ export const SAFE = [
       await s.as("manager", `business?define=1&thing=${s.kind}`); await page.locator("[data-kind-form], .ok").first().waitFor();
       check("a manager is shown no press that takes it off", !(await page.locator("[data-kind-off]").count()) && /Only the owner can take/.test(await s.text()), await s.text());
       await atBoth(page, (w) => shot(`manager-${w}`));
+      // what would be refused isn't offered: the owner's headings are read there, and one of the manager's own can still be added
+      const rows = page.locator("[data-kind-rows] > [data-kind-row]"), held = await rows.count(); check("no heading of the owner's can be taken off or written over there", held > 1 && !(await rows.locator("[data-kind-less]").count()) && await rows.locator('input[name="name"]:not([readonly]), select[name="type"]:enabled').count() === 0, `${held} headings`);
+      await page.locator("[data-kind-more]").click(); await rows.last().locator('input[name="name"]').fill("Shelf life"); await page.getByRole("button", { name: "Keep these changes" }).click();
+      check("a heading the manager adds is kept", await s.until(async () => Object.hasOwn((await s.setup()).kinds[s.kind].properties, "shelf_life")), await s.text()); await s.as("manager", `business?define=1&thing=${s.kind}`);
       const no = await s.post({ define: { do: "off", id: s.kind } }); check("and one sent by hand is refused", no.status === 403 && Boolean((await s.setup()).kinds[s.kind]), JSON.stringify(no));
       let asked = ""; page.on("dialog", (d) => { asked = d.message(); d.accept().catch(() => {}); });
       await s.as("", `business?define=1&thing=${s.kind}`); await page.locator("[data-kind-off]").click();

@@ -279,7 +279,7 @@ test("the parts: something over several days, a day's total, a closed day, late 
 
 /** The kit where a week is tight, with checks that fill and press in it. */
 const TIGHT = [{ name: "Rig week", does: "Who is out where.", open_to: [], checks: ["yes and no", "not a yes or a no", "not a day", "the sheet first", "beside a heading", "two headings"] },
-{ "index.html": `<main><div class="k-top" id="top"></div><div id="plan"></div><div id="month"></div><div id="bars"></div><div style="width:430px" id="narrow"></div><div style="width:420px" id="past"></div><p style="width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="cut">Hinge plates for the north gate</p><div id="rows" style="height:1500px"></div><div id="low"></div></main>`, "app.js": `
+{ "index.html": `<main><div class="k-top" id="top"></div><div id="plan"></div><div id="month"></div><div id="bars"></div><div style="width:430px" id="narrow"></div><div style="width:390px" id="past"></div><p style="width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis" id="cut">Hinge plates for the north gate</p><div id="rows" style="height:1500px"></div><div id="low"></div></main>`, "app.js": `
 kit.plan("#plan", { rows: [], lanes: ["Rig 1", "Rig 2"], lane: "rig", day: "on", from: "2026-06-08", days: 3, card: (r) => r.key, onAdd: () => {}, closed: (d, lane) => d === "2026-06-10" || (lane === "Rig 2" && d === "2026-06-09") });
 kit.calendar("#month", { rows: [], day: "on", month: "2026-06", card: (r) => r.key, onDay: () => {}, closed: ["2026-06-13"] });
 kit.chart("#bars", { rows: [{ n: "None", v: 0 }, { n: "Some", v: 5 }], x: "n", y: "v" });

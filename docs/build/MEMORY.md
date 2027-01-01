@@ -20,7 +20,7 @@ migration waits for Hagen.
 
 ## Where the owner meets it
 
-- **The search box on Your business.** A question in plain words, such as when a customer goes on hold, brings the
+- **The search box on Poneglyph.** A question in plain words, such as when a customer goes on hold, brings the
   passage above whatever the map finds by name.
 - **A thing's page.** What was noted on it, or names it, shows at the top: a customer's page says what the owner told
   Hubris about that customer. Add a note is now one of the page's actions.

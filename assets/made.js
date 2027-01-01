@@ -371,6 +371,8 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     if (!next || next.dataset.made !== here.dataset.made || next.hasAttribute("data-made-draft") !== here.hasAttribute("data-made-draft")) return false;
     const a = up(here, app), b = up(next, t.content);
     if (a.length !== b.length || a.some((x, i) => x.localName !== b[i].localName)) return false;
+    // which one thing the address asks for now, or none: Close, or another found by search, while the software stays up
+    if (next.dataset.madeAt) here.dataset.madeAt = next.dataset.madeAt; else delete here.dataset.madeAt;
     for (const [i, old] of a.entries()) {
       const fresh = b[i];
       if (i) { for (const { name } of [...old.attributes]) if (!fresh.hasAttribute(name)) old.removeAttribute(name); for (const { name, value } of fresh.attributes) if (old.getAttribute(name) !== value) old.setAttribute(name, value); }

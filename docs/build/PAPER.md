@@ -13,7 +13,7 @@ only when it ties to the cent, when a checked paper for the same order proves it
 
 | Step | What happens | Where |
 |---|---|---|
-| Sent | The owner chooses or drops PDFs, photos or saved emails (.eml) on Papers, opened from Your business. Photos are made smaller in the browser first. Photos chosen together are one paper's pages | `assets/owner-app.js`, `POST /api/owner { paper }` |
+| Sent | The owner chooses or drops PDFs, photos or saved emails (.eml) on Papers, opened from Poneglyph. Photos are made smaller in the browser first. Photos chosen together are one paper's pages | `assets/owner-app.js`, `POST /api/owner { paper }` |
 | Opened | The kind is told from the file's own first bytes. An email's attachments are read, and its words too where they are the order themselves | `lib/paper_read.js` setsOf, `lib/paper_email.js` |
 | Copied | One call to the model for each file, inside the business's monthly limit (`data/ai.json`, `paper`). Its tokens are counted as component `paper` | `lib/paper_read.js` |
 | Checked | Line arithmetic (by the each, the dozen, the hundred or the thousand), subtotal, charges, total, dates, and codes that look like one of the owner's with a letter for a digit | `lib/paper.js` checkPaper |
