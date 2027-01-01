@@ -46,10 +46,10 @@ test("weeks sent and not answered: Today says they wait, and nothing says a cust
   for (const room of ["business", "built"]) assert.ok(plain(ownerPage(view, { room })).includes(REACH), room);
   assert.match(plain(ownerPage(view, { room: "wiring" })), /are waiting on one answer/);
 
-  // a customer's own page, their statement, an answer to a question, and what their own AI is told
+  // a customer's own page, an answer to a question, and what their own AI is told
   const key = ontologyOf(await co.inputs()).things("customer")[0]._key, top = plain((await co.screen(`thing=customer&key=${encodeURIComponent(key)}`)).html);
   assert.match(top, /Every invoice through Apr 9, 2026 is marked paid\. A file you sent isn't in yet\./);
-  assert.ok(plain((await co.screen(`thing=customer&key=${encodeURIComponent(key)}&doc=statement`)).html).includes(REACH), "the statement");
+  assert.doesNotMatch(plain((await co.screen(`thing=customer&key=${encodeURIComponent(key)}&doc=statement`)).html), /statement/i, "there is no statement to a customer");   // off every screen, 2026-12-31
   assert.ok(plain((await co.screen("q=who owes me money")).html).includes(REACH), "an answer");
   const ctx = { hubris: async () => ({ inputs: Object.entries(await co.inputs()).filter(([k]) => ["rows", "setup"].includes(k)).map(([k, rows]) => ({ kind: k === "rows" ? "invoices" : k, name: "a.csv", rows })) }), now: () => new Date("2026-06-15T12:00:00Z") };
   await hubrisOf(ctx);

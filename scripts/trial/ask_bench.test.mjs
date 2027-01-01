@@ -66,7 +66,9 @@ test("no role is told a figure it may not see, in an answer, its order, or what 
 
 test("each question offered to the owner is one that is answered", () => {
   const all = examples(w.ont, { ...w, many: 30 });
-  assert.ok(all.length >= 14, `${all.length}`);
+  // 11 since 2026-12-31: who owes them, who is late and who stopped buying are no longer suggested (docs/build/GAPS.md)
+  assert.ok(all.length >= 11, `${all.length}`);
+  for (const q of all) assert.doesNotMatch(q, /owes?\b|late|past due|quiet|stopp?ed|went up|less than/i, q);
   for (const q of all) assert.equal(ask(q, { ...w, plain: true }).state, "answer", q);
   const no = ask("sales by rep", w);
   assert.equal(no.state, "unsure");

@@ -12,6 +12,7 @@ import { aiPhrases, drawn, said } from "../../lib/ai_gate.js";
 import { ourWords } from "../../lib/our_words.js";
 import { O, hands } from "./telltale_hands.mjs";
 import { appOf } from "./serve.mjs";
+import { handKept } from "./hand_kept.mjs";
 
 const app = await appOf({ key: "ashgrove", day: 12, lists: true }), { store, id } = app, S = () => store.inputs(id);
 const ways = new Set(), faults = [], asked = { params: new Set(), press: new Set() }, broke = [], ran = [];
@@ -192,7 +193,7 @@ test("what each of their staff sees", async () => {
 test("what their AI is answered, and what goes out by itself", async () => {
   for (const [t, a] of [["describe", {}], ["map", {}], ["recall", { question: `what is ${WORD}` }], ["recall", { question: `${W("agreed")} for the year` }], ["recall", { question: "what was quoted" }], ["objects", { kind: "customer", key: who._key }], ["objects", { kind: "quote" }], ["objects", { kind: "job" }], ["objects", { kind: "customer", q: "a" }], ["query", { table: "invoice_lines", limit: 2 }], ["readings", { which: ["gaps"] }], ["act", { action: "log_quote", target: on, args: CASES.log_quote[1] }], ["ask_for_a_part", { words: W("part"), tried: W("tried") }]]) await use(t, a);
   const had = (await S()).setup;
-  await store.putInput(id, "setup", { rows: { ...had, steps: { ...had.steps, opened_at: "2026-06-13T15:00:00Z" } }, at: new Date().toISOString() });
+  await store.putInput(id, "setup", { rows: handKept({ ...had, steps: { ...had.steps, opened_at: "2026-06-13T15:00:00Z" } }, { ...(await S()), day: "2026-06-13" }), at: new Date().toISOString() });
   for (const d of ["2026-06-14", "2026-06-15", "2026-06-16"]) await lookOn(d);
   // someone new owes them on a Wednesday: the lists say who came on
   const { rows } = await S(), last = rows.at(-1);

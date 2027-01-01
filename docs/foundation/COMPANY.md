@@ -115,6 +115,8 @@ script, demo, email or plan (Hagen, 2026-12-19: "I don't want to see one more th
 - Anything ready-made: a template, a fixed app, a menu of problems we fix, a report on their invoices, or a search of their bills
   for savings.
 - Anything aimed at the owner's customers: taking their orders, writing to them, winning them back.
+- Telling an owner what their files say is wrong: a customer gone quiet, a late payer, a price or a cost that went up, a line that looks
+  off. No screen of the software says it (Hagen, 2026-12-31). A gap is what the owner said, or a list they still keep by hand.
 - Taking over office tasks.
 - An invented company presented as the product.
 - Any buyer other than manufacturers, wholesalers and makers, and any city or state as a selling point.

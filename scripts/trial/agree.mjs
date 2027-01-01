@@ -2,10 +2,11 @@
  * Does every screen say the same of one customer? What they owe, what of it is past due, the day of their last order, how often they
  * order and whether they have gone quiet (lib/rhythm.js),
  * read off each place an owner meets them and set side by side: their page, search, the printed statement, the past due
- * lists (by customer, by invoice, and in search), Today, the note it has ready for them, the downloads, and the connector their own AI reads through
+ * lists (by customer, by invoice, and in search), the downloads, and the connector their own AI reads through
  * (docs/build/ONTOLOGY.md, "What an order is" and "What is owed").
  *
- *   saysOf(byKind, { asOf }) -> [{ who, owes: { place: dollars }, late: {...}, last: {...}, usual: {...}, longest: {...}, stands: {...}, away: {...} }]
+ *   saysOf(byKind, { asOf }) -> [{ who, owes: { place: dollars }, late: {...}, last: {...}, usual: {...}, longest: {...}, away: {...}, paced: [place] }]
+ *        paced: the places that say how often they order, or that they are late, quiet or gone: none may (docs/build/GAPS.md)
  *   monthsOf(byKind)         -> [{ who: "2026-11", sold: { place: dollars } }]     what was sold each month, wherever months are added up
  *   apart(says, truth?)      -> the ones where two places differ, or differ from truth(who) -> { owes, late, last }
  *
@@ -67,7 +68,7 @@ export async function saysOf(byKind, { most = Infinity, today = null } = {}) {
   const accounts = (await mcpQuery(ctx, { table: "accounts", fields: ["account", "last_order"], limit: 1 })).data, query1 = () => accounts;
   const yearAgo = `${Number(asOf.slice(0, 4)) - 1}${asOf.slice(4)}`;   // the stretch search answers for when none is said
   // the customers table under the map, as it is drawn, and who is called quiet on Today and in search
-  const joined = joinedRows(inputs), tree = treeFrom({ rows: joined.rows, setup: joined.setup ?? {}, asOf: ont.asOf }), rowOf = new Map([...customersTable(tree).matchAll(/<tr data-state="[^"]*"[^>]*>(.*?)<\/tr>/g)].map((m) => { const cells = [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => plain(c[1])); return [ont.same("customer", cells[0]), { state: plain(/ws-state">([^<]*)/.exec(m[1])[1]), last: dayIn(cells[2]), usual: daysOf(cells[3]) }]; }));
+  const joined = joinedRows(inputs), tree = treeFrom({ rows: joined.rows, setup: joined.setup ?? {}, asOf: ont.asOf }), rowOf = new Map([...customersTable(tree).matchAll(/<tr(?: data-past)?>(<th scope="row">.*?)<\/tr>/g)].map((m) => { const cells = [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => plain(c[1])); return [ont.same("customer", cells[0]), { last: dayIn(cells[1]), said: cells.join(" ") }]; }));
   // the table stands under the map, whose line on the same screen says how many names wait for a word
   const waits = namesLine(ont.doubts.names.length);
   const quietNow = new Set(runTool(recipe("gone_quiet", { days: 7 }).tool, ont, { whole: true }).blocks.find((b) => b.block === "table").rows.map((r) => r.key)), told = says("who has stopped ordering"), quietSaid = new Set((told.rows ?? []).map((r) => r.key));
@@ -84,21 +85,19 @@ export async function saysOf(byKind, { most = Infinity, today = null } = {}) {
     const quiet = gaps.find((g) => g.kind === "quiet" && g.on.key === key);
     if (quiet) x.last.today = quiet.seen[0];
     // how often they order, and where they stand
-    const row = rowOf.get(key), entry = (await query({ table: "accounts", where: [{ field: "account", op: "=", value: who }], fields: ["account", "usual_gap_days", "stands"] }))[0], got = ai.data.objects[0], own = accountView({ name: tree.accounts.find((a) => ont.same("customer", a.name) === key)?.name, inputs: joined, tree }), tile = /Last ordered [A-Z][a-z]{2} \d+, \d{4} (.{0,140})/.exec(page)?.[1] ?? "";
+    const row = rowOf.get(key), entry = (await query({ table: "accounts", where: [{ field: "account", op: "=", value: who }] }))[0], got = ai.data.objects[0], own = accountView({ name: tree.accounts.find((a) => ont.same("customer", a.name) === key)?.name, inputs: joined, tree });
+    // no screen, download or answer of the connector says how often they order or that they are late, quiet or gone (docs/build/GAPS.md, 2026-12-31): which do
+    const PACE = /usually (?:order|buy|every)|every \d+ days|gone quiet|stopped ordering|on their usual|days? late|past due|longest|no steady pace/i, OFF = /^(?:usual_gap_days|longest_gap_days|days_past_usual|stands|usual_4_weeks_usd|spend_change_pct)$/;
+    x.paced = [["page", PACE.test(/Last ordered [A-Z][a-z]{2} \d+, \d{4} (.{0,140})/.exec(page)?.[1] ?? "")], ["table", PACE.test(row?.said ?? "")], ["drawn", PACE.test([own?.see, own?.state].join(" "))],
+      ["download", customers.columns.some((c) => OFF.test(c.property))], ["connector", Object.keys(got).some((k) => OFF.test(k))], ["query", Object.keys(entry ?? {}).some((k) => OFF.test(k))]].filter(([, hit]) => hit).map(([place]) => place);
     if (c.last_order) {
       x.last.table = row?.last ?? null;
-      x.usual = { page: daysOf(/they usually order every (\d+ days?)/.exec(tile)?.[1]) ?? daysOf(/past their usual (\d+)/.exec(tile)?.[1]), table: row?.usual ?? null, download: sheet.get(key)[at(customers, "usual_gap_days")] ?? null, connector: got.usual_gap_days ?? null, query: entry?.usual_gap_days ?? null, drawn: daysOf(/orders every (\d+) days/.exec(own?.see)?.[1]) };
-      if (asked.state === "answer") x.usual.search = daysOf(/order about every (\d+ days?)/.exec(asked.said)?.[1]);
-      if (quiet) x.usual.today = quiet.pic[0][0] === "Usually every" ? quiet.pic[0][2] : null;
-      // where they keep no steady pace each says the longest they had gone instead, and never a pace
+      // what search answers when it is asked outright is the map's own, and so is what the kept list of them goes by
+      x.usual = { map: c.usual_gap_days ?? null }; if (asked.state === "answer") x.usual.search = daysOf(/order about every (\d+ days?)/.exec(asked.said)?.[1]);
       const most = c.usual_gap_days == null && c.longest_gap_days != null ? /(?:longest they had gone before was|longest between their last 9 orders was|longest they have gone is) (\d+ days?)/ : null;
-      if (most) x.longest = { page: daysOf(most.exec(tile)?.[1]), download: sheet.get(key)[at(customers, "longest_gap_days")] ?? null, connector: got.longest_gap_days ?? null, drawn: daysOf(/longest it (?:had gone before was|has gone is) (\d+) days/.exec(own?.see)?.[1]), ...(asked.state === "answer" ? { search: daysOf(most.exec(asked.said)?.[1]) } : {}), ...(quiet ? { today: quiet.pic[0][2] } : {}) };
-      x.stands = { table: row?.state === "Too few orders to say" ? null : row?.state ?? "no row", download: sheet.get(key)[at(customers, "stands")] ?? null, connector: got.stands ?? null, query: entry?.stands ?? null };
-      const away = (s) => s === "Gone quiet" || s === "Stopped ordering";
-      x.away = { page: /\d+ days? late: they|no steady pace: the longest (?:they had gone before|between their last 9 orders) was/.test(tile), table: away(row?.state), connector: away(got.stands), drawn: own?.state === "slipping" || own?.state === "lost" };
+      if (most) x.longest = { map: c.longest_gap_days, ...(asked.state === "answer" ? { search: daysOf(most.exec(asked.said)?.[1]) } : {}) };
       // the list is of those still worth a call, so it is asked only of those
-      if (c.days_since_order <= STILL) { x.away.list = quietNow.has(key); if (told.state === "answer" && quietNow.size <= (told.rows?.length ?? 0)) x.away.search = quietSaid.has(key); }
-      if (quiet) x.away.today = true;
+      if (c.days_since_order <= STILL) { x.away = { map: ["Gone quiet", "Stopped ordering"].includes(c.stands), list: quietNow.has(key) }; if (told.state === "answer" && quietNow.size <= (told.rows?.length ?? 0)) x.away.search = quietSaid.has(key); }
     }
     // whether each says that it rests on a name nobody has said for sure (lib/line_names.js); the last two are read by the rest and shown by none
     x.notes.last = { page: noted(top), table: Boolean(waits), search: about(asked.doubts), download: about(paper), connector: about(ai.data.doubts), query: about(query1(who).doubts), orders: true, today: about(quiet?.doubts) };
@@ -115,7 +114,7 @@ export async function saysOf(byKind, { most = Infinity, today = null } = {}) {
       x.notes.back = { search: about(s.doubts), returns: about(kindOut(ont, "return").notes) };
     }
     if (pays) {
-      const said = /(Owes you|You owe them) (Nothing|-?\$[\d,.]*\d)/.exec(page), put = (m) => (m == null ? null : m);
+      const said = /(Not paid yet|You owe them) (Nothing|-?\$[\d,.]*\d)/.exec(page), put = (m) => (m == null ? null : m);
       x.owes.page = said ? (said[2] === "Nothing" ? 0 : money(said[2]) * (said[1] === "You owe them" ? -1 : 1)) : null;
       const s = says(`what does ${who} owe us`).said, owes = / owes you (\$[\d,.]*\d)/.exec(s), back = /You owe them (\$[\d,.]*\d)/.exec(s);
       x.owes.search = owes ? money(owes[1]) : back ? -money(back[1]) : /nothing unpaid|owes you nothing/.test(s) ? 0 : s;
@@ -133,7 +132,6 @@ export async function saysOf(byKind, { most = Infinity, today = null } = {}) {
         const one = says(`what does ${who} owe past due`).said, is = / is late on (\$[\d,.]*\d)/.exec(one);
         x.late.search = is ? money(is[1]) : /nothing past due/.test(one) ? 0 : one;
         if (lateSaid?.has(key)) x.late.searched = lateSaid.get(key);
-        x.late.page = said?.[2] === "Nothing" ? 0 : money(/(\$[\d,.]*\d) of it past due/.exec(page)?.[1] ?? 0);
         x.late.statement = paper.say ? 0 : total("Past due") ?? 0;
         x.late.today = round(gapOn(ont, "unpaid", { kind: "customer", key })?.worth);
         const row = gaps.find((g) => g.kind === "unpaid" && g.on.key === key);
@@ -167,8 +165,9 @@ export function apart(says, truth = null, { unsaid = false } = {}) {
   const out = [];
   for (const x of says) {
     const known = truth?.(x.who);
+    if (x.paced?.length) out.push(`${x.who}: how often they order, or that they are late or gone, is said on ${x.paced.join(", ")}`);
     if (x.bare?.length) out.push(`${x.who}: their page has a note, and Today's row has none (${x.bare.join(", ")})`);
-    for (const of of ["owes", "late", "last", "usual", "longest", "stands", "away", "back", "sold"]) {
+    for (const of of ["owes", "late", "last", "usual", "longest", "away", "back", "sold"]) {
       if (!x[of]) continue;
       const t = known && of in known ? known : null;
       // unsaid: only what is not so and has no note beside it

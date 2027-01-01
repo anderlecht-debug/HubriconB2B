@@ -30,9 +30,8 @@ owner's Today and Built are worked out from both. The plan, the people, QuickBoo
 It is the owner's screen (`docs/build/HANDS.md`): the same folders, rows and open row. `lib/staff_today.js` works out what is on it, on the map
 as that person may see it, and `lib/today_screen.js` draws it as it draws the owner's. On it:
 
-- **The rows their role can work** (`worksOn` in `lib/access.js`). Sales and the office: a customer gone quiet, behind on paying, or
-  who stopped an item. All three: an order to a supplier that never came.
-- **Jobs to finish, quotes waiting and items running low**, for a role that may answer them. Each opens its own page.
+- **The software opened to them,** with what needs somebody in it now. They are told nothing of a piece they can't open.
+- **Jobs to finish and quotes waiting**, for a role that may answer them. Each opens its own page.
 - **What is theirs to finish** on a list (`docs/build/WORK.md`), the page the owner gave them (`docs/build/PAGES.md`), and the owner's
   lists, every day, with those shown only when opened named and linked.
 

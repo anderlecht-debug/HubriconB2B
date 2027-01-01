@@ -30,6 +30,7 @@ import { dayJourneys } from "./journeys_days.mjs";
 import { TOGETHER, toFolder } from "./journeys_together.mjs";
 import { MADE } from "./journeys_made.mjs";
 import { SAFE } from "./journeys_safe.mjs";
+import { SIX_A } from "./journeys_six_a.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The widths a journey runs at. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only." The public site, booking and the join page still open on a phone. */
@@ -1365,7 +1366,7 @@ await context.setOffline(true);
       const top = page.locator('[data-thing-top="customer"]');
       await top.waitFor();
       const name = await page.locator(".om-thing-h h1").innerText(), said = await top.innerText();
-      check("what they owe, when they last ordered and what they buy are at the top", /Owes you/.test(said) && /Last ordered/.test(said) && /usually order every \d+ day|too few|which happens with them/.test(said) && /what they usually buy/i.test(said), said.slice(0, 500));
+      check("what they owe, when they last ordered and what they buy are at the top", /Not paid yet/.test(said) && /Last ordered/.test(said) && /usually order every \d+ day|too few|which happens with them/.test(said) && /what they usually buy/i.test(said), said.slice(0, 500));
       check("nothing there is empty", !/No value|undefined|NaN/.test(said));
       check("the answer is on the first screen", (await page.locator(".tt-facts").boundingBox()).y < 400, JSON.stringify(await page.locator(".tt-facts").boundingBox()));
       await shot("customer");
@@ -3113,4 +3114,5 @@ await context.setOffline(true);
   ...TOGETHER,
   ...MADE,
   ...SAFE,
+  ...SIX_A,
 ];

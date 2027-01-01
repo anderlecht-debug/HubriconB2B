@@ -30,7 +30,7 @@ export function hands(app, read, { ways = new Set(), broke = [], asked = { param
     for (const room of view.state === "setup" ? ["home"] : ["home", ...(view.rooms ?? []).map((r) => r.key), ...(view.menu ?? []).map((r) => r.key)]) read(`${who}: room ${room}`, ownerPage(view, { room, desk: freshState() }), { html: true });
     if (view.state === "setup" || view.seat?.map) return;
     const o = { ...todayFolders(view), files: todayFiles(view), act: todayAct(view) };
-    for (const folder of ["open", "waiting", "handled", ...(view.lists ?? []).map((l) => `list:${l.name}`), ...Object.keys(o.cards ?? {})]) {
+    for (const folder of ["open", ...(view.lists ?? []).map((l) => `list:${l.name}`), ...Object.keys(o.cards ?? {})]) {
       const st = { ...freshState(), folder }, rows = rowsOf(view, st).slice(0, 3);
       for (const r of rows.length ? rows : [null]) {
         const p = todayParts(view, { ...st, open: r?.id ?? null }, o), way = `${who}: Today, ${folder.replace(/:.*/, "")}`;

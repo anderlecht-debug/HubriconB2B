@@ -5,6 +5,9 @@
 // search, the introduction, Settings, the morning's alerts and the email each becomes.
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { FOUND } from "./old_findings.mjs";
+import { TABLES } from "../../lib/model.js";
+import { COMPANIES } from "./companies.mjs";
 import { appOf } from "./serve.mjs";
 import { hands } from "./telltale_hands.mjs";
 
@@ -21,7 +24,8 @@ const plain = (h) => h.replace(/<(style|script)[\s\S]*?<\/\1>/g, " ").replace(/\
 /** What is the shop's own: an item on its supplier's bill, and what was typed in the search. */
 const THEIRS = /volume rebate \d{4}Q\d|^REBATE$|what should I order|“rebate”/gi;
 
-async function wordsOf(setup, stock) {
+const FROM = ["", "tab=connects", "piece=new", "piece=all", "help=1", "came=1", "thing=stock", "thing=item", "thing=supplier", "q=what should I order", "q=what is running low", "q=who owes me", "q=rebate"];
+async function wordsOf(setup, stock, { from = FROM, llm = false } = {}) {
   const app = await appOf({ key: "ashgrove", day: 12, ...setup }), lines = new Map(), ways = new Set(), broke = [];
   const read = (way, said) => { for (const l of plain(String(said ?? "")).split("\n").map((x) => x.replace(/\s+/g, " ").trim())) if (l && !lines.has(l)) lines.set(l, way); };
   if (stock) {
@@ -29,12 +33,19 @@ async function wordsOf(setup, stock) {
     await app.store.putInput(app.id, "stock_count", { name: "count.csv", at: `${end}T12:00:00Z`, rows: items.map((b, i) => ({ line: i + 2, code: b.code, what: b.what, supplier: b.supplier, onHand: 1 + i * 3, counted: end, casePack: null, minOrder: null, quotedLead: null })) });
   }
   const h = hands(app, read, { ways, broke });
-  const from = ["", "tab=connects", "piece=new", "piece=all", "help=1", "came=1", "thing=stock", "thing=item", "thing=supplier", "q=what should I order", "q=what is running low", "q=who owes me", "q=rebate"];
   for (const [who, door, most] of [["the owner", "/", stock ? 110 : 40], ["a manager", "/as/manager", stock ? 45 : 14], ["sales", "/as/sales", 24], ["office", "/as/office", 24], ["the warehouse", "/as/warehouse", 24]]) { const p = await h.signedIn(who, door); await p.today(); await p.crawl(from, most); }
+  if (llm) {
+    const use = await h.connect(await h.signedIn("the owner", "/")), tell = async (tool, args = {}) => { const r = await use(tool, args); assert.ok(r.ok, `${tool}: ${r.says}`); };
+    await tell("map"); await tell("describe"); for (const t of Object.keys(TABLES)) { await tell("describe", { table: t }); await tell("query", { table: t, limit: 5 }); }
+    for (const kind of ["customer", "item", "supplier", "order", "price", "supplier_bill"]) await tell("objects", { kind });
+    await tell("readings", { which: ["gaps"] }); await tell("readings", { which: ["stock"] }); await tell("recall", { question: "Who are my biggest customers?" });
+  }
   if (stock) { await h.lookOn("2026-06-15"); await h.goesOut(new Date("2026-06-22T16:00:00Z")); }
   return { lines, ways, broke };
 }
-const found = (lines) => [...lines].flatMap(([l, way]) => { const said = l.replace(THEIRS, ""), hit = OLD.map((r) => said.match(r)?.[0]).find(Boolean); return hit ? [`${way}: “${hit}” in “${l.slice(0, 200)}”`] : []; });
+/** The first gap of the invented owners, in their own words, and the choice on the form where somebody says what is wrong with a bill. */
+const TYPED = Object.values(COMPANIES).flatMap((c) => Object.values(c.heard));
+const found = (lines, words = OLD) => [...lines].flatMap(([l, way]) => { const said = l === "Billed twice" && /thing=supplier&key/.test(way) ? "" : TYPED.reduce((t, x) => t.replaceAll(x, ""), l).replace(THEIRS, ""), hit = words.map((r) => said.match(r)?.[0]).find(Boolean); return hit ? [`${way}: “${hit}” in “${l.slice(0, 200)}”`] : []; });
 
 test("the reader catches the old offer where it stands", () => {
   for (const said of ["What to order", "Print new price sheet", "Print four-week report", "What each month came to", "Build a tool", "I can have your usual ready to go", "so a win reaches you", "Ready to turn on"]) assert.equal(found(new Map([[said, "a screen"]])).length, 1, said);
@@ -52,3 +63,15 @@ test("a shop with only its files in: the same", async () => {
   const { lines, broke } = await wordsOf({}, false);
   assert.deepEqual(broke, []); assert.deepEqual(found(lines), []);
 });
+
+// Hagen, 2026-12-31: "You're talking about biggest quiet customer and all that. That is simply not from the offer."
+test("the reader catches a finding where it stands", () => {
+  for (const said of ["Acme Foods has gone quiet", "1 account gone quiet: Acme Foods", "$420 past due", "Their cost went up 6%", "Trend and next 4 weeks", "At stake", "Try a change first", "Call and ask what changed", "Who owes me money?", "This line looks wrong"]) assert.equal(found(new Map([[said, "a screen"]]), FOUND).length, 1, said);
+  assert.deepEqual(found(new Map([["Loaners are tracked by hand on Loaner pumps.xlsx", "a gap"], ["4 past the day under \"Due back\"", "a gap"], ["Not paid yet", "a customer"], ["Last ordered", "a customer"]]), FOUND), []);
+});
+for (const key of Object.keys(COMPANIES)) for (const [what, setup] of [["only its files in", {}], ["software of its own on", { piece: true, papers: true, proposals: true }]])
+  test(`${key}, ${what}: nothing its files would "find" is on a screen of anybody's, or told to their LLM`, async () => {
+    const { lines, ways, broke } = await wordsOf({ key, ...setup }, Boolean(setup.piece), { from: ["", "tab=connects", "piece=new", "came=1", "thing=customer", "thing=item", "thing=supplier", "thing=order", "thing=price", "names=1"], llm: true });
+    assert.deepEqual(broke, []); assert.ok([...ways].length > 40 && [...lines.values()].some((w) => w.startsWith("their AI: readings")), `${ways.size} ways`);
+    assert.deepEqual(found(lines, FOUND), []);
+  });
