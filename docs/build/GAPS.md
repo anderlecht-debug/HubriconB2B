@@ -32,6 +32,10 @@ buys what, and invoices not paid yet.
 A list with none of those readings is still a gap where people plainly work from it: it has days, a state or steps. A plain reference list
 (customers, prices, contacts) is not, unless one of its own days has passed.
 
+A list leaves What's missing once software that is on keeps it: its lines came off that very file, or the software holds the same names and
+half of what stands on the lines (`lib/built/held.js`). A permit log that only shares its job numbers with a job board stays. Whoever may not
+open the software is told on the old list that it is the older one.
+
 With only a sales export sent there is no such list. What's missing asks what they still do by hand, and claims nothing.
 
 ## What each one has
