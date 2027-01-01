@@ -266,8 +266,9 @@
   .ow-add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .ow-places { position: absolute; top: 49px; left: 0; right: 0; height: 40px; margin: 0; padding: 0 var(--s-4); gap: var(--s-5); background: var(--paper-3); border-bottom: 1px solid var(--rule); }
   .ow-places::before { content: none; }
-  .ow-app:has(.ow-places) .ow-main { padding-top: calc(40px + var(--s-4)); }
-  .ow-app:has(.ow-places) .ow-main:has(> .ob-full) { padding-top: 40px; }
+  .ow-app:has(.ow-places) .ow-top { margin-bottom: 40px; }
+  .mm-n-t { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+  .mm-h > :first-child:not(b) { display: none; }   /* three names side by side: the room goes to the name */
   /* on a phone the tabs are a bar along the foot, the full width, each tab an equal share */
   .ow-app .ow-tabs { position: fixed; left: 0; right: 0; bottom: 0; width: 100%; height: 56px; gap: 0; justify-content: stretch; background: var(--paper-3); border-top: 1px solid var(--rule); }
   .ow-app .ow-tab { flex: 1 1 0; max-width: none; justify-content: center; color: var(--ws-ink-3); font-size: var(--t-14); }
