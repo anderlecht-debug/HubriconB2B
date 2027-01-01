@@ -485,7 +485,7 @@ export const JOURNEYS = [
       await at.waitFor();
       check("it is on, with their own words and rows of their own", (await at.getAttribute("data-build-state")) === "on" && (await page.locator(".tp-l .hb-said").first().innerText()).includes("Norden put fasteners up again") && (await at.locator("[data-bs-table] tbody tr:visible").count()) > 1, await at.innerText());
       await page.locator('[data-bs-tab="map"]').click();
-      check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Your business").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("#bs-p-map").innerText());
+      check("it is drawn from their files, through their business, to where it shows", (await boxes("Your files").count()) >= 1 && (await boxes("Poneglyph").count()) >= 1 && (await boxes("What we built").count()) === 1 && (await boxes("Where you see it").count()) >= 1, await page.locator("#bs-p-map").innerText());
       await boxes("What we built").first().click();
       const trace = page.locator("[data-trace]"), here = page.locator(".hb-fol .is-here");
       await trace.locator(".bw-so").waitFor();

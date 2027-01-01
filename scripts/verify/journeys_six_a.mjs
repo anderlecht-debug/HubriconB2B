@@ -41,7 +41,7 @@ export const SIX_A = [
       const { store, id } = world.app, main = page.locator(".ow-main"), start = async (role) => { await page.goto(`${url}/as/${role}`, { waitUntil: "load" }); await page.locator(".ow-app[data-room]").waitFor(); await page.waitForLoadState("networkidle"); };
       for (const role of ["sales", "office", "warehouse"]) {
         await start(role); const t = await main.innerText(), strip = page.locator("[data-intro-strip]");
-        check(`${role}: on Your business, drawn`, await page.locator('.ow-app[data-room="business"]').count() === 1 && /Your business, mapped/.test(t), t.slice(0, 200));
+        check(`${role}: on Poneglyph, drawn`, await page.locator('.ow-app[data-room="business"]').count() === 1 && /Your map/.test(t), t.slice(0, 200));
         check(`${role}: one line says what to try here, and doesn't send them back to an empty Today`, /Type a customer's name/.test(await strip.innerText()) && !/Back to Today/.test(await strip.innerText()), await strip.innerText());
         await atBoth(page, (w) => shot(`${role}-${w}`));
         await page.getByRole("link", { name: "Today", exact: true }).first().click(); await page.locator('.ow-app[data-room="home"]').waitFor(); await page.reload({ waitUntil: "load" }); await page.locator('.ow-app[data-room="home"]').waitFor();

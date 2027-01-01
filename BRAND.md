@@ -144,7 +144,7 @@ entrepreneurs and their teams." This is about `/app`; it adds to v10.
 - **A quote is small.** The owner's words are 13px under the name of what was built from them, never a headline.
 - **Names open under a list when asked for.** Built shows how many are on a list; one press shows the first three.
 - **Links are blue and plain.** No underline until pointed at, no bold underlined name.
-- **Search is in the bar** on every room wider than 900px, and across the top of Your business.
+- **Search is in the bar** on every room wider than 900px, and across the top of Poneglyph.
 - **A customer's name opens their record** on the map (orders, prices, payments), not the drawn branch.
 - **One field, one button:** white, a hairline, 3px corners, 32px (44px on a phone); the label is 12px above the field.
 

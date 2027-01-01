@@ -6,7 +6,7 @@ their business as we want to be the foundation." (Hagen, 2026-12-22)
 
 The signed-in software is for a desktop only. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only. It's a software solution after all." (Hagen, 2026-12-22)
 
-So there is one place, called Build. It opens on one box, which asks what they still do by hand, with what they
+So there is one place, called Hubris. It opens on one box, which asks what they still do by hand, with what they
 have built beside it. Once they say it, the talk is on the left: what they said, the pieces it is made of,
 and the box to say what to change. The working software is on the right, on their own numbers, under two tabs:
 

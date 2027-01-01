@@ -300,7 +300,7 @@ so a bill of materials can reach it.
 
 Hagen, 2026-12-30: the map was "super underwhelming for its price point". It drew kinds of things and how many. What large
 companies pay for is a map of the things themselves: which supplier, which item, which customer, what runs between them,
-what broke, and all that it touches. So Your business now opens on that.
+what broke, and all that it touches. So Poneglyph now opens on that.
 
 - **Lanes of names.** Suppliers, items, customers, and a kind only this shop has beside what it is joined to (what their
   software keeps too), four lanes at most. A lane has room for eight names: those with something wrong first, then those the
@@ -729,7 +729,7 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   can't be read by it, is kept as their own and says what it lacks.
 - **One customer under two names** (`lib/one_name.js`): a short form, or two names on one invoice, is offered once. Hubris never joins
   them by itself.
-- **Sent alone** a file goes the same way from the first screen, the map, Your business and Settings (`goesIn`, `isTheirWork` in
+- **Sent alone** a file goes the same way from the first screen, the map and Settings (`goesIn`, `isTheirWork` in
   `lib/pile_door.js`). Two or three files sent later are read one by one, as before.
 - **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. One press takes
   the last drop back out, after a question. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.

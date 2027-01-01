@@ -319,7 +319,7 @@ the app, and the owner turning it on puts it on Today. On the first run the prod
    for spending half as much names more of the accounts that leave within four weeks, and most of its rows are accounts
    that are fine. No part does both. [measured: the watches table `gaps.mjs` prints]
 3. **Three of the 17 lists are right and empty until the owner gives a fact.** A stock count, a stock count of materials, [measured] [count]
-   and what each product is made of. Each says which, and where to give it. The last is entered by hand in Your business. A fourth, [measured] [count]
+   and what each product is made of. Each says which, and where to give it. The last is entered by hand in Poneglyph. A fourth, [measured] [count]
    quotes, is never offered empty since 2026-12-22: until one is logged, the answer is software to keep them in.
 4. **"Prices left behind" cannot tell a price left on purpose from one forgotten** until the owner enters the agreed
    ones. Every row it shows is true in the first sense [measured: on the invented companies].

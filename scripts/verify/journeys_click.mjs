@@ -308,7 +308,7 @@ export const clickJourneys = ({ intuitPage }) => [
       check("put back, it is running again", await until(async () => (await built.getAttribute("data-state")) === "on"), await page.locator(".ow-main").innerText()); await shot("build-back");
       // the other places that have Build it: each follows what is written for its own request, left open
       const small = (id) => ({ "manifest.json": JSON.stringify({ name: `Kept ${id}`, does: "Keeps one thing.", adds: [{ id, name: "Thing", plural: "Things", means: "one thing we keep", key: id, properties: { [id]: { type: "text", means: "which one" } } }], changes: [{ kind: id, may: ["add"], roles: [] }], open_to: [] }), "index.html": "<main><p>One thing.</p></main>", "app.js": "await hub.ready;" });
-      const places = [["Build", "built", page.locator("[data-gap-row]")], ["the map", "business", page.locator("[data-gap-row]")], ["Today", "home", page.locator("[data-tp-right]")]];
+      const places = [["Hubris", "built", page.locator("[data-gap-row]")], ["the map", "business", page.locator("[data-gap-row]")], ["Today", "home", page.locator("[data-tp-right]")]];
       for (const [i, [where, room, holder]] of places.entries()) {
         await page.locator(`a[href="#${room}"]`).first().click(); await page.locator(`.ow-app[data-room="${room}"]`).waitFor(); await page.waitForTimeout(600);
         if (room === "home") for (const r of await page.locator("[data-td-row]").all()) { await r.click(); await page.waitForTimeout(150); if (await holder.locator("[data-gap-build]").count()) break; }
@@ -378,7 +378,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await page.locator("[data-tp-right] [data-give]").waitFor();
       await shot("today-pressed");
       const words = "It takes me two days to quote from a customer's drawings";
-      none("Build", await text("built"));
+      none("Hubris", await text("built"));
       await page.locator("[data-gap-words]").fill(words);
       await page.locator("[data-gap-form] button[type=submit]").click();
       await page.locator("[data-near-screen] [data-give]").waitFor();
@@ -399,7 +399,7 @@ export const clickJourneys = ({ intuitPage }) => [
       await row.locator("[data-gap-build]").click();
       await row.locator("[data-give]").waitFor();
       await shot("build-pressed");
-      none("Your business", await text("business"));
+      none("Poneglyph", await text("business"));
       check("what is missing stays beside the map after setup", (await page.locator("[data-missing] [data-gap-build]").count()) > 0 && (await page.evaluate(() => { const [m, x] = [".mm-d", "[data-missing]"].map((q) => document.querySelector(q).getBoundingClientRect()); return m.right <= x.left && Math.abs(m.top - x.top) < 2; })), "");
       await namePicked(page, { check, shot, name: "business-name" });
       check("what is built says so on the map, with where it opens", await page.locator('.om a[href="#business?piece=p1"]').first().isVisible(), "no Deliveries");
