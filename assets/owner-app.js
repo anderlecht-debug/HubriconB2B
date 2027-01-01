@@ -274,6 +274,15 @@ async function api(method, body, query = "", { sittingOnly = false, watch = null
   return { status: res.status, data };
 }
 
+/** The map first, where Today is empty and the address names no screen. What their software reminds of is asked for before, since that alone may be it. */
+async function startOnMap(data) {
+  view = data.view;
+  const plain = () => !location.hash;
+  if (!plain()) { if (data.made) void showReminders(); return; }
+  if (data.made) await askReminders();
+  if (plain() && nothingForThem(whole())) { history.replaceState(history.state, "", "#business"); shownAt = location.href; intro.meet(); }
+}
+
 async function open() {
   settle();
   const account = accountNow();
@@ -287,12 +296,10 @@ async function open() {
   settle();   // the address can have changed while the page was on its way
   markSeen();
   reminds = null;
-  // somebody on their people with nothing on Today starts on the map: what their software reminds of is asked for first, since that alone may be it
-  const first = !location.hash && !sitLoad() && nothingForThem(data.view);
-  if (first && data.made) { view = data.view; await askReminders(); }
+  // somebody on their people with nothing on Today starts on the map
+  if (!sitLoad() && nothingForThem(data.view)) await startOnMap(data);
   else if (data.made) void showReminders();   // they come after the page is drawn
   view = data.view;
-  if (first && !location.hash && nothingForThem(whole())) { history.replaceState(history.state, "", "#business"); shownAt = location.href; intro.meet(); }
   draw();
   carryIn();
   // opened straight on the map: the business screen follows the first draw
