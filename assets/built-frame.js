@@ -4,6 +4,7 @@
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
+import { appFace } from "/assets/app-face.js";
 import { later, sightClock } from "/assets/in-sight.js";
 import { hand, typing } from "/assets/typed.js";
 import { hold, paperFaults, pressed, printNow, save, saidYes, sheetsOf } from "/assets/made-paper.js";
@@ -33,12 +34,12 @@ async function unwind(many) {
   try { if (was?.sameDocument) { await nav.traverseTo(was.key).finished; await nav.traverseTo(here.key).finished; } else if (many > 0) history.go(-many); await wait(150); } catch { /* the person went somewhere else meanwhile */ }
   finally { for (const e of ["popstate", "hashchange"]) removeEventListener(e, hush, true); } if (scrollY !== y) scrollTo({ top: y, behavior: "instant" });
 }
-/** What every frame is given: the house's own colours, sizes and type from hubricon.css, and the parts kit. */
+/** What every frame is given: the house's own colours and sizes from hubricon.css, the app's own face, and the parts kit. */
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, amount, kit, look, clash, seen, paper, picture] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js", "/assets/built-picture.js"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}\n${picture}`, look });
+  const [face, css, amount, kit, look, clash, seen, paper, picture] = await Promise.all([appFace(), ...["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js", "/assets/built-picture.js"].map(text)]);
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}\n${picture}`, look: `${face}\n${look}` });
 }
 
 /**

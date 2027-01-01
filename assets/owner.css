@@ -3654,8 +3654,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-list b { font-weight: 500; color: var(--ink-3); }
 /* A piece on paper (assets/made-paper.js): there only while the browser prints, and then the only thing on the page. Breaks fall between rows.
    is-laid: the moment it is measured, before the browser lays out its pages */
-/* paper and what is asked before it hang on the page itself, outside .ow-app: a size named only there is no size here, and the whole font rule falls away */
-.mdp, .md-paper { --t-12: 0.8125rem; --l-12: 1.3847; --l-14: 1.2858; --l-run: 1.4286; }
+/* paper and what is asked before it hang on the page itself, outside .ow-app: a size or a face named only there is none here, and the whole font rule falls away */
+.mdp, .md-paper { --font: "Source Sans 3", "Source Sans Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --t-12: 0.8125rem; --l-12: 1.3847; --l-14: 1.2858; --l-run: 1.4286; }
 .mdp { display: none; background: white; color: black; font: 400 var(--t-14) / var(--l-14) var(--font); }
 .mdp.is-laid { display: block; position: absolute; top: 0; left: 0; visibility: hidden; }
 @page mdp { size: letter; margin: 0.6in; }
