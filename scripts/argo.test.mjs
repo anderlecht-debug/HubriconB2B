@@ -97,7 +97,7 @@ test("versions: a list replaced under its name keeps what it replaced, at most a
   assert.match(putBack([a], "Watch").say, /no earlier version/);
   // the same list kept again is the same list
   assert.deepEqual([keepVersion([a], { ...a, made_at: "2026-12-01T00:00:00Z" }).same, keepVersion([a], { ...a, made_at: "2026-12-01T00:00:00Z" }).list], [true, [a]]);
-  assert.match(putBack([a], "Nope").say, /isn't in Build/);
+  assert.match(putBack([a], "Nope").say, /isn't in Hubris/);
   assert.equal(keepVersion([a], { ...a, name: "Other" }).replaced, false);
 });
 

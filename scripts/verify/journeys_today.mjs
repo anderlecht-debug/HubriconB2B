@@ -168,7 +168,7 @@ const jobs = async () => JSON.stringify((await store.inputs(id)).setup.entered.j
     },
   },
   {
-    surface: "app", name: "today-fits", world: { lists: true }, says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Build",
+    surface: "app", name: "today-fits", world: { lists: true }, says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Hubris",
     async go({ page, url, world, check, shot }) {
       const own = (await world.app.store.inputs(world.app.id)).own.filter((o) => o.every !== 0).map((o) => o.name);
       for (const [width, height] of [[1280, 800], [1440, 900]]) {
@@ -188,7 +188,7 @@ const jobs = async () => JSON.stringify((await store.inputs(id)).setup.entered.j
         await page.locator("[data-td-row]").first().click();
         await shot(`first-row-${width}`);
         for (const name of own) { await page.locator(`[data-td-folder="list:${name}"]`).click(); await page.locator("[data-td-pane]").waitFor(); await clear(name); }
-        for (const name of own) { await page.goto(`${url}/?w=${width}#business?${new URLSearchParams({ build: name })}`, { waitUntil: "load" }); await page.locator("[data-build]").waitFor(); await wait(300); await clear(`${name} in Build`); }
+        for (const name of own) { await page.goto(`${url}/?w=${width}#business?${new URLSearchParams({ build: name })}`, { waitUntil: "load" }); await page.locator("[data-build]").waitFor(); await wait(300); await clear(`${name} in Hubris`); }
       }
     },
   },

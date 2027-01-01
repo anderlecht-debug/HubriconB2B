@@ -3,7 +3,7 @@
 // lib/owner_page.js, and send a dropped or chosen file to be read at once. Until the owner opens their
 // tree it is the setup screen (task 7b): each panel's answer is sent as it is given. The tabs along the top
 // bar: Today, Build and Your business, with Settings and signing out behind the person's initial.
-// There is no Ask box, and nothing here needs an AI: the lists in Build are proposed and kept with a tap (2026-12-13);
+// There is no Ask box, and nothing here needs an AI: the lists in Hubris are proposed and kept with a tap (2026-12-13);
 // an owner who uses an AI connects it in Settings to ask for more.
 import { numberChoice } from "/assets/pick-number.js";
 import { alertsPanel, ownerPage, passkeysPanel, peoplePanel, planPanel } from "/lib/owner_page.js";
@@ -82,7 +82,7 @@ const seenSave = (v) => { try { localStorage.setItem(seenKey(v), JSON.stringify(
 
 // ── Home ──
 let view = null;
-// #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Build)
+// #home, #built, #wiring, or an old #account=<name>, which opens that customer's page on the map (settle, below; an old #yours or #record opens Hubris)
 const accountNow = () => { if (!location.hash.startsWith("#account=")) return null; const n = location.hash.slice(9).replace(/\+/g, " "); try { return decodeURIComponent(n); } catch { return n; } };
 const WAS = { yours: "built", record: "built", build: "built" };
 // #business, or #business?thing=customer&key=..., or #business?q=...: Your business, one screen of the map (lib/owner_business.js)
@@ -169,7 +169,7 @@ function openAct() {
   const d = form.closest("details"); if (d) d.open = true;
   const box = form.querySelector("textarea, input:not([type=hidden])"); box?.focus(); box?.scrollIntoView({ block: "center" });
 }
-/** What is half typed in Build, by the screen its box stands on: a new request, one about a thing, or another way of saying one that is kept. */
+/** What is half typed in Hubris, by the screen its box stands on: a new request, one about a thing, or another way of saying one that is kept. */
 const halfSaid = new Map(), boxOf = (box) => (box.closest("[data-near-screen]") ? box.form.dataset.instead : box.form.dataset.about ?? "");
 function draw({ glide = false } = {}) {
   if (!view) return;
@@ -1020,7 +1020,7 @@ document.addEventListener("click", async (e) => {
     const { status, data } = await api("POST", { own: { do: "keep", words: askKeep.dataset.answerKeep } });
     if (status === 401) return showSignin();
     const said = askKeep.parentElement.querySelector("[data-answer-said]");
-    if (status === 200) { view = data.view; askKeep.remove(); said.innerHTML = '<a href="#built">Open it in Build</a>'; said.prepend(`${data.said} `); }
+    if (status === 200) { view = data.view; askKeep.remove(); said.innerHTML = '<a href="#built">Open it in Hubris</a>'; said.prepend(`${data.said} `); }
     else { askKeep.disabled = false; said.textContent = data.say ?? "That didn't go through. Try it again."; }
     return;
   }
@@ -1135,7 +1135,7 @@ buildHere = mountBuild({ api, showSignin,
     const said = $("[data-yours-said]");
     if (said && data.said) said.textContent = data.said;
   } });
-/** Where they land, from Build: the hand-over of their words, or what they pressed (docs/build/BUILD.md); setup shows its own next step. */
+/** Where they land, from Hubris: the hand-over of their words, or what they pressed (docs/build/BUILD.md); setup shows its own next step. */
 function landOn(address) {
   return address && (roomNow() === "built" || $("[data-bs]")) && view.state !== "setup" ? goTo(address) : false;
 }
@@ -1149,7 +1149,7 @@ document.addEventListener("click", async (e) => {
   // a request taken out, asked first, or put back where it stood with the press beside what is said of it
   const out = e.target.closest?.("[data-gap-drop], [data-gap-back]"), back = out?.dataset.gapBack;
   if (!out) return;
-  if (!back && !confirm("Take this request out of Build? Software written for it stays.")) return;
+  if (!back && !confirm("Take this request out of Hubris? Software written for it stays.")) return;
   out.disabled = true;
   const { status, data } = await api("POST", { gap: { do: back ? "back" : "drop", id: back ?? out.dataset.gapDrop } });
   if (status === 401) return showSignin();
@@ -1328,7 +1328,7 @@ mountGetOut({ root: $("#app"), post: (body) => api("POST", { ...body, report: { 
     // the owner may have moved on while it was being kept: their screen stays, and the report is there when they open it
     if (!view) return;
     if (businessNow() === "report=1") { view = { ...view, businessMap: { html } }; draw(); scrollTo(0, 0); }
-    // Today and Build say what the report is now
+    // Today and Hubris say what the report is now
     const { status, data } = await api("GET"); if (status === 200) view = { ...data.view, businessMap: view.businessMap };
   } });
 // a card moved on a board or a calendar (lib/board_page.js), and a board left open kept up with the others who move them
@@ -1437,7 +1437,7 @@ pages = mountPages({ api, today, signin: () => showSignin(), address: businessNo
     view = { ...data.view, businessMap: { html: data.html ?? "" } }; draw(); scrollTo(0, 0);
     const said = $("[data-pages-said]"); if (said) said.textContent = data.said;
   } });
-// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Build
+// the rules the owner sets (lib/rule_book.js): one kept opens its own page, one taken out goes back to Hubris
 mountRules({ post: (body) => api("POST", body), signin: () => showSignin(),
   kept(data) {
     history.replaceState(null, "", data.id ? `#business?rule=${encodeURIComponent(data.id)}` : "#built"); shownAt = location.href;
@@ -1629,7 +1629,7 @@ document.addEventListener("submit", (e) => {
 let picked = null;
 const lightMap = (e) => {
   const map = $(".om-graph"); if (!map) return;
-  const on = e?.target.closest?.(".om-node, [data-reads]") ?? (picked && map.querySelector(`[data-k="${CSS.escape(picked)}"]`));
+  const on = e?.target.closest?.("[data-reads]") ?? (picked ? map.querySelector(`[data-k="${CSS.escape(picked)}"]`) : null) ?? e?.target.closest?.(".om-node");
   const lit = on?.dataset.k ? [on.dataset.k] : on?.dataset.reads?.split(" ") ?? [], near = new Set(lit), one = Boolean(on?.dataset.k);
   for (const x of map.querySelectorAll("[data-a]")) {
     const { a, b } = x.dataset, yes = one ? lit.includes(a) || lit.includes(b) : lit.includes(a) && lit.includes(b);
@@ -1644,9 +1644,9 @@ function pickBox(kind, { look = true } = {}) {
   const panel = kind && $(`.om-pick[data-pick="${CSS.escape(kind)}"]`);
   picked = panel ? kind : null;
   for (const p of document.querySelectorAll(".om-pick")) p.hidden = p !== panel;
-  for (const b of document.querySelectorAll(".om-node")) { const is = b.dataset.k === picked; b.setAttribute("aria-expanded", String(is)); b.classList.toggle("is-picked", is); }
+  for (const b of document.querySelectorAll(".om-node[data-k]")) { const is = b.dataset.k === picked; b.setAttribute("aria-expanded", String(is)); b.classList.toggle("is-picked", is); }
   lightMap();
-  if (panel && look) panel.scrollIntoView({ block: "nearest" });
+  if (panel && look) panel.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 document.addEventListener("click", (e) => {
   const t = e.target, box = t.closest?.(".om-node"), go = t.closest?.("[data-pick-go]"), gap = t.closest?.("[data-pick-gap]");
@@ -1656,5 +1656,11 @@ document.addEventListener("click", (e) => {
     const row = $(`[data-gap-row="${CSS.escape(gap.dataset.pickGap)}"]`), more = row?.closest("details"); if (more) more.open = true;
     row?.scrollIntoView({ block: "center" }); row?.querySelector("[data-gap-build], .op-un-b a")?.focus({ preventScroll: true });
   } else if (picked && (t.closest?.("[data-pick-close]") || (t.closest?.(".om-graph-w") && !box))) { const was = picked; pickBox(null); if (t.closest("[data-pick-close]")) $(`.om-node[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true }); }
+});
+/** The drawing nearer, farther, or whole again in the window it has. */
+document.addEventListener("click", (e) => {
+  const press = e.target.closest?.("[data-zoom]"), map = press && press.closest(".om-canvas")?.querySelector(".om-graph"); if (!map) return;
+  const [,, wide, high] = map.getAttribute("viewBox").split(" ").map(Number), fit = press.dataset.zoom === "fit", to = fit ? 1 : Math.min(2, Math.max(0.5, map.getBoundingClientRect().width / wide * (press.dataset.zoom === "in" ? 1.25 : 0.8)));
+  map.classList.toggle("is-zoomed", !fit); map.setAttribute("width", Math.round(wide * to)); map.setAttribute("height", Math.round(high * to));
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && picked && !document.querySelector("dialog[open]")) pickBox(null); });

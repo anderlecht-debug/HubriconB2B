@@ -7,6 +7,22 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v23, 2027-01-01: Poneglyph and Hubris, one window each
+
+Hagen picked this from a clickable preview: "I actually think that looks wonderful ... fill in the gaps of what the software
+might be missing and taking this UI design to it." It is about the signed-in app; the public site keeps v21.
+
+- **The places are Today, Poneglyph and Hubris.** Poneglyph has three ways to look, beside it in the bar: Files, Map, List.
+- **The bar is 49px, white,** with the four roads in a square cell at its left edge, search in the middle and Add files at the right.
+  The logo is the only black thing on the page. No surface, line or button is black.
+- **The app's words are Source Sans 3** (`--font` on `.ow-app`), 14px on most lines. The public site, the demo and the emails stay in Inter.
+- **The icons are Blueprint's** (Apache 2.0, the notice is in `lib/icons.js`), white on a colour of the kind's own (`--k-*` in
+  `assets/hubricon.css`). A kind has one colour everywhere: on the map, in a list, on a file's column. In the side list they are grey.
+- **Poneglyph fills the window.** The kinds and the files stand down the left at 251px; the drawing, the list or the file takes the rest, edge to edge.
+- **A box on the map is its icon and its name.** Lines are straight, with a two-way arrow in a pill where the line can be read both ways. What a line says is in
+  the panel a pressed box opens on the right, never on the drawing.
+- **Hubris is one column,** 1160px at most: what should it build, then what is missing, then what it built.
+
 ## v22, 2027-01-01: the logo is four roads
 
 Hagen disliked the forward H: "I don't want it to be an H." Then, of the drawings: "They can't have color", "a little more

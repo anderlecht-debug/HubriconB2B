@@ -475,7 +475,7 @@ export const JOURNEYS = [
     },
   },
   {
-    surface: "app", name: "kept-list", world: { lists: true }, says: "a list the owner has on is drawn from their files to where it shows, each row followed back to the lines it stands on; it has a row in Build and is on Today",
+    surface: "app", name: "kept-list", world: { lists: true }, says: "a list the owner has on is drawn from their files to where it shows, each row followed back to the lines it stands on; it has a row in Hubris and is on Today",
     async go({ page, url, world, check, shot }) {
       const words = "Norden put fasteners up again and I only saw it when the bill came. Which suppliers went up on me, and on what?", name = "Suppliers that went up";
       await world.app.keep({ name, asked: words, recipe: "supplier_rises", inputs: {}, every: "monday" });
@@ -522,7 +522,7 @@ export const JOURNEYS = [
       await page.goto(`${url}/#built`, { waitUntil: "load" });
       const row = page.locator('[data-built-row="Running low"]');
       await row.waitFor();
-      check("its row in Build has the same button", (await row.getAttribute("data-state")) === "waits" && (await row.locator("[data-upload]").count()) === 1, await row.innerText());
+      check("its row in Hubris has the same button", (await row.getAttribute("data-state")) === "waits" && (await row.locator("[data-upload]").count()) === 1, await row.innerText());
       await shot("built");
     },
   },
@@ -1010,7 +1010,7 @@ await context.setOffline(true);
     },
   },
   {
-    surface: "app", name: "gap-again", world: { lists: true }, says: "a gap said in Build keeps its row there, the row opens it again, and saying it another way puts the new words in place of the old",
+    surface: "app", name: "gap-again", world: { lists: true }, says: "a gap said in Hubris keeps its row there, the row opens it again, and saying it another way puts the new words in place of the old",
     async go({ page, url, check, shot }) {
       const words = "It takes me two days to quote from a customer's drawings", near = page.locator("[data-near-screen]"), next = "Quotes from drawings take me two days, and I lose some of them";
       await page.goto(`${url}/#built`, { waitUntil: "load" });
@@ -1026,7 +1026,7 @@ await context.setOffline(true);
       await shot("built");
       await row.getByRole("link", { name: "Say it another way" }).click();
       await near.waitFor();
-      check("its row in Build opens the same screen", page.url() === at, `${page.url()} and ${at}`);
+      check("its row in Hubris opens the same screen", page.url() === at, `${page.url()} and ${at}`);
       await page.fill("[data-gap-words]", next);
       await page.click("[data-gap-form] button[type=submit]");
       await near.getByText(next).first().waitFor();
@@ -1333,7 +1333,7 @@ await context.setOffline(true);
       await page.evaluate(() => { location.hash = "built"; });
       await card.waitFor({ state: "detached" });
       const list = page.getByText(/^Top \d+ customers$/).filter({ visible: true }).first();
-      check("the kept list is in Build", await list.waitFor({ timeout: 20000 }).then(() => true, () => false), (await page.locator("main").first().innerText()).slice(0, 500));
+      check("the kept list is in Hubris", await list.waitFor({ timeout: 20000 }).then(() => true, () => false), (await page.locator("main").first().innerText()).slice(0, 500));
       await shot("built");
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.evaluate(() => { location.hash = "business?q=best%20customers"; });
@@ -1362,7 +1362,7 @@ await context.setOffline(true);
       await page.locator('.om-pick[data-pick="customer"]').getByRole("link", { name: /^Open/ }).click();
       await page.locator(".om-every tbody a").first().waitFor();
       const row = await said(".om-every tbody tr");
-      check("a customer's row says its orders, its last order and its spend", row.length === 4 && /\d{4}/.test(row[2]) && /\$[\d,]+\.\d\d/.test(row[3]), row.join(" | "));
+      check("a customer's row says its orders, its last order and its spend", row.length >= 4 && /\d{4}/.test(row[2]) && /\$[\d,]+\.\d\d/.test(row[4]), row.join(" | "));
       await shot("customers");
       const name = (await page.locator(".om-every tbody a").first().innerText()).trim();
       await page.locator(".om-every tbody a").first().click();
@@ -2314,10 +2314,10 @@ await context.setOffline(true);
       const heard = await page.waitForFunction(() => document.body.classList.contains("is-waiting") && document.querySelector("[data-waiting]").textContent).then((h) => h.jsonValue());
       check("a tap on a slow signal shows it was heard", heard === "Opening.", heard);
       await page.evaluate(() => { location.hash = "business?thing=item"; });
-      await page.waitForFunction(() => document.querySelector(".om-thing-h h1")?.textContent === "Items");
+      await page.waitForFunction(() => document.querySelector(".om-strip h1")?.textContent === "Items");
       await page.waitForFunction(() => !document.body.classList.contains("is-waiting"));
       await page.waitForTimeout(200);
-      const title = await page.locator(".om-thing-h h1").innerText();
+      const title = await page.locator(".om-strip h1").innerText();
       check("a late answer does not replace the screen opened since", title === "Items", title);
       slow = false;
       // a list's chosen row, and "Back to the list"
@@ -2417,7 +2417,7 @@ await context.setOffline(true);
       check("what was kept is said where the owner is looking", await page.locator("[data-report-said]").evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }), "off the screen");
       await shot("report");
       await go("#built", "[data-room-body=built]");
-      check("one that is set up opens from Build", (await page.getByRole("link", { name: /Weekly report/ }).count()) === 1, "not there");
+      check("one that is set up opens from Hubris", (await page.getByRole("link", { name: /Weekly report/ }).count()) === 1, "not there");
       await go("#home", ".td");
       await toFolder(page, "month");
       await page.waitForSelector("[data-report-ready]");
@@ -2632,7 +2632,7 @@ await context.setOffline(true);
       await page.getByText("Taken out: Shop floor.").waitFor();
       await page.locator("[data-page-back]").click();
       await page.getByText("Put back: Shop floor.").waitFor();
-      check("put back, it is on Build again", await page.locator('.pg-built a[href*="pages="]').first().isVisible(), "gone");
+      check("put back, it is on Hubris again", await page.locator('.pg-built a[href*="pages="]').first().isVisible(), "gone");
     },
   },
   {

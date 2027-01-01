@@ -1,5 +1,5 @@
 /**
- * What an owner of a parts wholesaler, with a mouse alone, found wrong in Build, in a sheet brought in, in the checks, and on their staff's screens
+ * What an owner of a parts wholesaler, with a mouse alone, found wrong in Hubris, in a sheet brought in, in the checks, and on their staff's screens
  * (2026-12-30), as journeys of the signed-in app in the shape journeys.mjs says. Every business and name is invented.
  */
 import { assistant } from "../trial/connector.mjs";
@@ -13,7 +13,7 @@ export async function atBoth(page, act) {
 const untilOf = (page) => async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
 const small = (id, name = `Kept ${id}`) => ({ "manifest.json": JSON.stringify({ name, does: "Keeps one thing.", adds: [{ id, name: "Thing", plural: "Things", means: "one thing we keep", key: id, properties: { [id]: { type: "text", means: "which one" } } }], changes: [{ kind: id, may: ["add"], roles: [] }], open_to: [] }), "index.html": "<main><p>One thing.</p></main>", "app.js": "await hub.ready;" });
 
-/** What an owner types in Build, each kept by hand today. */
+/** What an owner types in Hubris, each kept by hand today. */
 // the latest stands first in the list, so the one asked first here is the one the page meets first
 const ASKS = ["which skid is on which bench", "who has which loaner pump and when it is due back", "when each test gauge was last checked", "which special orders came in and nobody called", "who opens the yard on which day", "which truck has which toolbox", "what each well was fitted with", "which quotes are waiting on a drawing", "who is trained on the pipe threader", "which returns wait on the maker", "what is on each shelf of the back room", "which keys are out"].map((x) => `Keep track of ${x}`), ONE = 6, TWO = 5;
 

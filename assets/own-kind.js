@@ -6,7 +6,7 @@
 import { readBook } from "/assets/own-sheet.js";
 
 const $ = (s, el = document) => el.querySelector(s);
-const UNSURE = "The connection dropped, so I can't tell if that went through. Open Your business again and look before you try it again.";
+const UNSURE = "The connection dropped, so I can't tell if that went through. Open Poneglyph again and look before you try it again.";
 const LOST = "That didn't go through. Check your connection and try again.";
 const MOST = 40;   // lib/ontology.js MAX_OWN_PROPERTIES
 

@@ -12,7 +12,7 @@ doing anyway, and has used every part of the app they need by the end. One job i
 
 | Job | They do | They now know | Done when |
 |---|---|---|---|
-| Say the next thing you do by hand | Say one, in Build | This is how anything new gets built | It is kept in Build, in their words |
+| Say the next thing you do by hand | Say one, in Hubris | This is how anything new gets built | It is kept in Hubris, in their words |
 | Look up a customer | Search, their biggest customer suggested | One box searches the whole business | A search brought something back |
 | Write down something only you know | A note on that customer | What they say is kept and comes back | The note is kept |
 

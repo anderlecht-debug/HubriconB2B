@@ -7,7 +7,7 @@
  *   RULES                 -> what each rule means, in words
  */
 import { readFileSync } from "node:fs";
-const FACES = { "Inter": "inter.woff2", "Geist Mono": "geist-mono.woff2" }, HOME = "https://fonts.gstatic.com";
+const FACES = { "Inter": "inter.woff2", "Geist Mono": "geist-mono.woff2", "Source Sans 3": "source-sans-3.woff2" }, HOME = "https://fonts.gstatic.com";
 export const FONTS = { css: Object.entries(FACES).map(([name, f]) => `@font-face{font-family:"${name}";font-weight:100 900;src:url(${HOME}/${f}) format("woff2")}`).join(""), face: (f) => readFileSync(new URL(`./fonts/${f}`, import.meta.url)) };
 
 export const RULES = {

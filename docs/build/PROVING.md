@@ -29,7 +29,7 @@ here is a customer's result. Every company, owner and sentence is invented.
   behind, who really pays slowly. What a list shows is set beside it.
 - **It can be looked at live** (`serve.mjs`). `node scripts/trial/serve.mjs ashgrove` prints one address on this
   machine. Opening it signs the browser in as the invented owner, on the real page and the real route, from the
-  trial's own store: tabs switch, a gap typed in Build is kept in their words. Nothing
+  trial's own store: tabs switch, a gap typed in Hubris is kept in their words. Nothing
   is sent or charged, and stopping it forgets everything done there. Films of the product are shot from it.
 
 - **The first client, on the real database's shape** (`first_client.test.mjs`, `pg_db.mjs`). The other rounds keep

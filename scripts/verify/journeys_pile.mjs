@@ -91,7 +91,7 @@ export const pileJourneys = [
     },
   },
   {
-    surface: "app", name: "pile-out-and-back", says: "taking the business's files out, with the mouse: it says what goes and asks, No keeps them, Undo beside it puts them back, and so does a press after the page is opened again; software that is on stays in Build and says it has no data; a manager is offered no press and refused by the server",
+    surface: "app", name: "pile-out-and-back", says: "taking the business's files out, with the mouse: it says what goes and asks, No keeps them, Undo beside it puts them back, and so does a press after the page is opened again; software that is on stays in Hubris and says it has no data; a manager is offered no press and refused by the server",
     world: { fresh: true, builder: true },
     allow: [/^403 \/api\/owner/, /Failed to load resource.*403.*\/api\/owner/],
     async go({ page, url, world, check, shot }) {
@@ -120,7 +120,7 @@ export const pileJourneys = [
       await page.locator('a[href="#business"]').first().click(); await page.locator("[data-pile-out]").waitFor(); await pressOut();
       check("out from Your business too", await until(async () => /You took out 12 files on /.test(await said())), await said()); await atBoth(page, (w) => shot(`3-business-out-${w}`));
       await page.locator('a[href="#built"]').first().click(); await page.locator('.ow-app[data-room="built"]').waitFor();
-      check("software that is on is still in Build, and it says it has no data", await until(async () => (await page.locator('[data-built-row] a[href*="piece=p1"]').count()) > 0 && /none to work on/.test(await said())), await said());
+      check("software that is on is still in Hubris, and it says it has no data", await until(async () => (await page.locator('[data-built-row] a[href*="piece=p1"]').count()) > 0 && /none to work on/.test(await said())), await said());
       await atBoth(page, (w) => shot(`4-build-no-data-${w}`));
       // another day, the page opened again
       await page.reload({ waitUntil: "load" }); const back = page.locator("[data-files-back]").first(); await back.waitFor(); await back.click();
@@ -172,9 +172,9 @@ export const pileJourneys = [
       // the first screen
       await send("Job board.csv"); await graph(page).waitFor();
       check("a job board alone is the shop's Jobs, with nothing asked", (await count("Jobs")) === "4" && !(await asked()), await wordsOf(page));
-      check("no second kind called Jobs", (await page.locator(".om-side-n", { hasText: "Jobs" }).count()) === 1, await page.locator(".om-side").innerText());
+      check("no second kind called Jobs", (await page.locator(".om-side section:not(.om-side-f) .om-side-n", { hasText: "Jobs" }).count()) === 1, await page.locator(".om-side").innerText());
       // the map after setup: what is wrong on a sheet by its own words is a gap, with no sales in yet
-      await send("Fabric rack.csv"); await page.locator(".om-side-n", { hasText: /^Fabric racks$/ }).waitFor();
+      await send("Fabric rack.csv"); await page.locator(".om-side section:not(.om-side-f) .om-side-n", { hasText: /^Fabric racks$/ }).waitFor();
       check("a certificate past its own day is said, from the sheet", /tracked by hand on Fabric rack\.csv/.test(await wordsOf(page)) && /1 past its .cert good until. day/i.test(await wordsOf(page)) && !(await asked()), await wordsOf(page));
       await shot("0-gap");
       await send("Sales by invoice.csv"); await page.locator("[data-join]").first().waitFor();
@@ -187,20 +187,20 @@ export const pileJourneys = [
       await page.locator("[data-join-yes='1']").click(); await page.waitForFunction(() => !document.querySelector("[data-join]"));
       check("one yes makes them one, and the invoice one order", before.join() === "4,5" && (await count("Customers")) === "3" && (await count("Orders")) === "4", `${before} then ${await count("Customers")}, ${await count("Orders")}`);
       const drawn = await graph(page).innerHTML();
-      check("a job's link says the word its column does", />for</.test(drawn) && />bolt</.test(drawn) && !/goes with/.test(drawn), drawn.match(/om-word[^<]*/g)?.join("|"));
-      // Your business
+      check("a job's link says the word its column does", /<title>[^<]* for [^<]*<\/title>/.test(drawn) && /<title>[^<]* bolt [^<]*<\/title>/.test(drawn) && !/goes with/.test(drawn), drawn.match(/<title>[^<]*/g)?.join("|"));
+      // Poneglyph
       await page.getByRole("button", { name: "Open Today" }).click(); await page.waitForFunction(() => !document.querySelector("[data-open]"));
       await page.goto(`${url}#home`, { waitUntil: "load" }); await page.locator("[data-td-of]", { hasText: "Fabric rack.csv" }).locator("[data-td-row]").click(); await page.locator("[data-tp-right]", { hasText: "Fabric rack.csv" }).waitFor();
       check("opened on Today, the certificate past its day is named with its date", /B-203 \(May 30, 2026\)/.test(await page.locator("[data-tp-right]").innerText()), await page.locator("[data-tp-right]").innerText());
       await page.goto(`${url}#business`, { waitUntil: "load" }); await graph(page).waitFor();
-      await send("Sewing machines.csv"); await page.locator(".om-side-n", { hasText: /^Sewing machines$/ }).waitFor();
-      check("a machine list goes in from Your business", !(await asked()), await wordsOf(page));
-      await send("Vendor bills.csv"); await page.locator(".om-side-n", { hasText: "Supplier bills" }).waitFor();
+      await send("Sewing machines.csv"); await page.locator(".om-side section:not(.om-side-f) .om-side-n", { hasText: /^Sewing machines$/ }).waitFor();
+      check("a machine list goes in from Poneglyph", !(await asked()), await wordsOf(page));
+      await send("Vendor bills.csv"); await page.locator(".om-side section:not(.om-side-f) .om-side-n", { hasText: "Supplier bills" }).waitFor();
       check("two bills of three lines are two bills", (await count("Supplier bills")) === "2", await count("Supplier bills"));
       await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`2-business-${w}`); });
       // Settings
       await page.goto(`${url}#wiring`, { waitUntil: "load" }); await page.locator("[data-room=wiring] input[data-upload]").first().waitFor({ state: "attached" });
-      await send("POs open.csv"); await page.locator(".om-side-n", { hasText: "Purchase orders" }).waitFor();
+      await send("POs open.csv"); await page.locator(".om-side section:not(.om-side-f) .om-side-n", { hasText: "Purchase orders" }).waitFor();
       check("purchase orders go in from Settings", (await count("Purchase orders")) === "2" && !(await asked()), await page.locator(".om-side").innerText());
       await shot("3-orders");
     },
