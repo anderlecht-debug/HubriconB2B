@@ -3,6 +3,7 @@
 // started from here. The server keeps each person's place, so a second device opens on the same job.
 import { introCard, introStrip } from "/lib/intro_page.js";
 import { withDone } from "/lib/intro.js";
+import { nothingForThem } from "/lib/today_screen.js";
 
 const $ = (s) => document.querySelector(s);
 /** Where the hand goes for a job, on the page it is done on. */
@@ -30,7 +31,7 @@ export function mountIntro({ api, view, room, draw }) {
   function redraw() {
     const c = $("[data-intro]"), strip = $("[data-intro-strip]");
     if (c) c.outerHTML = card();
-    if (strip) strip.outerHTML = introStrip(view()?.intro, shown());
+    if (strip) strip.outerHTML = introStrip(view()?.intro, shown(), { away: nothingForThem(view()) });
   }
 
   async function save(key) {
@@ -105,5 +106,11 @@ export function mountIntro({ api, view, room, draw }) {
     if (h) { if (hide) h.tabIndex = -1; h.focus({ preventScroll: true }); }
   });
 
-  return { now: shown, ready, did, drawn };
+  /** Opened on the map because Today holds nothing: the job done there is on the go from the start, and the hand is left alone. */
+  function meet() {
+    const i = view()?.intro, key = i?.on ? i.now : null;
+    if (key && !now && WHERE[key]?.test(location.hash)) { start(key); begun = true; }
+  }
+
+  return { now: shown, ready, did, drawn, meet };
 }
