@@ -1216,6 +1216,8 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ok-rows { list-style: none; margin: 0; padding: 0; }
 .ok-row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 3fr) minmax(0, 4fr) 132px; gap: var(--s-2) var(--s-3); align-items: start; padding: var(--s-3) 0; border-top: 1px solid var(--rule); }
 .ok .ob-in input, .ok .ob-in select, .ok .ob-in textarea { width: 100%; min-width: 0; border-radius: 3px; background: var(--paper-3); }
+/* a heading that is the owner's, on a manager's screen: read, and not written */
+.ok .ob-in :is(input, textarea):read-only, .ok .ob-in select[data-held] { border-color: transparent; background: var(--paper-2); color: var(--ink); opacity: 1; appearance: none; }
 .ok .ob-in textarea { font: inherit; padding: var(--s-2); border: 1px solid var(--rule-2); color: var(--ink); resize: vertical; }
 .ok-end { display: grid; gap: var(--s-1); justify-items: start; padding-top: calc(var(--t-14) * 1.4); }
 .ok-end .fs-tick { white-space: nowrap; }

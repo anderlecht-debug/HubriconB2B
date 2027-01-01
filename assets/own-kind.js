@@ -29,7 +29,7 @@ export function mountOwnKind({ post, signin, drawn, fill }) {
   });
   let gone = false;   // Cancel was pressed: the form is let go
   let was = null;   // where they were, given back when an answer leaves the form up
-  const busy = (on) => { if (on) was = document.activeElement; for (const x of document.querySelectorAll(".ok :is(button, select, input, textarea)")) x.disabled = on; if (!on && was?.isConnected) was.focus({ preventScroll: true }); };
+  const busy = (on) => { if (on) was = document.activeElement; for (const x of document.querySelectorAll(".ok :is(button, select, input, textarea)")) x.disabled = on || x.dataset.held !== undefined; if (!on && was?.isConnected) was.focus({ preventScroll: true }); };
 
   /** next: the sheet to read the form from. Until it is read, the form and the sheet it came from stay as they are. */
   async function look(next) {
