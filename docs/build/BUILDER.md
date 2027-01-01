@@ -625,7 +625,9 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
 - **Days are the business's own**, by its time zone. **Months:** a month too short for the day has it on its last day, always counted from the start day.
   From January 31, monthly: February 28, March 31, April 30. From February 29, yearly: February 28, and February 29 when there is one. Counted from the day it
   was done, it goes from that day.
-- **Done** is a date the piece keeps, filled in by an ordinary save: Mark done on Today, or in the piece itself. Two people pressing at once count once.
+- **Done** is a date the piece keeps, filled in by an ordinary save: on Today, or in the piece itself. The
+  button on Today is the change it makes, never a reminder put away: Set “day it came back” to Tue Jan 5, with what stands there now beside it, and after the
+  press what it is now and what it was, with Undo. Two people pressing at once count once.
   It can be undone. Before or after a date, done is done whatever the day: a bill paid early is never said. Whoever moves the date of a thing already done clears
   its done day too, or nothing is said of the new date. In a repeat, `"done"` counts from that day. `next: "schedule"` goes on from the schedule: a done day
   counts for the round it came after, or for the next one where it falls in the last third before that. A done day still to come counts once it is here.

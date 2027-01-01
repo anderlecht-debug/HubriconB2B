@@ -24,7 +24,7 @@ import { teamsWorld } from "../trial/teams.mjs";
 import { AMOUNTS } from "../../lib/order_amounts.js";
 import { FONTS, HELD, flaws } from "./look.mjs";
 
-const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
+export const CHROMES = ["/opt/pw-browsers/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", "/usr/bin/google-chrome", "/usr/bin/chromium", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"];
 
 function playwright() {
   const require = createRequire(import.meta.url);

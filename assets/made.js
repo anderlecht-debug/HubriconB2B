@@ -128,6 +128,18 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     });
     parts.ask.replaceChildren(form); words.focus(); form.scrollIntoView({ block: "nearest" });
   }
+  /**
+   * One thing opened from a search or from another thing's page (&at= in the address): what it says now stands over the piece, whatever screen the piece opens
+   * on, and the piece is told, so it can show it too (hub.opened). Only what this person may see: the server answers.
+   */
+  async function one() {
+    const at = root()?.dataset.madeAt, mine = turn; if (!parts.one) return; if (!at || !data || data.draft) return parts.one.replaceChildren();
+    const [kind, key] = at.split("/"), { status, data: d } = await post({ do: "one", piece: data.piece, n: data.n, kind, key }).catch(() => ({ status: 0 })); if (mine !== turn || !root() || root().dataset.madeAt !== at) return;
+    const shut = () => { location.hash = hash({ piece: data.piece }).slice(1); };
+    if (status !== 200) return parts.one.replaceChildren(h("div", { class: "md-warn" }, h("p", {}, d?.say ?? LOST), button("OK", shut)));
+    const x = d.one; parts.one.replaceChildren(h("section", { class: "ws-card md-one", "aria-label": x.name }, h("header", { class: "ws-card-h" }, h("h2", {}, x.name, h("span", {}, x.of)), button("Close", shut)), x.facts.length ? h("dl", {}, x.facts.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))) : h("p", { class: "md-none" }, "Nothing else is filled in on it yet.")));
+    parts.one.scrollIntoView({ block: "nearest" }); running?.show(kind, key);
+  }
   const ask = (el) => { parts.ask.replaceChildren(el); (el.querySelector(":scope > .md-acts button") ?? el.querySelector(".md-acts button")).focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
   function by() {
@@ -178,7 +190,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     if (got.status !== 200 && as) { await open(); return say(got.data?.say ?? LOST); }
     if (got.status !== 200) { if (got.status !== 401) plain("Your software", got.data?.say ?? LOST); return; }
     if (got.data.out) { data = got.data; parts = { said: h("p", { class: "md-said", role: "status" }) }; plain(data.name, "It is taken out. What was entered in it is kept, and comes back with it.", h("div", { class: "md-acts" }, data.can.back ? button("Put it back", act("back"), true) : null, data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null), parts.said); say(after); after = null; return look(); }
-    data = got.data; seen = as; stamp = null; parts = { made: h("div", { class: "md-examples", "aria-live": "polite" }), said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
+    data = got.data; seen = as; stamp = null; parts = { one: h("div", { class: "md-one-w" }), made: h("div", { class: "md-examples", "aria-live": "polite" }), said: h("p", { class: "md-said", role: "status" }), ask: h("div"), box: h("div", { class: "md-box" }), today: h("section", { class: "md-today" }), aside: h("div", { class: "md-aside", "aria-hidden": "true", inert: true }) };
     const can = data.can ?? {};
     // a sheet they keep, brought in around the piece, with a way back: into the draft like anything else entered in it, or into the one that is on
     if (data.sheet && !as) parts.sheet = sheetBox({ post, data, out: went, kept: (d) => went(d.said, null, button("Take it back out", async () => { const r = await post({ do: "sheet_out", piece: data.piece, n: data.n, save: d.save }); if (r.status === 200) went(r.data.said); else say(r.data?.say ?? LOST); })) });
@@ -196,12 +208,12 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     shutBox(), asksBox(), by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), remindsBox(), goneBox(),
-    parts.made, parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
+    parts.one, parts.made, parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? `${Llm()} wrote a newer version. It waits for you to try it.` : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
     if (held.get() === key) stopped("It stopped answering last time, so it wasn't started again."); else await start(as);
-    if (mine === turn) look(true);
+    if (mine === turn) { look(true); one(); }
   }
 
   /** There is something to clear only once something was entered. */
@@ -279,7 +291,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     if (mine !== turn || root() !== el) return;
     if (status === 401 || status === 403) return;
     if (status === 200) {
-      soon = d.soon === true; if (d.stands !== undefined && d.stands !== stands()) moved();
+      soon = d.soon === true; unanswered(d.missed); if (d.stands !== undefined && d.stands !== stands()) moved();
       if (id === "new") { since = d.since; if (d.piece) { since = undefined; location.hash = hash({ piece: d.piece }).slice(1); return; } }
       else if (id !== "all" && data && !over) {
         // examples came in, or went, through the connector: the piece draws again and the line over it says how many
@@ -293,21 +305,31 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     }
     look();
   }
-  const take = (run) => { if (run && !reporting && !loose()) { reporting = true; report(run).catch(() => {}).finally(() => { reporting = false; }); } };
+  const take = (run) => { if (run && !reporting && !loose()) { reporting = true; const unseen = document.hidden; report(run).then((ran) => { if (ran && unseen) { tries.set(run.piece, run.name); back_(); } }).catch(() => {}).finally(() => { reporting = false; }); } };
+  // ── what their own Claude asked of this window while another was in front of it: said once they are back, over whatever page they left, until they have read it ──
+  const tries = new Map(), told = new Set(), openedAt = Date.now(); let missed = null;
+  function back_() {
+    document.querySelector(".md-back")?.remove(); const main = document.querySelector(".ow-main"); if (document.hidden || !main || (!missed && !tries.size)) return;
+    const names_ = [...tries.values()], at = missed ? new Date(missed.heard - missed.ago).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
+    main.before(h("div", { class: "md-back", role: "status" }, h("p", {}, missed ? `${Llm()} asked to check ${missed.name} at ${at} and this window didn't answer in time. Ask it to check again.` : `While you were away, ${llm()} checked ${list(names_)} in this window.`),
+      h("a", { class: "ws-btn", href: hash({ piece: missed ? missed.piece : [...tries.keys()].at(-1), draft: 1 }) }, "Open it"), h("button", { type: "button", class: "ws-btn", onClick: () => { missed = null; tries.clear(); back_(); } }, "OK")));
+  }
+  /** A check that got no answer, once each, and only one that was asked while this page was open. */
+  function unanswered(m) { const id = m && `${m.piece}/${m.turn}`; if (!m || told.has(id) || m.ago > Date.now() - openedAt) return; told.add(id); missed = { ...m, heard: Date.now() }; back_(); }
   // ── on any other page of theirs: a check their Claude asks for runs there too, out of sight, and what they wait for in Hubris is said when it is written ──
   let shelf = null, waits = null;
-  const away = () => { clearTimeout(timer); timer = null; if (root() || !builds()) return; const often = waited(Boolean(document.querySelector("[data-give-said]"))) || soon || first; first = false; timer = setTimeout(awayLook, often ? AWAY : REST); due = true; };
+  const away = () => { clearTimeout(timer); timer = null; if (root() || !builds()) return; const often = waited(Boolean(document.querySelector("[data-give-said]"))) || soon || first; timer = setTimeout(awayLook, often ? AWAY : REST); due = true; };
   // back from their own Claude's window: look now, and not at the end of a rest. A press inside a piece's frame and out again counts as coming back too, so never twice in five seconds
   const back = () => { if (document.hidden || !timer || !due || performance.now() - last < AWAY) return; clearTimeout(timer); timer = setTimeout(root() ? looked : awayLook, 0); };
-  addEventListener("focus", back); document.addEventListener("visibilitychange", back);
+  addEventListener("focus", back); document.addEventListener("visibilitychange", () => { back(); back_(); });
   async function awayLook() {
-    last = performance.now(); due = false;
+    last = performance.now(); due = false; first = false;   // drawn again before its first look, it still looks soon after it opened
     if (root() || !builds()) return away();
     // each hand-over that stands open waits for its own request, and is told only of what was written for that one
     const gives = [...document.querySelectorAll("[data-give]")].filter((x) => x.querySelector("[data-give-said]")), { status, data: d } = await api("POST", { made: { do: "look", piece: gives.length ? "new" : "", ...(gives.length ? { requests: gives.map((x) => x.dataset.give), ...(waits ? { since: waits } : {}) } : {}) } }).catch(() => ({ status: 0 }));
     if (root() || status === 401 || status === 403 || status === 404) return;   // signed out, or it is not theirs: nothing here asks again
     if (status === 200) {
-      soon = d.soon === true; waits = gives.length ? waits ?? d.since : null;
+      soon = d.soon === true; unanswered(d.missed); waits = gives.length ? waits ?? d.since : null;
       for (const { request, piece } of d.wrote ?? []) for (const give of gives) if (give.isConnected && give.dataset.give === request) {
         wrote(request, piece); const said = give.querySelector("[data-give-said]"); said.replaceChildren("Your LLM wrote it. ", h("a", { href: hash({ piece }) }, "Open it")); for (const x of [...said.parentNode.children]) if (x !== said) x.remove(); said.removeAttribute("data-give-said");
       }
@@ -332,7 +354,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const width = Math.round(here ? here.clientWidth : Math.min(document.documentElement.clientWidth, 1440) - 2 * parseFloat(getComputedStyle(main).paddingLeft)), got = await post({ do: "open", piece: run.piece, draft: true }); if (got.status !== 200 || got.data.n !== run.n) return;
     if (running && !got.data.alone && !(data?.draft && data.piece === run.piece)) return;   // something was opened meanwhile
     // never in the one on the screen: somebody may be halfway through something in it
-    const found = await reportOf({ data: got.data, post, aside, width }); if (found) await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, ...found });
+    const found = await reportOf({ data: got.data, post, aside, width }); if (found) return (await post({ do: "report", piece: run.piece, n: run.n, turn: run.turn, ...found })).status === 200;
   }
 
   /**
@@ -358,5 +380,5 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     return true;
   }
 
-  return { around, wake() { if (!root()) away(); }, drawn() { if (root()) { if (!running?.frame.isConnected) { data = null; open(); } } else { if (running || timer) halt(); away(); } } };
+  return { around, wake() { if (!root()) away(); }, drawn() { back_(); if (root()) { if (!running?.frame.isConnected) { data = null; open(); } else one(); } else { if (running || timer) halt(); away(); } } };
 }

@@ -154,6 +154,11 @@
     asKept(got); for (const r of got.rows) remember(r.kind, [r]); didKeep(full, got.rows);
     return got;
   };
+  let shows_ = null, shown_ = null;
+  async function show(x) {
+    shown_ = x; if (typeof shows_ === "function") { shown_ = null; try { await shows_(S(x.kind), S(x.key)); } catch (err) { wrong(err?.message ?? err); } return; }
+    await still(); for (const e of D.querySelectorAll("[data-hub-at]")) e.removeAttribute("data-hub-at"); [...D.querySelectorAll("[data-key]")].find((e) => e.dataset.key === S(x.key) && shows(e))?.setAttribute("data-hub-at", "");
+  }
   const hub = {
     async read(ask) { const got = await call("read", ask), asks = Array.isArray(ask) ? ask : [ask]; (Array.isArray(got) ? got : [got]).forEach((g, i) => { asKept(g, asks[i]?.group); if (!asks[i]?.group) { remember(asks[i]?.kind, g.rows); G.kept.hides(asks[i]?.kind, g.hidden, g.rows); } }); return got; },
     save: (ops) => keep(ops),
@@ -165,6 +170,8 @@
     sheet: async (rows, more) => call("sheet", G.paper.sheet(rows, more)),
     /** Told when what is kept changed outside this code: an undo, or somebody else's save. Read again and draw. */
     changed(fn) { again.add(fn); },
+    /** Told when a person opens one thing this keeps from a search: fn(kind, key) shows it. Without one, its row or card is marked where it stands. */
+    opened(fn) { shows_ = fn; if (shown_) show(shown_); },
   };
   const wrong = (what) => { const said = S(what).slice(0, 500); if (errors.length < 30 && !errors.includes(said)) errors.push(said); moved = performance.now(); send({ error: said }); };
   const where = (err, file, line) => `${err?.message ?? err}${line ? `, ${file}` : ""}${line ? ` line ${line}` : ""}`;
@@ -345,15 +352,31 @@
     later();
   }
 
+  /**
+   * For a check, which mostly runs while the owner's own AI is the window in front: a browser lets the timers of a page out of sight go once a second, after
+   * five minutes a chain of them once a minute, and draws it no frames. So while it is out of sight each wait is kept by the page around this frame.
+   */
+  function onTheirClock() {
+    const real = { setTimeout: G.setTimeout, clearTimeout: G.clearTimeout, setInterval: G.setInterval, requestAnimationFrame: G.requestAnimationFrame, cancelAnimationFrame: G.cancelAnimationFrame }, FROM = 1e9; let no = FROM;
+    const wait = (fn, ms, every, a) => { const id = (no += 1), t = Math.max(every ? 4 : 0, +ms || 0); asleep.set(id, () => { if (every) send({ wait: id, ms: t }); else asleep.delete(id); try { if (typeof fn === "function") apply(fn, G, a); } catch (err) { reportError(err); } }); send({ wait: id, ms: t }); return id; };
+    const end = (stop) => (id) => { if (id > FROM) asleep.delete(+id); else apply(stop, G, [id]); };
+    G.setTimeout = (fn, ms, ...a) => (D.hidden ? wait(fn, ms, false, a) : apply(real.setTimeout, G, [fn, ms, ...a]));
+    G.setInterval = (fn, ms, ...a) => (D.hidden ? wait(fn, ms, true, a) : apply(real.setInterval, G, [fn, ms, ...a]));
+    G.requestAnimationFrame = (fn) => (D.hidden ? wait(() => fn(performance.now()), 16, false, []) : apply(real.requestAnimationFrame, G, [fn]));
+    G.clearTimeout = G.clearInterval = end(real.clearTimeout); G.cancelAnimationFrame = end(real.cancelAnimationFrame);
+  }
+  const asleep = new Map();
   const run = (file, text) => { const s = create.call(D, "script"); s.textContent = ours.createScript(`(async () => {${file === "checks.js" ? "const hub = check.hub; {" : ""}${text}\n${file === "checks.js" ? "}" : ""}})().catch((err) => { queueMicrotask(() => { throw err; }); });\n//# sourceURL=${file}`); D.body.append(s); s.remove(); };
   async function told(m) {
     if (m.id) return settled(m);
+    if (m.woke) return asleep.get(m.woke)?.();
     if (m.quit) return settle_();   // it is being taken down
     // it is about to be taken away for what was opened: home is said once every place it made is taken back
     if (m.home) { settle_(); const calm = (n) => { if (atHome() && n >= 2) return send({ home: true }); setTimeout(() => calm(atHome() ? n + 1 : 0), 20); }; return calm(0); }
     if (m.ping) return send({ pong: m.ping, took: performance.timeOrigin + took > (+m.at || 0) - 500 });
     // which part of this frame is in sight: a sheet and a question stand there, however tall the piece is
     if (m.view) { view = { top: +m.view.top || 0, height: +m.view.height || 0 }; for (const k of ["top", "height"]) D.documentElement.style.setProperty(`--view-${k}`, `${+m.view[k] || 0}px`); return; }
+    if (m.show) return show(m.show);
     if (m.changed) { for (const fn of again) { try { await fn(); } catch (err) { wrong(err?.message ?? err); } } return send({ redrawn: again.size > 0 }); }
     if (m.look) { await still(); return send({ look: m.look, drawn: outline(D.body), wide: wide(), unprinted: G.paper.apart(), prints: onThePaper(), errors: [...errors], refused: [...refused] }); }
     // how it looks, drawn in here: from as far down as it stands, or as asked. A sheet of paper comes written by the page around this
@@ -373,7 +396,7 @@
     e.stopImmediatePropagation();
     if (e.source !== parentPage || !e.ports[0] || port) return;
     port = e.ports[0];
-    const { tokens, kit, look, today, files, live } = e.data; trying = !live; thisDay = S(today);
+    const { tokens, kit, look, today, files, live } = e.data; trying = !live; thisDay = S(today); if (trying) onTheirClock();
     D.getElementById("hub-look").textContent = `${tokens}\n${look}\n${files["style.css"]}`;
     D.querySelector("script")?.remove();
     put(G, "hub", Object.freeze(hub));
