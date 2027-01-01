@@ -2249,7 +2249,7 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .nav.night::before { background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 140%); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--night-rule); }
 .nav.night.open::before { background: var(--night); }
 .nav-mark, .foot-mark { font-weight: var(--head-weight); letter-spacing: -0.035em; color: var(--ink); }
-.nav-mark svg, .foot-mark svg { color: var(--blue); }
+.nav-mark svg, .foot-mark svg { color: inherit; } /* the logo is black or white, never a colour (BRAND.md v22) */
 .night .nav-mark, .night .foot-mark { color: #fff; }
 .nav-mark { font-size: 1.3125rem; gap: 10px; }
 .nav-mark svg { width: 26px; height: 26px; }

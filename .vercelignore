@@ -8,7 +8,7 @@ reports
 *.md
 # Superseded pages, kept for reference (HUBRICON_SPEC.md: archive, don't delete). Not served.
 archive
-# The logo's alternates, kept for review (scripts/brand.mjs). The live logo is /assets/logo/ and the favicons at the root.
+# The picture Stripe asks for (scripts/brand.mjs). The live logo is /assets/logo/ and the favicons at the root.
 brand
 # How the repo is built and run, not the site: the agent tools and their tests, the agents'
 # notes, the shared brief, run logs, the git hook, the CI workflows and the agent definitions.

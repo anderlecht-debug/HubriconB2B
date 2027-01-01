@@ -7,6 +7,20 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v22, 2027-01-01: the logo is four roads
+
+Hagen disliked the forward H: "I don't want it to be an H." Then, of the drawings: "They can't have color", "a little more
+symbolic meaning. Think deep on the ideas of One Piece", "still needs to be kind of minimalistic". Of the fourth set he said,
+"I like the 4 roads the most."
+
+- **What it is:** one block cut into four stones, the cuts meeting in one open circle. Each stone holds only part of the
+  circle, so the place shows when the four are together. That is what Poneglyph does with a business's files. The idea is the
+  story's; the drawing is ours, and no art or script of the story is used.
+- **Black or white, never a colour,** and one flat path: no gradient, no shadow, no outline. `scripts/site-blocks.test.mjs`
+  fails a logo file in any other colour.
+- **On an icon the stone is the whole tile,** edge to edge, with the roads in white, so it reads at 16px.
+- **Never turned, mirrored or evened out.** The circle sits up and to the right of the middle, and no two roads are square.
+
 ## v21, 2026-12-30: every screen measured
 
 Hagen: "I noticed lots of flaws in the UI, such as spacing between the writing and the geometry of the site ... fix the user
@@ -184,7 +198,6 @@ do." `/platform` was first a white page of one row a system, each with a grey re
   word, drawing and render is ours. The line drawings are `iso.py` and `drawings.py`, the glass is `glass.py`
   (Blender), and `product_pages.py` writes the pages. A drawing carries kinds of thing and never a figure
   (`scripts/home.test.mjs`).
-- **The marks are placeholders** until the logo is redrawn.
 - **The home page is short** (the same day: "it's just so long when it can be compressed the way they do it"). The
   chapters of how it works, alongside, the questions owners ask and the cost are gone. In their place: **Our software**,
   each system's name set large on its own row with its line under it, each opening its page;
@@ -395,12 +408,10 @@ layouts, colours, people and capitals are not copied.
   The display serif is retired: it did not carry weight.
 - **Emphasis:** the most important element of a section is its highest-contrast thing. The promise is never small grey
   text under a button: it is set at 20px or more, in ink on white with a blue rule, and larger still on the offer band.
-- **The logo: the forward H.** Two stems and a bar, the right stem brought to a point, so the letter moves forward. One
-  path, one colour, readable at 16px, beside "Hubricon" in Inter 800. `node scripts/brand.mjs` writes every file from the
-  one drawing: `/assets/logo/hubricon-{light,dark,mark,mark-white,com-light,com-dark}.svg` (the wordmark outlined, so no
-  file needs the font), `/favicon.svg`, `/favicon.ico` (16, 32, 48), `/favicon-32.png`, `/apple-touch-icon.png` (180),
-  `/icon-512.png`, `/og.png`, and the app's icons. Two alternates wait in `brand/` (never served) for Hagen's pick:
-  "the fit" and "the bracket H". The Range H and its blue dot are retired.
+- **The logo is four roads:** see v22. `node scripts/brand.mjs` writes every file from the one drawing:
+  `/assets/logo/hubricon-{light,dark,mark,mark-white,com-light,com-dark}.svg` (the wordmark outlined, so no file needs the
+  font), `/favicon.svg`, `/favicon.ico` (16, 32, 48), `/favicon-32.png`, `/apple-touch-icon.png` (180), `/icon-512.png`,
+  `/og.png`, the app's icons and `brand/stripe-mark-512.png`.
 - **Voice on the public site:** one offer, one voice. Diagnose first, in the reader's own words; then the mechanism;
   facts over adjectives; plain spoken sentences. "We" and "our team", never a person's name; no other company's name;
   no dash; none of the banned words (`docs/foundation/RULES.md`). The tab says `Hubricon.com`.
