@@ -146,7 +146,9 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const s = data.said; if (!s) return h("p", { class: "md-by", "data-over": "" }, `${theirLlm()} wrote this, sums included. Never type a password or a card number into it.`);
     const row = (name, ...what) => h("div", {}, h("dt", {}, name), h("dd", {}, what));
     const files = (x) => { const m = new Map(); for (const p of x.of) m.set(p.from, [...(m.get(p.from) ?? []), p.name]); return [...m].map(([f, ps]) => h("p", {}, `${list(ps)}${f ? `, ${/^(entered|set) in/.test(f) ? "" : "from "}${f}` : ""}`)); };
-    return h("details", { class: "md-by", "data-over": "" }, h("summary", {}, `${Llm()} wrote this, sums included. Never type a password or a card number into it. `, h("span", {}, "What it works with")), h("dl", {},
+    return h("details", { class: "md-by", "data-over": "" }, h("summary", {}, `${Llm()} wrote this, sums included. Never type a password or a card number into it. `, h("span", {}, "What it works with")),
+      // one that is on is there to be worked in: what its LLM says of it, and what the owner typed, are read here and take no room over it
+      data.draft ? null : h("p", {}, `${Llm()} describes it as ${quoted(data.does)}.`), !data.draft && data.on && data.requests?.answers.length ? h("div", { class: "md-req" }, h("p", {}, "You asked for this in Hubris:"), h("ul", {}, data.requests.answers.map((x) => askRow(x, "Not this one", true)))) : null, h("dl", {},
       s.reads.map((x) => row(x.name, files(x))), s.keeps.map((x) => row(x.name, h("p", {}, `${list(x.of.map((p) => p.name))}, entered here`))), !s.reads.length && !s.keeps.length ? row("Reads", h("p", {}, "Nothing of yours.")) : null));
   }
   /** On one that is on: whom it is closed to and why, and the owner's press that opens it to one of them, under the words that say what could happen. */
@@ -159,12 +161,12 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
       shut.length ? [s.says.map((x) => h("p", {}, x)), q?.el, h("div", { class: "md-acts" }, shut.map((p) => press(p, "let", `Open it to ${p.name}`)), q ? seeAs(b, open) : null)] : null,
       opened.length ? [s.opened.map((x) => h("p", {}, x)), h("div", { class: "md-acts" }, opened.map((p) => press(p, "unlet", `Close it to ${p.name}`)))] : null);
   }
+  const askRow = (x, label, no) => h("li", {}, h("span", {}, quoted(x.words)), button(label, async () => { const { status, data: d } = await post({ do: "answers", piece: data.piece, request: x.id, ...(no ? { no } : {}) }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }));
   /** Which of what they typed in Hubris this piece is: said where it is known, asked where it isn't, one press either way. */
   function asksBox() {
     const r = data.requests; if (data.draft || !data.on || !r) return null;
-    const press = (label, x, no) => button(label, async () => { const { status, data: d } = await post({ do: "answers", piece: data.piece, request: x.id, ...(no ? { no } : {}) }); if (status !== 200) return say(d?.say ?? LOST); went(d.said); }), row = (x, label, no) => h("li", {}, h("span", {}, quoted(x.words)), press(label, x, no));
-    if (r.answers.length) return h("details", { class: "md-shut md-req" }, h("summary", {}, "You asked for this in Hubris. ", h("span", {}, "See what you typed")), h("ul", {}, r.answers.map((x) => row(x, "Not this one", true))));
-    return r.open.length ? h("details", { class: "md-shut md-req" }, h("summary", {}, "Did you ask for this in Hubris? ", h("span", {}, "Pick what you typed")), h("ul", {}, r.open.map((x) => row(x, "This one", false)))) : null;
+    if (r.answers.length) return data.said ? null : h("details", { class: "md-shut md-req" }, h("summary", {}, "You asked for this in Hubris. ", h("span", {}, "See what you typed")), h("ul", {}, r.answers.map((x) => askRow(x, "Not this one", true))));
+    return r.open.length ? h("details", { class: "md-shut md-req" }, h("summary", {}, "Did you ask for this in Hubris? ", h("span", {}, "Pick what you typed")), h("ul", {}, r.open.map((x) => askRow(x, "This one", false)))) : null;
   }
   /** The question of what its code writes beside prices stands with the press that lets somebody in, while nobody it is asked about is in yet. */
   const asksHere = () => { const b = data.said?.beside; return Boolean(b?.ask.some((x) => x.state === "open") && b.as.length && b.as.every((p) => !p.open)); };
@@ -194,7 +196,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const can = data.can ?? {};
     // a sheet they keep, brought in around the piece, with a way back: into the draft like anything else entered in it, or into the one that is on
     if (data.sheet && !as) parts.sheet = sheetBox({ post, data, out: went, kept: (d) => went(d.said, null, button("Take it back out", async () => { const r = await post({ do: "sheet_out", piece: data.piece, n: data.n, save: d.save }); if (r.status === 200) went(r.data.said); else say(r.data?.say ?? LOST); })) });
-    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), h("p", { class: "md-line" }, data.draft ? `A draft. What you enter stays in it, through new versions too.${data.alone ? "" : " Only you see it until you turn it on."}` : `${data.said ? `${Llm()}` : `${theirLlm()}`} describes it as ${quoted(data.does)}.`), data.as ? h("p", { class: "md-line" }, `You see it as ${data.as.name} would. Nothing is kept from here.`) : null),
+    shape(h("header", { class: "md-top" }, h("div", {}, h("h1", {}, data.name), !data.draft && data.said ? null : h("p", { class: "md-line" }, data.draft ? `A draft. What you enter stays in it, through new versions too.${data.alone ? "" : " Only you see it until you turn it on."}` : `${theirLlm()} describes it as ${quoted(data.does)}.`), data.as ? h("p", { class: "md-line" }, `You see it as ${data.as.name} would. Nothing is kept from here.`) : null),
       h("div", { class: "md-acts" },
         data.as ? button("Back to your own view", () => open(), true) : null,
         data.roles?.length ? h("label", { class: "md-as" }, "See it as ", (() => { const s = h("select", {}, h("option", { value: "" }, "You"), data.roles.map((r) => h("option", { value: r.id, selected: r.id === as }, r.name))); s.addEventListener("change", () => open(s.value || null)); return s; })()) : null,
