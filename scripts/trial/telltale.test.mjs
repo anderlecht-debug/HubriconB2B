@@ -87,7 +87,7 @@ const LISTS = {
   "a query": { asked: `${W("askquery")} what sold`, name: W("query", " sales"), query: { table: "invoice_lines", where: [{ field: "item", op: "!=", value: W("qval", " thing") }], measures: [{ op: "sum", field: "amount_usd" }], group_by: ["account"], limit: 10 } },
 };
 const DROPPED = "Slipping", NAME = LISTS["a composed list"].name, STARTS = ["", `build=${NAME}`, `tool=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, `q=${NAME}`, "q=who owes", "report=1", "pages=1", "pages=new", "rule=1", "rule=new", "shape=1", `shape=1&from=copy:${NAME}`, `shape=${NAME}`, `pages=new&add=${NAME}`, "moved=1", "papers=1",
-  ...["customer", "supplier", "item", "quote", "job", "correction", "answer", "agreed_price", "material", "purchase_order"].flatMap((k) => [`thing=${k}`, `thing=${k}&file=1`]), "thing=quote&view=board&by=status", "thing=job&view=calendar&by=due", "thing=customer&sheet=1", "define=1&name=x", "app=new&words=who owes&gap=none", "app=none&place=none&lane=none", "tool=Past due&batch=statement&made=1&one=1",
+  ...["customer", "supplier", "item", "quote", "job", "correction", "answer", "agreed_price", "material", "purchase_order"].flatMap((k) => [`thing=${k}`, `thing=${k}&file=1`]), "thing=quote&view=board&by=status", "thing=job&view=calendar&by=due", "thing=customer&sheet=1", "define=1&name=x", "app=new&words=who owes&gap=none", "app=none&place=none&lane=none", "tool=Open invoices&batch=statement&made=1&one=1",
   `build=${NAME}&tab=map&row=none`, `build=${NAME}&as=${encodeURIComponent('{"every":"1"}')}`, `tool=${NAME}&price=5&cost=5`, `thing=item&key=${encodeURIComponent(coded._key)}&price=5&cost=5`];
 
 test("their AI's words are read back to it as its own, and wait for the owner marked as the AI's", async () => {

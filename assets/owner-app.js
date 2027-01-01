@@ -17,6 +17,7 @@ import { mountSheet } from "/assets/owner-sheet.js";
 import { chosen, filesIn, mountPile } from "/assets/pile.js";
 import { dressToday, mountToday } from "/assets/owner-today.js";
 import { mountDesk } from "/assets/today-desk.js";
+import { nothingForThem } from "/lib/today_screen.js";
 import { mountBoard } from "/assets/board.js";
 import { mountWork } from "/assets/owner-work.js";
 import { WORDS } from "/lib/sign_in.js";
@@ -285,8 +286,13 @@ async function open() {
   if (status !== 200) return showSignin(data.say ?? "Your business didn't open. Try again in a minute.");
   settle();   // the address can have changed while the page was on its way
   markSeen();
-  reminds = null; if (data.made) void showReminders();   // they come after the page is drawn
+  reminds = null;
+  // somebody on their people with nothing on Today starts on the map: what their software reminds of is asked for first, since that alone may be it
+  const first = !location.hash && !sitLoad() && nothingForThem(data.view);
+  if (first && data.made) { view = data.view; await askReminders(); }
+  else if (data.made) void showReminders();   // they come after the page is drawn
   view = data.view;
+  if (first && !location.hash && nothingForThem(whole())) { history.replaceState(history.state, "", "#business"); shownAt = location.href; intro.meet(); }
   draw();
   carryIn();
   // opened straight on the map: the business screen follows the first draw

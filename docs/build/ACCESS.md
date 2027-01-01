@@ -41,6 +41,9 @@ answer of theirs stands for them alone: the owner's Today and What's missing kee
 the owner's own answer takes it off (`lib/team_said.js`). A line worth a look is the owner's alone to settle. What
 comes back after a press, one refused, or a lost answer asked about, is their own Today and never the owner's.
 
+**Nothing on it, and they start on Your business.** With no job, quote, list, software that reminds, page, work or rule on their Today
+(`nothingForThem`, `lib/today_screen.js`), the app opens on the map. Today stays in the bar, and once one of those is there it opens on Today again.
+
 A list opens for a person only if nothing hidden from them decides who is on it or in what order it is cut off
 (`lib/access_lists.js`):
 

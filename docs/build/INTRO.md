@@ -20,6 +20,8 @@ doing anyway, and has used every part of the app they need by the end. One job i
 - Today carries the one job to do now and its one button. On the page the job is done on, a line under the bar says
   what to press, the cursor is already in the box, and afterwards the line says what they now know and offers the next.
   It takes its own room and covers nothing.
+- Somebody on staff whose Today is empty starts on Your business, where their one job is done: the line stands there from the start, with
+  "Put this away" and no way back to an empty Today. The cursor is left alone.
 - "Put this away" is always there. The menu behind their initial keeps it as "How to use it", which starts it again.
 - **Each person has their own.** Someone the owner adds gets theirs the first time they sign in, with only the jobs their
   role may do (`canOf`): nobody in the business has to train them.

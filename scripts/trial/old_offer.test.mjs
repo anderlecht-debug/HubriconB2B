@@ -6,8 +6,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FOUND } from "./old_findings.mjs";
+import { guideFor } from "../../lib/mcp/build_guide.js";
+import { PROMPTS, TOOLS, instructions } from "../../lib/mcp/server.js";
+import { CARDS_WITH_SOFTWARE, SOFTWARE_TOOLS } from "../../lib/mcp/software.js";
 import { TABLES } from "../../lib/model.js";
 import { COMPANIES } from "./companies.mjs";
+import { GAPS } from "./gaps.mjs";
 import { appOf } from "./serve.mjs";
 import { hands } from "./telltale_hands.mjs";
 
@@ -44,7 +48,7 @@ async function wordsOf(setup, stock, { from = FROM, llm = false } = {}) {
   return { lines, ways, broke };
 }
 /** The first gap of the invented owners, in their own words, and the choice on the form where somebody says what is wrong with a bill. */
-const TYPED = Object.values(COMPANIES).flatMap((c) => Object.values(c.heard));
+const TYPED = [...Object.values(COMPANIES).flatMap((c) => Object.values(c.heard)), ...Object.values(GAPS).flat().map((g) => g.said)];
 const found = (lines, words = OLD) => [...lines].flatMap(([l, way]) => { const said = l === "Billed twice" && /thing=supplier&key/.test(way) ? "" : TYPED.reduce((t, x) => t.replaceAll(x, ""), l).replace(THEIRS, ""), hit = words.map((r) => said.match(r)?.[0]).find(Boolean); return hit ? [`${way}: “${hit}” in “${l.slice(0, 200)}”`] : []; });
 
 test("the reader catches the old offer where it stands", () => {
@@ -57,6 +61,8 @@ test("a shop with software on it, a stock count and every gap: no screen of anyb
   assert.deepEqual(broke, []); assert.ok(ways.size > 80 && lines.size > 2000, `${ways.size} ways, ${lines.size} lines`);
   for (const who of ["the owner", "a manager", "sales", "office", "the warehouse"]) assert.ok([...ways].some((w) => w.startsWith(who)), who);
   assert.deepEqual(found(lines), []);
+  // but for the answer to "who owes me", which this test types into the search itself
+  assert.deepEqual(found([...lines].filter(([, way]) => way !== "the owner: q"), FOUND), [], "and none of the lists they keep is one of the old findings");
 });
 
 test("a shop with only its files in: the same", async () => {
@@ -68,6 +74,18 @@ test("a shop with only its files in: the same", async () => {
 test("the reader catches a finding where it stands", () => {
   for (const said of ["Acme Foods has gone quiet", "1 account gone quiet: Acme Foods", "$420 past due", "Their cost went up 6%", "Trend and next 4 weeks", "At stake", "Try a change first", "Call and ask what changed", "Who owes me money?", "This line looks wrong"]) assert.equal(found(new Map([[said, "a screen"]]), FOUND).length, 1, said);
   assert.deepEqual(found(new Map([["Loaners are tracked by hand on Loaner pumps.xlsx", "a gap"], ["4 past the day under \"Due back\"", "a gap"], ["Not paid yet", "a customer"], ["Last ordered", "a customer"]]), FOUND), []);
+});
+/** Every sentence the connector tells an LLM before it asks anything: each tool's card and boxes, the rules, and the guide to writing software. */
+function toldFirst() {
+  const lines = new Map(), walk = (way, x) => { if (typeof x === "string") for (const s of x.split(/\n|(?<=[.;:]) /)) lines.set(s, way); else if (x && typeof x === "object") for (const k of Object.keys(x)) walk(`${way} ${k}`, x[k]); };
+  for (const t of [...TOOLS, ...SOFTWARE_TOOLS, ...PROMPTS]) walk(t.name, { title: t.title, description: t.description, inputSchema: t.inputSchema });
+  walk("cards", CARDS_WITH_SOFTWARE); for (const software of [false, true]) { walk("the rules", instructions({ client: { company_name: "Ashgrove" } }, { software })); walk("the guide", guideFor(software)); }
+  return lines;
+}
+test("what their LLM is told before it asks anything says what a gap is, and none of the old findings", () => {
+  const lines = toldFirst(); assert.ok(lines.size > 200, `${lines.size} lines`);
+  assert.deepEqual(found(lines, FOUND), []);
+  assert.ok([...lines].some(([l, way]) => way.startsWith("readings") && /by hand/.test(l)) && [...lines].some(([l, way]) => way === "the rules" && /by hand/.test(l)));
 });
 for (const key of Object.keys(COMPANIES)) for (const [what, setup] of [["only its files in", {}], ["software of its own on", { piece: true, papers: true, proposals: true }]])
   test(`${key}, ${what}: nothing its files would "find" is on a screen of anybody's, or told to their LLM`, async () => {

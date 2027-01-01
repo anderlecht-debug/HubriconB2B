@@ -11,8 +11,8 @@
  * nothing outlives the process: stop it and start it again, and the company is as it was.
  *
  * The owner starts as they are after the call: its three answers carried, one piece of software their own LLM wrote turned on (Deliveries), and
- * no list. With --lists they also keep the lists Hubris made from those answers before 2026-12-29, which nobody is offered now: only what
- * was kept then is tried that way. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
+ * no list. With --lists they also keep a few plain ones of their own files (scripts/trial/kept_lists.mjs). The lists Hubris made from
+ * those answers before 2026-12-29 (who is late, who owes, who is behind on price) are on no invented company; only the tests of the code that still reads one ask for them. With --gaps they have also said each gap round three has them bring in a later month (scripts/trial/gaps.mjs),
  * as the stills show them (scripts/trial/still.mjs). With --drafts their own AI has kept a price change and an order for
  * them, made from the company's own invoices and bills (lib/owner_needs.js). With --proposals their own AI has proposed
  * three changes, which wait for their yes (lib/owner_proposals.js). With --slips three mistakes are typed into the last weeks of their files, a
@@ -33,7 +33,7 @@
  * Every company, owner and sentence is invented, and the screens say so.
  *
  *   appOf({ key, day, lists, piece, gaps, drafts, folder, papers, today, fresh })   -> { fetch(request) -> Response, business, mails }   the same, with no socket (tests)
- *     lists: true, the lists kept from before; piece: true, Deliveries written through the connector, on, with three drops going out today
+ *     lists: true, a few plain lists of their own files; "before", the ones Hubris made until 2026-12-29, for the tests of the code that reads them; piece: true, Deliveries written through the connector, on, with three drops going out today
  *     quickbooks: true, an invented company's QuickBooks answered here (lib/qbo_fakes.mjs), returned as `intuit`
  *     database: true, an invented shop's database answered here (lib/live_database_fakes.mjs). Its password is "right"
  *     folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on (docs/build/LIVE.md; off
@@ -65,6 +65,7 @@ import { readOwn } from "../../lib/own.js";
 import { keepProposal, proposeLists } from "../../lib/own_propose.js";
 import { lookAt } from "../../lib/own_watch.js";
 import { mcpAnswer } from "../../lib/owner_mcp.js";
+import { openJobs, plainLists } from "./kept_lists.mjs";
 import { LISTS_BEFORE } from "../../lib/mcp/lists_before.mjs";
 import { handleMcp } from "../../lib/mcp/routes.js";
 import { handleConnect } from "../../lib/connect.js";
@@ -163,11 +164,12 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   if (!fresh) {
     const inputs = await store.inputs(ID), asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
     const discovery = { bend: company.heard.bend, gaps: company.heard.gaps, wish: company.heard.wish };
-    const proposals = lists ? proposeLists({ inputs, asOf, discovery, kept: [] }) : [];
+    const proposals = lists === "before" ? proposeLists({ inputs, asOf, discovery, kept: [] }) : [];
     let kept = [], said = [];
-    if (lists) for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
+    if (lists === true) kept = plainLists(key, at, inputs);
+    if (lists === "before") for (const p of proposals.filter((x) => x.from === "discovery")) kept = keepProposal(kept, p.key, proposals, at).list ?? kept;
     if (gaps) for (const g of GAPS[key].filter((x) => typeof x.when === "number")) said = sayGap(said, g.said, new Date(base - (7 - g.when) * DAY).toISOString()).list ?? said;
-    await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said }, at });
+    await store.putInput(ID, "setup", { rows: { ...inputs.setup, discovery, gaps: said, ...(lists === true ? { entered: { ...inputs.setup.entered, job: openJobs(inputs, at) } } : {}) }, at });
     await store.putInput(ID, "own", { name: "Your own", rows: kept, at });
     // the morning pass's last look at those lists (lib/own_watch.js), as it was a week ago on the files as they then
     // stood, so Today marks who has come onto one since, as it would for an owner with the hourly pass running

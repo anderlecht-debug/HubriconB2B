@@ -66,7 +66,7 @@ export const BUILD = [
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
       await world.app.keep({ name: "Quotes and what they became", asked: "which quotes turned into orders", recipe: "quotes", inputs: {} });
-      const at = [["running-low", "business?build=Running+low"], ["quotes", "business?build=Quotes+and+what+they+became"], ["past-due", "business?build=Past+due"]];
+      const at = [["running-low", "business?build=Running+low"], ["quotes", "business?build=Quotes+and+what+they+became"], ["open-invoices", "business?build=Open+invoices"]];
       for (const width of [1440, 1280]) {
         await page.setViewportSize({ width, height: 900 });
         for (const [name, hash] of at) {

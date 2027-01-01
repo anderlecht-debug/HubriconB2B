@@ -45,9 +45,9 @@ test("the route is the real one: no session is a 401, and the owner's sees their
   assert.equal(r.status, 200);
   const { view } = await r.json();
   assert.equal(view.business, "Ashgrove Industrial Supply");
-  // after the call: its three answers wait to be built, and the lists kept before there were none ready-made still work
+  // after the call: its three answers wait to be built, and the plain lists they keep are theirs to open
   assert.deepEqual(view.yours.gaps.list.map((g) => [g.when, g.state, g.name]), [["On the call", "heard", null], ["On the call", "heard", null], ["On the call", "heard", null]]);
-  assert.deepEqual(view.yours.lists.map((l) => l.name), ["Prices left behind", "Late on their usual", "Past due", "Cutting fluid watch"]);
+  assert.deepEqual(view.yours.lists.map((l) => l.name), ["Cutting fluid prices", "Customers this quarter", "Open invoices", "Cutting fluid buyers", "Jobs to finish"]);
 });
 
 test("the click-through a film makes: a gap said is kept in their words, waits in Build with Build it, and no ready-made list answers it", async () => {
