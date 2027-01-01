@@ -643,7 +643,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-back a { color: var(--blue-ink); text-decoration: none; }
 .om-thing-h { display: flex; gap: var(--s-3); align-items: center; }
 /* where nothing can be done with it there is no row of buttons to stand between */
-.om-thing-h.is-one:not(:has(+ .om-obj-acts)) { margin-bottom: var(--s-4); }
+.om-main:has(> :is(.om-obj, .om-in-full)) > .om-thing-h:not(:has(+ .om-obj-acts)) { margin-bottom: var(--s-4); }
 .om-linked { display: flex; align-items: center; gap: var(--s-2); }
 :is(.om, .om-home) .ws-table tbody a, .ob-odd-t a { color: var(--blue-ink); text-decoration: none; }
 :is(.om, .om-home) .ws-table tbody a:hover, .ob-odd-t a:hover { text-decoration: underline; }

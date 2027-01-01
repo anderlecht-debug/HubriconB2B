@@ -65,7 +65,7 @@ export const flaws = (page) => page.evaluate(() => {
       const s = st(x), b = x.getBoundingClientRect(), inline = s.display === "inline";
       if (!inline && s.overflowY !== "visible" && (s.overflowY === "hidden" || s.overflowY === "clip") && all.t < b.bottom && all.b > b.bottom + 0.6) { say("cut", e, text, `${r1(all.b - b.bottom)}px under the edge of ${who(x)}`); }
       if (!inline && /hidden|clip/.test(s.overflowX) && x.scrollWidth > x.clientWidth + 1 && all.r > b.right + 1 && all.l < b.right && s.textOverflow !== "ellipsis") say("cut", e, text, `runs out at the side of ${who(x)}`);
-      if (/auto|scroll/.test(s.overflowY + s.overflowX)) { if (all.b > b.bottom || all.r > b.right || all.t < b.top) break; }
+      if (/auto|scroll/.test(s.overflowY + s.overflowX)) { if (all.b > b.bottom || all.r > b.right || all.t < b.top) break; /* where it goes on past its edge, that edge is only how far it was scrolled */ if (x.scrollTop > 1) nearest.t = 0; if (x.scrollHeight - x.clientHeight - x.scrollTop > 1) nearest.b = 0; }
       const d = box(x); if (d) {
         const small = b.height <= 26, w = small ? 4 : 8, v = small ? 2 : 4, center = s.textAlign === "center" && b.width < 44;
         if (nearest.l && d.l !== null) { nearest.l = 0; const g = all.l - b.left - d.l; if (g < w - 0.5 && g > -40 && !center) say("side", e, text, `${r1(g)}px from the left of ${who(x)}`); }

@@ -55,7 +55,7 @@ export const SAFE = [
     async go({ page, url, world, check, shot }) {
       const s = await shopOf({ page, url, world }), row = page.locator("[data-built-row]", { hasText: "Mold board" });
       await s.as("manager", `business?define=1&thing=${s.kind}`); await page.locator("[data-kind-form], .ok").first().waitFor();
-      check("a manager is shown no press that takes it off", !(await page.locator("[data-kind-off]").count()) && /only the owner can take/.test(await s.text()), await s.text());
+      check("a manager is shown no press that takes it off", !(await page.locator("[data-kind-off]").count()) && /Only the owner can take/.test(await s.text()), await s.text());
       await atBoth(page, (w) => shot(`manager-${w}`));
       const no = await s.post({ define: { do: "off", id: s.kind } }); check("and one sent by hand is refused", no.status === 403 && Boolean((await s.setup()).kinds[s.kind]), JSON.stringify(no));
       let asked = ""; page.on("dialog", (d) => { asked = d.message(); d.accept().catch(() => {}); });
