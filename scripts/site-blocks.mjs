@@ -20,7 +20,7 @@ const usd = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
 
 /** The tab title of every page: the name, and nothing else. The pitch lives in the description tags. */
 export const TITLE = "Hubricon.com";
-/** The mark: the forward H (scripts/brand.mjs), in whatever colour its parent sets. */
+/** The mark: four roads (scripts/brand.mjs), black or white as its parent sets. */
 export const MARK = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="${MARK_D}" fill="currentColor"/></svg>`;
 export const ARROW = '<span class="arrow" aria-hidden="true">→</span>';
 /** The logo as the header and the footer set it: the mark in the accent, the name in heavy type beside it. */

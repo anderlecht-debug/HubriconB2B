@@ -60,7 +60,7 @@ export function handBox({ post }) {
   const at = new Map();   // the table being looked at on each, by the name of its file
   const tables = (s, all) => (s.tables.length ? h("details", { "data-of": s.name, open: all.length === 1 || at.has(s.name) }, h("summary", {}, `See the ${s.tables.length === 1 ? "table" : `${n(s.tables.length)} tables`} in it`), h("p", { class: "md-line" }, `If one isn't read the way you keep it, say so here. ${Llm()} is told the same.`),
     tablesView(s.tables, { at: at.get(s.name) ?? 0, pick: (i) => { at.set(s.name, i); draw(all); }, say: async (sheet, areas, j) => { at.set(s.name, -1); await ask({ do: "hand_say", id: s.id, sheet, areas }, "", (now) => { const t = now.find((x) => x.name === s.name)?.tables ?? [], mine = t.filter((x) => x.area && !x.one && x.sheet === sheet); at.set(s.name, (mine[j] ?? mine[0])?.i ?? 0); }); } })) : null);
-  // one press from the sheet to their Claude, as in Build (lib/built_page.js giveClaude). The copying itself is the page's (assets/owner-app.js)
+  // one press from the sheet to their Claude, as in Hubris (lib/built_page.js giveClaude). The copying itself is the page's (assets/owner-app.js)
   const toClaude = (all) => give.replaceChildren(...(all.length ? [h("div", { class: "md-acts" }, h("button", { class: "ws-btn ws-btn-1", type: "button", "data-mcp-copy": `Build software for me in Hubricon from the spreadsheet${all.length === 1 ? "" : "s"} I put there: ${all.map((s) => s.name).join(", ")}. Read software_sheets first.` }, "Copy your request")), h("p", { class: "md-line", role: "status", "aria-live": "polite", "data-give-said": "" })] : []));
   const draw = (all) => toClaude(all) ?? list.replaceChildren(...all.map((s) => h("li", {}, h("b", {}, s.name), h("span", {}, `${n(s.lines)} ${s.lines === 1 ? "line" : "lines"}, put here ${daySaid(s.at)}`), button("Take it away", () => ask({ do: "hand_out", id: s.id }, "It's gone from here.")), s.tables.some((t) => t.sums?.length) ? h("section", { class: "md-sums" }, h("h3", {}, SUMS), h("ul", {}, s.tables.flatMap((t) => t.sums ?? []).slice(0, LISTED).map(sumSaid))) : null, tables(s, all))));
   async function ask(body, words = "", first = () => {}) { const { status, data } = await post(body); if (status !== 200) return said.replaceChildren(data?.say ?? (status === 0 ? LOST : LOST)); first(data.handed); draw(data.handed); return said.replaceChildren(words); }
@@ -117,7 +117,7 @@ export function sheetBox({ post, data, kept, out }) {
     draw(d.look, "", still); if (focus) el.querySelector(focus)?.focus({ preventScroll: still }); else el.firstElementChild.focus({ preventScroll: true });
   }
   const file = () => (held.from ? { from: held.from } : { sheets: held.sheets });
-  /** What they say of the tables goes with the sheet. One put in Build keeps it there, so their Claude is told the same tables. */
+  /** What they say of the tables goes with the sheet. One put in Hubris keeps it there, so their Claude is told the same tables. */
   async function sayOf(l, sheet, areas, j) {
     const next = { name: held.name, kind: l.kind, which: areas.length ? [sheet, j] : null }, to = { focus: "[data-say]", still: true };
     if (!held.from) return look({ ...next, sheets: held.sheets.map(({ areas: before, ...s }, i) => ({ ...s, ...(i === sheet ? (areas.length ? { areas } : {}) : before ? { areas: before } : {}) })) }, to);

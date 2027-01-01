@@ -193,7 +193,10 @@ test("nothing in /assets/hubricon.css adds a colour outside its tokens", () => {
     // v9 (2026-12-18): the demo's workspace, in the enterprise workspace's own palette (slate, blues, greys, and a colour to each
     // kind of thing, red and green included: the founder lifted the no-red-no-green rule that day)
     "#373f4a", "#1f252f", "#404854", "#f6f7f9", "#abb3bf", "#2867cc", "#f4f6f8", "#e5e8eb", "#1c2127", "#5f6b7c", "#738091",
-    "#d3d8de", "#c5cbd3", "#2d72d2", "#215db0", "#214daa", "#2a4c94", "#1670b7", "#00a396", "#f7ca5a", "#c87619", "#85408b", "#db2c6f", "#c93313", "#247547", "#a2bd4b"];
+    "#d3d8de", "#c5cbd3", "#2d72d2", "#215db0", "#214daa", "#2a4c94", "#1670b7", "#00a396", "#f7ca5a", "#c87619", "#85408b", "#db2c6f", "#c93313", "#247547", "#a2bd4b",
+    // v23 (2027-01-01): the signed-in app's quiet grounds, what is picked, the drawing, the mark's own black, and one colour to each kind
+    "#edf2fd", "#b8cdf2", "#000000", "#edeff2", "#eaf1fd", "#d6e3fa", "#8f99a8", "#4c90f0", "#dce0e5",
+    "#3fa6da", "#2358b3", "#ec9a3c", "#bd6bbd", "#af855a", "#eb6847", "#13c9ba", "#8eb125"];
   const rgb = (lit) => {
     let m = lit.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
     if (m) { const h = m[1].length === 3 ? [...m[1]].map((c) => c + c).join("") : m[1]; return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(","); }

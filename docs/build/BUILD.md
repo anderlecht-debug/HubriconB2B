@@ -32,7 +32,7 @@ Read this before touching `lib/build_map.js`, `lib/build_trace.js`, `lib/build_s
 | `#business?build=<name>` | A list the owner has on. Nothing here offers one we made |
 | `#business?build=<name>&as=<tries>` | The same, with a change being tried on it. Nothing is kept until it is turned on |
 | `#business?build=<name>&box=b&row=<key>` | "How it's built", with that box pressed and that row followed back |
-| `#business?app=<id>` | A piece of software turned on before 2026-12-29 (`docs/build/SOFTWARE.md`). It still works; `app=new` says new software starts in Build |
+| `#business?app=<id>` | A piece of software turned on before 2026-12-29 (`docs/build/SOFTWARE.md`). It still works; `app=new` says new software starts in Hubris |
 | `#business?build=ai:<id>` | A list their own AI built, waiting for their yes (`docs/build/TOGETHER.md`): the same drawing, what Argo checked, and the one it would replace beside it |
 | `#business?build=gap:<id>` | Something they said is missing, in their words, with the panel that hands it to their own LLM |
 | `#built` | Build before anything is said: the box on the left, one table of their software on the right, and one drawing of it all under "How it all connects" |
@@ -43,7 +43,7 @@ Read this before touching `lib/build_map.js`, `lib/build_trace.js`, `lib/build_s
 `{ gap: { do: "build", id } }` is **Build it** on a gap the map found: it is found again by its id (`lib/gaps_now.js`) and kept as something
 they asked for. A request never carries a list.
 
-One panel answers both, in setup, on Today and in Build: "Your LLM builds this" (`giveClaude` in `lib/built_page.js`). It holds their words,
+One panel answers both, in setup, on Today and in Hubris: "Your LLM builds this" (`giveClaude` in `lib/built_page.js`). It holds their words,
 the one press that copies them for their LLM, and how to connect one that isn't connected yet. It never signs in to Claude inside our app and never
 asks for their Claude login. Once their LLM has written the piece, the panel says so and opens it (`docs/build/BUILDER.md`).
 

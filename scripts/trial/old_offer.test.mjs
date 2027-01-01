@@ -49,7 +49,7 @@ async function wordsOf(setup, stock, { from = FROM, llm = false } = {}) {
 }
 /** The first gap of the invented owners, in their own words, and the choice on the form where somebody says what is wrong with a bill. */
 const TYPED = [...Object.values(COMPANIES).flatMap((c) => Object.values(c.heard)), ...Object.values(GAPS).flat().map((g) => g.said)];
-const found = (lines, words = OLD) => [...lines].flatMap(([l, way]) => { const said = l === "Billed twice" && /thing=supplier&key/.test(way) ? "" : TYPED.reduce((t, x) => t.replaceAll(x, ""), l).replace(THEIRS, ""), hit = words.map((r) => said.match(r)?.[0]).find(Boolean); return hit ? [`${way}: “${hit}” in “${l.slice(0, 200)}”`] : []; });
+const found = (lines, words = OLD) => [...lines].flatMap(([l, way]) => { const said = l === "Billed twice" && /thing=(?:supplier|customer)&key/.test(way) ? "" : TYPED.reduce((t, x) => t.replaceAll(x, ""), l).replace(THEIRS, ""), hit = words.map((r) => said.match(r)?.[0]).find(Boolean); return hit ? [`${way}: “${hit}” in “${l.slice(0, 200)}”`] : []; });
 
 test("the reader catches the old offer where it stands", () => {
   for (const said of ["What to order", "Print new price sheet", "Print four-week report", "What each month came to", "Build a tool", "I can have your usual ready to go", "so a win reaches you", "Ready to turn on"]) assert.equal(found(new Map([[said, "a screen"]])).length, 1, said);

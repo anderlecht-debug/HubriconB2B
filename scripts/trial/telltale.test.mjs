@@ -86,7 +86,7 @@ const LISTS = {
   "a reading": { asked: `${W("askreading")} who slipped`, name: "Slipping", reading: "slipping" },
   "a query": { asked: `${W("askquery")} what sold`, name: W("query", " sales"), query: { table: "invoice_lines", where: [{ field: "item", op: "!=", value: W("qval", " thing") }], measures: [{ op: "sum", field: "amount_usd" }], group_by: ["account"], limit: 10 } },
 };
-const DROPPED = "Slipping", NAME = LISTS["a composed list"].name, STARTS = ["", `build=${NAME}`, `tool=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, `q=${NAME}`, "q=who owes", "report=1", "pages=1", "pages=new", "rule=1", "rule=new", "shape=1", `shape=1&from=copy:${NAME}`, `shape=${NAME}`, `pages=new&add=${NAME}`, "moved=1", "papers=1",
+const DROPPED = "Slipping", NAME = LISTS["a composed list"].name, STARTS = ["", `build=${NAME}`, `tool=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, `q=${NAME}`, "q=who owes", "report=1", "pages=1", "pages=new", "rule=1", "rule=new", "files=1", "files=sales", "list=1", "thing=customer&sort=name", "shape=1", "shape=1&on=customer", "shape=1&on=customer&ex=ordered-in-the-last-30-days", `shape=1&from=copy:${NAME}`, `shape=${NAME}`, `pages=new&add=${NAME}`, "moved=1", "papers=1",
   ...["customer", "supplier", "item", "quote", "job", "correction", "answer", "agreed_price", "material", "purchase_order"].flatMap((k) => [`thing=${k}`, `thing=${k}&file=1`]), "thing=quote&view=board&by=status", "thing=job&view=calendar&by=due", "thing=customer&sheet=1", "define=1&name=x", "app=new&words=who owes&gap=none", "app=none&place=none&lane=none", "tool=Open invoices&batch=statement&made=1&one=1",
   `build=${NAME}&tab=map&row=none`, `build=${NAME}&as=${encodeURIComponent('{"every":"1"}')}`, `tool=${NAME}&price=5&cost=5`, `thing=item&key=${encodeURIComponent(coded._key)}&price=5&cost=5`];
 
@@ -186,7 +186,7 @@ test("what each of their staff sees", async () => {
     const s = await signedIn(role, `/as/${role}`);
     await s.today();
     // the owner's own screens and a manager's are the same code: the others are walked as far as their own differ
-    await s.crawl(["", `tool=${NAME}`, `build=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, "thing=quote", "thing=job", `thing=customer&key=${encodeURIComponent(who._key)}`], role === "sales" ? 30 : 9);
+    await s.crawl(["", "files=1", "list=1", `tool=${NAME}`, `build=${NAME}`, `tool=${NAME}&print=1`, `tool=${NAME}&file=1`, `q=${WORD}`, "thing=quote", "thing=job", `thing=customer&key=${encodeURIComponent(who._key)}`], role === "sales" ? 32 : 11);
   }
 });
 

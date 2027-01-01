@@ -107,7 +107,7 @@ export const MADE = [
     allow: [/40[49] \/api\/owner/, /status of 40[49]/, /^uncaught: There is a newer version\. It opens in a moment\.$/],   // the last: its own code, refused as it was taken out
   },
   {
-    surface: "app", name: "own-request-out-and-back", says: "the owner takes a request out of Build with the mouse, is asked first, undoes it at once, and after a reload; a manager is shown none of the owner's and can't take one out by any way; and who wrote a piece goes by the name it signed in with",
+    surface: "app", name: "own-request-out-and-back", says: "the owner takes a request out of Hubris with the mouse, is asked first, undoes it at once, and after a reload; a manager is shown none of the owner's and can't take one out by any way; and who wrote a piece goes by the name it signed in with",
     widths: ["desktop"], world: { builder: true },
     async go({ page, url, world, check, shot }) {
       const WORDS = "Write down when each truck was washed and by whom", row = page.locator("[data-missing] [data-gap-row], [data-built-row]").filter({ hasText: WORDS }), told = () => page.locator("[data-yours-said]").first().innerText(), asked = []; let yes = false;
@@ -118,8 +118,8 @@ export const MADE = [
       await page.reload(); check("what they asked for stands under what is missing, with Build it", await stands(), await page.locator(".ow-main").innerText());
       await row.getByRole("button", { name: "Take it out" }).click(); await wait(400); check("asked first, and a no leaves it", asked.length === 1 && await stands(), asked.join(" "));
       yes = true; await row.getByRole("button", { name: "Take it out" }).click();
-      check("gone, with Undo beside what is said", await until(async () => /Taken out of Build\./.test(await told()) && (await page.getByRole("button", { name: "Undo" }).count()) === 1), await told()); await shot("taken-out");
-      await page.getByRole("button", { name: "Undo" }).click(); check("Undo puts it back at once", await until(async () => /back in Build/.test(await told())) && await stands(), await told());
+      check("gone, with Undo beside what is said", await until(async () => /Taken out of Hubris\./.test(await told()) && (await page.getByRole("button", { name: "Undo" }).count()) === 1), await told()); await shot("taken-out");
+      await page.getByRole("button", { name: "Undo" }).click(); check("Undo puts it back at once", await until(async () => /back in Hubris/.test(await told())) && await stands(), await told());
       await row.getByRole("button", { name: "Take it out" }).click(); await until(async () => /Taken out/.test(await told())); await page.reload();
       check("after a reload it waits as taken out", await until(async () => /You took it out on/.test(await row.innerText()) && /Taken out/.test(await row.innerText())), await row.innerText()); await shot("after-a-reload");
       await row.getByRole("button", { name: "Put it back" }).click(); check("and one press puts it back", await stands(), await row.innerText());

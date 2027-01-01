@@ -70,9 +70,9 @@ export const SAFE = [
       await page.locator(".md-warn button").click(); const frame = page.frameLocator(".md-box iframe");
       check("one press, and it shows them again", await s.until(async () => /M-102/.test(await frame.locator("body").innerText()) && !(await page.locator(".md-warn").count())), await s.text());
       await s.as("", "built"); await row.waitFor(); check("and Build says it runs", (await row.getAttribute("data-state")) === "on", await row.innerText());
-      // the same from Build itself
+      // the same from Hubris itself
       await s.post({ define: { do: "off", id: s.kind } }); await s.as("", "built"); await row.locator("[data-list-back]").click();
-      check("put back from its row in Build", await s.until(async () => (await row.getAttribute("data-state")) === "on"), await row.innerText());
+      check("put back from its row in Hubris", await s.until(async () => (await row.getAttribute("data-state")) === "on"), await row.innerText());
       await s.as("manager", "home"); await s.as("", "wiring"); const log = page.locator(".pp-log"); await log.waitFor(); await log.locator("summary").click();
       check("who saw what is in words", !/<td>(kind|thing|act|did)<\/td>/.test(await log.innerHTML()), await log.innerText()); await log.scrollIntoViewIfNeeded(); await shot("who-saw-what");
     },
@@ -165,18 +165,18 @@ export const SAFE = [
     },
   },
   {
-    surface: "app", name: "sent-and-made", says: "what was sent to Build leaves its box empty for the next, all of a long list ticks as many sheets as one go makes, and the whole map is inside its drawing",
+    surface: "app", name: "sent-and-made", says: "what was sent to Hubris leaves its box empty for the next, all of a long list ticks as many sheets as one go makes, and the whole map is inside its drawing",
     widths: ["desktop"], world: { fresh: true },
     async go({ page, url, world, check, shot }) {
       const tags = ["MADE-UP-tags.csv", [["Tag", "Customer", "Next due", "Kept at"], ...Array.from({ length: 142 }, (_, i) => [`T${1000 + i}`, WHO[i % 3], `2027-0${1 + i % 9}-1${i % 9}`, `Bay ${i % 4}`])]];
       const s = await shopOf({ page, url, world }, { built: false, files: [FILES[0], tags] }), box = page.locator("[data-gap-words]"), words = "Every mold is tried before it ships and the results live on a clipboard";
       const press = (name) => page.locator(".ow-top").getByRole("link", { name, exact: true }).click();
-      await press("Build"); await box.fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); await page.locator("[data-near-screen]").waitFor();
-      await press("Build"); await page.locator("[data-near-screen]").waitFor({ state: "detached" }); check("the box is empty once what was in it is kept", (await box.inputValue()) === "", await box.inputValue());
+      await press("Hubris"); await box.fill(words); await page.locator("[data-gap-form] button[type=submit]").click(); await page.locator("[data-near-screen]").waitFor();
+      await press("Hubris"); await page.locator("[data-near-screen]").waitFor({ state: "detached" }); check("the box is empty once what was in it is kept", (await box.inputValue()) === "", await box.inputValue());
       const apart = await page.evaluate(() => { const b = [...document.querySelector(".hb-shelf").children].map((e) => e.getBoundingClientRect()).filter((r) => r.height); return b.slice(1).map((r, i) => Math.round(r.top - b[i].bottom)); });
-      check("the boxes on Build stand the same distance apart", apart.length > 1 && new Set(apart).size === 1, apart.join(", "));
+      check("the boxes on Hubris stand the same distance apart", apart.length > 1 && new Set(apart).size === 1, apart.join(", "));
       await atBoth(page, (w) => shot(`build-${w}`));
-      await box.fill("Half a thought"); await press("Your business"); await press("Build"); await box.waitFor(); check("and what is half typed is still there", (await box.inputValue()) === "Half a thought", await box.inputValue()); await box.fill("");
+      await box.fill("Half a thought"); await press("Poneglyph"); await press("Hubris"); await box.waitFor(); check("and what is half typed is still there", (await box.inputValue()) === "Half a thought", await box.inputValue()); await box.fill("");
       await s.as("", `business?thing=${s.kind}&batch=sheet`); const make = page.locator("[data-pw-make]"); await make.waitFor();
       check("each row says what is on it", /T1000[\s\S]{0,20}Customer: Harrow Pump LLC/.test(await s.text()), (await s.text()).slice(0, 700));
       await page.locator("[data-pw-all]").check(); check("all of them ticks as many as one go makes", /Make 100 sheets/.test(await make.innerText()), await make.innerText()); await atBoth(page, (w) => shot(`sheets-${w}`));

@@ -361,7 +361,7 @@ draft is asked for again. `lib/built/seen.js` takes only a PNG or a JPEG of a bo
 ### What the owner asked for
 
 `lib/built/asked.js`. The request stays with the piece as it was written (`asked` on `built_pieces`), and each later one is added after it; none is ever
-changed. What the owner reads as "You typed this in Build" is the kept Build entry itself, and nothing else: words handed in that hold it, or are a part of it, stand beside it as passed on by their Claude. The same words sent again are the same request, and need no second answer. `build_guide` lists what was last typed in Build.
+changed. What the owner reads as "You typed this in Hubris" is the kept Build entry itself, and nothing else: words handed in that hold it, or are a part of it, stand beside it as passed on by their Claude. The same words sent again are the same request, and need no second answer. `build_guide` lists what was last typed in Hubris.
 
 - **Their Claude answers it in `answers.json`**, a file of the version: each thing asked, quoted in the owner's own words, with one of `how` and the name of the
   check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.
@@ -378,17 +378,17 @@ changed. What the owner reads as "You typed this in Build" is the kept Build ent
 - **What this can't see**: whether a check is a good one, whether an answer is true, and whether the words passed on by their Claude are all the owner said.
 
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
-`lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Build
+`lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Hubris
 while the welcome is still up.
 
 **Any page of theirs runs a check** (`mountMade` in `assets/made.js`). Every page of the owner's looks every 5 seconds for a check their Claude asked for (every 2 on
 a piece's own page). That is only while something was written or checked in the last ten minutes, or while they wait for its first version: else a page looks just after it opens, whenever the owner comes back to its window, and every 30 seconds, because every look costs a call and a page may stay open all day. A page behind another window is let look about once a minute by the browser, so one seen in the last 75 seconds counts as open, and runs it out of sight at the width a piece's own page has. What they have open, and what they were typing in it, stays as it was. A browser too old to close the frame runs nothing.
 
-**What they asked for in Build, and the software for it** (`lib/built/requests.js`). What they type in Build is kept, and with software on there is one way from there:
+**What they asked for in Hubris, and the software for it** (`lib/built/requests.js`). What they type in Hubris is kept, and with software on there is one way from there:
 "Copy your request" gives their words with "(Hubricon request id)" under them, says how to connect an LLM that isn't, and "Start from a spreadsheet" leads to the page that takes
 one. `software_write` takes that id as `request`, and `build_guide` lists the requests nothing answers yet. An id we don't know is kept out and never refused. A
 request whose very words stand in what the piece was asked is tied too. Build then shows the row as a draft or as running, with a link. Where neither happened,
-the piece's page asks "Did you ask for this in Build?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
+the piece's page asks "Did you ask for this in Hubris?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
 Where "Build it" stands open on several gaps at once, each is told only of what was written for its own request (`writtenFor`). A piece that names none is taken as the
 answer only where that request alone waits: with two waiting, neither says so.
 A request is the person's who typed it (`whose` in `lib/owner_gaps.js`): the owner's is taken out by the owner alone, a manager's by that manager or the owner, asked
@@ -399,7 +399,7 @@ draft, stands in the owner's table with or without a request (`besides` in `lib/
 
 "Ask for a change" stands on a piece's own screen, for the owner alone. What they say is kept as a request like any other, with the piece's
 name in front (`Change Deliveries: ...`) and the piece on it (`change`, `lib/built/requests.js`), and handed to their LLM where they said it. It waits
-on the map and in Build until the newer version is on: written and not on yet, it opens that version to try. A piece is still known by what
+on the map and in Hubris until the newer version is on: written and not on yet, it opens that version to try. A piece is still known by what
 it was asked for first. A request whose software is on is no longer listed under What's missing. A gap their files still show, with software on for it, stands after the rest.
 
 ## 6. Turning it on, putting it back, and when it breaks
@@ -409,7 +409,7 @@ it was asked for first. A request whose software is on is no longer listed under
 - **Put the last version back is asked first too**: what will change, what no longer shows, and what stands at a choice the version before doesn't
   have. If another was turned on while they read, it is refused and read again. The version it came from is then left as the draft, so Turn it on
   is the way forward again, unless a newer one already waits.
-- **Something it reads is gone** (`lib/gone.js`): a list of theirs came off the map, or a file was taken back out. Its row in Build says "Missing something" and not
+- **Something it reads is gone** (`lib/gone.js`): a list of theirs came off the map, or a file was taken back out. Its row in Hubris says "Missing something" and not
   that it runs, with what is gone, who took it and when, and the press that puts it back; its own page and the map say the same, and what it found today is left empty.
 - **A save and a turn at the same moment.** Every save names the version it was made under. If that is no longer the one on, it is refused in the same
   database transaction, and nothing is left at a step that is gone (`lib/built/turns.test.mjs`).

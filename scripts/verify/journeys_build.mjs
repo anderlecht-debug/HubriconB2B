@@ -62,7 +62,7 @@ export const BUILD = [
     },
   },
   {
-    surface: "app", name: "build-labels", world: { lists: true }, says: "no label in Build's left column is narrower than its own longest word, at 1440 and at 1280",
+    surface: "app", name: "build-labels", world: { lists: true }, says: "no label in Hubris's left column is narrower than its own longest word, at 1440 and at 1280",
     async go({ page, url, world, check, shot }) {
       await world.app.keep({ name: "Running low", asked: "what is getting low before a new order would arrive", recipe: "running_low", inputs: {} });
       await world.app.keep({ name: "Quotes and what they became", asked: "which quotes turned into orders", recipe: "quotes", inputs: {} });

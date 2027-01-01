@@ -114,7 +114,7 @@ test("a list their AI builds arrives as a draft: nothing is on until the owner s
   for (const x of ["Waiting for your yes", "Your AI says you asked: “who owes us for over a month”", "Nothing of it is on until you say so", "Turn it on", "Say what to change", "No, leave it off", "Late by more than 30 days"]) assert.ok(text(draft).includes(x), x);
   assert.match(draft, /data-argo-checks/);
   assert.ok((draft.match(/<tr data-row=/g) ?? []).length > 0, "what it would show today, a row each");
-  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Build");
+  assert.ok((await owner.get("")).data.view.needs.lists.some((l) => l.name === "Owed over a month"), "and it has a row in Hubris");
   const yes = await owner.post({ proposal: { id: w.id, yes: true, today: true } });
   assert.equal(yes.status, 200, yes.data.say);
   assert.equal(yes.data.open, "#business?build=Owed+over+a+month");

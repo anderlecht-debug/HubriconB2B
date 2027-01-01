@@ -188,7 +188,7 @@ step(4, "owner setup completes, roots appear on the tree", async () => {
   assert.equal(r.view.yours.proposed, undefined);
 });
 
-step(5, "the owner says a gap; it waits in Build for their own LLM, no ready-made list is there to keep, and Hubris sends nothing", async () => {
+step(5, "the owner says a gap; it waits in Hubris for their own LLM, no ready-made list is there to keep, and Hubris sends nothing", async () => {
   const s = world.store;
   for (const key of ["p:price", "p:supplier"]) assert.equal((await owner("POST", { own: { do: "keep", key } })).status, 409, `${key} is gone`);
   const words = "Show me who hasn't sent their fryer oil drums back";

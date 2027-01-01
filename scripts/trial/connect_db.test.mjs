@@ -17,6 +17,9 @@ const byHand = async (what) => (await mcpAnswer({ db: pg.db, store: supabaseStor
 before(async () => {
   if (skip) return;
   pg = await openTestDatabase(); other = await pg.server();
+  // CI runs this 400 days ahead (scripts/fast/shift-clock.mjs), which the database's own clock doesn't follow: what it dates itself is put on the same day
+  const [{ now }] = await pg.sql("select now() as now"), ahead = Math.round((Date.now() - new Date(now).getTime()) / 86400000);
+  if (ahead) await pg.sql(`alter table public.mcp_log alter column at set default now() + interval '${ahead} days'`);
   [{ id }] = await pg.sql("insert into public.clients (company_name, contact_email, status) values ('Harrow Test Racking', 'a@invented.example', 'active') returning id");
   const [{ id: user }] = await pg.sql("insert into auth.users (email) values ('a@invented.example') returning id");
   await pg.sql("insert into public.client_users (user_id, client_id) values ($1, $2)", [user, id]);

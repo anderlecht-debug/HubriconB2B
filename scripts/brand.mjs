@@ -1,34 +1,35 @@
 #!/usr/bin/env node
 // The Hubricon logo, written once (the overhaul of 2026-12-15): the mark, the wordmark and every file made from them.
 //
-// The mark is "the forward H": two stems and a bar, the right stem brought to a point, so the letter moves forward
-// the way a forward-deployed engineer does. One colour, one path, readable at 16px. The wordmark is "Hubricon" set in
-// Inter 800 at -0.035em and outlined here, so no file needs the font. Blue (#0b5fff) is the site's one accent.
+// The mark is "four roads" (Hagen, 2027-01-01): a block cut into four stones, the cuts meeting in one open circle. Each
+// stone holds only part of that circle, so the place shows when the four are together, as a business does when its
+// files are. One path in one colour, black or white and never another, readable at 16px. The wordmark is "Hubricon"
+// outlined here, so no file needs the font.
 //
 //   node scripts/brand.mjs            write the SVGs, then the PNGs and the .ico (needs Chrome, as scripts/shots.mjs)
 //   node scripts/brand.mjs --svg      write the SVGs only
 //
 // Live: /assets/logo/*.svg, /favicon.svg, /favicon.ico, /favicon-32.png, /apple-touch-icon.png, /icon-512.png, /og.png,
-// and the app's icons (/assets/app-icon*). For review, never served (.vercelignore): /brand/alternate-*.svg.
+// the app's icons (/assets/app-icon*) and, never served (.vercelignore), /brand/stripe-mark-512.png.
 // scripts/site-blocks.mjs imports MARK_D for the nav and the footer, so the page and the files are one drawing.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-import { BLUE, NIGHT_BLUE, INK, WHITE, MARK_D, ALTERNATES, WORD, WORD_COM } from "./brand-marks.mjs";
+import { INK, WHITE, MARK_D, ROADS_D, WORD, WORD_COM } from "./brand-marks.mjs";
 export * from "./brand-marks.mjs";
 
 const svg = (w, h, body, extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}"${extra}>${body}</svg>\n`;
 /** The mark alone. */
-export const markSvg = (fill = BLUE, d = MARK_D) => svg(64, 64, `<path d="${d}" fill="${fill}"/>`, ' role="img" aria-label="Hubricon"');
+export const markSvg = (fill = INK, d = MARK_D) => svg(64, 64, `<path d="${d}" fill="${fill}"/>`, ' role="img" aria-label="Hubricon"');
 /** The lockup: the mark, then the wordmark on its baseline. 64 tall, the word's capitals 30. */
-export function lockupSvg({ mark = BLUE, word = INK, d = MARK_D, text = WORD } = {}) {
+export function lockupSvg({ mark = INK, word = INK, d = MARK_D, text = WORD } = {}) {
   const w = Math.ceil(64 + 14 + text.w + 4);
   return svg(w, 64, `<path d="${d}" fill="${mark}"/><path transform="translate(78 17)" d="${text.d}" fill="${word}"/>`, ' role="img" aria-label="Hubricon"');
 }
-/** The tile: the mark in white on the blue, for a favicon, a home-screen icon and a profile picture. */
-export const tileSvg = ({ r = 14, bg = BLUE, fg = WHITE } = {}) => svg(64, 64, `<rect width="64" height="64" rx="${r}" fill="${bg}"/><path transform="translate(11.2 11.2) scale(.65)" d="${MARK_D}" fill="${fg}"/>`);
+/** The tile: the stone itself, edge to edge, with the roads in white, for a favicon, a home-screen icon and a profile picture. */
+export const tileSvg = ({ r = 14, bg = INK, fg = WHITE } = {}) => svg(64, 64, `<rect width="64" height="64" rx="${r}" fill="${bg}"/><path d="${ROADS_D}" fill="${fg}"/>`);
 /** The favicon as a data URL, for a page that sets it inline. */
 export const FAVICON_HREF = "/favicon.svg";
 
@@ -54,16 +55,11 @@ export function writeSvgs() {
   put("assets/logo/hubricon-mark.svg", markSvg());
   put("assets/logo/hubricon-mark-white.svg", markSvg(WHITE));
   put("assets/logo/hubricon-light.svg", lockupSvg());                                   // for light backgrounds
-  put("assets/logo/hubricon-dark.svg", lockupSvg({ mark: NIGHT_BLUE, word: WHITE }));   // for dark backgrounds
+  put("assets/logo/hubricon-dark.svg", lockupSvg({ mark: WHITE, word: WHITE }));   // for dark backgrounds
   put("assets/logo/hubricon-com-light.svg", lockupSvg({ text: WORD_COM }));
-  put("assets/logo/hubricon-com-dark.svg", lockupSvg({ mark: NIGHT_BLUE, word: WHITE, text: WORD_COM }));
+  put("assets/logo/hubricon-com-dark.svg", lockupSvg({ mark: WHITE, word: WHITE, text: WORD_COM }));
   put("favicon.svg", tileSvg());
   put("assets/app-icon.svg", tileSvg({ r: 0 }));
-  for (const [name, d] of Object.entries(ALTERNATES)) {
-    put(`brand/alternate-${name}-mark.svg`, markSvg(BLUE, d));
-    put(`brand/alternate-${name}-light.svg`, lockupSvg({ d }));
-    put(`brand/alternate-${name}-dark.svg`, lockupSvg({ mark: NIGHT_BLUE, word: WHITE, d }));
-  }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -93,6 +89,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       writeFileSync(path.join(root, "favicon-32.png"), png[32]);
       writeFileSync(path.join(root, "apple-touch-icon.png"), await render(fit(tileSvg({ r: 0 }), 180), 180, 180, false));
       writeFileSync(path.join(root, "icon-512.png"), await render(fit(tileSvg({ r: 0 }), 512), 512, 512, false));
+      writeFileSync(path.join(root, "brand/stripe-mark-512.png"), await render(fit(tileSvg({ r: 0 }), 512), 512, 512, false));
       writeFileSync(path.join(root, "assets/app-icon-180.png"), await render(fit(tileSvg({ r: 0 }), 180), 180, 180, false));
       writeFileSync(path.join(root, "assets/app-icon-512.png"), await render(fit(tileSvg({ r: 0 }), 512), 512, 512, false));
       writeFileSync(path.join(root, "og.png"), await render(ogHtml({ head: HOME.head, key: HOME.key, line: VALUE }), 1200, 630, false));

@@ -1,6 +1,6 @@
 /**
  * What is missing, as a shop's own people meet it, with the mouse alone (docs/build/GAPS.md): a list kept by hand on a spreadsheet is one gap, the same on the
- * map, on Build and on Today, and software that keeps it closes it everywhere. Nothing about a customer, a payment or a price. Added to journeys.mjs.
+ * map, on Hubris and on Today, and software that keeps it closes it everywhere. Nothing about a customer, a payment or a price. Added to journeys.mjs.
  *
  * Desktop only, at 1440 and 1280.
  */
@@ -20,7 +20,7 @@ const keeps = () => ({
 
 export const SIX_A = [
   {
-    surface: "app", name: "kept-by-hand", says: "a list kept by hand is one gap with one Build it, the same on the map, on Build and on Today, nobody's screen says a customer is quiet or late, and software that keeps the list closes the gap everywhere",
+    surface: "app", name: "kept-by-hand", says: "a list kept by hand is one gap with one Build it, the same on the map, on Hubris and on Today, nobody's screen says a customer is quiet or late, and software that keeps the list closes the gap everywhere",
     widths: ["desktop"], world: { fresh: true, builder: true },
     async go({ page, url, world, check, shot }) {
       const s = await shopOf({ page, url, world }, { built: true, files: [FILES[0], GAUGES], write: keeps });

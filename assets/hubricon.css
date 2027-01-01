@@ -37,12 +37,16 @@
   --blue-wash: rgb(11 95 255 / 0.07);
   /* the demo's workspace (BRAND.md v9) */
   --ws-bar: #373f4a; --ws-bar-rule: #1f252f; --ws-bar-ink: #f6f7f9; --ws-bar-ink-2: #abb3bf;
-  --ws-block: #2867cc; --ws-page: #f4f6f8; --ws-panel: #e5e8eb; --ws-ink: #1c2127; --ws-ink-2: #404854;
+  --ws-block: #2867cc; --ws-page: #f6f7f9; --ws-panel: #e5e8eb; --ws-ink: #1c2127; --ws-ink-2: #404854;
   --ws-ink-3: #5f6b7c; --ws-ink-4: #738091; --ws-rule: #d3d8de; --ws-rule-2: #c5cbd3; --ws-blue: #2d72d2;
   --ws-blue-ink: #215db0; --ws-blue-wash: rgb(45 114 210 / 0.1); --ws-blue-mark: rgb(45 114 210 / 0.16);
   --ws-navy: #214daa; --ws-indigo: #2a4c94; --ws-cerulean: #1670b7; --ws-teal: #00a396; --ws-gold: #f7ca5a;
   --ws-orange: #c87619; --ws-violet: #85408b; --ws-rose: #db2c6f; --ws-red: #c93313; --ws-green: #247547;
   --ws-lime: #a2bd4b;
+  /* the signed-in app since 2027-01-01 (BRAND.md v23): the cell the mark stands in, the quiet grounds, what is picked, the drawing, and one colour to each kind */
+  --ws-cell: #edf2fd; --ws-cell-rule: #b8cdf2; --ws-logo: #000000; --ws-wash: #f6f7f9; --ws-wash-2: #edeff2; --ws-pick: #eaf1fd; --ws-pick-2: #d6e3fa;
+  --ws-canvas: #edeff2; --ws-line: #8f99a8; --ws-on: #4c90f0; --ws-box: #dce0e5;
+  --ws-k-customer: #3fa6da; --ws-k-order: #2358b3; --ws-k-line: #4c90f0; --ws-k-price: #ec9a3c; --ws-k-item: #bd6bbd; --ws-k-stock: #af855a; --ws-k-supplier: #eb6847; --ws-k-bill: #13c9ba; --ws-k-purchase: #8eb125;
   /* no red and no green anywhere (docs/history/SPEC.md 9.2, 2026-12-02): a landed call's ✓ is blue, a
      missed call's ✗ is ink, and a problem is shown by texture and words */
 
@@ -2249,7 +2253,7 @@ a.topbar:hover .arrow { transform: translateX(3px); }
 .nav.night::before { background: linear-gradient(180deg, var(--night) 0%, var(--charcoal) 140%); -webkit-backdrop-filter: none; backdrop-filter: none; border-bottom: 1px solid var(--night-rule); }
 .nav.night.open::before { background: var(--night); }
 .nav-mark, .foot-mark { font-weight: var(--head-weight); letter-spacing: -0.035em; color: var(--ink); }
-.nav-mark svg, .foot-mark svg { color: var(--blue); }
+.nav-mark svg, .foot-mark svg { color: inherit; } /* the logo is black or white, never a colour (BRAND.md v22) */
 .night .nav-mark, .night .foot-mark { color: #fff; }
 .nav-mark { font-size: 1.3125rem; gap: 10px; }
 .nav-mark svg { width: 26px; height: 26px; }

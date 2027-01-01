@@ -52,7 +52,7 @@ async function boxPicked(page, kind, { check, shot, name }) {
   const is = await page.evaluate((k) => { const g = document.querySelector(".om-graph"), lines = [...g.querySelectorAll("[data-a]")], lit = lines.filter((l) => l.classList.contains("om-on")), dim = lines.filter((l) => !l.classList.contains("om-on")); return { lit: lit.length, right: lit.every((l) => l.dataset.a === k || l.dataset.b === k), dim: dim.length, on: g.classList.contains("om-on") && document.querySelector(`.om-node[data-k="${k}"]`).classList.contains("is-picked") }; }, kind);
   check("a box pressed stays lit with its links, and the rest is quiet", is.on && is.lit > 0 && is.right && is.dim > 0, JSON.stringify(is));
   const said = await panel.innerText();
-  check("it says what it is: some of them by name, its links in words", /Some of them/.test(said) && (await panel.locator("[data-pick-go]").count()) > 0 && (await panel.locator("dd a, dd li").count()) > 0, said);
+  check("it says what it is: some of them by name, its links in words", /Some of them/.test(said) && (await panel.locator("[data-pick-go]").count()) > 0 && (await panel.locator("li a, li").count()) > 0, said);
   const gaps = await panel.locator("[data-pick-gap]").count(), mark = await box.locator(".om-node-g").count();
   check("its mark says how many gaps are about it, and they are named", mark === (gaps ? 1 : 0) && (!gaps || Number(await box.locator(".om-node-g text").textContent()) === gaps), `${gaps} named, ${mark} marks`);
   if (mark) { await box.hover(); check("and the number is read with the mouse still on the box", await box.evaluate((b) => getComputedStyle(b.querySelector(".om-node-g rect")).fill !== getComputedStyle(b.querySelector(".om-node-b")).fill), "the mark has the box's own color"); await page.mouse.move(2, 300); await page.waitForTimeout(200); }
@@ -389,12 +389,12 @@ export const clickJourneys = ({ intuitPage }) => [
       none("Build with it in", await text("built"));
       const row = page.locator("[data-missing] [data-gap-row]", { hasText: words });
       const order = await page.evaluate(() => ["[data-missing]", "[data-gap-form]", "[data-shelf]"].map((s) => { const r = document.querySelector(s)?.getBoundingClientRect(); return r ? [Math.round(r.top), Math.round(r.left)] : null; }));
-      check("Build has the gaps first, the box for their own words beside them, then their software", order.every(Boolean) && order[1][1] < order[0][1] && order[0][1] === order[2][1] && order[2][0] > order[0][0], JSON.stringify(order));
+      check("Hubris has the box for their own words first, what is missing under it, then their software", order.every(Boolean) && order[1][0] < order[0][0] && order[0][1] === order[2][1] && order[2][0] > order[0][0], JSON.stringify(order));
       check("Build has one filled button, the first gap's", (await filled(page)).length === 1 && (await page.locator("[data-gap-form] .ow-yes").count()) === 0, (await filled(page)).join("|"));
       const on = page.locator("[data-built-row]", { hasText: "Deliveries" });
       check("and what is on says what it holds today", /\d/.test(await on.locator("td").first().innerText()), await on.innerText());
       const count = async () => (await on.locator("td").first().innerText()).match(/\d+/)[0], here = await count();
-      check("their words in Build have Build it", (await row.locator("[data-gap-build]").innerText()) === "Build it", await row.innerText());
+      check("their words in Hubris have Build it", (await row.locator("[data-gap-build]").innerText()) === "Build it", await row.innerText());
       await atBoth(page, (w) => shot(`build-${w}`));
       await row.locator("[data-gap-build]").click();
       await row.locator("[data-give]").waitFor();

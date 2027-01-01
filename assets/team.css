@@ -1,7 +1,7 @@
 /* The call teams (team.html and the private page's Teams room; lib/team_page.js), read after the design system, the
    owner app's workspace and the private page's sheet, on their tokens only. */
 .tm .ow-top { grid-template-columns: minmax(0, 1fr) auto; }
-.tm-who { margin: 0; align-self: center; font-size: 13px; color: var(--ws-bar-ink-2); }
+.tm-who { margin: 0; align-self: center; font-size: 13px; color: var(--ink-2); }
 .ow-app .tm-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--s-4); }
 .tm-head > div { display: grid; gap: var(--s-2); }
 .tm-head .tm-acts, .tm-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
@@ -90,10 +90,10 @@
 .fl-bar button { width: 100%; min-height: 48px; padding: 0 var(--s-1); font: var(--strong) var(--t-16) / 1.2 var(--font); color: var(--ink-3); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
 .fl-bar button:hover { color: var(--ink); }
 .fl-bar .is-done { color: var(--ink); border-bottom-color: var(--rule-2); }
-.fl-bar .is-here { color: var(--paper-3); background: var(--ws-ink); border-bottom-color: var(--ws-ink); }
-.fl-bar .is-here:hover { color: var(--paper-3); }
+.fl-bar .is-here { color: var(--blue-ink); background: var(--blue-wash); border-bottom-color: var(--blue); }
+.fl-bar .is-here:hover { color: var(--blue-ink); }
 /* on the team's page the whole page scrolls, so the steps stop under its top bar */
-@media (min-width: 761px) { .tm .fl-bar { top: 40px; } .tm .fl { scroll-margin-top: 40px; } }
+@media (min-width: 761px) { .tm .fl-bar { top: 49px; } .tm .fl { scroll-margin-top: 49px; } }
 .fl-bar button:focus-visible { outline-offset: -4px; }
 .fl-step { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: var(--s-4) var(--s-5); align-content: start; padding: var(--s-5); }
 .fl-step > * { min-width: 0; }
@@ -119,14 +119,14 @@
 .fl-kept { font-size: var(--t-12); line-height: 1.4; color: var(--ink-3); }
 .fl-on { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-16); line-height: 1.45; color: var(--ink-2); }
 .fl-on b { font-weight: var(--strong); color: var(--ink); }
-.fl-on button { flex: none; min-height: 44px; padding: 0 var(--s-4); font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--paper-3); background: var(--ws-ink); border: 0; border-radius: 3px; cursor: pointer; }
+.fl-on button { flex: none; min-height: 44px; padding: 0 var(--s-4); font: var(--strong) var(--t-14) / 1.2 var(--font); color: var(--paper-3); background: var(--blue); border: 0; border-radius: 3px; cursor: pointer; }
 .fl-they > details { border-bottom: 1px solid var(--rule); }
 .fl-they summary { padding: var(--s-3) 0; font: var(--strong) var(--t-16) / 1.4 var(--font); cursor: pointer; }
 .fl-they details[open] { padding-bottom: var(--s-4); }
 /* what sits beside the flow stays one tap away, however long the step */
 .fl-sides { position: sticky; bottom: 0; z-index: 2; display: flex; gap: var(--s-2); padding: var(--s-3) var(--s-5); overflow-x: auto; background: var(--paper-3); border-top: 1px solid var(--rule); }
 .fl-sides button { flex: none; min-height: 44px; padding: 0 var(--s-3); font: var(--t-14) / 1.2 var(--font); color: var(--ink); background: var(--paper-3); border: 1px solid var(--rule-2); border-radius: 3px; cursor: pointer; }
-.fl-sides .is-back { color: var(--paper-3); background: var(--ws-ink); border-color: var(--ws-ink); }
+.fl-sides .is-back { color: var(--blue-ink); background: var(--blue-wash); border-color: var(--blue); }
 .fl-sides button:hover { border-color: var(--ink); }
 .cl-script .fl-step { padding: var(--s-3) 0 0; }
 .cl-script:has(.fl-bar) { padding-block: 0; }
@@ -136,7 +136,7 @@
 .fl-book { justify-self: start; }
 @media (max-width: 760px) {
   /* under the app's own bar, which stays at the top of a phone */
-  .fl-bar { top: 44px; }
+  .fl-bar { top: 49px; }
   .cl-script { overflow: visible; }
   .cl-script .cl-lines { bottom: 56px; flex-wrap: nowrap; overflow-x: auto; padding-block: 0; }
   .cl-lines .cl-link { flex: none; min-height: 44px; }
@@ -146,7 +146,7 @@
   .fl-step.has-words .fl-own { grid-row: 2; }
   .fl-on { flex-wrap: wrap; }
   .fl-on button { flex: 1 0 100%; }
-  .fl { scroll-margin-top: 44px; }
+  .fl { scroll-margin-top: 49px; }
   .fl-sides { padding: var(--s-2) var(--s-4); }
 }
 
