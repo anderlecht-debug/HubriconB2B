@@ -91,17 +91,27 @@ export function sheetBox({ post, data, kept, out }) {
   const el = h("div", { class: "md-sheets" }), at = { piece: data.piece, n: data.n }, S = data.sheet;
   let held = null, turn = 0;
   const send = (body) => post({ ...at, ...body });
-  const waiting = S.handed.filter((s) => s.waits);
+  const waiting = S.handed.filter((s) => s.waits), lists = S.lists ?? [];
+  const takeOut = (k, tell) => button("Take it back out", async () => { const { status, data: d } = await send({ do: "sheet_out", save: k.save }); if (status === 200) out(d.said); else tell(d?.say ?? (status === 0 ? UNSURE : LOST)); });
+  /** A list of theirs that is on the map already came in by itself: how many lines and off which file, what of it did not, and the press that takes it out again. */
+  const came = (k) => { const said = h("p", { class: "md-line", role: "status" }); return h("section", { class: "md-came" }, h("p", { class: "md-wait" }, h("span", {}, `${n(k.added)} ${k.added === 1 ? k.one : k.what} came in from ${k.name}.`), takeOut(k, (w) => said.replaceChildren(w))), k.left.length ? h("details", { "data-more": "left" }, h("summary", {}, "See what didn't come in"), h("ul", {}, k.left.map((x) => h("li", {}, x)))) : null, said); };
+  /** One that fits and isn't in yet; where two fit the same, which of them is theirs to say. Each is one press. */
+  const offer = (k) => { const said = h("p", { class: "md-line", role: "status" }), bring = async (l) => {
+    const asked = { list: l.list, kind: k.kind }, one = await send({ do: "sheet", ...asked }); if (one.status !== 200) return said.replaceChildren(one.data?.say ?? LOST);
+    if (one.data.look.asks) { held = { name: l.name, ...asked }; return draw(one.data.look); }
+    const { status, data: d } = await send({ do: "sheet_keep", ...asked, seal: one.data.look.seal }); return status === 200 ? kept(d) : said.replaceChildren(d?.say ?? (status === 0 ? UNSURE : LOST));
+  };
+    return h("section", { class: "md-came" }, h("p", { class: "md-wait" }, h("span", {}, k.lists.length > 1 ? `${n(k.lists.length)} of your lists fit this one, and nothing from them is in yet. Which are your ${k.many}?` : `${k.lists[0].name} is on your map, and nothing from it is in here yet.`)), h("div", { class: "md-acts" }, k.lists.map((l) => button(`Bring in ${n(l.lines)} ${l.lines === 1 ? "line" : "lines"} from ${l.name}`, () => bring(l)))), said); };
   /** Closed: a sheet put here that is for this one, and is nowhere yet, says so. */
-  function rest() { held = null; turn += 1; el.replaceChildren(...waiting.map((s) => h("p", { class: "md-wait" }, h("span", {}, s.again ? `${s.name} was put here again since it last came in.` : `${s.name} is here, and nothing from it is in yet.`), button("Look at it", () => look({ name: s.name, from: s.id }))))); }
+  function rest() { held = null; turn += 1; el.replaceChildren(...(data.draft ? S.kept.filter((k) => k.list && k.added) : []).map(came), ...lists.filter((k) => !k.before).map(offer), ...waiting.map((s) => h("p", { class: "md-wait" }, h("span", {}, s.again ? `${s.name} was put here again since it last came in.` : `${s.name} is here, and nothing from it is in yet.`), button("Look at it", () => look({ name: s.name, from: s.id }))))); }
   function shell(title, ...kids) { const s = h("section", { class: "md-sheet", tabindex: "-1", "aria-label": title }, h("h2", {}, title), ...kids); el.replaceChildren(s); return s; }
 
   async function open() {
     held = null; turn += 1;
     const said = h("p", { class: "md-line", role: "status" }), { el: box, take } = taker((name, sheets) => look({ name, sheets: sheets.filter((x) => x.text.trim()) }), (w) => said.replaceChildren(w));
     const s = drops(shell("Bring in a spreadsheet", h("p", { class: "md-line" }, `${S.kinds.length > 1 ? `Your ${S.kinds.map((k) => k.name.toLowerCase()).join(" or ")}` : `Your ${S.kinds[0].name.toLowerCase()}`}, from the sheet you already keep. You see every line before anything is kept.`), box, said,
-      S.handed.some((x) => x.fits) ? h("div", { class: "md-acts" }, S.handed.filter((x) => x.fits).map((x) => button(`Use ${x.name}`, () => look({ name: x.name, from: x.id })))) : null,
-      listed("Brought in before", S.kept.map((k) => h("li", { class: "md-was" }, h("span", {}, h("b", {}, k.name), ` ${daySaid(k.at)}${k.by ? `, by ${k.by}` : ""}: ${[k.added ? `${n(k.added)} added` : "", k.changed ? `${n(k.changed)} changed` : "", k.dropped ? `${n(k.dropped)} taken out` : ""].filter(Boolean).join(", ")}`), button("Take it back out", async () => { const { status, data: d } = await send({ do: "sheet_out", save: k.save }); if (status === 200) out(d.said); else said.replaceChildren(d?.say ?? (status === 0 ? UNSURE : LOST)); })))),
+      S.handed.some((x) => x.fits) || lists.length ? h("div", { class: "md-acts" }, S.handed.filter((x) => x.fits).map((x) => button(`Use ${x.name}`, () => look({ name: x.name, from: x.id }))), lists.flatMap((k) => k.lists.map((l) => button(`Use your list from ${l.name}`, () => look({ name: l.name, list: l.list, kind: k.kind }))))) : null,
+      listed("Brought in before", S.kept.map((k) => h("li", { class: "md-was" }, h("span", {}, h("b", {}, k.name), ` ${daySaid(k.at)}${k.by ? `, by ${k.by}` : ""}: ${[k.added ? `${n(k.added)} added` : "", k.changed ? `${n(k.changed)} changed` : "", k.dropped ? `${n(k.dropped)} taken out` : ""].filter(Boolean).join(", ")}`), takeOut(k, (w) => said.replaceChildren(w))))),
       h("div", { class: "md-acts" }, button("Close", rest))), take);
     s.focus({ preventScroll: true }); s.scrollIntoView({ block: "nearest" });
     // words of a sheet that couldn't be read, and still stand beside an empty box
@@ -116,7 +126,7 @@ export function sheetBox({ post, data, kept, out }) {
     if (status !== 200) { if (!el.querySelector(".md-look")) open(); held = next; (el.querySelector("[role=status]") ?? el).replaceChildren(d?.say ?? LOST); return; }
     draw(d.look, "", still); if (focus) el.querySelector(focus)?.focus({ preventScroll: still }); else el.firstElementChild.focus({ preventScroll: true });
   }
-  const file = () => (held.from ? { from: held.from } : { sheets: held.sheets });
+  const file = () => (held.from ? { from: held.from } : held.list ? { list: held.list } : { sheets: held.sheets });
   /** What they say of the tables goes with the sheet. One put in Hubris keeps it there, so their Claude is told the same tables. */
   async function sayOf(l, sheet, areas, j) {
     const next = { name: held.name, kind: l.kind, which: areas.length ? [sheet, j] : null }, to = { focus: "[data-say]", still: true };
@@ -178,7 +188,7 @@ export function sheetBox({ post, data, kept, out }) {
     // half said: a month with no day, a day with no year, a letter for a size. What was taken is shown, and theirs to change
     const kept = new Set([...l.add, ...l.skipped, ...l.change].map((x) => x.line)), odd = l.odd.filter((o) => o.i != null && !l.remarks.some((r) => r.line === o.line && r.i === o.i)), goes = l.settings, dayed = l.half.filter((x) => x.how === "month" || x.how === "year"), months = dayed.some((x) => x.how === "month"), yearless = dayed.some((x) => x.how === "year"), taken = (x) => h("li", {}, `${line(x)}, ${x.p}: "${x.given}" ${x.v == null ? "is left empty" : `is read as ${val(x.v, x)}`}.`), over = l.left.filter((x) => x.sort === "over"), spans = (x) => (x.to && x.to !== x.line ? (l.where ? `${line(x)} to ${at(x.to)}` : `Lines ${n(x.line)} to ${n(x.to)}`) : line(x)), ofSize = (x) => (x === 1000 ? "thousands" : "millions");
     shell(held.name, h("div", { class: "md-look" },
-      tablesView(l.tables, { at: l.which, one: l.one, pick: (i) => look({ name: held.name, ...file(), which: i }, { focus: `[data-table="${i}"]`, still: true }), say: (sheet, areas, j) => sayOf(l, sheet, areas, j) }),
+      held.list ? null : tablesView(l.tables, { at: l.which, one: l.one, pick: (i) => look({ name: held.name, ...file(), which: i }, { focus: `[data-table="${i}"]`, still: true }), say: (sheet, areas, j) => sayOf(l, sheet, areas, j) }),
       l.kinds.length > 1 ? h("div", { class: "md-picks" }, l.kinds.length > 1 ? pick("What each line is", "kind", l.kinds.map((k) => [k.id, k.name]), l.kind, (v) => look({ name: held.name, ...file(), which: l.which, kind: v }, { focus: '[data-pick="kind"]' })) : null) : null,
       h("p", { class: "md-sum" }, l.asks ? (l.on.bare || l.bare ? "There are no headings here. Say which column is which, and every line is shown before anything is kept." : "None of its columns could be matched by their headings. Say which column is which.") : `${parts.join(", ") || "Nothing to add"}. ${go ? "Nothing is kept until you say so." : l.ask.length ? "Answer below first." : l.change.length || l.clear.length || going.length ? "What is here already stays as it is, unless you tick it below." : "There is nothing here to keep."}`), !l.asks ? h("p", { class: "md-line" }, count) : null,
       l.notes.length ? h("ul", { class: "md-notes" }, l.notes.map((x) => h("li", {}, x))) : null,

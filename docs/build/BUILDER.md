@@ -491,6 +491,13 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **A total its lines don't add up to** (`sumsOff` in `lib/built/sheet_lines.js`): the owner is told on the page that takes the sheet and when it is brought in, and their Claude in
   `software_sheets` and `software_check`: "Line 5 says 116 under Hours. The lines above it come to 103.5." Each total is held to the lines since the total before it, since any heading over
   it, and all of them; one that is a count or an average of them, or whose column has a box that can't be read, is let be.
+- **A list that is on the map already comes in by itself** (`lib/built/from_map.js`, `lib/built/fill.js`). When `software_write` has written a version whose kind has a `sheet` that fits
+  one of them, its lines go into the draft down the road above, as if the owner had chosen the file and pressed Add: the same rules, links and counts, the same "came in from", the same press
+  that takes it out, the same list at Turn it on. The list the request was about goes first, then the one most of whose headings are named. Two that fit the same are never guessed between: the
+  page asks, one press each. It happens once: not for a newer version, not after it was taken out, and not where something is entered already. "Bring in a spreadsheet" offers the list again, and
+  the same file sent later changes those lines as any sheet does. A list that software which is on keeps is not copied into another. `software_write` says what is in, so nobody is asked for the file, and
+  `build_guide` gives each list's headings. The file's own text is not kept, so what can't come is the words of a box that couldn't be read when it was dropped: that box is empty. Only the owner's
+  draft is filled, and money is marked as money on the way in, so it is hidden from the roles it is hidden from on any sheet.
 - **Before a piece exists**, the owner puts the sheet on the page where new software opens (`piece=new`). `software_sheets` then tells their Claude its
   shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
   A piece offers only the ones it could be filled from, by their headings.

@@ -3610,6 +3610,10 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-handed span, .md-was span { flex: 1; color: var(--ink-2); }
 .md-was b { color: var(--ink); }
 .md-wait { display: flex; align-items: center; gap: var(--s-3); margin: 0; font-size: var(--t-14); }
+.md-came { display: grid; gap: var(--s-2); font-size: var(--t-14); }
+.md-came + .md-came, .md-came + .md-wait { padding-top: var(--s-3); border-top: 1px solid var(--rule); }
+.md-came .md-line:empty { display: none; }
+.md-came ul { margin: var(--s-2) 0 0; padding-left: var(--s-4); color: var(--ink-2); max-width: var(--measure); }
 .md-look { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
 .md-sum { font-size: var(--t-16); max-width: var(--measure); }
 .md-sheet .md-notes { padding-left: var(--s-4); list-style: disc; color: var(--ink-2); }
