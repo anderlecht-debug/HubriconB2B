@@ -310,6 +310,15 @@ test("a day, a time and a figure stay on one line, nought has no bar, one lane o
   assert.match(r.wide.join("\n"), /a table is \d+ px wider than its place, so its right side is out of sight: the column number 5, with the button "Mark it done"/); assert.match(r.wide.join("\n"), /"Hinge plates for the north gate" is cut off in its box/); assert.doesNotMatch(r.wide.join("\n"), /Fence at the far end/); await s.close();
 });
 
+/** Columns given shares, one of them too narrow for a day said inside a sentence. */
+const SAID = [{ name: "Calls made", does: "Who was called." }, { "index.html": `<main><div style="width:640px" id="calls"></div></main>`, "app.js": `
+kit.table("#calls", { rows: [{ key: "a", who: "Alder", said: kit.day("2026-12-30") + ": Call back after the holidays", n: 5 }], columns: [{ name: "Customer", of: "who", wide: 6 }, { name: "Call", of: "said" }, { name: "Awnings", of: "n", type: "number", wide: 3 }] });` }];
+test("a day said inside a sentence is never broken in the middle, however narrow its column was made", async () => {
+  const { pid } = await write(...SAID), s = await screen(pid); await s.sees(/Alder/);
+  const tops = await s.frame.locator("#calls tbody td").nth(1).evaluate((e) => { const t = e.firstChild, r = document.createRange(), end = t.data.indexOf(":"); r.setStart(t, 0); r.setEnd(t, end); return new Set([...r.getClientRects()].map((b) => Math.round(b.top))).size; });
+  assert.equal(tops, 1); await s.close();
+});
+
 test("what fits a big screen and not a usual one is told to its writer", async () => {
   const { pid, n } = await write({ name: "Broad", does: "A broad table." }, { "index.html": `<main><p>Here</p><div style="overflow-x:auto"><table style="width:1300px"><tr><td>Job</td><td style="text-align:right"><button>Finish</button></td></tr></table></div></main>`, "app.js": "// nothing" }), s = await screen(pid, { width: 1680, height: 900 }); await s.sees(/Here/);
   const r = await ran(pid, n), { wide } = r; assert.equal(wide.length, 1, JSON.stringify(r).slice(0, 600)); assert.match(wide[0], /^on a screen 1,280 px wide, a table is \d+ px wider than its place.*with the button "Finish"$/); await s.close();
