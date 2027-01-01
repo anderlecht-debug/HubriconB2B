@@ -5,7 +5,7 @@
 import { assistant } from "../trial/connector.mjs";
 import { atBoth } from "./journeys_safe.mjs";
 
-const wait = (ms) => new Promise((r) => setTimeout(r, ms)), csv = (rows) => rows.map((r) => r.join(",")).join("\n");
+const wait = (ms) => new Promise((r) => setTimeout(r, ms)), csv = (rows) => rows.map((r) => r.map((c) => (/[",]/.test(c) ? `"${c}"` : c)).join(",")).join("\n");
 const WHO = ["Linden Cafe", "Port Row Books", "Bright Deli", "Union Bakery"], STAGE = ["Measured", "Cutting", "Sewing", "Hung"], day = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 const SALES = ["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Qty", "Unit price", "Amount"], ...Array.from({ length: 24 }, (_, i) => [`INV-${100 + i}`, `2026-0${1 + (i % 5)}-${10 + i % 18}`, WHO[i % 4], "Awning", 1, 900, 900])]];
 /** Sixteen jobs as the shop keeps them. */
@@ -14,6 +14,18 @@ const KEEPS = (more = {}) => ({
   "manifest.json": JSON.stringify({ name: "Awning jobs", does: "Keeps every awning job by its stage.", adds: [{ id: "awning_job", name: "Job", plural: "Jobs", means: "one awning to make and hang", key: "job", sheet: { job: "Job no", customer: "Customer", what: "Awning", feet: "Feet", due: "Due", stage: "Stage", quoted: "Quoted" }, links: { customer: "customer" }, properties: { job: { type: "text", means: "its number" }, customer: { type: "text", means: "who it is for" }, what: { type: "text", means: "what is made" }, feet: { type: "number", unit: "feet", means: "how wide it is" }, due: { type: "date", means: "the day it goes up" }, stage: { type: "text", means: "how far it is" }, quoted: { type: "number", unit: "$", means: "what was quoted" } } }], reads: { customer: ["account"] }, changes: [{ kind: "awning_job", may: ["add", "edit", "remove"], roles: [] }], open_to: [], ...more }),
   "index.html": '<main><p id="n"></p><div id="all"></div></main>',
   "app.js": 'const draw = async () => { const all = await hub.read({ kind: "awning_job", sort: "job", limit: 200 }); document.querySelector("#n").textContent = `${all.total} jobs`; kit.table("#all", { rows: all.rows, columns: [{ name: "Job", of: "job" }, { name: "Customer", of: "customer" }, { name: "Awning", of: "what" }, { name: "Due", of: "due" }, { name: "Stage", of: "stage" }], empty: "No jobs yet." }); }; hub.changed(draw); await draw();',
+});
+
+/** Who goes where each week, called by nothing but the week; and the awnings it washes every year, on a sheet as wide as people let one grow. */
+const CREW = ["This week.csv", [["Day", "Truck", "Who", "Where", "Bring"], ["Mon", "Van 1", "Ray", "Linden Cafe", "Ladder"], ["Mon", "Van 2", "Jo", "Union Bakery", "Brackets"], ["Tue", "Van 1", "Ray", "Port Row Books", "Navy roll"], ["Wed", "Van 2", "Jo", "Bright Deli", "Ladder"]]];
+const CARE = ["Wash list.csv", [["Awning no", "Customer", "Where it hangs", "Fabric", "Frame", "Last washed", "Next wash due", "Who washes it", "Town", "Notes"], ...Array.from({ length: 8 }, (_, i) => [`W-${31 + i}`, WHO[i % 4], `${10 + i} Main Street, over the front door`, ["Navy acrylic", "Forest vinyl"][i % 2], "Aluminium, welded", day(-360 + i * 9), day(5 + i * 9), ["Ray", "Jo"][i % 2], "Millbrook", "Bring the long ladder and the soft brush"])]];
+const MIXED = ["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Product category", "Qty", "Unit price", "Amount"], ...Array.from({ length: 24 }, (_, i) => [`INV-${100 + i}`, `2026-0${1 + (i % 5)}-${10 + i % 18}`, WHO[i % 4], ["Steel arm", "Canvas roll", "Oak sign"][i % 3], ["Brackets", "Fabric", "Signs"][i % 3], 1, 90, 90])]];
+const PEOPLE = ["Customer list.csv", [["Customer", "Contact", "Phone", "Terms"], ...WHO.map((w, i) => [w, ["Ana", "Ben", "Cal", "Dee"][i], `555-010${i}`, "Net 30"])]];
+const WASHES = () => ({
+  "manifest.json": JSON.stringify({ name: "Wash board", does: "Keeps when each awning is washed next.", adds: [{ id: "wash_due", name: "Wash", plural: "Washes", means: "one awning to wash", key: "awning", sheet: { awning: "Awning no", customer: "Customer", last: "Last washed", next: "Next wash due" }, links: { customer: "customer" }, properties: { awning: { type: "text", means: "its number" }, customer: { type: "text", means: "whose it is" }, last: { type: "date", means: "the day it was last washed" }, next: { type: "date", means: "the day it is due a wash" } } }], reads: { customer: ["account"] }, changes: [{ kind: "wash_due", may: ["add", "edit", "remove"], roles: [] }], open_to: [], reminders: [{ kind: "wash_due", before: 7, date: "next", done: "last", says: "{awning} is due a wash" }] }),
+  "index.html": '<main><p id="n"></p><div id="all"></div></main>',
+  // a board that shows only what is near, as most do
+  "app.js": 'const draw = async () => { const all = await hub.read({ kind: "wash_due", where: [{ property: "next", op: "<=", value: "+20" }], sort: "next", limit: 200 }); document.querySelector("#n").textContent = `${all.total} due soon`; kit.table("#all", { rows: all.rows, columns: [{ name: "Awning", of: "awning" }, { name: "Customer", of: "customer" }, { name: "Next", of: "next" }], empty: "None due." }); }; hub.changed(draw); await draw();',
 });
 
 /** The shop with these files in, Today open, and the means to walk it. */
@@ -32,7 +44,7 @@ export const EIGHT = [
     widths: ["desktop"], world: { fresh: true, builder: true },
     async go({ page, url, world, check, shot }) {
       const s = await shop({ page, url, world }, [SALES, BOARD]), ai = assistant(await world.app.connect(url)), frame = page.frameLocator(".md-box iframe"), body = () => frame.locator("body").innerText(), around = () => page.locator(".md-sheets").innerText();
-      await ai.start(); await s.to("business?view=map"); check("the list is on the map", /Job/.test(await s.text()), (await s.text()).slice(0, 600)); await shot("map");
+      await ai.start(); await s.to("business"); check("the list is on the map", /Job/.test(await s.text()), (await s.text()).slice(0, 600)); await shot("map");
       await s.to("built"); const row = page.locator("[data-gap-build]").first(); check("it is offered, by its file", /tracked by hand on Job board\.csv/.test(await s.text()), (await s.text()).slice(0, 600)); await atBoth(page, (w) => shot(`gap-${w}`));
       await row.click(); check("the press is kept as what they asked for", await s.until(async () => ((await s.setup()).gaps ?? []).some((g) => /^hand:/.test(g.of ?? ""))), JSON.stringify((await s.setup()).gaps)); await wait(800); await shot("handed");
       const guide = (await ai.use("build_guide")).says; check("their LLM is told the list by the headings of its file", /Job board\.csv, 16 lines: Job no \| Customer \| Awning \| Feet \| Due \| Stage \| Quoted/.test(guide), guide.slice(-1500));
@@ -63,6 +75,38 @@ export const EIGHT = [
       check("their LLM hears that the owner is asked", /Not in yet: frames/.test(wrote.says) && /asks the owner which/.test(wrote.says), wrote.says);
       await s.to("business?piece=p1&draft=1"); check("neither is guessed", await s.until(async () => /^0 jobs/.test(await body()) && /2 of your lists fit this one/.test(await around.innerText())), await around.innerText()); await atBoth(page, (w) => shot(`asked-${w}`));
       await around.getByRole("button", { name: "Bring in 4 lines from South yard.csv" }).click(); check("one press brings the one they pick", await s.until(async () => /^4 jobs/.test(await body()) && /S-4/.test(await body()) && !/N-1/.test(await body()) && /4 frames came in from South yard\.csv\./.test(await around.innerText())), `${await body()} ${await around.innerText()}`); await atBoth(page, (w) => shot(`picked-${w}`));
+    },
+  },
+  {
+    surface: "app", name: "mouse-faults", says: "the faults a mouse-only tester met, gone on another trade: every list kept by hand is offered, nothing is sorted by a guess, a customer's page says which list is the older, all of a wide list is there, a question reads their own lists, and a search opens the very thing",
+    widths: ["desktop"], world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      const s = await shop({ page, url, world }, [MIXED, CREW, CARE, PEOPLE]), ai = assistant(await world.app.connect(url)), looked = (name) => atBoth(page, (w) => shot(`${name}-${w}`)); await ai.start();
+      // 1: a list with nothing on it but days and trucks is offered like any other, by its file, wherever what is missing is said
+      for (const [name, hash] of [["today", "today"], ["hubris", "built"], ["poneglyph", "business"]]) { await s.to(hash); const t = await s.text(); for (const f of ["This week.csv", "Wash list.csv"]) check(`${name}: ${f} is offered`, t.includes(`tracked by hand on ${f}`), t.slice(0, 900)); await looked(name); }
+      await s.to("business?files=1"); check("each list's name is whole on Files", /Customers on your list/.test(await page.locator(".om-graph").textContent()), await page.locator(".om-graph").textContent()); await looked("files");
+      // 4: their sales file says what each item is, so nothing of ours is put beside it to keep
+      await s.to("business?thing=item"); { const t = await s.text(); check("items go by their own category and no guess waits for a yes", !/Keep all|Lumber|Pantry|Furniture|Machine shop/.test(t), t.slice(0, 900)); } await looked("items");
+      await s.to("business?thing=customer"); { const t = await s.text(); check("nor are customers sorted by the sound of their names", !/Keep all|Machine shop|City or government|Property manager/.test(t), t.slice(0, 900)); }
+      // 8: ten columns, and every one can be read: five beside the details, the rest one press away
+      const cut = () => page.evaluate(() => [...document.querySelectorAll(".om-main .ws-card .ws-scroll")].filter((e) => e.offsetParent && e.scrollWidth > e.clientWidth + 1).map((e) => e.closest(".ws-card").querySelector("h2")?.innerText));
+      await s.to("business?thing=customer&key=Linden%20Cafe"); await atBoth(page, async (w) => { await page.locator(".om-cols").first().scrollIntoViewIfNeeded(); await shot(`customer-${w}`); check(`at ${w} no table on a customer's page runs off its card`, !(await cut()).length, JSON.stringify(await cut())); });
+      await page.getByRole("link", { name: /more columns?$/ }).first().click(); check("the rest of the columns are one press away", await s.until(async () => /Bring the long ladder/.test(await s.text()) && /Who washes it/i.test(await s.text())), (await s.text()).slice(0, 900)); await looked("columns");
+      // 6: a question about their own list is answered from it
+      const ask = async (words) => { await s.to(`business?q=${encodeURIComponent(words)}`); return s.text(); };
+      { const t = await ask("how many washes does Ray have"); check("how many of their own list", /\b4\b/.test(t) && !/can't place|couldn't/i.test(t), t.slice(0, 1200)); await looked("asked"); }
+      { const t = await ask("which washes are at Linden Cafe"); check("which of their own list", /W-31/.test(t) && !/W-32/.test(t) && !/can't place/i.test(t), t.slice(0, 1200)); }
+      // their LLM writes software for the washes, and it goes on with the eight in it
+      const made = (body) => page.evaluate((m) => fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: m }) }).then((r) => r.json()), body);
+      const wrote = await ai.use("software_write", { files: WASHES() }); check("the piece is written and filled", /8 washes/i.test(wrote.says ?? ""), wrote.says); await s.to("business?piece=p1&draft=1"); await page.getByRole("button", { name: "Turn it on" }).first().click(); const panel = page.locator(".md-ask, .md-on, .ws-card").filter({ hasText: /Turn on/ }).first(); await panel.waitFor();
+      { const t = await s.text(); check("no name in braces on the panel that turns it on", !/[{}]/.test(t) && /is due a wash/.test(t), t.slice(0, 1800)); } await looked("turn-on");
+      const on = await made({ do: "on", piece: "p1", n: 1, keep: true }); check("it is on", !on.say, JSON.stringify(on));
+      // 3: the same things on two lists now: a customer's page says which is the older, and so does the form of a rule
+      await s.to("business?thing=customer&key=Linden%20Cafe"); { const t = await s.text(); check("a customer's page says which list is the older one, and where the newest is", /Wash board keeps these now, so what stands here is how the sheet had it/.test(t) && await page.locator("details.om-older-d:not([open])").count() === 1, t.slice(0, 1500)); } await atBoth(page, async (w) => { await page.locator("details.om-older-d").scrollIntoViewIfNeeded(); await shot(`older-${w}`); });
+      await s.to("business?rule=new"); { const names = await page.locator('select[name="about"] option').allInnerTexts(); check("so does Add a rule, which says where the newest is kept", names.includes("Washes, the older list") && !names.includes("Washes") && /kept in Wash board, which sets its own reminders and rules/.test(await s.text()), JSON.stringify(names)); } await looked("rule");
+      // 7: a thing found by search opens that very thing, though the board opens on what is near and it is far off
+      await ask("W-38"); await looked("found"); await page.locator('a[href*="at="]').filter({ hasText: "W-38" }).first().click(); const one = page.locator(".md-one"); await one.waitFor();
+      check("what search found stands over the software, with what it says now", /W-38/.test(await one.innerText()) && /Union Bakery/.test(await one.innerText()) && /Next wash due/.test(await one.innerText()), await one.innerText()); await wait(800); await looked("one"); await one.getByRole("button", { name: "Close" }).click(); check("and is put away in one press", await s.until(async () => !(await one.count())), `${page.url()} ${await page.locator("[data-made]").evaluate((e) => e.outerHTML.slice(0, 200))}`);
     },
   },
 ];
