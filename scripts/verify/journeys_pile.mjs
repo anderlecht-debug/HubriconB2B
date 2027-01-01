@@ -175,7 +175,7 @@ export const pileJourneys = [
       check("no second kind called Jobs", (await page.locator(".om-side-n", { hasText: "Jobs" }).count()) === 1, await page.locator(".om-side").innerText());
       // the map after setup: what is wrong on a sheet by its own words is a gap, with no sales in yet
       await send("Fabric rack.csv"); await page.locator(".om-side-n", { hasText: /^Fabric racks$/ }).waitFor();
-      check("a certificate past its own day is said, from the sheet", /tracked by hand on Fabric rack\.csv/.test(await wordsOf(page)) && /1 past its .cert good until. day/i.test(await wordsOf(page)) && /B-203 \(May 30, 2026\)/.test(await wordsOf(page)) && !(await asked()), await wordsOf(page));
+      check("a certificate past its own day is said, from the sheet", /tracked by hand on Fabric rack\.csv/.test(await wordsOf(page)) && /1 past its .cert good until. day/i.test(await wordsOf(page)) && !(await asked()), await wordsOf(page));
       await shot("0-gap");
       await send("Sales by invoice.csv"); await page.locator("[data-join]").first().waitFor();
       const offer = await page.locator(".pl-ask", { has: page.locator("[data-join]") }).innerText();
@@ -190,6 +190,8 @@ export const pileJourneys = [
       check("a job's link says the word its column does", />for</.test(drawn) && />bolt</.test(drawn) && !/goes with/.test(drawn), drawn.match(/om-word[^<]*/g)?.join("|"));
       // Your business
       await page.getByRole("button", { name: "Open Today" }).click(); await page.waitForFunction(() => !document.querySelector("[data-open]"));
+      await page.goto(`${url}#home`, { waitUntil: "load" }); await page.locator("[data-td-of]", { hasText: "Fabric rack.csv" }).locator("[data-td-row]").click(); await page.locator("[data-tp-right]", { hasText: "Fabric rack.csv" }).waitFor();
+      check("opened on Today, the certificate past its day is named with its date", /B-203 \(May 30, 2026\)/.test(await page.locator("[data-tp-right]").innerText()), await page.locator("[data-tp-right]").innerText());
       await page.goto(`${url}#business`, { waitUntil: "load" }); await graph(page).waitFor();
       await send("Sewing machines.csv"); await page.locator(".om-side-n", { hasText: /^Sewing machines$/ }).waitFor();
       check("a machine list goes in from Your business", !(await asked()), await wordsOf(page));

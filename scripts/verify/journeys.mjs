@@ -928,20 +928,19 @@ await context.setOffline(true);
       const own = (await store.inputs(id)).own.filter((o) => o.every !== 0);
       for (const o of own) check(`${o.name} is on Today`, (await folder(`list:${o.name}`).count()) === 1);
       // with the keyboard, and the connection lost midway
-      await folder("list:Late on their usual").click();
+      await folder("list:Jobs to finish").click();
       await page.locator("[data-td-of] [data-td-row]").first().focus(); await page.keyboard.press("Enter");
-      const form = page.locator("[data-tp-right] form").first(), note = form.locator("textarea, input:not([type=hidden]):not([type=date])").first(), typed = 'Thanks, "Marcus" & the counter.', was = await kept();
-      await note.fill(typed);
+      const done = page.locator("[data-tp-right] form").first().getByRole("button", { name: "Keep it" }), was = await kept();
       await context.setOffline(true);
-      await form.getByRole("button", { name: "Keep it" }).click();
+      await done.click();
       await page.waitForFunction(() => [...document.querySelectorAll("[data-td-said]")].some((p) => /can't reach Hubricon/.test(p.textContent)));
-      check("with no connection it says it can't tell yet, and what was typed stays", (await note.inputValue()) === typed && (await kept()) === was, await said.innerText());
+      check("with no connection it says it can't tell yet, and nothing is kept", (await kept()) === was && await done.isVisible(), await said.innerText());
       await shot("no-connection");
       await context.setOffline(false);
-      await form.getByRole("button", { name: "Keep it" }).click();
+      await done.click();
       for (let i = 0; i < 60 && (await kept()) === was; i++) await page.waitForTimeout(150);
-      const answers = (await store.inputs(id)).setup.entered?.answer ?? [];
-      check("then it is kept, as it was typed, once", answers.filter((a) => a.said === typed).length === 1, JSON.stringify(answers));
+      const jobs = (await store.inputs(id)).setup.entered.job;
+      check("then that one job is done, once", jobs.length === 3 && jobs.filter((x) => x.status === "done").length === 1, JSON.stringify(jobs));
       await shot("their-software");
       await page.goto(`${url}/#business`, { waitUntil: "load" });
       await page.locator("[data-customers] tbody tr").first().waitFor();
@@ -956,25 +955,18 @@ await context.setOffline(true);
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },
   {
-    surface: "app", name: "worked", world: { lists: true }, says: "nothing an analysis of their files finds is a row on Today; an owner works a row of a list they keep, and what they keep there shows on that customer's page and nowhere as a finding",
+    surface: "app", name: "worked", world: { lists: true }, says: "nothing an analysis of their files finds is a row on Today; an owner works a row of a list they keep, and what is done there shows on its own page and nowhere as a finding",
     async go({ page, url, check, shot }) {
       const words = () => page.locator(APP).innerText(), goto = async (href, wait) => { await page.goto(`${url}/?at=${Date.now()}${href}`, { waitUntil: "load" }); await page.locator(wait).first().waitFor(); };
       await goto("#home", "[data-td-of]");
       const ids = await page.locator("[data-td-of]").evaluateAll((all) => all.map((t) => t.dataset.tdOf));
       check("what is missing is what they said or keep by hand, and no kind of finding", ids.length > 0 && ids.every((x) => /^(?:hand:|call-|gap)/.test(x)), ids.join(" "));
       check("there is nothing to tick, put off or mark handled", !(await page.locator('[data-td-tick], [data-td-done], [data-td-folder="handled"], [data-td-folder="waiting"]').count()) && !/At stake|Mark handled/.test(await words()), await words()); await shot("today");
-      // a row of a list they keep: what the customer said
-      await page.locator('[data-td-folder="list:Late on their usual"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
-      const right = page.locator("[data-tp-right]"), at = await right.locator("a", { hasText: "Follow it back" }).getAttribute("href"); await shot("list-row");
-      const note = right.locator("form").first(), page1 = at.replace(/&trail=1|trail=1&/, "");
-      await note.locator("input:not([type=hidden]):not([type=date]), textarea").first().fill("Back in July, they said");
-      await note.getByRole("button", { name: "Keep it" }).click(); await page.waitForFunction(() => /kept/i.test([...document.querySelectorAll("[data-td-said], [data-tp-right]")].map((x) => x.textContent).join(" ")));
-      await goto(page1, "[data-room-body=business]"); check("what they said is on that customer's page", /Back in July, they said/.test(await words()), (await words()).slice(0, 900)); await shot("customer");
-      // and a price, from the list of those
-      await goto("#home", "[data-td-of]"); await page.locator('[data-td-folder="list:Prices left behind"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
-      const who = (await page.locator("[data-td-of] [data-td-row]").first().innerText()).split("\n")[0];
-      await right.locator("form input:not([type=hidden])").first().fill("43.15"); await right.getByRole("button", { name: "Keep it" }).click(); await page.waitForFunction(() => /kept|43\.15/i.test(document.querySelector("[data-tp-right]")?.textContent ?? ""));
-      await goto("#business?thing=customer&key=" + encodeURIComponent(who.toLowerCase()), '[data-thing-top="customer"]'); check("the price kept is on the page of who it is for", /43\.15/.test(await words()), (await words()).slice(0, 900));
+      // a row of a list they keep: a job, marked done
+      await page.locator('[data-td-folder="list:Jobs to finish"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
+      const right = page.locator("[data-tp-right]"); await shot("list-row");
+      await right.locator("form").first().getByRole("button", { name: "Keep it" }).click(); await page.waitForFunction(() => /Kept: J-1/.test(document.querySelector("[data-td-said]")?.textContent ?? ""));
+      await goto("#business?thing=job&key=J-1", "[data-room-body=business]"); check("it is done on its own page", /\bdone\b/i.test(await words()), (await words()).slice(0, 900)); await shot("job");
       check("nothing runs off the side", await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     },
   },
@@ -2218,7 +2210,7 @@ await context.setOffline(true);
       check("the job is due a week later", (await store.inputs(id)).setup.entered.job.every((j) => j.due.endsWith("-15")), JSON.stringify((await store.inputs(id)).setup.entered.job));
 
       await page.goto(`${url}/as/warehouse`, { waitUntil: "load" });
-      await page.waitForSelector("[data-staff]");
+      await page.waitForSelector(".ow-app[data-room]");
       await page.evaluate(() => { location.hash = "business?thing=job&view=board&by=status"; });
       await page.waitForSelector("[data-board] .bd-card");
       const seen = await page.locator(APP).innerText();
@@ -2236,7 +2228,7 @@ await context.setOffline(true);
       check("put back, it is open with no day done", (await job(n)).status === "open" && !(await job(n)).done, JSON.stringify(await job(n)));
 
       await page.goto(`${url}/as/sales`, { waitUntil: "load" });
-      await page.waitForSelector("[data-staff]");
+      await page.waitForSelector(".ow-app[data-room]");
       await page.evaluate(() => { location.hash = "business?thing=job&view=board&by=status"; });
       await page.waitForSelector("[data-board] .bd-card");
       check("sales: the board says who can move them, and offers no move", /Only the owner, manager, office or warehouse can move these\./.test(await page.locator(APP).innerText()) && await page.locator("[data-move]").count() === 0, (await page.locator(APP).innerText()).slice(0, 400));
@@ -2328,7 +2320,7 @@ await context.setOffline(true);
       check("a late answer does not replace the screen opened since", title === "Items", title);
       slow = false;
       // a list's chosen row, and "Back to the list"
-      await page.evaluate(() => { location.hash = "business?tool=Past%20due"; });
+      await page.evaluate(() => { location.hash = "business?tool=Open%20invoices"; });
       const mine = page.locator(".ws-tool-table tbody th a");
       await mine.first().waitFor();
       await mine.nth(12).scrollIntoViewIfNeeded();

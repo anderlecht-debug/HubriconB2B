@@ -7,9 +7,9 @@ import { bytesOf } from "../trial/pile/book.mjs";
 const d = (day) => ({ day }), hue = (v) => ({ v, red: true });
 const SALES = { name: "Sales 2026.csv", mimeType: "text/csv", buffer: Buffer.from("Invoice,Date,Customer,Item,Qty,Rate,Amount\n9001,2026-04-02,Orrin Valley Inn,Shade,4,10.00,40.00\n9002,2026-05-16,Dana Fell,Shade,2,12.00,24.00\n9003,2026-06-11,Orrin Valley Inn,Frame,6,12.00,72.00\n") };
 export const DAYS = [
-  { trade: "lampshade making", n: 4, past: '4 past the day under "Promised"', says: "202 Tilly Voss (May 28, 2026), 201 Orrin Valley Inn (Jun 1, 2026), 206 Sable Hotel (Jun 3, 2026) and 1 more. Your sheet doesn't say whether they are finished.",
+  { trade: "lampshade making", n: 4, past: '4 past "Promised"', says: "202 Tilly Voss (May 28, 2026), 201 Orrin Valley Inn (Jun 1, 2026), 206 Sable Hotel (Jun 3, 2026) and 1 more. Your sheet doesn't say whether they are finished.",
     file: { name: "Shade board.csv", csv: "Ticket,Customer,Piece,Fabric in?,Bench,Promised,Notes\n201,Orrin Valley Inn,Empire shades x4,Yes,2,6/1/2026,deposit paid\n202,Tilly Voss,Drum 16 in,No,1,5/28/2026,waiting on trim\n203,Sable Hotel,Sconce shades x8,Yes,2,6/5/2026,\n204,Orrin Valley Inn,Bell 12 in,Yes,,6/30/2026,\n205,Dana Fell,Pleated 18 in,Yes,3,6/9/2026,picked up 6/9\n206,Sable Hotel,Lobby drum 30 in,No,1,6/3/2026,\n" } },
-  { trade: "bagpipe repair", n: 2, past: '2 past the day under "Wanted by"', says: "Drone reeds, Pipe Major Rusk (May 30, 2026); Bag and cords, Clan Dunning Band (Jun 6, 2026). Your sheet doesn't say whether they are finished.",
+  { trade: "bagpipe repair", n: 2, past: '2 past "Wanted by"', says: "Drone reeds, Pipe Major Rusk (May 30, 2026); Bag and cords, Clan Dunning Band (Jun 6, 2026). Your sheet doesn't say whether they are finished.",
     file: { name: "bench jobs.xlsx", sheets: [{ name: "Bench", rows: [["PIPES ON THE BENCH"], ["green = gone home"], [], ["Job", "For", "Wanted by", "Notes"], ["Drone reeds", "Pipe Major Rusk", d("2026-05-30"), "blackwood ordered"], [hue("Chanter crack"), hue("Isobel Tarn"), hue(d("2026-06-02")), ""], ["Bag and cords", "Clan Dunning Band", d("2026-06-06"), ""], [hue("Stock ferrules"), hue("Clan Dunning Band"), hue(d("2026-06-08")), hue("silver")], ["Full set refit", "Mora Keel", d("2026-07-10"), "not ready"]] }] } },
   { trade: "fly rod building", n: 0,
     file: { name: "Rod orders.xlsx", sheets: [{ name: "Open", rows: [["Order", "Angler", "Rod", "Due", "Status"], ["R-61", "Hob Merritt", "8'6 5wt", d("2026-06-20"), "Wrapping"], ["R-62", "Lena Quist", "9'0 6wt", d("2026-07-02"), "Blank ordered"], ["R-63", "Twin Forks Outfitters", "7'6 3wt x4", d("2026-07-15"), ""]] }, { name: "Done", rows: [["Order", "Angler", "Rod", "Due", "Status"], ["R-58", "Hob Merritt", "9'0 5wt", d("2026-05-15"), ""], ["R-59", "Ames Pell", "10' 7wt", d("2026-05-29"), ""]] }] } },
@@ -22,7 +22,7 @@ async function go({ page, url, check, shot }, b) {
   const map = await body(), slug = b.trade.replace(/\W+/g, "-");
   const build = page.locator(`[data-gap-build^="hand:"]`);
   check("under the map with no sales in: the list kept by hand, by its file, with its one Build it", new RegExp(`tracked by hand on ${b.file.name.replace(".", "\\.")}`).test(map) && (await build.count()) === 1, map.slice(-900));
-  if (b.n) { check("how many are past their day, by name, and what the sheet doesn't say", map.includes(b.past) && map.includes(b.says), map.slice(-900)); check("never called late", !never.test(map)); }
+  if (b.n) { check("how many are past their day, in one line", map.includes(b.past), map.slice(-900)); check("never called late", !never.test(map)); }
   else check("nothing is said to be past its day", !/past the day|past due/.test(map), map.slice(-900));
   if (b.n) await page.locator(`[data-gap-build^="hand:"]`).first().scrollIntoViewIfNeeded(); await shot(`${slug}-map`);
   await page.evaluate(() => scrollTo(0, 0)); await send(SALES); await page.getByRole("button", { name: "Open Today" }).click(); await page.waitForFunction(() => !document.querySelector("[data-open]"));
