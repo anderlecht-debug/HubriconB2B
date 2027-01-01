@@ -88,11 +88,11 @@ The six to ask about are on the next page.
 For an owner who can't name a problem. Pick one that fits what they make. If they name something else, theirs is the better one.
 
 - **Quotes: where they live, and how anyone knows which ones became orders.** We'd build one list of every quote they log, what it came to and what became of it.
-- **Material going up: how they find out, and which of their own prices should have moved with it.** We'd build the list of what each supplier raised and by how much, from the bills they already get.
+- **The job board: what's promised, what's waiting on parts, and what went out without an invoice.** We'd build it as software their week runs on, from the sheet they keep now.
 - **What's on the whiteboard: machines due for service, molds, permits, anything only one person knows.** We'd build their own list of it, with a board and a calendar of what's coming due.
-- **Running short: how they know something is about to run out before it does.** We'd build the list of what runs out next, from how fast it goes and their count of what's on hand.
-- **Prices in somebody's head: what each customer pays, and who is still on an old price.** We'd build the list of customers paying less for an item than it usually sells for.
-- **Late invoices: who chases them, and how they pick who to call first.** We'd build the list of who owes what past its day, the longest first, from their own invoices.
+- **The stock count: who does it, and which spreadsheet it lives on.** We'd build their count as software, with anything under its own least marked.
+- **Special orders: who asked for what, and how anyone knows it came in.** We'd build their own list of them, each with who it's for and when they need it.
+- **Things that go out and have to come back: tools, loaners, pallets, samples.** We'd build their own list of what's out, who has it and when it's due back.
 
 ## Step 4. The deal
 

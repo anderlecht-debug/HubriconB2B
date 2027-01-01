@@ -148,28 +148,26 @@ is on the site. It all needs to be just destroyed."
 
 `scripts/build-pages.test.mjs` fails when a number, the old ending or a blue headline word comes back.
 
-## v12, 2026-12-21: a working piece of the product on each system's page
+## v12, 2026-12-21: a working piece of the product on Poneglyph's and Hermes's pages
 
 Hagen, of the four systems' pages: "I do want our own version. I just want it to look like theirs in the UI component,
 not a copy, but similar", and that a page that does not carry out the offer is "just bland ... we should create it".
-Each page now holds one piece of the signed-in product a visitor can use (`.lv` in `assets/enterprise.css`, the last
+Poneglyph's page and Hermes's each hold one piece of the signed-in product a visitor can use (`.lv` in `assets/enterprise.css`, the last
 section of `assets/enterprise.js`):
 
 - **Poneglyph:** the model as a map. Open a kind, see one of it, follow it to the lines of the file.
-- **Hubris:** four sentences an owner might say, and the list built from each. Keep one and it goes on Today.
-- **Argo:** two changes to one shared rule, run against every saved list. One passes and one is held.
 - **Hermes:** three questions, and the rows the connector hands the owner's assistant.
 
 The rules: the look is the product's own (the `--ws-*` tokens, 3px corners, hairlines, a near-black bar that says the
 company is invented, no window dots). **Nothing in a piece is typed.** `node scripts/platform-art/live.mjs` asks the
 product's own code and writes the HTML (`scripts/platform-art/drawn/live-*.html`); `product_pages.py` and
 `build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails on any figure, day, name or row of a
-piece that is not what the product says today, and on a dollar figure, day or percent typed beside one. New words wait in
-`WAITS` (live.mjs) until Hagen has said yes to them, and what /argo does not show yet is named in the test. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
+piece that is not what the product says today, and on a dollar figure, day or percent typed beside one. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
 pane's rows arriving, and nothing at all when they ask for less motion.
 
-The six films on /hubris were filmed again on the product as it is now (`scripts/broll/film-app.cjs`): a lighter dim
-around what is pointed at, and the last is the map of the business in place of the retired Record screen.
+Hubris's and Argo's pieces and the six films of the software came off on 2026-12-31: they showed ready-made lists about quiet
+customers, late invoices and prices, which we do not sell (`docs/foundation/COMPANY.md`, "Not the offer"). `scripts/live.test.mjs`
+fails a page that shows one again. Photos of the trade stand in their place until the new films are made.
 
 ## v11, 2026-12-21: the platform page
 
@@ -179,8 +177,8 @@ do." `/platform` was first a white page of one row a system, each with a grey re
 
 - **Each system's page has the form of the reference's page for the same kind of thing** (2026-12-21: "make the same
   graphics as them and the same length"): `/poneglyph` a pale blue hero and four sections, each a heading, cards and a
-  line drawing; `/argo` clear glass, four things it does, dark tiles; `/hubris` one drawing of the whole system, the
-  model, who it is for, six films; `/hermes` its name across a dark photo, three rows, a dark card. Layout only: every
+  line drawing; `/argo` clear glass, four things it does; `/hubris` one drawing of the whole system, the
+  model, who it is for, what an owner sees; `/hermes` its name across a dark photo, two rows, a dark card. Layout only: every
   word, drawing and render is ours. The line drawings are `iso.py` and `drawings.py`, the glass is `glass.py`
   (Blender), and `product_pages.py` writes the pages. A drawing carries kinds of thing and never a figure
   (`scripts/home.test.mjs`).

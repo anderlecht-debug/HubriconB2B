@@ -14,7 +14,7 @@
 // Video, stacks of paper and voice are not built and are not said. Every number on a page comes from
 // data/offer.json or the code.
 import { readFileSync } from "node:fs";
-import { APP_NOTE, ARROW, CALL, CLOSE, closeBlocks, drawn, esc, reel } from "./site-blocks.mjs";
+import { ARROW, CALL, CLOSE, closeBlocks, drawn, esc, reel } from "./site-blocks.mjs";
 import { COST_EXAMPLE, costOf, homeProof, STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -24,7 +24,7 @@ const btn = (where, cls = "btn btn-lg") => `<a class="${cls}" href="${CALL.href}
 const pledge = (offer, cls = "") => `<p class="pledge${cls ? ` ${cls}` : ""}"><b>See it on your own numbers first.</b> ${esc(VALUE)}</p>`;
 /** A section's label: an index in brackets and its name in mono capitals, then a hairline to the edge. */
 const label = (_n, name) => `<p class="x-k"><span>${esc(name)}</span></p>`;
-export { APP_NOTE, CLOSE, reel };
+export { CLOSE, reel };
 
 /** What every piece of real-world footage says under it: it was generated for the site, and shows no customer
  *  (RULES.md: nothing untrue on a customer surface). */
@@ -38,25 +38,6 @@ export const HERO = {
   line: "Tell us what your business is missing, in your own words. Hubricon's AI engineer ties into what you already run on, finds the gaps you didn't name, and builds what your business needs.",
   footage: "Footage generated for this site. Not a customer of ours.",
 };
-/** The statement that fills in as it is read: the problem, in the owner's week, then the answer. */
-export const STATEMENT = [
-  "Your business runs on software built for someone else.", "And on the work it leaves you doing by hand.",
-  "The report rebuilt every Monday.", "The step that lives in one person's head.", "The check nobody has time for.",
-  "Hubricon builds what's missing, inside your business.",
-];
-/** The offer in three steps, in the order the engineer works. */
-export const OFFER_STEPS = [
-  { n: "01", name: "You name the gaps", line: "What your business is missing, in your own words. That list is where it starts.", reel: "app-gaps", film: "app-gaps" },
-  { n: "02", name: "It ties in", line: "It reads the files and exports you already keep, maps the business, and finds the gaps you didn't name.", reel: "app-tiein", film: "app-tiein" },
-  { n: "03", name: "It builds", line: "What your business needs, built into it, on your own data. You keep what works.", reel: "app-build", film: "app-build" },
-];
-/** How it works, as chapters, each beside its footage. */
-export const CHAPTERS = () => [
-  ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
-  ["app-tiein", "Tie in.", "It reads the files and exports you already keep: spreadsheets, invoices, supplier bills. It maps the business as one connected picture and finds the gaps you didn't name."],
-  ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["app-map", "Measure.", "Everything it built for you is in Build, in your words, with the day you kept it, and checked on your own numbers. What it built is counted on your own numbers."],
-];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */
 export const ALONGSIDE = {
@@ -139,12 +120,6 @@ export const FEATURED = [
   { tab: "Hermes", k: "Hermes", title: "Ask your business anything, from the AI you already use.", href: "/hermes", photo: "ask" },
   { tab: "Careers", k: "Careers", title: "We're hiring callers.", href: "/careers", photo: "hiring" },
 ];
-/** What owners say is missing: invented examples of the kind of gap an owner names, said to be. */
-export const ASKED = [
-  "I keep a spreadsheet of who hasn't ordered lately.", "I chase late invoices by phone on Fridays.", "Suppliers raise prices and I find out at month end.",
-  "Two big accounts stretch me to sixty days.", "Some customers are still on last year's prices.", "I don't know who should be buying our new line.",
-  "Every Monday I rebuild the same report.", "Nobody knows what's in the back until someone counts.",
-];
 const STAR = '<svg class="x-star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 0v100M0 50h100M15 15l70 70M85 15l-70 70" stroke="currentColor" stroke-width="1.6" fill="none"/></svg>';
 function slide(f, i) {
   const head = `<p class="x-slide-k">${esc(f.k)}</p><h2 class="x-slide-h">${esc(f.title)} <span class="x-ne" aria-hidden="true">↗</span></h2>`;
@@ -190,25 +165,6 @@ function imageBand() {
     <p class="x-mono">Poneglyph</p>
     <p class="x-imgband-h">One map of your business. Every account, item, price, order, invoice, payment and supplier bill, connected.</p>
     <p class="x-film-note x-imgband-note">${esc(FILM_NOTE)}</p>
-  </div>
-</section>`;
-}
-function marquee() {
-  const row = ASKED.map((q) => `<li>${esc(q)}</li>`).join("");
-  return `
-<section class="x-band x-marq-band" id="asked" aria-labelledby="asked-h">
-  <div class="wrap">${label("05", "Your words")}<h2 id="asked-h" class="x-h2">Say what's missing, your way.</h2><p class="x-small">Invented examples of the gaps an owner names. Yours start the list.</p></div>
-  <div class="x-marq" aria-hidden="true"><ul>${row}</ul><ul>${row}</ul></div>
-  <ul class="x-sr">${row}</ul>
-</section>`;
-}
-function statement() {
-  const words = STATEMENT.map((s, i) => `<span class="x-st-s${i === STATEMENT.length - 1 ? " x-st-last" : ""}">${s.split(" ").map((w) => `<span class="x-w">${esc(w)}</span>`).join(" ")}</span>`).join(" ");
-  return `
-<section class="x-band x-statement" id="statement" aria-label="The problem">
-  <div class="wrap">
-    ${label("01", "The problem")}
-    <p class="x-st" data-fill-words>${words}</p>
   </div>
 </section>`;
 }
@@ -313,31 +269,26 @@ export function homeBlocks7() {
 
 /* ------------------------------------------------------------------------------------------------ /hubris ---- */
 /** The engine's own page (2026-12-21, the founder: "Do the same for Foundry"): the name large with its line beside it, the
- *  whole system in one drawing, the model it stands on, who it is for as an index, and the signed-in product in six
- *  films. The drawings are made by scripts/platform-art/product_pages.py. */
+ *  whole system in one drawing, the model it stands on, who it is for as an index, and what an owner sees in six lines.
+ *  The films and the working piece that stood here showed ready-made lists and came off 2026-12-31 (docs/history/DECISIONS.md). The drawings are made by scripts/platform-art/product_pages.py. */
 export const ENGINE = [
-  ["app-gaps", "Your words", "What you said was missing", "A list built from something you said, on the call or in the app, keeps your words on it."],
-  ["app-tiein", "Your files", "Ties in", "It reads the exports and spreadsheets you have, and asks when it can't tell which column is which."],
-  ["app-finds", "What it found", "Finds more", "What you didn't name is shown to you first. Nothing is kept until you say so."],
-  ["app-build", "What it built", "Builds", "Lists you keep, and quotes, packing lists and reports ready to print, built on your own data and around how you run."],
-  ["app-today", "Your morning", "Shows you today", "What needs you is at the top. Every list you kept is worked out again on every file you send."],
-  ["app-map", "Your business, mapped", "Shows where it came from", "Open any customer, item or order and follow it down to the lines of your own file."],
+  ["Your words", "What you said was missing", "A list built from something you said, on the call or in the app, keeps your words on it."],
+  ["Your files", "Ties in", "It reads the exports and spreadsheets you have, and asks when it can't tell which column is which."],
+  ["What it found", "Finds more", "What you didn't name is shown to you first. Nothing is kept until you say so."],
+  ["What it built", "Builds", "Lists you keep, and quotes, packing lists and reports ready to print, built on your own data and around how you run."],
+  ["Your morning", "Shows you today", "What needs you is at the top. Every list you kept is worked out again on every file you send."],
+  ["Your business, mapped", "Shows where it came from", "Open any customer, item or order and follow it down to the lines of your own file."],
 ];
 const WHERE = { Manufacturing: "manufacturers", "Wholesale and distribution": "wholesalers", Warehousing: "wholesalers", Makers: "makers" };
 function hubrisMain(offer) {
   return `
 <div class="sys pu">
-<nav class="sys-sub" aria-label="Hubris"><a href="#engine">The engine</a><a href="#said">Try it</a><a href="#model">What it builds on</a><a href="#for">Who it is for</a><a href="#screens">What you see</a></nav>
+<nav class="sys-sub" aria-label="Hubris"><a href="#engine">The engine</a><a href="#model">What it builds on</a><a href="#for">Who it is for</a><a href="#screens">What you see</a></nav>
 <section class="pu-hero pa-in" id="top" aria-labelledby="headline">
   <h1 id="headline">Hubris</h1>
   <p>The engine that builds what your business is missing</p>
 </section>
 <section class="pu-fig pa-in" id="engine" aria-label="The whole system in one drawing"><div tabindex="0">${drawn("hubris-engine.svg")}</div></section>
-<section class="pu-said pa-in" id="said" aria-labelledby="said-h">
-  <h2 id="said-h">Say what's missing. See it built.</h2>
-  <p>Pick a sentence. What comes back is what Hubris built from it, on one invented company's own files.</p>
-  ${drawn("live-built.html")}
-</section>
 <section class="pu-model pa-in" id="model" aria-labelledby="model-h">
   <h2 id="model-h">Hubris builds. Poneglyph is the map it builds on.</h2>
   <div class="pu-two"><div class="pu-plate"><span aria-hidden="true">Poneglyph</span>${drawn("hubris-layers.svg")}</div>
@@ -350,10 +301,9 @@ function hubrisMain(offer) {
 </section>
 <section class="pu-screens pa-in" id="screens" aria-labelledby="screens-h">
   <h2 id="screens-h">One engineer. Your whole operation.</h2>
-  <ul>${ENGINE.map(([r, k, t, d]) => `
-    <li><p class="pu-k">${esc(k)}</p>${reel(r, `The signed-in product: ${t}`)}<h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}
+  <ul>${ENGINE.map(([k, t, d]) => `
+    <li><p class="pu-k">${esc(k)}</p><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}
   </ul>
-  <p class="x-small">${esc(APP_NOTE)}</p>
 </section>
 </div>
 ${closeBlocks(VALUE)}`;

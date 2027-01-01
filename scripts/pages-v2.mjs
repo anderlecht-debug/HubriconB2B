@@ -15,7 +15,7 @@
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
-import { APP_NOTE, ARROW, CALL, closeBlocks, drawn, esc, reel } from "./site-blocks.mjs";
+import { ARROW, CALL, closeBlocks, drawn, esc } from "./site-blocks.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON } from "./fixtures/henderson/make.mjs";
@@ -172,6 +172,9 @@ const faqOf = (head, qs, open) => `
   <div>${folds(qs, open)}</div>
 </section>`;
 
+/** A photo of the trade (assets/photos/SOURCES.md), decoration beside the words. */
+const photo = (name) => `<img src="/assets/photos/${name}.jpg" alt="" width="1400" height="900" loading="lazy" decoding="async">`;
+
 export function offerBlocks() {
   const offer = json("data/offer.json"), [first, ...rest] = STACK();
   return {
@@ -182,7 +185,7 @@ ${heroOf("offer-h", OFFER.head, OFFER.line, "offer")}
 <section class="lk-band pa-in" id="included" aria-labelledby="included-h">
   <h2 id="included-h">What you get</h2>
   <div class="lk-lead"><div><h3>${esc(first[0])}</h3><p>${esc(first[1])}</p></div>
-    <figure>${reel("app-today", "The signed-in product: what needs you this morning")}<figcaption>${esc(APP_NOTE)}</figcaption></figure></div>
+    <figure>${photo("fabrication")}</figure></div>
   ${cardsOf(rest, "lk-four")}
 </section>
 <section class="lk-band pa-in" id="months" aria-labelledby="months-h">
@@ -202,12 +205,12 @@ export const HOW = {
   head: "How your engineer gets to work.",
   line: "It starts from what you say is missing, and ties into what you already run on.",
 };
-/** From the demo to what you keep: the film of the product beside each step, its name and its line. Each says only what
+/** From the demo to what you keep: a photo beside each step, its name and its line. Each says only what
  *  is built. The last is the working piece of Hermes (scripts/platform-art/live.mjs). */
 export const HOW_STEPS = [
-  ["app-gaps", "The demo, with our team", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
-  ["app-map", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
-  ["app-build", "It builds what's missing", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
+  ["team", "The demo, with our team", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
+  ["map", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
+  ["checked", "It builds what's missing", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["answers", "You ask for more, in your own words", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
 export function howFaq(offer = json("data/offer.json")) {
@@ -221,14 +224,14 @@ export function howFaq(offer = json("data/offer.json")) {
 }
 export function howBlocks() {
   const offer = json("data/offer.json");
-  const show = (film, t) => film === "answers" ? drawn("live-answers.html") : `<figure>${reel(film, `The signed-in product: ${t}`)}<figcaption>${esc(APP_NOTE)}</figcaption></figure>`;
+  const show = (film) => film === "answers" ? drawn("live-answers.html") : `<figure>${photo(film)}</figure>`;
   return {
     "how-main": `
 <div class="sys lk">
 ${jump("How it works", [["steps", "From the demo on"], ["never", "What it never does"], ["faq", "Before you book"]])}
 ${heroOf("hw-h", HOW.head, HOW.line, "how-hero")}
 <section class="lk-steps pa-in" id="steps" aria-label="From the demo to what you're missing, built">${HOW_STEPS.map(([film, t, w]) => `
-  <div class="lk-step"><div><h2>${esc(t)}</h2><p>${esc(w)}</p></div>${show(film, t)}</div>`).join("")}
+  <div class="lk-step"><div><h2>${esc(t)}</h2><p>${esc(w)}</p></div>${show(film)}</div>`).join("")}
 </section>
 <section class="lk-say pa-in" aria-label="What the engineer is"><p>${esc(HOME.fde)}</p><a class="pu-link" href="/hubris">Meet Hubris ${ARROW}</a></section>
 ${neverOf()}

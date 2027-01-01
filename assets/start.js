@@ -204,6 +204,7 @@ function drawFound() {
   loadTree().then(([{ treeFrom }, { drawTapestry }]) => {
     if (invoice !== f) return;   // a newer file was dropped meanwhile
     const tree = treeFrom({ rows, setup: { business: sample ? "Henderson Supply" : "Your accounts" }, files: { invoices: f.name } });
+    for (const x of tree.accounts) Object.assign(x, { state: "healthy", missed: 0 });   // who stopped or slowed is nothing we tell an owner (docs/foundation/COMPANY.md)
     const phone = innerWidth <= 640;
     $("found-tree").innerHTML = drawTapestry(tree, { level: "far", width: phone ? 390 : 1120, height: phone ? 500 : 640, phone,
       names: [], most: phone ? 4 : 8, flat: true, crest: false, bought: true, gap: phone ? 5 : 7, ground: phone ? 0.88 : 0.8 });

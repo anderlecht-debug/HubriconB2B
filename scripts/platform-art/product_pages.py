@@ -108,10 +108,9 @@ CAN = [
     ("M20 8v4M9 22h4M27 22h4M12 14l3 3M28 14l-3 3M8 30h24M13 30a7 7 0 0 1 14 0", "Checks the lists you keep on your own files each morning, and can put back the one before", "/how-it-works", "Your lists"),
 ]
 FITS = [("Hubris, the engine", "/hubris"), ("Poneglyph, the map", "/poneglyph"), ("Hermes, the connector", "/hermes"), ("How it works", "/how-it-works"), ("Your data", "/your-data"), ("Who we serve", "/who-we-serve")]
-TILES = [("shop", "Customers gone quiet"), ("sheets", "Late invoices"), ("notes", "Slow payers"), ("coins", "Prices left behind"), ("truck", "Supplier rises"), ("rack", "Biggest customers"), ("gear", "Customers just opened"), ("crates", "Items never bought")]
 
 write('argo', "Argo is how a change to Hubricon reaches your business: a saved set of lists is run again on invented businesses before a change goes out, and a change that would move what they show is held until it is checked.", f'''<main class="x-light sys pa">
-<nav class="sys-sub" aria-label="Argo"><a href="#can">What it does</a><a href="#why">Why it matters</a><a href="#check">See it hold one</a><a href="#fits">Where it fits</a><a href="#runs">What runs again</a></nav>
+<nav class="sys-sub" aria-label="Argo"><a href="#can">What it does</a><a href="#why">Why it matters</a><a href="#fits">Where it fits</a></nav>
 
 <section class="pa-hero pa-in" id="top" aria-labelledby="pa-h">
   <div>
@@ -146,20 +145,9 @@ write('argo', "Argo is how a change to Hubricon reaches your business: a saved s
   </div>
 </section>
 
-<section class="pa-say pa-in" id="check" aria-labelledby="pa-check-h">
-  <h2 id="pa-check-h">Try to break it</h2>
-  <p>Two changes to one shared rule. One says the same thing a shorter way. One moves a number. Argo ran both.</p>
-  {LIVE("checked")}
-</section>
-
 <section class="pa-fits pa-in" id="fits" aria-labelledby="pa-fits-h">
   <h2 id="pa-fits-h">Where Argo fits</h2>
   <ul class="sys-links">{''.join(f'<li><a href="{h}">{t} {ARROW}</a></li>' for t, h in FITS)}</ul>
-</section>
-
-<section class="pa-tiles" id="runs" aria-labelledby="pa-tiles-h">
-  <h2 id="pa-tiles-h" class="pa-in">What runs again before every change</h2>
-  <ul tabindex="0" aria-label="Lists that are run again">{''.join(f'<li>{D.tile(a)}<span>{t}</span></li>' for a, t in TILES)}</ul>
 </section>
 
 {close("argo")}</main>
@@ -194,7 +182,7 @@ write('hermes', "Hermes connects the AI assistant you already use to your busine
 </section>
 
 <section class="ph-rows" aria-label="How Hermes works">
-{row("link", "A link that is yours alone", ["You make it in your settings and paste it into your assistant. It reads your business and no other.", "Making a new link turns the old one off."], D.link())}{row("answers", "It reads what Hubris knows", ["Your map, your lists and what each shows on your latest files.", "It answers from your own files, the same numbers you see when you sign in."], LIVE("answers"), "ph-live")}{row("drafts", "It keeps what you say yes to", ["When you agree, it can keep a list on your Today or take one off.", "Being built: drafts inside Hubricon. A note to a customer, a price change, an order to a supplier, each waiting for you."], D.drafts())}</section>
+{row("link", "A link that is yours alone", ["You make it in your settings and paste it into your assistant. It reads your business and no other.", "Making a new link turns the old one off."], D.link())}{row("answers", "It reads what Hubris knows", ["Your map, your lists and what each shows on your latest files.", "It answers from your own files, the same numbers you see when you sign in."], LIVE("answers"), "ph-live")}</section>
 
 <section class="ph-quote" aria-label="What it does not do">
   <div><p>It sends nothing. What goes out is yours to send.</p><span>What it reads goes to the assistant you connected, and so to its maker. <a href="/your-data">Your data</a></span></div>
@@ -222,7 +210,7 @@ write('platform', "Hubricon&#39;s platform: Hubris builds what your software lea
   <div><p>Four systems, shared by every business we serve. What they build for you is yours.</p></div>
 </section>
 <nav class="lk-jobs pa-in" aria-label="The four systems"><ul>{''.join(f'<li><a href="#{s}"><b>{n}</b><span>{d}</span></a></li>' for s, n, d in JOBS)}</ul></nav>
-{system("hubris", "Hubris", "The engine that builds what your business is missing", "Say what is missing in your own words. Hubris builds it on your own files, and you keep what works.", LIVE("built"), True)}
+{system("hubris", "Hubris", "The engine that builds what your business is missing", "Say what is missing in your own words. Hubris builds it on your own files, and you keep what works.", '<div class="lk-art"><img src="/assets/photos/process.jpg" alt="" width="1400" height="900" loading="lazy" decoding="async"></div>')}
 {system("poneglyph", "Poneglyph", "The map of your business that Hubris builds on", "Your customers, items, orders, prices, payments, suppliers and bills, read from your own files and joined. Open any of them and follow it down to the line it came from.", '<div class="lk-art is-tint">' + D.layers() + '</div>')}
 {system("argo", "Argo", "Every change checked before it reaches you", "Before a change to the shared parts goes out, a saved set of lists runs again on invented businesses. A change that would move what they show is held. Each morning Argo checks the lists you keep on your own files.", '<div class="lk-art"><img src="/assets/platform/argo-ribbon.jpg" alt="" width="1760" height="660" loading="lazy" decoding="async"></div>')}
 {system("hermes", "Hermes", "The AI you already use, connected to your business", "Connect it with a link that is yours alone and ask in your own words. It reads your business and no other, and it sends nothing.", LIVE("answers"))}

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
-import { APP_NOTE, CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, OFFER_STEPS, ENGINE, QUESTIONS, SERVED, SOFTWARE, STATEMENT } from "./pages-home.mjs";
+import { CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, ENGINE, QUESTIONS, SERVED, SOFTWARE } from "./pages-home.mjs";
 import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -91,17 +91,16 @@ test("the slideshow under the hero: a photo and one line each, the way the refer
   assert.doesNotMatch(f, /class="btn/, "no second button style");
 });
 
-test("the engine's page: its name and line, the whole system in one drawing, the model, who it is for, six films", () => {
+test("the engine's page: its name and line, the whole system in one drawing, the model, who it is for, what an owner sees", () => {
   const m = main("hubris.html"), t = text(m);
   assert.match(read("hubris.html"), /<title>Hubricon\.com<\/title>/);
   assert.ok(PAGES.some((x) => x.file === "hubris.html"));
   assert.match(m, /<h1[^>]*>Hubris<\/h1>/);
   assert.ok(t.includes(FDE));
-  assert.deepEqual([...m.matchAll(/<section class="pu-[^"]*" id="([a-z]+)"/g)].map((x) => x[1]), ["top", "engine", "said", "model", "for", "screens"]);
+  assert.deepEqual([...m.matchAll(/<section class="pu-[^"]*" id="([a-z]+)"/g)].map((x) => x[1]), ["top", "engine", "model", "for", "screens"]);
   assert.match(m, /<svg class="pu-art"[^>]*role="img" aria-label="Hubris: /, "the drawing says what it shows");
-  assert.equal((m.match(/<video /g) || []).length, ENGINE.length);
-  for (const [, , title, line] of ENGINE) assert.ok(t.includes(title) && t.includes(line), title);
-  assert.ok(t.includes(APP_NOTE), "the films say what they are");
+  assert.equal(ENGINE.length, 6);
+  for (const [, title, line] of ENGINE) assert.ok(t.includes(title) && t.includes(line), title);
   assert.match(m, /<a class="x-block x-block-go" href="\/book" data-cta="close">/);
   assert.doesNotMatch(t, /\bvideos?\b(?! )|\bvoice\b|guarantee|risk-free|free trial/i);
 });
@@ -114,9 +113,9 @@ test("the systems' pages: each drawn in line or glass with no invented figure on
     assert.match(m, /class="x-close" id="close"/, file);
     for (const [, label] of m.matchAll(/<text[^>]*>([^<]*)<\/text>/g)) assert.doesNotMatch(label, /\d/, `${file}: "${label}" reads as a figure`);
   }
-  // the morning check and putting a list back are built (docs/build/ARGO.md, steps two to four); drafts are not
+  // the morning check and putting a list back are built (docs/build/ARGO.md, steps two to four)
   assert.match(text(main("argo.html")), /Checks the lists you keep on your own files each morning/);
-  assert.match(text(main("hermes.html")), /Being built: drafts inside Hubricon/, "what is not built yet says so");
+  assert.doesNotMatch(text(main("hermes.html")), /Being built|draft/i, "nothing is promised ahead of being built, and nothing writes to an owner's customers");
 });
 
 test("the close is two blocks side by side: Book a demo, saying what the demo shows, then Start building", () => {
@@ -138,7 +137,7 @@ test("the home page says what it needs to and no more", () => {
 
 test("the footage is ours, small, and labelled; it plays only on screen and never against a request for less motion", () => {
   const used = new Set([...PAGES.map((p) => read(p.file)).join(" ").matchAll(/\/assets\/broll\/([a-z-]+)\.mp4/g)].map(([, n]) => n));
-  assert.ok(used.size >= 6);
+  assert.deepEqual([...used].sort(), ["aisle", "machining"], "a film of the software goes back up with the test that it shows the software as it is");
   for (const n of used) {
     assert.ok(exists(`assets/broll/${n}.jpg`), `${n} has a poster`);
     assert.ok(statSync(new URL(`assets/broll/${n}.mp4`, root)).size < 1.5e6, `${n} is under 1.5 MB`);

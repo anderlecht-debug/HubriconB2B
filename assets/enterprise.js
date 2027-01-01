@@ -122,7 +122,7 @@ for (const box of document.querySelectorAll("[data-lv]")) {
   const tabs = [...box.querySelectorAll('[role="tab"]')], panes = [...box.querySelectorAll('[role="tabpanel"]')];
   const joins = [...box.querySelectorAll("[data-a]")], walk = box.querySelector("[data-walk]");
   let timer = 0;
-  panes.forEach((p) => p.querySelectorAll(".lv-props > div, .lv-rows li, tbody tr").forEach((x, i) => x.style.setProperty("--i", Math.min(i, 14))));
+  panes.forEach((p) => p.querySelectorAll(".lv-props > div, tbody tr").forEach((x, i) => x.style.setProperty("--i", Math.min(i, 14))));
   const open = (i) => {
     tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(j === i)); t.tabIndex = j === i ? 0 : -1; t.classList.remove("is-near"); });
     panes.forEach((p, j) => p.classList.toggle("is-on", j === i));
@@ -141,14 +141,8 @@ for (const box of document.querySelectorAll("[data-lv]")) {
     const to = (i + d + tabs.length) % tabs.length; open(to); tabs[to].focus();
   });
   box.addEventListener("click", (e) => {
-    const link = e.target.closest("[data-to]"), keep = e.target.closest("[data-keep]");
+    const link = e.target.closest("[data-to]");
     if (link) { stop(); const i = Number(link.dataset.to); open(i); tabs[i].focus({ preventScroll: true }); }
-    if (keep) {
-      const on = keep.getAttribute("aria-pressed") !== "true", kept = box.querySelector("[data-kept]");
-      keep.setAttribute("aria-pressed", String(on)); keep.firstElementChild.textContent = on ? "On your Today" : "Keep it";
-      const names = [...box.querySelectorAll('[data-keep][aria-pressed="true"]')].map((k) => Object.assign(document.createElement("em"), { textContent: k.dataset.keep }));
-      kept.replaceChildren(...(names.length ? names : [kept.dataset.none]));
-    }
   });
   if (walk) {
     const way = walk.dataset.walk.split(",").map(Number);

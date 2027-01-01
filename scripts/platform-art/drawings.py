@@ -226,8 +226,8 @@ def engine():
     d.add(f'<rect x="192" y="{y + 46}" width="996" height="19" fill="#fff" stroke="{INK}" stroke-width=".9"/><text x="690" y="{y + 59.5}" text-anchor="middle" font-size="11.5" fill="{BLUE}">YOUR FILES, READ AND JOINED</text>')
     d.add(f'<rect x="582" y="586" width="216" height="36" fill="#fff" stroke="{INK}"/><text x="690" y="611" text-anchor="middle" font-size="21" {MONO} fill="{BLUE}">PONEGLYPH</text>')
     # what feeds it
-    cols = [(210, "YOUR FILES", ["INVOICES", "PAYMENTS", "BILLS", "STOCK", "ORDERS", "MORE"]), (530, "WHAT IT WATCHES", ["GONE QUIET", "PAID LATE", "OLD PRICES", "COSTS UP", "RUNNING LOW", "MORE"]),
-            (850, "ITS CHECKS", ["TRACED", "MATCHED", "RUN AGAIN", "HELD", "LOGGED", "MORE"]), (1170, "WHAT YOU LOG", ["QUOTES", "JOBS", "PRICES", "MATERIALS", "NOTES", "MORE"])]
+    cols = [(290, "YOUR FILES", ["INVOICES", "PAYMENTS", "BILLS", "STOCK", "ORDERS", "MORE"]), 
+            (690, "ITS CHECKS", ["TRACED", "MATCHED", "RUN AGAIN", "HELD", "LOGGED", "MORE"]), (1090, "WHAT YOU LOG", ["QUOTES", "JOBS", "PRICES", "MATERIALS", "NOTES", "MORE"])]
     for cx, name, rows in cols:
         near = 690 + (cx - 690) * .78
         wires(d, spread(near, 150, 7), 672, spread(cx, 190, 7), 700)
@@ -244,7 +244,7 @@ def engine():
         yy = y + 40 + i * 30
         d.add(f'<path d="M{x + 14} {yy}h194" stroke="#c9cfe0" stroke-width=".8"/><text x="{x + 14}" y="{yy + 19}" font-size="12" fill="{INK}">{a}</text><text x="{x + 66}" y="{yy + 19}" font-size="12" fill="{INK}">{b}</text>'
               f'<rect x="{x + 114}" y="{yy + 6}" width="94" height="19" rx="9.5" fill="{TINT}"/><text x="{x + 161}" y="{yy + 19}" text-anchor="middle" font-size="11" fill="{INK}">{c}</text>')
-    return d.svg("Hubris: you and your engineer at the top, the lists you keep, what is being built and your own AI under you, the map of your business in the middle, and your files, what it watches, its checks and what you log below", "pu-art",
+    return d.svg("Hubris: you and your engineer at the top, the lists you keep, what is being built and your own AI under you, the map of your business in the middle, and your files, its checks and what you log below", "pu-art",
                  '<linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#cfddfb"/><stop offset="1" stop-color="#fff"/></linearGradient>')
 
 
@@ -291,30 +291,6 @@ def link():
     x, y = t.p(0, 5.4, -.4)
     d.add(f'<path d="M420 300C500 300 470 {y:.0f} {x:.0f} {y:.0f}" fill="none" stroke="{BLUE}" stroke-width="1.6"/><circle cx="{x:.0f}" cy="{y:.0f}" r="4" fill="{BLUE}"/><circle cx="420" cy="300" r="4" fill="{BLUE}"/>')
     d.tag(210, 206, "YOUR ASSISTANT", 200)
-    window(d, 80, 236, 340, 168, [(True, "Who stopped buying this month?"), (False, "")])
+    window(d, 80, 236, 340, 168, [(True, "What are my last five orders?"), (False, "")])
     d.pill(484, 316, "Your link", "#fff", INK, 13, INK)
     return d.svg("Your own assistant, joined to your business by one link")
-
-
-def drafts():
-    d = Iso(1000, 560)
-    for i, (n, sub) in enumerate((("NOTE", "To a customer"), ("PRICE", "A change"), ("ORDER", "To a supplier"))):
-        x = 110 + i * 270
-        d.add(f'<rect x="{x}" y="130" width="240" height="300" rx="6" fill="#fff" stroke="{INK}"/><text x="{x + 20}" y="166" font-size="17" {MONO} fill="{INK}">{n}</text><text x="{x + 20}" y="190" font-size="14" fill="#5a5d6b">{sub}</text>')
-        for j in range(6):
-            d.add(f'<path d="M{x + 20} {226 + j * 20}h{(200, 180, 192, 150, 200, 96)[j]}" stroke="{INK}" stroke-width=".9" opacity=".55"/>')
-        d.pill(x + 56, 398, "Draft", TINT, INK, 13)
-    d.tag(500, 78, "BEING BUILT", 160)
-    return d.svg("Being built: three drafts, a note, a price change and an order, waiting for you")
-
-
-def tile(name):
-    """One dark tile: a thing in white line over rings, for the row on /argo."""
-    d = Iso(200, 196, 100, 118, 27)
-    for r in (34, 58, 82, 106, 130):
-        d.add(f'<circle cx="100" cy="122" r="{r}" fill="none" stroke="#4a4e5c" stroke-width=".8"/>')
-    getattr(d, name)(0, 0)
-    s = d.svg("", "pa-tile-svg").replace(' role="img" aria-label=""', ' aria-hidden="true"')
-    for a, b in ((INK, "#e8ebf5"), (TOP, "#0b0c10"), ("#f1f4fc", "#14161d"), ("#dde4f4", "#1d2029"), (TINT, "#1f2a4d"), ("#2b2d3a", "#8e96ad"), (BLUE, "#7aa5ff")):
-        s = s.replace(f'"{a}"', f'"{b}"')
-    return s
