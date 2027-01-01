@@ -193,6 +193,8 @@
 .ws-card-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); padding: var(--s-3) var(--s-4); border-bottom: 1px solid var(--rule); }
 .ws-scroll { max-height: max(30rem, calc(100vh - 17rem)); overflow: auto; }
 /* a table with more of it past the edge shows its bar without being touched: a Mac hides it, and then a column cut at the side looks like the end */
+/* and a shade along the edge there is more past, which goes as the last of it comes in: seen where no bar is drawn */
+.ws-card .ws-scroll { background: linear-gradient(var(--paper-3) 40%, transparent) top / 100% 32px no-repeat local, linear-gradient(transparent, var(--paper-3) 60%) bottom / 100% 32px no-repeat local, linear-gradient(to right, transparent, var(--paper-3) 60%) right / 32px 100% no-repeat local, linear-gradient(transparent, rgb(10 14 23 / 0.16)) bottom / 100% 12px no-repeat scroll, linear-gradient(to right, transparent, rgb(10 14 23 / 0.16)) right / 12px 100% no-repeat scroll; }
 .ws-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
 .ws-scroll::-webkit-scrollbar-track { background: var(--paper); }
 .ws-scroll::-webkit-scrollbar-thumb { background: var(--ink-4); border: 2px solid var(--paper); border-radius: 5px; }
@@ -2077,6 +2079,11 @@ label.ws-btn, .ob-act > summary.ws-btn { display: inline-flex; align-items: cent
 .ws-table td.om-long { white-space: normal; min-width: 9em; }
 .ws-table.is-wide :is(th, td):not(:first-child) { padding-left: var(--s-2); }
 .ws-table.is-wide :is(th, td):not(:last-child) { padding-right: var(--s-2); }
+.om-ties .ws-table thead th { white-space: normal; }
+.om-older, .om-cols { margin: 0; padding: var(--s-2) var(--s-4); font-size: var(--t-14); color: var(--ink-2); }
+.om-cols { border-top: 1px solid var(--rule); }
+.om-older-d > summary { padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--blue-ink); cursor: pointer; }
+.om-older-d[open] > summary { border-bottom: 1px solid var(--rule); }
 .om-panels .ws-table :is(tbody th, .om-name) { white-space: normal; min-width: 7em; }
 @media (max-width: 700px) {
   /* Today's table drops three columns on a phone; one of the map's that is not stacked keeps every one and scrolls sideways, the first staying narrow */
@@ -3328,6 +3335,17 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-said { display: flex; align-items: center; gap: var(--s-3); margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 /* what was refused stays in sight under the line that says whose software this is, until something is kept */
 .md-said.is-no { position: sticky; z-index: 2; padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-red); border-radius: 3px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); color: var(--ink); font-weight: 500; }
+/* one thing opened from a search, over the software that keeps it */
+.md-one-w:empty { display: none; }
+.md-one h2 { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); overflow-wrap: anywhere; }
+.md-one h2 span { font-weight: var(--regular); font-size: var(--t-14); color: var(--ink-3); }
+.md-one dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--s-3) var(--s-4); margin: 0; padding: var(--s-3) var(--s-4); font-size: var(--t-14); }
+.md-one dt { color: var(--ink-3); } .md-one dd { margin: 0; overflow-wrap: anywhere; }
+.md-one > .md-none { padding: var(--s-3) var(--s-4); }
+/* over whatever page they come back to: what their own AI asked of this window while another was in front of it */
+.md-back { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-2) var(--s-4); border-bottom: 1px solid var(--rule); background: var(--blue-wash); font-size: var(--t-14); }
+.md-back p { margin: 0 var(--s-2) 0 0; }
+.md-back a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .md-warn { margin: 0; padding: var(--s-2) var(--s-3); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); font-size: var(--t-14); }
 .md-box iframe { display: block; width: 100%; min-height: max(480px, calc(100dvh - 186px)); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); }
 .md-stopped { margin: 0; padding: var(--s-6) 0 var(--s-3); font-size: var(--t-16); }
