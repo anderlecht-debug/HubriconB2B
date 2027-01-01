@@ -186,7 +186,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const now = listsFor(c), had = Object.entries(rec.lists?.[t]?.saved ?? {});
       // a name Built now makes another way: the list kept before stays in the check under a name of its own, because an
       // owner who kept it has it still
-      const saved = { ...Object.fromEntries(had.map(([n, o]) => [now[n] && !sameList(now[n], o) ? `${n}, as kept before` : n, o])) };
+      const saved = Object.fromEntries(had.filter(([n, o]) => !now[n] || sameList(now[n], o)));
+      // and one kept from before that stays too: the next takes the next free name
+      for (const [n, o] of had) if (!saved[n]) { let as = `${n}, as kept before`, k = 2; while (saved[as] ?? rec.lists[t].saved[as]) as = `${n}, as kept before ${k++}`; saved[as] = o; }
       for (const [n, o] of Object.entries(now)) saved[n] ??= o;
       lists[t] = { saved, shown: Object.fromEntries(Object.entries(saved).map(([n, o]) => [n, printed(o, c)])) };
     }
