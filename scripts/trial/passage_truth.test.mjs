@@ -118,9 +118,9 @@ for (const key of ["ashgrove", "corvale"]) test(`${key}, with lists on: who came
     // the same customers buy again on the last day there is, so amounts move and few names do
     const later = [head, ...lines.slice(0, 60).map((l, i) => l.replace(/2026-0[56]-\d\d/, "2026-06-13").replace(/,([A-Z]?\d{4,}),/, `,L${i},`))].join("\n") + "\n";
     const { rows } = await check(co, "MADE-UP-later.csv", later);
-    const prices = rows.find((l) => l.name === "Prices left behind");
+    const prices = rows.find((l) => l.name === "Customers this quarter");
     assert.ok(prices.changed > 0, "some stayed on it with another amount");
-    if (key === "corvale") assert.deepEqual([prices.n, prices.on, prices.off], [19, 0, 0], "the same 19 are on it, so none came on");
+    if (key === "corvale") assert.deepEqual([prices.n, prices.on, prices.off], [51, 0, 0], "the same 51 are on it, so none came on");
     const paid = [head, ...lines.slice(0, 40)].join("\n") + "\n";
     await check(co, "MADE-UP-again.csv", paid);
   } finally { co.stop(); }

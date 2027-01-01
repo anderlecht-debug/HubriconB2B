@@ -149,7 +149,7 @@ export const TODAY = [
     },
   },
   {
-    surface: "app", name: "today-price", world: { lists: true }, says: "no cost that went up, bill billed twice or price that looks wrong is raised on Today, in any folder; on a list of theirs the price box takes a price and refuses what isn't one",
+    surface: "app", name: "today-price", world: { lists: true }, says: "no cost that went up, bill billed twice or price that looks wrong is raised on Today, in any folder; no box asks for a price, and a job on a list of theirs is marked done",
     async go({ page, url, world, check, shot }) {
       const { store, id } = world.app, setup = async () => JSON.stringify((await store.inputs(id)).setup);
       await page.goto(`${url}/#home`, { waitUntil: "load" });
@@ -159,15 +159,13 @@ export const TODAY = [
         const ids = (await page.locator("[data-td-of]").evaluateAll((l) => l.map((x) => x.dataset.tdOf))).filter((x) => /^(?:cost_up|billed_twice|far_off|unpaid|quiet|dropped|not_arrived)\./.test(x));
         check(`${f}: none of them is a row, and there is no price worked out to use`, !ids.length && !(await page.locator("[data-td-use], [data-td-typed], [data-td-press]").count()), ids.join(" "));
       }
-      await page.locator('[data-td-folder="list:Prices left behind"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
-      const form = page.locator("[data-tp-right] form").first(), box = form.locator("input:not([type=hidden])").first(), was = await setup();
-      for (const t of ["0", "-5", ""]) { await box.fill(t); await form.getByRole("button", { name: "Keep it" }).click(); await wait(600); check(`"${t}" is not kept`, (await setup()) === was, await page.locator("[data-tp-right]").innerText()); }
-      await shot("refused");
-      await box.fill("43.15"); await form.getByRole("button", { name: "Keep it" }).click();
-      for (let i = 0; i < 40 && (await setup()) === was; i++) await wait(150);
-      check("a price that is one is kept", /43\.15/.test(await setup()), await said(page)); await shot("kept");
+const jobs = async () => JSON.stringify((await store.inputs(id)).setup.entered.job), right = page.locator("[data-tp-right]");
+      check("no box on Today asks for a price", !(await right.locator('input[name="unit_price_usd"]').count()), await right.innerText());
+      await page.locator('[data-td-folder="list:Jobs to finish"]').click(); await page.locator("[data-td-of] [data-td-row]").first().click();
+      const was = await jobs(); await right.locator("form").first().getByRole("button", { name: "Keep it" }).click();
+      for (let i = 0; i < 40 && (await jobs()) === was; i++) await wait(150);
+      check("a job marked done on their list is kept", /"status":"done"/.test(await jobs()), await said(page)); await shot("kept");
     },
-    allow: [/422/], // a price that isn't one is refused, which is what this asks
   },
   {
     surface: "app", name: "today-fits", world: { lists: true }, says: "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Build",

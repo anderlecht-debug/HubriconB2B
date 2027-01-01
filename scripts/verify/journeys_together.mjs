@@ -85,7 +85,7 @@ export const TOGETHER = [
       await page.waitForSelector(APP);
       await sendWatched(page, FILE, await nextFile(url, "invoices"));
       await page.goto(`${url}/#home`, { waitUntil: "load" });
-      await page.locator('[data-td-folder="list:Late on their usual"]').click();
+      await page.locator('[data-td-folder="list:Customers this quarter"]').click();
       await page.locator("[data-td-of] [data-td-row]").first().click();
       const way = page.locator("a:visible", { hasText: "Follow it back to your files" }).first();
       await page.locator("[data-td-row]").first().waitFor();
