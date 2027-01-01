@@ -7,13 +7,12 @@ Setup ends when Today opens (`docs/build/FDE.md`, "The first hour"). This is wha
 
 ## The method
 
-No tour, no video and no tips pointing at buttons. The person does four real jobs on their own business, each worth
+No tour, no video and no tips pointing at buttons. The person does three real jobs on their own business, each worth
 doing anyway, and has used every part of the app they need by the end. One job is asked for at a time.
 
 | Job | They do | They now know | Done when |
 |---|---|---|---|
-| See why a name is on your list | Open a name on one of their lists, today's by name | Every name opens, and shows what it stands on | A name on a list has opened |
-| Say the next thing you do by hand | Say one, in Built | This is how anything new gets built | Hubris has heard it |
+| Say the next thing you do by hand | Say one, in Build | This is how anything new gets built | It is kept in Build, in their words |
 | Look up a customer | Search, their biggest customer suggested | One box searches the whole business | A search brought something back |
 | Write down something only you know | A note on that customer | What they say is kept and comes back | The note is kept |
 
@@ -21,10 +20,13 @@ doing anyway, and has used every part of the app they need by the end. One job i
 - Today carries the one job to do now and its one button. On the page the job is done on, a line under the bar says
   what to press, the cursor is already in the box, and afterwards the line says what they now know and offers the next.
   It takes its own room and covers nothing.
+- Somebody on staff whose Today is empty starts on Your business, where their one job is done: the line stands there from the start, with
+  "Put this away" and no way back to an empty Today. The cursor is left alone.
 - "Put this away" is always there. The menu behind their initial keeps it as "How to use it", which starts it again.
 - **Each person has their own.** Someone the owner adds gets theirs the first time they sign in, with only the jobs their
   role may do (`canOf`): nobody in the business has to train them.
-- A job with nothing to do it on is left out: no list with a name on it, no first job.
+- It teaches the one path: what is missing is said, and their own LLM builds it. The job about a list went on 2026-12-29 with the lists.
+- A job with nothing to do it on is left out: no customer on the map, no note.
 - A setup sitting shows none, since it has no person yet. It begins with their own sign-in.
 - It sends nothing, and uses no AI.
 
@@ -36,7 +38,7 @@ doing anyway, and has used every part of the app they need by the end. One job i
 | Palantir, in the product | Walkthroughs: a side panel of steps that moves the user to the right page and keeps their place [sourced: palantir.com/docs/foundry/walkthroughs/overview, read 2026-12-22] | The line under the bar goes with them, and their place is kept |
 | Superhuman | Taught every customer by a person, then built it in. Checklists, tooltips and nudges "yielded zero impact"; practice by doing worked, and activation on their own went from 40% to 50% [sourced: First Round Review, "Superhuman onboarding playbook", read 2026-12-22] | Doing, not reading; one opinion on what comes first |
 | Nielsen Norman Group | 70 people [count], four phone apps: those shown a tutorial did no better (91% against 94%) and found the tasks harder [sourced: nngroup.com/articles/mobile-tutorials, read 2026-12-22] | No tutorial before the work |
-| Chameleon | Tours of three or four steps are finished by 72% and 74%, of seven or more by 16%; ones a person starts by 67%, ones that open by themselves by 31% [sourced: chameleon.io/blog/mastering-product-tours, read 2026-12-22] | Four jobs, and nothing starts until they press |
+| Chameleon | Tours of three or four steps are finished by 72% and 74%, of seven or more by 16%; ones a person starts by 67%, ones that open by themselves by 31% [sourced: chameleon.io/blog/mastering-product-tours, read 2026-12-22] | Three jobs, and nothing starts until they press |
 
 Where ours differs from Superhuman's: theirs could not be skipped, ours can. An owner who came in to look something up is
 never held at a door. [inference] That may mean fewer finish it; the first clients will show.

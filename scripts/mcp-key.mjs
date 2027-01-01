@@ -50,12 +50,16 @@ export async function revoke(db, ref) {
   return { client: found.client, revoked: Number(data ?? 0) };
 }
 
-/** What Hagen sends the client, as plain text: one line an assistant, no developer lines. */
+/** What Hagen sends the client, as plain text: Claude Code first, then one line an assistant. */
 export function message({ client, steps }) {
   return [
     `Your Hubricon connector${client.company_name ? ` for ${client.company_name}` : ""}: your own AI assistant can now build on your business as Hubricon holds it, from your own files.`,
     "",
-    "Add it as a custom connector, with the link:",
+    "In Claude Code, paste this in a terminal, once:",
+    `  ${steps.code.add}`,
+    `Then check it (it should say Connected): ${steps.code.check}`,
+    "",
+    "Or add it as a custom connector, with the link:",
     `  Claude: ${steps.claude}`,
     `  ChatGPT: ${steps.chatgpt}`,
     `  Gemini: ${steps.gemini}`,

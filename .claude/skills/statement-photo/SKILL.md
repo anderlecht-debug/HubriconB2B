@@ -7,7 +7,7 @@ description: Turn a client's photo or PDF of a bank statement (texted or emailed
 
 The owners Hubricon calls often cannot find their bank's CSV download. They can take a photo, or
 forward the email the statement came in. This turns that into the file their upload link already
-takes, and proves nothing was lost or misread. Why this exists: `docs/offer/NO_FILE.md`.
+takes, and proves nothing was lost or misread.
 
 Client data never goes into git. Everything here lives under `brands/<code>/` (gitignored).
 
@@ -62,8 +62,6 @@ Each `check:` line (two identical lines) is looked at again on the photo before 
 - Hagen opens the client's upload link (the `/intake?t=` link from their welcome email) and sends
   `<YYYY-MM>.upload.csv` as their bank statement. The server reads it again on arrival
   (`lib/photo_statement.js` `verifyBankStatement`).
-- The call that rests on it follows `docs/agents/INNER_LOOP.md`. Its `rests_on` names the
-  statement month and the photo's page, so the owner can find the line on his own paper.
 
 ## 5. Keep the promise in the Privacy Policy
 

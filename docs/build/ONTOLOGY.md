@@ -68,13 +68,13 @@ The workshop apps and the FDE playbook, especially." (Hagen, 2026) Its method, t
 
 | Part | What it is |
 |---|---|
-| `THINGS` | Fifteen kinds of thing [count]. Ten come from files: customer, item, price, order, order line, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Five are filled by what the owner enters in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet |
-| `LINKS` | Twenty-five links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
-| `ACTIONS` | Fourteen actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
+| `THINGS` | Eighteen kinds of thing [count]. Eleven come from files: customer, item, price, order, order line, return, payment, supplier bill, stock and purchase order stand on the tables of `lib/model.js` (so their properties are the same fields, with type, unit and meaning); supplier is worked out from the bills, purchase orders and stock count. Seven are filled by what is entered in Hubris: agreed price, quote, quote line, job and material, the ones makers need and no file the product reads carries yet; and answer (what a customer said when asked) and correction (a bill or an invoice to put right), both kept from Today (`docs/build/HANDS.md`) |
+| `LINKS` | Thirty links [count], each with the words it reads in both ways ("places" and "placed by"), how many on each side, and what is matched. An item named by its name on a form reaches the item by its code. A price paid is linked to the agreed price for the same customer and item |
+| `ACTIONS` | Twenty actions [count], each on one kind of thing (or any): keep a watch, set what the files cannot say (an edit), add a note, draft a note, draft a price change, draft an order, set an agreed price, log a quote, mark a quote won or lost or put it back to open, log a job, finish a job or put it back to open, keep what a customer said, keep a supplier's bill or an invoice of their own that is wrong, mark that put right, set the price an item sells at, say what became of an order, add a material. Each writes inside Hubricon only or makes a draft. None sends, charges or changes the owner's books; a draft goes only with the owner's tap in the app, as every draft does (FDE.md) |
 | `INTERFACES` | Three shapes several kinds share, as Palantir's interfaces are (`docs/build/SYSTEMS.md`): party (customer, supplier), line (order line, supplier bill, purchase order), deal (agreed price, quote, job). Each kind maps the interface's properties to its own; `asInterface` reads a thing through one, and the connector's `objects` lists every party or every line at once |
 | `ontologyOf(inputs, asOf)` | One business's map: `kinds` and `links` (the shared and its own), `things(kind)`, `get(kind, key)`, `linked(thing, link)` (either way), `walk(start, path)`, `dayOf(kind)` (the day its dates are counted from) and `describe()`, which gives each kind's count and state (live, waiting for a file, ready to fill, entered) and how many pairs each link matches |
 | `checkAction` and `applyAction` | An action checked against the map (who may take it, its guardrail on the thing, its target, every input's type, and every name matched to one of the owner's own), then what it writes: a new thing entered, a property set, or a draft or watch handed to the part that keeps it (`lib/mcp/drafts.js`, `lib/own.js`), with a log line of who did what to which thing on what day. Pure: the caller keeps it |
-| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins. What was logged in Hubris has no file under it, so the one thing of it that moves after (`LOGGED`: the day a job is due) is changed where it is kept, as a thing of the business's own is |
+| Edits | `setup.edits`: what the owner sets on a thing that comes from a file, laid over the file's value, the way Palantir keeps an object's edits beside its backing data. Only what the files cannot know, or a customer list alone says, may be set (`EDITABLE`: a customer's kind and terms, an item's units and supplier, a supplier's lead days), at most 2,000 [count] [sourced: lib/ontology.js MAX_EDITS]; the last edit of each wins. What was logged in Hubris has no file under it, so the one thing of it that moves after (`LOGGED`: the day a job is due) is changed where it is kept, as a thing of the business's own is |
 | The business's own kinds | `setup.kinds`: the kinds of thing one business has and others don't (a machine, a mold, a work center, a truck route), defined for it the way a builder adds an object type to Palantir's Ontology. `checkKind` checks a spec: a name, what it means in the owner's words, typed properties (text, number, date, yes/no, with a unit and choices), the text property that names each one, and links made by a property whose value names a customer, a supplier, an item or another of its own kinds. At most 40 kinds of 40 properties [count] [sourced: lib/ontology.js MAX_OWN_KINDS]. `defineKind` adds one to the setup or changes it in place, and nothing about it is code. `ontologyOf` puts them beside the shared kinds, filled from `setup.entered`, so `things`, `get`, `linked` (both ways), `walk`, `describe`, search, a tool (`checkTool` with `mapShape(setup)`) and the owner's map and pages reach them as they reach a customer. The owner enters one from its kind's page (`checkEntry`: its key free, its values typed, a linked name one of the business's own) and changes everything on one at once, its name too, which goes along to what names it and is noted on it; one taken out waits whole in `setup.taken_out` and can be put back, each logged with who and when. Or the owner fills it from the sheet they already keep, on the same page (`lib/own_sheet.js`): Excel, CSV, JSON or XML; the sheet of a workbook that names the most of the kind, the others named; a column taken only where its heading says the same words, any other left for the owner to say; what would be added, changed, left empty and left out read in full before anything is kept, a line with only a name or that reads like a total waiting for a tick of its own; and the last sheet of a kind taken back out whole, except what was changed by hand since. A yes keeps only what the owner saw. Only a person who sees everything can (`docs/build/ACCESS.md`). A business keeps at most 5,000 things of its own kinds in all [count] [sourced: lib/ontology.js MAX_OWN_THINGS]. The owner sets a kind up themselves on the map (`lib/own_kind.js`, "Add a kind of your own"): from a blank form, or from a sheet they keep, whose headings become the form with what goes in each worked out from its values by the reader that will fill it (a day, a number and what it is counted in, yes or no, a short list, or a customer, supplier, item or kind already on the map). They check it, and the same sheet is then looked at to fill it. They change one the same way: a new name takes what was entered along with it, one taken off keeps its values out of sight and asks first (added again under the same name, they are back), the property that names each one and a type already filled in changes only where every value reads as the new one, and a change that would stop a list the owner keeps, or have it show something else, is refused with that list's name. A kind taken off the map waits in `setup.kinds_off` with all it held and can be put back; a new kind of the same name never writes over it. What the reader is not sure of (a day that reads either way, a word among days, lines that share a name) it says on the form. A property's order is kept in the spec (`order`), since the database keeps names in an order of its own. A spec that no longer checks is left off the map rather than breaking it. Nothing is added to the shared kinds: another business's map never sees them |
 | Purchase orders made in Hubris | `setup.paperwork`: laid beside the purchase order file each time the business is read (`withMade`, `lib/made_orders.js`), so an item's `on_order` counts them and `order_qty` (how many to order now, 0 when it is not running low) goes down with them. How long one counts is in `docs/build/DOCUMENTS.md`, "For a whole list" |
 | The crosswalk | `setup.aliases`: other spellings of a customer, supplier or item ("Anns Diner LLC" for "Ann's Diner"), so a name on a form, a bank line or a second system reaches the one thing the files use |
@@ -84,6 +84,130 @@ a table of its own needs a migration, which is Hagen's yes.
 
 The whole map of Henderson's 7,195 made-up invoice lines takes about 120 ms [count] [measured: one cloud container].
 `lib/ontology.test.mjs` holds it under two seconds.
+
+## What an order is (`lib/orders.js`)
+
+### What a line is (`lib/line_kinds.js`, `lib/line_names.js`)
+
+No name says by itself whether somebody sells it: "Delivery" is a fee at one shop and the whole business at the next. So
+Hubris reads each name first, from what the files show of it, uses that reading, and asks the owner once about the ones it can't be
+sure of. "What are these on your invoices?" is one short list, the most money first: the name, how many invoices it is on, what
+it comes to, and four choices with our reading chosen (something we sell, a fee or freight, money off, a deposit). One press
+keeps them all. The answer is kept in `setup.line_names`, decides everywhere, and is changed on the item's own page. An item is asked
+about by itself, with its own invoices and money: "Belt 3/4 x 20" and "Belt 1/2 x 20" are two. It is kept by its code, or by its
+words where it has none, and holds when a newer file gives it the other. Only a fee or a deposit is one name whatever number stands in
+it ("Deposit on order 48113").
+Later only a name nobody has answered is asked about.
+
+- **It holds nothing back.** Setup doesn't wait for it. Until there is an answer, a figure or a day that rests on a name in doubt
+  says so where it shows, on the customer's page, search, lists, Today, downloads and the connector: "“Bank wire” is read as
+  something you sell, so an invoice for it alone counts as an order." There is one note to a screen, and only where the reading changes a
+  figure on it, so never on past due. Whoever may answer gets the way to. Every row of Today about a customer carries the note their page
+  does (`restsOnThem`), and words written for a customer leave out the day, how often they order and the item till then (`daysWait`,
+  `lib/gap_work.js`). Their own Claude is held to the same (`lib/mcp/drafts.js`).
+- **Only what matters is asked, whatever the quantity:** a name whose other reading would change a customer's last order, how many
+  orders they have, what came back or the best sellers, and that isn't plainly goods. Milk crates billed by the dozen and credited later
+  are asked about the way a deposit billed once is. Billed alone and later credited is the strongest sign.
+- **What is plainly goods is not asked:** an item on a supplier's bill or a stock count, one regularly bought by itself, or a big seller with a size
+  in its name (`ITSELF`, `STAPLE` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
+  real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
+  The note stands only by what rests on that name: how often a customer orders, that item when they stopped buying it, an invoice it is on. Never by money owed or one wrong line.
+- **Only the owner or a manager answers,** for it changes every figure.
+
+Each line of an invoice is one thing, decided once for the whole file and read by everything else:
+
+| The line | What it is | How it is told |
+|---|---|---|
+| Bought | An item or work they sell | An amount above zero, on something that is no charge |
+| Sent back | Goods returned | A quantity below zero, of something they sell, bill or count. Anything else is money off, whatever the quantity |
+| Money off | A discount, a coupon, a credit for no goods. Never "returned" | Money below zero with the quantity above zero, or a name that is no item of theirs |
+| A charge | Freight, a fee, a late fee, a finance charge, tax | Named as one, or small, always one of it and unlike their goods |
+| A deposit | Money down, and the same money used later | Named as one, or billed once and taken off a later bill of goods. Neither end is an order or a return |
+| Nothing | A free sample, a voided line | No amount |
+
+A shop that sells freight, labor or deliveries bills for them again and again, so there they are bought: a charge counts as
+something they sell where it is a real share of their sales, is on most of their bills, or stands alone on many of its own
+(`SOLD`), or where it is on the stock count. A late fee, a finance charge, a restocking fee, a surcharge and tax never are. A customer who
+only ever buys the delivery has ordered it.
+
+An order is an invoice with something bought on it. A return, a credit and a bill of charges alone are things of their own,
+linked to their customer and never an order. Everything that counts orders, says the last one's day, a
+usual gap, who went quiet, who ordered once, an average order, a new customer, who buys an item or at what price reads orders only. Every sum of
+money sold takes in the charges and takes off the returns and the money off, on the day each was written, so a month comes to
+the same by month, by item and by customer. Where that makes a figure look odd beside the orders, the row says so:
+"after $52 returned" or "after $20 credited" [count]. Best sellers, slowest sellers and items not sold leave charges out. One file decides it, so no list decides it for itself.
+
+| The hard case | What it is, and why |
+|---|---|
+| Bought and returned on one invoice | One order, on the day something was bought. It comes to what the invoice does, and `returned_usd` says how much came back |
+| An invoice that comes to zero or less, with something bought on it | An order: they did order that day |
+| Billed again under another number | Two orders. No file says one invoice stands in for the other. Sent again under its own number, it is one |
+| A credit with no invoice number | A credit on its own day, never taken off an order nothing ties it to |
+| A credit or a charge written later on an invoice's own number | Its own paper, on the day it was written. The order keeps its day and its amount |
+| A discount on an invoice | Comes off that invoice and is no return. Alone, it is a credit |
+| A bill with only freight or a fee on it | A bill they owe, and no order: nobody bought anything that day |
+| A restocking fee on a credit | Part of the credit |
+| A quantity of zero | At no charge, a free sample or voided: neither bought nor returned. With an amount above zero, it is bought |
+
+"Who bought" lists hold buyers only: a customer whose only paper in those days is a return is not on them. `scripts/fixtures/returns.mjs`
+puts returns in the invented companies every bench runs on, `lib/charges_company.mjs` makes six shops, whose main line is goods, freight, repairs, labor, delivery or goods on terms, with fees, finance charges,
+money off by the unit, deposits and credits bigger than what is owed, and `lib/orders.test.mjs` sets every
+line, count and day of them beside its own mark. The way QuickBooks sends credit memos (`lib/qbo.js`, lines below zero) is
+checked there with a stand-in file, never a real account.
+
+### How often somebody orders (`lib/rhythm.js`)
+
+One reading, worked out in `rhythmsOf` and used by every screen, search, the lists and the connector. Until 2026-12-30 there were
+three: the customers table took the middle of every gap there is, the tree the last 12, the customer's page and search the last 8. So
+one customer was "Slipping" on one screen and "On time" on the next, and anybody who once had a long gap "Came back" for good.
+
+- **The usual** is the middle of the last 8 gaps between days they ordered on, in whole days. Two invoices on one day are one day. Under
+  4 such days it is not said at all.
+- **No steady pace.** "About every N days" is said only of gaps that are steady: of the last 12, with the 1 in 6 farthest from the
+  middle left out, the rest spread no more than 0.4 on a log scale, or the last 8 alone no more than 0.25 (`steady`, `STEADY`). A customer whose gaps were 37, 77, 1, 10, 10, 22, 7, 26, 26
+  and 4 days has a middle gap of 10 and no habit. Of them every screen says the longest they had gone before and how long it is now, no
+  next order is called due, and they are "No steady pace", never "On time". The same goes for an item they stopped buying (`itemHabit`).
+- **Gone quiet:** over a week past the usual (of one with no steady pace, past the longest they had gone before), and longer than all but 1 in 20 of their own gaps run. **Stopped ordering:** quiet for three times the
+  usual, 60 days or more, and longer than ever before. **Came back:** ordering again after a real break (2.5 times the usual, 30 days or more, and
+  as rare for them) that ended in the last 60 days. Anybody else with a usual is **On time**.
+- Ordering less is no state of its own: on the invented companies it was true of 13% of those it named. [measured] [count]
+- A silence is counted to the files' last day, never to today: an order placed since isn't in them.
+
+`node scripts/trial/rhythm_bench.mjs` (about 30 seconds) sets it beside what each invented customer truly is, on 60 mornings of ten
+companies [measured: rhythm_bench, 2026-12-30] [count]:
+
+| | Now | The table before |
+|---|---|---|
+| "Gone quiet" or "Stopped ordering", and true | 91.8% of 546 | 87.1% of 596 |
+| Those truly leaving that it names | 70.6% | 73.1% |
+| Loyal customers it wrongly names | 1.2% | 2.0% |
+| "Came back", and true | 89.3% of 196 | 27.1% of 236 |
+
+How long a memory is close. For customers who never change their pace every gap is nearest their true one (off by 4.5%, the last 12
+6.5%, the last 8 7.8%); where half of them change it once in a year, the last 8 is (12.1%, 12.7% and 17.0%). That half is an
+assumption, so the last 8 was kept as the one a change harms least. [measured: rhythm_bench] [count]
+
+Where the line between steady and not goes was measured on the same bench, on customers with the same paces: those who keep them, who miss
+one now and then (one gap in nine five times as long), who slow at the end (two in ten three times as long), who order on any day at
+all, and who order a few times for one job and then rest. All but the first are made up for it, not taken from any business. "About every
+N days" is said of [measured: rhythm_bench, 2026-12-30] [count]:
+
+| Gaps may spread | Keeps a pace | Misses one | Slows at the end | Orders on any day | A few for a job, then none |
+|---|---|---|---|---|---|
+| 0.30 | 93.3% | 85.0% | 67.6% | 1.1% | 2.5% |
+| **0.40** | 98.6% | 96.4% | 86.7% | 3.2% | 5.0% |
+| 0.50 | 99.7% | 99.3% | 97.1% | 8.2% | 9.6% |
+
+`scripts/trial/agree.mjs` reads the usual and the state back off every screen, and `lib/agree.test.mjs` fails where two differ.
+
+### What is owed (`lib/owed.js`, `lib/past_due.js`)
+
+What a customer owes is one sum: every invoice still open, bills of charges alone among them, less the credits they have not
+used. Past due is what is left on the ones past their due day, less those same credits, the oldest due first (`past_due_usd`), so it is
+never more than what they owe. Both past due and a wait are counted to the last day the files speak for, never to today (`docs/build/GAPS.md`, "The rules"). An invoice the credits cover is no days past due, and a customer whose credits cover all of
+it is never chased. A credit has no due day. Where the credits come to more than the bills, their page and search say "You owe them" and
+the amount, and "who owes us money" adds up only customers who owe and names the others apart. The page, search, the statement, the past due lists, Today, the downloads
+and the connector all read it from there, and `node scripts/trial/agree.mjs` reads it back off each of them.
 
 ## Tools (`lib/tool.js`, `lib/tool_page.js`)
 
@@ -140,7 +264,7 @@ one. On a list the owner keeps, each card still to do says who has it, and opens
 
 A kind's page has these without asking (`lib/board_views.js`): a kind of the business's own has a board for each short list and
 yes/no it keeps and a calendar for each day; jobs have a board by status and a calendar of what is due; quotes have a board
-with what each column comes to. Keep makes one a list in Built, and Today then shows what is on it, less a job that is done
+with what each column comes to. "Turn it on" makes one a list in Build, and Today then shows what is on it, less a job that is done
 or a quote that is decided.
 
 An owner can also ask for one in their own words. Asking for their machines on a board by stage, or their permits on a
@@ -150,6 +274,9 @@ view shows, and a kind with two days needs one of them named, so what is not pla
 
 What a calculation can say, so a builder never needs code (each was needed by one of the 17 gaps below): [measured] [count]
 
+- the files' last day itself, which `lib/last_day.js` works out for all of `lib/`: the latest day on the lines, except that
+  one dated after tomorrow does not move it. Such an invoice stays a sale and stays owed, is never late, and is left out
+  of the last four weeks, the last year and every trend until its day comes. The owner is told of it while they get started
 - a day counted from the files' last day, or from today for what the business enters by hand (`dayOf(kind)`), in any
   condition: "90 days ago", "today", "in 14 days", [measured] [count]
   or a day of the calendar that moves on with it, "start of this month", "end of next week";
@@ -169,14 +296,52 @@ with its numbers and every bar and slice says its number on hover.
 An item is now anything sold or bought: a material that only appears on supplier bills is an item with its last cost,
 so a bill of materials can reach it.
 
-## The map, drawn (`lib/ontology_page.js`)
+## The business as it runs (`lib/money_map.js`)
 
-Laid out as the object-type screens in the guide: a side list of what the map holds with its counts and where each
-kind stands, a drawing of how the kinds connect (grouped as selling, items, buying, making; a link in use is a solid
-line, one with nothing in it yet is dotted, and each says its pairs on hover), a card for each kind (its count, its
-links and actions, what it means or the file it needs), and one kind's own page with its properties (the one that
-names it marked), its actions and its links. The screen says "Your business, mapped": things, links and actions, in
-plain words.
+Hagen, 2026-12-30: the map was "super underwhelming for its price point". It drew kinds of things and how many. What large
+companies pay for is a map of the things themselves: which supplier, which item, which customer, what runs between them,
+what broke, and all that it touches. So Your business now opens on that.
+
+- **Lanes of names.** Suppliers, items, customers, and a kind only this shop has beside what it is joined to (what their
+  software keeps too), four lanes at most. A lane has room for eight names: those with something wrong first, then those the
+  most money goes through. The rest are one box, so no dollar is left off. Beside suppliers, items and customers, a kind of
+  their own has a lane only from five things up or where something in it is wrong, and never where it says the names beside
+  it over again. A kind is counted there as its own list counts it.
+- **A line is as thick as the money along it** in the 365 days to the last invoice, less what came back. Freight and fees are no goods.
+  One scale holds between two names. What runs to the box of the rest is many lines in one, so it is thin and off the scale.
+- **At rest it is quiet:** what is wrong, the four biggest between two lanes, and the biggest of each name. A name pointed at or
+  pressed shows every line it has.
+- **Red is a line of a list they keep by hand** (`docs/build/GAPS.md`), and nothing else: past the day its own sheet promises, under its
+  own minimum, or finished and never invoiced. It says which in a few words, and the line runs red to who waits for it. No customer,
+  item or supplier is ever red.
+- **Pointed at, a name lights what its own goods run along,** walked name by name to both ends (`on`), never through the box
+  of the rest. **Pressed,** what is wrong with it comes first with its one Build it, then what rests on it: the items bought
+  only from that supplier and how many customers buy them, and who takes the most of an item.
+- **What's missing stands beside it,** as tall as the drawing, and scrolls in its own box. What they said comes first. Pointing at a gap lights whoever it is about (`assets/money-map.js`).
+- **A shop with one sheet has a map too.** The sheet's own columns are read: who each line is for before it, where it stands
+  after it. All 20 invented job boards of `scripts/trial/pile/boards.mjs` draw [measured, 2026-12-30].
+- **A role's hidden figures stay hidden.** With no prices a line is as thick as how often it was sold, and no dollar is said.
+
+`lib/money_map.test.mjs` holds each line, bar and sentence to the raw lines of two invented files, not to the map's own links. It is worked out in
+0.18 seconds on 131,000 invoice lines [measured, on Hagen's Mac]. With nothing joined by name, the drawing of the kinds stands alone.
+
+## The kinds, drawn (`lib/ontology_page.js`)
+
+Under it, "Everything on your map": the drawing of the kinds (Hagen, 2026-12-29: "look for what ontology looks like"). Down the side, every kind with its
+count. In the middle, a box for each kind that holds something and a line for each link in use, with the link's own word
+on it, laid out as work runs: customers on the left, what is sold between, items, then suppliers on the right. The
+business's own kinds stand in the rows below, near what they are joined to. `lineOf` takes the way round that passes over
+the fewest boxes, and each word stands where it covers nothing and no other line runs through it (`lib/ontology_page.test.mjs` measures it). Pointing at a
+box, or at a piece of software, lights what it is joined to (`lightMap` in `assets/owner-app.js`). Pressing one keeps it
+lit, quiets the rest and opens a panel under the drawing: a few of its things by name, its links in words, and the gaps
+about it (`picked`). A box with gaps about it carries a small mark with how many. What the owner's software keeps is on the
+map too, with its counts and links (`lib/built/on_map.js`, `lib/with_built.js`), as far as that person's role allows.
+
+Beside the map by name, or under the kinds where they stand alone: **What's missing**, every gap with Build it, in setup and after it (`missingCard` in
+`lib/onboarding_page.js`; Build shows the same card first). Then **Built on it**, every list and piece of software with the kinds it stands on, and **Not on your map
+yet**, the kinds with nothing in them and whether a file or a form fills them. Below those, what waits for the owner's word,
+then what is worth a look. One kind's own page has its properties (the one that names it marked), its actions and its
+links.
 
 ## One thing's page, search and where it comes from
 
@@ -185,6 +350,7 @@ plain words.
   a table for every linked kind, newest first.
 - **Search** (`lib/ontology_search.js`): one box across everything on the map, by letters and by meaning (below). Words that name a kind narrow to it; an
   item found also brings the suppliers it is bought from and the customers who pay for it, each saying why it came up.
+  A code typed whole is read whole: "WRS-34-20" brings what carries that code, never what holds a 34 and a 20 somewhere.
 - **Where it comes from** (`ont.source`): every thing reads back the lines of the owner's own file it rests on (line
   number, date, who, what, quantity, price, amount), and a thing the owner entered says so with its day. On a thing's
   page this is the "Where this comes from" card, newest line first, so any number on the page can be checked against
@@ -228,7 +394,7 @@ finds nothing, Hubris reads the words once with the AI, inside the business's mo
 A plain question in the search box ("what does Calloway owe", "how much did we sell in October", "who buys gloves",
 "invoice 43517") gets its answer above what the search finds: the figures, how the question was read, the file it came
 from, the lines behind it with each name opening its page, and, where the answer is a list worth keeping, one tap that
-keeps it in Built. No AI service is called. The request to keep one carries the question alone; the list is worked out
+keeps it in Build. No AI service is called. The request to keep one carries the question alone; the list is worked out
 again on the server.
 
 - **Reading.** Trade words become a few ideas (sell, owe, late, price), periods become dates, and names are matched to
@@ -264,6 +430,8 @@ The invoice says "Hex cap screws"; the supplier's bill says "HX CAP SCR", under 
 and numbers, and set beside each other:
 
 - **A number each has and the other lacks makes them two items**: another size, grade or count, however alike the words.
+- **Two codes that differ are two items** when a code is all either name says: "RPE-1" is not short for "RPE-12".
+  One code spelled two ways ("HX-10B", "HX10B") is still one.
 - **Words** meet as the same word, a short form ("SCR", "HYD"), another trade word (the search box's book) or a slip.
   A word each has and the other lacks ("king" beside "queen") counts against them.
 - **Another unit, pack or size to wear** makes them two as well: a quart is not a gallon, an each is not a box.
@@ -328,11 +496,11 @@ names the book leaves out, that is the next step here, inside the business's mon
 
 ## In the owner app (`lib/owner_business.js`)
 
-The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Built. A
+The map is the owner's own, in their app: the tab Your business opens it (`#business`), and so does a card in Build. A
 built list opened keeps Built marked. Every screen is drawn on the server from the owner's own files (`GET /api/owner?business=`)
 and the app only shows it, so nothing about the map lives in the browser.
 
-- **The map** (`#business`): the drawing and cards above, with the top bar's search box across everything on it. With no file yet
+- **The map** (`#business`): the drawing above, with the top bar's search box across everything on it. With no file yet
   it says the map fills from the first file, and shows nothing invented.
 - **One kind** (`#business?thing=customer`): the object explorer's list first, every customer (or item, supplier,
   order) in a table, biggest first by the first dollar column, at most fifty rows, each opening its own page;
@@ -346,11 +514,10 @@ and the app only shows it, so nothing about the map lives in the browser.
   (`docs/build/MEMORY.md`). Drafts and watches are not offered here until the parts that keep them are wired, so no
   button does nothing.
 - **The top of a page** (`lib/thing_top.js`): what answers a phone call in ten seconds, above the full properties and
-  lines. A customer: what they owe and what is past due by invoice, when they last ordered and whether that is late for
-  them, what they usually buy at the price they pay now, what they bought and stopped (3 days or more, then nothing for
-  over twice their usual wait and 45 days at least), and the quotes, jobs and agreed prices still open. An item: price,
-  cost and what is left between, who buys it, who stopped, each cost it has had, who supplies it. A supplier: what went
-  up, what is still to arrive. An order: its lines and whether it is paid. Days are counted to the last day in the
+  lines. A customer: which invoices are not paid yet, when they last ordered,
+  what they buy at the price they pay now, and the quotes, jobs and agreed prices still open. An item: price,
+  cost and what is left between, who buys it, each cost it has had, who supplies it. A supplier: what is still to arrive.
+  None says who is late, who stopped or what went up (`docs/build/GAPS.md`). An order: its lines and whether it is paid. A due day and a wait are both counted to the last day in the
   files, a price `lib/odd.js` calls a slip is never read as what someone pays, what the files don't say is left out, and
   each fact opens its source. It is read on the whole map and drawn through the person's own (`lib/access.js`), in an
   order that never comes from dollars.
@@ -365,8 +532,8 @@ and the app only shows it, so nothing about the map lives in the browser.
 - **A board or a calendar** (`#business?thing=machine&view=board&by=state`, `view=calendar&by=next_service`, with `at` and
   `span` for another month or week): the kind's things moved by hand, "A board and a calendar" above. The buttons that open them are on the
   kind's page once it holds something. A move is `POST { move }`.
-- **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list, a quote as a quote, the whole business as
-  a four-week report, each filled from the map.
+- **On paper** (`docs/build/DOCUMENTS.md`): an order prints as a packing list and a quote as a quote, each filled from
+  the map.
 - **As a spreadsheet** (`docs/build/OUT.md`): every one of a kind, or a view of its fill-in sheet, with every row.
 - **Many edits at once** (`#business?thing=customer&sheet=1`, `lib/bulk_edit.js`, `assets/owner-sheet.js`): every
   customer, item or supplier in one table with a box for what the files cannot say, because a list such as machine
@@ -380,7 +547,12 @@ and the app only shows it, so nothing about the map lives in the browser.
   moment are both kept, and the same box on both is refused to the second.
 - **Are these the same?**: the close calls the pipeline does not join by itself (`lib/resolve.js` proposals: one
   customer or supplier typed two ways, one item under two names or two codes) wait on the map with a yes and
-  a no. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
+  a no. A short name on their own sheets ("Ardmore" in the job book, "Ardmore Flavor & Fragrance" on the invoices;
+  `lib/short_names.js`) that can be one customer or supplier only joins by itself, and the card lists those with a
+  "Not the same" beside each; one that could be several is one question with a press for each and "None of these", and
+  all of them stand on the one screen. A name that more than 8 could be [count] [sourced: lib/short_names.js EITHER] is left
+  as written. It is worked out from the files as they stand, so a second customer of that name
+  in a later file makes a question of it. An item's short name is only asked about, since a size is easily left out. A yes writes the join to `setup.aliases`, so the two are one thing on the map, in every tool and in every kept list after; a no
   goes to `setup.apart` (up to 2,000 [count] [sourced: lib/owner_business.js MAX_APART]) and is not asked again. Both are logged (`join_kept`,
   `join_refused`).
 - **Waiting for your yes**: changes the owner's own AI proposed (`lib/mcp/proposals.js`) come first on the map, each
@@ -515,10 +687,14 @@ The 17 gaps' lists on QuickBooks' messy report, beside the same on clean files (
 Every list on the messy report now reads as it does on clean files. What changed:
 
 1. `lib/importer.js`: Xero's and NetSuite's column names; one business whatever its case, punctuation, "&" or legal
-   suffix (`businessKey`); an invoice exported twice read once (its run of lines repeats one seen before, line for
+   suffix (`businessKey`), but for one name that ends in two kinds of company ("Harper Co" and "Harper Inc"), which the owner
+   is asked about (since 2026-12-23, `keyOfNames`); an invoice exported twice read once (its run of lines repeats one seen before, line for
    line; two of one item on one invoice stay), and a note says how many lines; a code read out of QuickBooks'
-   product name where its Memo/Description column holds the rest.
-2. `lib/bill_import.js`: bills, one supplier however typed. `lib/photo_import.js`: the photo copy. Both moved out of
+   product name where its Memo/Description column holds the rest, and a file with only the code under Item goes by the
+   name under Memo/Description where every line of an item says the same one.
+2. `lib/bill_import.js`: bills, one supplier however typed, each unit cost to the part of a cent the file gives
+   (`lib/unit_cost.js`). A cost kept only to the cent where the line's amount shows it had more says `cost_rounded` on
+   its bill, and no rise is read from it. `lib/photo_import.js`: the photo copy. Both moved out of
    the importer so /start's first screen stays inside its budget of bytes.
 3. `lib/resolve.js`: a bill line with no code joined to its item when its words and sizes are the same ("One item under
    two names", below); a closer call, and a name one letter from a commoner one, offered to the owner, never joined. A yes goes into `setup.aliases`, which `ontologyOf` applies
@@ -534,6 +710,86 @@ Every list on the messy report now reads as it does on clean files. What changed
 
 Run it after a change to an importer, to `lib/resolve.js` or to how the ontology reads its inputs:
 `node scripts/trial/pipeline_bench.mjs` (about 4 minutes [measured: one cloud container]).
+
+## Everything at once (`lib/pile.js`, `scripts/trial/pile_bench.mjs`)
+
+An owner drops in every spreadsheet they have, or a folder of them, and the next screen is the map with all of it on it.
+
+- **What each table is.** `lib/pile.js` takes many files with all their tabs and says of each table: one of the kinds an importer
+  reads (`lib/pile_known.js`), a list of the business's own (`lib/pile_own.js`), the same again, or nothing to keep, and why. The tabs of one
+  workbook that are one table by month are one list. A list is named from its tab, the title over it or its file (`lib/pile_names.js`).
+- **A job board is its Jobs** (`lib/job_board.js`): work for somebody, on its way, whatever it is called and whatever prices stand on
+  it. One with no headings goes by the letters of its columns, a column a stage is a line a job, and "Aug 28" takes its year where all the
+  other days say one. It is never sales, never a bank statement, and never asked for an invoice's date. A shop with a word of
+  its own for its jobs ("Work orders", "Pianos") keeps it.
+- **A stock count's day** comes from its lines, else its title, tab or name. A name with no year ("Count Dec 21") means the last such day
+  before the file was saved, and only within half a year of it [inference]; the file's row says the day and where it came from. A count that also
+  says how few is too few ("Min", "Reorder at") is stock and a list of their own both, so its own least still speaks on Today.
+- **Certain, or asked.** Days that read two ways, two files that differ and two possible names are asked about on one panel, one press
+  each, with "Leave it out". Everything else is on the map meanwhile. A list that goes by the name of one an importer reads, and
+  can't be read by it, is kept as their own and says what it lacks.
+- **One customer under two names** (`lib/one_name.js`): a short form, or two names on one invoice, is offered once. Hubris never joins
+  them by itself.
+- **Sent alone** a file goes the same way from the first screen, the map, Your business and Settings (`goesIn`, `isTheirWork` in
+  `lib/pile_door.js`). Two or three files sent later are read one by one, as before.
+- **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. One press takes
+  the last drop back out, after a question. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
+- **Every file that is in** (`lib/files_sent.js`): `setup.files_sent` holds each one, by whatever way it came, with who sent it, when and what it
+  became. "9 files in" counts these, and "What came in" lists them.
+- **Taken out, and put back** (`lib/files_out.js`). The owner may take out any file, a manager only what they sent themselves, refused on the
+  server too. A file sent before 2026-12-30 says nobody's name, so it is the owner's. The question before the press says how many files go,
+  what stops showing, and that software and what was typed into it stay. What goes is kept squeezed in `setup.files_out` before a line leaves,
+  with who and when: Undo stands beside it at once, and "Put them back" later, over the map for a week and on "What came in" for as long as it is
+  kept (the last 12 times, up to 8 million letters in all, the newest always) [count]. Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
+  Software that is on stays in Build meanwhile and says it has no invoices to read.
+- **Which list is the newest.** Software that brought a sheet in keeps its own copy, so the sheet's list on the map goes old. Where 8 in 10 of
+  a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
+  keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
+  and the connector still read both.
+- **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
+  kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.
+  Terms that are no count of days from the invoice ("15th of next month") and two lines that disagree are left empty.
+- **Gaps from their own sheets** (`lib/sheet_gaps.js`), four readings. A count at or under the figure its own line says to order at ("Sticks on rack"
+  10, "Reorder at" 12), or under the least there is to be ("Min", "Par"), where the sheet has one column of each and none about an order already placed;
+  a log with a newer count of the same thing further down is left alone. A line the sheet says is finished (its "Finished" box, its status or its tab) with
+  nothing under the sheet's own invoice column, where at least 5 finished lines and 3 in 4 of them have it [count] [inference]: each by name, and what the
+  sheet's agreed prices on them come to; one marked warranty, no charge, cancelled or "n/a" is left out. A day its heading calls the last one ("Good until") that has gone by. And a
+  day its heading calls due ("Promised", "Set by") gone by on a line nothing on the sheet says is over (`lib/line_over.js`: picked up, paid,
+  shipped, a filled "Finished" box, a tick, a crossed out line, a tab called Done, a color the sheet says means it). It is never called late or
+  unfinished: it says how many are past the day under that heading, three by name, and what the sheet does say of them: the tab they are on ("Open
+  jobs", also where that tab came in alone) or how far along its status column marks them. Only of a line with neither does it say that the sheet
+  doesn't say whether it is finished. Where finished lines have a box filled ("Shipped"), a line with nothing there is said to have nothing there, beside the sheet's
+  own word for how far along it is (`boxesOf`). A thing lent ("Back by", "Due back", "Return by") is over once it came back: "Out" is how it began (`lends`).
+  A line that may say it is over is left out. An old log is left alone: 10 lines or more with a day, fewer than 1 in 5 of those gone by marked over, and 40 in 100 of
+  them more than 30 days gone by when the file came in. That limit came from `scripts/trial/due_bench.mjs`, on invented sheets [inference].
+  They stand under the map, on Build and, once sales are in, on Today, where Build it is the one thing to press: they are not put
+  away as handled, since the next file says it. Two lines on one day for one truck are left alone, since the sheet can't say which it is.
+- **Still on order** (`lib/still_open.js`). The invoices say what was billed, and an order board says what is being made. A customer with an open line on
+  a sheet whose lines come to an end (a "Shipped" or "Finished" box, a status, a tab), or an open job entered in Hubris, has not gone quiet, and has not
+  stopped buying the item that line names: no gap, list or page says so. The line must have come in after the last invoice it is held to, since an older one
+  left unmarked may be the very order that was billed. One 90 days past its due day, or in for 90 days with none, was forgotten and counts no more [count: `FORGOTTEN`].
+  A log of inspections and a list of customers hold no orders. What Today says of a customer is
+  followed back to the lines that claim stands on first, then the newest of the rest (`lib/together.js` trailOf).
+- **Limits, said on the file's own line:** 200 files a drop, 30 million letters, and 4.4 MB once squeezed [measured: `assets/pile.js`] [count]. A PDF or a picture is sent by
+  itself. A file with a password, a Numbers file and an old .xls are refused with what to do instead.
+
+**Measured on invented shops** [measured, 2026-12-29], by a careful person's reading of each table. The bars, given with the task [inference]: at most 1% of tables wrong
+without saying and none a figure or a day, 85% on the map with no question, at most 5 questions a shop [inference] [count].
+
+| Set | The first time it was read | Now |
+|---|---|---|
+| 44 shops worked on | | 100% right, 0 wrong of 453 [measured] [count] |
+| 20 from a second generator | 49.7% right, 128 wrong of 403 | 89.7% right, 0 wrong (83.6% with seed 2: under the bar) [measured] [count] |
+| 20 from an exam | 74.5% right, 52 wrong of 292 | 93.6% right, 0 wrong [measured] [count] |
+| 20 from a last exam | 69.2% right, 58 wrong of 255, 1 a figure | 79.5% right, 15 wrong, 1 a figure [measured] [count] |
+
+**The middle column is what to expect of files nobody has seen: it misses every bar but the one on questions.** The last column says only that what
+was found was fixed. Most of the wrong ones were sales, bills or counts under unusual headings, kept as a list with nothing
+said; nothing was lost.
+The 20 job boards (`scripts/trial/pile/boards.mjs`) were ten to work on and ten written afterwards [measured] [count]: of those, 6
+were right the first time, and all 20 are now from every place a file goes in [measured] [count] (`scripts/verify/journeys_boards.mjs`).
+
+20 files with 30,006 lines are on the map 5 to 7 seconds after they are let go of [measured] [count].
 
 ## Any export, whatever its format (`lib/formats.js`)
 
@@ -563,12 +819,87 @@ Not yet: `/start`'s own page asks for the four columns by name, as before; only 
 
 A dated file (invoices, supplier bills, the bank statement) joins what the owner sent before; until 2026-12-21 it took its
 place, so a file of this week's invoices erased the history. A line already here is counted once, however its invoice number
-is written. The same product on the same invoice at another figure is read as the newer file has it, and a paid date is taken.
+is written, and a paid date is taken. A word with no figure in it (`CASH`) is no number.
+**When a line takes another's place.** Without asking, only where the number, the customer (or supplier), the product and the day are the
+same and the file shows the invoice was sent again: another line of it came again, or the file repeats other lines they have. Under a
+clear heading (`Invoice No`), also where the day moved by up to seven days. Everything else that could be a correction or a second line
+is asked before a line is kept, with one press where the answer is the same for all: the last invoice of one file at the top of the next
+at another figure (put right, or cut in two), one of whose other lines none came again, the same number farther off or in
+other letters (`N9802` and `9802`, up to three in a file; more are two series), or under a heading that only suggests a number.
+A credit never takes another credit's place unasked: a later one stands beside it. Where only some lines have a number, the same item
+on the same day is asked about; on another day it is another order, unless the file has the rest of the days it covers. They can say the new one replaces
+the old, that they are two, or that the old one is right. Where it could be one of several, up to four are offered, the nearest figure
+first. With two orders of one item on one day and no number, a file with only one of them at the same figure is asked about too, and the one
+paid second is never taken for the first again. Where most of a file's numbers come back like that, the column is asked
+about, not the lines. Where most come back after half a year, numbers start again each year (`lib/model.js`).
+**An older export sent late.** The newest file sent wins. Where a file ends before what is here does and would change lines, they are
+named with both amounts and asked about (`pick.back`): each line has its own answer, with one press for all of them. So is one that ends
+the same day where every line it changes goes back to a figure that line had before it was put right, and any file whose Balance says
+more is left than is known, or stands over a payment known. Every corrected line is named with both amounts on the file's own page.
+**Sales with no invoice numbers** (`lib/whole_set.js`, 2026-12-24). Nothing in such a file says which line is which: a sale that was changed
+and moved can't be told from a new one, next to the days held or on them. So the first file is added, and after it such sales are never put
+beside others. One that starts on or before the first day held and ends on or after the last is asked about, once: "This file has no invoice
+numbers, so Hubris can't match it to the sales you already sent. Use it in place of all of them?" (`pick.set`). Under it stand how many sales go
+in and how many go out, those held that are not in the file by customer, day and amount, those held as paid that the file has not, a voided sale
+that would count again, and what the owner added to a sale, a customer or an item that would go (`keptOn`). One press puts it in place, taking the
+file out brings all of it back, and no yes is remembered. A press made on another state of the sales is asked again.
+Anything else is not added, and nothing changes. The answer says both ways in, with the days: the invoice number column, or every sale from the
+first day held to today in one file. Today keeps it by name (`lib/waiting.js`, `away`). The same holds where only one side has numbers. Beside a
+connection's sales only the number column will do, since a file can't take the connection's place.
+- A true export of everything can start after the first day held, where the first sale moved or was voided. So where most of the sales held are
+  inside its days, the same file sent again after the owner was told is asked about, with both spans of days said.
+- A line just as it was keeps its place, so notes and answers on it stand. A paid day known stays where the file has no paid days.
+- The same lines again change nothing and are not asked about.
+- Sales can still come to stand in several files with no numbers, where a column files were joined by is later said not to be the number.
+  Today and every place that says what is owed then say that one may be counted twice, and what to send (`mixedSaid`).
+- A heading that only suggests a number, over customers who have hardly come back yet, is asked about with the second file (`untried`,
+  `lib/number_said.js`). The answer holds and mends the lines here even where that file is not added.
+- A number column whose heading suggests nothing ("Inv ref") counts as one where the owner picked it or a layout like it was taught
+  (`byItself`, `lib/number_said.js`), so its files join by it. One nobody was offered, under a heading like "Sale key", does not: the file
+  reads as one with no numbers.
+- The last day held is `lib/last_day.js`'s, so one sale typed for next year is not a day an export has to run to.
+- A folder or a table behind the sales (`lib/live.js`) still lays files with no numbers together by the older rule.
+
+**Supplier bills with no bill number** (`lib/file_picture.js`, `lib/one_bill.js`). Such a file is a picture of its days, and they are asked once:
+"Does this file hold every bill from Feb 1 to Feb 28?" (`pick.whole`). Yes: it takes the place of what those days held, and the file's page lists
+what went and what came. No: it is not added, and the answer says to export every bill of those days, or include the bill number column. A file
+whose days hold nothing yet is added with nothing asked. A yes is remembered for files with the same headings (`setup.pictures`), and asked
+again where it would take a line out, or move one a week or more. No line outside the file's own days ever goes. What went is kept with the file
+(`out`) and comes back when the file is taken out.
+A bill can still be there twice where it moved over the edge of a file: of each new bill the likeliest earlier one stands as a question on the
+file's page and the supplier's (`setup.bill_pairs`), and one that moved and changed within 31 days [count] [sourced: lib/file_picture.js] is one
+quiet line on the supplier's page. "One bill" and the newer takes the place, or "Two bills" and it is never said again. Undo brings either back.
+Until then both count. What it can't see: a bill that moved over the edge and changed, on or from a day that supplier had another, is there twice
+and named nowhere. Of 260 invented shops whose bills have no numbers, 8 ended with a bill too many: 6 were told, 2 were not
+[measured: invented shops, 2026-12-29] [count]. Sales no longer do this; bills still do. An export with the bill number column ends it.
+An export that prints the supplier only on a bill's first line loses the lines under it: the file's page says how many were left out. Sales
+laid out like that are read whole.
+**An invoice cut across two files.** Where a file goes on inside the invoice the last one ended in, and its line is just like one there, they
+are asked whether it is that one again or the same item twice. A line an older file would change back can be kept beside it ("both are real").
+**Nothing is thrown away.** The line whose place was taken is kept whole beside the one that took it (`over`, `lib/number_said.js`), out of every
+sum. Said later not to be the number, that column's replaced lines count again by themselves, dates paid included.
+**Worked out afresh.** Where a column only may be the number, each line carries which line of which file said it (`h`, `lib/file_trail.js`), and
+every upload and every changed answer lays the files down again in their order (`lib/files_kept.js`). So what stands depends on the files, their
+order and the answers, never on the way there. Two lines of older files that only the new answer makes look like one are asked about with the
+next file, and both count until then. The newest 60 files are laid again; older ones, and what was here before 2026-12-23, count as they stood.
+`scripts/trial/nothing_lost.test.mjs` holds this over made-up shops, whatever column they pick and whatever order their files come in.
+An invoice billed over several days, some of them paid, still owes the others.
 Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
-orders and what customers owe are pictures of one moment, and still take the last one's place.
+orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the
+one in use is not taken unless the owner says it is the right one. In a count with older and newer days in it, each item stands
+on its own newest day.
+
+A customer's name with no customer number beside it is the one account of that name that has a number, however it is
+spelled. Where two accounts share the name, or the file gives another number, it stays on its own.
 
 An item said by its code in one file and by its name in the next is one item, and the line keeps the name the owner knows.
+An export with an `Item` written as a code beside its `Description` is read as both, and a name that only one code has says that code,
+so the lines already here go on under the same item.
+What an item is called holds: where a newer file has another name for its code, the item keeps the name the owner knew, and its code and
+the other name both stand under its title (`desc` on a line, `holds` in `lib/file_history.js`).
+"Lines on your map" counts what is held, so a line two files both have is one (`heldOf` in `lib/files_sent.js`), and what a file's page says is on Today is
+all that Today counts.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
 
@@ -579,14 +910,27 @@ the lines it touched, so nothing is stored for it, and it goes when the file is 
 
 A wrong file can be taken back out, from that card, from Settings or from its row in setup: the last file of each kind, named with its
 lines. What it brought goes, and every line it changed says again what it said. Only the last one: once another file
-has joined, the one before it stays.
+has joined, the one before it stays. Whose it is to take out, and how it is put back, is under "Everything at once".
 
 On 6,000 invented ledgers sent in pieces or twice, no line was lost [measured: a random test, 2026-12-21] [count].
 
 Not covered, each leaning to keeping a line too many, never one too few: an invoice deleted since stays until the owner
-answers for it; a line corrected in a file with no invoice or bill numbers is kept beside the old one. A stock count, purchase
+answers for it. A stock count, purchase
 orders and the unpaid invoices report replace the last one whole, so a wrong one is put right by sending the right one: the
 one before it is not kept.
+
+## What is owed (`lib/owed.js`)
+
+One definition, read by every screen, list and paper. It goes line by line, and an order says what is left on it (`left_usd`).
+
+- A payment belongs to the line it stands on. It covers the invoice's other lines of that day only where they are plainly one
+  invoice, by number: under a clear heading, or one the owner has said is the number. A heading that only suggests one never spreads it.
+- A paid date is believed up to the day the file was sent, however long after the last invoice (`lib/paid_day.js`). One after that day is
+  doubted: the line stays owed, and the date is said on it and with what was read.
+- A credit stands by itself. With no paid date of its own it comes off what the customer owes, whatever became of its invoice.
+- A discount on an invoice is a part of it.
+- A `Balance` column decides over any paid date, where its figures can be what is left on a line or an invoice. A running balance can't.
+- What is said to be owed adds up `left_usd`, never whole invoices: Today, lists, answers, a customer's page and the statement.
 
 ## The pipeline learns (`lib/layouts.js`, `scripts/trial/layout_bench.mjs`)
 
@@ -613,6 +957,10 @@ here what one client's source teaches is kept for all of them.
   row is a customer's name teaches nothing). The book holds names and the clients who taught each, nothing else.
 - **Also learned in this round, for everyone**: dates written with dots, day first (31.01.2026), as European systems
   write them (`lib/bank.js` parseDate).
+- **The order of slashed dates** (`lib/importer.js` `dayOrder`, sales and bills alike): a number over 12 among the invoice, due or
+  paid dates proves it; else the order of the files before it (`setup.day_order`), unless this file's own dates sit plainly the
+  other way round; else how its own dates sit; else the owner is asked and nothing is kept until they answer. One file is never
+  read both ways. Stock counts, purchase orders and lists of what is owed are still read month first.
 
 Measured on the proving ground, twelve invented clients one after another, each sending an invoice export from one
 of three invented systems whose column names the importer has never seen [measured: layout_bench, 2026-12-20]:
@@ -620,7 +968,7 @@ of three invented systems whose column names the importer has never seen [measur
 | | Asked which column is which | Lines read exactly |
 |---|---|---|
 | Alone, as the importer read before | 12 of 12 [measured] | none read until answered [measured] |
-| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured] |
+| With the book | 3 of 12, the first client on each system, once [measured] | 125,641 of 125,641 [measured]; with returns in the files, 127,314 of 127,314 [measured: 2026-12-23] |
 
 The book held twelve names after the twelve clients, and no value from any client's file [measured]. What this does
 not show: real systems' exports (these are invented), and a file that needs more than its column names told (a
@@ -629,6 +977,8 @@ heading row per customer, a code inside the product's name), which the importer 
 Paper, PDFs and email come in as rows too, each checked against its own total: `docs/build/PAPER.md`.
 
 ## Try a change first (`lib/what_if.js`)
+
+Off every screen since 2026-12-31 (`docs/build/GAPS.md`): the code and its tests are kept, and nothing leads to them.
 
 On an item's, a customer's or a supplier's page the owner says by what percent a price or a cost would move, and Hubris
 works it out on their own files before anything is changed. The percents travel in the page's address, so nothing is
@@ -651,11 +1001,15 @@ kept, and Back returns to the page as it was.
   that could be lost, or the extra that must be sold, for the owner to keep the same; and, for a cost rise, the price
   that covers it. Each limit is rounded to the safe side.
 - **What it leaves out, it says**: items with no full unit cost (a made item missing one material's), lines with no quantity, items that already read as under
-  cost (often a box on the bill and a piece on the invoice).
+  cost, and items bought by the box while nobody has said how many are in one.
+- **An item's cost is the cost of one** (`lib/units.js`; `docs/build/DOCUMENTS.md`, "Boxes and eaches"), here and everywhere a cost,
+  a margin or an alert is shown. Until it is known there is none (`cost_open` on the item, with why).
 
 `lib/what_if.test.mjs` holds each figure to one worked out by hand.
 
 ## Trends and what's next (`lib/trend.js`)
+
+Off every screen, and out of what the owner's LLM is told, since 2026-12-31 (`docs/build/GAPS.md`): the code and its tests are kept.
 
 A customer's, an item's and a supplier's page opens with how it is trending and a likely range for its next 4 weeks,
 read from the owner's own lines each time the page opens. Nothing is stored.
@@ -739,6 +1093,9 @@ finish, finished jobs to invoice. A step with nothing in it is not shown.
 - **Past the usual** is set by that customer's or supplier's own last year where 5 or more of theirs are done, else by
   everyone's, and by the due date where that is later: a quarter longer than 9 in 10 of theirs took, and a week at least.
   One with neither a usual of their own nor a due date is named only at twice everyone's.
+- **A customer is judged by how they pay lately** (2026-12-23). Where the longest of their last 8 is well under what the year allowed, that [inference] [count]
+  is what they are held to, so one who used to be slow and got better is named sooner. One with too few paid to have a usual is held to
+  the due day, and a new customer's unpaid invoices are never taken for ones nobody marked. The card says it goes by the due day.
 - **What was never marked is not late.** It reads the same as what never happened, so the card says these apart: weeks in
   which many were never marked, a customer with nothing marked at all, anything open over a year, and, where it happens
   often, ones that later ones have overtaken. Days are counted to the last day anything was marked, so an old export is
@@ -761,13 +1118,16 @@ were set: how many were said within 16 weeks, and the days until half of those w
 
 | Planted stall | Regular | Uneven |
 |---|---|---|
-| A customer stops paying | 18 of 18, 21 days | 17 of 18, 36 days [measured: flow_bench] [count] |
-| A customer pays twice as late | 12 of 18, 22 days | 6 of 18, 37 days [measured: flow_bench] [count] |
+| A customer stops paying | 18 of 18, 19 days | 18 of 18, 35 days [measured: flow_bench] [count] |
+| A customer pays twice as late | 16 of 18, 22 days | 11 of 18, 34 days [measured: flow_bench] [count] |
 | A purchase order never comes | 18 of 18, 13 days | 18 of 18, 19 days [measured: flow_bench] [count] |
 | A supplier takes twice as long | 15 of 18, 22 days | 12 of 18, 46 days [measured: flow_bench] [count] |
 | Every customer pays a third later | 6 of 6, 51 days | 6 of 6, 61 days [measured: flow_bench] [count] |
-| Invoices named with no stall there, every 4 weeks | 0.5 | 1.0 [measured: flow_bench] [count] |
+| Invoices named with no stall there, every 4 weeks | 2.1 | 4.2 [measured: flow_bench] [count] |
 | Purchase orders named with no stall there, every 4 weeks | 0.0 | 0.1 [measured: flow_bench] [count] |
+
+Before customers too new to judge were held to their terms (2026-12-23) the invoices named with no stall were 0.5 and 1.4. [measured: flow_bench] [count]
+On seed 6001 they went from 17 to 66, nearly all of the new ones on customers with too few paid to have a usual, and every one at least 8 days past its due day. [measured] [count]
 
 ## Next action
 

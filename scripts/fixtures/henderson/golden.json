@@ -78,14 +78,6 @@
       "under_cost_of_last_six": 6
     }
   ],
-  "rebate": {
-    "supplier": "GULF COAST POULTRY",
-    "quarter": "2026-Q3",
-    "purchases_usd": 46224,
-    "tier_usd": 37000,
-    "rate": 0.02,
-    "credit_missing_usd": 924
-  },
   "bookings": [
     "2026-12-01",
     "2026-12-02",

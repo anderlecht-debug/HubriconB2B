@@ -122,6 +122,12 @@ test("the clock job's shift moves every clock a test reads, and only when asked"
   assert.match(read(".github/workflows/ci.yml"), /TZ: Pacific\/Kiritimati/);
 });
 
+test("CI's machines share out every test file between them, and no part is left out", () => {
+  const ci = read(".github/workflows/ci.yml"), parts = [...ci.matchAll(/part: \[([\d, ]+)\]/g)].map((m) => m[1].split(",").map(Number)), of = [...ci.matchAll(/--test-shard=\$\{\{ matrix\.part \}\}\/(\d+)/g)].map((m) => Number(m[1]));
+  assert.equal(of.length, 2, "the Node tests, and the same on another day");
+  assert.deepEqual(parts, of.map((n) => Array.from({ length: n }, (_, i) => i + 1)));
+});
+
 test("the pre-push hook runs the affected tests of both suites, and everything on the way to main", () => {
   const hook = read(".githooks/pre-push");
   assert.match(hook, /node scripts\/fast\/t\.mjs/);
@@ -137,6 +143,14 @@ test("a test that asks git for the file list runs on any change (visuals.test.mj
   writeFileSync(probe, `import { execSync } from "node:child_process"; execSync("git ls-files", { cwd: ${JSON.stringify(root)} });\n`);
   execFileSync(process.execPath, ["--import", path.join(root, "scripts/fast/node-trace.mjs"), probe], { env: { ...clean(), NODE_OPTIONS: "", HUBRICON_TRACE: dir } });
   assert.match(execFileSync("cat", [execFileSync("sh", ["-c", `ls ${dir}/node-*.txt`], { encoding: "utf8" }).trim()], { encoding: "utf8" }), /^list\t\*$/m);
+});
+
+test("a program run and waited for answers the same traced as not: { stdout, stderr }", () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), "exec-trace-"));
+  const probe = path.join(dir, "probe.test.mjs");
+  writeFileSync(probe, 'import { execFile } from "node:child_process"; import { promisify } from "node:util"; const got = await promisify(execFile)(process.execPath, ["-p", "7"]); process.stdout.write(String(got.stdout));');
+  const said = execFileSync(process.execPath, ["--import", path.join(root, "scripts/fast/node-trace.mjs"), probe], { env: { ...clean(), NODE_OPTIONS: "", HUBRICON_TRACE: dir }, encoding: "utf8" });
+  assert.equal(said.trim(), "7");
 });
 
 test("a rename counts its old path too: git diff runs with --no-renames", () => {

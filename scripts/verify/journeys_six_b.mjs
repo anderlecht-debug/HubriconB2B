@@ -1,0 +1,183 @@
+/**
+ * What an owner of a parts wholesaler, with a mouse alone, found wrong in Build, in a sheet brought in, in the checks, and on their staff's screens
+ * (2026-12-30), as journeys of the signed-in app in the shape journeys.mjs says. Every business and name is invented.
+ */
+import { assistant } from "../trial/connector.mjs";
+
+const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }];
+/** The page at both sizes, each settled: a new width draws it again, once, 150 ms after it (assets/owner-app.js). */
+export async function atBoth(page, act) {
+  for (const size of SIZES) { await page.setViewportSize(size); await page.waitForTimeout(500); await act(`${size.width}`, size); }
+  await page.setViewportSize(SIZES[0]); await page.waitForTimeout(500);
+}
+const untilOf = (page) => async (fn, ms = 12000) => { for (const t = Date.now(); Date.now() - t < ms; await page.waitForTimeout(150)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
+const small = (id, name = `Kept ${id}`) => ({ "manifest.json": JSON.stringify({ name, does: "Keeps one thing.", adds: [{ id, name: "Thing", plural: "Things", means: "one thing we keep", key: id, properties: { [id]: { type: "text", means: "which one" } } }], changes: [{ kind: id, may: ["add"], roles: [] }], open_to: [] }), "index.html": "<main><p>One thing.</p></main>", "app.js": "await hub.ready;" });
+
+/** What an owner types in Build, each kept by hand today. */
+// the latest stands first in the list, so the one asked first here is the one the page meets first
+const ASKS = ["which skid is on which bench", "who has which loaner pump and when it is due back", "when each test gauge was last checked", "which special orders came in and nobody called", "who opens the yard on which day", "which truck has which toolbox", "what each well was fitted with", "which quotes are waiting on a drawing", "who is trained on the pipe threader", "which returns wait on the maker", "what is on each shelf of the back room", "which keys are out"].map((x) => `Keep track of ${x}`), ONE = 6, TWO = 5;
+
+// ── a shop with eight sheets of its own, all made up here ──
+const WHO = ["Brindle & Daughters Well Drilling", "Oakhollow Water District Number Four", "Fernley Greenhouses", "Marsh End Cattle Company", "Pellham Vineyards", "Saltmarsh Turf Farm"], FROM = ["Corwick Valve & Fitting Supply", "Lindle Pump Manufacturing", "Orrway Controls"];
+const THING = Array.from({ length: 9 }, (_, i) => `HX-${100 + i * 7}`), day = (i) => `2026-0${1 + (i % 6)}-${String(1 + (i * 5) % 27).padStart(2, "0")}`, sheet = (name, head, n, row) => ({ name, mimeType: "text/csv", buffer: Buffer.from([head, ...Array.from({ length: n }, (_, i) => row(i))].map((r) => r.map((c) => (/[",]/.test(String(c)) ? `"${c}"` : c)).join(",")).join("\n")) });
+const NOTES = ["still at the north pens, ask for Dell at the gate", "came back dirty and one hose short", "", "called twice and left word"];
+const SHEETS = [
+  sheet("Sales by customer.csv", ["Invoice", "Date", "Customer", "Item", "Qty", "Rate", "Amount"], 90, (i) => [7000 + i, day(i), WHO[i % 6], THING[i % 9], 1 + (i % 4), (20 + (i % 9)).toFixed(2), ((1 + (i % 4)) * (20 + (i % 9))).toFixed(2)]),
+  sheet("Purchases by vendor.csv", ["Bill", "Date", "Vendor", "Item", "Qty", "Cost", "Amount"], 27, (i) => [`B-${400 + i}`, day(i), FROM[i % 3], THING[i % 9], 10, (11 + (i % 9)).toFixed(2), (10 * (11 + (i % 9))).toFixed(2)]),
+  sheet("Stock list.csv", ["Item", "Bin", "On hand", "Min", "Vendor"], 24, (i) => [THING[i] ?? `HY-${i}`, `A-${i + 1}`, 3 + i, i % 2 ? 2 : 14, FROM[i % 3]]),
+  sheet("Loaner pumps.csv", ["Tag", "What", "Who has it", "Went out", "Due back", "Came back", "Where it stands", "Notes"], 8, (i) => [`LN-${i + 1}`, ["3HP trash pump", "4in PTO pump", "Flow meter clamp-on"][i % 3], WHO[i % 6], day(i), day(i + 7), i % 3 ? "" : day(i + 5), `Yard ${i + 1}`, NOTES[i % 4]]),
+  sheet("Warranty returns.csv", ["Claim", "Customer", "Item", "Vendor", "Sent", "Status"], 10, (i) => [`W-${i + 1}`, WHO[i % 6], THING[i % 9], FROM[i % 3], day(i), ["Waiting", "Credited"][i % 2]]),
+  sheet("Special orders.csv", ["Order no", "Customer", "Item", "Need by", "Came in"], 12, (i) => [`SP-${50 + i}`, WHO[i % 6], THING[i % 9], day(i + 2), i % 2 ? day(i + 1) : ""]),
+  sheet("Bench tests.csv", ["Test", "Customer", "Item", "Bench", "Tested on", "Passed"], 11, (i) => [`BT-${i + 1}`, WHO[i % 6], THING[(i * 2) % 9], `Bench ${1 + (i % 3)}`, day(i), i % 4 ? "Yes" : "No"]),
+  sheet("Customer wells.csv", ["Well", "Customer", "Pump in it", "Depth ft", "Set on"], 9, (i) => [`Well ${i + 1}`, WHO[i % 6], THING[(i * 4) % 9], 120 + i * 15, day(i)]),
+];
+/** One more, whose lines are called by what they are: names of two lines on the drawing, every one promised for a day gone by. */
+const LONG = ["Job,Customer,Promised,Finished", ...["Twin casing headframe for well four", "Pump house door and lifting frame", "Galvanized intake screen and collar", "Trailer hitch for the big trash pump", "Pipe rack for the north side yard", "Spare drive coupling and key set", "Concrete vault lid with lifting eyes", "Pressure tank stand, painted gray", "Long suction lance with foot valve"].map((t, i) => `"${t}","${WHO[i % 6]}",2026-0${1 + (i % 5)}-12,`)].join("\n");
+/** Sent all at once on the first screen, read, and past setup. */
+async function shopIn(page, url, check) {
+  await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+  await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles(SHEETS);
+  check("the sheets are on the map", await page.locator(".om-graph").first().waitFor({ timeout: 60000 }).then(() => true, () => false), (await page.locator(".ow-app[data-room]").first().innerText()).slice(0, 600));
+}
+/** How far the business as it runs goes past the foot of the window, with nothing scrolled. */
+const past = (page) => page.locator(".mm-w").first().evaluate((b) => Math.round(b.getBoundingClientRect().bottom - innerHeight));
+const listOf = (page, name) => page.locator(".om-side a", { hasText: name }).first().getAttribute("href");
+/** Every word of the drawing another line runs under, measured on what the browser drew. */
+const crossed = (page) => page.locator(".om-graph").first().evaluate((svg) => {
+  const lines = [...svg.querySelectorAll(".om-edge")].map((e) => ({ e, at: Array.from({ length: 201 }, (_, i) => e.getPointAtLength((e.getTotalLength() * i) / 200)) }));
+  return [...svg.querySelectorAll(".om-word")].flatMap((t) => { const b = t.getBBox(), n = lines.filter(({ e, at }) => (e.dataset.a !== t.dataset.a || e.dataset.b !== t.dataset.b) && at.some((q) => q.x > b.x && q.x < b.x + b.width && q.y > b.y && q.y < b.y + b.height)).length; return n ? [`${t.textContent}, ${t.dataset.a} to ${t.dataset.b}: ${n}`] : []; });
+});
+/** Every box of the business as it runs whose words come nearer than 5 px to its edge, and every heading that is cut. */
+const tight = (page) => page.locator(".mm-w").first().evaluate((w) => [...[...w.querySelectorAll(".mm-n")].flatMap((n) => { const b = n.getBoundingClientRect(), x = n.querySelector(".mm-n-w").getBoundingClientRect(), k = Math.min(x.top - b.top, b.bottom - x.bottom); return k < 5 ? [`${n.innerText.replace(/\s+/g, " ")}: ${k.toFixed(1)} px`] : []; }),
+  ...[...w.querySelectorAll(".mm-h b")].flatMap((b) => (b.scrollWidth > b.clientWidth + 1 || b.scrollHeight > b.clientHeight + 1 ? [`cut: ${b.textContent}`] : []))]);
+
+export const SIX_B = [
+  {
+    surface: "app", name: "two-asked", says: "Build it pressed on two gaps, and the LLM answers the second: only that one says so, and the list of gaps stays open where it was being read",
+    world: { builder: true },
+    async go({ page, url, world, check, shot }) {
+      const until = untilOf(page), ai = assistant(await world.app.connect(url)); await ai.start();
+      await page.goto(`${url}/#built`, { waitUntil: "load" }); await page.waitForSelector(".ow-app[data-room]");
+      // said in the owner's own words, enough of them that the list folds and scrolls
+      const ids = await page.evaluate(async (xs) => { const out = []; for (const words of xs) { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ gap: { do: "say", words } }) }); out.push(new URLSearchParams((await r.json()).open.split("?")[1]).get("build").slice(4)); } return out; }, ASKS);
+      await page.goto(`${url}/?again#business`, { waitUntil: "load" }); const card = page.locator("[data-missing]"); await card.waitFor(); await page.waitForTimeout(500);
+      const more = card.locator(".op-more"); if (await more.count()) await more.locator("summary").click(); const row = (i) => card.locator(`[data-gap-row="${ids[i]}"]`);
+      const asked = []; await page.evaluate(() => { navigator.clipboard.writeText = async (t) => { window.copied = t; }; });
+      for (const i of [ONE, TWO]) { await row(i).locator("[data-gap-build]").click(); await row(i).locator("[data-give] [data-mcp-copy]").click(); asked.push(/Hubricon request ([\w-]+)\)/.exec(await page.evaluate(() => window.copied))[1]); }
+      const place = () => row(ONE).evaluate((x) => Math.round(x.getBoundingClientRect().top - x.closest("[data-missing]").getBoundingClientRect().top)), top = await card.evaluate((x) => x.scrollTop), was = await place(); await shot("both-asked");
+      await page.waitForTimeout(7000);   // it has looked once and found nothing
+      const wrote = await ai.use("software_write", { files: small("bolt"), asked: "Keep one thing.", request: asked[1] });
+      check("the second one's row has the software", wrote.ok && await until(async () => (await row(TWO).locator('a[href*="piece=p1"]').count()) > 0), await row(TWO).innerText());
+      await page.waitForTimeout(6000); await shot("second-answered");
+      check("the first one's never does", (await row(ONE).locator('a[href*="piece="]').count()) === 0 && !/wrote it/.test(await row(ONE).innerText()), await row(ONE).innerText());
+      check("the rest of the gaps are still open, where they were being read", (await more.getAttribute("open")) != null && top > 0 && Math.abs((await place()) - was) < 4, `scrolled ${top}, the first one at ${was}, now ${await place()}, open: ${await more.getAttribute("open")}`);
+    },
+  },
+  {
+    surface: "app", name: "sheet-one-press", says: "a newer sheet brought into their software: what is ticked is what the one button does and says, before and after, and what somebody typed there since is shown unticked and stays",
+    widths: ["desktop"], world: { builder: true },
+    async go({ page, url, world, check, shot }) {
+      const until = untilOf(page), ai = assistant(await world.app.connect(url)), T = (means) => ({ type: "text", means }); await ai.start();
+      const files = { "manifest.json": JSON.stringify({ name: "Bench board", does: "Every job by the step it is at.", adds: [{ id: "bench_job", name: "Job", plural: "Jobs", means: "one job on a bench", key: "job", properties: { job: T("its number"), step: T("the step it is at"), bench: T("which bench it is on") } }], changes: [{ kind: "bench_job", may: ["add", "edit"], roles: [] }], open_to: [] }),
+        "index.html": "<main><div id=list></div></main>", "app.js": `async function load() { const { rows } = await hub.read({ kind: "bench_job", sort: "job" }); kit.table("#list", { rows, columns: [{ name: "Job", of: "job" }, { name: "Step", of: "step" }, { name: "Bench", of: "bench" }], empty: "No jobs yet." }); } hub.changed(load); await load();` };
+      const wrote = await ai.use("software_write", { files }); check("the software is written", wrote.ok, wrote.says);
+      await page.goto(`${url}/#business`, { waitUntil: "load" }); await page.waitForSelector(".ow-app[data-room]");
+      const made = (body) => page.evaluate(async (m) => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ made: m }) }); return r.json(); }, { piece: "p1", n: 1, ...body });
+      await made({ do: "on" }); await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" });
+      const text = () => page.frameLocator(".md-box iframe").locator("body").innerText(), panel = page.locator(".md-sheet"), said = () => page.locator(".md-said").innerText();
+      const put = async (name, rows) => { await page.locator(".md-top").getByRole("button", { name: "Bring in a spreadsheet" }).click(); await panel.locator("input[type=file]").setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(["Job,Step,Bench", ...rows].join("\n")) }); await panel.locator(".md-look").waitFor(); };
+      await until(async () => /No jobs yet/.test(await text())); await put("Board week 1.csv", ["B-1,Cutting,North", "B-2,Welding,South", "B-3,Welding,East", "B-4,Cutting,West"]); await panel.getByRole("button", { name: "Add 4 jobs" }).click(); await until(async () => /B-4/.test(await text()));
+      // somebody moves one in the software itself
+      const rows = (await made({ do: "read", asks: { kind: "bench_job", limit: 20 } })).read.rows, three = rows.find((r) => r.job === "B-3"); await made({ do: "save", ops: [{ do: "edit", kind: "bench_job", key: three.key, was: { step: "Welding" }, values: { step: "Painting" } }] });
+      await put("Board week 2.csv", ["B-1,Shipped,North", "B-2,Painting,South", "B-3,Testing,East", "B-4,Cutting,West", "B-5,Cutting,North"]);
+      const line = (job) => panel.locator("li", { hasText: `${job}: ` }).getByRole("checkbox"), main = () => panel.locator(".md-acts .ws-btn-1").first().innerText(); await atBoth(page, (w) => shot(`look-${w}`));
+      check("the two that differ are ticked, and the button says them with the new one", (await line("B-1").isChecked()) && (await line("B-2").isChecked()) && (await main()) === "Add 1 job and change 2", await panel.innerText());
+      check("the one moved here is shown, unticked, with why", !(await line("B-3").isChecked()) && /from Painting to Testing/.test(await panel.innerText()) && /stays unless you tick it/.test(await panel.innerText()), await panel.innerText());
+      await line("B-3").click(); check("ticked, the button counts it", await until(async () => (await main()) === "Add 1 job and change 3"), await main());
+      await line("B-3").click(); await until(async () => (await main()) === "Add 1 job and change 2"); await line("B-2").click(); check("one unticked, the button leaves it out", await until(async () => (await main()) === "Add 1 job and change 1"), await main());
+      await panel.locator('input[data-line="3"]').click(); await until(async () => (await main()) === "Add 1 job and change 2");
+      await panel.locator(".md-acts .ws-btn-1").first().click(); check("one press did all of it, and the note says all of it", await until(async () => /1 job added, 2 jobs changed\./.test(await said())), await said());
+      check("what was moved here is as it was left", await until(async () => /B-1\s+Shipped/.test(await text())) && /B-2\s+Painting/.test(await text()) && /B-3\s+Painting/.test(await text()) && /B-5/.test(await text()), await text()); await atBoth(page, (w) => shot(`kept-${w}`));
+    },
+  },
+  {
+    surface: "app", name: "even-looks", says: "a shop's own eight sheets: no heading or box of the map cut or crowded, no line through a word, no column lost off the side, and nothing touching at either size",
+    widths: ["desktop"], world: { fresh: true, builder: true },
+    async go({ page, url, world, check, shot }) {
+      const until = untilOf(page); await shopIn(page, url, check);
+      await atBoth(page, async (w) => { await page.locator(".mm-d").scrollIntoViewIfNeeded(); await shot(`map-${w}`); const t = await tight(page); check(`${w}: the map's headings are whole and its boxes have room`, t.length === 0, t.join(" | ")); });
+      await atBoth(page, async (w) => { await page.locator(".om-graph").first().evaluate((g) => g.closest(".om-draw").scrollIntoView({ block: "start" })); await shot(`graph-${w}`); const x = await crossed(page); check(`${w}: no line runs through another's word`, x.length === 0, x.join(" | ")); });
+      // every list kept by hand in, and the whole of the business as it runs is on the screen
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`whole-${w}`); const foot = await past(page); check(`${w}: the map is whole on the screen`, foot <= 0, `${foot} px past the foot`); });
+
+      const loans = await listOf(page, /Loaner/); await page.goto(`${url}/${loans}`, { waitUntil: "load" }); await page.locator(".om-main .ws-table").first().waitFor();
+      await atBoth(page, async (w) => { await shot(`list-${w}`); const cut = await page.locator(".om-main .ws-scroll").first().evaluate((b) => b.scrollWidth - b.clientWidth); check(`${w}: a list of nine columns is all there, its notes on two lines where they need it`, cut <= 1, `${cut} px of it past the edge`); });
+      const one = await page.locator(".om-main .ws-table tbody a").first().getAttribute("href");
+      await page.goto(`${url}/?again`, { waitUntil: "load" }); await page.getByRole("button", { name: "Open Today" }).click(); await until(async () => (await page.locator('.ow-app[data-room="home"]').count()) > 0);
+
+      await page.goto(`${url}/as/sales`, { waitUntil: "load" }); await page.waitForURL(`${url}/app`); await page.goto("about:blank"); await page.goto(`${url}/app${one}`, { waitUntil: "load" }); await page.locator(".om-obj").waitFor();
+      await atBoth(page, async (w) => { await shot(`one-${w}`); const gap = await page.evaluate(() => document.querySelector(".om-obj").getBoundingClientRect().top - document.querySelector(".om-thing-h").getBoundingClientRect().bottom); check(`${w}: a page with no buttons keeps its details off its heading`, gap >= 12 && (await page.locator(".om-obj-acts").count()) === 0, `${gap} px, ${await page.locator(".om-obj-acts").count()} rows of buttons`); });
+
+      await page.goto(`${url}/as/manager`, { waitUntil: "load" }); await page.waitForURL(`${url}/app`); await page.goto("about:blank"); await page.goto(`${url}/app#wiring`, { waitUntil: "load" }); const files = page.locator('[data-st="files"]'); await files.waitFor();
+      check("a manager reads which files are in and is offered none of the owner's to take out", /Sales by customer\.csv/.test(await files.innerText()) && (await files.locator("[data-file-out]").count()) === 0, await files.innerText());
+      await atBoth(page, async (w) => { await files.locator("[data-said]").evaluate((p) => { p.textContent = "Reading Sales by customer.csv, and putting what is new on your map."; }); await shot(`settings-${w}`);
+        const r = await files.evaluate((f) => { const b = (q) => f.querySelector(q).getBoundingClientRect(); return { under: b("[data-said]").top - b(".st-h").bottom, lines: [...f.querySelectorAll(".wr-said")].map((x) => x.getBoundingClientRect().height) }; }); check(`${w}: what happened stands under the files and squeezes none of them`, r.under >= 0 && r.lines.every((h) => h < 24), JSON.stringify(r)); });
+    },
+  },
+  {
+    surface: "app", name: "long-names", says: "a shop's sales and a list kept by hand whose lines have long names, all past their day: each name and what is wrong under it have room, and the map is whole on the screen",
+    widths: ["desktop"], world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles([SHEETS[0], { name: "Fab shop jobs.csv", mimeType: "text/csv", buffer: Buffer.from(LONG) }]); await page.locator(".mm-w").first().waitFor({ timeout: 60000 });
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`map-${w}`); const t = await tight(page), foot = await past(page);
+        if (w === "1280") { const two = await page.locator(".mm-n.is-wrong .mm-n-t").evaluateAll((l) => l.filter((t) => t.getBoundingClientRect().height > 30).length); check("names of two lines on the drawing have something wrong", two >= 2, String(two)); }
+        check(`${w}: every name and what is wrong under it have room`, t.length === 0, t.join(" | ")); check(`${w}: the map is whole on the screen`, foot <= 0, `${foot} px past the foot`); });
+    },
+  },
+  {
+    surface: "app", name: "made-room", says: "their software with a sheet open beside a table: every row's button is whole and no day runs into the next; and what it will say on Today keeps the day off the words",
+    widths: ["desktop"], world: { builder: true, today: "2026-12-29" },
+    async go({ page, url, world, check, shot }) {
+      const until = untilOf(page), ai = assistant(await world.app.connect(url)), T = (means, type = "text") => ({ type, means }); await ai.start();
+      const files = { "manifest.json": JSON.stringify({ name: "Call board", does: "Every order that came in, and who was called.", adds: [{ id: "call_line", name: "Line", plural: "Lines", means: "one order to call about", key: "so", properties: { so: T("its number"), who: T("who it is for"), what: T("what it is"), need_by: T("day needed", "date"), came_in: T("day it came in", "date"), note: T("what to know") } }], changes: [{ kind: "call_line", may: ["add", "edit"], roles: [] }], today: [{ kind: "call_line", when: [{ property: "need_by", op: "<", value: "today" }], title: "{so} for {who} is past the day it was needed", day: "need_by" }], open_to: [] }),
+        "index.html": "<main><div id=go></div><div id=list></div></main>", "app.js": `const add = async () => { const me = await hub.me(), on = (n) => new Date(Date.parse(me.today) + n * 864e5).toISOString().slice(0, 10); await hub.save(["Brindle & Daughters Well Drilling", "Oakhollow Water District", "Fernley Greenhouses"].map((who, i) => ({ do: "add", kind: "call_line", values: { so: "SO-90" + i, who, what: "HX-107 seal kit", need_by: on(9 + i * 9), came_in: on(-3 - i), note: "hold for Dag" } }))); await load(); };
+document.querySelector("#go").replaceChildren(kit.button("Add three", add));
+const call = (r) => kit.open({ title: "Who did you talk to? " + r.so, fill: (el) => kit.form(el, { fields: [{ id: "note", label: "Who you talked to" }], save: "Save the call", onSave: async () => {} }) });
+async function load() { const { rows } = await hub.read({ kind: "call_line", sort: "so" }); kit.table("#list", { rows, columns: [{ name: "SO", of: "so" }, { name: "Customer", of: "who", wide: 2 }, { name: "Item", of: "what", wide: 2 }, { name: "Need by", of: "need_by", type: "date" }, { name: "Came in", of: "came_in", type: "date" }, { name: "Who called / talked to", of: () => "", wide: 2 }, { name: "Note", of: "note" }, { name: "Next", of: (r) => kit.button("Called them", () => call(r)) }], empty: "None yet." }); } hub.changed(load); await load();` };
+      const wrote = await ai.use("software_write", { files }); check("the software is written", wrote.ok, wrote.says);
+      await page.goto(`${url}/#business?piece=p1`, { waitUntil: "load" }); const f = page.frameLocator(".md-box iframe"); await f.getByRole("button", { name: "Add three" }).click(); await f.getByText("SO-902").waitFor();
+      const open = f.locator(".k-side"), rows = () => f.locator(".k-table").evaluate((t) => { const box = t.getBoundingClientRect(); return [...t.querySelectorAll("tbody tr")].flatMap((r) => { const b = r.querySelector(".k-btn").getBoundingClientRect(), days = [...r.querySelectorAll(".is-day")]; return [...(b.right > box.right + 0.5 ? [`button ${Math.round(b.right - box.right)} px past the edge`] : []), ...days.filter((d) => d.scrollWidth > d.clientWidth + 1).map((d) => `${d.textContent} runs over`)]; }); });
+      await atBoth(page, async (w) => {
+        const was = await rows(); check(`${w}: with nothing beside it every button is whole`, was.length === 0, was.join(" | "));
+        await f.getByRole("button", { name: "Called them" }).first().click(); await open.waitFor(); await page.waitForTimeout(400); await shot(`beside-${w}`); const now = await rows(); check(`${w}: with the sheet open too`, now.length === 0, now.join(" | "));
+        await open.getByRole("button", { name: "Close" }).click(); await open.waitFor({ state: "detached" });
+      });
+      const says = page.locator(".md-today li:has(b)"); check("three days ahead are told", await until(async () => (await says.count()) === 3), await page.locator(".md-today").innerText().catch(() => "none"));
+      await atBoth(page, async (w) => { await says.first().scrollIntoViewIfNeeded(); await shot(`says-${w}`); const gaps = await says.evaluateAll((ls) => ls.map((l) => { const r = document.createRange(); r.selectNodeContents(l.lastChild); return Math.round(r.getBoundingClientRect().left - l.querySelector("b").getBoundingClientRect().right); })); check(`${w}: the day stands off the words`, gaps.every((g) => g >= 8), gaps.join(", ")); });
+    },
+  },
+  {
+    surface: "app", name: "line-put-back", says: "a manager writes over the owner's note on a line; the owner sees who, from what and to what, and puts it back; sales and the warehouse read how many are in stock, and nobody on staff is promised what can't be turned on",
+    widths: ["desktop"], world: { fresh: true, builder: true },
+    async go({ page, url, check, shot }) {
+      const until = untilOf(page); await shopIn(page, url, check); const loans = await listOf(page, /Loaner/), stock = await listOf(page, /Stock/);
+      await page.goto(`${url}/${loans}`, { waitUntil: "load" }); const line = await page.locator(".om-main .ws-table tbody a", { hasText: "LN-1" }).first().getAttribute("href");
+      await page.goto(`${url}/?again`, { waitUntil: "load" }); await page.getByRole("button", { name: "Open Today" }).click(); await until(async () => (await page.locator('.ow-app[data-room="home"]').count()) > 0);
+      const as = async (role, hash) => { await page.goto(`${url}/as/${role}`, { waitUntil: "load" }); await page.waitForURL(`${url}/app`); await page.goto("about:blank"); await page.goto(`${url}/app${hash}`, { waitUntil: "load" }); await page.locator(".om-main").waitFor(); }, words = () => page.locator(".om-main").innerText();
+
+      await as("manager", line); await page.locator("summary", { hasText: /^Edit$/ }).click(); const form = page.locator('form[data-act="change"]'); await form.locator('[name="notes"]').fill("moved by Sam"); await form.locator('button[type="submit"]').first().click();
+      check("the manager's change is kept", await until(async () => /moved by Sam/.test(await page.locator(".om-facts").innerText())), await words()); await shot("manager");
+      check("what was changed, and putting it back, is the owner's to see", (await page.locator("[data-line-changes]").count()) === 0, await words());
+
+      await page.goto(`${url}/`, { waitUntil: "load" }); await page.goto(`${url}/${loans}`, { waitUntil: "load" }); await page.reload({ waitUntil: "load" }); await page.locator("[data-line-changes]").waitFor();
+      check("the owner's list says what the team changed", /Changed by your team/.test(await words()) && /Sam/.test(await page.locator("[data-line-changes]").innerText()), await words());
+      await page.goto(`${url}/${line}`, { waitUntil: "load" }); const card = page.locator("[data-line-changes]"); await card.waitFor(); const said = await card.innerText();
+      check("the line says who, from what, to what and when", /Sam/.test(said) && /still at the north pens/.test(said) && /moved by Sam/.test(said), said); await atBoth(page, (w) => shot(`owner-${w}`));
+      await card.getByRole("button", { name: "Put it back" }).first().click(); check("one press puts the owner's words back", await until(async () => /still at the north pens/.test(await page.locator(".om-facts").innerText())), await words()); await shot("back");
+
+      for (const role of ["sales", "warehouse"]) { await as(role, stock); const t = await page.locator(".om-main .ws-table").first().innerText(); check(`${role} reads how many are on hand and the least to keep`, /On hand/.test(t) && !/Hidden/i.test(await words()), (await words()).slice(0, 500)); await shot(`stock-${role}`); }
+      for (const role of ["manager", "sales", "office", "warehouse"]) { await as(role, "#business"); const t = await page.locator(".ow-app[data-room]").first().innerText(); check(`${role} is promised nothing the owner can't turn on`, !/open to you|turns on for you|Built on it/i.test(t), t.slice(0, 1200)); if (role === "sales") await shot("staff-map"); }
+    },
+  },
+];

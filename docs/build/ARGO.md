@@ -30,7 +30,7 @@ plans-and-constraints, release-channels].
 | Plan | One unit of change: install, upgrade, change config, uninstall | Keep a tool, move it to a new version, put an earlier version back, remove it |
 | Constraints | Preconditions a plan must pass: maintenance window, product dependencies, suppression window after a failure, artifacts present | The owner's yes (nothing changes in their business without it); what a tool depends on (the parts and the files it reads: a tool that reads open invoices waits for a receivables file); a quiet day after a failed change to the same tool |
 | Recall | A release failing health is rolled off every environment | A kept list whose latest version this release cannot work out shows the version before its last change, and says so; a list no version of which works out is held (no rows, one plain line), never dropped without a word. A shared-parts release that breaks waits for Hagen's yes to roll production back (`RULES.md`) |
-| Rollback plan | Puts an environment back as it was when a plan fails | Each kept list carries its earlier versions; "Put back the earlier version" in Built restores the one before its last change |
+| Rollback plan | Puts an environment back as it was when a plan fails | Each kept list carries its earlier versions; "Put back the earlier version" in Build restores the one before its last change |
 | Orchestration engine | Works out, all the time, which plans are safe to issue | Not yet. At a handful of businesses, Hubris and the owner make each change by hand through the steps above |
 
 ## What is delivered
@@ -41,8 +41,8 @@ Two kinds of thing reach a business, and Argo watches both:
   release a business runs is the commit its last run was on (`releaseOf` in `lib/agent.js`: Vercel's commit, GitHub's
   when the hourly job runs it, "local" elsewhere).
 - **What a business keeps.** Today that is its kept lists (`lib/own.js`: a recipe, a composed tool, a measure, a query, a shared reading), saved
-  per business in `hubris_inputs` kind `own` and changed by the owner in Built or by their own AI through Hermes
-  (`keep_list`). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
+  per business in `hubris_inputs` kind `own` and changed only by the owner's press: by hand in Build, or their yes to what their own AI built
+  through Hermes (`keep_list`, until 2026-12-29). The recipe book's tools (`lib/tool.js`) are checked too, ready for the day a business keeps one.
 
 ## The pieces
 
@@ -51,7 +51,7 @@ The order is Claude's [inference], Hagen's to change.
 | Step | Piece | State |
 |---|---|---|
 | One | **Release check.** Before a change to the shared parts merges, every saved tool and every kept list is checked again and worked out again, exactly as it was kept, on four invented companies, and set beside what it showed. A thing the parts now refuse, or whose result moved, fails the pull request | Built: `lib/argo.js` releaseCheck, listPrint; `scripts/argo.mjs`; `scripts/argo.test.mjs` |
-| Two | **Versions.** A list replaced under its name (Hermes's `keep_list`) keeps the one it replaced, with the day, up to three [count] [sourced: lib/argo.js MAX_VERSIONS]; the same list kept again is no new version, and the oldest go first when a business's lists near the most the database takes. Built's "Put back the earlier version" restores the newest one that works on this release, and is offered only when there is one; the version it replaces is kept behind the others and logged, so a second tap can bring it back | Built: `keepVersion`, `putBack`, the owner route's `put_back`. No migration: versions ride inside the kept list |
+| Two | **Versions.** A list replaced under its name (by hand, or by the owner's yes to their AI's) keeps the one it replaced, with the day, up to three [count] [sourced: lib/argo.js MAX_VERSIONS]; the same list kept again is no new version, and the oldest go first when a business's lists near the most the database takes. "Put it back", on the Argo card of the list's own screen, restores the newest one that works on this release, and is offered only when there is one; the version it replaces is kept behind the others and logged, so a second tap can bring it back. The press says which version its screen showed (`versionOf`); where the list has changed since, nothing is put back and the owner sees it as it is now | Built: `keepVersion`, `putBack`, the owner route's `put_back`. No migration: versions ride inside the kept list |
 | Three | **Recall.** Today and Built work a list out through `keptResult` (`lib/own.js`): its latest version, else the newest earlier one that works (said so), else held. The Monday push leaves out one that is held or waiting on a file, Hermes tells the owner's AI which list it is, and no save through Hermes drops one | Built |
 | Four | **Reported state.** The agent logs `argo` once a day for each business, and on the next run after anything in it changed: the release, the files' last day, and each kept list's state (shows, quiet, needs a file, recalled, held) with why, names and counts only, never a row of the owner's data | Built: `listHealth`, `lib/agent.js` |
 | Five | **The Argo room** on Hagen's private page (`/admin`): the releases running and how many businesses on each, then every business with its release, whether a file is due (`lib/stale.js`, as every other room counts it), whether it has gone silent (no word for two days [sourced: lib/admin_rooms.js SILENT_AFTER_DAYS]) or its last run failed, each list's state, held first, and what changed over the month | Built: `argoView`, `historyOf` (`lib/admin_rooms.js`), `argoRoom` (`lib/admin_page.js`), `?room=argo` |
@@ -90,9 +90,10 @@ come back different. Those steps have their own gate, scored on questions with k
 
 ## Argo and Hermes
 
-Hermes is the connector an owner's AI reaches the business through (`lib/mcp/server.js`). A list its `keep_list`
-changes keeps the version it replaced (Argo's versions), so the owner can put it back in Built. Next, Hermes tells the
-owner's AI what is running: each kept list's version and its state, read-only.
+Hermes is the connector an owner's AI reaches the business through (`lib/mcp/server.js`). A list its `keep_list` (gone since 2026-12-29)
+builds turns nothing on: Argo works it out on the owner's files, sets it beside the one it would replace, and both wait on
+the list's own screen for the owner's yes (`lib/ai_draft.js`, `docs/build/TOGETHER.md`). The same card then says which version is
+on, what happened to it, who asked, and what was checked, held or put back (`lib/argo_page.js`, `lib/build_history.js`).
 
 ## Next action
 

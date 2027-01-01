@@ -35,7 +35,7 @@ const n = (x) => x.toLocaleString("en-US");
 
 /** The invented company's files, as the signed-in product holds them twelve days in. */
 export async function companyInputs() {
-  const t = await runTrial({ company: COMPANIES.ashgrove, rebates: true, months: 0, days: 12 });
+  const t = await runTrial({ company: COMPANIES.ashgrove, months: 0, days: 12 });
   return t.live.store.inputs("trial");
 }
 
@@ -91,14 +91,15 @@ export function built(inputs) {
 // ---- Hermes -------------------------------------------------------------------------------------------------------
 /** A question an owner puts to their own assistant, the call the assistant makes, and the columns shown here. */
 export const ASKED = [
-  ["Who is late paying me, and by how long?", { kind: "order", where: [{ property: "open", op: "=", value: true }, { property: "days_past_due", op: ">", value: 0 }], sort: { by: "days_past_due", dir: "desc" }, limit: 5 }, ["account", "order", "total_usd", "days_past_due"]],
+  ["What are my last five orders, and who are they for?", { kind: "order", sort: { by: "date", dir: "desc" }, limit: 5 }, ["account", "order", "total_usd", "date"]],
   ["What does Calloway Precision pay me for each item?", { kind: "customer", q: "Calloway Precision", walk: ["pays"], where: [{ property: "current", op: "=", value: true }], sort: { by: "unit_price_usd", dir: "desc" }, limit: 5 }, ["item", "unit_price_usd", "from"]],
   ["Who are my biggest customers?", { kind: "customer", sort: { by: "spend_usd", dir: "desc" }, limit: 5 }, ["account", "spend_usd", "orders", "last_order"]],
 ];
 export async function answers(inputs) {
   const KIND = { rows: "invoices", bills: "bills", sheet: "stock_count", pos: "purchase_orders", setup: "setup" };
   const held = Object.entries(KIND).filter(([k]) => inputs[k]).map(([k, kind]) => ({ kind, name: kind === "invoices" ? inputs.files?.invoices ?? "sales.csv" : null, rows: inputs[k] }));
-  const ctx = { hubris: async () => ({ inputs: held }), now: () => new Date() };
+  const ctx = { hubris: async () => ({ inputs: held }), // read on the day its files end, so the page says the same every day
+    now: () => new Date(`${ontologyOf(inputs).asOf}T17:00:00Z`) };
   return Promise.all(ASKED.map(async ([words, args, cols]) => {
     const { data } = await objects(ctx, args), kind = args.walk ? "price" : args.kind, fields = propertiesOf(kind);
     return { words, total: data.total, kind: THINGS[kind].plural.toLowerCase(), cols: cols.map((c) => [cap(propSaid(c)), fields[c].type === "number"]), rows: data.objects.map((o) => cols.map((c) => cellSaid(o[c], fields[c]))) };
@@ -171,14 +172,20 @@ export function exploreHtml(xs) {
 <div class="lv-panes">${body}</div></div>`);
 }
 
-/** A row's line, short of its yearly estimate and its list of item names: the page has room for one line. */
-const short = (says) => says.replace(/ About \$.*$/, "").replace(/ \([^)]*\)\.$/, ".");
+/** A row's line, short of its yearly estimate, what a rise has cost so far and its list of item names: the page has room for one line. */
+const short = (says) => says.replace(/ \(up [\d.]+%\)\. You've paid .*$/, ".").replace(/ About \$.*$/, "").replace(/ \([^)]*\)\.$/, ".");
+/**
+ * Words on a page that the product has since put another way, kept until Hagen says yes to the new ones: [the product's, the page's].
+ * No figure is ever held here, and scripts/live.test.mjs fails once the product no longer says the first.
+ */
+export const WAITS = [["what you have paid the most extra for since first", "what costs you the most first"]];
+const asOnPage = (how) => WAITS.reduce((s, [now, was]) => s.replace(now, was), how);
 export function builtHtml(xs) {
   const id = "hb";
   return frame("built", "Hubris on an invented company: say what is missing and see the list built from it", `<div class="lv-two">
 <div class="lv-side"><p class="lv-k">What you said was missing</p><div role="tablist" aria-orientation="vertical" aria-label="What an owner might say">${xs.map((x, i) => tab(id, i, `<span>&ldquo;${esc(x.words)}&rdquo;</span>`, "lv-said")).join("")}</div></div>
 <div class="lv-panes">${xs.map((x, i) => pane(id, i, `
-<div class="lv-head"><div><p class="lv-tag">Built</p><h3>${esc(x.name)}</h3><p>${esc(x.how)}</p></div><button type="button" class="lv-keep" aria-pressed="false" data-keep="${esc(x.name)}"><span>Keep it</span></button></div>
+<div class="lv-head"><div><p class="lv-tag">Built</p><h3>${esc(x.name)}</h3><p>${esc(asOnPage(x.how))}</p></div><button type="button" class="lv-keep" aria-pressed="false" data-keep="${esc(x.name)}"><span>Keep it</span></button></div>
 <p class="lv-k">${n(x.total)} on it now</p>
 <ul class="lv-rows">${x.rows.slice(0, 5).map((r) => `<li><b>${esc(r.who)}</b><span>${esc(short(r.says))}</span></li>`).join("")}</ul>${x.total > 5 ? `
 <p class="lv-more">And ${n(x.total - Math.min(5, x.rows.length))} more.</p>` : ""}`)).join("\n")}</div></div>

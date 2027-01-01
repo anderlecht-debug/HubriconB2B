@@ -106,8 +106,8 @@ step(1, "the list engine adds a qualified lead, and it shows in the caller dashb
   assert.equal(caller.lead.city, LEAD.city);
   assert.equal(caller.lead.competitor, LEAD.competitor);
   assert.match(caller.lead.tel, /^tel:/);
-  assert.ok(caller.lead.script.steps.length > 0, "with the script");
-  assert.ok(JSON.stringify(caller.lead.script.voicemail).includes(`Hi ${LEAD.owner_first}, it's [your name] with Hubricon`), "filled in with this lead's name");
+  assert.ok(caller.lead.flow.steps.length > 0, "with the flow");
+  assert.ok(caller.lead.flow.steps[0].get[0].includes(`You're asking for ${LEAD.owner_first}.`), "filled in with this lead's name");
 });
 
 step(2, "Meet booked creates the invite, prepares the file link, and fills the demo with the lead's company and city", async () => {
@@ -152,7 +152,7 @@ step(3, "a sample invoice export dropped on the Meet's file link is read within 
   assert.deepEqual(await hagenHears(), ["A file was dropped"]);
 });
 
-step(4, "owner setup completes, roots appear on the tree, and the first-run lists are ready to keep", async () => {
+step(4, "owner setup completes, roots appear on the tree", async () => {
   // the yes: the plan bought on the call (Stripe Checkout in subscription mode charges the first month; the webhook
   // runs provisionSelfServe). Stripe charges every month after, on the same card
   world.now = CARD;
@@ -184,24 +184,23 @@ step(4, "owner setup completes, roots appear on the tree, and the first-run list
   const roots = r.view.tree.roots.map((x) => x.key);
   for (const k of ["invoices", "bank"]) assert.ok(roots.includes(k), `the ${k} root`);
   assert.ok(r.view.tree.accounts.length > 0, "the accounts on the tree");
-  // the first-run finds: lists ready to keep, built from the owner's own files. Nothing is sent or charged for
-  // (Hagen, 2026-12-19: "Only what owners name or keep")
-  const ready = r.view.yours.proposed;
-  assert.deepEqual(ready.map((p) => p.key), ["p:price", "p:supplier", "p:pay"], "found in the files: prices behind cost, suppliers that went up, slow payers");
+  // no ready-made list is laid out for them: what comes next is the map and the gaps in it
+  assert.equal(r.view.yours.proposed, undefined);
 });
 
-step(5, "the owner keeps two lists; they show on Today and in Built, and Hubris sends nothing", async () => {
+step(5, "the owner says a gap; it waits in Build for their own LLM, no ready-made list is there to keep, and Hubris sends nothing", async () => {
   const s = world.store;
-  for (const key of ["p:price", "p:supplier"]) {
-    const res = await owner("POST", { own: { do: "keep", key } });
-    assert.equal(res.status, 200, key);
-  }
+  for (const key of ["p:price", "p:supplier"]) assert.equal((await owner("POST", { own: { do: "keep", key } })).status, 409, `${key} is gone`);
+  const words = "Show me who hasn't sent their fryer oil drums back";
+  assert.equal((await owner("POST", { gap: { do: "say", words } })).status, 200);
   world.now = new Date(SETUP.getTime() + 3600000);
   const run = await runAgent({ store: s, clientId, trigger: "catch_up", now: world.now });
   assert.deepEqual(Object.keys(run).sort(), ["clientId", "finds", "trigger"], "it reads and finds; it seals, grades and counts nothing");
   assert.ok(!s.outbox.some((e) => e.type === "send"), "nothing goes to a customer");
   const { view } = await (await owner("GET")).json();
-  assert.equal(view.yours.lists.length, 2, "both kept lists are in Built");
+  assert.equal(view.yours.lists.length, 0);
+  const room = ownerPage(view, { room: "built", width: 1120 });
+  assert.match(room, /fryer oil drums back/); assert.match(room, />Build it</);
   assert.equal(view.verdict, undefined, "no Record, no verdict");
   assert.equal(view.month, undefined, "no month counted");
   const home = ownerPage(view, { room: "home", width: 1120 });

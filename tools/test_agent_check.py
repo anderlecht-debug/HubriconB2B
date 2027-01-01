@@ -303,7 +303,7 @@ class Jargon(unittest.TestCase):
 class Sections(unittest.TestCase):
     def test_every_agent_has_required_sections(self):
         self.assertEqual(set(agent_check.REQUIRED), set(agent_check.AGENTS))
-        self.assertEqual(len(agent_check.AGENTS), 9)
+        self.assertEqual(len(agent_check.AGENTS), 7)
 
     def test_an_empty_note_fails_for_every_agent(self):
         for agent in agent_check.AGENTS:
@@ -314,12 +314,6 @@ class Sections(unittest.TestCase):
         text = "".join(f"## {h}\n\nText.\n\n" for h in ("Weekly plan", "Call script"))
         self.assertEqual(rules(text, agent="graham-first-customers", only=("sections",)), [])
         self.assertEqual(rules("## Weekly plan\n\nText.\n", agent="graham-first-customers", only=("sections",)), ["sections"])
-
-    def test_the_physicist_needs_its_table(self):
-        table = "| SKU | Variance shares | Buffer cost | Cheapest lever | Expected saving |\n|---|---|---|---|---|\n| A | x | y | z | w |\n"
-        text = table + "\n## Formula and inputs\n\nText.\n\n## Plain reading\n\nText.\n"
-        self.assertEqual(rules(text, agent="factory-physicist", only=("sections",)), [])
-        self.assertIn("sections", rules("## Formula\n\n## Plain reading\n", agent="factory-physicist", only=("sections",)))
 
     def test_red_team_status_must_come_from_its_list(self):
         text = "| Claim | Status | Problem | Fix or test |\n|---|---|---|---|\n| X | probably | none | none |\n\nVerdict: stop\n"

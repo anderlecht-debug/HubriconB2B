@@ -24,6 +24,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { build, PREFIX } from "./fixtures/henderson/make.mjs";
 import { PROFILES } from "./fixtures/trades.mjs";
+import { withReturns } from "./fixtures/returns.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { importBills } from "../lib/bill_import.js";
 import { importPurchaseOrders, importStockSheet } from "../lib/stock.js";
@@ -41,7 +42,8 @@ const ITEM = new Set(["item_lapsed", "never_bought"]);
 /** One invented company: its files as the product reads them, its map, and the item a healthy buyer never takes. */
 export function companyOf(trade) {
   const P = PROFILES[trade], prefix = P.prefix ?? PREFIX, { files } = build(P), f = (n) => files[`${prefix}${n}`];
-  const inputs = { rows: importInvoices(f("invoice-lines.csv")).rows, bills: importBills(f("supplier-bills.csv")).rows,
+  // the food company is the public demo's own files, as they are; from the others, some goods come back
+  const sold = importInvoices(f("invoice-lines.csv")).rows, inputs = { rows: trade === "food" ? sold : withReturns(sold), bills: importBills(f("supplier-bills.csv")).rows,
     sheet: importStockSheet(f("stock-count.csv")).rows, pos: importPurchaseOrders(f("purchase-orders.csv")).rows, own: [] };
   const asOf = inputs.rows.reduce((m, r) => (r.when > m ? r.when : m), "");
   const day = (n) => new Date(Date.parse(`${asOf}T00:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
@@ -54,7 +56,7 @@ export function companyOf(trade) {
 }
 
 /** What a week in progress leaves in the files: the last purchase order not received yet, a bill line with no code. */
-const unfinished = ({ pos, bills }) => ({ pos: pos.map((p, i) => (i === pos.length - 1 ? { ...p, received: null } : p)), bills: bills.map((b, i) => (i === bills.length - 1 ? { ...b, code: null } : b)) });
+const unfinished = ({ pos, bills }) => ({ pos: pos.map((p, i) => (i === pos.length - 1 ? { ...p, qty: 2 * p.qty, received: null } : p)), bills: bills.map((b, i) => (i === bills.length - 1 ? { ...b, code: null } : b)) });
 
 /** A kind of thing one business has and others do not (setup.kinds), so the check covers those too. */
 const MOLD = { name: "Mold", means: "Each mold: whose it is and what it makes.",
@@ -184,7 +186,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const now = listsFor(c), had = Object.entries(rec.lists?.[t]?.saved ?? {});
       // a name Built now makes another way: the list kept before stays in the check under a name of its own, because an
       // owner who kept it has it still
-      const saved = { ...Object.fromEntries(had.map(([n, o]) => [now[n] && !sameList(now[n], o) ? `${n}, as kept before` : n, o])) };
+      const saved = Object.fromEntries(had.filter(([n, o]) => !now[n] || sameList(now[n], o)));
+      // and one kept from before that stays too: the next takes the next free name
+      for (const [n, o] of had) if (!saved[n]) { let as = `${n}, as kept before`, k = 2; while (saved[as] ?? rec.lists[t].saved[as]) as = `${n}, as kept before ${k++}`; saved[as] = o; }
       for (const [n, o] of Object.entries(now)) saved[n] ??= o;
       lists[t] = { saved, shown: Object.fromEntries(Object.entries(saved).map(([n, o]) => [n, printed(o, c)])) };
     }

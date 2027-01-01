@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Load check for the agent team.
 
-Passes only if exactly the nine agent files exist in .claude/agents/, each has a
+Passes only if exactly the seven agent files exist in .claude/agents/, each has a
 well-formed header whose `name:` equals its file name and a non-empty
 `description:`, none still points at the old project path, each mentions the
 shared brief, and the shared brief exists.
 
-    python3 tools/check_agents.py        # nine OK lines, exit 0
+    python3 tools/check_agents.py        # seven OK lines, exit 0
 """
 from __future__ import annotations
 
@@ -21,8 +21,6 @@ OLD_PATH = "/mnt/project-files/agents/CONTEXT.md"
 AGENTS = (
     "thiel-monopoly-strategist",
     "musk-first-principles-engineer",
-    "factory-physicist",
-    "stein-estimation-scientist",
     "feynman-red-team",
     "jobs-product-designer",
     "hormozi-offer-architect",
@@ -84,7 +82,7 @@ def main(root: Path = ROOT) -> int:
     present = {p.name for p in agent_dir.iterdir()} if agent_dir.is_dir() else set()
     for extra in sorted(present - {f"{n}.md" for n in AGENTS}):
         failed = True
-        print(f"FAIL .claude/agents/{extra}: not one of the nine agents")
+        print(f"FAIL .claude/agents/{extra}: not one of the seven agents")
 
     if not (root / CONTEXT).is_file():
         failed = True

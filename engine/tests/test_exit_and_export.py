@@ -141,6 +141,70 @@ def test_the_export_holds_this_clients_rows_and_nothing_else():
     assert set(cli.EXPORT_TABLES) == {"uploads", "directives", "invoices", "consents", "client_emails"}
 
 
+def test_the_export_holds_the_software_their_claude_wrote_and_all_that_was_entered_in_it():
+    db = _db()
+    db.store["built_pieces"] = [{"client_id": "c1", "seq": 1, "id": "p1", "name": "Job board!", "on_version": 2},
+                                 {"client_id": "c2", "seq": 2, "id": "p1", "name": "Theirs"}]
+    db.store["built_versions"] = [
+        {"client_id": "c1", "seq": n, "piece_id": "p1", "n": n, "manifest": {}, "files": {"app.js": f"// v{n}", "index.html": "<p>"}}
+        for n in (1, 2)] + [{"client_id": "c2", "seq": 3, "piece_id": "p1", "n": 1, "files": {"app.js": "// secret"}}]
+    db.store["built_entries"] = [
+        {"client_id": "c1", "seq": i, "kind": "job", "key": f"k{i}", "name": f"J-{i}", "row": {"price": i}, "made_by": "Pat",
+         "gone_at": "2026-06-05" if i == 7 else None} for i in range(2500, 0, -1)] + [
+        {"client_id": "c2", "seq": 9999, "kind": "job", "key": "x", "name": "Not yours", "row": {}}]
+    db.store["built_entries"].append({"client_id": "c1", "seq": 3000, "kind": "task", "key": "t1", "name": "Blade check", "row": {"due": None},
+                                      "wrote": {"due": "every yr by March 1"}})
+    db.store["built_tried"] = [
+        {"client_id": "c1", "seq": 1, "kind": "task", "key": "x1", "name": "Made up leak", "row": {}, "came": {"way": "claude"}},
+        {"client_id": "c1", "seq": 2, "kind": "task", "key": "x2", "name": "Now theirs", "row": {}, "came": {"way": "claude", "changed": True}}]
+    db.store["built_changes"] = [{"client_id": "c1", "seq": 1, "save_n": 1, "kind": "job", "key": "k1", "after": {"row": {}}}]
+    db.store["built_reminded"] = [{"client_id": "c1", "seq": 1, "piece_id": "p1", "rule": "r", "subject": "k1", "due": "2026-06-05"}]
+    z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
+    assert z.read("software/job-board-p1/version-1/app.js") == b"// v1"
+    assert z.read("software/job-board-p1/version-2/app.js") == b"// v2"
+    entered = z.read("software/entered/job.csv").decode().splitlines()
+    assert len(entered) == 2501 and entered[0] == "_entered_at,_entered_by,_name,_signed,_taken_out_at,price"
+    assert entered[1].endswith(",J-1,,,1")                             # in order, over the page of 1,000
+    assert next(line for line in entered if ",J-7," in line).split(",")[4] == "2026-06-05"      # taken out, and still theirs
+    assert "every yr by March 1" in z.read("software/entered/task.csv").decode()             # the words their sheet had, beside the empty box
+    tried = z.read("tables/built_tried.csv").decode()                                         # an example is in no export, and that is said
+    assert "Now theirs" in tried and "Made up leak" not in tried and "1 made-up example(s)" in z.read("MANIFEST.txt").decode()
+    assert {"tables/built_changes.csv", "tables/built_reminded.csv"} <= set(z.namelist())
+    assert not any(b"secret" in z.read(n) or b"Not yours" in z.read(n) for n in z.namelist())
+    assert "1 piece(s) of your own software" in z.read("MANIFEST.txt").decode()
+
+
+def test_the_export_holds_every_list_of_their_own_and_the_lines_of_every_file_they_sent():
+    db = _db()
+    db.store["hubris_inputs"] = [
+        {"client_id": "c1", "kind": "setup", "rows": {
+            "kinds": {"mold": {"name": "Mold", "plural": "Molds"}}, "kinds_off": {"rack": {"spec": {"plural": "Racks"}}},
+            "entered": {"mold": [{"mold": "M-1", "price_a_shot": 1.25, "_is": "ab12"}], "rack": [{"rack": "R-9"}], "press": []},
+            "taken_out": {"mold": [{"row": {"mold": "M-2"}, "at": "2026-05-01"}]}}},
+        {"client_id": "c1", "kind": "invoices", "rows": [{"who": "Harrow Pump", "cents": 1250}]},
+        {"client_id": "c2", "kind": "setup", "rows": {"kinds": {}, "entered": {"mold": [{"mold": "Not yours"}]}}}]
+    z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
+    molds = z.read("lists/molds.csv").decode()
+    assert "M-1" in molds and "1.25" in molds and "M-2" in molds and "ab12" not in molds        # taken out, and still theirs
+    assert "R-9" in z.read("lists/racks.csv").decode()                                          # a list off the map, and still theirs
+    assert "Harrow Pump" in z.read("sent/invoices.csv").decode()
+    assert not any(b"Not yours" in z.read(n) for n in z.namelist())
+    assert "lists/molds.csv" in z.read("MANIFEST.txt").decode()
+
+
+def test_the_export_goes_out_while_the_software_tables_are_not_there(monkeypatch):
+    db, real = _db(), cli.dbmod.fetch_all
+
+    def fetch(db, table, *a, **k):
+        if table.startswith("built_"):
+            raise RuntimeError(f"Could not find the table 'public.{table}' in the schema cache")
+        return real(db, table, *a, **k)
+    monkeypatch.setattr(cli.dbmod, "fetch_all", fetch)
+    z = zipfile.ZipFile(io.BytesIO(cli.build_export(db, "c1")))
+    assert "built_entries: unavailable" in z.read("MANIFEST.txt").decode()
+    assert not any(n.startswith("software/") for n in z.namelist())
+
+
 def test_hubricon_export_writes_the_same_zip(monkeypatch, tmp_path, capsys):
     db = _db()
     monkeypatch.setattr(cli.dbmod, "connect", lambda: db)
@@ -265,3 +329,47 @@ def test_a_data_request_is_named_the_day_it_opens_not_only_when_its_clock_is_sho
     ]
     assert p.warnings == []
     assert not any("sam@beta.test" in h or "old@delta.test" in h for h in p.human)
+
+
+# -- the hourly job's log is on a public repository: it names nobody --------------------------------
+
+def _pass_with_a_client(monkeypatch):
+    _mail(monkeypatch)
+    monkeypatch.delenv("FOUNDER_EMAIL", raising=False)
+    db = _db(data_requests=[_req("req-export-9", "access")])
+    db.storage = FakeStorage(fail=True)
+    monkeypatch.setattr(operator.dbmod, "connect", lambda: db)
+    monkeypatch.setattr(operator.Pass, "promises", lambda self: (_ for _ in ()).throw(RuntimeError("a@alpha.com broke it")))
+    return db
+
+
+def test_on_github_the_log_names_nobody_and_the_words_are_kept_privately(monkeypatch, capsys):
+    db = _pass_with_a_client(monkeypatch)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    text = operator.run(send=True, digest=True)
+    out = "".join(capsys.readouterr())
+    assert "a@alpha.com" in text and "a@alpha.com" in str(db.rows("funnel_events"))
+    assert "alpha" not in out.lower() and "Operator pass done" in out and "RuntimeError" in out
+
+
+def test_on_the_founders_own_machine_it_still_says_everything(monkeypatch, capsys):
+    _pass_with_a_client(monkeypatch)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    operator.run(send=True)
+    assert "a@alpha.com" in capsys.readouterr().out
+
+
+def test_an_email_that_fails_on_github_does_not_print_its_address(monkeypatch, capsys):
+    import io
+    import urllib.error
+    from hubricon_engine import notify
+
+    def refuse(*_a, **_k):
+        raise urllib.error.HTTPError("u", 403, "no", {}, io.BytesIO(b"a@alpha.com is not allowed"))
+    monkeypatch.setenv("RESEND_API_KEY", "x")
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setattr(notify.test_mode, "route_email", lambda to, subject: (to, subject))
+    monkeypatch.setattr(notify.urllib.request, "urlopen", refuse)
+    assert notify.send_email("a@alpha.com", "s", "t") is False
+    err = capsys.readouterr().err
+    assert "HTTP 403" in err and "alpha" not in err

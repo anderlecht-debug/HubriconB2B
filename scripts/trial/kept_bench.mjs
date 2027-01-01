@@ -1,6 +1,6 @@
 /**
- * What a business that keeps many tools waits for: Today and Built, the morning's look and the hourly check on the
- * larger of the invented companies (scripts/trial/companies.mjs), with 12 and with as many tools as Built holds. The
+ * What a business that keeps many tools waits for: Today and Build, the morning's look and the hourly check on the
+ * larger of the invented companies (scripts/trial/companies.mjs), with 12 and with as many tools as Build holds. The
  * tools are the recipe book's and ones composed by hand, each asked of another number so no two are the same.
  *
  *   node scripts/trial/kept_bench.mjs [how many ...]
@@ -32,7 +32,7 @@ export function manyTools(inputs, asOf, n) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const { app: _a, ...rest } = await appOf({ key: "ashgrove", day: 12 }), store = rest.store, whole = await store.inputs(rest.id);
+  const { app: _a, ...rest } = await appOf({ key: "ashgrove", day: 12, lists: true }), store = rest.store, whole = await store.inputs(rest.id);
   const asOf = whole.rows.reduce((m, r) => (r.when > m ? r.when : m), ""), now = new Date(`${asOf}T13:00:00Z`);
   const setup = { ...whole.setup, steps: { ...whole.setup.steps, opened_at: "2026-06-01T00:00:00Z" } };
   console.log(`${whole.rows.length} invoice lines, ${whole.bills?.length ?? 0} bill lines, files to ${asOf}`);
@@ -40,7 +40,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const own = manyTools(whole, asOf, n), ms = {};
     // each as a visit does it: files freshly read, nothing worked out before
     const run = (name, work) => { const ts = [0, 1, 2, 3, 4].map(() => { const inputs = { ...whole, setup, own }, t = performance.now(); work(inputs); return performance.now() - t; }).sort((a, b) => a - b); ms[name] = `${Math.round(ts[2])} ms`; };
-    run("Today and Built", (inputs) => builtRoom(ownerView({ inputs, owner: { name: "Marcus", business: "x" }, now })));
+    run("Today and Build", (inputs) => builtRoom(ownerView({ inputs, owner: { name: "Marcus", business: "x" }, now })));
     run("the morning's look", (inputs) => newOnLists({ inputs, now }));
     run("the hourly check", (inputs) => listHealth(own, inputs, asOf));
     console.log(`${own.length} tools (${Math.round(JSON.stringify(own).length / 1024)} KB):`, Object.entries(ms).map(([k, v]) => `${k} ${v}`).join(", "));

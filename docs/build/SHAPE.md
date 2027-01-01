@@ -6,9 +6,8 @@ lists (`lib/own.js`). Who may build: `docs/build/ACCESS.md`.
 
 ## The first minute
 
-"Build a tool" asks what it is about, or offers what is there to start from: the lists only ready, and the recipes that ask
-for nothing first and show something on the files today. A kept tool has "Copy it". Each opens in the form filled in and
-is kept as a new one; untouched, it stays the recipe it was (`startOf` in `lib/shape.js`).
+No screen offers to build a tool here since 2026-12-29: an owner's own LLM builds their software. The form is what a list
+already kept opens in, through its "Copy it" or "Change it by hand". It opens filled in and is kept as a new one; untouched, it stays the recipe it was (`startOf` in `lib/shape.js`).
 
 On a kind, the form opens with its columns, one chart that suits it and up to five examples in one tap, each with its count
 (`lib/shape_first.js`). An example that would show nothing, or everything, is not offered. For a business's own kinds the
@@ -31,9 +30,8 @@ examples are read off what is on it: its rarest state, its high numbers, the day
   earlier version leaves it where it is.
 - Today shows eight lists in full, those with someone new or anyone on them first, and a line for each of the rest. An
   alert names twelve at most and says how many more there are.
-- The owner's own assistant can keep, change or drop lists only while at most 12 are kept [sourced: lib/argo.js AI_LISTS] [count]:
-  the database refuses a longer save from it (`mcp_own_swap`). Past that the connector says so and points to the app.
-  Raising it needs a migration, which waits for Hagen.
+- What the owner's own assistant builds waits for their yes and is saved by the app, so the same limit holds for it
+  as for them (since 2026-12-22; `docs/build/TOGETHER.md`).
 - Today and Built work each list out once and share one map. `node scripts/trial/kept_bench.mjs` times it. Its
   files hold 11,768 invoice lines [measured: kept_bench] [count]:
 

@@ -1,329 +1,240 @@
-# The cold call script
+# The call in five steps
 
-For setters. Written 21 December 2026. Your job on this call is one thing: a demo on the calendar that the owner wants to show up to. You do not sell Hubricon and you do not give a price.
+<!-- Written by scripts/manuals.mjs from lib/caller.js. Change the words there, then run: node scripts/manuals.mjs -->
 
-Lines marked **Say** are spoken. Lines in *italics* are what to do. Replace anything in [brackets].
+For anyone who books demos. The same words are on the call list, and in the PDF a rep opens from their page (`assets/manuals/rep-manual.pdf`). How a step goes wrong is our own reasoning [inference] until real calls say otherwise.
 
-## The whole call in five lines
+Every call is yours to run your own way. This is the order it goes in, what each step is for, and how you know it's done. There's nothing here to read out.
 
-1. Guess what their software leaves on a whiteboard, and ask if you're wrong.
-2. Ask the one cost question that fits what they told you.
-3. Get their number, in their words. Then stop talking.
-4. Offer the demo. The price comes at the end of it.
-5. Book a time while they are on the line.
-
-## Before you dial
-
-- Say their first name out loud once. Look at what they make.
-- Have a pen ready. You will write down four things: their words, their number, how often it happens, and who decides.
-- Know which times a closer is free today and tomorrow. Only offer those.
-- Call in their business hours, by hand. Never call a number on the do-not-call list.
-
-## If someone else picks up
-
-> **Say:** Hi, it's [your name] with Hubricon, calling for [first name]. Are they around?
-
-*If asked what it is about:*
-
-> **Say:** It's about the work your software leaves people doing by hand: late jobs, what to run next, what's short. Is [first name] the right person for that, or is it someone else?
-
-*If they are out:*
-
-> **Say:** When's the best time to catch them?
-
-## The call
-
-### Step 1. Open
-
-> **Say:** Hey, is this [first name]?
-
-*Pause.*
-
-> **Say:** [first name], it's [your name] with Hubricon. We've never spoken. I called with a guess about your shop, and I want you to be blunt with me. Your software does the books, and the rest of it, what's late, what to run next, what's short, lives on a whiteboard, in a spreadsheet, or in your head. Am I right, or am I wrong?
-
-*Stop. Let them answer.*
-
-### Step 2. Their answer
-
-*If they say you're right:*
-
-> **Say:** Which part of that eats the most of your week?
-
-*If they say you're wrong:*
-
-> **Say:** Huh. Good for you. What did you do to fix it?
-
-*Then:*
-
-> **Say:** And what does it still leave you doing by hand?
-
-*Write down their exact words. You say them back at the close, and the closer opens the demo with them.*
-
-### Step 3. Why I called
-
-*Once they've talked:*
-
-> **Say:** That's why I called. The biggest manufacturers get an engineer sent in to build what their software leaves out. We give a shop your size one too, except ours is AI. It learns how you already run, and builds around that.
-
-*Then straight on to the question.*
-
-### Step 4. The cost question
-
-*Ask the one that fits what they just said. One, two at most.*
-
-*Late jobs:*
-
-> **Say:** When a job runs late, what do you end up paying to get it out the door? Rush freight, overtime, a rush fee at the plater?
-
-*Scheduling:*
-
-> **Say:** How often does a machine sit there waiting on material, a setup, or somebody to say what's next?
-
-*Stock:*
-
-> **Say:** What's sitting on your shelves right now that you already know you won't use or sell?
-
-*Big customers:*
-
-> **Say:** When you ship late or short, do your customers charge you back for it?
-
-### Step 5. Their number
-
-> **Say:** Ballpark, what did the last one cost you, all in?
-
-*Stop talking. The number has to be theirs. Never offer one.*
-
-*If they don't know:*
-
-> **Say:** What would you guess? You know it better than I do.
-
-*Then:*
-
-> **Say:** And how often does that happen?
-
-*Say both back in their words, write them down, then:*
-
-> **Say:** And if it's still like that a year from now?
-
-*Let the silence sit.*
-
-### Step 6. Who decides
-
-*Gently:*
-
-> **Say:** Is that something you'd look at yourself, or would anyone else usually be involved?
-
-### Step 7. The fix
-
-> **Say:** That's the kind of gap we build around.
-
-*Pause. When they ask how:*
-
-> **Say:** You say what's missing, in your own words. Hubris, that's our engineer, reads the files you already have, maps how your shop really runs, and builds what you asked for on top of it. You keep the software you've got. It's easier to show you than explain.
-
-*Never say it will save them the number they gave you.*
-
-### Step 8. The demo
-
-> **Say:** It's twenty minutes on a video call. You see your own business mapped, and what we'd build for the thing you just told me about. The price comes at the end, once you've seen it, and yes or no is fine.
-
-### Step 9. The close
-
-*Say their words and their number back first. Then:*
-
-> **Say:** So [first name], from what you said, that's the part still landing on you. Worth twenty minutes to see what we'd build around it? I've got time this afternoon. Does two or four work better?
-
-*Offer only times a closer is free. If someone else decides with them, get both on it. Send the invite while they are on the line and ask them to accept it. Then:*
-
-> **Say:** Can I text you the link? If you can drop your invoice export on it before we talk, you'll see your own business on the screen instead of an empty page.
-
-## Picking the cost question
-
-Ask about the thing they just complained about. If they haven't said, go by what they make.
-
-| What they make | Ask about first | Then, if it fits |
+| Step | What it's for | Move on when |
 | --- | --- | --- |
-| Machined, cut, welded or fabricated parts, made to order | Late jobs | Scheduling |
-| Parts that go into a bigger company's product | Big customers | Late jobs |
-| Products they make to stock | Stock | Big customers |
-| Food, packaging or anything sold through big stores | Big customers | Stock |
-| Work with one machine everything waits on | Scheduling | Late jobs |
+| Breaking preoccupation | Find out who picked up, and whether they're the one who decides. | You know who you have, and that they have a say. If they don't, get the name of who does and a good time to reach them. |
+| Introduction | Say who you are and who you work for, so they know why the phone rang. | They know who's calling, and they're still talking to you. |
+| Problem and solution | Help the owner name what they still do by hand, then say what Hubricon does about it. | They've said the problem in their own words, and they want to know more about fixing it. |
+| The deal | Show them there's nothing to lose by looking. | They've heard the terms and aren't arguing with them. |
+| To the demo | Put a time on the calendar while they're still on the line. | The time is saved. Say it back to them, thank them and hang up. |
 
-**Why their number matters.** An owner who has just said what a late job cost them has a reason to show up. A number from you is a sales claim. A number from them is a fact. So:
+### Before you dial
 
-- Never suggest a number, and never correct theirs.
-- Never say other shops lose a certain amount. We have no customer figures to quote.
-- Never add it up for them or turn it into a yearly figure. The closer does that with them.
-- Never say Hubricon will save it.
-- If they truly have no cost to name, take the hours instead, and ask how many go into it each week.
+- Look at what they make, and say their name out loud once.
+- Have something to write with: their words matter more than yours.
+- Know what times a demo can be run today and tomorrow, and offer only those.
+- Call in their business hours, by hand. Never call a number that asked not to be called.
+
+### How you sound
+
+Calm, certain, a little slower than normal. They know their business better than you do: say it plainly, then let them talk.
+
+## Step 1. Breaking preoccupation
+
+Find out who picked up, and whether they're the one who decides.
+
+### What to find out and get across
+
+- Who you're speaking with. The name is on your page. If there isn't one, ask who runs the business.
+- Whether they decide what the business buys, or who does.
+- Asked who's calling? Say so at once: your name, and Hubricon.
+
+### How it goes wrong
+
+- Asking about the business before saying who you are. Keep this to who they are and whether they decide.
+- Telling the whole story to somebody who can't say yes. Be kind, get the right name, and call back.
+
+**Move on when:** You know who you have, and that they have a say. If they don't, get the name of who does and a good time to reach them.
+
+## Step 2. Introduction
+
+Say who you are and who you work for, so they know why the phone rang.
+
+### What to get across
+
+- Your own name, and that you're with Hubricon.
+- Why you called them. What they make is on your page.
+- What Hubricon is, in one breath: an AI engineer that builds the software a business is missing.
+
+**Example, one way to say it:** We build what your software leaves you doing by hand, around the way you already run.
+
+### How it goes wrong
+
+- Going on too long. If you've taken three breaths, you've started the next step without them.
+- Hiding why you called. They can hear it.
+
+**Move on when:** They know who's calling, and they're still talking to you.
+
+## Step 3. Problem and solution
+
+Help the owner name what they still do by hand, then say what Hubricon does about it.
+
+### What to find out and get across
+
+- What still lives on a whiteboard, in a spreadsheet or in their head. Let them name it. If they can't, ask about one that fits what they make.
+- Their own words, written down. If they put a number on it, the number is theirs: never offer one, correct it or promise it back.
+- What we'd build for that one thing. Then stop and let them answer.
+
+The six to ask about are on the next page.
+
+**Careful.** Late jobs and what to run next: write it down for the demo and promise nothing. Hubris doesn't put jobs on machines or plan a schedule.
+
+### How it goes wrong
+
+- Naming five problems at once. Ask about one and wait.
+- Talking over the silence. The best answer usually comes after it.
+- Jumping to what we'd build before they've said what's wrong.
+
+**Move on when:** They've said the problem in their own words, and they want to know more about fixing it.
+
+## What to ask about
+
+For an owner who can't name a problem. Pick one that fits what they make. If they name something else, theirs is the better one.
+
+- **Quotes: where they live, and how anyone knows which ones became orders.** We'd build one list of every quote they log, what it came to and what became of it.
+- **Material going up: how they find out, and which of their own prices should have moved with it.** We'd build the list of what each supplier raised and by how much, from the bills they already get.
+- **What's on the whiteboard: machines due for service, molds, permits, anything only one person knows.** We'd build their own list of it, with a board and a calendar of what's coming due.
+- **Running short: how they know something is about to run out before it does.** We'd build the list of what runs out next, from how fast it goes and their count of what's on hand.
+- **Prices in somebody's head: what each customer pays, and who is still on an old price.** We'd build the list of customers paying less for an item than it usually sells for.
+- **Late invoices: who chases them, and how they pick who to call first.** We'd build the list of who owes what past its day, the longest first, from their own invoices.
+
+## Step 4. The deal
+
+Show them there's nothing to lose by looking.
+
+### What to get across
+
+- No contract. Month to month, and they cancel online any time.
+- They keep the software they have. Nothing gets switched off.
+- The demo costs nothing. The price comes at the end of it, once they've seen what we'd build.
+
+**Careful.** Asked for the price? It comes at the end of the demo, from the person who runs it. No figure, no range, no hint.
+
+### How it goes wrong
+
+- Hinting at the price to be helpful. Any hint is a number to argue with.
+- Arguing for the terms. Say them once, plainly.
+
+**Move on when:** They've heard the terms and aren't arguing with them.
+
+## Step 5. To the demo
+
+Put a time on the calendar while they're still on the line.
+
+### What to find out and get across
+
+- What it is: twenty minutes on a video call. They see their own business mapped and what we'd build for the thing they named, and any questions come at the end.
+- A time that suits them, with anyone else who decides on the call too.
+- Their email for the invite. Ask before anyone texts them.
+
+### How it goes wrong
+
+- Asking whether they'd like a demo sometime, instead of offering a time.
+- Hanging up without an email, or without the other person who decides.
+
+**Done when:** The time is saved. Say it back to them, thank them and hang up.
 
 ## When they push back
 
-*First, calm and curious: "What do you mean by that?" Then answer in a line or two, and go back to the close. Try the close up to three times, then thank them and move on.*
+Ask what they mean first, calm and curious. Answer in a line or two, then go back to where you were. Offer the demo up to three times, then thank them and move on.
 
-**They say: Send me some info.**
+- **Send me some info.** Ask what they'd need to see to know it's worth twenty minutes. The best info is their own business on the screen. That's what the demo is.
+- **Not interested.** Take it well. Ask for the one thing they or their team do by hand that drives them nuts. An answer takes you back to the problem. No answer: thank them and go.
+- **We already have software, or an ERP.** Good, they keep it. Ask what it still leaves them doing by hand. That part is what we build, alongside what they have. Nothing gets switched off.
+- **I already use AI.** Then they're ahead. This one learns their business from their own files and builds what's missing. The AI they use can plug into it.
+- **How much is it?** A fair question: the price comes at the end of the demo, once they've seen what we'd build and have something to judge it against. If it's not worth it, they say no. Asked again: you set up the call, and the person running it gives the price out loud before they decide anything. No figure, no range, no hint.
+- **I don't share our data.** They choose what they send, and can come to the demo without sending a thing. It's never sold, and no other business ever sees it.
+- **I'm busy, call me later.** Ask if later today is better, or tomorrow morning. Pin an exact time and mark it Call back.
+- **We're doing fine.** Glad to hear it. Ask which one job they'd take off their own plate this week.
+- **Who else are you working with?** The truth: they'd be among the first. That's why it starts with their own business. They see what we'd build before they decide anything.
 
-> **Say:** Happy to. So I send the right thing, what would you need to see to know it's worth twenty minutes?
+## When they push back, continued
 
-*Then:*
+- **How'd you get my number?** It's the number listed for the business. Then back to the step you were on.
+- **We're too small.** That's who this is for. An engineer used to be something only the biggest companies could pay for. Ours is AI, so a business their size can have one.
+- **I don't trust AI.** They're right not to trust it blind. It does nothing on its own: what it builds is theirs to keep or take out, and it writes to no one unless they tap it.
+- **We tried an ERP. It was a nightmare.** Ask what happened, and let them finish. Most of that pain is typing everything into a new system. We read the exports they already have, and nothing gets switched off.
+- **Call me next quarter.** Ask what changes next quarter. If it's real, set the day and mark it Call back.
+- **Are you with Palantir?** No. Hubricon is its own company. We share one idea: the engineer comes to the business and builds around it.
+- **My office manager or IT person handles that.** Happy to have them on the demo. Book them both. The first question is still the owner's: what would they want built?
+- **Is this a robot?** No, you're a real person. The engineer we give our customers is AI. You're not.
+- **So you'll save me that money?** You won't promise a number. You don't know their business yet. What you can promise: they'll see what we'd build for it, and they decide if it's worth it.
+- **We do defense work.** That's no problem. We build for the business side: their quotes, their orders, their stock. Drawings, specs and defense files stay with them. None are ever sent to us. Book them like any other business, and write DEFENSE in the note.
 
-> **Say:** Honestly, the best info is your own shop on the screen. That's what the call is.
+## The rest of the call
 
-**They say: Not interested.**
+### If someone else picks up
 
-> **Say:** Totally fair. Before I go, since you know your shop better than I do: what's the one thing you or your team do by hand that drives you nuts?
+- Your name, Hubricon, and who you're calling for: the owner.
+- Asked what it's about: the work their software leaves people doing by hand. Ask if the owner is the right person for that.
+- If they're out, ask the best time to catch them.
 
-*If they answer, go to step 4. If not:*
+### Voicemail
 
-> **Say:** Thanks for picking up. Have a good one.
+- Leave it live, in your own voice, after the beep. Never a recording.
+- Fifteen seconds: your name, Hubricon, and one thing you'd like to ask them about how they run the place.
+- The number to call you back on, said twice.
 
-**They say: We already have software, or an ERP.**
+### When they call back
 
-> **Say:** Good, keep it. What does it still leave you doing by hand?
+- Thank them for calling back, then your name and Hubricon.
+- Check you have the person who decides, then go to the problem.
 
-*Then:*
+### If you're stuck
 
-> **Say:** That's the part we build. We work alongside what you've got, with nothing to switch off.
+- Going nowhere? Ask if someone else there deals with this more than they do.
+- Lost your place? Say so, say in one line what Hubricon does, and go back to the step you were on.
 
-**They say: I already use AI.**
+### The note for whoever runs the demo
 
-> **Say:** Good, then you're ahead. This one learns your business from your own files and builds what's missing, and the AI you already use can plug into it.
+Write it as soon as you hang up. They open the demo with it, so use the owner's words.
 
-**They say: How much is it?**
+- What they make, and what they run on today.
+- What they do by hand, in their own words.
+- A number, only if they gave you one, and what it was for.
+- Who else decides, and whether they're on the invite.
+- Anything they pushed back on.
 
-> **Say:** Fair question. You'll hear the price at the end of the demo, once you've seen what we'd build, so you've got something to judge it against. If it's not worth it, you say no.
+## What they're coming to
 
-*If they ask again:*
+The demo is straight value, and it goes the same way whoever runs it. The only question they're asked is at the very end.
 
-> **Say:** I'm not dodging you. I set up the call, and the person running it gives you the price, out loud, before you decide anything. Does two or four work better?
+### How it goes
 
-**They say: I don't share our data.**
+- Their own business first, then what Hubricon does for it, one thing after another. Say what each one is and why it matters, then go to the next.
+- Everybody gets all of it, so there's nothing to choose between and nothing to ask them on the way.
+- What's built is shown as built. What still has to be built for them, say so.
 
-> **Say:** I get that. You choose what you send. It's never sold, and no other business ever sees it. You can also come to the call without sending a thing.
+### At the very end
 
-**They say: I'm busy, call me later.**
+- Ask if they have any questions, then wait.
+- Every one goes the same way. Tell them it's a good question, give a small answer, and ask if there's anything else.
+- Keep the answer to a sentence or two. A long one sounds like a worry.
+- When there's nothing else, the person running the demo says the price, out loud.
 
-> **Say:** No problem. Is later today better, or tomorrow morning?
+### What that means for your call
 
-*Pin an exact time.*
-
-**They say: We're doing fine.**
-
-> **Say:** Glad to hear it. If you could take one job off your own plate this week, what would it be?
-
-**They say: Who else are you working with?**
-
-> **Say:** You'd be among the first. That's why it starts with your own shop: you see what we'd build before you decide anything.
-
-**They say: How'd you get my number?**
-
-> **Say:** It's the number listed for the business. I call manufacturers.
-
-*Then back to the guess.*
-
-**They say: We're too small.**
-
-> **Say:** That's who this is for. An engineer used to be something only the biggest companies could pay for. Ours is AI, so a shop your size can have one.
-
-**They say: I don't trust AI.**
-
-> **Say:** You're right not to trust it blind. It does nothing on its own: what it builds comes to you to keep or take out, and it writes to no one unless you tap it.
-
-**They say: We tried an ERP. It was a nightmare.**
-
-> **Say:** What happened?
-
-*Let them explain. Then:*
-
-> **Say:** Most of that pain is typing everything into a new system. We don't ask you to retype anything or switch anything off. We read the exports you already have.
-
-**They say: Call me next quarter.**
-
-> **Say:** Sure. Out of curiosity, what changes next quarter?
-
-**They say: Are you with Palantir?**
-
-> **Say:** No. Hubricon is its own company. We share one idea: the engineer comes to the business and builds around it.
-
-**They say: My office manager or IT person handles that.**
-
-> **Say:** Happy to have them on the call. The first question is yours, though: what would you want built?
-
-*Book both of them.*
-
-**They say: Is this a robot?**
-
-> **Say:** No, I'm a real person. The engineer we give our customers is AI. I'm not.
-
-**They say: So you'll save me that money?**
-
-> **Say:** I won't promise you a number. I don't know your shop yet. What I can promise is you'll see what we'd build for it, and you decide if it's worth it.
-
-**They say: We do defense work.**
-
-> **Say:** That's no problem. We build for the business side: your quotes, your jobs, your stock. Your drawings, specs and defense files stay with you. What does your software still leave you doing by hand?
-
-*Book them like any other shop, and write DEFENSE on the note. No drawings, specs or defense files are ever sent to us.*
-
-## If the call is going nowhere
-
-*If the call is going nowhere:*
-
-> **Say:** Is there someone else there who deals with this more than you do?
-
-*If you lose your place:*
-
-> **Say:** Sorry, let me back up. The short version: we build what your software leaves you doing by hand, around the way you already run.
-
-## Voicemail
-
-*Leave it live, in your own voice, after the beep. Never a recording.*
-
-> **Say:** Hi [first name], it's [your name] with Hubricon. I've got one question about how you keep track of what's late and what to run next. Call me back at [your number]. Again, that's [your number].
-
-*When they call back:*
-
-> **Say:** Hey [first name], thanks for calling back. It's [your name] with Hubricon. I had a guess about your shop, and I wanted you to tell me if I'm wrong.
-
-*Then step 1's guess: the books are in the software, and the rest is on a whiteboard, in a spreadsheet, or in their head.*
-
-## Hand it to the closer
-
-Send this the minute you hang up. The closer opens the demo with it, so use the owner's words, not yours.
-
-```
-Business and first name:
-What they make:
-What they run on today:
-Their words (what they do by hand):
-Their number, and what it was for:
-How often it happens:
-Who else decides, and are they on the invite:
-Invoice export sent: yes / no
-Anything they pushed back on:
-```
-
-An invented example of a good one:
-
-```
-Business and first name: Example Machine Co., Dana
-What they make: turned and milled parts, made to order
-What they run on today: accounting software and a whiteboard
-Their words: "I'm the only one who knows what's late"
-Their number, and what it was for: about $450, rush freight and overtime on the last late job
-How often it happens: three times a month
-Who else decides: their brother, on the invite
-Invoice export sent: yes
-Anything they pushed back on: asked the price twice
-```
+- Find out who decides and what they do by hand on your call, and put both in the note. Nobody asks them again on the demo.
 
 ## What never gets said
 
-- **The price, or any hint of it.** Not a range, not "it's affordable", not "less than you'd think". The closer says it at the end of the demo.
-- **A customer, a result or a partner that does not exist.** If they ask who else uses it, they would be among the first.
-- **A promise to save or make them money.**
-- **That their software is bad.** Ask what it leaves them doing by hand.
-- **That something is built when it is not.** Today Hubris reads exports, spreadsheets, and a photo of a report or bank statement. Stacks of paper, video and voice are "will", never "does".
-- **A text to anyone who did not say yes to one on the call.**
+These hold on every call, whatever words you use.
 
-If someone says "take me off your list", say "Done, sorry to bother you", mark them do not call, and never dial them again.
+- The price, or any hint of it. Not a range, not "it's affordable".
+- A customer, a result or a partner that doesn't exist.
+- A promise to save them money or make them money.
+- That their software is bad. Ask what it leaves them doing by hand.
+- That something is built when it isn't. Putting jobs on machines, planning a schedule, stacks of paper, video and voice are not.
+- A text to anyone who didn't say yes to one on the call. And if they ask to come off the list, say it's done and mark them never to be called again.
+
+### How you're paid
+
+- You book a demo, the owner becomes a customer, and their first full month's payment clears: $250. [sourced: data/offer.json and docs/foundation/SALES.md, 2026-12-21]
+- You book it, run the demo yourself and sign them: $1,000. [sourced: data/offer.json and docs/foundation/SALES.md, 2026-12-21]
+- It goes out in the first weekly payout after the payment clears. Until it clears, nothing is owed.
+- It's paid once for each customer. If the customer disputes that payment and wins within 120 days, it comes off your next payout. [sourced: data/offer.json and docs/foundation/SALES.md, 2026-12-21]
+- You're an independent contractor. You choose your hours and how you work, you can sell other things, and you handle your own taxes.
+
+### The weekly session
+
+Your manager runs one every week, about forty-five minutes on one of the five steps. You're welcome at all of them, and you don't have to come to any.
+
+## Next action
+
+- Open your page, read step 1, and write your own words under it before the first call.

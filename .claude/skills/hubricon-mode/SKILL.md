@@ -32,19 +32,39 @@ how we use it. **Where this file, `CLAUDE.md` or `docs/foundation/RULES.md` diff
 
 ## Several agents at once
 
-Hagen asked for this way of working (2026-12-21), so use subagents whenever the work splits into parts that do not
-touch the same files. Do a small job yourself.
+Two at a time is normal, and five is the most Hagen's Mac takes (2026-12-29: save usage). Use one when a part can be done
+without touching another's files, or when a second opinion is worth paying for. Do a small job yourself.
 
-- **`swarm`**: different parts, one agent each. **`arena`**: the same hard part, two or three attempts, keep the best
-  and graft. **`interrogate`**: agents try to break the result, and only a finding shown by a run counts.
-- Every agent that edits gets its own worktree (`isolation: "worktree"`) and its own files. Two agents never share a file.
+- **`swarm`**: different parts, one agent each. **`arena`**: the same hard part, two attempts, keep the best and graft.
+  **`interrogate`**: an agent tries to break the result, and only a finding shown by a run counts.
+- Every agent that edits gets its own worktree under `~/HubriconB2B/work` and its own files. Two agents never share a file.
   Where a session refuses worktrees, they share the checkout: each keeps to its own files and only the lead runs git.
-- The first line of every brief is: `Read .claude/skills/hubricon-mode/worker.md before anything else.` Then the goal,
-  the files, the check, and what to report. The brief is all it knows.
-- **The agent that judges a change is never the one that wrote it.** Before a pull request that changes what a customer
-  sees or what the product does, one fresh agent checks it by running it.
 - Leave `model` out, so an agent runs on the session's model. A dearer model only when Hagen names it.
-- You own what they hand back: read the diff and run the check yourself. Their summary is not proof.
+- You own what they hand back: read the diff and run the check yourself. Their summary is a claim, not proof.
+
+**A brief says what good looks like, not the steps.** Its first line is
+`Read .claude/skills/hubricon-mode/worker.md before anything else.` Then, and it is all the agent knows:
+
+1. The goal, and why it matters to an owner.
+2. The check that settles it, which passes or fails, and what must stay as it is.
+3. The real thing to work from: the picture, the file, the failing run. With several, ask first for what doesn't match.
+4. Its files, and where it stops: done, or the third failed try at the same thing.
+5. What to hand back, short.
+
+Leave the way there to the agent. Say why beside a rule, once, without capitals: a reason carries over to cases the rule
+missed, and shouting makes this model overdo it.
+
+## Review
+
+- **The agent that judges a change is never the one that wrote it.** It is a fresh subagent at medium effort, given the
+  change and the bar, not your opinion of it. Before a pull request that changes what a customer sees or what the product
+  does, it runs the change.
+- For screens it uses the real software with a mouse as an owner would, dragging too: Today, Build, Your business and the
+  software owners build. It sets each screen beside its picture and lists what differs.
+- It reports what breaks the bar, with the run that shows it, then five smaller things at most. A reviewer asked to find
+  problems always finds some, so a finding with no run and no bar behind it is dropped.
+- **Two rounds when everything is done.** The second follows up on the first with specific points, not "look again".
+  If the same fault comes back twice, stop patching and change the design behind it.
 
 ## Proof
 

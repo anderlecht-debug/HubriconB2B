@@ -4,7 +4,7 @@
 
 const $ = (s, el = document) => el.querySelector(s);
 const LOST = "The connection dropped, so this is as it was before your last change. Change anything to try again.";
-const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Built before you try it again.";
+const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Build before you try it again.";
 const WAIT = 500;   // while words are being typed
 
 /** post(body) -> { status, data }; signin(); kept(data): the tool as it was kept, for the app to show. */
@@ -20,7 +20,7 @@ export function mountShape({ post, signin, kept }) {
   const says = () => ({ name: value("name"), asked: value("asked"), every: value("every"), ...($('[name="value"]', form()) ? { value: value("value") } : {}),
     ...(form().dataset.of ? { of: form().dataset.of, where: rows("where"), any: rows("any"), show: rows("show"), calcs: rows("calcs"), charts: rows("charts"), rest: rows("rest"),
       sort: { p: value("sort_p"), dir: value("sort_dir") }, filters: [...form().querySelectorAll("[data-sh-filter]:checked")].map((x) => x.value) } : {}) });
-  const ask = (what) => { const { was, seal, from } = form().dataset; return { shape: { do: what, ...(was ? { was, seal } : from ? { from } : {}), form: says() } }; };
+  const ask = (what) => { const { was, seal, from } = form().dataset; return { shape: { do: what, ...(was ? { was, seal } : from ? { from, seal } : {}), form: says() } }; };
 
   /** The boxes put back as the server drew them, with whoever was typing left where they were. */
   function redraw(html) {

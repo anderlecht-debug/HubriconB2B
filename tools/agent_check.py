@@ -66,8 +66,6 @@ from typing import NamedTuple
 AGENTS = (
     "thiel-monopoly-strategist",
     "musk-first-principles-engineer",
-    "factory-physicist",
-    "stein-estimation-scientist",
     "feynman-red-team",
     "jobs-product-designer",
     "hormozi-offer-architect",
@@ -625,14 +623,6 @@ REQUIRED = {
     "musk-first-principles-engineer": (
         _heading("truths"), _heading("limit"), _heading("gap"), _heading("deleted"), _heading("mechanism"),
         _heading("test"), _heading("cycle time", "cycle-time"), _heading("grade"),
-    ),
-    "factory-physicist": (
-        _table("variance", "buffer", "lever", "saving"), _heading("formula", "inputs"),
-        _heading("plain reading", "plain-language", "plain language", "plain words"),
-    ),
-    "stein-estimation-scientist": (
-        _heading("model"), _heading("assumptions"), _heading("estimator"), _heading("proof", "backtest"),
-        _heading("pool size", "pool-size"), _heading("dollar"), _heading("failure modes"),
     ),
     "feynman-red-team": (_table("claim", "status", "problem", "fix|test"), ("verdict", ())),
     "jobs-product-designer": (

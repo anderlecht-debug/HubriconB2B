@@ -8,16 +8,16 @@ const BIG = "That file is larger than I take in one go. Save the one sheet as it
 const MAX_BYTES = 30_000_000;   // what /api/owner reads at once (lib/owner_route.js MAX_FILE_CHARS); post() squeezes it and says so if it is still too large
 const LOST = "That didn't go through. Check your connection and try again.";
 
-/** A chosen file as its sheets: { sheets: [{ name, text }] }, or { say }, why it can't be read. */
-export async function readBook(file) {
+/** A chosen file as its sheets: { sheets: [{ name, text }] }, or { say }, why it can't be read. clocks: with the time a cell shows beside its day. */
+export async function readBook(file, { clocks = false } = {}) {
   let got = null;
-  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true }); } catch { /* it could not be opened */ }
+  try { got = await (await import("/lib/formats.js")).readFile(await file.arrayBuffer(), { apart: true, clocks }); } catch { /* it could not be opened */ }
   if (!got || got.ask) return { say: got?.ask ?? "I couldn't open that file. Try it again." };
   return new Blob([JSON.stringify(got.sheets)]).size > MAX_BYTES ? { say: BIG } : { sheets: got.sheets };
 }
 
-/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again. -> { open(sheet) } */
-export function mountOwnSheet({ post, signin, drawn }) {
+/** post(body) -> { status, data }, status 0 when it never arrived; signin(); drawn(html): the kind's page again; undo(data, at): the press that puts a sheet taken out back, beside what is said. -> { open(sheet) } */
+export function mountOwnSheet({ post, signin, drawn, undo = () => {} }) {
   let held = null, turn = 0;   // the sheet being looked at, and which ask is the newest: an older answer is not drawn
 
   const say = (words) => {
@@ -95,7 +95,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     if (e.target.closest?.("[data-own-sheet-stop]")) { held = null; turn++; return clear(); }
     const keep = e.target.closest?.("[data-own-sheet-keep]"), out = e.target.closest?.("[data-own-sheet-out]");
     if (keep ? !held : !out) return;
-    if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is put back.")) return;
+    if (out && !confirm("Take that sheet back out? What it added goes, and what it changed is as it was. You can put it back.")) return;
     const from = location.hash, card = $("[data-own-sheet-view]");
     const sheet = keep ? { do: "keep", ...held, seal: card.dataset.seal } : { do: "out", kind: out.dataset.ownSheetOut, at: out.dataset.at };
     busy(true);
@@ -103,7 +103,7 @@ export function mountOwnSheet({ post, signin, drawn }) {
     const { status, data } = await post({ sheet });
     if (status === 401) return signin();
     if (location.hash !== from) return;   // kept, and the screen they moved to stays
-    if (status === 200) { held = null; turn++; drawn(data.html); return say(data.said); }
+    if (status === 200) { held = null; turn++; drawn(data.html); say(data.said); return undo(data, $("[data-own-sheet-said]") ?? $("[data-own-sheet-line]")); }
     if (status === 409 && data.sheet) return show(data.sheet, data.say);
     busy(false);
     if (out) out.disabled = false;

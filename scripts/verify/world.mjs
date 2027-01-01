@@ -4,11 +4,14 @@
  * by the real handler (lib/book.js) on an in-memory store, and the signed-in app on an invented company
  * (scripts/trial/serve.mjs). Nothing leaves the machine: no email, no text, no Stripe, no Supabase.
  */
+import { seatOf } from "../../lib/access.js";
+import { softwareAnswer } from "../../lib/software.js";
 import http from "node:http";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { handleBook } from "../../lib/book.js";
+import { memoryBuilt } from "../../lib/built/store.js";
 import { bookMail, bookingConfig } from "../../lib/book_mail.js";
 import { memoryCaller } from "../../lib/caller_data.js";
 import { meetToken, readMeetToken } from "../../lib/meet_token.js";
@@ -78,9 +81,17 @@ export async function siteWorld() {
   return { url: `http://127.0.0.1:${server.address().port}`, store, mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
 }
 
-/** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. */
-export async function appWorld({ key = "ashgrove", day = 12, folder = null, papers = false, today = null, fresh = false } = {}) {
-  const app = await appOf({ key, day, folder, papers, today, fresh, slips: !papers });
+/** The signed-in app, as the owner of an invented company. A fresh one each time: a journey changes it. builder: whether their own Claude may write software in it (lib/built/live.js), off as it is on the live site; sharing: whether staff may open that. lists: they keep a few plain lists of their own files (scripts/trial/kept_lists.mjs); piece: they have a piece their LLM wrote. */
+export async function appWorld({ key = "ashgrove", day = 12, folder = null, quickbooks = false, database = false, papers = false, today = null, fresh = false, builder = false, sharing = false, lists = false, piece = false } = {}) {
+  const app = await appOf({ key, day, folder, quickbooks, database, papers, today, fresh, lists, piece, slips: !papers, built: builder ? memoryBuilt(undefined, { sharing }) : null });
   const { server, url } = await listen(app, 0);
   return { url: url.replace(/\/$/, ""), app, mails: app.mails, close: () => new Promise((ok) => { server.close(ok); server.closeAllConnections(); }) };
+}
+
+/** Software an owner had on before their own LLM built it (lib/software.js): nothing new starts that way, and what is on still works. */
+export async function hadSoftware(app, words, answers, today) {
+  const was = await app.store.inputs(app.id), at = `${today}T16:00:00Z`;
+  const r = softwareAnswer(was, { do: "on", words, answers }, { at, day: today, seat: seatOf({ role: "owner" }), me: { id: "owner", name: "The owner" } });
+  if (!r.setup) throw new Error(r.say);
+  await app.store.putInput(app.id, "setup", { rows: r.setup, at });
 }

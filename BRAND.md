@@ -7,6 +7,61 @@ A new design direction adds to v6 below unless the founder retires a part of it.
 
 ---
 
+## v21, 2026-12-30: every screen measured
+
+Hagen: "I noticed lots of flaws in the UI, such as spacing between the writing and the geometry of the site ... fix the user
+interface with what people actually want, use, and desire, as well as what works, because reinventing the wheel is not what we
+need to do here." No new look: v19's measures, held on every signed-in screen.
+
+- **A machine holds what a machine can see.** Every picture a journey takes of the signed-in app is measured
+  (`scripts/verify/look.mjs`), and `npm run verify` fails on words cut off, closer than 8px to the side or 4px to the top or
+  foot of what they stand in, or drawn over other words, and on buttons of one row that are not level. `--look` keeps the rest,
+  uneven gaps, near-miss edges, empty bands, for a person to read: `node scripts/verify/look_report.mjs <pictures>`.
+- **One left edge.** The way back, the title, its one line, the buttons and the first card of a screen start on the same line.
+- **What can be done stands in one row** under the title, 32px high, with More right after the last that fits. A form opens
+  under the row, not in it. What came of a press is said at the foot of the window.
+- **What belongs together touches.** A save bar is the foot of the table it saves. Cards sit 16px apart.
+- **Paper is denser than the screen.** A printed row is as high as its words, with 5px over and under them. Anything put on the page outside
+  `.ow-app` has to be given its own sizes, or the browser drops the whole font rule.
+
+## v20, 2026-12-22: four systems, told apart
+
+Hagen, by voice: "Really distinguish Poneglyph, Argo, and everything else from one another." In the signed-in app Hubris was
+given the credit for all of it. This is the app and our own page only. The marks were tried on `/platform` the same day, and of
+that he said: "I don't want that on the live site." The public pages stay as they are.
+
+- **One mark, one colour and one job each,** kept in `SYSTEMS` (`lib/icons.js`) and read from there: Hubris,
+  blue, builds your software. Poneglyph, teal, maps your business. Argo, green, checks every change. Hermes, violet,
+  connects your own AI. Never call one by another's job: the map is Poneglyph's, not something "Hubris knows".
+- **A name never stands without its job** (`systemLine`). It heads the part of the app that is its work: Built, Your
+  business, the check on what is kept, and the owner's own AI.
+
+## v19, 2026-12-22: one size on one line
+
+Hagen, of the signed-in product, by voice: "the typography is still not good. I don't know if it's the font. The spacing ...
+what does Palantir do? Because the way ours currently looks is the spacing is just off." It was the spacing: one screen set
+its 15px text at eight line heights, from 15 to 24px. The measures below are read off Palantir's public design rules (Blueprint); no
+part of theirs is copied.
+
+- **14px on an 18px line** is what nearly everything is set in: names, details, numbers, buttons. A name is told from its
+  detail by weight and ink, not by size. 13px is the smallest, 16px a card's name, 18px and 22px a page's heading.
+- **A line height is never typed into a rule.** `--l-12` to `--l-24` go with their size, and `--l-run` (20px) is a paragraph's.
+  They are set once, on `.ow-app` (`assets/owner.css`), and `scripts/visuals.test.mjs` fails one typed anywhere else.
+- **Gaps are steps of 4px.** A name sits 2px from its detail; one thing sits 16px from the next. That difference is what
+  groups them.
+- **A figure is a name, a number and a short bar,** 10px high and at most 192px long, with the numbers in one column. Never a
+  bar the width of the page, and never a mark for every order.
+
+## v18, 2026-12-22: easier to read
+
+Hagen, of the signed-in product: "I don't like the typography. I'd want it to be easier to read ... everywhere else in the
+app too." This is about every page that reads `owner.css`: `/app`, `/admin`, the team's page and the demo.
+
+- Its four sizes (13, 15, 17 and 22 or 28px) were replaced by v19 the same day.
+- **A label is words.** 14px in ink, in sentence case. No small grey capitals, in the styles or typed into a page.
+- **The quiet grey is the workspace's second ink** (`--ws-ink-2`), so an explanation reads as easily as what it explains.
+- **A name in a list is Inter 500,** which the app's pages now load; before, it was asked for and shown as 400.
+
 ## v17, 2026-12-22: the work, not the totals
 
 Hagen, of the signed-in product: "a lot of our software just has a lot of filler things that don't really matter. Big
@@ -25,12 +80,15 @@ is about `/app` and Hagen's own page; it adds to v15 and takes out its four figu
 - **A field has one name** (`lib/owner_words.js`): "Usually orders every", never "Usual gap days". A percent is said to
   a tenth. Paper says what the screen says; a downloaded file keeps the field's name.
 - **A kind's page is its rows.** What Hubris keeps on each one waits for a press, unless there are no rows yet.
+- **The map opens on names, not kinds** (Hagen, 2026-12-30). A line is as thick as the money along it, grey. Red is only what is
+  wrong now; blue is only what is pointed at or pressed. No figure stands on a name unless something is wrong with it.
 - **On the map a kind says all of what it is,** never cut off. An unpaid invoice is on its customer's page once.
 - **Settings gives the address** where it says to write to us, and every row there has its icon.
 - **Hagen's own page follows the same rules.** Today opens on what needs them; the day's totals are the last row of the
   table they total. No step is numbered: one is ticked, one is next. A link is blue and underlined when pointed at.
-- **On the calling screen only the words to say are large,** because they are read aloud. The name, the number and the
-  labels are working type.
+- **On the calling screen what the step has to do is the largest reading,** because it is glanced at mid-call. Nothing there
+  is a line to read out, and the five steps are a bar that stays in sight: the one place in the signed-in product with a
+  fixed order, shown by name and not by number.
 
 ## v16, 2026-12-22: the hiring band is a word, not a picture
 
@@ -56,7 +114,7 @@ entrepreneurs and their teams." This is about `/app`; it adds to v10.
 - **Names open under a list when asked for.** Built shows how many are on a list; one press shows the first three.
 - **Links are blue and plain.** No underline until pointed at, no bold underlined name.
 - **Search is in the bar** on every room wider than 900px, and across the top of Your business.
-- **A customer's name opens their record** on the map (orders, prices, payments, trend), not the drawn branch.
+- **A customer's name opens their record** on the map (orders, prices, payments), not the drawn branch.
 - **One field, one button:** white, a hairline, 3px corners, 32px (44px on a phone); the label is 12px above the field.
 
 ## v14, 2026-12-22: hiring you can try, and the four systems as pictures
@@ -105,8 +163,9 @@ section of `assets/enterprise.js`):
 The rules: the look is the product's own (the `--ws-*` tokens, 3px corners, hairlines, a near-black bar that says the
 company is invented, no window dots). **Nothing in a piece is typed.** `node scripts/platform-art/live.mjs` asks the
 product's own code and writes the HTML (`scripts/platform-art/drawn/live-*.html`); `product_pages.py` and
-`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails when a page shows what the product
-no longer gives. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
+`build-pages.mjs` put it on the pages; `scripts/live.test.mjs` asks again and fails on any figure, day, name or row of a
+piece that is not what the product says today, and on a dollar figure, day or percent typed beside one. New words wait in
+`WAITS` (live.mjs) until Hagen has said yes to them, and what /argo does not show yet is named in the test. Every pane is on the page without the script. Nothing moves until a visitor presses it, beyond a
 pane's rows arriving, and nothing at all when they ask for less motion.
 
 The six films on /hubris were filmed again on the product as it is now (`scripts/broll/film-app.cjs`): a lighter dim
@@ -169,10 +228,9 @@ theirs is copied, and it is never named on a customer surface. This section is a
   fill, no rounded box. A panel's label is small capitals in the text face, never mono.
 - **Working type.** The greeting is 20px at 600, a panel's heading 16px. Nothing on a working screen is set as a
   headline. Figures are tabular.
-- **A list of things is a table.** Today's customers are a table (customer, state, last order, usual gap, the last
-  twelve months, calls), largest first, each name opening the customer's page.
-- **A state is a word in a small tag, with one colour of the workspace's.** Slipping is gold, stopped ordering red,
-  won back green.
+- **A list of things is a table.** Today's customers are a table (customer, last order, the last
+  twelve months), largest first, each name opening the customer's page.
+- **A state is a word in a small tag, with one colour of the workspace's.** No state is given to a customer (`docs/build/GAPS.md`).
   In Yours, a gap that is built is green, one with a list ready is the blue, one only heard is grey. The word is
   always there, so nothing is told by colour alone. Gold carries ink text and the others white; each pairing passes
   WCAG AA.

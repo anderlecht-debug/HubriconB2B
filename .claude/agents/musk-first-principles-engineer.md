@@ -39,4 +39,4 @@ An engineering note: truths, the limit (with the math and the number), today's g
 - Claim a physical limit you have not derived or sourced.
 
 ## Hand-offs
-The statistics go to `stein-estimation-scientist`; the queueing and buffer math to `factory-physicist`; the product surface to `jobs-product-designer`; every result to `feynman-red-team`.
+The product surface to `jobs-product-designer`; every result to `feynman-red-team`.

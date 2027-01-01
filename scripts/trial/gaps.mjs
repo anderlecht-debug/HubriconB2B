@@ -99,15 +99,13 @@ const recipeRows = (own, { inputs, asOf }) => ownResult(own, inputs, asOf, { max
 const rowsOf = (own, { inputs, asOf }) => runQuery({ ...own.query, limit: MAX_ROWS }, inputs, asOf);
 const lateInvoices = (own, c) => {
   const r = own.recipe ? recipeRows(own, c) : rowsOf(own, c);
-  // the files know of payments made after the last invoice, so late is counted to the later of the two (lib/model.js)
-  const known = c.world.invoices.reduce((m, v) => (v.day <= c.until && v.paidDay <= c.until && v.paidDay > m ? v.paidDay : m), c.asOfDay);
-  const want = new Set(c.world.invoices.filter((v) => v.day <= c.until && v.paidDay > c.until && v.due < known).map((v) => v.no));
+  const want = new Set(c.world.invoices.filter((v) => v.day <= c.until && v.paidDay > c.until && v.due < c.asOfDay).map((v) => v.no));
   return sameSet(r.rows.map((x) => (own.recipe ? x.who.split(" · ").at(-1) : String(x.order))), want, r.total);
 };
 const biggest = (own, c) => {
   const r = own.recipe ? recipeRows(own, c) : rowsOf(own, c);
   const by = new Map();
-  for (const v of c.world.invoices) if (v.day <= c.until && v.day >= c.asOfDay - 90) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
+  for (const v of c.world.papers(c.until)) if (v.day > c.asOfDay - 90) by.set(v.who, (by.get(v.who) ?? 0) + v.cents);
   const want = new Set([...by].sort((a, b) => b[1] - a[1]).slice(0, MAX_SHOWN).map(([who, cents]) => `${who}|${cents}`));
   const got = r.rows.slice(0, MAX_SHOWN).map((x) => (own.recipe ? `${x.who}|${Math.round(x.value * 100)}` : `${x.account}|${Math.round(x.sum_total_usd * 100)}`));
   return { ...sameSet(got, want, r.total), truly: want.size };
@@ -306,7 +304,7 @@ export async function runGaps({ company, seed = 101, format = "full", months = M
         const row = { id: g.id, when: g.when, problem: g.problem, said: g.said, heard, heard_as: alone.map((p) => p.name), in_app: inApp, on_call: mine ? mine.name : null, by_another_answer: lucky ? lucky.name : null,
           hand: hand.own ? ownSaid(hand.own) : null, refused: hand.say ?? null, short: g.short ?? null, weeks: {} };
         out.gaps.push(row);
-        const ready = mine ?? lucky ?? (inApp?.meant ? made : null);
+        const ready = mine ?? lucky ?? (inApp?.meant && made ? made : null);
         if (ready) lists.push({ gap: g, row, by: "product", own: ready.own });
         if (hand.own) lists.push({ gap: g, row, by: "hand", own: hand.own });
       }

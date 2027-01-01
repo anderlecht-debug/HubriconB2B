@@ -325,15 +325,10 @@ export function build(P = FOOD) {
   const setup = {
     business: P.business, city: P.city, time_zone: "America/Chicago", label: "An invented example", fixed_day: FIXED_DAY,
     tools: [{ name: P.tool.name, monthly_usd: P.tool.monthly_usd, does: P.tool.does }],
-    // what is plugged in besides the files: Hubricon's ordering page, and the owner's own AI (the tree's roots)
+    // what is plugged in besides the files: the owner's own AI
     connections: [{ kind: "llm", since: "2026-11-16" }],
-    // the ordering page as the owner set it up in The Wiring (task 11c): two delivery days, a 2 p.m. cut-off, the
-    // phone buyers call, and the buyers whose links were shared
     phone: P.phone,
-    ordering: { since: "2026-11-02", days: [1, 4], cutoff: "14:00", hidden: [], out: [],
-      buyers: { [BUYER]: { v: 1, since: "2026-11-02T15:00:00.000Z" }, [WON]: { v: 1, since: "2026-11-03T15:00:00.000Z" } } },
     delivery: { cost_per_drive_minute_usd: 1.1, round_trip: true },
-    rebates: [{ supplier: P.rebateSupplier, quarter_threshold_usd: tier / 100, rate: rebateRate, since: "2026-04-01" }],
     accounts: accounts.map((a) => ({ name: a.name, no: a.no, kind: a.kind, terms_days: 30, drive_minutes: a.drive, email: a.email, phone: a.phone })),
   };
   const bookings = P.bookings;
@@ -371,7 +366,6 @@ export function build(P = FOOD) {
     price_creep: { supplier: productOf(CROSS)[3], product: CROSS, from: OIL_RISE_DAY, pct: 6 },
     slow_payer: { account: SLOW, terms_days: 30, median_days_to_pay: median(northside.map((v) => dayNo(v.paid) - dayNo(v.date))) },
     small_drops: drops,
-    rebate: { supplier: P.rebateSupplier, quarter: "2026-Q3", purchases_usd: Math.round(q3 / 100), tier_usd: tier / 100, rate: rebateRate, credit_missing_usd: Math.round((q3 * rebateRate) / 100) },
     bookings: bookings.map((b) => b.date),
     stock: {
       count_day: COUNT_DAY,

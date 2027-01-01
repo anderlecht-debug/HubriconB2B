@@ -55,7 +55,7 @@ export const CHAPTERS = () => [
   ["app-gaps", "Listen.", "You tell us what your business is missing, in your own words. The demo with our team starts that list, and you add to it any time."],
   ["app-tiein", "Tie in.", "It reads the files and exports you already keep: spreadsheets, invoices, supplier bills. It maps the business as one connected picture and finds the gaps you didn't name."],
   ["app-build", "Build.", "It builds what your business needs, on your own data, and becomes the foundation under how you run. It writes to no one in your name: you decide what to do with what it shows you."],
-  ["app-map", "Measure.", "Everything it built for you is in Built, in your words, with the day you kept it, and checked on your own numbers. What it built is counted on your own numbers."],
+  ["app-map", "Measure.", "Everything it built for you is in Build, in your words, with the day you kept it, and checked on your own numbers. What it built is counted on your own numbers."],
 ];
 export const FDE = "A forward-deployed engineer (FDE) works inside one customer's operation and builds around it. Ours is AI, so every business can have one. Hubris is the engine it runs on.";
 /** What it sits beside. Kinds of system, never a company's name. */

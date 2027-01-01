@@ -5,8 +5,9 @@
  * check, a unique key, a grant the service role does not have. Reached over 127.0.0.1 only, and gone when it is closed.
  *
  *   noPostgres()              -> why it can't run on this machine, or false
- *   openTestDatabase()        -> { db, sql, close, connect }   db: the supabase-js calls lib/ makes, as the service role;
+ *   openTestDatabase()        -> { db, sql, close, connect, server }   db: the supabase-js calls lib/ makes, as the service role;
  *                                connect(): one more connection, to ask two things at once (end it before close)
+ *                                server(): { db, end } on a connection of its own, as another of our servers has
  *
  * Rows go in and come out through Postgres's own JSON functions, as they do in PostgREST. Only the filters lib/ uses are
  * here; any other call is a TypeError, never a silent pass.
@@ -71,7 +72,7 @@ function query(run, table) {
     // a word inside a JSON column too, as PostgREST writes it: payload->>meet
     in(c, list) { const [col, key] = c.split("->>"), left = key ? `${id(col)}->>'${id(key).slice(1, -1)}'` : id(c); where.push(list.length ? `${left} in (${list.map(put).join(", ")})` : "false"); return q; },
     is(c, v) { if (v !== null) throw new TypeError("is() takes null here"); where.push(`${id(c)} is null`); return q; },
-    not(c, op, v) { if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) here"); where.push(`${id(c)} is not null`); return q; },
+    not(c, op, v) { if (op === "in" && /^\([^()'"]+\)$/.test(v)) { where.push(`${id(c)} not in (${v.slice(1, -1).split(",").map(put).join(", ")})`); return q; } if (op !== "is" || v !== null) throw new TypeError("not() takes (column, is, null) or (column, in, \"(a,b)\") here"); where.push(`${id(c)} is not null`); return q; },
     order(c, { ascending = true } = {}) { order += `${order ? "," : " order by"} ${id(c)} ${ascending ? "asc" : "desc"}`; return q; },
     limit(n) { limit = ` limit ${Number(n)}`; return q; },
     range(from, to) { limit = ` limit ${Number(to) - Number(from) + 1} offset ${Number(from)}`; return q; },
@@ -121,7 +122,10 @@ export async function openTestDatabase() {
     }
   } catch (e) { await close(); throw e; }
 
-  // one connection, one question at a time: the service role for the product's calls, ourselves for a test's own look
+  return { ...on(client), close, connect, async server() { const c = await connect(), { db } = on(c); return { db, end: () => c.end() }; } };
+}
+/** One connection, one question at a time: the service role for the product's calls, ourselves for a test's own look. */
+function on(client) {
   let last = Promise.resolve();
   const turn = (fn) => (last = last.catch(() => {}).then(fn));
   const asService = (text, values) => turn(async () => {
@@ -151,5 +155,5 @@ export async function openTestDatabase() {
       async listUsers() { return { data: { users: (await sql("select * from auth.users")).map(person) }, error: null }; },
     } },
   };
-  return { db, sql, close, connect };
+  return { db, sql };
 }

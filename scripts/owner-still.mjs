@@ -32,9 +32,7 @@ import { readStatement } from "../lib/bank.js";
 import { handleArrival, runAgent } from "../lib/agent.js";
 import { memoryStore } from "../lib/agent_store.js";
 import { ownerView } from "../lib/owner.js";
-import { mcpMade, ownerPage } from "../lib/owner_page.js";
-import { connectSteps } from "../lib/mcp/keys.js";
-import { oneLines } from "../lib/owner_mcp.js";
+import { ownerPage } from "../lib/owner_page.js";
 import { readOwn } from "../lib/own.js";
 import { answersOf } from "../lib/demo.js";
 import { elmStreet } from "./fixtures/elm_street.mjs";
@@ -106,7 +104,7 @@ export async function hendersonViews() {
   const nextDay = await view(new Date(T0.getTime() + 26 * 3600000), (x) => x, day2);
   // an account's page: the slipping account, the tree zoomed in on its branch (task 7d)
   const account = await view(T0, (x) => ({ ...x, account: golden.slipping.account }));
-  // Today, Built and Settings on December 15
+  // Today, Build and Settings on December 15
   const vs = memoryStore({ clients: { h: structuredClone(store.inputsOf.h) } });
   await handleArrival({ store: vs, clientId: "h", kind: "file", now: T0 });
   await runAgent({ store: vs, clientId: "h", trigger: "catch_up", now: new Date(T0.getTime() + 25 * 3600000) });
@@ -161,18 +159,10 @@ export const SHOTS = [
   { name: "account-phone", state: "account", room: "account", width: 390, height: 844, phone: true, whole: true },
 ];
 
-// the panel for the owner's own AI as pressing "Connect your AI" leaves it, with a key made up for the still: it opens nothing
-const STILL_STEPS = connectSteps("hbr_mcp_MADExUPxFORxTHISxSTILLxONLYxxxx");
-const MADE_STILL = { link: STILL_STEPS.link, url: STILL_STEPS.url, lines: oneLines(STILL_STEPS),
-  keep: STILL_STEPS.keep.replace("reply to any Hubricon email for a new one", "make a new key here (Settings, Your AI)") };
+// the panel the owner's own LLM is connected in, open over the page
 function connected(html, on) {
-  if (!on) return html;
-  return html.replace(/<dialog class="mcp-dialog" data-mcp-dialog data-mcp-on="\d" aria-labelledby="mcp-title">/,
-    '<div style="position:fixed;inset:0;z-index:9;background:color-mix(in srgb, var(--ink) 40%, transparent)"></div><dialog class="mcp-dialog" data-mcp-dialog data-mcp-on="1" aria-labelledby="mcp-title" open style="position:fixed;inset:24px 0 auto;margin:0 auto;z-index:10">')
-    .replace(/<p class="ow-line" data-mcp-state>[^<]*<\/p>/, '<p class="ow-line" data-mcp-state>Your key is made. Copy your address, or the step for your AI, now: it shows only here.</p>')
-    .replace('<div class="mcp-made" data-mcp-made hidden></div>', `<div class="mcp-made" data-mcp-made>${mcpMade(MADE_STILL)}</div>`)
-    .replace(/ data-mcp-make hidden>/, " data-mcp-make>").replace(/ data-mcp-off hidden>/, " data-mcp-off>")
-    .replace('<p class="ow-said" role="status" aria-live="polite" data-mcp-said></p>', '<p class="ow-said" role="status" aria-live="polite" data-mcp-said>Your key is made. It shows here once: copy the address or download the setup file now. Making another turns this one off.</p>');
+  return !on ? html : html.replace('<dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title">',
+    '<div style="position:fixed;inset:0;z-index:9;background:color-mix(in srgb, var(--ink) 40%, transparent)"></div><dialog class="mcp-dialog" data-mcp-dialog aria-labelledby="mcp-title" open style="position:fixed;inset:24px 0 auto;margin:0 auto;z-index:10">');
 }
 
 // a made-up live plan for the still: a Visa ending 4242, the next charge on January 12, 2027

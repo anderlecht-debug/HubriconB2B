@@ -60,7 +60,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const key = args.find((a, i) => !a.startsWith("--") && !String(args[i - 1]).startsWith("--")) ?? "ashgrove";
   const day = Number(opt("--day", 12)), out = path.resolve(opt("--out", path.join(root, ".cache/trial/stills")));
   mkdirSync(out, { recursive: true });
-  const trial = await runTrial({ company: COMPANIES[key], rebates: true, months: 0, days: day });
+  const trial = await runTrial({ company: COMPANIES[key], months: 0, days: day });
   const view = await viewOf(trial, day, { gaps: args.includes("--gaps") });
   const { chromium } = createRequire(import.meta.url)("playwright");
   const browser = await chromium.launch();

@@ -148,6 +148,11 @@ jobs:
           # the live connections (docs/build/LIVE.md): read only while the repository variable HUBRIS_LIVE is "on"
           HUBRIS_LIVE: ${{ vars.HUBRIS_LIVE }}
           LIVE_KEY: ${{ secrets.LIVE_KEY }}
+          # QuickBooks Online, read only (lib/qbo.js): empty until Hagen has made the Intuit app
+          QBO_CLIENT_ID: ${{ secrets.QBO_CLIENT_ID }}
+          QBO_CLIENT_SECRET: ${{ secrets.QBO_CLIENT_SECRET }}
+          QBO_REDIRECT_URI: ${{ vars.QBO_REDIRECT_URI }}
+          QBO_SANDBOX: ${{ vars.QBO_SANDBOX }}
         run: node scripts/hubris-catchup.mjs
 
   # The booking funnel's reminders (scripts/book-reminders.mjs, lib/book_mail.js): the day-before email to a visitor

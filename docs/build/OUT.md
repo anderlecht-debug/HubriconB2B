@@ -12,6 +12,7 @@ lib/owner*.js, 2026-12-21].
 | Every one of a kind (customers, items, the business's own kinds) | Download as a spreadsheet | Every one, with every property |
 | The fill-in sheet, whole or one view of it | Download as a spreadsheet | The rows of that view |
 | The weekly report | Print or save as PDF, Download as a spreadsheet | The lists the owner picked: 50 rows [count] [sourced: lib/report_page.js PAGE_ROWS] each on paper, every row in the file, a sheet a list |
+| Software the owner's Claude wrote | The browser's Print, or a button in the piece for either | What the piece shows; the rows it gives (`docs/build/BUILDER.md`, section 10) |
 
 ## The file (`lib/xlsx.js`, `lib/get_out.js`)
 
@@ -37,7 +38,7 @@ than nine comes as several tables, one under another, each starting with what na
 
 ## The weekly report (`lib/weekly_report.js`, `lib/report_page.js`)
 
-Built has a "Weekly report" card. The owner ticks lists, picks a morning, and it is kept in `setup.report`
+No screen offers a weekly report to somebody who has none (2026-12-29). One already set up has its card on Build, which opens it. The owner ticks lists, picks a morning, and it is kept in `setup.report`
 (`{ lists, day, at }`; Monday first). That morning:
 
 - Today shows it first after what needs an answer, with a link to it.
@@ -53,7 +54,8 @@ waits for Hagen's yes.
 
 A file is made from the map as that person sees it (`docs/build/ACCESS.md`), so a hidden column, row or list is in no
 file, no file's name and no sheet about it. The weekly report is for the owner and a manager who sees costs and
-prices. Every download, print and opening of the report is in "Who saw what".
+prices. Every download, print and opening of the report is in "Who saw what". One gap: a print of the
+owner's own software is made in the browser and our server isn't told, so only its spreadsheets are there.
 
 ## The tests
 

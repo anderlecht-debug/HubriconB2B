@@ -18,7 +18,7 @@ looks wrong, first: `npm run verify -- doctor`.
 ```
 npm run verify -- list                      every journey and what it proves
 npm run verify -- demo                      one surface: site, book, demo, app or admin
-npm run verify -- app/gap site/page-argo    named journeys
+npm run verify -- app/kept-list site/page-argo    named journeys
 npm run verify -- site --width phone        one width (desktop or phone)
 npm run verify                              all of it, about a minute
 ```
@@ -28,20 +28,30 @@ While you work, run the surface you changed. Run all of it once before the pull 
 
 To look around by hand: `node scripts/trial/serve.mjs` opens the signed-in app and prints its address.
 
+## As an owner would
+
+A journey clicks what it was told to. For a review, also use the screen like a person who has never seen it: move a real
+mouse, drag a card to an exact day, type and change your mind, press Undo, reload. Then compare:
+
+1. Name the picture the screen should match: a drawing, a screenshot, or the last version Hagen said yes to.
+2. Take the same screen at the same width, with the same data.
+3. Set the two side by side and list every difference: missing, moved, reworded, another size. Say which are meant.
+4. Fix what isn't meant, take the picture again, and compare again. Two rounds, then report what is left.
+
 ## Evidence
 
 Pictures and `result.json` are in `.cache/verify/<run>/`, and stay after the run. **Look at the pictures.** A pass says
 nothing is broken; it does not say the page is good. For a claim in a pull request, name the journey and paste its line.
-To show Hagen, copy the picture to `/mnt/project-files/<topic>/`: `.cache` is not kept.
+To show Hagen, give the picture's full path, or copy it somewhere that is kept: `.cache` is not.
 
 ## What each surface covers
 
 | Surface | A person | Proved by |
 |---|---|---|
 | `site` | opens each public page | the title, every link and jump link leads somewhere, no price |
-| `book` | applies, is accepted or told no, picks a time | the times, the confirmation, the one email written |
+| `book` | applies, is accepted or told no, picks a time, presses the link to join | the times, the confirmation, the one email written, the page an owner waits on and the room Hagen pastes |
 | `demo` | walks every screen; types in the presenter | each screen new, readable, and fits a laptop with no scroll; the name appears; a rehearsal sends nothing |
-| `app` | opens every room, says a gap and keeps its list, gives its rows to their people, writes a quote, signs out; at phone width reads every figure of a list, a customer and a document | the list is there after a reload; signed out sees nothing |
+| `app` | opens every room, says a gap and keeps its list, gives its rows to their people, writes a quote, signs out; desktop only | the list is there after a reload; signed out sees nothing |
 | `admin` | Hagen's private page: makes a team, adds a list, practices a call, makes a real one | nothing typed is lost; nothing of a practice call is sent or saved |
 
 Every journey also fails on an uncaught error, a failed request, a broken picture, or a page wider than the screen.

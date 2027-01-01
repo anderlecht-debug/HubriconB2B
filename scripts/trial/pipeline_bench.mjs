@@ -63,7 +63,7 @@ export function readBench({ company, seed = 101, format = "full", mess = {}, res
   const trueCents = real.reduce((s, [, t]) => s + t.cents, 0), readCents = inv.rows.reduce((s, r) => s + (r.cents ?? 0), 0);
   // each real line's invoice: its due date and paid date as the world has them (null where the files give none)
   const invNo = new Map(world.invoices.map((v) => [v.no, v]));
-  const datesRight = real.filter(([l, t]) => { const r = byLine.get(l), v = invNo.get(t.no); return r && v && r.due === dateOf(v.due) && (r.paid ?? null) === (v.paidDay <= AT - 1 ? dateOf(v.paidDay) : null); }).length;
+  const datesRight = real.filter(([l, t]) => { const r = byLine.get(l), v = invNo.get(t.no); if (t.credit) return r && !r.due && (r.paid == null || r.paid === dateOf(t.day)); return r && v && r.due === dateOf(v.due) && (r.paid ?? null) === (v.paidDay <= AT - 1 ? dateOf(v.paidDay) : null); }).length;
   out.dates_right = datesRight;
   Object.assign(out, { lines: real.length, read: inv.rows.length, exact, twice: dup.size, twice_kept: inv.rows.filter((r) => dup.has(r.line)).length,
     money_off_pct: trueCents ? Math.round(((readCents - trueCents) / trueCents) * 10000) / 100 : null });

@@ -7,10 +7,11 @@
 // On each page it replaces whatever sits between <!-- build:NAME --> and <!-- /build:NAME --> with the block of that
 // name (scripts/site-blocks.mjs: the head's shell, the bar and header, the footer; scripts/pages-v2.mjs: the home
 // page, /offer, /how-it-works), fills every element marked data-fill="key" with the figure it names (data/offer.json),
-// so no number on a page is typed by hand, and writes the FAQPage structured data from the questions as the page shows
-// them. scripts/build-pages.test.mjs runs the --check path, so a stale page fails CI.
+// so no number on a page is typed by hand, writes the FAQPage structured data from the questions as the page shows
+// them, and keeps a page's modulepreload hints to exactly the modules its script asks for at once. scripts/build-pages.test.mjs runs the --check path, so a stale page fails CI.
 import { readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { importsOf, resolve } from "./browser-graph.mjs";
 import { closeBlocks, siteBlocks } from "./site-blocks.mjs";
 import { VALUE, homeBlocks, offerBlocks, howBlocks, startBlocks } from "./pages-v2.mjs";
 import { homeBlocks7, hubrisBlocks } from "./pages-home.mjs";
@@ -53,6 +54,16 @@ export function mainWords(html) {
   return i < 0 || j < 0 ? 0 : visibleWords("<body>" + html.slice(i, j));
 }
 
+/** A page's modulepreload hints, where it has any: every module its script asks for before anything is pressed, no more. */
+function hinted(html, name) {
+  const line = (p) => `<link rel="modulepreload" href="/${p}">`, had = [...html.matchAll(/<link rel="modulepreload" href="\/([^"]+)">/g)].map((m) => m[1]);
+  if (!had.length) return html;
+  const now = [], walk = (p) => { if (now.includes(p)) return; now.push(p); for (const i of importsOf(read(p))) if (!i.later) walk(resolve(i.spec, p).path); };
+  for (const [, src] of html.matchAll(/<script type="module" src="([^"]+)"/g)) walk(resolve(src, name).path);
+  const keep = [...had.filter((p) => now.includes(p)), ...now.filter((p) => !had.includes(p))];
+  return html.replace(/(?:<link rel="modulepreload" href="[^"]+">\n?)+/, `${keep.map(line).join("\n")}\n`);
+}
+
 /** One page, rebuilt. */
 export function build(html, built, { name = "page" } = {}) {
   let out = html.replace(/(<!-- build:([a-z0-9-]+) -->)[\s\S]*?(<!-- \/build:\2 -->)/g, (whole, a, block, z) => {
@@ -65,7 +76,7 @@ export function build(html, built, { name = "page" } = {}) {
     return `${open}${built.fill[key]}${close}`;
   });
   out = out.replace(/(<!-- build:faq-jsonld -->)[\s\S]*?(<!-- \/build:faq-jsonld -->)/, (_, a, z) => `${a}\n${faqJsonLd(out)}\n${z}`);
-  return out;
+  return hinted(out, name);
 }
 
 /** Every page the build writes. `sitemap: false` keeps a page out of the sitemap whatever its robots tag says. */

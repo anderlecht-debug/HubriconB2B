@@ -8,7 +8,7 @@
  *   file          the product file that calls the model
  *   bar           { right, wrong }: the least share of cases right, and the most share wrong, it may ship with
  *   first         true when the product's own rules answer first and the model is asked only where they make nothing
- *   stands(c)     with first: whether the rules' answer stands without asking (the builder's ear must be sure); left out,
+ *   stands(c)     with first: whether the rules' answer stands without asking (a reader that must be sure of itself); left out,
  *                 every answer the rules give stands
  *   cases()       [{ id, group, said, ... }], every one invented. unseen: true keeps a sentence out of what a run
  *                 prints, so nobody changes the step to suit it

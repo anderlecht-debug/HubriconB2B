@@ -8,13 +8,14 @@ import { SECRET } from "./trial/teams.mjs";
 import { meetRows } from "../lib/admin_data.js";
 import { handleAdmin } from "../lib/admin_route.js";
 import { supabaseCaller } from "../lib/caller_data.js";
-import { handleJoin } from "../lib/book.js";
 import { closersView, roomOf, supabaseClosers } from "../lib/closers.js";
 import { closerPage } from "../lib/closers_page.js";
+import { demosRoom } from "../lib/admin_page.js";
+import { handleJoin } from "../lib/join.js";
 import { DISCOVERY } from "../lib/demo.js";
 import { linksOf, supabaseTeams } from "../lib/team_data.js";
 import { handleTeam } from "../lib/team_route.js";
-import { todayView } from "../lib/today_room.js";
+import { todayRoom, todayView } from "../lib/today_room.js";
 
 const skip = noPostgres();
 const NOW = new Date("2026-12-22T15:20:00Z"), BASE = "https://x.example", links = linksOf(SECRET, BASE);
@@ -103,7 +104,7 @@ test("a closer taken off while their demo runs: it is nobody's, and Today says s
 
 test("an owner's link opens the room of whoever runs their demo now, and only a Google Meet room", { skip }, async () => {
   const HAGENS = "https://meet.google.com/abc-defg-hij", KIMS = "https://meet.google.com/kim-room-one", SAMS = "https://meet.google.com/sam-room-two";
-  const press = async (id, now = NOW) => { const r = await handleJoin(new Request(`${BASE}/api/book?join=${id}`), { room: (m) => roomOf(store, m, { now }) }); return [r.status, r.headers.get("location")]; };
+  const press = async (id, now = NOW) => { const r = await handleJoin(new Request(`${BASE}/api/book?join=${id}`), { room: (m) => roomOf(store, m, { now }), now: () => now }); return [r.status, r.headers.get("location")]; };
   const kim = (await hagen()).demos.closers.find((c) => c.name === "Kim Vale");
   await hagen({ demoTo: { meet: BLUFF, closer: kim.id } });
   assert.deepEqual(await press(BLUFF), [302, HAGENS], "no room of Kim's yet: the one it was booked with");
@@ -120,7 +121,7 @@ test("an owner's link opens the room of whoever runs their demo now, and only a 
   // booked while no Meet link was set: the owner's address is the same, and says so until there is a room
   const BARE = "00000000-0000-4000-a000-000000000009", LEES = "https://meet.google.com/lee-room-six";
   await pg.sql("insert into meets (id, business, tz, starts_at) values ($1, 'Pike Plating', 'America/Chicago', '2026-12-23T22:00:00Z')", [BARE]);
-  const says = async () => todayView({ demos: (await hagen()).demos }, { now: NOW }).alerts.some((a) => a.say === "Pike Plating's demo has no Google Meet link yet, so the owner can't join.");
+  const says = async () => todayView({ demos: (await hagen()).demos }, { now: NOW }).roomless.some((m) => m.business === "Pike Plating");
   assert.deepEqual([joinLink(await caller.meet(BARE)), await press(BARE), await says()], [`https://www.hubricon.com/join/${BARE}`, [200, null], true]);
   await hagen({ demoTo: { meet: BARE, closer: sam.id } });
   assert.deepEqual([await press(BARE), await says()], [[302, SAMS], false]);
@@ -129,12 +130,57 @@ test("an owner's link opens the room of whoever runs their demo now, and only a 
   assert.deepEqual(await press(BARE), [200, null]);
   assert.equal((await hagen({ callerSettings: { meetLink: LEES } })).settings.meetLink, LEES);
   assert.deepEqual([await press(BARE), await press(BLUFF), await says()], [[302, LEES], [302, SAMS], false]);
-  // over, cancelled, or no demo at all: on to the open times, never into somebody else's call
-  assert.deepEqual(await press(BLUFF, new Date("2026-12-23T23:01:00Z")), [302, "/book"]);
+  // over, cancelled, or no demo at all: a page that says so, never into somebody else's call
+  assert.deepEqual(await press(BLUFF, new Date("2026-12-23T23:01:00Z")), [200, null]);
   await pg.sql("update meets set cancelled_at = $2 where id = $1", [BARE, NOW.toISOString()]);
-  for (const id of [BARE, OLD, "x", "00000000-0000-4000-a000-0000000000ff"]) assert.deepEqual(await press(id), [302, "/book"], id);
+  for (const [id, status] of [[BARE, 200], [OLD, 200], ["x", 404], ["00000000-0000-4000-a000-0000000000ff", 404]]) assert.deepEqual(await press(id), [status, null], id);
   await pg.sql("delete from meets where id = $1", [BARE]);
   await hagen({ closerOff: sam.id });
+});
+
+test("while a demo has no room, Today and Demos ask for the link there, and one paste opens every demo already booked", { skip }, async () => {
+  const PIKE = "00000000-0000-4000-a000-000000000011", VELA = "00000000-0000-4000-a000-000000000012", NEW = "https://meet.google.com/new-room-now";
+  await pg.sql("delete from operator_state where key = 'caller'");
+  await pg.sql("insert into meets (id, business, tz, starts_at) values ($1, 'Pike Plating', 'America/New_York', '2026-12-23T22:00:00Z'), ($2, 'Vela <Castings>', 'America/Chicago', '2026-12-24T16:00:00Z')", [PIKE, VELA]);
+  const press = async (id) => (await handleJoin(new Request(`${BASE}/api/book?join=${id}`), { room: (m) => roomOf(store, m, { now: NOW }), now: () => NOW })).headers.get("location");
+  const pages = async () => { const { demos } = await hagen(), t = todayView({ demos }, { now: NOW }); return { demos: demosRoom(demos), today: todayRoom(t), t }; };
+  let p = await pages();
+  assert.deepEqual(p.t.roomless.map((m) => m.business), ["Pike Plating", "Vela <Castings>"], "Bluff Gear and Cedar Plating were booked with a room of their own");
+  assert.ok(!p.t.alerts.some((a) => /Meet link/.test(a.say)), "said once, in the box itself");
+  for (const h of [p.demos, p.today]) {
+    assert.ok(h.indexOf("data-room-ask") > 0 && h.indexOf("data-room-ask") < h.search(/ws-label">(?!No room)/), "before everything else in the room");
+    assert.match(h, /Pike Plating[\s\S]*5:00\sPM EST[\s\S]*Vela &lt;Castings&gt;/);
+    assert.match(h, /New meeting<\/b>, then <b>Create a meeting for later/);
+    assert.match(h, /<form[^>]*data-room-ask-form[\s\S]*name="link"/);
+  }
+  assert.deepEqual([await press(PIKE), await press(VELA)], [null, null]);
+  // opened from the alert on his phone, the demo itself asks
+  assert.deepEqual([(await hagen(null, { q: `?meet=${PIKE}` })).booked.room, (await hagen(null, { q: `?meet=${BLUFF}` })).booked.room], [null, "https://meet.google.com/abc-defg-hij"]);
+  assert.match(demosRoom(null, { booked: (await hagen(null, { q: `?meet=${PIKE}` })).booked }), /data-room-ask-form/);
+
+  for (const bad of ["", "https://meet.google.com/new", "https://zoom.us/j/1", "hello"]) {
+    const no = await hagen({ demoRoom: bad });
+    assert.equal(no.status, 422, bad);
+    assert.match(no.say, /^That isn't a Google Meet link\. .*meet\.google\.com\/abc-defg-hij/);
+  }
+  for (const gate of ["signin", "none"]) assert.ok([401, 403].includes((await hagen({ demoRoom: NEW }, { gate })).status), gate);
+  assert.equal(await press(PIKE), null, "nothing was kept");
+  await hagen({ callerSettings: { callbackNumber: "2145550100" } });
+  const saved = await hagen({ demoRoom: " meet.google.com/new-room-now?authuser=0 " });
+  assert.deepEqual([saved.status, saved.demos.coming.filter((m) => m.noRoom)], [200, []]);
+  const [kept] = await pg.sql("select value from operator_state where key = 'caller'");
+  assert.deepEqual([kept.value.meetLink, kept.value.callbackNumber], [NEW, "2145550100"], "the same shared link as Calls, Settings, and nothing else touched");
+  assert.deepEqual([await press(PIKE), await press(VELA)], [NEW, NEW]);
+  p = await pages();
+  for (const h of [p.demos, p.today]) assert.doesNotMatch(h, /data-room-ask/);
+  // beside each coming demo, the one way into its room, and what it takes to let the owner in
+  assert.equal(p.demos.match(new RegExp(`href="${NEW}"[^>]*>Join the call<`, "g")).length >= 2, true);
+  for (const h of [p.demos, p.today, demosRoom(null, { booked: (await hagen(null, { q: `?meet=${PIKE}` })).booked })]) { assert.match(h, /Join the call/); assert.match(h, /signed in to the Google account that made the link/); }
+  // a cancelled demo needs no room
+  await pg.sql("update meets set cancelled_at = $2 where id = $1", [PIKE, NOW.toISOString()]);
+  const gone = (await hagen(null, { q: `?meet=${PIKE}` })).booked;
+  assert.doesNotMatch(demosRoom(null, { booked: gone }), /data-room-ask|Join the call/);
+  await pg.sql("delete from meets where id = any($1)", [[PIKE, VELA]]);
 });
 
 test("only Hagen gives demos out, and a demo nobody runs is said on Today", { skip }, async () => {

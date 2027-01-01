@@ -3,7 +3,7 @@
 
 const $ = (s, el = document) => el.querySelector(s);
 const LOST = "The connection dropped, so this is as it was before your last change. Change anything to try again.";
-const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Built before you try it again.";
+const UNSURE = "The connection dropped, so I can't tell if that was kept. Look in Build before you try it again.";
 const WAIT = 500;
 
 /** post(body) -> { status, data }; signin(); kept(data): the screen after something was kept, for the app to show. */
@@ -63,6 +63,8 @@ export function mountRules({ post, signin, kept }) {
     const page = hit("[data-rule]"), b = hit("[data-rule-do], [data-rule-undo], [data-rule-run]");
     if (page && b) {
       const d = b.dataset, id = page.dataset.rule;
+      // gone for good, where Switch it off keeps it: asked first, as taking anything else out is
+      if (d.ruleDo === "drop" && !confirm("Take this rule out? It can't be put back. What it did stays. Switch it off to keep it and stop it.")) return;
       return send({ rule: { id, ...(d.ruleDo ? { do: d.ruleDo } : d.ruleUndo ? { do: "undo", no: Number(d.ruleUndo) } : { do: "undo", run: d.ruleRun }) } }, page.querySelectorAll("button"));
     }
     if (!hit("[data-rule-form]")) return;

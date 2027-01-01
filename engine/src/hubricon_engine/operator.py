@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 from . import db as dbmod
 from . import events, onboarding
-from .notify import email_configured, send_email
+from .notify import email_configured, public_log, send_email
 
 PORTAL_URL = os.environ.get("INTAKE_BASE_URL", "https://www.hubricon.com") + "/portal"  # mirrors cli.PORTAL_URL
 
@@ -55,7 +55,8 @@ class Pass:
         self.warnings: list[str] = []
 
     def say(self, line: str) -> None:
-        print(line)
+        if not public_log():
+            print(line)
         self.notes.append(line)
 
     # -- 1. billing ----------------------------------------------------------
@@ -305,9 +306,14 @@ def run(send: bool = False, dry: bool = False, digest: bool = False) -> str:
             step()
         except Exception as err:  # keep going; the digest carries the failure
             p.warnings.append(f"{step.__name__} crashed: {err}")
-            print(f"  {step.__name__} CRASHED: {err}", file=sys.stderr)
+            why = type(err).__name__ if public_log() else err
+            print(f"  {step.__name__} CRASHED: {why}", file=sys.stderr)
     text = p.digest_text()
-    print("\n" + text)
+    if public_log():
+        print(f"Operator pass done: {len(p.human)} for the founder, {len(p.warnings)} warning(s), {len(p.notes)} note(s). "
+              "The words are in the founder's email and the operator_pass event, not here.")
+    else:
+        print("\n" + text)
     if not dry:
         events.log_event(db, "operator_pass", payload={
             "notes": p.notes[:50], "warnings": p.warnings[:50], "human": p.human[:50], "digest": digest})
@@ -316,7 +322,7 @@ def run(send: bool = False, dry: bool = False, digest: bool = False) -> str:
         if not founder or not email_configured():
             print("\nDigest not emailed: set FOUNDER_EMAIL and RESEND_API_KEY.")
         elif send_email(founder, "Hubricon operator digest", text):
-            print(f"\nDigest emailed to {founder}.")
+            print("\nDigest emailed to the founder.")
         else:
-            print(f"\nDigest NOT emailed to {founder} — see the error above.")
+            print("\nDigest NOT emailed to the founder: see the error above.")
     return text

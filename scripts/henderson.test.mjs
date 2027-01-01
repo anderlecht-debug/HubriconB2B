@@ -52,7 +52,7 @@ test("the four accounts the tree is drawn from: slipping, healthy, lost and won 
   assert.ok(marigold.some((v) => v.date === "2026-10-12"));
 });
 
-test("prices left behind, a supplier's rise, a slow payer, small drops and a missed rebate", () => {
+test("prices left behind, a supplier's rise, a slow payer, and two small weekly accounts", () => {
   // the three accounts still pay 2025's price for the same product; everyone else pays more since March
   const priceOf = (cust, code, after) => lines.find((l) => l.Customer === cust && l["Product Code"] === code && l["Invoice Date"] >= after)?.["Unit Price"];
   for (const cust of ["Pecan Street Kitchen", "Trinity Taqueria", "Cedar Creek Café"]) {
@@ -73,10 +73,7 @@ test("prices left behind, a supplier's rise, a slow payer, small drops and a mis
     assert.ok(median(gaps(vs)) === 7 && vs.every((v) => v.cents < 9000), `${cust}: weekly, under $90`);
     assert.ok(setup.accounts.find((a) => a.name === cust).drive_minutes >= 40);
   }
-  const tier = setup.rebates[0].quarter_threshold_usd * 100;
-  const q3 = bills.filter((b) => b.Supplier === "GULF COAST POULTRY" && b["Bill Date"] >= "2026-07-01" && b["Bill Date"] <= "2026-09-30").reduce((s, b) => s + Math.round(Number(b.Amount) * 100), 0);
-  assert.ok(q3 > tier, "the third quarter passed the tier");
-  assert.ok(!bills.some((b) => b.Supplier === "GULF COAST POULTRY" && Number(b.Amount) < 0 && b["Bill Date"] >= "2026-10-01"), "and no credit followed");
+  assert.ok(!("rebates" in setup) && !("ordering" in setup), "the offers we left are not in anybody's setup");
 });
 
 test("the ordering app on the statement, order entry by hand and three bookings", () => {

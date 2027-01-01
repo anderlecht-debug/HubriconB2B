@@ -1,8 +1,6 @@
 # Operations: how the machine runs
 
-What runs today, where, and what to set by hand. Some of what runs was built for earlier offers (the agent's
-win-back and price moves); it is described here because it runs, not because it is the offer
-(`docs/foundation/COMPANY.md`, "Not the offer"). The full history of the machine (the Amazon and Shopify lead
+What runs today, where, and what to set by hand. The full history of the machine (the Amazon and Shopify lead
 harvest, the cold email engine, the courses, the call page, the September billing design, the store models and the
 weekly sweep, which left on 2026-12-19, and the QuickBooks connection, the engine's Amazon and Shopify models,
 the retainer's billing and the consent page's free month, which left on 2026-12-20) is in `docs/history/OPERATIONS.md`
@@ -14,8 +12,9 @@ as it does; it is not the current direction.
 | Job | Where | Does |
 |---|---|---|
 | `operator` | GitHub Actions, hourly (`.github/workflows/operator.yml`) | The engine's hourly pass: each month charged once its results show, a card whose charge failed named for a call, the closing letter and export for a client who left, data requests on their clocks, the founder's daily digest |
-| `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | Hubris's catch-up for every client, one at a time. While `HUBRIS_LIVE` is also `on`, it first reads each live connection (`docs/build/LIVE.md`) |
-| `booking` | the same workflow, hourly | Reminders and follow-ups for booked demos (`scripts/book-reminders.mjs`) |
+| `hourly` | Vercel's schedule, 47 minutes past each hour (`vercel.json`, `api/hourly.js`, `lib/hourly.js`) | Hubris's pass over every client whose plan hasn't ended, their morning and weekly notices, the reminders of software their own Claude wrote (off until `OWNER_SOFTWARE` is on; `docs/build/BUILDER.md`, section 11), the booking reminders and Hagen's alerts. GitHub's "hourly" jobs below start when GitHub has room (7.3 hours apart at the median, measured 6 to 23 December 2026), so they are the backup; nothing is sent twice. Last, it makes Home ready for whoever opened it in the last two weeks (`lib/home_kept.js`), so the first look of a day reads one saved screen |
+| `hubris` | the same workflow, hourly, only while the repository variable `HUBRIS_AGENT` is `on` | The backup for the row above: the same pass, one client at a time. While `HUBRIS_LIVE` is also `on`, it first reads each live connection (`docs/build/LIVE.md`; a storage folder or a database can be connected only with `HUBRIS_LIVE_OTHER` on too) |
+| `booking` | the same workflow, hourly | Reminders and follow-ups for booked demos (`scripts/book-reminders.mjs`, which runs `lib/book_reminders.js`) |
 | `leads` | GitHub Actions, nightly (`.github/workflows/leads.yml`) | The reps' call list: qualified wholesalers and makers from public listings, written to `public.call_leads`. It contacts no one |
 | The site and its API | Vercel (`vercel.json`, `api/`) | Pages, the booking funnel, checkout, the owner app's server, the MCP connector at `/mcp` |
 | The database | Supabase (`supabase/migrations/`), row-level security | Everything the jobs and the site share |
@@ -47,8 +46,9 @@ calendar (only for a trade marked `serve` in `data/booking.json`; `min_annual_re
 
 Still to set, by hand, before a visitor's booking is complete without anyone stepping in:
 
-1. **The call link.** `operator_state.caller.meetLink` is empty in production (hubricon.com/admin, Calls, Settings). Until it is set, the
-   confirmation says the link to join will be emailed before the call, and someone has to send it.
+1. **The call link.** One Google Meet link, kept in `operator_state.caller.meetLink`. While a demo coming up has none, hubricon.com/admin
+   asks for it on Today and under Demos, and pasting it there opens every demo already booked. Until then an owner who presses
+   their link gets a page that says when their call is and waits with them (`lib/join.js`).
 2. **Vercel's variables.** `RESEND_API_KEY`, `FOUNDER_EMAIL` and `CHECKOUT_TOKEN_SECRET` must be there (the last signs
    the reschedule and cancel links; without it the page and the emails say "reply to this email").
    `BOOKING_CRON_SECRET` only matters for the no-show mark and a faster reminders pass.
@@ -66,8 +66,8 @@ brings is counted toward a month.
 
 - **At once:** `POST /api/hubris` with `HUBRIS_AGENT_SECRET`, called from the server when a file or an
   order arrives.
-- **Catch-up:** the `hubris` job in `operator.yml`, hourly, only while the repository variable
-  `HUBRIS_AGENT` is `on`. Every client runs on its own: one failure is reported and the rest run.
+- **Catch-up:** `api/hourly.js` on Vercel's schedule, every hour. The `hubris` job in `operator.yml` is the backup, only
+  while the repository variable `HUBRIS_AGENT` is `on`. Every client runs on its own: one failure is reported and the rest run.
 - **By hand:** `node --env-file=.env scripts/hubris-catchup.mjs`.
 - **Off until:** the migration `20261203000001_hubris_agent.sql` is applied and the secret is set
   (docs/build/HAGEN.md).

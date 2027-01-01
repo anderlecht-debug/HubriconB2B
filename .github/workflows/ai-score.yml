@@ -11,8 +11,8 @@ on:
       step:
         description: "The AI step to score (scripts/trial/ai/steps.mjs)"
         type: choice
-        options: [builder, own_kinds, columns, paper]
-        default: builder
+        options: [columns, paper]
+        default: columns
         required: true
       max_usd:
         description: "The most it may spend, in dollars"

@@ -3,34 +3,35 @@
 // started from here. The server keeps each person's place, so a second device opens on the same job.
 import { introCard, introStrip } from "/lib/intro_page.js";
 import { withDone } from "/lib/intro.js";
+import { nothingForThem } from "/lib/today_screen.js";
 
 const $ = (s) => document.querySelector(s);
 /** Where the hand goes for a job, on the page it is done on. */
 const START = {
-  why: () => $(".ob-built tbody a"),
   gap: () => $("[data-gap-words]"),
   // on a phone the box is behind the glass in the bar (assets/owner-today.js)
   look: () => { const o = $("[data-search-open]"); if (o?.offsetParent) o.click(); return $("[data-business-search] input"); },
   note: () => { const f = $('form[data-act="add_note"]'), d = f?.closest("details"); if (d) d.open = true; return f?.querySelector("textarea, input") ?? null; },
 };
 /** The pages each job's line is true on. Anywhere else it is not drawn. */
-const WHERE = { why: /^#business\?(.*&)?tool=/, gap: /^#built$/, look: /^#business(\?|$)/, note: /^#business\?(.*&)?thing=/ };
+const WHERE = { gap: /^#built$/, look: /^#business(\?|$)/, note: /^#business\?(.*&)?thing=/ };
 const AT = "hubricon_intro";   // the job on the go, so a reload in the middle of one keeps its line
 
 export function mountIntro({ api, view, room, draw }) {
   let now = null, begun = false;   // the job on the go, and whether the hand has been put to it
-  let pressed = null;   // the name on a list that was pressed last, by its address
   const here = new Set(), unsaved = new Set();   // done on this page; and of those, the ones the server has not taken yet
   try { now = sessionStorage.getItem(AT); } catch { /* private mode */ }
   const start = (key) => { now = key; begun = false; try { key ? sessionStorage.setItem(AT, key) : sessionStorage.removeItem(AT); } catch { /* private mode */ } };
-  const shown = () => (now && WHERE[now]?.test(location.hash) ? now : null);
+  // what they said opens on what was built from it: the line goes with them there once the job is done, to say what comes next
+  const followed = () => now === "gap" && /^#business\?(.*&)?build=/.test(location.hash) && Boolean(view()?.intro?.jobs.find((j) => j.key === "gap")?.done);
+  const shown = () => (now && (WHERE[now]?.test(location.hash) || followed()) ? now : null);
   const card = () => introCard(view()?.intro, { seat: view()?.seat });
 
   /** Only the introduction is drawn again, so nothing typed or open on the page is lost. */
   function redraw() {
     const c = $("[data-intro]"), strip = $("[data-intro-strip]");
     if (c) c.outerHTML = card();
-    if (strip) strip.outerHTML = introStrip(view()?.intro, shown());
+    if (strip) strip.outerHTML = introStrip(view()?.intro, shown(), { away: nothingForThem(view()) });
   }
 
   async function save(key) {
@@ -62,23 +63,17 @@ export function mountIntro({ api, view, room, draw }) {
     if (!at) return;
     begun = true;
     // after the page has been put at its top, as every new screen is
-    requestAnimationFrame(() => { if (now !== "why") at.scrollIntoView({ block: "center", behavior: "instant" }); at.focus({ preventScroll: true }); });
+    requestAnimationFrame(() => { at.scrollIntoView({ block: "center", behavior: "instant" }); at.focus({ preventScroll: true }); });
   }
 
   /** After each drawing: what the screen itself shows was done, then the hand put to the job on the go. */
   function drawn() {
     for (const k of [...unsaved]) save(k);
     const at = location.hash, q = new URLSearchParams(at.replace(/^#business\??/, ""));
-    if (at.startsWith("#business?")) {
-      if (!$("[data-room=business] .ws-empty") && ((q.get("tool") && q.get("selected")) || at === pressed)) did("why");
-      // a search that brought something back
-      if (q.get("q") && $(".os-list a")) did("look");
-    }
+    // a search that brought something back
+    if (at.startsWith("#business?") && q.get("q") && $(".os-list a")) did("look");
     putHand();
   }
-
-  // a name on a list, on Today, in Built or on the list's own screen, that opens a page of its own
-  document.addEventListener("click", (e) => { const a = e.target.closest?.("a"); if (a) pressed = a.matches(".ow-named, .ob-built a") ? a.getAttribute("href") : null; }, true);
 
   document.addEventListener("click", async (e) => {
     const go = e.target.closest?.("[data-intro-go]");
@@ -111,5 +106,11 @@ export function mountIntro({ api, view, room, draw }) {
     if (h) { if (hide) h.tabIndex = -1; h.focus({ preventScroll: true }); }
   });
 
-  return { now: shown, ready, did, drawn };
+  /** Opened on the map because Today holds nothing: the job done there is on the go from the start, and the hand is left alone. */
+  function meet() {
+    const i = view()?.intro, key = i?.on ? i.now : null;
+    if (key && !now && WHERE[key]?.test(location.hash)) { start(key); begun = true; }
+  }
+
+  return { now: shown, ready, did, drawn, meet };
 }

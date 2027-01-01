@@ -26,6 +26,7 @@ async function post(body) {
     return { status: res.status, data: await res.json().catch(() => ({})) };
   } catch { return { status: 0, data: {} }; }
 }
+const JOIN_MINUTES = 15;   // from this long before the call, the way in says to join (as lib/join.js SOON_MINUTES)
 const FAILED = "That didn't go through. Check your connection and try again.";
 
 /** The video slot: nothing at all until data/booking.json names a video. */
@@ -256,13 +257,24 @@ if (page === "confirmed") (async () => {
   const rebook = (id) => { if (held && !same) return; keep(BOOKED_KEY, null); if (id) keep(APPLY_KEY, { id, answers: {}, stage: "book", started: true }); };
   let b = null, filmed = false;
 
+  /** The way in, saying when it is for: days ahead nobody is invited to press it now, though the link works at any time. */
+  function joinSaid() {
+    if (!b?.link || !/^https:\/\//.test(b.link)) return;
+    const now = Date.now() >= Date.parse(b.at) - JOIN_MINUTES * 60e3;
+    $("#bk-join-a").href = b.link;
+    $("#bk-join-a").textContent = now ? "Join the video call" : `Join on ${dayShort(b.at)} at ${clock(b.at)}`;
+    $("#bk-join-t").textContent = now ? "It's time. This takes you in." : "Press it then. Your confirmation email has the same link.";
+    $("#bk-join").hidden = false;
+  }
+  setInterval(joinSaid, 20e3);   // a page left open until the call
+
   /** One booking on the page. Drawn again when the server's answer differs from what was kept. */
   function show(next) {
     b = next;
     $("#bk-when").innerHTML = "";
     $("#bk-when").append(`${dayLong(b.at)} at ${clock(b.at)}`, Object.assign(document.createElement("small"), { textContent: `${zoneName}. ${b.minutes ?? 20} minutes.` }));
     if (b.moved) $("#bk-done-h").innerHTML = 'Your call is moved.';
-    if (b.link && /^https:\/\//.test(b.link)) { $("#bk-join-a").href = b.link; $("#bk-join-a").target = "_blank"; $("#bk-join").hidden = false; }
+    joinSaid();
     $("#bk-cal-google").href = b.calendar.google;
     $("#bk-cal-outlook").href = b.calendar.outlook;
     $("#bk-cal-ics").href = URL.createObjectURL(new Blob([b.calendar.ics], { type: "text/calendar" }));

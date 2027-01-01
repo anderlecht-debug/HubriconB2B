@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { INTENTS } from "../../lib/own_intents.js";
 import { hears, teach } from "../../lib/ear.js";
-import { SURE } from "../../lib/ai_build.js";
+import { SURE_ENOUGH } from "../../lib/own_propose.js";
 import { COMPANIES } from "./companies.mjs";
 import { KEPT, TAUGHT, count, hear, inputsOf } from "./ear.mjs";
 
@@ -29,7 +29,9 @@ test("sentences it was never shown: most get the list that was meant, few get an
   const meant = count(rows.filter((r) => r.meant)), none = count(rows.filter((r) => !r.meant));
   assert.deepEqual([meant.said, none.said], [72, 28]);
   assert.ok(meant.right >= 45, `${meant.right} of 72 right`);
-  assert.ok(meant.another <= 7, `${meant.another} of 72 another thing`);
+  // a list the words did not mean is never claimed more than once here; a guess is called one and asked about (lib/owner_gaps.js closest)
+  assert.ok(rows.filter((r) => r.as === "another" && !r.guess).length <= 1, "claimed another thing");
+  assert.ok(meant.another <= 8, `${meant.another} of 72 another thing, guesses among them`);
   assert.ok(none.right >= 26, `${none.right} of 28 heard as nothing`);
 });
 
@@ -42,5 +44,5 @@ test("the same words are heard the same way each time, and what it never met is 
   const again = teach(said), words = "He drags his feet every single month before he pays";
   assert.deepEqual(again(words), hears(words));
   const odd = hears("Zebra marmalade perpendicular");
-  assert.ok(odd.key === null || odd.sure < SURE, JSON.stringify(odd));
+  assert.ok(odd.key === null || odd.sure < SURE_ENOUGH, JSON.stringify(odd));
 });

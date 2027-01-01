@@ -30,6 +30,8 @@ export function mountGetOut({ root, fetchFile, post, signin, drawn }) {
         say(parts > 1 ? `Saved ${part} of ${parts} files.` : `Saved as ${name}`);
       }
       delete button.dataset.next; delete button.dataset.of;
+      // it stands at the foot of the window until they go on: the next press anywhere puts it away
+      const last = line?.textContent; document.addEventListener("pointerdown", () => { if (line && line.textContent === last) line.textContent = ""; }, { once: true });
     } catch { missed(); } finally { button.disabled = false; }
   }
 
@@ -45,7 +47,9 @@ export function mountGetOut({ root, fetchFile, post, signin, drawn }) {
 
   root.addEventListener("click", (e) => {
     const button = e.target.closest?.("[data-download]"), stop = e.target.closest?.("[data-report-stop]");
-    if (button) download(button);
+    // pressed in the instant another screen was asked for, the page may not have heard it yet (hashchange in assets/owner-app.js makes this screen's
+    // buttons rest): a moment later it has, and the list just left is not saved
+    if (button) { button.disabled = true; setTimeout(() => { if (button.isConnected && !button.closest("[inert]")) download(button); else button.disabled = false; }, 60); }
     if (stop) report(stop.closest("form"), { do: "stop" });
   });
   root.addEventListener("submit", (e) => {

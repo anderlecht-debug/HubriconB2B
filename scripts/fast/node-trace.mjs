@@ -5,6 +5,7 @@ import fs from "node:fs";
 import cp from "node:child_process";
 import path from "node:path";
 import { register, syncBuiltinESMExports } from "node:module";
+import { promisify } from "node:util";
 
 const dir = process.env.HUBRICON_TRACE;
 // A test file's own process names itself; anything it starts (a script run with execFileSync, say) inherits the
@@ -42,13 +43,19 @@ if (dir && file) {
     fs.promises[name] = function (p, ...rest) { note(name === "readdir" ? "list" : "read", p); return real.call(this, p, ...rest); };
   }
   // A test that asks git for the file list (git ls-files) depends on every file added, deleted or renamed: "*".
+  const asksGit = (c, rest) => {
+    const words = [c, ...(Array.isArray(rest[0]) ? rest[0] : [])].join(" ");
+    if (/^\s*git\b.*\b(ls-files|ls-tree|status|diff)\b/.test(words)) append(out, "list\t*\n");
+  };
   for (const name of ["execSync", "execFileSync", "spawnSync", "spawn", "exec", "execFile"]) {
     const real = cp[name];
     cp[name] = function (c, ...rest) {
-      const words = [c, ...(Array.isArray(rest[0]) ? rest[0] : [])].join(" ");
-      if (/^\s*git\b.*\b(ls-files|ls-tree|status|diff)\b/.test(words)) append(out, "list\t*\n");
+      asksGit(c, rest);
       return real.call(this, c, ...rest);
     };
+    // exec and execFile answer { stdout, stderr } when promisified, by a function they carry: without it a traced test
+    // gets stdout alone, and fails here while it passes everywhere else
+    if (real[promisify.custom]) cp[name][promisify.custom] = (c, ...rest) => { asksGit(c, rest); return real[promisify.custom](c, ...rest); };
   }
   syncBuiltinESMExports();
   register(new URL("./node-hooks.mjs", import.meta.url), { data: { out } });

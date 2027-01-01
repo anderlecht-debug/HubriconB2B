@@ -59,7 +59,7 @@ Everything runs on invented companies. Nothing here reaches production, sends an
 | Hagen's side | `node scripts/trial/teams.mjs` | Open the `/admin` address it prints |
 | Hubricon's own callers, leads and closers | the same server | Make a team in Hagen's Team room. Each person's private link is beside their name |
 
-Fuller screens on the client's side: add `--gaps` (lists the owner asked for), `--drafts`, `--proposals`, `--slips` or
+Fuller screens on the client's side: add `--gaps` (gaps the owner said), `--lists` (a few plain lists of their own files and three open jobs), `--drafts`, `--proposals`, `--slips` or
 `--papers`, and `corvale` for a second company, which makes things.
 
 `teams.mjs` needs Postgres installed on this computer (it starts its own private copy and never touches one you have
@@ -68,7 +68,7 @@ running). Without it, `node scripts/admin-still.mjs` draws Hagen's rooms and the
 ## 3. Take a picture of every screen
 
 Put them in `.cache/screens/before/<side>/<screen>-<width>.png`, which git ignores. Every screen at desktop width
-(`1440px`) and at phone width (`390px`), whole page. Wait for the page to settle before each one. Write one small script that opens each screen
+(`1440px`), whole page; the public site, booking and the join page at phone width (`390px`) too. Wait for the page to settle before each one. Write one small script that opens each screen
 and saves it, so the same pictures can be taken again after the changes.
 
 **The quick start:** `npm run verify -- app` and `npm run verify -- admin` already walk most screens and leave their
@@ -177,19 +177,17 @@ work above.
 - Look: a late customer's invoices show twice on their page.
 - None of it has been tried on a real iPhone or Android phone, only on a phone-sized window.
 - A stock count, a purchase order file and an unpaid invoices report cannot be taken back once dropped in.
-- A file with no invoice numbers keeps a corrected line beside the old one.
+- Sales with no invoice numbers go in only as every sale at once, on one press; anything less is not added (`lib/whole_set.js`).
 - A supplier's cost loses parts of a cent, so a washer that costs under five cents shows rounded to a whole cent.
 - One item written with two spellings of its code is two rows.
-- "Usually every" and "Usual gap days" look at different numbers of past orders, so they can differ.
 - Search turns away "since", "between", "orders over" an amount and "sales by week".
 - `/start` does not ask which way round a date is.
 - `docs/build/PROVING.md` still shows older figures for the late list. Run `node scripts/trial/gaps.mjs` and correct them.
 
-**What to build next** is `docs/build/NEXT.md`, in its order. The first, third and fourth need nothing from Hagen: what to
-order this week, getting paid, and quoting from a pasted email.
+**What to build next** is `docs/build/NEXT.md`, in its order, with the test every piece of work has to pass.
 
 **The AI tests, which Hagen will run here.** They spend real credits, so start them only when Hagen says to, in this
-session. The line on scoring the AI builder in `docs/build/HAGEN.md` has the commands in order, the spending limit
+session. The line on scoring the AI in `docs/build/HAGEN.md` has the commands in order, the spending limit
 Hagen set for all of them together, and the check of the billing page that comes first. They run on free credits only. A
 step that lands below its bar stays off. Never lower a bar.
 

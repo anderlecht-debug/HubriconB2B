@@ -55,8 +55,8 @@ test("each page is on the shared shell: the one title, the shell's markers, a he
     assert.doesNotMatch(page, /FOR LAWYER REVIEW|DRAFT|[Aa]ttorney|[Ll]egal advice/, `${name}: review notes are never served`);
   }
   // each policy carries the day it last changed: the terms on 2026-12-21, when the plan became one monthly fee with no
-  // contract; the privacy policy on 2026-12-22, when it said the AI may be told how a business set up its own kinds of thing
-  for (const [name, day] of [["terms.html", "December 21, 2026"], ["privacy.html", "December 22, 2026"]]) {
+  // contract; the privacy policy on 2026-12-29, when it said what is kept of the software an owner's AI app writes
+  for (const [name, day] of [["terms.html", "December 21, 2026"], ["privacy.html", "December 29, 2026"]]) {
     assert.ok(PAGE[name].includes(`<p class="text-updated">Last updated ${day}</p>`), `${name}: its date`);
   }
 });
@@ -218,7 +218,7 @@ const PROVIDERS = {
   Resend: ["lib/tool_email.js", /api\.resend\.com/],
   "Your browser's push service": ["lib/push.js", /./],
   Stripe: ["lib/checkout.js", /stripe/i],
-  Anthropic: ["lib/ai_build.js", /anthropic|claude-/i, "api/owner.js", /@anthropic-ai\/sdk/],
+  Anthropic: ["lib/paper_read.js", /anthropic|claude-/i, "api/owner.js", /@anthropic-ai\/sdk/],
   GitHub: [".github/workflows/operator.yml", /cron/],
 };
 /** Companies a page could name by habit. None may appear outside the policy's table. */
