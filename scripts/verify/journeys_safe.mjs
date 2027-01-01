@@ -12,8 +12,8 @@ export const FILES = [
   ["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Qty", "Unit price", "Amount"], ...Array.from({ length: 24 }, (_, i) => [`INV-${100 + i}`, `2026-0${1 + (i % 5)}-${10 + i % 18}`, WHO[i % 3], "Impeller", 2, 40, 80])]],
   ["MADE-UP-molds.csv", [["Mold no", "Customer", "Qty", "Due", "Where"], ["M-101", WHO[0], 4, "2027-01-08", "Rack 1"], ["M-102", WHO[1], 12, "2027-01-15", "Rack 2"], ["M-103", WHO[2], 8, "2027-02-02", "Rack 1"]]],
 ];
-/** The same shop's sales with one customer that ordered every two weeks and stopped in November. */
-const STOPPED = [["MADE-UP-sales.csv", [["Invoice", "Date", "Customer", "Item", "Qty", "Unit price", "Amount"], ...WHO.flatMap((who, c) => Array.from({ length: 26 }, (_, i) => [`INV-${c}${100 + i}`, new Date(Date.UTC(2026, 0, 5 + c + i * 14)).toISOString().slice(0, 10), who, "Impeller", 2, 40, 80]).filter((r) => c || r[1] < "2026-11-10"))]]];
+/** The same shop, two of its molds due back this month. */
+const DUE = [FILES[0], ["MADE-UP-molds.csv", [["Mold no", "Customer", "Qty", "Due", "Where"], ["M-101", WHO[0], 4, "2026-12-29", "Rack 1"], ["M-102", WHO[1], 12, "2026-12-31", "Rack 2"]]]];
 /** A board on a list of theirs, which it reads whole. */
 export const board = (kind, props, open_to = []) => ({
   "manifest.json": JSON.stringify({ name: "Mold board", does: "Shows every mold by the rack it is on.", adds: [{ id: "visit", name: "Visit", plural: "Visits", means: "one look at a mold", key: "visit", properties: { visit: { type: "text", means: "which" } } }], reads: { [kind]: props }, changes: [{ kind: "visit", may: ["add", "edit", "remove"], roles: open_to }], open_to }),
@@ -78,22 +78,32 @@ export const SAFE = [
     },
   },
   {
-    surface: "app", name: "team-answer", says: "sales says a customer that went quiet is buying elsewhere: it is handled on their own Today, and the owner still has it on Today and in What's missing, with who said it and the day, until the owner marks it handled",
+    surface: "app", name: "team-answer", says: "a line of the shop's own list is given to sales: only they can answer it, it is handled on their own Today, and the owner still has it, with who said it, what and the day, until the owner settles it",
     widths: ["desktop"], world: { fresh: true, today: "2026-12-30" },
     async go({ page, url, world, check, shot }) {
-      const s = await shopOf({ page, url, world }, { built: false, files: STOPPED }), rows = page.locator('[data-td-of^="quiet."]'), said = page.locator("[data-team-said]");
-      await s.as("", "home"); await rows.first().waitFor(); const were = await rows.count(), id = await rows.first().getAttribute("data-td-of"), row = page.locator(`[data-td-of="${id}"]`);
-      check("nothing said yet", !(await said.count()));
-      await s.as("sales", "home"); await row.locator("[data-td-row]").click(); await page.getByRole("button", { name: "Buying elsewhere" }).first().click();
-      check("handled on their own Today", await s.until(async () => (await row.count()) === 0), await s.text());
-      await s.as("", "home"); await rows.first().waitFor();
-      check("the owner still has it, with who and when", (await rows.count()) === were && /in sales: buying elsewhere, [A-Z][a-z]{2} \d/.test(await row.innerText()), await row.innerText().catch(() => "gone"));
-      await row.locator("[data-td-row]").click(); await atBoth(page, (w) => shot(`today-${w}`));
-      await s.as("", "business"); await page.locator("[data-gap-row]").first().waitFor();
-      check("and in What's missing", (await said.count()) >= 1 && /in sales: buying elsewhere/.test(await said.first().innerText()), await s.text());
-      await atBoth(page, (w) => shot(`missing-${w}`));
-      await s.as("", "home"); await row.locator("[data-td-tick]").check(); await page.getByRole("button", { name: /^Mark (1 |it )?handled|^Handled$/ }).first().click();
-      check("the owner's own press takes it off", await s.until(async () => (await row.count()) === 0), await s.text());
+      const s = await shopOf({ page, url, world }, { built: false, files: DUE }), mine = page.locator('form[data-work="mine"]'), card = page.locator('.bd-card[data-title="M-102"]'), team = page.locator('[data-work-card="team"]'), form = page.locator("[data-work-panel] form");
+      const openLine = async () => { await card.hover(); await card.locator("[data-work-open]").click(); await form.waitFor(); };
+      // their own list, by the day each is due, kept as one of the owner's lists
+      await s.as("sales", "home"); check("nothing is theirs yet", !(await mine.count()), await s.text());
+      await s.as("", `business?thing=${s.kind}&view=calendar&by=due`); await page.locator("[data-own-keep]").click(); const list = await (async () => { await s.until(async () => (await world.app.store.inputs(world.app.id)).own?.length); return (await world.app.store.inputs(world.app.id)).own.at(-1).name; })();
+      const at = `business?tool=${encodeURIComponent(list)}`; await s.as("", at); await openLine(); await form.locator('[name="who"]').selectOption({ label: "Sam Invented" }); await form.locator("button[type=submit]").click();
+      check("the owner gives one line to sales", await s.until(async () => /Sam Invented/.test(await card.innerText())), await s.text());
+      // who can answer it
+      await s.as("office", "home"); check("nobody else has it to answer", !(await mine.count()), await s.text());
+      await s.as("sales", "home"); await mine.first().waitFor(); check("sales has that one, and no other", (await mine.count()) === 1 && (await page.locator(".wo-mine .wo-t a").innerText()) === "M-102", await s.text());
+      await atBoth(page, (w) => shot(`theirs-${w}`));
+      await mine.locator('[name="note"]').fill("They want it a week later"); await mine.getByRole("button", { name: "Done" }).click();
+      check("handled on their own Today", await s.until(async () => (await mine.count()) === 0), await s.text());
+      // who sees the answer
+      await s.as("", "home"); await page.locator('[data-td-folder="card:work"]').first().click(); await team.waitFor(); const said = await team.innerText();
+      check("the owner's Today says who, what and when", /Sam/.test(said) && /M-102/.test(said) && /done/i.test(said) && /Dec 30/.test(said), said);
+      await atBoth(page, (w) => shot(`today-${w}`));
+      await s.as("", at); check("the owner still has the line, with the answer on it", /Sam Invented/.test(await card.innerText()) && /Done/.test(await card.innerText()), await card.innerText());
+      await openLine(); check("and the words sales gave", (await form.locator('[name="note"]').inputValue()) === "They want it a week later", await page.locator("[data-work-panel]").innerText()); await atBoth(page, (w) => shot(`line-${w}`));
+      await s.as("office", "home"); check("the office is told none of it", !/M-102|week later/.test(await s.text()), await s.text());
+      // and the owner has the last word
+      await s.as("", at); await openLine(); await form.locator('[name="state"]').selectOption("todo"); await form.locator("button[type=submit]").click(); check("the owner's own press opens it again", await s.until(async () => !/Done/.test(await card.innerText())), await card.innerText());
+      await s.as("sales", "home"); check("and it is back on sales' Today", await s.until(async () => (await mine.count()) === 1), await s.text());
     },
   },
   {
