@@ -148,6 +148,7 @@ export const clickJourneys = ({ intuitPage }) => [
       check("from a sales export alone nothing is claimed, and it asks what they still do by hand", (await rows.count()) === 0 && /by hand/i.test(await page.locator("[data-missing]").innerText()), alone);
       await mapSeen(page, { check, shot, name: "map" });
       await gaugesIn(page);
+      await mapSeen(page, { check, shot, name: "map-with-a-list" });
       const said = await wordsOf(page);
       check("what is missing is under the map, each with Build it", (await rows.count()) > 0 && (await page.locator("[data-missing] [data-gap-build]").allInnerTexts()).filter(Boolean).every((t) => t === "Build it"), said);
       check("each button says which it is, to somebody who hears the page", (await page.locator("[data-missing] [data-gap-build]").evaluateAll((l) => l.map((b) => b.getAttribute("aria-label")))).every((t) => /^Build it: .{5,}/.test(t)), "no name");
@@ -179,6 +180,8 @@ export const clickJourneys = ({ intuitPage }) => [
       await shot("found");
       await page.getByRole("link", { name: "← Back to your map" }).click();
       await graph(page).waitFor();
+      for (const [name, text] of MORE) await listIn(page, name, text);
+      await mapSeen(page, { check, shot, name: "map-with-four-lists" });
     },
   },
   {

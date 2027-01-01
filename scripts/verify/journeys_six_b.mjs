@@ -2,8 +2,6 @@
  * What an owner of a parts wholesaler, with a mouse alone, found wrong in Build, in a sheet brought in, in the checks, and on their staff's screens
  * (2026-12-30), as journeys of the signed-in app in the shape journeys.mjs says. Every business and name is invented.
  */
-import { moneyMap, moneyMapHtml } from "../../lib/money_map.js";
-import { ontologyOf } from "../../lib/ontology.js";
 import { assistant } from "../trial/connector.mjs";
 
 const SIZES = [{ width: 1440, height: 900 }, { width: 1280, height: 800 }];
@@ -33,12 +31,16 @@ const SHEETS = [
   sheet("Bench tests.csv", ["Test", "Customer", "Item", "Bench", "Tested on", "Passed"], 11, (i) => [`BT-${i + 1}`, WHO[i % 6], THING[(i * 2) % 9], `Bench ${1 + (i % 3)}`, day(i), i % 4 ? "Yes" : "No"]),
   sheet("Customer wells.csv", ["Well", "Customer", "Pump in it", "Depth ft", "Set on"], 9, (i) => [`Well ${i + 1}`, WHO[i % 6], THING[(i * 4) % 9], 120 + i * 15, day(i)]),
 ];
+/** One more, whose lines are called by what they are: names of two lines on the drawing, every one promised for a day gone by. */
+const LONG = ["Job,Customer,Promised,Finished", ...["Twin casing headframe for well four", "Pump house door and lifting frame", "Galvanized intake screen and collar", "Trailer hitch for the big trash pump", "Pipe rack for the north side yard", "Spare drive coupling and key set", "Concrete vault lid with lifting eyes", "Pressure tank stand, painted gray", "Long suction lance with foot valve"].map((t, i) => `"${t}","${WHO[i % 6]}",2026-0${1 + (i % 5)}-12,`)].join("\n");
 /** Sent all at once on the first screen, read, and past setup. */
 async function shopIn(page, url, check) {
   await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
   await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles(SHEETS);
   check("the sheets are on the map", await page.locator(".om-graph").first().waitFor({ timeout: 60000 }).then(() => true, () => false), (await page.locator(".ow-app[data-room]").first().innerText()).slice(0, 600));
 }
+/** How far the business as it runs goes past the foot of the window, with nothing scrolled. */
+const past = (page) => page.locator(".mm-w").first().evaluate((b) => Math.round(b.getBoundingClientRect().bottom - innerHeight));
 const listOf = (page, name) => page.locator(".om-side a", { hasText: name }).first().getAttribute("href");
 /** Every word of the drawing another line runs under, measured on what the browser drew. */
 const crossed = (page) => page.locator(".om-graph").first().evaluate((svg) => {
@@ -105,11 +107,8 @@ export const SIX_B = [
       const until = untilOf(page); await shopIn(page, url, check);
       await atBoth(page, async (w) => { await page.locator(".mm-d").scrollIntoViewIfNeeded(); await shot(`map-${w}`); const t = await tight(page); check(`${w}: the map's headings are whole and its boxes have room`, t.length === 0, t.join(" | ")); });
       await atBoth(page, async (w) => { await page.locator(".om-graph").first().evaluate((g) => g.closest(".om-draw").scrollIntoView({ block: "start" })); await shot(`graph-${w}`); const x = await crossed(page); check(`${w}: no line runs through another's word`, x.length === 0, x.join(" | ")); });
-      // the same map where a name of two lines has something wrong with it, whatever it is that is wrong
-      const ont = ontologyOf(await world.app.store.inputs(world.app.id)), wrong = [["supplier", "Corwick"], ["customer", "Brindle"], ["customer", "Oakhollow"]].map(([kind, n], i) => { const x = ont.things(kind).find((y) => y._title.startsWith(n)); return { id: `g${i}`, kind: "own", about: { kind, key: x._key }, on: [{ kind, key: x._key }], short: { says: "Needs a call this week" } }; });
-      const map = moneyMap(ont, { gaps: [] }); for (const l of map.lanes) for (const t of l.nodes) if (wrong.some((g) => g.about.kind === t.kind && g.about.key === t.key)) { t.state = "Needs a call this week"; t.gaps = [wrong[0]]; }
-      const html = moneyMapHtml(map, ont, {}); check("three names on the drawing have something wrong", (html.match(/is-wrong/g) ?? []).length >= 3, String((html.match(/is-wrong/g) ?? []).length));
-      await atBoth(page, async (w) => { await page.locator(".mm").first().evaluate((m, h) => { m.outerHTML = h; }, html); await page.locator(".mm-d").scrollIntoViewIfNeeded(); await shot(`wrong-${w}`); const t = await tight(page); check(`${w}: a name of two lines and what is wrong under it have room`, t.length === 0, t.join(" | ")); });
+      // every list kept by hand in, and the whole of the business as it runs is on the screen
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`whole-${w}`); const foot = await past(page); check(`${w}: the map is whole on the screen`, foot <= 0, `${foot} px past the foot`); });
 
       const loans = await listOf(page, /Loaner/); await page.goto(`${url}/${loans}`, { waitUntil: "load" }); await page.locator(".om-main .ws-table").first().waitFor();
       await atBoth(page, async (w) => { await shot(`list-${w}`); const cut = await page.locator(".om-main .ws-scroll").first().evaluate((b) => b.scrollWidth - b.clientWidth); check(`${w}: a list of nine columns is all there, its notes on two lines where they need it`, cut <= 1, `${cut} px of it past the edge`); });
@@ -123,6 +122,17 @@ export const SIX_B = [
       check("a manager reads which files are in and is offered none of the owner's to take out", /Sales by customer\.csv/.test(await files.innerText()) && (await files.locator("[data-file-out]").count()) === 0, await files.innerText());
       await atBoth(page, async (w) => { await files.locator("[data-said]").evaluate((p) => { p.textContent = "Reading Sales by customer.csv, and putting what is new on your map."; }); await shot(`settings-${w}`);
         const r = await files.evaluate((f) => { const b = (q) => f.querySelector(q).getBoundingClientRect(); return { under: b("[data-said]").top - b(".st-h").bottom, lines: [...f.querySelectorAll(".wr-said")].map((x) => x.getBoundingClientRect().height) }; }); check(`${w}: what happened stands under the files and squeezes none of them`, r.under >= 0 && r.lines.every((h) => h < 24), JSON.stringify(r)); });
+    },
+  },
+  {
+    surface: "app", name: "long-names", says: "a shop's sales and a list kept by hand whose lines have long names, all past their day: each name and what is wrong under it have room, and the map is whole on the screen",
+    widths: ["desktop"], world: { fresh: true },
+    async go({ page, url, check, shot }) {
+      await page.goto(url, { waitUntil: "load" }); await page.locator("input[data-upload]").first().waitFor({ state: "attached" });
+      await page.locator("input[data-upload]:not([webkitdirectory])").first().setInputFiles([SHEETS[0], { name: "Fab shop jobs.csv", mimeType: "text/csv", buffer: Buffer.from(LONG) }]); await page.locator(".mm-w").first().waitFor({ timeout: 60000 });
+      await atBoth(page, async (w) => { await page.evaluate(() => scrollTo(0, 0)); await shot(`map-${w}`); const t = await tight(page), foot = await past(page);
+        if (w === "1280") { const two = await page.locator(".mm-n.is-wrong .mm-n-t").evaluateAll((l) => l.filter((t) => t.getBoundingClientRect().height > 30).length); check("names of two lines on the drawing have something wrong", two >= 2, String(two)); }
+        check(`${w}: every name and what is wrong under it have room`, t.length === 0, t.join(" | ")); check(`${w}: the map is whole on the screen`, foot <= 0, `${foot} px past the foot`); });
     },
   },
   {
