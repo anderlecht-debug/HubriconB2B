@@ -29,8 +29,18 @@ buys what, and invoices not paid yet.
 - What on the map it names: how many of their customers, items and suppliers.
 - Never a cost or a time saved. The files don't say it.
 
-A list with none of those readings is still a gap where people plainly work from it: it has days, a state or steps. A plain reference list
-(customers, prices, contacts) is not, unless one of its own days has passed.
+**Every list they keep is a gap, whatever its tab or its file is called** (`worked` in `lib/by_hand.js`, 2027-01-01): a tester's truck board, who goes
+where each day, was on the map and never offered, because it had no day, state or step on it. Only three things are left out, each told by its columns:
+
+- what the books print: a statement, a ledger, what is owed by how late it is;
+- a list only to look things up on, where every column is who somebody is, how to reach them, their terms or a price;
+- a list of prices, by its name or as one figure for each amount.
+
+One of these is a gap all the same when a day, a tick or a step on it moves ("Cleaning plan customers", last cleaned).
+
+**What it is called** (`lib/pile_names.js`, `callThem` in `lib/pile_own.js`) is what a shop would say. A tab that only says when ("This week", "Tuesday") or
+where it hangs ("Shelf", "Count") gives way to the file's name, or to what its rows are: "parts shelf count" is a list of parts. A thing that is on many
+lines by the day is a log of it ("Ladder log"), and a sheet things are signed out on is its sign-outs.
 
 A list leaves What's missing once software that is on keeps it: its lines came off that very file, or the software holds the same names and
 half of what stands on the lines (`lib/built/held.js`). A permit log that only shares its job numbers with a job board stays. Whoever may not

@@ -259,6 +259,14 @@ test("one that loops for ever is taken off the screen, the page still answers wh
   await w.p.reload(); await w.p.waitForSelector(".md-stopped"); assert.match(await w.around(), /stopped answering last time/); await w.close();
 });
 
+test("a piece is drawn in the app's own face, on the screen and on paper, and nothing is fetched for it from inside the frame", async () => {
+  const pid = await kept({ "app.js": `document.querySelector("#out").append(kit.button("Print", () => hub.print(document.querySelector("#out")))); document.querySelector("#out").append(" done");` }), w = await opened(pid, { before: counted });
+  assert.match(await w.text(), /done/); const inside = w.p.frames().find((f) => f !== w.p.mainFrame() && /built-frame/.test(f.url()));
+  const face = await inside.evaluate(async () => { await document.fonts.ready; return { family: getComputedStyle(document.querySelector("#out")).fontFamily, in: [...document.fonts].filter((f) => f.status === "loaded").map((f) => f.family.replace(/"/g, "")), asked: performance.getEntriesByType("resource").length }; });
+  assert.match(face.family, /^"Source Sans 3"/); assert.deepEqual(face.in, ["Source Sans 3"]); assert.equal(face.asked, 0);
+  await w.p.frameLocator("iframe").getByRole("button", { name: "Print" }).click(); await w.p.waitForFunction(() => window.asked === 1); assert.match(await paperOf(w.p, (el) => getComputedStyle(el.querySelector(".mdp-page")).fontFamily), /^"Source Sans 3"/); await w.close();
+});
+
 test("the page and the frame carry the policies that ship, and an ordinary piece breaks none of them", async () => {
   const says = [], pid = await kept({ "app.js": `document.querySelector("#out").append(kit.button("Here", () => {})); document.querySelector("#out").append(" done");` });
   const w = await opened(pid, { before: (p) => p.on("console", (m) => says.push(m.text())) });

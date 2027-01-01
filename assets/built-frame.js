@@ -1,9 +1,11 @@
 // The page's side of the closed frame a piece of the owner's own software runs in (docs/build/BUILDER.md, sections 3, 4 and 6; the frame's side
-// is built-frame.html). The frame can ask seven things over one channel: read, save, history, me, open, print, sheet. Everything else it says is ignored. What it asks is
+// is built-frame.html). The frame can ask seven things over one channel: read, save, history, me, open, print, sheet. A run for a check, which
+// nobody looks at, may also ask to be woken after a while. Everything else it says is ignored. What it asks is
 // sent to the server, which decides; nothing here takes the frame's word for who is asking or for what the piece may do.
 
 // a run apart, for a check, is nobody waiting at a screen: it has room of its own, and its calls are not counted with theirs
-import { sightClock } from "/assets/in-sight.js";
+import { appFace } from "/assets/app-face.js";
+import { later, sightClock } from "/assets/in-sight.js";
 import { hand, typing } from "/assets/typed.js";
 import { hold, paperFaults, pressed, printNow, save, saidYes, sheetsOf } from "/assets/made-paper.js";
 
@@ -32,12 +34,12 @@ async function unwind(many) {
   try { if (was?.sameDocument) { await nav.traverseTo(was.key).finished; await nav.traverseTo(here.key).finished; } else if (many > 0) history.go(-many); await wait(150); } catch { /* the person went somewhere else meanwhile */ }
   finally { for (const e of ["popstate", "hashchange"]) removeEventListener(e, hush, true); } if (scrollY !== y) scrollTo({ top: y, behavior: "instant" });
 }
-/** What every frame is given: the house's own colours, sizes and type from hubricon.css, and the parts kit. */
+/** What every frame is given: the house's own colours and sizes from hubricon.css, the app's own face, and the parts kit. */
 async function shellOf() {
   if (shell) return shell;
   const text = async (at) => { const r = await fetch(at); if (!r.ok) throw new Error(`${at} didn't load`); return r.text(); };
-  const [css, amount, kit, look, clash, seen, paper, picture] = await Promise.all(["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js", "/assets/built-picture.js"].map(text));
-  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}\n${picture}`, look });
+  const [face, css, amount, kit, look, clash, seen, paper, picture] = await Promise.all([appFace(), ...["/assets/hubricon.css", "/lib/built/amount.js", "/assets/built-kit.js", "/assets/built-kit.css", "/assets/clash.js", "/assets/built-seen.js", "/assets/built-paper.js", "/assets/built-picture.js"].map(text)]);
+  return (shell = { tokens: /:root\s*\{[^}]*\}/.exec(css)?.[0] ?? "", kit: `${amount.replace(/^export /gm, "")}\n${kit}\n${clash}\n${seen}\n${paper}\n${picture}`, look: `${face}\n${look}` });
 }
 
 /**
@@ -104,6 +106,8 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
     heard = performance.now();
     if (m === null || typeof m !== "object") return;
     if (Number.isInteger(m.id) && ["read", "save", "history", "me", "open", "print", "sheet"].includes(m.call)) return void asks(m).catch(() => no(m.id, "The connection dropped. Try it again.", "lost"));
+    // a run behind another window waits by this page's clock: its own would go once a minute
+    if (trial && Number.isInteger(m.wait)) return later(() => { if (!over) port.postMessage({ woke: m.wait }); }, Math.min(Math.max(0, Number(m.ms) || 0), 600000));
     if (m.ready === true) { up(true); return on.ready?.(); }
     if (m.pressed === true) { press = heard; turn += 1; if (m.pointer === true) inIt = heard; return; }
     if (m.hand === true) return hands_.pressed(heard);
@@ -204,7 +208,7 @@ export async function runPiece({ box, data, post, as = null, apart = false, empt
   /** Whether it has stopped: silent for longer than a piece at work ever is. Behind another window nobody asked it for a sign of life, so it is asked now. */
   async function stuck() { if (performance.now() - heard <= 3000) return false; if (!document.hidden || over) return true; const from = heard; port?.postMessage({ ping: (pings += 1) }); await clock.limit(3000, () => heard > from); return heard <= from; }
   let looks = 0, drawn = 0;
-  return { stop, ready, frame, sight, printed, silent: () => performance.now() - heard, stuck, changed: () => { if (!over) port?.postMessage({ changed: true }); },
+  return { stop, ready, frame, sight, printed, show: (kind, key) => { if (!over) port?.postMessage({ show: { kind, key } }); }, silent: () => performance.now() - heard, stuck, changed: () => { if (!over) port?.postMessage({ changed: true }); },
     async look() { return (await up_()) ? ask(`look${(looks += 1)}`, { look: looks }, 9000) : null; },
     async picture(m = {}) { return (await up_()) ? ask(`picture${(drawn += 1)}`, { ...m, picture: drawn }, 9000) : null; },
     async check(name, ms = CHECK.one) { return (await up_()) ? ask(`check ${name}`, { check: name }, ms) : null; },
@@ -226,9 +230,9 @@ function onPaper(run, l, name, had) {
  * page of the screen at both widths comes first, then each sheet it prints, then how each look and each role left it, then further down the screen.
  */
 const SHOTS = { most: 16, sheets: 8, chars: 2_800_000, widths: [1440, 1280], down: 3, high: 800 }, PICTURE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
-function album() {
+function album(shut = () => null) {
   const got = [], no = new Set();
-  return { async add(rank, of, run, m) { const p = await run.picture(m); if (typeof p?.src === "string" && PICTURE.test(p.src) && p.width > 0 && p.height > 0) got.push({ rank, of, src: p.src, width: Math.round(p.width), height: Math.round(p.height) }); else no.add(typeof p?.no === "string" ? p.no.slice(0, 200) : "it didn't answer in time"); return p; },
+  return { async add(rank, of, run, m) { const p = shut() ? { no: shut() } : await run.picture(m); if (typeof p?.src === "string" && PICTURE.test(p.src) && p.width > 0 && p.height > 0) got.push({ rank, of, src: p.src, width: Math.round(p.width), height: Math.round(p.height) }); else no.add(typeof p?.no === "string" ? p.no.slice(0, 200) : "it didn't answer in time"); return p; },
     all() { const out = []; let chars = 0, over = 0; got.sort((a, b) => a.rank - b.rank).forEach(({ rank, ...p }) => { if (out.length >= SHOTS.most || chars + p.src.length > SHOTS.chars) { over += 1; return; } chars += p.src.length; out.push(p); }); return { pictures: out, ...(over ? { over } : {}), ...(no.size ? { no: [...no].slice(0, 3) } : {}) }; } };
 }
 const seenIn = (l) => (l ? { drawn: String(l.drawn ?? "").slice(0, 9500), wide: words(l.wide, 300), unprinted: words(l.unprinted, 160), errors: words(l.errors, 500), refused: words(l.refused, 500) } : null);
@@ -244,17 +248,19 @@ export async function reportOf({ data, post, aside, width }) {
   // a screen wider than most shows what a smaller one cuts off, so it is drawn at that width too
   const less = Math.round(width) - Math.max(0, innerWidth - 1280), [first, narrow] = await Promise.all([run(), less >= 600 && less < width - 40 ? run({ width: less }) : null]), drew = await first.look(), seen = seenIn(drew) ?? { drawn: "", errors: [await first.stuck() ? "It stopped answering, so what it draws couldn't be read." : "It hadn't settled after 9 seconds, so what it draws couldn't be read."] };
   if (narrow) { const w = seenIn(await narrow.look())?.wide ?? []; seen.wide?.push(...w.filter((x) => !seen.wide.includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`)); }
-  const papers = new Map(), shots = album(), slim = less >= 600 && less < width - 40, half = until - CHECK.all / 2;
+  // behind another window drawing is what the browser puts last, and a picture can take many times as long there: the checks go first, and the pictures have what is left
+  const away = document.hidden, after_ = [], snap = async (f) => void (away ? after_.push(f) : await f()), LATE = "Hubricon was behind another window, where drawing is slow, and the time was up";
+  const papers = new Map(), shots = album(() => (away && late() ? LATE : null)), slim = !away && less >= 600 && less < width - 40, half = until - CHECK.all / 2;
   const report = { n: data.n, width: Math.round(width), ...seen, paper: onPaper(first, drew, data.name, papers), ...(days ? { today: await first.today() } : {}), checks: [], roles: [] };
-  if (drew) for (const w of SHOTS.widths) {
+  if (drew) await snap(async () => { for (const w of SHOTS.widths) {
     // as wide as it stands with the window that wide
     const wide = Math.max(320, Math.round(width) + w - innerWidth), p_ = wide === Math.round(width) ? first : narrow && wide === less ? narrow : await run({ width: wide }); let tall = 0;
     for (let i = 0; i < SHOTS.down && (!i || i * SHOTS.high < tall - 8); i += 1) { const p = await shots.add(i ? 30 + i : 0, `the screen, ${w.toLocaleString("en-US")} px wide${i ? `, further down (${i + 1})` : ""}`, p_, { wide, top: i * SHOTS.high }); if (!p?.src) break; tall = p.long; if (i === SHOTS.down - 1 && tall > SHOTS.down * SHOTS.high + 8) report.below = Math.max(report.below ?? 0, Math.round(tall - SHOTS.down * SHOTS.high)); }
     if (p_ !== first) p_.stop();
-  } else narrow?.stop();
+  } }); else narrow?.stop();
   report.roles = await Promise.all((data.roles ?? []).map(async ({ id: as }) => {
     const got = await post({ do: "open", piece: data.piece, draft: true, as }); if (got.status !== 200) return { role: as, errors: [got.data?.say ?? "it didn't open"], drawn: "" };
-    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && await p.stuck(); if (l) await shots.add(20, `the screen as ${as} sees it`, p, { top: 0 }); p.stop(); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
+    const p = await run({ as }, got.data), was = await p.look(), l = seenIn(was), hung = !l && await p.stuck(); if (l && !away) await shots.add(20, `the screen as ${as} sees it`, p, { top: 0 }); p.stop(); if (l && away) after_.push(async () => { const p2 = late() ? null : await run({ as }, got.data); if (p2) await p2.look(); await shots.add(20, `the screen as ${as} sees it`, p2, { top: 0 }); p2?.stop(); }); return { role: as, prices: got.data.me.sees_prices === true, ...(l ? { ...l, drawn: l.drawn.slice(0, 2500) } : { late: true, ...(hung ? { hung } : {}) }) };
   }));
   // all of them share one half minute, less what drawing the piece took. One that didn't get its time says what had it, by name
   const drew_ms = Math.round(clock.now() - start), secs = (ms) => `${(ms / 1000).toFixed(1)} s`, spent = (but = null) => { const all = [["drawing the piece and what each role sees", drew_ms], ...report.checks.filter((k) => k !== but && k.ms).map((k) => [`"${String(k.name).slice(0, 80).replace(/"/g, "'")}"`, k.ms])].sort((a, b) => b[1] - a[1]).slice(0, 3); return `Of the ${CHECK.all / 1000} seconds they share, ${all.map(([w, ms]) => `${w} had ${secs(ms)}`).join(", ")}`; };
@@ -265,8 +271,9 @@ export async function reportOf({ data, post, aside, width }) {
     const began = clock.now(), how = look ? {} : { empty: true }, has = Math.min(CHECK.one, Math.max(1500, until - began)); let ms = 0; const [p, q] = await Promise.all([run(how), slim && began < half ? run({ ...how, width: less }) : null]);
     const [r, there] = await Promise.all([p.check(name, has).then((x) => { ms = Math.round(clock.now() - began); return x; }), q?.check(name, has)]), hung = !r && await p.stuck(), cut = words(there?.wide, 300).filter((x) => !words(r?.wide, 300).includes(x)).map((x) => `on a screen 1,280 px wide, ${x}`); q?.stop();
     report.checks.push({ name, ...(look ? { look } : {}), ms, ok: r ? r.ok === true : hung ? false : null, ...(r?.looked === false ? { looked: false } : {}), ...Object.fromEntries(["again", "past"].map((w) => [w, (Array.isArray(r?.[w]) ? r[w] : []).filter((x) => typeof x === "string" && /^[\w.]{1,121}$/.test(x)).slice(0, 40)]).filter(([, xs]) => xs.length)), ...(r?.ok === true ? {} : { said: String(r?.said ?? (hung ? "it stopped answering" : has < CHECK.one ? `it was the one running when the time was up, ${secs(ms)} after it began. ${spent()}` : `it wasn't done after ${CHECK.one / 1000} seconds, which is all one check has`)).slice(0, 400) }), errors: words(r?.errors, 400), refused: words(r?.refused, 400), wide: [...words(r?.wide, 300), ...cut], paper: onPaper(p, r, data.name, papers), drawn: String(r?.drawn ?? "").slice(0, look ? 5000 : 1500), ...(days && r ? { today: await p.today() } : {}) });
-    if (look && r) await shots.add(10, `the screen when look ${data.looks.indexOf(name) + 1} ended`, p); p.stop();
+    if (look && r) await snap(async () => { await shots.add(10, `the screen when look ${data.looks.indexOf(name) + 1} ended`, p); p.stop(); }); else p.stop();
   }
+  for (const f of after_) await f();
   // what a press prints before what the browser's own Print would make of the whole
   let sheets = 0; const given = [...papers.values()].filter((x) => x.given || x.whole).sort((a, b) => b.given - a.given); if (drew) for (const { tree, given: by } of given) { const all = sheetsOf(tree, data.name); for (const [k, s] of all.entries()) { if ((sheets += 1) > SHOTS.sheets) break; await shots.add(1, `on paper${given.length > 1 ? `, ${by ? "one it prints" : "all of it, as the browser prints it"}` : ""}, sheet ${k + 1} of ${all.length}`, first, s); } }
   first.stop(); const { pictures, ...rest } = shots.all(); if (clock.slowed(began_)) report.behind = true;

@@ -32,6 +32,7 @@ import { MADE } from "./journeys_made.mjs";
 import { SAFE } from "./journeys_safe.mjs";
 import { SIX_B } from "./journeys_six_b.mjs";
 import { SIX_A } from "./journeys_six_a.mjs";
+import { EIGHT } from "./journeys_eight.mjs";
 
 export const WIDTHS = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
 /** The widths a journey runs at. Hagen, 2026-12-22: "scrap the phone version. This should be desktop only." The public site, booking and the join page still open on a phone. */
@@ -2992,4 +2993,5 @@ await context.setOffline(true);
   ...SAFE,
   ...SIX_B,
   ...SIX_A,
+  ...EIGHT,
 ];

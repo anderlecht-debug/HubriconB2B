@@ -13,6 +13,8 @@ Built's part, `assets/rules.js` sends them. (`lib/rules.js` is something else: t
 - **Before it is on**, the form shows what matches now, worked out by the code that will do it, and how often it would
   have happened over the last quarter, from the files as they stood at the end of each week (further apart on very large
   files). What is entered in the app carries no such dates, and the form says so.
+- **A list their software keeps now** is offered last, as "Washes, the older list". A rule can't watch the software's own list yet: the form says
+  which software keeps it, and opens it, where their LLM can add a reminder or a rule.
 - **Switched on**, what already matches counts as seen, unless they tick the box to do those too.
 - **It runs** when a file lands, on the hourly pass (both `lib/agent.js`, after `settleWork`) and after an entry in the app
   (`ruled` in `lib/owner_route.js`). Once a thing. One that stops matching and matches later is new; one only missing from

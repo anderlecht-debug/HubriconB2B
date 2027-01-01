@@ -3,6 +3,7 @@
 // be markup, an address or code out here. The browser's own Print and hub.print both print this and nothing of Hubricon's. A frame can't press for a
 // person: whether somebody pressed is asked of the browser, on this side. Before it is printed the paper is held against the screen it came from
 // (assets/made-check.js), what came apart is set again, and what can't be is said at the top of the paper and before the print window.
+import { faceNow } from "/assets/app-face.js";
 import { checker, clashOf, counted, hollow, inWords, seenIn } from "/assets/made-check.js";
 
 const TAGS = new Set(["p", "h1", "h2", "h3", "h4", "h5", "h6", "ul", "ol", "li", "dl", "dt", "dd", "table", "caption", "thead", "tbody", "tfoot", "tr", "th", "td", "b", "strong", "em", "i", "small", "span", "div", "br", "hr", "pre", "sup", "sub"]);
@@ -138,8 +139,8 @@ const unruled = () => { if (ruled) document.adoptedStyleSheets = [...document.ad
 function rules(out) {
   unruled(); const all = [...out.children].filter((p) => p.classList.contains("mdp-page")), long = all.filter((p) => p.dataset.top); if (!long.length) return;
   // one list over several sheets says which sheet each is; several papers printed together may go to several people, and are not counted as one
-  const nth = all.length === 1 ? `@bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 9pt ${getComputedStyle(document.body).fontFamily}; } ` : "";
-  const ink = getComputedStyle(document.body), sheet = new CSSStyleSheet(), text = (t) => `"${[...t].map((c) => `\\${c.codePointAt(0).toString(16)} `).join("")}"`;
+  const nth = all.length === 1 ? `@bottom-right { content: "Page " counter(page) " of " counter(pages); font: 400 9pt ${getComputedStyle(out).fontFamily}; } ` : "";
+  const ink = getComputedStyle(out), sheet = new CSSStyleSheet(), text = (t) => `"${[...t].map((c) => `\\${c.codePointAt(0).toString(16)} `).join("")}"`;
   try { for (const [i, p] of long.entries()) { sheet.insertRule(`@page mdp-top-${i} { size: letter${p.classList.contains("is-wide") ? " landscape" : ""}; margin: 0.6in; @top-left { content: ${text(p.dataset.top)}; font: 400 9pt ${ink.fontFamily}; text-align: left; } ${nth}}`, sheet.cssRules.length); p.style.page = `mdp-top-${i}`; } } catch { for (const p of long) p.style.page = ""; return; }
   ruled = sheet; document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
 }
@@ -215,7 +216,7 @@ export function sheetsOf(tree, name) {
     return boxes.flatMap(({ b, w, h, iw, ih, top }) => {
       const many = Math.max(1, Math.min(40, Math.round((b.scrollWidth + GAP) / (iw + GAP)))), text = (x) => new XMLSerializer().serializeToString(x).replace(/[\0-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g, "");
       return Array.from({ length: many }, (_, k) => {
-        const page = document.createElement("div"), css = document.createElement("style"), head = document.createElement("div"), room = document.createElement("div"), c = b.cloneNode(true); css.textContent = cssOf(); page.style.cssText = `${sizes};${type};position:relative;width:${w}px;height:${h}px;overflow:hidden;background:white`;
+        const page = document.createElement("div"), css = document.createElement("style"), head = document.createElement("div"), room = document.createElement("div"), c = b.cloneNode(true); css.textContent = `${faceNow()}\n${cssOf()}`; page.style.cssText = `${sizes};${type};position:relative;width:${w}px;height:${h}px;overflow:hidden;background:white`;
         head.className = "mdp"; head.style.cssText = `display:block;position:absolute;left:${EDGE}px;top:24px;font-size:12px`; if (many > 1) head.textContent = top;
         room.className = "mdp"; room.style.cssText = `display:block;position:absolute;left:${EDGE}px;top:${EDGE}px;width:${iw}px;height:${ih}px;overflow:hidden`; c.style.overflow = "visible"; c.style.marginLeft = `${-k * (iw + GAP)}px`; room.append(c); page.append(css, head, room);
         return { width: w, height: h, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" style="font-size:${getComputedStyle(document.documentElement).fontSize}"><foreignObject x="0" y="0" width="${w}" height="${h}">${text(page)}</foreignObject></svg>` };

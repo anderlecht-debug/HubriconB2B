@@ -2,13 +2,13 @@
  * Measures how a drawn page sits: whether its words are cut, touch what they stand in, wrap where a figure should not, or overlap, and whether the buttons
  * of a row line up (BRAND.md v21). It runs on every picture a journey of the signed-in app takes (verify.mjs), so a flaw is found on any screen, in any state.
  *
- *   FONTS                 -> the page's own faces, kept beside this file, so a picture is drawn as an owner sees it with nothing fetched
+ *   FONTS                 -> the page's own faces, kept beside this file (the app's own in assets/fonts), so a picture is drawn as an owner sees it with nothing fetched
  *   flaws(page)           -> [{ rule, who, text, more }]   who: the element, by its classes
  *   RULES                 -> what each rule means, in words
  */
 import { readFileSync } from "node:fs";
 const FACES = { "Inter": "inter.woff2", "Geist Mono": "geist-mono.woff2", "Source Sans 3": "source-sans-3.woff2" }, HOME = "https://fonts.gstatic.com";
-export const FONTS = { css: Object.entries(FACES).map(([name, f]) => `@font-face{font-family:"${name}";font-weight:100 900;src:url(${HOME}/${f}) format("woff2")}`).join(""), face: (f) => readFileSync(new URL(`./fonts/${f}`, import.meta.url)) };
+export const FONTS = { css: Object.entries(FACES).map(([name, f]) => `@font-face{font-family:"${name}";font-weight:100 900;src:url(${HOME}/${f}) format("woff2")}`).join(""), face: (f) => readFileSync(new URL(f.startsWith("source") ? `../../assets/fonts/${f}` : `./fonts/${f}`, import.meta.url)) };
 
 export const RULES = {
   cut: "words cut off by the edge of what holds them, with no ... to say so",

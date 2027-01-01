@@ -1,7 +1,8 @@
 /* The look of a piece of the owner's own software, inside its closed frame. Every colour, size and space is a name from hubricon.css, whose
    :root the page hands in ahead of this (assets/built-frame.js): no palette of its own. */
-/* the working sizes of the app around it (owner.css, BRAND.md), so what is written for them reads as part of it */
-:root { --t-12: 0.8125rem; --t-18: 1rem; --t-20: 1.125rem; --t-24: 1.125rem; }
+/* the working sizes and the face of the app around it (owner.css, BRAND.md), so what is written for them reads as part of it. The face comes written out (assets/app-face.js) */
+:root { --font: "Source Sans 3", "Source Sans Pro", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --font-display: var(--font);
+  --t-12: 0.8125rem; --t-18: 1rem; --t-20: 1.125rem; --t-24: 1.125rem; }
 *, *::before, *::after { box-sizing: border-box; }
 html { font: 400 var(--t-14)/1.4 var(--font); color: var(--ink); background: var(--paper-3); -webkit-font-smoothing: antialiased; }
 body { margin: 0; padding: var(--s-4); }
