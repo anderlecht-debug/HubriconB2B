@@ -380,7 +380,7 @@ changed. What the owner reads as "You asked for this in Hubris" is the kept Buil
 - **What this can't see**: whether a check is a good one, whether an answer is true, and whether the words passed on by their Claude are all the owner said.
 
 **With no file in**, a piece that only keeps what people type can be written, tried and turned on: its map is empty (`businessNow` in
-`lib/mcp/data.js`). Tools that need the files say to have the invoice export sent first, and where. The piece opens by its own link and from Hubris
+`lib/mcp/data.js`). Tools that need files say to have the spreadsheets they work from, or an export of their invoices, sent first, and where. A shop that sent only its lists is read like any other (`map`, `objects`, `recall`); what reads sales names those lists and never asks for a file. The piece opens by its own link and from Hubris
 while the welcome is still up.
 
 **Any page of theirs runs a check** (`mountMade` in `assets/made.js`). Every page of the owner's looks every 5 seconds for a check their Claude asked for (every 2 on
