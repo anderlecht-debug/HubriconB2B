@@ -3480,7 +3480,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 /* A piece of the owner's own software, and what stands around its closed frame (assets/made.js) */
 .md { display: grid; gap: var(--s-3); }
-.md > :empty { display: none; }
+.md > :empty:not(.md-said) { display: none; }
 .md-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3) var(--s-5); flex-wrap: wrap; }
 .md-top > :first-child { flex: 1 1 24rem; min-width: 0; }
 .md-top h1 { margin: 0; font: var(--strong) var(--t-20) / var(--l-20) var(--font); letter-spacing: -0.01em; }
@@ -3507,9 +3507,9 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-as { font-size: var(--t-14); color: var(--ink-2); }
 .md-as select { min-height: 30px; margin-left: var(--s-1); padding: 0 var(--s-1); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
 /* its room is kept while it is empty, so what stands under it never moves when something is kept */
-.md-said { min-height: 30px; display: flex; align-items: center; gap: var(--s-3); margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+.md-said { min-height: 30px; margin: calc(-1 * var(--s-2)) 0; display: flex; align-items: center; gap: var(--s-3); font-size: var(--t-14); color: var(--ink-2); }
 /* what was refused stays in sight under the line that says whose software this is, until something is kept */
-.md-said.is-no { position: sticky; z-index: 2; padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-red); border-radius: 3px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); color: var(--ink); font-weight: 500; }
+.md-said.is-no { margin: 0; position: sticky; z-index: 2; padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-red); border-radius: 3px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); color: var(--ink); font-weight: 500; }
 /* one thing opened from a search, over the software that keeps it */
 .md-one-w:empty { display: none; }
 .md-one h2 { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); overflow-wrap: anywhere; }

@@ -64,6 +64,8 @@ export const MADE = [
       check("Undo takes it back, on the screen too", await until(async () => /Undone/.test(await said()) && !/Blue truck/.test(await text())), await text());
       await truck("Blue truck"); await until(async () => /Blue truck/.test(await text()));
       await page.reload({ waitUntil: "load" });
+      // nothing is said yet on a page just opened: when something is kept, what they work in stays where it was
+      { const top = () => page.locator(".md-box").evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY)); await until(async () => /Blue truck/.test(await text())); const before = await top(), quiet = (await said()).trim(); await truck("Green truck"); await until(async () => /Kept/.test(await said())); check("the software stays where it is when something is kept", quiet === "" && (await top()) === before, `${quiet} ${before} ${await top()}`); await page.locator(".md-said").getByRole("button", { name: "Undo" }).click(); await until(async () => /Undone/.test(await said())); await page.reload({ waitUntil: "load" }); }
       check("a new visit finds it", await until(async () => /Blue truck/.test(await text())), "");
       await page.setViewportSize({ width: 1280, height: 860 }); await wait(400); await shot("on-1280"); await page.setViewportSize({ width: 1440, height: 900 }); await shot("on");
       // a change of it, asked for on its own screen: every word goes to their LLM, and the piece is not drawn again under it
