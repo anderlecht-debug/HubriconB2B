@@ -1,0 +1,1546 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "id": "admin/five-step-call",
+      "width": "desktop",
+      "says": "a call runs on the five steps, in the caller's own words, and the words are there on the next call",
+      "pass": true,
+      "seconds": 11.3,
+      "checks": [
+        {
+          "what": "the call opens on who they have",
+          "ok": true
+        },
+        {
+          "what": "who is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "who is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "intro is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "intro is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "problem is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "problem is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "deal is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "deal is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "demo is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "demo is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "booking happens inside the last step",
+          "ok": true
+        },
+        {
+          "what": "and the form is on the screen",
+          "ok": true
+        },
+        {
+          "what": "the next call is another owner, from the first step",
+          "ok": true
+        },
+        {
+          "what": "their words are there on the next call",
+          "ok": true
+        },
+        {
+          "what": "the number to call is on the first screen",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on who",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on intro",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on problem",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on deal",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on demo",
+          "ok": true
+        },
+        {
+          "what": "what they push back with leaves the step where it was",
+          "ok": true
+        },
+        {
+          "what": "a demo is saved from the last step",
+          "ok": true
+        },
+        {
+          "what": "with its form on the screen",
+          "ok": true
+        },
+        {
+          "what": "the five steps stop under the top bar",
+          "ok": true
+        },
+        {
+          "what": "a time half typed is kept while they look back a step",
+          "ok": true
+        },
+        {
+          "what": "the next number opens on the first step",
+          "ok": true
+        },
+        {
+          "what": "the demo is saved",
+          "ok": true
+        },
+        {
+          "what": "the rep's words are there on the next call",
+          "ok": true
+        },
+        {
+          "what": "another rep on the same phone never sees them",
+          "ok": true
+        },
+        {
+          "what": "and they are still there when the page is opened again",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-practice-problem.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-practice-booking.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-first.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-1.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-2.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-3.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-4.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-5.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-pushback.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-booking.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-desktop-rep-next-call.png"
+      ]
+    },
+    {
+      "id": "admin/five-step-call",
+      "width": "phone",
+      "says": "a call runs on the five steps, in the caller's own words, and the words are there on the next call",
+      "pass": true,
+      "seconds": 12,
+      "checks": [
+        {
+          "what": "the call opens on who they have",
+          "ok": true
+        },
+        {
+          "what": "who is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "who is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "intro is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "intro is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "problem is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "problem is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "deal is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "deal is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "demo is one tap away and the bar stays in sight",
+          "ok": true
+        },
+        {
+          "what": "demo is called a flow, not a line to read",
+          "ok": true
+        },
+        {
+          "what": "booking happens inside the last step",
+          "ok": true
+        },
+        {
+          "what": "and the form is on the screen",
+          "ok": true
+        },
+        {
+          "what": "the next call is another owner, from the first step",
+          "ok": true
+        },
+        {
+          "what": "their words are there on the next call",
+          "ok": true
+        },
+        {
+          "what": "the number to call is on the first screen",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on who",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on intro",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on problem",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on deal",
+          "ok": true
+        },
+        {
+          "what": "the rep sees where they are on demo",
+          "ok": true
+        },
+        {
+          "what": "what they push back with leaves the step where it was",
+          "ok": true
+        },
+        {
+          "what": "a demo is saved from the last step",
+          "ok": true
+        },
+        {
+          "what": "with its form on the screen",
+          "ok": true
+        },
+        {
+          "what": "the five steps stop under the top bar",
+          "ok": true
+        },
+        {
+          "what": "a time half typed is kept while they look back a step",
+          "ok": true
+        },
+        {
+          "what": "the next number opens on the first step",
+          "ok": true
+        },
+        {
+          "what": "the demo is saved",
+          "ok": true
+        },
+        {
+          "what": "the rep's words are there on the next call",
+          "ok": true
+        },
+        {
+          "what": "another rep on the same phone never sees them",
+          "ok": true
+        },
+        {
+          "what": "and they are still there when the page is opened again",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-practice-problem.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-practice-booking.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-first.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-1.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-2.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-3.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-4.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-5.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-pushback.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-booking.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/admin-five-step-call-phone-rep-next-call.png"
+      ]
+    },
+    {
+      "id": "app/days-lampshade",
+      "width": "desktop",
+      "says": "lampshade making: a day gone by on their own board is said under the map and on Today, as the sheet proves it, with one Build it",
+      "pass": true,
+      "seconds": 6.2,
+      "checks": [
+        {
+          "what": "under the map with no sales in: the list kept by hand, by its file, with its one Build it",
+          "ok": true
+        },
+        {
+          "what": "how many are past their day, in one line",
+          "ok": true
+        },
+        {
+          "what": "never called late",
+          "ok": true
+        },
+        {
+          "what": "on Today, one row",
+          "ok": true
+        },
+        {
+          "what": "opened, it says the same with its facts",
+          "ok": true
+        },
+        {
+          "what": "and one blue button, Build it",
+          "ok": true
+        },
+        {
+          "what": "nothing on it can be pressed that does nothing",
+          "ok": true
+        },
+        {
+          "what": "Build it hands it over",
+          "ok": true
+        },
+        {
+          "what": "and the list opens from it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-days-lampshade-desktop-lampshade-making-map.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-days-lampshade-desktop-lampshade-making-today.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-days-lampshade-desktop-lampshade-making-build-it.png"
+      ]
+    },
+    {
+      "id": "app/how-many",
+      "width": "desktop",
+      "says": "the shop floor and sales read how many to make on the owner's own list, and in the software that reads it, with nothing hidden for their role",
+      "pass": true,
+      "seconds": 12.7,
+      "checks": [
+        {
+          "what": "warehouse reads the quantity on the list",
+          "ok": true
+        },
+        {
+          "what": "and warehouse in the software",
+          "ok": true
+        },
+        {
+          "what": "sales reads the quantity on the list",
+          "ok": true
+        },
+        {
+          "what": "and sales in the software",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-how-many-desktop-list-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-how-many-desktop-list-1440.png"
+      ]
+    },
+    {
+      "id": "app/long-names",
+      "width": "desktop",
+      "says": "a shop's sales and a list kept by hand whose lines have long names, all past their day: each name and what is wrong under it have room, and the map is whole on the screen",
+      "pass": true,
+      "seconds": 6.3,
+      "checks": [
+        {
+          "what": "1440: the map is whole on the screen, with what is missing beside it",
+          "ok": true
+        },
+        {
+          "what": "1280: the map is whole on the screen, with what is missing beside it",
+          "ok": true
+        },
+        {
+          "what": "1440: every name and what is wrong under it have room",
+          "ok": true
+        },
+        {
+          "what": "names of two lines on the drawing have something wrong",
+          "ok": true
+        },
+        {
+          "what": "1280: every name and what is wrong under it have room",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-long-names-desktop-first-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-long-names-desktop-first-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-long-names-desktop-map-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-long-names-desktop-map-1280.png"
+      ]
+    },
+    {
+      "id": "app/map-figures",
+      "width": "desktop",
+      "says": "an owner looks up a customer on the map and reads every figure of its orders",
+      "pass": true,
+      "seconds": 11.7,
+      "checks": [
+        {
+          "what": "nothing on the map scrolls sideways",
+          "ok": true
+        },
+        {
+          "what": "no word on the drawing covers another",
+          "ok": true
+        },
+        {
+          "what": "pointing at a box lights what it is joined to, and only that",
+          "ok": true
+        },
+        {
+          "what": "a customer's row says its orders, its last order and its spend",
+          "ok": true
+        },
+        {
+          "what": "an order's row says its date, its total and whether it is open",
+          "ok": true
+        },
+        {
+          "what": "every empty property can be read",
+          "ok": true
+        },
+        {
+          "what": "and every file line",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-map-figures-desktop-map.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-map-figures-desktop-pointed.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-map-figures-desktop-customers.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-map-figures-desktop-customer.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-map-figures-desktop-opened.png"
+      ]
+    },
+    {
+      "id": "app/odd",
+      "width": "desktop",
+      "says": "a price, a quantity or a bill that looks wrong is raised nowhere: the map, a customer, an item and a line open as plain facts",
+      "pass": true,
+      "seconds": 18.5,
+      "checks": [
+        {
+          "what": "the map: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "every customer: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "one customer: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "every item: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "one item: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "every line: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "one line: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "every supplier: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "one supplier: nothing is said to look wrong",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-odd-desktop-map.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-odd-desktop-supplier.png"
+      ]
+    },
+    {
+      "id": "app/own-software",
+      "width": "desktop",
+      "says": "the owner's own Claude writes a delivery planner; it opens by itself, the owner tries it, turns it on, works in it, undoes, takes it out and puts it back, and the warehouse works in it too",
+      "pass": true,
+      "seconds": 25.7,
+      "checks": [
+        {
+          "what": "the connector took it as a draft",
+          "ok": true
+        },
+        {
+          "what": "it opened by itself on the waiting screen",
+          "ok": true
+        },
+        {
+          "what": "Claude is told it ran, and that its check passed",
+          "ok": true
+        },
+        {
+          "what": "what is entered in a draft is on it, and said to be the draft's",
+          "ok": true
+        },
+        {
+          "what": "and is there after a reload",
+          "ok": true
+        },
+        {
+          "what": "Turn it on is in sight at 1280x800, with what it is for over it",
+          "ok": true
+        },
+        {
+          "what": "Turn it on is in sight at 1440x900, with what it is for over it",
+          "ok": true
+        },
+        {
+          "what": "before it goes on, the owner reads what it reads, keeps and changes, and who opens it",
+          "ok": true
+        },
+        {
+          "what": "it is on",
+          "ok": true
+        },
+        {
+          "what": "what they entered while trying is kept, as they left ticked",
+          "ok": true
+        },
+        {
+          "what": "what is entered now is kept",
+          "ok": true
+        },
+        {
+          "what": "Undo takes it back, on the screen too",
+          "ok": true
+        },
+        {
+          "what": "the software stays where it is when something is kept",
+          "ok": true
+        },
+        {
+          "what": "a new visit finds it",
+          "ok": true
+        },
+        {
+          "what": "what should change goes to their LLM whole, with the name of what it is a change of",
+          "ok": true
+        },
+        {
+          "what": "and what is running stays as it was",
+          "ok": true
+        },
+        {
+          "what": "the box closes",
+          "ok": true
+        },
+        {
+          "what": "Claude writes a second version",
+          "ok": true
+        },
+        {
+          "what": "the owner is told, and the one that is on stays as it is",
+          "ok": true
+        },
+        {
+          "what": "the newer one opens beside it",
+          "ok": true
+        },
+        {
+          "what": "on, with what was entered still there",
+          "ok": true
+        },
+        {
+          "what": "what goes with it is said first, and nothing has changed yet",
+          "ok": true
+        },
+        {
+          "what": "the version before is back, with what was entered",
+          "ok": true
+        },
+        {
+          "what": "taken out",
+          "ok": true
+        },
+        {
+          "what": "and says what became of what was entered",
+          "ok": true
+        },
+        {
+          "what": "put back, with what was entered",
+          "ok": true
+        },
+        {
+          "what": "taken out while it was still opening, nothing speaks of a newer version or of a fault",
+          "ok": true
+        },
+        {
+          "what": "the warehouse opens it, with nothing that is the owner's to press",
+          "ok": true
+        },
+        {
+          "what": "and a draft is not theirs to open",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-ask.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-ask-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-ask-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-on-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-on.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-change.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-change-given.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-out.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-own-software-desktop-warehouse.png"
+      ]
+    },
+    {
+      "id": "app/paperwork",
+      "width": "desktop",
+      "says": "what is running low becomes one purchase order a supplier, looked over and changed on one screen, printed together, and not offered twice; and no statement is made for anybody",
+      "pass": true,
+      "seconds": 6.7,
+      "checks": [
+        {
+          "what": "there is one order for each supplier",
+          "ok": true
+        },
+        {
+          "what": "each quantity is filled in, and no line that waits for an answer is ticked",
+          "ok": true
+        },
+        {
+          "what": "an emptied quantity takes the item off",
+          "ok": true
+        },
+        {
+          "what": "Enter goes to the next row and makes nothing",
+          "ok": true
+        },
+        {
+          "what": "what it comes to is said before the press",
+          "ok": true
+        },
+        {
+          "what": "a quantity that isn't one is refused beside the button, with everything else still typed",
+          "ok": true
+        },
+        {
+          "what": "the button says how many",
+          "ok": true
+        },
+        {
+          "what": "a page for each supplier",
+          "ok": true
+        },
+        {
+          "what": "their lines add up to the list",
+          "ok": true
+        },
+        {
+          "what": "each names its own supplier and no other",
+          "ok": true
+        },
+        {
+          "what": "each says where the business is",
+          "ok": true
+        },
+        {
+          "what": "each says where to deliver",
+          "ok": true
+        },
+        {
+          "what": "on paper each starts a new page, with nothing else of the app",
+          "ok": true
+        },
+        {
+          "what": "what was ordered is not offered again",
+          "ok": true
+        },
+        {
+          "what": "each opens alone, and the ones made together also open together",
+          "ok": true
+        },
+        {
+          "what": "one that was never sent is short again",
+          "ok": true
+        },
+        {
+          "what": "every customer: no statement is offered",
+          "ok": true
+        },
+        {
+          "what": "one customer: no statement is offered",
+          "ok": true
+        },
+        {
+          "what": "its old address says it is not made any more",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-paperwork-desktop-review.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-paperwork-desktop-orders.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-paperwork-desktop-made.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-paperwork-desktop-no-statements.png"
+      ]
+    },
+    {
+      "id": "app/pile",
+      "width": "desktop",
+      "says": "a new client drops in twelve spreadsheets at once: the map comes up with their own lists on it, one opens, a line of it leads to a customer, a question is answered with one press, and one press takes it all back out",
+      "pass": true,
+      "seconds": 22.9,
+      "checks": [
+        {
+          "what": "the one filled way in takes everything",
+          "ok": true
+        },
+        {
+          "what": "a whole folder can be chosen",
+          "ok": true
+        },
+        {
+          "what": "no dash, no exclamation mark",
+          "ok": true
+        },
+        {
+          "what": "each file is named as it is read, with what it holds",
+          "ok": true
+        },
+        {
+          "what": "what went in is counted",
+          "ok": true
+        },
+        {
+          "what": "their own lists are on the map beside customers",
+          "ok": true
+        },
+        {
+          "what": "no dash, no exclamation mark",
+          "ok": true
+        },
+        {
+          "what": "one button is filled",
+          "ok": true
+        },
+        {
+          "what": "every file is listed with its lines",
+          "ok": true
+        },
+        {
+          "what": "at most five questions, each with Leave it out",
+          "ok": true
+        },
+        {
+          "what": "one press answers it",
+          "ok": true
+        },
+        {
+          "what": "a line of it names a customer on the map",
+          "ok": true
+        },
+        {
+          "what": "it asks first, in plain words",
+          "ok": true
+        },
+        {
+          "what": "one press takes it all back out",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-1-drop-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-1-drop-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-2-reading-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-2-reading-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-3-map-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-3-map-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-4-files-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-4-files-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-5-list-1440.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-5-list-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-6-line.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-7-customer.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-pile-desktop-8-out.png"
+      ]
+    },
+    {
+      "id": "app/quickbooks",
+      "width": "desktop",
+      "says": "an owner connects QuickBooks, sees its customers and orders in the app, and turns it off (switched on for this journey only)",
+      "pass": true,
+      "seconds": 17.4,
+      "checks": [
+        {
+          "what": "nothing is on after a no",
+          "ok": true
+        },
+        {
+          "what": "it says what it read",
+          "ok": true
+        },
+        {
+          "what": "what Intuit sent back is off the address",
+          "ok": true
+        },
+        {
+          "what": "the page asked for was Intuit's, with a state nobody could guess",
+          "ok": true
+        },
+        {
+          "what": "the customer's page has their orders",
+          "ok": true
+        },
+        {
+          "what": "nothing is on, and Intuit was told",
+          "ok": true
+        },
+        {
+          "what": "only reads were sent",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-quickbooks-desktop-offered.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-quickbooks-desktop-on.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-quickbooks-desktop-customer.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-quickbooks-desktop-off.png"
+      ]
+    },
+    {
+      "id": "app/staff",
+      "width": "desktop",
+      "says": "someone the owner added lands on their own Today, opens the lists their role may see, and meets no figure hidden from it",
+      "pass": true,
+      "seconds": 36.3,
+      "checks": [
+        {
+          "what": "the owner's job and quote are kept",
+          "ok": true
+        },
+        {
+          "what": "sales: their day is on it",
+          "ok": true
+        },
+        {
+          "what": "sales: the same three parts the owner works in, with the first row open",
+          "ok": true
+        },
+        {
+          "what": "sales: their lists are on it",
+          "ok": true
+        },
+        {
+          "what": "sales: no word of Build",
+          "ok": true
+        },
+        {
+          "what": "sales: Cutting fluid buyers\n11 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: Jobs to finish\n4 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: Cutting fluid prices\n10 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: Open invoices\n197 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: a list to open",
+          "ok": true
+        },
+        {
+          "what": "sales: #business?tool=Cutting+fluid+buyers shows no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "sales: #business?tool=Jobs+to+finish shows no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "sales: #business?tool=Cutting+fluid+prices shows no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "sales: #business?tool=Open+invoices shows no cost",
+          "ok": true
+        },
+        {
+          "what": "sales: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "office: their day is on it",
+          "ok": true
+        },
+        {
+          "what": "office: the same three parts the owner works in, with the first row open",
+          "ok": true
+        },
+        {
+          "what": "office: their lists are on it",
+          "ok": true
+        },
+        {
+          "what": "office: no word of Build",
+          "ok": true
+        },
+        {
+          "what": "office: Cutting fluid buyers\n11 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "office: Jobs to finish\n4 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "office: Cutting fluid prices\n10 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "office: Open invoices\n197 is worked here, with no cost",
+          "ok": true
+        },
+        {
+          "what": "office: a list to open",
+          "ok": true
+        },
+        {
+          "what": "office: #business?tool=Cutting+fluid+buyers shows no cost",
+          "ok": true
+        },
+        {
+          "what": "office: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "office: #business?tool=Jobs+to+finish shows no cost",
+          "ok": true
+        },
+        {
+          "what": "office: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "office: #business?tool=Cutting+fluid+prices shows no cost",
+          "ok": true
+        },
+        {
+          "what": "office: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "office: #business?tool=Open+invoices shows no cost",
+          "ok": true
+        },
+        {
+          "what": "office: how it is built shows no cost, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "warehouse: their day is on it",
+          "ok": true
+        },
+        {
+          "what": "warehouse: the same three parts the owner works in, with the first row open",
+          "ok": true
+        },
+        {
+          "what": "warehouse: not a dollar on it",
+          "ok": true
+        },
+        {
+          "what": "warehouse: no word of Build",
+          "ok": true
+        },
+        {
+          "what": "warehouse: Cutting fluid buyers\n11 is worked here, with no dollar",
+          "ok": true
+        },
+        {
+          "what": "warehouse: Jobs to finish\n4 is worked here, with no dollar",
+          "ok": true
+        },
+        {
+          "what": "warehouse: Open invoices\n197 is worked here, with no dollar",
+          "ok": true
+        },
+        {
+          "what": "warehouse: a list to open",
+          "ok": true
+        },
+        {
+          "what": "warehouse: #business?tool=Cutting+fluid+buyers shows no dollar",
+          "ok": true
+        },
+        {
+          "what": "warehouse: how it is built shows no dollar, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "warehouse: #business?tool=Jobs+to+finish shows no dollar",
+          "ok": true
+        },
+        {
+          "what": "warehouse: how it is built shows no dollar, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "warehouse: #business?tool=Open+invoices shows no dollar",
+          "ok": true
+        },
+        {
+          "what": "warehouse: how it is built shows no dollar, not the owner's words, and no button that changes it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-sales.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-sales-worked.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-sales-list.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-sales-build.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-office.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-office-worked.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-office-list.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-office-build.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-warehouse.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-warehouse-worked.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-warehouse-list.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-staff-desktop-warehouse-build.png"
+      ]
+    },
+    {
+      "id": "app/stock-count",
+      "width": "desktop",
+      "says": "a stock count dropped in is named for what it is",
+      "pass": true,
+      "seconds": 7.1,
+      "checks": [
+        {
+          "what": "it says stock count",
+          "ok": true
+        },
+        {
+          "what": "an older count is said to be older",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-stock-count-desktop-read.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-stock-count-desktop-older.png"
+      ]
+    },
+    {
+      "id": "app/today-fits",
+      "width": "desktop",
+      "says": "at 1280 by 800 and 1440 by 900 every row opens with what to press in sight, and no words run under a button on Today, on their lists, or in Hubris",
+      "pass": true,
+      "seconds": 22,
+      "checks": [
+        {
+          "what": "at 1280, call-wish: what to press is in sight",
+          "ok": true
+        },
+        {
+          "what": "at 1280, call-wish: nothing on it runs off its side",
+          "ok": true
+        },
+        {
+          "what": "at 1280, call-gaps: what to press is in sight",
+          "ok": true
+        },
+        {
+          "what": "at 1280, call-gaps: nothing on it runs off its side",
+          "ok": true
+        },
+        {
+          "what": "at 1280, call-bend: what to press is in sight",
+          "ok": true
+        },
+        {
+          "what": "at 1280, call-bend: nothing on it runs off its side",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Today: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Cutting fluid prices: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Customers this quarter: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Open invoices: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Cutting fluid buyers: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Jobs to finish: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Cutting fluid prices in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Customers this quarter in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Open invoices in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Cutting fluid buyers in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1280, Jobs to finish in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, call-wish: what to press is in sight",
+          "ok": true
+        },
+        {
+          "what": "at 1440, call-wish: nothing on it runs off its side",
+          "ok": true
+        },
+        {
+          "what": "at 1440, call-gaps: what to press is in sight",
+          "ok": true
+        },
+        {
+          "what": "at 1440, call-gaps: nothing on it runs off its side",
+          "ok": true
+        },
+        {
+          "what": "at 1440, call-bend: what to press is in sight",
+          "ok": true
+        },
+        {
+          "what": "at 1440, call-bend: nothing on it runs off its side",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Today: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Cutting fluid prices: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Customers this quarter: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Open invoices: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Cutting fluid buyers: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Jobs to finish: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Cutting fluid prices in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Customers this quarter in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Open invoices in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Cutting fluid buyers in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "at 1440, Jobs to finish in Hubris: no words under a button",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-today-fits-desktop-first-row-1280.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/app-today-fits-desktop-first-row-1440.png"
+      ]
+    },
+    {
+      "id": "book/changed-elsewhere",
+      "width": "desktop",
+      "says": "a call moved or cancelled on another device shows as it is now, and booking again needs no second form",
+      "pass": true,
+      "seconds": 5.9,
+      "checks": [
+        {
+          "what": "the new day is shown",
+          "ok": true
+        },
+        {
+          "what": "the booking page says they already have a call",
+          "ok": true
+        },
+        {
+          "what": "a cancelled call is not shown as booked",
+          "ok": true
+        },
+        {
+          "what": "a new time is one press away, with no second form",
+          "ok": true
+        },
+        {
+          "what": "one application was made",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/book-changed-elsewhere-desktop-already-booked.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/book-changed-elsewhere-desktop-cancelled.png"
+      ]
+    },
+    {
+      "id": "book/changed-elsewhere",
+      "width": "phone",
+      "says": "a call moved or cancelled on another device shows as it is now, and booking again needs no second form",
+      "pass": true,
+      "seconds": 2.5,
+      "checks": [
+        {
+          "what": "the new day is shown",
+          "ok": true
+        },
+        {
+          "what": "the booking page says they already have a call",
+          "ok": true
+        },
+        {
+          "what": "a cancelled call is not shown as booked",
+          "ok": true
+        },
+        {
+          "what": "a new time is one press away, with no second form",
+          "ok": true
+        },
+        {
+          "what": "one application was made",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/book-changed-elsewhere-phone-already-booked.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/book-changed-elsewhere-phone-cancelled.png"
+      ]
+    },
+    {
+      "id": "demo/presenter",
+      "width": "desktop",
+      "says": "what the rep types in their window shows on the shared one, and one key moves both",
+      "pass": true,
+      "seconds": 6.7,
+      "checks": [
+        {
+          "what": "the prospect's name appears on the shared window",
+          "ok": true
+        },
+        {
+          "what": "a key in the presenter moves the shared window",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/demo-presenter-desktop-presenter.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/demo-presenter-desktop-shared.png"
+      ]
+    },
+    {
+      "id": "site/page-how-it-works",
+      "width": "desktop",
+      "says": "/how-it-works opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 2.3,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-how-it-works-desktop-top.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-how-it-works-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-how-it-works",
+      "width": "phone",
+      "says": "/how-it-works opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 2.8,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-how-it-works-phone-top.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-how-it-works-phone-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-offer",
+      "width": "desktop",
+      "says": "/offer opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 1.5,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-offer-desktop-top.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-offer-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-offer",
+      "width": "phone",
+      "says": "/offer opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 1.7,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-offer-phone-top.png",
+        ".cache/verify/2027-01-02T01-53-37-896Z/site-page-offer-phone-whole.png"
+      ]
+    }
+  ]
+}

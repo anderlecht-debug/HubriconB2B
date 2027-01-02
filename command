@@ -1,0 +1,1 @@
+npm run verify -- site/page-how-it-works site/page-offer book/changed-elsewhere demo/presenter app/quickbooks app/odd app/stock-count app/map-figures app/paperwork app/staff admin/five-step-call app/pile app/days-lampshade app/today-fits app/own-software app/how-many app/long-names 
