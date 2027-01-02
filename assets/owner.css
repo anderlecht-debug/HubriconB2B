@@ -2919,6 +2919,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .td-tb { width: 100%; border-collapse: collapse; background: var(--paper-3); font-size: var(--t-14); }
 .td-tb thead th { position: sticky; top: 52px; z-index: 1; height: 32px; padding: 0 var(--s-3); background: var(--paper); border-bottom: 1px solid var(--rule); font: var(--strong) var(--t-12) / var(--l-12) var(--font); color: var(--ink-3); text-align: left; white-space: nowrap; }
 .td-tb td, .td-tb tbody th { height: 52px; padding: var(--s-1) var(--s-3); border-bottom: 1px solid var(--rule); text-align: left; font-weight: var(--regular); }
+@media screen { .td-tb :is(td, th):first-child { padding-left: var(--s-4); } .td-tb tr > :is(td, th):last-child:not(:first-child) { padding-right: var(--s-4); } }
 .td-tb tbody tr { cursor: pointer; }
 .td-tb tbody tr:hover > * { background: var(--paper); }
 .td-tb tbody tr[aria-current] > * { background: var(--ws-blue-wash); }
