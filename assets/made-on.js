@@ -28,7 +28,7 @@ export function askedPart(a) {
   return h("section", { class: "md-asked" }, h("h3", {}, "What you asked for"),
     !a.asked.length ? h("p", {}, `${Llm()} hasn't handed in what you asked for, so this can't be set beside it.`) : [
       rows.length ? h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "You asked"), h("th", {}, `${Llm()}'s answer`), h("th", {}, "Its check"))), h("tbody", {}, rows)) : null, no.length ? h("ul", {}, no.map(one)) : null,
-      h("details", {}, h("summary", {}, "Read all you asked for"), a.asked.map((x) => h("p", { class: "md-words" }, x.text, h("span", {}, x.from === "build" ? "You typed this in Hubris." : `As ${llm()} passed it on.`)))),
+      h("details", {}, h("summary", {}, "Read all you asked for"), a.asked.map((x) => h("p", { class: "md-words" }, x.text, h("span", {}, x.from === "build" ? "You asked for this in Hubris." : `As ${llm()} passed it on.`)))),
       rest.length ? h("details", {}, h("summary", {}, "Read its answers to what we ask about every piece"), h("ul", {}, rest.map(one))) : null],
     a.odd?.length ? h("details", {}, h("summary", {}, "How it takes the odd boxes of your sheet"), h("ul", {}, a.odd.map((x) => h("li", {}, quoted(x.words), ": ", x.ask ? ["it asks you ", quoted(x.ask)] : quoted(x.how))))) : null,
     rows.length ? h("p", { class: "md-none" }, `This is ${llm()}'s own account. Its checks are its own too: Hubricon sees that one ran and what it did, not whether it is a good one.`) : null);

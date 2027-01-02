@@ -362,7 +362,7 @@ draft is asked for again. `lib/built/seen.js` takes only a PNG or a JPEG of a bo
 ### What the owner asked for
 
 `lib/built/asked.js`. The request stays with the piece as it was written (`asked` on `built_pieces`), and each later one is added after it; none is ever
-changed. What the owner reads as "You typed this in Hubris" is the kept Build entry itself, and nothing else: words handed in that hold it, or are a part of it, stand beside it as passed on by their Claude. The same words sent again are the same request, and need no second answer. `build_guide` lists what was last typed in Hubris.
+changed. What the owner reads as "You asked for this in Hubris" is the kept Build entry itself, and nothing else: words handed in that hold it, or are a part of it, stand beside it as passed on by their Claude. The same words sent again are the same request, and need no second answer. `build_guide` lists what was last typed in Hubris.
 
 - **Their Claude answers it in `answers.json`**, a file of the version: each thing asked, quoted in the owner's own words, with one of `how` and the name of the
   check that shows it, `cant`, `not_yet`, or `about` for what asks for nothing.

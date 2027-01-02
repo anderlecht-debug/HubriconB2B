@@ -228,6 +228,8 @@
 .ws-table a { color: var(--ink); text-decoration: none; }
 .ws-table a:hover { color: var(--blue-ink); text-decoration: underline; }
 .ws-table .ws-num { text-align: right; }
+/* figures end at the right of their column and words start at the left of theirs, so the two need more room between them */
+.ws-table .ws-num + :is(th, td):not(.ws-num) { padding-left: var(--s-6); }
 /* a row that is a sentence is read whole, never cut at the panel's edge; its heading is a sentence too, so it is set as one */
 /* beside the filters and an opened row a list has two thirds of the page: its columns sit closer, and a name takes a second line before one is cut off */
 .ws-tool-table .ws-table :is(th, td) { padding-inline: 12px; }
@@ -603,6 +605,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-strip .ic-tile { width: 24px; height: 24px; }
 .om-strip h1.ws-tool-t { margin: 0; font: var(--strong) var(--t-16) / var(--l-16) var(--font); }
 .om-strip .om-card-n { margin: 0; padding: 0 5px; border-radius: 2px; background: var(--ws-wash-2); color: var(--ink-2); }
+.om-strip-b { margin: 0; color: var(--ws-ink-3); font-size: var(--t-14); }
 .om-strip-f { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0 0 0 auto; color: var(--ws-ink-3); font-size: var(--t-14); }
 .om-kind > .om-main > :not(.om-strip, .om-every) { margin-inline: var(--s-4); }
 .om-kind > .om-main > .om-every { margin: 0 0 var(--s-4); border-width: 0 0 1px; border-radius: 0; }
@@ -3503,7 +3506,8 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-acts a.ws-btn, .md-said a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .md-as { font-size: var(--t-14); color: var(--ink-2); }
 .md-as select { min-height: 30px; margin-left: var(--s-1); padding: 0 var(--s-1); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
-.md-said { display: flex; align-items: center; gap: var(--s-3); margin: 0; font-size: var(--t-14); color: var(--ink-2); }
+/* its room is kept while it is empty, so what stands under it never moves when something is kept */
+.md-said { min-height: 30px; display: flex; align-items: center; gap: var(--s-3); margin: 0; font-size: var(--t-14); color: var(--ink-2); }
 /* what was refused stays in sight under the line that says whose software this is, until something is kept */
 .md-said.is-no { position: sticky; z-index: 2; padding: var(--s-2) var(--s-3); border: 1px solid var(--ws-red); border-radius: 3px; background: var(--paper-3); box-shadow: 0 1px 0 var(--rule); color: var(--ink); font-weight: 500; }
 /* one thing opened from a search, over the software that keeps it */
