@@ -1,0 +1,30 @@
+name: Try
+on: { push: { branches: ['try/**'] } }
+permissions: { contents: write }
+jobs:
+  try:
+    name: "${{ matrix.c.n }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { c: [{"n": 1, "run": "npm run verify -- site/page-careers book/no-room-yet book/empty app/drop-folder-off app/interrupted app/offline-map app/said-loosely app/in-one-box app/board app/sign-out app/click-allow app/boards-business app/today-kept app/first-file-watched app/whose-list app/sheet-one-press app/mouse-faults "}, {"n": 2, "run": "npm run verify -- site/page-home site/page-hubris book/join-page demo/walk app/drop-folder app/try-on-list app/first-file app/ask app/on-its-way app/jobs-board admin/team-and-practice app/click-nothing-ready app/boards-settings app/today-price app/ai-builds app/team-answer app/even-looks app/two-lists-fit "}, {"n": 3, "run": "npm run verify -- site/page-how-it-works site/page-offer book/changed-elsewhere demo/presenter app/quickbooks app/odd app/stock-count app/map-figures app/paperwork app/staff admin/five-step-call app/pile app/days-lampshade app/today-fits app/own-software app/how-many app/long-names "}, {"n": 4, "run": "npm run verify -- site/page-platform site/page-your-data book/many-links demo/rehearse app/connect-business app/today app/several-files app/quote app/who-buys app/slow-line admin/closer-runs-demo app/pile-out-and-back app/days-bagpipe app/today-names app/own-request-out-and-back app/undo-whole app/made-room "}, {"n": 5, "run": "npm run verify -- site/page-poneglyph site/page-terms book/add-file app/rooms app/connect-first-day app/worked app/next-file app/job-and-quote app/own-kind app/get-out app/click-quickbooks app/came-in app/days-fly app/names app/own-software-sheet app/nothing-moves app/line-put-back "}, {"n": 6, "run": "npm run verify -- site/page-argo site/page-privacy book/long-words app/kept-list app/papers app/worked-software app/list-whole app/running-low app/shape app/work app/click-file app/pile-one app/build-walk app/file-through app/own-software-sheet-changed app/said-truly app/kept-by-hand "}, {"n": 7, "run": "npm run verify -- site/page-hermes site/page-book book/small-shop app/build-waits app/fill-in-many app/gap-again app/memory app/this-week app/shelf app/pages app/click-build app/boards-first app/build-labels app/file-cut app/own-software-reminders app/sent-and-made app/staff-start "}, {"n": 8, "run": "npm run verify -- site/page-who-we-serve book/qualified book/other-trade app/intro app/fill-in-tool app/waits app/phone-rings app/no-number app/own-sheet app/rules app/click-first-build app/boards-map app/today-slow app/follow-back app/own-software-paper app/two-asked app/list-fills-draft "}, {"n": 9, "run": "node --test --import ./scripts/fast/no-network.mjs --test-shard=1/5"}, {"n": 10, "run": "node --test --import ./scripts/fast/no-network.mjs --test-shard=2/5"}, {"n": 11, "run": "node --test --import ./scripts/fast/no-network.mjs --test-shard=3/5"}, {"n": 12, "run": "node --test --import ./scripts/fast/no-network.mjs --test-shard=4/5"}, {"n": 13, "run": "node --test --import ./scripts/fast/no-network.mjs --test-shard=5/5"}, {"n": 14, "run": "npm run verify:frame"}, {"n": 15, "run": "node --test scripts/trial/first_client.test.mjs scripts/trial/connect_db.test.mjs scripts/trial/built_on_postgres.test.mjs scripts/trial/owner_software_db.test.mjs scripts/trial/kept_homes.test.mjs"}, {"n": 16, "run": "npm run test:engine"}, {"n": 17, "run": "python3 -m unittest discover -s tools -p 'test_*.py'"}] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.12" }
+      - run: npm ci && npm install --no-save playwright-core
+      - name: Run
+        env: { CMD: "${{ matrix.c.run }}" }
+        run: |
+          mkdir -p /tmp/out; s=$(date +%s); set +e
+          timeout 2200 bash -c "$CMD" > /tmp/out/log.txt 2>&1; code=$?
+          echo "$code" > /tmp/out/exit; echo "$(( $(date +%s) - s ))" > /tmp/out/seconds; echo "$CMD" > /tmp/out/command
+          if [ -d .cache/verify ]; then mkdir -p /tmp/out/pictures; find .cache/verify -name '*.png' -o -name 'result.json' -o -path '*/clips/*.mp4' -o -path '*/clips/*.jpg' -not -path '*-frames/*' | while read f; do cp "$f" "/tmp/out/pictures/"; done; fi
+          exit 0
+      - name: Hand the result back
+        run: |
+          cd /tmp/out && echo '{"git":{"deploymentEnabled":false}}' > vercel.json && git init -q && git add -A && git -c user.name=try -c user.email=try@example.invalid commit -qm "try result"
+          for i in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/try-result/joined-015153-83975-${{ matrix.c.n }} && exit 0; sleep 5; done; exit 1
+
