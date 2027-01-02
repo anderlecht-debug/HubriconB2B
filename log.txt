@@ -1,0 +1,26 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-poneglyph site/page-terms book/add-file app/rooms app/connect-first-day app/worked app/next-file app/job-and-quote app/own-kind app/get-out app/click-quickbooks app/came-in app/days-fly app/names app/own-software-sheet app/nothing-moves app/line-put-back
+
+PASS site/page-terms at desktop (6 checks, 4.4 s)
+PASS site/page-poneglyph at desktop (6 checks, 5.5 s)
+PASS site/page-poneglyph at phone (6 checks, 6.3 s)
+PASS site/page-terms at phone (6 checks, 3.2 s)
+PASS book/add-file at desktop (4 checks, 7.6 s)
+PASS book/add-file at phone (4 checks, 10.7 s)
+PASS app/rooms at desktop (6 checks, 14.8 s)
+PASS app/connect-first-day at desktop (3 checks, 13 s)
+PASS app/worked at desktop (5 checks, 18 s)
+PASS app/next-file at desktop (7 checks, 18.4 s)
+PASS app/job-and-quote at desktop (10 checks, 29 s)
+     from the yes at Intuit to the map: 2.9 s
+PASS app/own-kind at desktop (14 checks, 34.1 s)
+PASS app/click-quickbooks at desktop (10 checks, 17.2 s)
+PASS app/days-fly at desktop (4 checks, 9.3 s)
+PASS app/get-out at desktop (19 checks, 45.4 s)
+PASS app/came-in at desktop (8 checks, 27.2 s)
+PASS app/names at desktop (8 checks, 18.7 s)
+PASS app/nothing-moves at desktop (5 checks, 16.9 s)
+PASS app/own-software-sheet at desktop (24 checks, 28.1 s)
+PASS app/line-put-back at desktop (13 checks, 22 s)
+20 of 20 passed. Pictures and result.json: .cache/verify/2027-01-02T01-54-07-608Z

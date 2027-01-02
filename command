@@ -1,0 +1,1 @@
+npm run verify -- site/page-poneglyph site/page-terms book/add-file app/rooms app/connect-first-day app/worked app/next-file app/job-and-quote app/own-kind app/get-out app/click-quickbooks app/came-in app/days-fly app/names app/own-software-sheet app/nothing-moves app/line-put-back 
