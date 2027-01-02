@@ -361,7 +361,7 @@ test("a minus, a dollar sign or a word the look adds is on paper, white on a sha
   const lined = await paperOf(w.p, (el) => { const lined = (e) => { for (let x = e; x; x = x.parentElement) if (/line-through/.test(getComputedStyle(x).textDecorationLine)) return true; return false; }; return [...el.querySelectorAll(".mdp-n")].filter((e) => /^\$4[345]|^\$39/.test(e.textContent)).map((e) => [e.textContent, lined(e)]); });
   assert.deepEqual(lined, [["$45.00", true], ["$39.00", false], ["$44.00", true], ["$43.00", true]]);
   // one part of it alone keeps the number it has on the screen
-  await w.frame().evaluate(() => { const b = document.createElement("button"); b.textContent = "Part"; b.onclick = () => hub.print("#bend"); document.body.append(b); }); await w.frame().getByRole("button", { name: "Part" }).click(); await wait(300); assert.match(await onPaper(w.p), /^\s*6\. bend\s*$/); await w.close();
+  await w.frame().evaluate(() => { const b = document.createElement("button"); b.textContent = "Part"; b.onclick = () => hub.print("#bend"); document.body.append(b); }); await w.frame().getByRole("button", { name: "Part" }).click(); for (let i = 0; i < 50 && !/^\s*6\. bend\s*$/.test(await onPaper(w.p)); i += 1) await wait(100); assert.match(await onPaper(w.p), /^\s*6\. bend\s*$/); await w.close();
 });
 
 test("a press the browser tells this page of a moment later than the frame does still prints and saves; one it never tells of does neither", async () => {

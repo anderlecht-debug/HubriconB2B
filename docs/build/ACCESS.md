@@ -110,7 +110,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   (`countsThings`). Read from a file, a plain "Pcs" or "Count" of whole numbers with nothing beside it priced by the piece or the box is given the unit `count`, and so is a
   column of years. Any other number with no unit is asked about once on its list, the owner's to answer: not money, or dollars (`lib/counts_said.js`); Settings names the lists
   that still have some. So is one that counts the shelf ("On hand", "In stock", "Reorder at"), and beside it "Min", "Max", "Par" or
-  "On order", which alone could be the least they sell it for. "Value on hand" and "Total in stock" stay held back. The owner's software and their LLM go by the same rule. A kind named or titled by a figure is held back whole.
+  "On order", which alone could be the least they sell it for. "Value on hand" and "Total in stock" stay held back.
+  What a paper is called ("Quote #", "Invoice no") is no figure, so a list named by it opens. The amounts on a list of quotes sent to customers
+  need only prices, as a quote logged here does, unless the list speaks of a cost, a margin, a supplier or buying. The owner's software and their LLM go by the same rule. A kind named or titled by a figure is held back whole.
   Only the owner, or a manager who sees both, sets one up, changes one or takes one off the map (`lib/own_kind.js`), a manager
   only what the owner's files and software don't stand on, and the form says which numbers others won't see.
 - **Who changed a line** (`lib/line_changes.js`). A manager may change what a line of the business's own lists says, one the

@@ -2754,9 +2754,9 @@ await context.setOffline(true);
       await form.locator("button[type=submit]").click();
       await said.filter({ hasText: /on Today/ }).waitFor();
       await page.goto(`${url}/`, { waitUntil: "load" });
-      await toFolder(page, "work");
-      await page.locator("[data-rules-card]").scrollIntoViewIfNeeded();
-      check("what a rule tells the owner is on Today", /new from the rules, this week/.test(await page.locator("[data-rules-card]").innerText()), await page.locator("[data-rules-card]").innerText());
+      const told = page.locator('[data-td-row^="rule:"]'); await told.first().waitFor(); await told.first().click();
+      const open = page.locator(".td").getByRole("link", { name: "Open it", exact: true }); await open.first().waitFor();
+      check("what a rule tells the owner stands on Today, and opens the one it is about", (await told.count()) > 0 && /thing=customer/.test(await open.first().getAttribute("href")), await page.locator(".td").innerText());
       await shot("today");
     },
   },

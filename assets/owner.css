@@ -534,11 +534,12 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-card-n { margin: 2px 0 0; font-size: var(--t-12); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 /* the drawing fills what is left of the window; what a box is, pressed, opens down its right side */
 /* --above: what stands over the drawing, such as a file just sent (owner-app.js): the drawing takes what is left of the window, from its top */
-.om-canvas { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; min-height: 480px; height: calc(100vh - 49px - var(--above, 0px)); background: var(--ws-canvas); overflow: hidden; }
-.om-graph-w { display: grid; overflow: auto; background: var(--ws-canvas); }
+.om-canvas { position: relative; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; min-height: 480px; height: calc(100vh - 49px - var(--above, 0px)); background: var(--ws-canvas); overflow: hidden; }
+.om-graph-w { grid-area: 1 / 1; display: grid; overflow: auto; background: var(--ws-canvas); }
 .om-graph { display: block; margin: var(--s-5) auto auto; max-width: calc(100% - 2 * var(--s-5)); height: auto; }
 .om-graph.is-zoomed { max-width: none; margin: auto; }
-.om-zoom { position: absolute; left: 14px; bottom: 14px; display: flex; }
+/* in a row of their own under the drawing: laid over it, they cover whichever box stands there */
+.om-zoom { grid-area: 2 / 1; display: flex; padding: var(--s-2) 14px 14px; }
 .om-zoom button { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 1px solid var(--rule-2); background: var(--ws-wash); color: var(--ws-ink-3); cursor: pointer; }
 .om-zoom button + button { margin-left: -1px; }
 .om-zoom button:first-child { border-radius: 4px 0 0 4px; }
@@ -574,7 +575,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-node-g rect { fill: var(--ws-orange); }
 .om-node-g text { font: var(--strong) var(--t-12) / 1 var(--font); fill: var(--paper-3); text-anchor: middle; font-variant-numeric: tabular-nums; }
 /* what the box that is pressed is, beside the drawing */
-.om-pick { box-sizing: border-box; width: 296px; overflow: auto; background: var(--paper-3); border-left: 1px solid var(--rule); font-size: var(--t-14); line-height: var(--l-14); }
+.om-pick { grid-area: 1 / 2 / -1; box-sizing: border-box; width: 296px; overflow: auto; background: var(--paper-3); border-left: 1px solid var(--rule); font-size: var(--t-14); line-height: var(--l-14); }
 .om-pick[hidden] { display: none; }
 .om-pick > header { display: flex; align-items: center; gap: 11px; padding: 14px 10px 14px var(--s-4); }
 .om-pick > header > div { flex: 1; min-width: 0; }
@@ -631,14 +632,13 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-files-v .om-canvas { height: auto; min-height: 260px; }
 /* in setup the map is a step of the page, so it is as high as its drawing */
 .ow-setup .om-canvas { height: auto; min-height: 380px; }
-.ow-setup .om-graph-w { padding-bottom: 56px; }
 /* a new client's first look: what is missing stands beside the drawing, and both are whole in the window */
 .ow-setup .om-canvas.has-next { grid-template-columns: minmax(0, 1fr) 360px; height: clamp(440px, calc(100vh - 286px), 660px); }
 .ow-setup .om-below:has(+ .has-next) { padding-bottom: 0; }
 .has-next .om-graph-w { min-height: 0; } .has-next .om-graph:not(.is-zoomed) { max-height: 100%; margin: auto; }
 .om-next { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--paper-3); border-left: 1px solid var(--rule); scrollbar-width: thin; }
 .om-next > .ws-card { margin: 0; border: 0; border-radius: 0; } .om-next > .ws-card > .ws-card-h { position: sticky; top: 0; z-index: 1; background: var(--paper-3); }
-.has-next > .om-pick { grid-area: 1 / 2; width: auto; z-index: 2; } .has-next > .om-next { grid-area: 1 / 2; } .has-next:has(> .om-pick:not([hidden])) > .om-next { visibility: hidden; }
+.has-next > .om-pick { width: auto; z-index: 2; } .has-next > .om-next { grid-area: 1 / 2 / -1; } .has-next:has(> .om-pick:not([hidden])) > .om-next { visibility: hidden; }
 .ow-app .ow-setup .om-side li > a { color: var(--ink); }
 .om-files-v .om-graph { margin: auto; }
 .om-lines-of { display: flex; flex-direction: column; height: 305px; min-height: 0; background: var(--paper-3); border-top: 1px solid var(--rule); }
@@ -906,6 +906,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
   /* the drawing keeps the size its names are read at and slides under the finger; a box pressed says what it is over the foot of it */
   .om-canvas { display: block; height: 62vh; min-height: 380px; }
   .om-graph-w { height: 100%; }
+  .om-zoom { position: absolute; left: 14px; bottom: 14px; padding: 0; }
   .om-graph { max-width: none; margin: auto; padding: 0 var(--s-4) 64px; }
   .om-pick { position: absolute; inset: auto 0 0 0; width: auto; max-height: 70%; border-left: 0; border-top: 1px solid var(--rule); }
   .om-files-v .om-canvas { height: 46vh; }
