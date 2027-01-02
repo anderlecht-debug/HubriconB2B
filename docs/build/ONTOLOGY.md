@@ -747,7 +747,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   in common, or under another name with the same headings and three lines in four. Anything less may be a part of the list: it takes nothing off and says
   what isn't in it. What was typed in, changed here since, put back by hand or brought by another file is never taken off. Capitals and spaces alone are no
   change, and a box that couldn't be read leaves what was there, and is said. Sent by somebody who may not take the list's lines out (`ownersAlone`, `docs/build/ACCESS.md`),
-  the same copy adds lines and changes what differs, and nothing else: the lines and boxes it lacks stay, and the card over the map says how many. One press takes
+  the same copy adds lines and changes what differs, and nothing else: the lines and boxes it lacks stay, and the card over the map says how many. A newer
+  copy is read the way the first one was (`asBefore` in `lib/pile_own.js`): a column that held words keeps its words, though "x", "yes" and "no" alone would pass
+  for yes and no, and a word under a column of days or figures is kept beside the empty box as it was written. One press takes
   the last drop back out, after a question. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
 - **Every file that is in** (`lib/files_sent.js`): `setup.files_sent` holds each one, by whatever way it came, with who sent it, when and what it
   became. "9 files in" counts these, and "What came in" lists them.
