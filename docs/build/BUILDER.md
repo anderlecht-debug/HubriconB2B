@@ -540,7 +540,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **A column with no heading** is named by its place, "column 7" or "column G", in the panel and in `sheet`. A `sheet` line that fills nothing is refused with what the sheet has.
   One heading may fill two properties, a day and a text: each reads it its own way.
 - **A sheet handed over is said to be waiting only on a piece it is for**, and only until its lines are in, whichever piece took them.
-- **Nothing kept already changes or goes by itself.** What a sheet says differently of something here, a box it emptied and a line it no longer has are each listed with a tick, all three off. Saying "it is the same one, changed" of a line picks it.
+- **Nothing kept already changes or goes by itself.** What a sheet says differently of something here, a box it emptied and a line it no longer has are each listed. The first two are ticked, and theirs to untick; what left the sheet stays unless they press "take out" beside Add, one press for all of it. Saying "it is the same one, changed" of a line picks it.
   Another table of the same file is another list: its kind is found afresh, and what the first one brought isn't missing from it (`of` on the save says which table it was).
 - **The same sheet again never doubles.** A line is matched by the property that names each thing. With no such column the whole line is matched first,
   then its words and days where only one line and one thing here say them. What a line said last time is kept with the save, so a change somebody made here
@@ -555,7 +555,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **A sheet of the same shape and mostly the same lines is the same list**, whatever the file is called: what differs in it is asked about, line by line.
   Where no line is exactly as it was (next week's sheet), the lines come in as new, how many are close to one here is said, and one tick asks about each.
 - **What can't be told is asked.** A new line beside one that is gone and differs in one thing is asked about: "Is this the same one, changed?" Until
-  they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed, each with a tick to do the same here.
+  they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed by name, the first ticked. A newer file that only lost lines is offered too, and lines off two files each say which line of which file they are.
 - **Money somebody isn't shown** is dropped from the kind before a sheet is read for them, so no change, count or right guess gives it away.
 - **Numbers.** The owner's own job numbers fill a numbered property as they are (`sheet` may name their heading), blank ones get the next, and the next is past the highest. A number
   another thing ever had is left out and said by line. A number that stands on two lines of the sheet leaves both in: the second gets a new one, with what the sheet said kept beside it, and that is said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is

@@ -736,7 +736,12 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   them by itself.
 - **Sent alone** a file goes the same way from the first screen, the map and Settings (`goesIn`, `isTheirWork` in
   `lib/pile_door.js`). Two or three files sent later are read one by one, as before.
-- **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. One press takes
+- **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. A newer copy of
+  the same whole sheet is the truth about its own lines: a box emptied in it is emptied here and told like any change, and a line deleted from it comes off the
+  list, said by name in "What came in" with "Put it back". It is the same sheet under the same name (a day or "copy" in it aside) with most of its lines
+  in common, or under another name with the same headings and three lines in four. Anything less may be a part of the list: it takes nothing off and says
+  what isn't in it. What was typed in, changed here since, put back by hand or brought by another file is never taken off. Capitals and spaces alone are no
+  change, and a box that couldn't be read leaves what was there, and is said. One press takes
   the last drop back out, after a question. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
 - **Every file that is in** (`lib/files_sent.js`): `setup.files_sent` holds each one, by whatever way it came, with who sent it, when and what it
   became. "9 files in" counts these, and "What came in" lists them.
@@ -892,7 +897,7 @@ order and the answers, never on the way there. Two lines of older files that onl
 next file, and both count until then. The newest 60 files are laid again; older ones, and what was here before 2026-12-23, count as they stood.
 `scripts/trial/nothing_lost.test.mjs` holds this over made-up shops, whatever column they pick and whatever order their files come in.
 An invoice billed over several days, some of them paid, still owes the others.
-Nothing is ever taken out because a newer file lacks it: a file of one customer, one product or one page looks just like
+No dated file ever takes a line out by lacking it (a list of their own is another thing: "Kept", above): a file of one customer, one product or one page looks just like
 that. A line added keeps its own file's name and line, and the lineage on a thing's page shows them. A stock count, purchase
 orders and what customers owe are pictures of one moment, and still take the last one's place; a stock count from before the
 one in use is not taken unless the owner says it is the right one. In a count with older and newer days in it, each item stands
