@@ -910,8 +910,8 @@ Whole invoices the newer file leaves out of the days it covers are named, and st
 then they count for nothing, as does a line whose status says void or cancelled.
 
 **What it changed is shown** (`lib/since_last.js`, `lib/since_card.js`): at the top of Today, from the moment a file lands
-until the next of its kind, the new orders and what they came to, who came back, who went quiet, who is new, what was paid,
-which costs went up, what was corrected and which new lines are worth a look. It is worked out from the marks a file leaves on
+until the next of its kind, the new orders and what they came to, who is new, what was paid and what was corrected, and each list of
+their own by its name, with how many lines its last file added and changed. "Nothing changed" stands only where none of them did. It is worked out from the marks a file leaves on
 the lines it touched, so nothing is stored for it, and it goes when the file is taken back out.
 
 A wrong file can be taken back out, from that card, from Settings or from its row in setup: the last file of each kind, named with its
