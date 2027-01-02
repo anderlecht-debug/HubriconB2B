@@ -187,4 +187,41 @@ async function load() { const { rows } = await hub.read({ kind: "call_line", sor
       for (const role of ["manager", "sales", "office", "warehouse"]) { await as(role, "#business"); const t = await page.locator(".ow-app[data-room]").first().innerText(); check(`${role} is promised nothing the owner can't turn on`, !/open to you|turns on for you|Built on it/i.test(t), t.slice(0, 1200)); if (role === "sales") await shot("staff-map"); }
     },
   },
+  {
+    surface: "app", name: "team-file", says: "a manager's wrong copy takes no line of the owner's off and says so; the owner's open page has it on Today at the next look, with no reload and nothing asked while nobody moves; a list taken off the map leaves the rest drawn; and sales, searching for what is hidden, is told some lists are",
+    widths: ["desktop"], world: { fresh: true, builder: true },
+    async go({ page, url, world, context, check, shot }) {
+      const until = untilOf(page), ids = (n, from = 10) => Array.from({ length: n }, (_, i) => from + i), poles = (n) => `Pole,Feet\n${ids(n).map((i) => `PL-${i},${i}`).join("\n")}\n`;
+      const tents = (list, by) => `Tent,Size,Kept by\n${list.map((i) => `TN-${i},${i % 2 ? "Big" : "Small"},${by}`).join("\n")}\n`, quotes = `Quote,Customer,Total\n${ids(9).map((i) => `QT-${i},Fell Side School,${i}0.00`).join("\n")}\n`;
+      const sales = `Invoice,Date,Customer,Item,Qty,Rate,Amount\n${ids(12).map((i) => `${900 + i},2026-05-${i},Fell Side School,Marquee,2,40.00,80.00`).join("\n")}\n`;
+      const post = (p, body) => p.evaluate(async (b) => { const r = await fetch("/api/owner", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }); return { status: r.status, ...(await r.json()) }; }, body);
+      const send = (p, files) => post(p, { drop: { do: "in", files: Object.entries(files).map(([name, text]) => ({ name, at: null, sheets: [{ name: "", text, marks: {} }] })) } }), rest = () => page.waitForTimeout(30);
+      await page.goto(url, { waitUntil: "load" }); await send(page, { "Sales.csv": sales, "Poles.csv": poles(9) }); await rest(); await send(page, { "Poles.csv": poles(10) }); await post(page, { open: true }); await rest(); await send(page, { "Tents.csv": tents(ids(11), "Ada"), "Quotes.csv": quotes });
+
+      await page.goto(`${url}/?again#home`, { waitUntil: "load" }); const card = page.locator("[data-since]"), on = async (re) => re.test(await card.innerText()), open = () => page.getByText("New in your files", { exact: true }).first().click(); await open(); await card.waitFor(); check("Today names the sheet that is new", await on(/Tents: 11 lines/), await card.innerText());
+      await page.evaluate(() => { window.sameOne = true; }); const asked = []; page.on("request", (r) => { if (r.url().startsWith(`${url}/api/owner`)) asked.push(r.url().slice(url.length)); });
+      const other = await context.browser().newContext({ viewport: SIZES[0], serviceWorkers: "block" });
+      try {
+        const sam = await other.newPage(); await sam.goto(`${url}/as/manager`, { waitUntil: "load" }); await sam.waitForURL(`${url}/app`);
+        await send(sam, { "Tents.csv": tents(ids(9, 13), "Bruno") });
+        await sam.goto(`${url}/app?again#business`, { waitUntil: "load" }); const kept = sam.locator("[data-pile-kept]"); await kept.waitFor(); await sam.waitForTimeout(600); check("the manager is told which lines stay, and why", /3 lines on your list aren't in this copy: TN-10, TN-11 and TN-12\. Only the owner can take a line out, so they stay\./.test(await kept.innerText()), await kept.innerText()); await sam.screenshot({ path: await shot.path("manager-told") });
+        await page.waitForTimeout(4000); check("nothing is asked while nobody moves", !asked.length && await on(/Tents: 11 lines/), asked.join(", "));
+        const go = async (room) => { await page.evaluate((h) => { location.hash = h; }, room); await page.locator(`.ow-app[data-room="${room}"]`).waitFor(); };
+        await go("business"); await go("home"); if (!(await card.isVisible())) await open(); check("another screen and back, and Today has the manager's file", await until(() => on(/Tents: 1 new line and 8 changed/)), await card.innerText()); await shot("today");
+        await send(sam, { "Tents.csv": tents(ids(13, 13), "Bruno") }); await page.evaluate(() => dispatchEvent(new Event("focus"))); check("back in this window, and Today has the next one", await until(() => on(/Tents: 4 new lines/)), await card.innerText());
+        asked.length = 0; await page.evaluate(() => dispatchEvent(new Event("focus"))); await page.waitForTimeout(1200); check("coming back to what has not moved asks one small thing", asked.length === 1 && /stamp=1/.test(asked[0]), asked.join(", "));
+
+        const ai = assistant(await world.app.connect(url)); await ai.start(); const wrote = await ai.use("software_write", { files: small("bolt", "Bolt book") }); await post(page, { made: { do: "on", piece: "p1", n: 1 } }); await post(page, { made: { do: "save", piece: "p1", n: 1, ops: [{ do: "add", kind: "bolt", values: { bolt: "B-1" } }] } }); check("the software is written", wrote.ok, wrote.says);
+        await go("business"); const own = async () => (await page.locator(".om-side").innerText()).split(/\nFiles\n/)[0], had = await own(); check("the map has the sheet and the software's list", /Tents/.test(had) && /Things/.test(had), had); await shot("map-before");
+        const tent = new URLSearchParams((await listOf(page, /Tents/)).split("?")[1]).get("thing"); page.on("dialog", (d) => d.accept()); await page.evaluate((h) => { location.hash = h; }, `business?define=1&thing=${tent}`); await page.locator("[data-kind-off]").click();
+        check("one list off, and the rest of the map stands as it was", await until(async () => { const t = await own(); return !/Tents/.test(t) && /Poles/.test(t) && /Things/.test(t); }), await own()); await page.waitForTimeout(500); await shot("map-after");
+        await go("home"); if (!(await card.isVisible())) await open(); check("Today no longer names the list that came off", await until(async () => (await card.count()) > 0 && !(await on(/Tents/))), await page.locator(".ow-app").first().innerText()); await shot("today-after");
+        check("and all of it on the page that was open at the start", await page.evaluate(() => window.sameOne === true));
+
+        await sam.goto(`${url}/as/sales`, { waitUntil: "load" }); await sam.waitForURL(`${url}/app`); const told = async (q) => { await sam.goto(`${url}/app?${q}#business?q=${encodeURIComponent(q)}`, { waitUntil: "load" }); const said = sam.getByText("Nothing you can see here matches").first(); await said.waitFor(); return (await sam.locator(".ow-app[data-room]").first().innerText()).replaceAll(q, "X"); };
+        const there = await told("QT-12"), not = await told("QT-99"); check("sales is told some lists are hidden, in the same words whether or not it is there", there === not && /Some lists are hidden for your role/.test(there) && !/nothing in your business/i.test(there), `${there} / ${not}`);
+        await sam.waitForTimeout(500); await sam.screenshot({ path: await shot.path("sales-search") });
+      } finally { await other.close(); }
+    },
+  },
 ];
