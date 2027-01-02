@@ -424,6 +424,11 @@ document.addEventListener("click", async (e) => {
   if (status === 200) { redrawn(data.html); const at = saidAt(); if (at) at.textContent = data.said; return; }
   for (const x of all) x.disabled = false; card.querySelector("[data-count-told]").textContent = data.say ?? "That didn't go through. Try it again.";
 });
+// a row of a list opens from anywhere on it, as its name does
+document.addEventListener("click", (e) => {
+  const tr = e.target.closest?.(".om-rows tbody tr"); if (!tr || e.target.closest("a, button, input, select, textarea, label, summary, form") || String(getSelection())) return;
+  tr.querySelector("th a[href]")?.click();
+});
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
   const papers = files.filter(isPaper);
@@ -1658,8 +1663,8 @@ document.addEventListener("submit", (e) => {
 let picked = null;
 const lightMap = (e) => {
   const map = $(".om-graph"); if (!map) return;
-  const on = e?.target.closest?.("[data-reads]") ?? (picked ? map.querySelector(`[data-k="${CSS.escape(picked)}"]`) : null) ?? e?.target.closest?.(".om-node");
-  const lit = on?.dataset.k ? [on.dataset.k] : on?.dataset.reads?.split(" ") ?? [], near = new Set(lit), one = Boolean(on?.dataset.k);
+  const on = e?.target.closest?.("[data-reads], .om-word, .om-edge") ?? (picked ? map.querySelector(`[data-k="${CSS.escape(picked)}"]`) : null) ?? e?.target.closest?.(".om-node");
+  const lit = on?.dataset.k ? [on.dataset.k] : on?.dataset.a ? [on.dataset.a, on.dataset.b] : on?.dataset.reads?.split(" ") ?? [], near = new Set(lit), one = Boolean(on?.dataset.k);
   for (const x of map.querySelectorAll("[data-a]")) {
     const { a, b } = x.dataset, yes = one ? lit.includes(a) || lit.includes(b) : lit.includes(a) && lit.includes(b);
     x.classList.toggle("om-on", yes);
@@ -1680,6 +1685,8 @@ function pickBox(kind, { look = true } = {}) {
 document.addEventListener("click", (e) => {
   const t = e.target, box = t.closest?.(".om-node[data-k]"), go = t.closest?.("[data-pick-go]"), gap = t.closest?.("[data-pick-gap]");
   if (box && !e.metaKey && !e.ctrlKey && !e.shiftKey && box.dataset.k !== picked) { e.preventDefault(); pickBox(box.dataset.k); }
+  // the sign on a line opens the end of it that has the fewer lines: there what it joins is not one of a dozen
+  else if (t.closest?.(".om-word")) { const { a, b } = t.closest(".om-word").dataset, of = (k) => document.querySelectorAll(`.om-word:is([data-a="${CSS.escape(k)}"], [data-b="${CSS.escape(k)}"])`).length; pickBox(of(b) < of(a) ? b : a); }
   else if (go) { pickBox(go.dataset.pickGo); $(`.om-node[data-k="${CSS.escape(go.dataset.pickGo)}"]`)?.focus({ preventScroll: true }); }
   else if (gap) {
     const row = $(`[data-gap-row="${CSS.escape(gap.dataset.pickGap)}"]`), more = row?.closest("details"); if (more) more.open = true;

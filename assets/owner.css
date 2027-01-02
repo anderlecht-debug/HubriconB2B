@@ -547,6 +547,10 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .om-zoom button:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; z-index: 1; }
 .om-edge { fill: none; stroke: var(--ws-line); stroke-width: 1; }
 .om-edge.is-on { stroke: var(--ws-on); stroke-width: 1.5; }
+.om-word { cursor: pointer; }
+.om-rows tbody tr:has(th a) { cursor: pointer; }
+.sl-more > summary { cursor: pointer; color: var(--blue-ink); }
+.sl-more > summary::marker { content: none; }
 .om-word rect { fill: var(--paper-3); stroke: var(--ws-line); }
 .om-word .ic { color: var(--ws-ink-3); }
 .om-dot { fill: var(--paper-3); stroke: var(--ws-line); stroke-width: 1.5; }
