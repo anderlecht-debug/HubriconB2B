@@ -1,0 +1,1094 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "id": "app/build-walk",
+      "width": "desktop",
+      "says": "an owner opens a list they have, moves two controls and sees the rows change, turns that on, finds it on Today, says a change, turns that on, and puts the version before back",
+      "pass": true,
+      "seconds": 17.1,
+      "checks": [
+        {
+          "what": "what they said is on the left and the working list on the right",
+          "ok": true
+        },
+        {
+          "what": "the line moved up takes rows off, and every one left is over it",
+          "ok": true
+        },
+        {
+          "what": "the count beside it is the rows shown",
+          "ok": true
+        },
+        {
+          "what": "the order moved puts the biggest rise first",
+          "ok": true
+        },
+        {
+          "what": "it is on as they moved it",
+          "ok": true
+        },
+        {
+          "what": "Today has it, with its rows to work",
+          "ok": true
+        },
+        {
+          "what": "the change they said is what the rows show, and the one that is on hasn't moved",
+          "ok": true
+        },
+        {
+          "what": "the change is kept with the version before behind it",
+          "ok": true
+        },
+        {
+          "what": "one press puts the version before back",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-build-walk-desktop-said.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-build-walk-desktop-moved.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-build-walk-desktop-on.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-build-walk-desktop-today.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-build-walk-desktop-changed.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-build-walk-desktop-back.png"
+      ]
+    },
+    {
+      "id": "app/click-file",
+      "width": "desktop",
+      "says": "a new client drops one file, and the map of their own business is the next thing on the screen; a sales export alone claims nothing is missing and asks, and a list kept by hand is what is missing once it is in",
+      "pass": true,
+      "seconds": 38.4,
+      "checks": [
+        {
+          "what": "where QuickBooks is not on offer the file button is the filled one",
+          "ok": true
+        },
+        {
+          "what": "with no live connection on, a file is the one way in: no QuickBooks button, no line about other ways",
+          "ok": true
+        },
+        {
+          "what": "from a sales export alone nothing is claimed, and it asks what they still do by hand",
+          "ok": true
+        },
+        {
+          "what": "at 1440 the whole map is on the screen without a scroll",
+          "ok": true
+        },
+        {
+          "what": "at 1280 the whole map is on the screen without a scroll",
+          "ok": true
+        },
+        {
+          "what": "at 1440 the whole map is on the screen without a scroll",
+          "ok": true
+        },
+        {
+          "what": "at 1280 the whole map is on the screen without a scroll",
+          "ok": true
+        },
+        {
+          "what": "what is missing is under the map, each with Build it",
+          "ok": true
+        },
+        {
+          "what": "each button says which it is, to somebody who hears the page",
+          "ok": true
+        },
+        {
+          "what": "one button on the screen is filled",
+          "ok": true
+        },
+        {
+          "what": "no list is offered",
+          "ok": true
+        },
+        {
+          "what": "no dash, no exclamation mark",
+          "ok": true
+        },
+        {
+          "what": "a box pressed stays lit with its links, and the rest is quiet",
+          "ok": true
+        },
+        {
+          "what": "it says what it is: some of them by name, its links in words",
+          "ok": true
+        },
+        {
+          "what": "its mark says how many gaps are about it, and they are named",
+          "ok": true
+        },
+        {
+          "what": "and the number is read with the mouse still on the box",
+          "ok": true
+        },
+        {
+          "what": "at 1440 what it is stands whole in the window",
+          "ok": true
+        },
+        {
+          "what": "at 1280 what it is stands whole in the window",
+          "ok": true
+        },
+        {
+          "what": "what is missing is about the list they keep by hand, and no mark stands on their customers",
+          "ok": true
+        },
+        {
+          "what": "one of them pressed leads to its Build it",
+          "ok": true
+        },
+        {
+          "what": "Escape puts it away",
+          "ok": true
+        },
+        {
+          "what": "a box on the map opens, and a customer in it",
+          "ok": true
+        },
+        {
+          "what": "the search is in the bar",
+          "ok": true
+        },
+        {
+          "what": "at 1440 the whole map is on the screen without a scroll",
+          "ok": true
+        },
+        {
+          "what": "at 1280 the whole map is on the screen without a scroll",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-first-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-first-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-map-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-map-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-map-with-a-list-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-map-with-a-list-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-whole.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-picked-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-picked-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-found.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-map-with-four-lists-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-click-file-desktop-map-with-four-lists-1280.png"
+      ]
+    },
+    {
+      "id": "app/file-through",
+      "width": "desktop",
+      "says": "an owner sends this week's invoices and watches the file go through, then opens the same picture again and follows one new thing on it back to its line",
+      "pass": true,
+      "seconds": 13.9,
+      "checks": [
+        {
+          "what": "each stage was drawn in the order the work was done",
+          "ok": true
+        },
+        {
+          "what": "it says what was read, what was left out of the count and what is new",
+          "ok": true
+        },
+        {
+          "what": "each system is named with its job",
+          "ok": true
+        },
+        {
+          "what": "the drawing on Today is read whole at 1280",
+          "ok": true
+        },
+        {
+          "what": "the drawing on Today is read whole at 1440",
+          "ok": true
+        },
+        {
+          "what": "the picture stands on its own address, with the file's name",
+          "ok": true
+        },
+        {
+          "what": "the first stage opens to what was left out and why",
+          "ok": true
+        },
+        {
+          "what": "the customer they never had is named on the map stage",
+          "ok": true
+        },
+        {
+          "what": "it is there after a reload",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-file-through-desktop-sent.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-file-through-desktop-stands.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-file-through-desktop-opened.png"
+      ]
+    },
+    {
+      "id": "app/kept-by-hand",
+      "width": "desktop",
+      "says": "a list kept by hand is one gap with one Build it, the same on the map, on Hubris and on Today, nobody's screen says a customer is quiet or late, and software that keeps the list closes the gap everywhere",
+      "pass": true,
+      "seconds": 24.4,
+      "checks": [
+        {
+          "what": "today: the list is said, by its file",
+          "ok": true
+        },
+        {
+          "what": "today: once as a gap, beside the row that is open",
+          "ok": true
+        },
+        {
+          "what": "today: with what the sheet proves",
+          "ok": true
+        },
+        {
+          "what": "today: nothing an analysis of their files would find",
+          "ok": true
+        },
+        {
+          "what": "build: the list is said, by its file",
+          "ok": true
+        },
+        {
+          "what": "build: once as a gap, beside the row that is open",
+          "ok": true
+        },
+        {
+          "what": "build: with what the sheet proves",
+          "ok": true
+        },
+        {
+          "what": "build: nothing an analysis of their files would find",
+          "ok": true
+        },
+        {
+          "what": "map: the list is said, by its file",
+          "ok": true
+        },
+        {
+          "what": "map: once as a gap, beside the row that is open",
+          "ok": true
+        },
+        {
+          "what": "map: with what the sheet proves",
+          "ok": true
+        },
+        {
+          "what": "map: nothing an analysis of their files would find",
+          "ok": true
+        },
+        {
+          "what": "sales: nothing of it on their Today",
+          "ok": true
+        },
+        {
+          "what": "office: nothing of it on their Today",
+          "ok": true
+        },
+        {
+          "what": "warehouse: nothing of it on their Today",
+          "ok": true
+        },
+        {
+          "what": "today: gone once software keeps them",
+          "ok": true
+        },
+        {
+          "what": "build: gone once software keeps them",
+          "ok": true
+        },
+        {
+          "what": "map: gone once software keeps them",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-today-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-today-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-build-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-build-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-map-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-map-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-sales-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-sales-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-office-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-office-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-warehouse-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-warehouse-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-today-kept.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-build-kept.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-by-hand-desktop-map-kept.png"
+      ]
+    },
+    {
+      "id": "app/kept-list",
+      "width": "desktop",
+      "says": "a list the owner has on is drawn from their files to where it shows, each row followed back to the lines it stands on; it has a row in Hubris and is on Today",
+      "pass": true,
+      "seconds": 19.9,
+      "checks": [
+        {
+          "what": "it is on, with their own words and rows of their own",
+          "ok": true
+        },
+        {
+          "what": "it is drawn from their files, through their business, to where it shows",
+          "ok": true
+        },
+        {
+          "what": "one of them is followed back to lines of their files, in the figures its sentence says",
+          "ok": true
+        },
+        {
+          "what": "another one picked is followed instead",
+          "ok": true
+        },
+        {
+          "what": "Built has it on a row of its own, with their words, running",
+          "ok": true
+        },
+        {
+          "what": "Today has it, its first row open with the way back to their files and no price worked out for them",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-list-desktop-drawn.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-list-desktop-built.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-kept-list-desktop-today.png"
+      ]
+    },
+    {
+      "id": "app/list-whole",
+      "width": "desktop",
+      "says": "a built list reads whole: no value cut off, the filters open beside it, and a row far down opens on screen",
+      "pass": true,
+      "seconds": 8.5,
+      "checks": [
+        {
+          "what": "no value is cut off sideways",
+          "ok": true
+        },
+        {
+          "what": "the filters stay open beside the list",
+          "ok": true
+        },
+        {
+          "what": "what was chosen is on screen without scrolling",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-list-whole-desktop-list.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-list-whole-desktop-chosen.png"
+      ]
+    },
+    {
+      "id": "app/own-software-sheet-changed",
+      "width": "desktop",
+      "says": "the sheet a day later, changed the way people change them: a line moved to another day is asked about, what was emptied, hidden, struck through or taken out is said, and only what the owner says is kept",
+      "pass": true,
+      "seconds": 15.2,
+      "checks": [
+        {
+          "what": "the first day is in",
+          "ok": true
+        },
+        {
+          "what": "the line moved to another day and the one whose note is gone are asked about",
+          "ok": true
+        },
+        {
+          "what": "it says the stop that is gone",
+          "ok": true
+        },
+        {
+          "what": "it says the hidden line",
+          "ok": true
+        },
+        {
+          "what": "it says the line struck through",
+          "ok": true
+        },
+        {
+          "what": "it says the box over two lines",
+          "ok": true
+        },
+        {
+          "what": "it says the formula that broke",
+          "ok": true
+        },
+        {
+          "what": "it says the color",
+          "ok": true
+        },
+        {
+          "what": "it says how many lines there were",
+          "ok": true
+        },
+        {
+          "what": "nothing runs off the side",
+          "ok": true
+        },
+        {
+          "what": "the question says what differs",
+          "ok": true
+        },
+        {
+          "what": "answered, the day is a change and the note is said to be emptied, by name",
+          "ok": true
+        },
+        {
+          "what": "ticked and kept: Empty these here too",
+          "ok": true
+        },
+        {
+          "what": "ticked and kept: Take this one out here too",
+          "ok": true
+        },
+        {
+          "what": "ticked and kept: Read what is hidden like the other lines",
+          "ok": true
+        },
+        {
+          "what": "ticked and kept: /^Where one box covers/",
+          "ok": true
+        },
+        {
+          "what": "only what was said is kept: moved once, emptied, taken out, added",
+          "ok": true
+        },
+        {
+          "what": "and one press puts it all back as it was",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-own-software-sheet-changed-desktop-asks.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-own-software-sheet-changed-desktop-asks-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-own-software-sheet-changed-desktop-answered.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-own-software-sheet-changed-desktop-answered-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-own-software-sheet-changed-desktop-kept.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-own-software-sheet-changed-desktop-kept-1280.png"
+      ]
+    },
+    {
+      "id": "app/papers",
+      "width": "desktop",
+      "says": "an owner sends a bill that adds up, one that doesn't and an order, puts the wrong one right, changes one, and sees them side by side",
+      "pass": true,
+      "seconds": 13.8,
+      "checks": [
+        {
+          "what": "two add up and one waits",
+          "ok": true
+        },
+        {
+          "what": "the line that is wrong is named",
+          "ok": true
+        },
+        {
+          "what": "the order and its bill are side by side",
+          "ok": true
+        },
+        {
+          "what": "put right, it is in use",
+          "ok": true
+        },
+        {
+          "what": "one in use can be changed",
+          "ok": true
+        },
+        {
+          "what": "they are still there after a reload",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-papers-desktop-sent.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-papers-desktop-in-use.png"
+      ]
+    },
+    {
+      "id": "app/pile-one",
+      "width": "desktop",
+      "says": "the shop's own sheets sent one at a time, at each place a file goes in: a job board is its Jobs and never asked for an invoice date, one customer under two names is asked about once, a purchase order file goes in from Settings, and bills are counted as bills",
+      "pass": true,
+      "seconds": 18.7,
+      "checks": [
+        {
+          "what": "a job board alone is the shop's Jobs, with nothing asked",
+          "ok": true
+        },
+        {
+          "what": "no second kind called Jobs",
+          "ok": true
+        },
+        {
+          "what": "a certificate past its own day is said, from the sheet",
+          "ok": true
+        },
+        {
+          "what": "both names are said, with why",
+          "ok": true
+        },
+        {
+          "what": "asked once",
+          "ok": true
+        },
+        {
+          "what": "the invoice number was not asked about",
+          "ok": true
+        },
+        {
+          "what": "one yes makes them one, and the invoice one order",
+          "ok": true
+        },
+        {
+          "what": "a job's link says the word its column does",
+          "ok": true
+        },
+        {
+          "what": "opened on Today, the certificate past its day is named with its date",
+          "ok": true
+        },
+        {
+          "what": "a machine list goes in from Poneglyph",
+          "ok": true
+        },
+        {
+          "what": "two bills of three lines are two bills",
+          "ok": true
+        },
+        {
+          "what": "purchase orders go in from Settings",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-pile-one-desktop-0-gap.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-pile-one-desktop-1-same-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-pile-one-desktop-1-same-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-pile-one-desktop-2-business-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-pile-one-desktop-2-business-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-pile-one-desktop-3-orders.png"
+      ]
+    },
+    {
+      "id": "app/running-low",
+      "width": "desktop",
+      "says": "with no amounts given (lib/order_amounts.js), what is running low is listed by supplier and every amount is the owner's to type; the pages carry what was typed and nothing else",
+      "pass": true,
+      "seconds": 9.3,
+      "checks": [
+        {
+          "what": "every box is empty and nothing is ticked",
+          "ok": true
+        },
+        {
+          "what": "the screen says to type how many",
+          "ok": true
+        },
+        {
+          "what": "the order carries what was typed and no other item",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-running-low-desktop-list.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-running-low-desktop-made.png"
+      ]
+    },
+    {
+      "id": "app/said-truly",
+      "width": "desktop",
+      "says": "a list from a file is said to come from that file and never as typed in, staff who may not open the software are told nothing of it, and where no PDF can be read one line says so with what to send instead",
+      "pass": true,
+      "seconds": 21.8,
+      "checks": [
+        {
+          "what": "what it works with names the file",
+          "ok": true
+        },
+        {
+          "what": "owner: the file by its name, and nothing said of software they may not open",
+          "ok": true
+        },
+        {
+          "what": "sales: the file by its name, and nothing said of software they may not open",
+          "ok": true
+        },
+        {
+          "what": "manager: the file by its name, and nothing said of software they may not open",
+          "ok": true
+        },
+        {
+          "what": "in a pile, the PDF is said once to be unread",
+          "ok": true
+        },
+        {
+          "what": "by itself, the same, once",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-works-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-works-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-came-owner-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-came-owner-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-came-sales-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-came-sales-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-came-manager-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-came-manager-1440.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-pdf-1280.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-said-truly-desktop-pdf-1440.png"
+      ]
+    },
+    {
+      "id": "app/shape",
+      "width": "desktop",
+      "says": "an owner builds a tool by hand and sees it on their own numbers before keeping it, changes it, and puts the earlier version back",
+      "pass": true,
+      "seconds": 37,
+      "checks": [
+        {
+          "what": "Build offers no tool to put together",
+          "ok": true
+        },
+        {
+          "what": "it is on their own numbers from the first screen",
+          "ok": true
+        },
+        {
+          "what": "a chart is there already",
+          "ok": true
+        },
+        {
+          "what": "three to five examples of their own",
+          "ok": true
+        },
+        {
+          "what": "one tap shows as many as it said",
+          "ok": true
+        },
+        {
+          "what": "a half-made column says what it needs",
+          "ok": true
+        },
+        {
+          "what": "half made, what was shown stays until it is whole again",
+          "ok": true
+        },
+        {
+          "what": "the new column is on their numbers",
+          "ok": true
+        },
+        {
+          "what": "the total is worked out",
+          "ok": true
+        },
+        {
+          "what": "nothing is kept by looking",
+          "ok": true
+        },
+        {
+          "what": "it opens as the tool it was shown as",
+          "ok": true
+        },
+        {
+          "what": "any one of two is said and drawn",
+          "ok": true
+        },
+        {
+          "what": "the change is kept, with the version before behind it",
+          "ok": true
+        },
+        {
+          "what": "put back, it is as it was",
+          "ok": true
+        },
+        {
+          "what": "a supplier's items' sales are added up",
+          "ok": true
+        },
+        {
+          "what": "no ready-made list to start from",
+          "ok": true
+        },
+        {
+          "what": "a copy has a name of its own",
+          "ok": true
+        },
+        {
+          "what": "both are kept",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-about.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-start.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-example.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-made.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-kept.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-or.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-shape-desktop-through.png"
+      ]
+    },
+    {
+      "id": "app/work",
+      "width": "desktop",
+      "says": "an owner gives three late invoices to the office person, who marks one waiting with a note from their own Today; the owner reads it, and a later file with one paid closes it without a tap",
+      "pass": true,
+      "seconds": 22.6,
+      "checks": [
+        {
+          "what": "nothing is theirs yet",
+          "ok": true
+        },
+        {
+          "what": "how many and how much is still open",
+          "ok": true
+        },
+        {
+          "what": "a save with nothing ticked says so",
+          "ok": true
+        },
+        {
+          "what": "the three are on the office person's own Today",
+          "ok": true
+        },
+        {
+          "what": "a row changed elsewhere says so, and the note is still in its box",
+          "ok": true
+        },
+        {
+          "what": "it says waiting, with the note kept",
+          "ok": true
+        },
+        {
+          "what": "the owner's Today says who has them, and the note",
+          "ok": true
+        },
+        {
+          "what": "the owner's Today says it closed by itself",
+          "ok": true
+        },
+        {
+          "what": "one fewer is open, by that invoice's dollars",
+          "ok": true
+        },
+        {
+          "what": "the list keeps what happened to it",
+          "ok": true
+        },
+        {
+          "what": "the office person is told, and has two left",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-ticked.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-given.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-office-today.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-office-waiting.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-owner-today.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-owner-closed.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-list-closed.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-work-desktop-office-after.png"
+      ]
+    },
+    {
+      "id": "app/worked-software",
+      "width": "desktop",
+      "says": "an owner moves a job on from Today, in a piece of software they have on, takes it back, and finishes it",
+      "pass": true,
+      "seconds": 17.6,
+      "checks": [
+        {
+          "what": "the jobs that need somebody are in its folder",
+          "ok": true
+        },
+        {
+          "what": "one that will end late says so, and not that its day is gone",
+          "ok": true
+        },
+        {
+          "what": "one whose day is gone says that",
+          "ok": true
+        },
+        {
+          "what": "one press moves it on",
+          "ok": true
+        },
+        {
+          "what": "finished, it no longer counts as needing somebody",
+          "ok": true
+        },
+        {
+          "what": "and the software itself has it as done",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/app-worked-software-desktop-moved-on.png"
+      ]
+    },
+    {
+      "id": "book/long-words",
+      "width": "desktop",
+      "says": "a long link pasted as an answer does not push the times off the screen",
+      "pass": true,
+      "seconds": 3.6,
+      "checks": [
+        {
+          "what": "times are offered",
+          "ok": true
+        },
+        {
+          "what": "their words stay inside the page",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/book-long-words-desktop-times.png"
+      ]
+    },
+    {
+      "id": "book/long-words",
+      "width": "phone",
+      "says": "a long link pasted as an answer does not push the times off the screen",
+      "pass": true,
+      "seconds": 1,
+      "checks": [
+        {
+          "what": "times are offered",
+          "ok": true
+        },
+        {
+          "what": "their words stay inside the page",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/book-long-words-phone-times.png"
+      ]
+    },
+    {
+      "id": "site/page-argo",
+      "width": "desktop",
+      "says": "/argo opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 3.8,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-argo-desktop-top.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-argo-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-argo",
+      "width": "phone",
+      "says": "/argo opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 4.3,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-argo-phone-top.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-argo-phone-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-privacy",
+      "width": "desktop",
+      "says": "/privacy opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 4.9,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-privacy-desktop-top.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-privacy-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-privacy",
+      "width": "phone",
+      "says": "/privacy opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 6.9,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-privacy-phone-top.png",
+        ".cache/verify/2027-01-02T01-53-39-575Z/site-page-privacy-phone-whole.png"
+      ]
+    }
+  ]
+}
