@@ -846,7 +846,9 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ak .ws-table :is(th, td) { white-space: normal; vertical-align: baseline; }
 .ak .ws-table a { color: var(--blue-ink); }
 .ak-more { margin: 0; padding: var(--s-2) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-12); color: var(--ink-3); }
-.ak-figs { margin: 0; padding: 0 var(--s-4) var(--s-4); }
+/* each figure takes the room its words need, on the card's own white: no slab behind them, and none stretched to fill the row */
+.ak-figs { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-6); margin: 0; padding: 0 var(--s-4) var(--s-4); background: none; border: 0; border-radius: 0; }
+.ak-figs .ws-figure { padding: 0; background: none; }
 .ak-how { padding: var(--s-3) var(--s-4); border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-3); }
 .ak-how p { margin: 0; }
 .ak-how p + p { margin-top: 2px; }
@@ -3665,7 +3667,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-same { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: var(--s-4); }
 .md-same select { width: 100%; min-width: 0; min-height: 32px; padding: 0 var(--s-2); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
 .md-list { margin: 0; padding: 0; list-style: none; }
-.md-list li { display: grid; grid-template-columns: minmax(160px, 1fr) 3fr auto; gap: var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--rule); font-size: var(--t-14); }
+.md-list li { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) 9rem; gap: var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--rule); font-size: var(--t-14); }
 .md-list a { color: var(--ink); font-weight: var(--strong); }
 .md-list b { font-weight: 500; color: var(--ink-3); }
 /* A piece on paper (assets/made-paper.js): there only while the browser prints, and then the only thing on the page. Breaks fall between rows.

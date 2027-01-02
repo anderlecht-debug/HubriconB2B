@@ -882,6 +882,16 @@ await context.setOffline(true);
       await context.setOffline(false);
       await page.click("[data-gap-form] button[type=submit]");
       await page.waitForFunction((w) => document.querySelector("#app").innerText.includes(w), words);
+      // the same words said again, from either place that has the box: what was asked opens, and nothing is left waiting
+      for (const at of ["#built", "#business"]) {
+        await page.goto(`${url}/${at}`, { waitUntil: "load" }); await page.reload({ waitUntil: "load" });
+        const box = page.locator("[data-gap-words]").first(); if (!(await box.waitFor({ timeout: 5000 }).then(() => true, () => false))) { check(`the box is on ${at}`, false, "not there"); continue; }
+        await box.fill(words); await box.locator("xpath=ancestor::form").locator("button[type=submit]").click(); await page.waitForTimeout(1200);
+        const stuck = await page.locator("button", { hasText: "One moment" }).count(), busy = await page.locator("[data-gap-form] button[type=submit]:disabled").count();
+        check(`said again from ${at}, no button is left waiting`, !stuck && !busy, `${stuck} waiting, ${busy} off`);
+        check(`said again from ${at}, the one asked already is what shows`, (await page.locator("#app").innerText()).includes(words) || (await page.locator("dialog[open], [role=dialog]").count()) > 0, (await page.locator("#app").innerText()).slice(0, 300));
+        await shot(`again-${at.slice(1)}`); await page.keyboard.press("Escape");
+      }
     },
     allow: [/ERR_INTERNET_DISCONNECTED/],
   },

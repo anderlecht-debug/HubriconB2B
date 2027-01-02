@@ -1083,7 +1083,7 @@ document.addEventListener("submit", async (e) => {
   if (status === 401) return showSignin();
   // the page may have been drawn again while this was on its way: the words sent are cleared from the box that is there now
   const now = $("[data-gap-words]");
-  if (status === 200) { halfSaid.clear(); box.value = ""; if (now && now.value.trim() === words) now.value = ""; view = data.view; intro.did("gap"); if (landOn(data.open)) return; draw(); if (data.give) llm.give(data.give); }
+  if (status === 200) { halfSaid.clear(); box.value = ""; if (now && now.value.trim() === words) now.value = ""; if (data.view) view = data.view; button.disabled = false; button.textContent = label; intro.did("gap"); if (landOn(data.open)) return; draw();   /* one said before brings no new view: where it is opens */ if (data.give) llm.give(data.give); }
   else { button.disabled = false; button.textContent = label; if (landOn(data.open)) return; if (data.give) return llm.give(data.give); }   // said before: where it is opens
   // the room was drawn again on a yes, so what was said goes in the new box's line; on a no the words stay to be mended
   const said = $("[data-gap-said]");
