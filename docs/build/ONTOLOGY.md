@@ -416,6 +416,9 @@ again on the server.
   names the file. A name several customers share is said to be several, and each is shown.
 - **"This month" is by today's date; "the last 90 days" counts back from the last day in the files**, and the answer
   prints the dates it used.
+- **A list their software keeps is read from the software** (`lib/built/live_lists.js`). Where a piece that is on keeps one of their lists, the
+  question, its count and the questions offered read the software's own lines, as that person may see them, by the same words, and the answer
+  opens the software. Somebody who can't open it, and two lists one piece took in, get no figure: it says where the list is kept now.
 - **Roles.** It reads the map already cut to the person's role (`docs/build/ACCESS.md`), so a figure they may not see is
   not in the answer, its order, or the questions offered. Keeping one is the owner's.
 
@@ -737,14 +740,17 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   became. "9 files in" counts these, and "What came in" lists them.
 - **Taken out, and put back** (`lib/files_out.js`). The owner may take out any file, a manager only what they sent themselves, refused on the
   server too. A file sent before 2026-12-30 says nobody's name, so it is the owner's. The question before the press says how many files go,
-  what stops showing, and that software and what was typed into it stay. What goes is kept squeezed in `setup.files_out` before a line leaves,
+  what stops showing, what becomes of a list that was there before them, and that software and what was typed into it stay. What goes is kept squeezed in `setup.files_out` before a line leaves,
   with who and when: Undo stands beside it at once, and "Put them back" later, over the map for a week and on "What came in" for as long as it is
   kept (the last 12 times, up to 8 million letters in all, the newest always) [count]. Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
   Software that is on stays in Hubris meanwhile and says it has no invoices to read.
 - **Which list is the newest.** Software that brought a sheet in keeps its own copy, so the sheet's list on the map goes old. Where 8 in 10 of
-  a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
-  keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
-  and the connector still read both.
+  a list's names are in a kind a piece keeps, or the piece was filled from that very list (`copiesOf` in `lib/built/held.js`), that list and each
+  thing on it say which piece keeps them now and open it, and the map has one line for all of them, however many are on. A newer file of such a
+  list lands on the map and not in the software (`lib/built/newer_file.js`): until the owner brings it in, the map (one more line), the list, the thing and the
+  software say when it came, from whom, and how many lines are new and changed there, with the press that shows it in the software line by line. Then the
+  list is never called the older one. A file that changes nothing there is passed over in silence. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. A question
+  is answered from the software's lines ("Asking a question"); what the search finds by name, and the connector, still show both.
 - **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
   kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.
   Terms that are no count of days from the invoice ("15th of next month") and two lines that disagree are left empty.
