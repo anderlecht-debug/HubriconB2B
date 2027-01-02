@@ -14,7 +14,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { chromium } from "playwright-core";
+import { openBrowser } from "../verify/verify.mjs";
 import { assistant } from "../trial/connector.mjs";
 import { appWorld } from "../verify/world.mjs";
 import { JOB_BOARD } from "./job_board.mjs";
@@ -26,7 +26,7 @@ rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true 
 
 const world = await appWorld({ fresh: true, builder: true, today: TODAY, business: BUSINESS, owner: OWNER });
 // the browser itself is set to 1.5, as on a sharp screen: a zoom put on by the tool instead lays the software's own closed frame out a third too small
-const browser = await chromium.launch({ ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" }), args: ["--force-device-scale-factor=1.5", "--window-size=1280,800", "--hide-scrollbars"] });
+const browser = await openBrowser({ args: ["--force-device-scale-factor=1.5", "--window-size=1280,800", "--hide-scrollbars"] });
 const page = await (await browser.newContext({ viewport: null })).newPage(), wrong = [];
 page.on("pageerror", (e) => wrong.push(e.message)); page.setDefaultTimeout(20000);
 { // the window's own bar takes some of its height, and where it is rounded up a pixel more is left, which is cut off the film
