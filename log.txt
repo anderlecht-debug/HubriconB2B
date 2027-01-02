@@ -1,0 +1,26 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-hermes site/page-book book/small-shop app/build-waits app/fill-in-many app/gap-again app/memory app/this-week app/shelf app/pages app/click-build app/boards-first app/build-labels app/file-cut app/own-software-reminders app/sent-and-made app/staff-start
+
+PASS site/page-book at desktop (6 checks, 4.4 s)
+PASS site/page-hermes at phone (6 checks, 6 s)
+PASS site/page-hermes at desktop (6 checks, 6 s)
+PASS site/page-book at phone (6 checks, 2.5 s)
+PASS book/small-shop at desktop (2 checks, 4.7 s)
+PASS book/small-shop at phone (2 checks, 7.2 s)
+PASS app/build-waits at desktop (5 checks, 16 s)
+PASS app/gap-again at desktop (4 checks, 15.7 s)
+PASS app/fill-in-many at desktop (5 checks, 26.9 s)
+PASS app/memory at desktop (4 checks, 17.2 s)
+PASS app/shelf at desktop (8 checks, 25.1 s)
+     from its first call to the gap handed over: 0.8 s; Build it to connected: 5 presses of ours, one of them a copy
+PASS app/boards-first at desktop (24 checks, 12.2 s)
+PASS app/click-build at desktop (25 checks, 33.5 s)
+PASS app/pages at desktop (23 checks, 44.8 s)
+PASS app/build-labels at desktop (7 checks, 29.1 s)
+PASS app/own-software-reminders at desktop (39 checks, 24.2 s)
+PASS app/file-cut at desktop (4 checks, 35.6 s)
+PASS app/sent-and-made at desktop (8 checks, 13.9 s)
+PASS app/staff-start at desktop (11 checks, 14.8 s)
+PASS app/this-week at desktop (13 checks, 8 s)
+20 of 20 passed. Pictures and result.json: .cache/verify/2027-01-02T01-53-46-791Z
