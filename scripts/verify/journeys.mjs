@@ -1386,6 +1386,11 @@ await context.setOffline(true);
       check("every empty property can be read", (await seen(empty)) === (await page.locator(empty).count()), `${await seen(empty)} of ${await page.locator(empty).count()}`);
       check("and every file line", (await seen(lines)) > 0 && (await seen(lines)) === (await page.locator(lines).count()), `${await seen(lines)} of ${await page.locator(lines).count()}`);
       await shot("opened", { fullPage: true });
+      await page.goto(`${url}/#business?files=1`); await page.locator(".om-files-v .om-node").first().waitFor();
+      const shut = page.locator('.om-files-v .om-node:not([aria-current]):has(.om-file)').first(), its = (await shut.getAttribute("aria-label")).replace(/, [\d,]+ lines?$/, ""); await shut.click();
+      await page.waitForFunction((n) => document.querySelector(".om-lines-of h2")?.textContent === n, its, { timeout: 4000 }).catch(() => {});
+      check("a file pressed on the drawing opens its lines under it", await page.locator(".om-lines-of h2").innerText() === its, its);
+      await shot("files");
     },
   },
   {

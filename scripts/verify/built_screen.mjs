@@ -640,6 +640,17 @@ document.querySelector("#acts").replaceChildren(kit.button("Add the list", async
   await s.close();
 });
 
+test("a board wider than its window says which columns are past its edge, goes there at a press, and stays there when a card is moved and it is drawn again", async () => {
+  const stages = ["Here", "Cut", "Sewn", "Dyed", "Pressed", "Checked", "Packed", "Loaded", "Paid", "Gone"], { s } = await overParcels(`
+const stages = ${JSON.stringify(stages)}, at = {}; let rows = []; const draw = () => kit.board("#board", { rows: rows.map((r) => ({ ...r, where: at[r.code] ?? "Loaded" })), step: "where", steps: stages, card: (r) => ({ title: r.code }), onMove: (r, to) => { at[r.code] = to; draw(); } });
+({ rows } = await hub.read({ kind: "parcel_w", sort: "code" })); draw();`, ["P-1", "P-2"], "parcel_w");
+  await s.sees(/P-1/); const past = s.frame.locator(".k-past:visible"), from = () => s.frame.locator(".k-board").evaluate((b) => b.scrollLeft), box = (l) => l.boundingBox();
+  assert.match((await past.allInnerTexts()).join("|"), /^\S+.* and \d more to the right$/); await past.last().click(); assert.ok(await s.until(async () => /to the left/.test((await past.allInnerTexts()).join("|")) && !/to the right/.test((await past.allInnerTexts()).join("|"))), (await past.allInnerTexts()).join("|"));
+  await wait(400); const was = await from(), card = await box(s.frame.locator(".k-card", { hasText: "P-1" })), to = await box(s.frame.locator('.k-col[data-step="Gone"]')); assert.ok(was > 100);
+  await s.p.mouse.move(card.x + 30, card.y + 10); await s.p.mouse.down(); await s.p.mouse.move(card.x + 60, card.y + 20, { steps: 4 }); await s.p.mouse.move(to.x + 60, to.y + 40, { steps: 8 }); await s.p.mouse.up();
+  assert.ok(await s.until(async () => (await s.frame.locator('.k-col[data-step="Gone"] .k-card').count()) === 1)); await wait(200); assert.ok(Math.abs(await from() - was) < 3, `${was} became ${await from()}`); await s.close();
+});
+
 test("one press covers what follows it closely, and code can't stretch it, make one up, or pass its own work off as typed", async () => {
   const { s, told } = await overParcels(`
 const add = (code, n = 1) => hub.save([{ do: "add", kind: "parcel_p", values: { code, step: "Here", n } }]).catch(() => {}), wait = (ms) => new Promise((r) => setTimeout(r, ms)); let on = true;

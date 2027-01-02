@@ -28,6 +28,11 @@ main > * + *, .k-stack > * + * { margin-top: var(--s-4); }
 .k-none { padding: var(--s-5) 0; color: var(--ink-3); }
 .k-n { margin-left: var(--s-2); color: var(--ink-3); font-weight: 400; }
 .k-board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(190px, 1fr); gap: var(--s-3); overflow-x: auto; padding-bottom: var(--s-2); }
+.k-pasts { display: flex; justify-content: space-between; gap: var(--s-3); padding-bottom: var(--s-2); }
+.k-pasts[hidden], .k-past[hidden] { display: none; }
+.k-past { padding: 0; border: 0; background: none; color: var(--ws-blue-ink); font: inherit; font-size: var(--t-14); cursor: pointer; }
+.k-past:last-child { margin-left: auto; }
+.k-past:hover { text-decoration: underline; }
 .k-col { min-width: 0; background: var(--paper); border-radius: 3px; padding: var(--s-3); }
 .k-col.is-over, .k-slot.is-over { box-shadow: inset 0 0 0 2px var(--blue); }
 .k-col-h { padding-bottom: var(--s-2); }

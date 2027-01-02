@@ -57,14 +57,31 @@ function cardOf(row, what, { onOpen, moves = null, grab = null }) {
 const takes = (el, drop) => { el.addEventListener("dragover", (e) => { e.preventDefault(); el.classList.add("is-over"); }); el.addEventListener("dragleave", (e) => { if (!el.contains(e.relatedTarget)) el.classList.remove("is-over"); }); el.addEventListener("drop", (e) => { e.preventDefault(); el.classList.remove("is-over"); drop(); }); return el; };
 const pick = (label, options, value, onPick) => h("select", { class: "k-move", "aria-label": label, onChange: (e) => onPick(e.target.value, e.target) }, options.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; const x = h("option", { value: v }, t); x.selected = v === value; return x; }));
 
+/** Where each board was left: a piece draws it again after every change, and what was moved stays in sight. By its columns, since the piece makes its place anew. */
+const LEFT = new Map();
+/** What a board wider than its window says: how many columns are past each edge, and a press that goes there. */
+function edges(box) {
+  const cols = [...box.children], past = { left: h("button", { type: "button", class: "k-past", onClick: () => turn(-1) }), right: h("button", { type: "button", class: "k-past", onClick: () => turn(1) }) };
+  const bar = h("div", { class: "k-pasts k-no-paper", hidden: true }, past.left, past.right), key = cols.map((c) => c.dataset.step).join("|");
+  const turn = (way) => box.scrollBy({ left: way * Math.max(200, box.clientWidth - 200), behavior: "smooth" });
+  const say = () => {
+    const from = box.scrollLeft, to = from + box.clientWidth, off = (f) => cols.filter(f).map((c) => c.dataset.step), before = off((c) => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 < from), after = off((c) => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 > to);
+    for (const [b, names, words] of [[past.left, before, "to the left"], [past.right, after, "to the right"]]) { b.hidden = !names.length; b.textContent = names.length ? `${names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(" and ")} ${words}` : ""; }
+    bar.hidden = !before.length && !after.length;
+  };
+  box.addEventListener("scroll", () => { LEFT.set(key, box.scrollLeft); say(); }, { passive: true });
+  new ResizeObserver(() => { if (LEFT.has(key) && box.scrollLeft !== LEFT.get(key)) box.scrollLeft = LEFT.get(key); say(); }).observe(box);
+  return bar;
+}
 /** Columns of cards, moved from one to the next by dragging or with the pick on each. */
 function board(el, { rows, step, steps, card, onMove, onOpen, empty }) {
   let held = null;
-  at(el).replaceChildren(h("div", { class: "k-board" }, steps.map((name) => {
+  const box = h("div", { class: "k-board" }, steps.map((name) => {
     const mine = rows.filter((r) => (r[step] ?? steps[0]) === name);
-    return takes(h("section", { class: "k-col" }, h("h3", { class: "k-col-h" }, name, h("span", { class: "k-n" }, mine.length)), h("div", { class: "k-col-in" },
+    return takes(h("section", { class: "k-col", "data-step": name }, h("h3", { class: "k-col-h" }, name, h("span", { class: "k-n" }, mine.length)), h("div", { class: "k-col-in" },
       mine.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null, moves: onMove ? pick(`Move ${card(r)?.title ?? "this"} to`, steps, name, (to, box) => guard(onMove, () => { box.value = name; })(r, to)) : null })), mine.length ? null : h("p", { class: "k-col-0" }, empty ?? "Nothing here"))), () => { if (held && onMove && held[step] !== name) guard(onMove)(held, name); held = null; });
-  })));
+  }));
+  at(el).replaceChildren(edges(box), box);
 }
 /** closed, of a plan or a month: a list of days, or a function that says of one. */
 const isShut = (closed, d, l) => Boolean(typeof closed === "function" ? closed(d, l) : closed.includes(d));

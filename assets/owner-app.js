@@ -1655,14 +1655,14 @@ function pickBox(kind, { look = true } = {}) {
   if (panel && look) panel.scrollIntoView({ block: "nearest", behavior: "instant" });
 }
 document.addEventListener("click", (e) => {
-  const t = e.target, box = t.closest?.(".om-node"), go = t.closest?.("[data-pick-go]"), gap = t.closest?.("[data-pick-gap]");
+  const t = e.target, box = t.closest?.(".om-node[data-k]"), go = t.closest?.("[data-pick-go]"), gap = t.closest?.("[data-pick-gap]");
   if (box && !e.metaKey && !e.ctrlKey && !e.shiftKey && box.dataset.k !== picked) { e.preventDefault(); pickBox(box.dataset.k); }
   else if (go) { pickBox(go.dataset.pickGo); $(`.om-node[data-k="${CSS.escape(go.dataset.pickGo)}"]`)?.focus({ preventScroll: true }); }
   else if (gap) {
     const row = $(`[data-gap-row="${CSS.escape(gap.dataset.pickGap)}"]`), more = row?.closest("details"); if (more) more.open = true;
     if (row?.closest(".om-next")) pickBox(null);   // what is missing stands under the panel there
     row?.scrollIntoView({ block: "center" }); row?.querySelector("[data-gap-build], .op-un-b a")?.focus({ preventScroll: true });
-  } else if (picked && (t.closest?.("[data-pick-close]") || (t.closest?.(".om-graph-w") && !box))) { const was = picked; pickBox(null); if (t.closest("[data-pick-close]")) $(`.om-node[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true }); }
+  } else if (picked && (t.closest?.("[data-pick-close]") || (t.closest?.(".om-graph-w") && !t.closest(".om-node")))) { const was = picked; pickBox(null); if (t.closest("[data-pick-close]")) $(`.om-node[data-k="${CSS.escape(was)}"]`)?.focus({ preventScroll: true }); }
 });
 /** The drawing nearer, farther, or whole again in the window it has. */
 document.addEventListener("click", (e) => {
