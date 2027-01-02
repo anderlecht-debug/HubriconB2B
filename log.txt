@@ -1,0 +1,24 @@
+
+> test:engine
+> cd engine && OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 uv run pytest -q -n auto --dist worksteal
+
+warning: `VIRTUAL_ENV=/home/runner/work/HubriconB2B/HubriconB2B/.venv` does not match the project environment path `.venv` and will be ignored
+  hint: Use `--active` to target the active environment instead
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+   Building hubricon-engine @ file:///home/runner/work/HubriconB2B/HubriconB2B/engine
+Downloading cryptography (4.5MiB)
+Downloading pygments (1.2MiB)
+Downloading pydantic-core (2.0MiB)
+ Downloaded pygments
+ Downloaded pydantic-core
+ Downloaded cryptography
+      Built hubricon-engine @ file:///home/runner/work/HubriconB2B/HubriconB2B/engine
+Installed 39 packages in 17ms
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 38%]
+........................................................................ [ 76%]
+.............................................                            [100%]
+189 passed in 3.14s
