@@ -215,7 +215,7 @@
 .ws-scroll { max-height: max(30rem, calc(100vh - 17rem)); overflow: auto; }
 /* a table with more of it past the edge shows its bar without being touched: a Mac hides it, and then a column cut at the side looks like the end */
 /* and a shade along the edge there is more past, which goes as the last of it comes in: seen where no bar is drawn */
-.ws-card .ws-scroll { background: linear-gradient(var(--paper-3) 40%, transparent) top / 100% 32px no-repeat local, linear-gradient(transparent, var(--paper-3) 60%) bottom / 100% 32px no-repeat local, linear-gradient(to right, transparent, var(--paper-3) 60%) right / 32px 100% no-repeat local, linear-gradient(transparent, rgb(10 14 23 / 0.16)) bottom / 100% 12px no-repeat scroll, linear-gradient(to right, transparent, rgb(10 14 23 / 0.16)) right / 12px 100% no-repeat scroll; }
+.ws-card .ws-scroll { background: linear-gradient(var(--paper-3) 40%, transparent) top / 100% 32px no-repeat local, linear-gradient(transparent, var(--paper-3) 60%) bottom / 100% 32px no-repeat local, linear-gradient(to right, transparent, var(--paper-3) 60%) right / 32px 100% no-repeat local, linear-gradient(transparent, color-mix(in srgb, var(--ink) 16%, transparent)) bottom / 100% 12px no-repeat scroll, linear-gradient(to right, transparent, color-mix(in srgb, var(--ink) 16%, transparent)) right / 12px 100% no-repeat scroll; }
 .ws-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
 .ws-scroll::-webkit-scrollbar-track { background: var(--paper); }
 .ws-scroll::-webkit-scrollbar-thumb { background: var(--ink-4); border: 2px solid var(--paper); border-radius: 5px; }
@@ -505,11 +505,12 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ob-full .om-side > :last-child { border-bottom: 0; }
 .ob-full .om-side .ws-label { padding: 5px var(--s-3) var(--s-2); }
 .ob-full .om-side ul { margin: 0; }
-.ow-app .ob-full .om-side li > a { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 9px; height: 30px; box-sizing: border-box; margin: 1px 0; padding: 0 var(--s-3); border-radius: 2px; color: var(--ink); text-decoration: none; }
+.ow-app .ob-full .om-side li > a { grid-template-columns: 16px minmax(0, 1fr) auto; gap: 9px; min-height: 30px; box-sizing: border-box; margin: 1px 0; padding: 3px var(--s-3); line-height: 18px; border-radius: 2px; color: var(--ink); text-decoration: none; }
 .ow-app .ob-full .om-side li > a[aria-current] { color: var(--blue-ink); }
 .om-side li .ic { color: var(--ws-ink-3); }
 .om-side a[aria-current] .ic { color: inherit; }
-.om-side-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a long name takes a second line, whole, before it is cut */
+.om-side-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
 .ob-full .om-none > summary { padding: 5px var(--s-3); color: var(--ws-ink-3); }
 .ob-full .om-none li .ws-num { visibility: hidden; }
 .ob-full .om-main { min-height: calc(100vh - 49px); }
@@ -629,7 +630,7 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .has-next .om-graph-w { min-height: 0; } .has-next .om-graph:not(.is-zoomed) { max-height: 100%; }
 .om-next { min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--paper-3); border-left: 1px solid var(--rule); scrollbar-width: thin; }
 .om-next > .ws-card { margin: 0; border: 0; border-radius: 0; } .om-next > .ws-card > .ws-card-h { position: sticky; top: 0; z-index: 1; background: var(--paper-3); }
-.has-next > .om-pick { grid-area: 1 / 2; width: auto; z-index: 2; } .has-next > .om-next { grid-area: 1 / 2; }
+.has-next > .om-pick { grid-area: 1 / 2; width: auto; z-index: 2; } .has-next > .om-next { grid-area: 1 / 2; } .has-next:has(> .om-pick:not([hidden])) > .om-next { visibility: hidden; }
 .ow-app .ow-setup .om-side li > a { color: var(--ink); }
 .om-files-v .om-graph { margin: auto; }
 .om-lines-of { display: flex; flex-direction: column; height: 305px; min-height: 0; background: var(--paper-3); border-top: 1px solid var(--rule); }

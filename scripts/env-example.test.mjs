@@ -19,6 +19,8 @@ const NOT_SETTINGS = new Set(["GITHUB_ACTIONS", "TMPDIR", "HOME", "PATH", "NODE_
   "HUBRICON_TRACE", "HUBRICON_TRACE_TEST", "NODE_OPTIONS",
   // set by scripts/trial/built_on_postgres.test.mjs for its own test processes
   "BUILT_STORE",
+  // how long scripts/verify/built_behind.mjs leaves its window behind another, for a longer look by hand
+  "BEHIND_MINUTES",
   // set by CI's clock job (scripts/fast/shift-clock.mjs)
   "HUBRICON_SHIFT_DAYS",
   // set by GitHub Actions for the hunt (scripts/hunt/issue.mjs)
