@@ -1,0 +1,26 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-careers book/no-room-yet book/empty app/drop-folder-off app/interrupted app/offline-map app/said-loosely app/in-one-box app/board app/sign-out app/click-allow app/boards-business app/today-kept app/first-file-watched app/whose-list app/sheet-one-press app/mouse-faults
+
+PASS site/page-careers at desktop (6 checks, 5.7 s)
+PASS site/page-careers at phone (6 checks, 6.6 s)
+PASS book/empty at desktop (3 checks, 1.3 s)
+PASS book/empty at phone (3 checks, 0.9 s)
+PASS app/drop-folder-off at desktop (3 checks, 5 s)
+PASS book/no-room-yet at desktop (23 checks, 18.5 s)
+PASS book/no-room-yet at phone (23 checks, 17.5 s)
+PASS app/offline-map at desktop (3 checks, 7.2 s)
+PASS app/interrupted at desktop (8 checks, 21.1 s)
+PASS app/said-loosely at desktop (5 checks, 13.4 s)
+(nothing sent) to owner@invented.example: Your Hubricon sign-in code is 249244.
+PASS app/sign-out at desktop (3 checks, 7.4 s)
+PASS app/click-allow at desktop (8 checks, 9 s)
+PASS app/today-kept at desktop (9 checks, 14.4 s)
+PASS app/board at desktop (19 checks, 36 s)
+PASS app/first-file-watched at desktop (3 checks, 7.7 s)
+PASS app/sheet-one-press at desktop (8 checks, 10.3 s)
+PASS app/boards-business at desktop (24 checks, 43.5 s)
+PASS app/whose-list at desktop (12 checks, 27.9 s)
+PASS app/mouse-faults at desktop (40 checks, 68.8 s)
+PASS app/in-one-box at desktop (13 checks, 8.1 s)
+20 of 20 passed. Pictures and result.json: .cache/verify/2027-01-02T01-54-01-704Z

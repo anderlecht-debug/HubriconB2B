@@ -1,0 +1,1 @@
+npm run verify -- site/page-careers book/no-room-yet book/empty app/drop-folder-off app/interrupted app/offline-map app/said-loosely app/in-one-box app/board app/sign-out app/click-allow app/boards-business app/today-kept app/first-file-watched app/whose-list app/sheet-one-press app/mouse-faults 
