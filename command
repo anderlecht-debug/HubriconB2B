@@ -1,0 +1,1 @@
+npm run verify -- site/page-home site/page-hubris book/join-page demo/walk app/drop-folder app/try-on-list app/first-file app/ask app/on-its-way app/jobs-board admin/team-and-practice app/click-nothing-ready app/boards-settings app/today-price app/ai-builds app/team-answer app/even-looks app/two-lists-fit 
