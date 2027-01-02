@@ -1,0 +1,27 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-how-it-works site/page-offer book/changed-elsewhere demo/presenter app/quickbooks app/odd app/stock-count app/map-figures app/paperwork app/staff admin/five-step-call app/pile app/days-lampshade app/today-fits app/own-software app/how-many app/long-names
+
+PASS site/page-offer at desktop (6 checks, 2 s)
+PASS site/page-how-it-works at desktop (6 checks, 2.8 s)
+PASS site/page-how-it-works at phone (6 checks, 3.7 s)
+PASS site/page-offer at phone (6 checks, 2.3 s)
+PASS book/changed-elsewhere at phone (6 checks, 3.9 s)
+PASS book/changed-elsewhere at desktop (6 checks, 9 s)
+PASS demo/presenter at desktop (3 checks, 10.7 s)
+PASS app/stock-count at desktop (3 checks, 10 s)
+PASS app/quickbooks at desktop (8 checks, 31.2 s)
+PASS app/odd at desktop (10 checks, 33.9 s)
+PASS app/map-figures at desktop (9 checks, 26.2 s)
+PASS admin/five-step-call at desktop (32 checks, 20 s)
+PASS admin/five-step-call at phone (32 checks, 21 s)
+     twelve files, from the drop to the map, with two looks at the reading: 4.0 s
+PASS app/days-lampshade at desktop (10 checks, 10.2 s)
+PASS app/staff at desktop (50 checks, 51.3 s)
+PASS app/pile at desktop (15 checks, 33.1 s)
+PASS app/how-many at desktop (5 checks, 17.1 s)
+PASS app/today-fits at desktop (35 checks, 37.7 s)
+PASS app/long-names at desktop (6 checks, 9.9 s)
+PASS app/own-software at desktop (30 checks, 39.9 s)
+PASS app/paperwork at desktop (20 checks, 11.2 s)
+21 of 21 passed. Pictures and result.json: .cache/verify/2027-01-02T07-52-37-499Z
