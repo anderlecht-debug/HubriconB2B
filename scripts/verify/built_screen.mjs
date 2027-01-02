@@ -453,7 +453,7 @@ test("a version that breaks once it is on says so and gives the last one back; a
   assert.ok(await s.until(async () => { const t = await s.text(); return /Seen by owner/.test(t) && !/Second one/.test(t); }), await s.text());
   // another piece reads its trucks; then it is taken out
   const reader = await write({ name: "How many", does: "Counts our trucks.", reads: { lorry_bad: ["truck"] }, open_to: [] }, { "index.html": "<main><p id=n></p></main>", "app.js": 'document.querySelector("#n").textContent = "Trucks: " + (await hub.read({ kind: "lorry_bad" })).total;' }), r = await screen(reader.pid);
-  await r.sees(/Trucks: 0/); await turnOn(r); await s.p.locator("[data-made]").getByRole("button", { name: "Take it out" }).click(); assert.ok(await s.until(async () => /taken out/.test(await s.around())), await s.around());
+  await r.sees(/Trucks: 0/); await turnOn(r); await s.p.locator("[data-made]").getByRole("button", { name: "Take it out" }).click(); await s.p.locator(".md-ask").getByRole("button", { name: "Take it out anyway" }).click(); assert.ok(await s.until(async () => /taken out/.test(await s.around())), await s.around());
   await r.p.reload(); assert.ok(await r.until(async () => /Lorry bad is no longer on your map\.\s+What stands on it may be empty or wrong until it is back\./.test(await r.around())), await r.around()); await s.close(); await r.close();
 });
 
@@ -657,7 +657,7 @@ test("a card opens wherever it is pressed, and no word on a plan breaks when a s
   const jobs = `["Greenhollow Landscaping", "Township of Marlow", "Oakline Builders", "Environmental Services", "City of Dunmore Parks", "Amelanchier Autumn", "Platanus Bloodgood"].map((who, i) => ({ key: "k" + i, who, truck: i % 2 ? "F-650" : "Flatbed", day: "2026-06-0" + (i + 1) }))`;
   const { s } = await overParcels(`
 const rows = ${jobs}, open = (r) => kit.open({ title: "Order of " + r.who, fill: (el) => kit.form(el, { fields: [{ id: "who", label: "Customer" }], row: r, onSave: () => {} }) });
-kit.plan("#board", { rows, lanes: ["Flatbed", "F-650"], lane: "truck", day: "day", from: "2026-06-01", days: 7, today: "2026-06-02", onOpen: open, onMove: () => {}, onAdd: () => {}, card: (r) => ({ title: r.who, lines: ["12 pieces, Brilliance"], tag: "To dig" }) });`, ["P-1"], "parcel_w");
+kit.plan("#board", { rows, lanes: ["Flatbed", "F-650"], lane: "truck", day: "day", from: "2026-06-01", days: 7, today: "2026-06-02", onOpen: open, onMove: () => {}, onAdd: () => {}, card: (r) => ({ title: r.who, lines: ["12 pieces, Brilliance"], tag: "To dig" }) });`, ["P-1"], "parcel_plan");
   await s.p.setViewportSize({ width: 1280, height: 800 }); await s.sees(/Greenhollow/);
   const broken = () => s.frame.locator(".k-card-t, .k-card-l").evaluateAll((all) => all.flatMap((e) => { const t = e.firstChild, out = []; for (const m of t.data.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (r.getClientRects().length > 1 || r.getBoundingClientRect().right > e.closest(".k-card").getBoundingClientRect().right) out.push(m[0]); } return out; }));
   assert.deepEqual(await broken(), []);

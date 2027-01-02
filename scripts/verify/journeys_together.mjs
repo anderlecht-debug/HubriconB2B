@@ -100,7 +100,7 @@ export const TOGETHER = [
       // a customer who came in on this week's file: back to its line there, and on to all that file changed
       await page.goto(`${url}/#home`, { waitUntil: "load" });
       await toFolder(page, "since");
-      await page.locator("a", { hasText: PLANTED.customer }).first().click();
+      await page.locator("a:visible", { hasText: PLANTED.customer }).first().click();
       await page.locator('a[href*="trail=1"]').first().click();
       await page.locator(".mv-lines tbody tr").first().waitFor();
       check("the new customer stands on a line of this week's file", (await page.locator(".mv-lines tbody").innerText()).includes(FILE), await page.locator(".mv-lines").innerText());

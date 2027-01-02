@@ -426,7 +426,7 @@ document.addEventListener("click", async (e) => {
 });
 // a row of a list opens from anywhere on it, as its name does
 document.addEventListener("click", (e) => {
-  const tr = e.target.closest?.(".om-rows tbody tr"); if (!tr || e.target.closest("a, button, input, select, textarea, label, summary, form") || String(getSelection())) return;
+  const tr = e.target.closest?.(".om-rows tbody tr"); if (!tr || e.target.closest("a, button, input, select, textarea, label, summary, form") || String(window.getSelection())) return;
   tr.querySelector("th a[href]")?.click();
 });
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
