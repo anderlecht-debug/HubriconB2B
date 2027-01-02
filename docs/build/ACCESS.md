@@ -75,6 +75,9 @@ changed in size, never in sign: whether a line is a credit or free decides what 
 
 - **On the server, before a screen is drawn.** `veil` (`lib/access.js`) wraps the map and empties what the person may not
   see, so it never reaches their browser. Screens say "Hidden for your role", never that there is no value.
+- **A search that finds nothing** says "Nothing you can see here matches" to anyone who isn't shown all of it, and that some
+  lists are hidden for their role, or kept in software that isn't open to them (`unseenIn`, `lib/ontology_search.js`). The words
+  never turn on whether the name is there, on which list, or how many.
 - **Every dollar and percent is marked** a cost, a price or open in `NEEDS`. A margin needs both, because a price and a
   margin give the cost away. One nobody has marked is hidden from anyone who does not see both, and a test fails until
   it is marked. Whoever adds a property to `lib/ontology.js` marks it there.
