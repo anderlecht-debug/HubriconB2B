@@ -748,7 +748,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   which lines aren't in it and which boxes are empty in it. A log cut to its last months (its first days alone are gone) keeps those days, and the boxes emptied in the lines it has are
   emptied; where only its very oldest line is gone, of ten or more, and its name says no such cut, that line was deleted and comes off. What was typed in, changed here since, put back by hand or brought by another file is never taken off. Two lines by one name (two on one
   order and day) are told apart by what their boxes say and not by which stands first (`twins`), and where a line that stays is much like a new one, that is said. Capitals and spaces alone are no
-  change, and a box that couldn't be read leaves what was there, and is said. Sent by somebody who may not take the list's lines out (`ownersAlone`, `docs/build/ACCESS.md`),
+  change, and a box that couldn't be read leaves what was there, and is said. A box that says a time beside its day ("4/9/26 7:40 PM") is a day, which sorts, counts and filters as one, and keeps its time
+  beside it (`_wrote`, `lib/day_time.js`): it is said on the list, the line, its printed sheet, the download and to their LLM, another time on the same day is a change like any other, and a day typed here since never
+  carries it. Midnight is how a spreadsheet keeps a plain day, so it is no time. Sent by somebody who may not take the list's lines out (`ownersAlone`, `docs/build/ACCESS.md`),
   the same copy adds lines and changes what differs, and nothing else: the lines and boxes it lacks stay, and the card over the map says how many. A newer
   copy is read the way the first one was (`asBefore` in `lib/pile_own.js`): a column that held words keeps its words, though "x", "yes" and "no" alone would pass
   for yes and no, and a word under a column of days or figures is kept beside the empty box as it was written. One press takes
