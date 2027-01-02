@@ -643,7 +643,7 @@ document.querySelector("#acts").replaceChildren(kit.button("Add the list", async
 test("a board wider than its window says which columns are past its edge, goes there at a press, and stays there when a card is moved and it is drawn again", async () => {
   const stages = ["Here", "Cut", "Sewn", "Dyed", "Pressed", "Checked", "Packed", "Loaded", "Paid", "Gone"], { s } = await overParcels(`
 const stages = ${JSON.stringify(stages)}, at = {}; let rows = []; const draw = () => kit.board("#board", { rows: rows.map((r) => ({ ...r, where: at[r.code] ?? "Loaded" })), step: "where", steps: stages, card: (r) => ({ title: r.code }), onMove: (r, to) => { at[r.code] = to; draw(); } });
-({ rows } = await hub.read({ kind: "parcel_w", sort: "code" })); draw();`, ["P-1", "P-2"], "parcel_w");
+({ rows } = await hub.read({ kind: "parcel_e", sort: "code" })); draw();`, ["P-1", "P-2"], "parcel_e");
   await s.sees(/P-1/); const past = s.frame.locator(".k-past:visible"), from = () => s.frame.locator(".k-board").evaluate((b) => b.scrollLeft), box = (l) => l.boundingBox();
   assert.match((await past.allInnerTexts()).join("|"), /^\S+.* and \d more to the right$/); await past.last().click(); assert.ok(await s.until(async () => /to the left/.test((await past.allInnerTexts()).join("|")) && !/to the right/.test((await past.allInnerTexts()).join("|"))), (await past.allInnerTexts()).join("|"));
   await wait(400); const was = await from(), card = await box(s.frame.locator(".k-card", { hasText: "P-1" })), to = await box(s.frame.locator('.k-col[data-step="Gone"]')); assert.ok(was > 100);

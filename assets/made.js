@@ -215,7 +215,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
         !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
-    shutBox(), asksBox(), by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), remindsBox(), goneBox(),
+    shutBox(), asksBox(), by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), remindsBox(), goneBox(), olderBox(),
     parts.one, parts.made, parts.ask, parts.said, parts.sheet?.el, parts.box, parts.today, parts.aside);
     say(after ?? (data.waiting ? `${Llm()} wrote a newer version. It waits for you to try it.` : null), act_); after = act_ = null; cleared();
     const held = flag(data.piece), key = `${data.n}`;
@@ -254,6 +254,8 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     });
     return h("div", { class: "md-warn" }, data.gone ? data.gone.map((g) => h("p", {}, `${g.says} `, g.back ? put(g) : null)) : h("p", {}, `Something this reads is gone: ${list(data.missing)}.`), h("p", {}, "What stands on it may be empty or wrong until it is back."));
   }
+  /** A list it reads that software this person can't open keeps now: its file is what shows, and nobody works from that unaware. */
+  const olderBox = () => (data.older?.length ? h("div", { class: "md-warn" }, data.older.map((x) => h("p", {}, x))) : null);
   const backOffer = () => (data.can?.back && !data.draft ? button("Put the last version back", backAsk) : null);
   function stopped(words) { running?.stop(); running = null; parts.box.replaceChildren(h("p", { class: "md-stopped" }, words)); say("", null); parts.box.append(h("div", { class: "md-acts" }, button("Start it again", () => { flag(data.piece).set(null); parts.box.replaceChildren(); return start(); }), backOffer())); }
   const failed = (what, said) => { post({ do: "failed", piece: data.piece, n: data.n, what, said }).catch(() => {}); };
