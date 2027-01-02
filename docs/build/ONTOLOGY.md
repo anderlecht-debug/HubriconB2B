@@ -749,7 +749,8 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   thing on it say which piece keeps them now and open it, and the map has one line for all of them, however many are on. A newer file of such a
   list lands on the map and not in the software (`lib/built/newer_file.js`): until the owner brings it in, the map (one more line), the list, the thing and the
   software say when it came, from whom, and how many lines are new and changed there, with the press that shows it in the software line by line. Then the
-  list is never called the older one. A file that changes nothing there is passed over in silence. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. A question
+  list is never called the older one. A file that changes nothing there is passed over in silence. A workbook is as many lists as it has tabs that differ: which tabs of a
+  file a list stands on is kept (`tabs` in `setup.pile`), and software that took one of them says nothing of the others (`listOf`). What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. A question
   is answered from the software's lines ("Asking a question"); what the search finds by name, and the connector, still show both.
 - **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
   kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.
