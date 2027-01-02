@@ -745,8 +745,11 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   kept (the last 12 times, up to 8 million letters in all, the newest always) [count]. Put back beside a newer file, both stay and nothing is there twice; a stock count or an unpaid report newer than it stands.
   Software that is on stays in Hubris meanwhile and says it has no invoices to read.
 - **Which list is the newest.** Software that brought a sheet in keeps its own copy, so the sheet's list on the map goes old. Where 8 in 10 of
-  a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
-  keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. A question
+  a list's names are in a kind a piece keeps, or the piece was filled from that very list (`copiesOf` in `lib/built/held.js`), that list and each
+  thing on it say which piece keeps them now and open it, and the map has one line for all of them, however many are on. A newer file of such a
+  list lands on the map and not in the software (`lib/built/newer_file.js`): until the owner brings it in, the map (one more line), the list, the thing and the
+  software say when it came, from whom, and how many lines are new and changed there, with the press that shows it in the software line by line. Then the
+  list is never called the older one. A file that changes nothing there is passed over in silence. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. A question
   is answered from the software's lines ("Asking a question"); what the search finds by name, and the connector, still show both.
 - **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
   kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.

@@ -140,6 +140,11 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const x = d.one; parts.one.replaceChildren(h("section", { class: "ws-card md-one", "aria-label": x.name }, h("header", { class: "ws-card-h" }, h("h2", {}, x.name, h("span", {}, x.of)), button("Close", shut)), x.facts.length ? h("dl", {}, x.facts.map(([k, v]) => h("div", {}, h("dt", {}, k), h("dd", {}, v)))) : h("p", { class: "md-none" }, "Nothing else is filled in on it yet.")));
     parts.one.scrollIntoView({ block: "nearest" }); running?.show(kind, key);
   }
+  /** A newer file of a list, from the press on the map (&bring= in the address): what it would change, line by line, once. */
+  function bring() {
+    const at = root()?.dataset.madeBring; if (!at || !parts.sheet || data.draft || seen) return;
+    delete root().dataset.madeBring; const [kind, list] = at.split("/"); parts.sheet.look({ name: data.sheet.newer?.find((x) => x.list === list)?.file ?? "", list, kind });
+  }
   const ask = (el) => { parts.ask.replaceChildren(el); (el.querySelector(":scope > .md-acts button") ?? el.querySelector(".md-acts button")).focus(); el.scrollIntoView({ block: "nearest" }); };
   /** Always under its name: whose words and sums these are, and what they stand on. Said of the piece by us, so nothing here vouches for it. */
   function by() {
@@ -215,7 +220,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     const held = flag(data.piece), key = `${data.n}`;
     // started and never seen to run: the last time took the page down with it
     if (held.get() === key) stopped("It stopped answering last time, so it wasn't started again."); else await start(as);
-    if (mine === turn) { look(true); one(); }
+    if (mine === turn) { look(true); one(); bring(); }
   }
 
   /** There is something to clear only once something was entered. */

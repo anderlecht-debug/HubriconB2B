@@ -492,6 +492,8 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
 - **A total its lines don't add up to** (`sumsOff` in `lib/built/sheet_lines.js`): the owner is told on the page that takes the sheet and when it is brought in, and their Claude in
   `software_sheets` and `software_check`: "Line 5 says 116 under Hours. The lines above it come to 103.5." Each total is held to the lines since the total before it, since any heading over
   it, and all of them; one that is a count or an average of them, or whose column has a box that can't be read, is let be.
+- **A newer file of a list it keeps** (`lib/built/newer_file.js`). Sent with Add files it lands on the map. The map, the list and the piece say so and open this look on it
+  (`&bring=<its kind>/<list>`): the same lines added and changed, nothing of theirs overwritten unticked, the same press back out. How many it says are the look's own counts.
 - **A list that is on the map already comes in by itself** (`lib/built/from_map.js`, `lib/built/fill.js`). When `software_write` has written a version whose kind has a `sheet` that fits
   one of them, its lines go into the draft down the road above, as if the owner had chosen the file and pressed Add: the same rules, links and counts, the same "came in from", the same press
   that takes it out, the same list at Turn it on. The list the request was about goes first, then the one most of whose headings are named. Two that fit the same are never guessed between: the

@@ -102,8 +102,14 @@ export function sheetBox({ post, data, kept, out }) {
     const { status, data: d } = await send({ do: "sheet_keep", ...asked, seal: one.data.look.seal }); return status === 200 ? kept(d) : said.replaceChildren(d?.say ?? (status === 0 ? UNSURE : LOST));
   };
     return h("section", { class: "md-came" }, h("p", { class: "md-wait" }, h("span", {}, k.lists.length > 1 ? `${n(k.lists.length)} of your lists fit this one, and nothing from them is in yet. Which are your ${k.many}?` : `${k.lists[0].name} is on your map, and nothing from it is in here yet.`)), h("div", { class: "md-acts" }, k.lists.map((l) => button(`Bring in ${n(l.lines)} ${l.lines === 1 ? "line" : "lines"} from ${l.name}`, () => bring(l)))), said); };
+  /** A newer file of a list this was filled from: asked what it would change, and where that is nothing, nothing is said. */
+  const newerOne = (x) => { const s = h("section", { class: "md-came" }), mine = turn; send({ do: "sheet", list: x.list, kind: x.kind }).then(({ status, data: d }) => {
+    if (status !== 200 || mine !== turn || !s.isConnected) return; const l = d.look, moved = new Set([...l.change, ...l.clear].map((c) => c.key)).size; if (!l.asks && !l.add.length && !moved) return;
+    const many = [l.add.length ? `${n(l.add.length)} new` : "", moved ? `${n(moved)} changed` : ""].filter(Boolean).join(" and ");
+    s.replaceChildren(h("p", { class: "md-wait" }, h("span", {}, `${x.file} came in ${daySaid(x.at)}${x.by ? ` from ${x.by}` : ""}, and isn't in here yet${l.asks ? "" : `: ${many}`}.`), button("See it and bring it in", () => look({ name: x.file, list: x.list, kind: x.kind }))));
+  }); return s; };
   /** Closed: a sheet put here that is for this one, and is nowhere yet, says so. */
-  function rest() { held = null; turn += 1; el.replaceChildren(...(data.draft ? S.kept.filter((k) => k.list && k.added) : []).map(came), ...lists.filter((k) => !k.before).map(offer), ...waiting.map((s) => h("p", { class: "md-wait" }, h("span", {}, s.again ? `${s.name} was put here again since it last came in.` : `${s.name} is here, and nothing from it is in yet.`), button("Look at it", () => look({ name: s.name, from: s.id }))))); }
+  function rest() { held = null; turn += 1; el.replaceChildren(...(data.draft ? S.kept.filter((k) => k.list && k.added) : []).map(came), ...lists.filter((k) => !k.before).map(offer), ...(S.newer ?? []).map(newerOne), ...waiting.map((s) => h("p", { class: "md-wait" }, h("span", {}, s.again ? `${s.name} was put here again since it last came in.` : `${s.name} is here, and nothing from it is in yet.`), button("Look at it", () => look({ name: s.name, from: s.id }))))); }
   function shell(title, ...kids) { const s = h("section", { class: "md-sheet", tabindex: "-1", "aria-label": title }, h("h2", {}, title), ...kids); el.replaceChildren(s); return s; }
 
   async function open() {
