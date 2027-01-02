@@ -6,6 +6,7 @@ import { backBox, besideBox, besidePart, cashBox, clearBox, leftBox, onBox, quot
 import { Llm, llm, named, theirLlm } from "/assets/made-llm.js";
 import { handBox, sheetBox } from "/assets/made-sheet.js";
 import { markPaper, saidYes } from "/assets/made-paper.js";
+import { githubRow } from "/assets/own-github.js";
 import { BUILD_IT, giveClaude } from "/lib/built_page.js";
 import { MOST_SAID } from "/lib/said_most.js";
 
@@ -54,7 +55,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     if (!root() || status === 401) return;
     if (status !== 200) return plain("Your software", d?.say ?? LOST);
     if (!d.pieces.length) return plain("Your software", "Nothing has been written yet.", handBox({ post }));
-    plain("Your software", `Written by ${llm()}, on your own business. What stands in quotes is its own description.`, h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ piece: p.id }) }, p.name), h("span", {}, quoted(p.does)), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))));
+    plain("Your software", `Written by ${llm()}, on your own business. What stands in quotes is its own description.`, h("ul", { class: "md-list" }, d.pieces.map((p) => h("li", {}, h("a", { href: hash({ piece: p.id }) }, p.name), h("span", {}, quoted(p.does)), h("b", {}, p.on ? (p.draft ? "On, with a newer version to try" : "On") : p.out ? "Taken out" : "Not on yet")))), d.github ? githubRow({ shown: d.github, h, api, signin }) : null);
   }
 
   // ── its reminders: what each says, who hears it, and when it next goes ──

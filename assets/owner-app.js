@@ -35,6 +35,7 @@ import { mountShelf } from "/assets/shelf.js";
 import { mountPages } from "/assets/pages.js";
 import { mountSoftware } from "/assets/software.js";
 import { mountMade } from "/assets/made.js";
+import { forgetGithub } from "/assets/own-github.js";
 import { mountLlm } from "/assets/your-llm.js";
 import { mountThreePart } from "/assets/three-part.js";
 import { mountRules } from "/assets/rules.js";
@@ -66,9 +67,9 @@ const SIGN_IN_FIRST = "That one needs your sign-in. Sign in with your passkey, o
 let signinSay = "";   // what the server said when a sitting ended
 let pages = null;   // a page being made, or left open on a screen (assets/pages.js)
 let live = null;   // Settings' drop folder and QuickBooks: it forgets everything when anyone signs in or out
-const signin = mountSignIn({ onSignedIn: () => { live?.reset(); sitForget(); signinSay = ""; open(); } });
+const signin = mountSignIn({ onSignedIn: () => { live?.reset(); forgetGithub(); sitForget(); signinSay = ""; open(); } });
 function showSignin(said = signinSay) {
-  live?.reset();
+  live?.reset(); forgetGithub();
   $("#app").innerHTML = "";
   // in a sitting the tree is one press away: signing in is only for what a sitting can't do
   signin.show(said, { back: Boolean(sitLoad()) });

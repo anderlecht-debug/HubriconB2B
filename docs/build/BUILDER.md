@@ -674,3 +674,32 @@ Each may have `where` (conditions as in `today`), `to` (who hears it; the owner 
 - **On paper** Today prints the folder that is open as a list, with its day and why it is there, and none of the screen round it (`assets/owner.css`).
 - **Not here:** looks more often than once a morning (a limit crossed and gone back in between isn't seen), a limit that differs by customer, a total
   under a floor, a rule over the owner's files, and texts.
+
+## 12. Its code in the owner's own GitHub
+
+At the foot of Your software an owner presses Connect GitHub, and the code of every piece that is on is kept in a private repository of their own. A
+version is saved there when it is turned on, or put back. A change made there comes back in with one press, as a draft. Built 2027-01-01 and **off**:
+nothing is offered and `/api/owner` answers 404 unless `OWNER_GITHUB` is exactly `on` and the four settings of our GitHub App are there. What Hagen
+does first is in `HAGEN.md`. `lib/owner_github.js` decides, `lib/github_app.js` is the only file that talks to GitHub, `assets/own-github.js` draws the row.
+
+- **Who.** The owner alone, by their own sign-in and from our own page: no role of theirs, no setup sitting.
+- **There and back.** What they carry is signed with a key made from the app's secret, for that person and that business, and is good for ten minutes. An
+  `installation_id` in an address is read by nobody: it says only that they are back. The page goes on by itself only where this browser went there.
+  Their token is used inside that one request, to see which repositories they may write to and our app is let into, and is then let go.
+- **Which repository.** One private one is taken at once. Of several they pick, and the list they pick from is signed. A public one is refused, and one
+  that is made public later is no longer saved to.
+- **What we keep** is in the business's setup, under `github`: the installation, the repository's number and name, when and by whom, the last save
+  (`at`, `versions`, `url`) and what went wrong since (`wrong`). No secret, and no new table.
+- **What goes there.** A folder for each piece, its name and a short number of its own, so a renamed piece keeps its folder. In it `manifest.json`,
+  `index.html`, `style.css`, `app.js`, `checks.js` and a short README. Never `answers.json`, which holds the owner's request, nothing entered, and no line of
+  their files. What their LLM wrote into the code itself goes with the code: a name in `app.js`, a heading of their sheet or a choice in the manifest.
+- **A save is one commit** on the default branch, and none where nothing changed. It is never forced: a branch that moved is read again, four times at most.
+  Nothing outside our folders is written. The files travel inside the tree and not one by one, since GitHub takes about 80 writes a minute. An
+  empty repository gets its first README through the contents address, as a branch has to be there first.
+- **Nothing of theirs is saved over.** Where a folder holds code that is no version we have, it is left as it is, and the row says to bring the change in.
+- **Turning on never waits on it for long:** five seconds at most, and what went wrong is kept and said on the row. Save now puts it right.
+- **Bring in changes** compares by git's own name for each file, measures before it reads, and holds what it reads to the checks `software_write` has
+  (`heldToAll` in `lib/mcp/software.js`). What fails is said by piece, in those words. Nothing turns on. A draft that was waiting gives way to it, and that is said.
+
+`lib/owner_github.test.mjs` walks all of it over the real route, against a GitHub of our own (`lib/github_fakes.mjs`). Nothing in the tests or the trial
+server reaches the real one, so the first real connection is still to be looked at.

@@ -3670,6 +3670,19 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 .md-list li { display: grid; grid-template-columns: minmax(160px, 1fr) minmax(0, 3fr) 9rem; gap: var(--s-4); padding: var(--s-3) 0; border-top: 1px solid var(--rule); font-size: var(--t-14); }
 .md-list a { color: var(--ink); font-weight: var(--strong); }
 .md-list b { font-weight: 500; color: var(--ink-3); }
+/* at its foot, the copy of the code in the owner's own GitHub (assets/own-github.js) */
+.md-git { padding: var(--s-3) 0 0; border-top: 1px solid var(--rule); font-size: var(--t-14); color: var(--ink-2); }
+.md-git p { margin: 0; }
+.md-git a { color: var(--ink); text-underline-offset: 3px; }
+.md-git-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--s-2) var(--s-4); min-height: 30px; }
+.md-git select { min-height: 30px; max-width: 24rem; padding: 0 var(--s-1); border: 1px solid var(--rule-2); border-radius: 3px; background: var(--paper-3); color: var(--ink); font: inherit; }
+.md-git-said { display: grid; gap: var(--s-1); max-width: 46rem; margin-top: var(--s-2); }
+.md-git-said:empty { display: none; }
+.md-git-said.is-no { color: var(--ink); }
+.md-git-links { display: flex; gap: var(--s-4); }
+.md-git ul { display: grid; gap: var(--s-1); margin: 0; padding: 0; list-style: none; }
+.md-git li { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s-4); }
+.md-git li b, .md-git li a { font-weight: 500; color: var(--ink); }
 /* A piece on paper (assets/made-paper.js): there only while the browser prints, and then the only thing on the page. Breaks fall between rows.
    is-laid: the moment it is measured, before the browser lays out its pages */
 /* paper and what is asked before it hang on the page itself, outside .ow-app: a size or a face named only there is none here, and the whole font rule falls away */

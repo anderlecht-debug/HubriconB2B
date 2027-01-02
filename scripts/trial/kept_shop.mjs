@@ -2,7 +2,7 @@
  * An invented shop over the real route with files of its own on the map, and software written for a list of them, filled from it and turned on, for the tests of what is said
  * once that software keeps the list (lib/built/live_lists.js, lib/built/newer_file.js). Every shop, name and day is the test's own.
  *
- *   keptShop({ [file]: text } | (day) => those)   -> { app, today, day(n), ask(body, as, q), screen(q, as), setup(), drop(files, as), kindOf(file), build(manifest, more) -> pid, made(body, as), rows(kind) }
+ *   keptShop({ [file]: text } | (day) => those, more of appOf)   -> { app, today, day(n), ask(body, as, q), screen(q, as), setup(), drop(files, as), kindOf(file), build(manifest, more) -> pid, made(body, as), rows(kind) }
  */
 import { ontologyOf } from "../../lib/ontology.js";
 import { checkFiles } from "../../lib/built/check.js";
@@ -13,8 +13,8 @@ import { appOf } from "./serve.mjs";
 
 export const wordsOf = (html) => String(html).replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
 
-export async function keptShop(files) {
-  const store = newStore(), app = await appOf({ fresh: true, built: store }), cookies = {}, built = app.built ?? store;
+export async function keptShop(files, more = {}) {
+  const store = newStore(), app = await appOf({ fresh: true, built: store, ...more }), cookies = {}, built = app.built ?? store;
   const door = async (as) => (cookies[as] ??= (await app.fetch(new Request(`http://127.0.0.1/${as ? `as/${as}` : ""}`))).headers.get("set-cookie").split(";")[0]);
   const ask = async (body, as = "", q = "") => { const r = await app.fetch(new Request(`http://127.0.0.1/api/owner${q}`, { method: body ? "POST" : "GET", headers: { cookie: await door(as), origin: "http://127.0.0.1", host: "127.0.0.1", "content-type": "application/json", "sec-fetch-site": "same-origin" }, ...(body ? { body: JSON.stringify(body) } : {}) })); return { status: r.status, ...(await r.json()) }; };
   const good = async (body, as) => { const r = await ask(body, as); if (r.status !== 200) throw new Error(`${r.status} ${r.say ?? JSON.stringify(r).slice(0, 400)}`); return r; };
