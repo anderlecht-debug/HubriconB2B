@@ -744,7 +744,8 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   list, said by name in "What came in" with "Put it back". It is the same sheet under the same name (a day or "copy" in it aside) with most of its lines
   in common, or under another name with the same headings and three lines in four. Anything less may be a part of the list: it takes nothing off and says
   what isn't in it. What was typed in, changed here since, put back by hand or brought by another file is never taken off. Capitals and spaces alone are no
-  change, and a box that couldn't be read leaves what was there, and is said. One press takes
+  change, and a box that couldn't be read leaves what was there, and is said. Sent by somebody who may not take the list's lines out (`ownersAlone`, `docs/build/ACCESS.md`),
+  the same copy adds lines and changes what differs, and nothing else: the lines and boxes it lacks stay, and the card over the map says how many. One press takes
   the last drop back out, after a question. All of it is in the owner's free export. A column of prices is hidden from staff who may not see prices.
 - **Every file that is in** (`lib/files_sent.js`): `setup.files_sent` holds each one, by whatever way it came, with who sent it, when and what it
   became. "9 files in" counts these, and "What came in" lists them.
@@ -914,7 +915,7 @@ An export with an `Item` written as a code beside its `Description` is read as b
 so the lines already here go on under the same item.
 What an item is called holds: where a newer file has another name for its code, the item keeps the name the owner knew, and its code and
 the other name both stand under its title (`desc` on a line, `holds` in `lib/file_history.js`).
-"Lines on your map" counts what is held, so a line two files both have is one (`heldOf` in `lib/files_sent.js`), and what a file's page says is on Today is
+"Lines on your map" counts what is held, so a line two files both have is one and a list taken off the map counts for nothing (`heldOf` in `lib/files_sent.js`), and what a file's page says is on Today is
 all that Today counts.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
