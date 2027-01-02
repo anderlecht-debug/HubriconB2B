@@ -200,7 +200,7 @@ export const MADE = [
       check("nothing runs off the side", !(await wide()));
       const mine = (line) => panel.locator(`[data-pair="${line}"]`), first = await mine(4).locator("option").allInnerTexts(); check("the question says what differs", /Yes, it is Stop 1: ship date was Jun 8, 2026/.test(first.join("|")), first.join("|"));
       await mine(4).selectOption({ index: 1 }); await until(async () => (await panel.locator("[data-pair]").count()) === 1); await mine(3).selectOption({ index: 1 }); check("answered, the day is a change and the note is said to be emptied, by name", await says(/ship date from Jun 8, 2026 to Jun 11, 2026/) && await says(/Emptied in the sheet\s+Stop 3: note was Call Lou/), await panel.innerText());
-      await tick("Empty these here too"); await says(/change 3/); await tick("Take this one out here too"); await says(/take out/); await tick("Read the line that is hidden like the others"); await tick(/^Where one box covers/); await wait(600);
+      await says(/change 3/); /* an emptied box is ticked from the start, like any other change */ await tick("Take this one out here too"); await says(/take out/); await tick("Read the line that is hidden like the others"); await tick(/^Where one box covers/); await wait(600);
       for (const l of ["Empty these here too", "Take this one out here too", "Read what is hidden like the other lines", /^Where one box covers/]) check(`ticked and kept: ${l}`, await until(() => panel.getByLabel(l).isChecked()), await panel.innerText());
       await both("answered");
       await panel.locator(".md-acts .ws-btn-1").click();
