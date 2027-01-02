@@ -1,0 +1,26 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-platform site/page-your-data book/many-links demo/rehearse app/connect-business app/today app/several-files app/quote app/who-buys app/slow-line admin/closer-runs-demo app/pile-out-and-back app/days-bagpipe app/today-names app/own-request-out-and-back app/undo-whole app/made-room
+
+PASS site/page-your-data at desktop (6 checks, 3.6 s)
+PASS site/page-platform at desktop (6 checks, 4.1 s)
+PASS site/page-platform at phone (6 checks, 4.7 s)
+PASS site/page-your-data at phone (6 checks, 1.6 s)
+PASS book/many-links at phone (5 checks, 3.4 s)
+PASS demo/rehearse at desktop (6 checks, 5.1 s)
+PASS book/many-links at desktop (5 checks, 9.9 s)
+PASS app/connect-business at desktop (9 checks, 14.1 s)
+PASS app/several-files at desktop (9 checks, 13.1 s)
+PASS app/today at desktop (15 checks, 22.6 s)
+PASS app/quote at desktop (7 checks, 14.9 s)
+PASS app/who-buys at desktop (3 checks, 13.6 s)
+PASS app/slow-line at desktop (6 checks, 10.9 s)
+PASS admin/closer-runs-demo at desktop (21 checks, 13.4 s)
+PASS admin/closer-runs-demo at phone (21 checks, 12.6 s)
+PASS app/today-names at desktop (4 checks, 6.7 s)
+PASS app/days-bagpipe at desktop (10 checks, 12.4 s)
+PASS app/pile-out-and-back at desktop (12 checks, 24.7 s)
+PASS app/undo-whole at desktop (4 checks, 9.6 s)
+PASS app/own-request-out-and-back at desktop (12 checks, 15 s)
+PASS app/made-room at desktop (9 checks, 8.1 s)
+21 of 21 passed. Pictures and result.json: .cache/verify/2027-01-02T07-53-07-850Z
