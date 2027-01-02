@@ -15,7 +15,7 @@
 // markers, and the figures are data/offer.json's and the code's.
 import { readFileSync } from "node:fs";
 import * as V from "./visuals.mjs";
-import { ARROW, CALL, closeBlocks, drawn, esc } from "./site-blocks.mjs";
+import { ARROW, CALL, closeBlocks, drawn, esc, filmed } from "./site-blocks.mjs";
 import { importInvoices } from "../lib/importer.js";
 import { foundModel } from "../lib/found.js";
 import { PREFIX as HENDERSON } from "./fixtures/henderson/make.mjs";
@@ -185,7 +185,7 @@ ${heroOf("offer-h", OFFER.head, OFFER.line, "offer")}
 <section class="lk-band pa-in" id="included" aria-labelledby="included-h">
   <h2 id="included-h">What you get</h2>
   <div class="lk-lead"><div><h3>${esc(first[0])}</h3><p>${esc(first[1])}</p></div>
-    <figure>${photo("fabrication")}</figure></div>
+    ${filmed("app-day")}</div>
   ${cardsOf(rest, "lk-four")}
 </section>
 <section class="lk-band pa-in" id="months" aria-labelledby="months-h">
@@ -209,8 +209,8 @@ export const HOW = {
  *  is built. The last is the working piece of Hermes (scripts/platform-art/live.mjs). */
 export const HOW_STEPS = [
   ["team", "The demo, with our team", "Twenty minutes. You say how you run and what your business is missing, in your own words. That list is where it starts."],
-  ["map", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
-  ["checked", "It builds what's missing", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
+  ["app-files", "It ties in", "To the files and systems you already run on, starting with an export they already make. It maps the business and finds the gaps you didn't name."],
+  ["app-build", "It builds what's missing", "On your own data, around how you run. You see each thing before it goes live, and keep what works."],
   ["answers", "You ask for more, in your own words", "Connect the AI app you already use, or tell our team. Hubris builds it into your business. Keep it, or take it out."],
 ];
 export function howFaq(offer = json("data/offer.json")) {
@@ -224,7 +224,7 @@ export function howFaq(offer = json("data/offer.json")) {
 }
 export function howBlocks() {
   const offer = json("data/offer.json");
-  const show = (film) => film === "answers" ? drawn("live-answers.html") : `<figure>${photo(film)}</figure>`;
+  const show = (film) => film === "answers" ? drawn("live-answers.html") : film.startsWith("app-") ? filmed(film) : `<figure>${photo(film)}</figure>`;
   return {
     "how-main": `
 <div class="sys lk">

@@ -9,7 +9,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { answers, answersHtml, companyInputs, explore, exploreHtml } from "./platform-art/live.mjs";
 import { SAMPLE_BUILT } from "../lib/owner.js";
 import { companyOf } from "./argo.mjs";
-
+import { APP_NOTE, FILMS } from "./site-blocks.mjs";
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 const plain = (h) => h.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&[lr]dquo;/g, '"').replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ");
 const piece = (page) => { const h = read(page), a = h.indexOf('<figure class="lv '); assert.ok(a > 0, `${page} has its working piece`); return h.slice(a, h.indexOf("</figure>", a)); };
@@ -73,7 +73,8 @@ test("no public page shows what is not the offer: ready-made lists about quiet c
   const OLD = /late on their usual|gone quiet|went quiet|stopped (?:buying|ordering)|hasn't ordered|aren't buying|paid late|paying late|late(?:-| )invoice|slow payer|past due|prices left behind|old prices|suppl(?:y|ier) rises|suppliers that went up|costs up|ready-made/i;
   // terms.html and your-data.html name what files teach Hubris: legal wording, which only Hagen changes
   for (const page of PAGES.filter((f) => !["terms.html", "your-data.html"].includes(f))) assert.doesNotMatch(plain(read(page)), OLD, page);
-  for (const page of PAGES) assert.doesNotMatch(read(page), /\/assets\/broll\/app-/, `${page}: a film of screens the software no longer has`);
+  // the only films of the software are the four of the offer, each with the note that the company is invented on the same page
+  for (const page of PAGES) { const html = read(page), films = [...html.matchAll(/\/assets\/broll\/(app-[\w-]+)\./g)].map(([, n]) => n); for (const n of films) assert.ok(Object.hasOwn(FILMS, n), `${page}: ${n} is a film of screens the software no longer has`); if (films.length) assert.ok(plain(html).includes(APP_NOTE), page); }
 });
 
 test("every film the pages name is there", () => {
