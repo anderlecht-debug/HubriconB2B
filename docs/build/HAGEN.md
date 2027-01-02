@@ -20,6 +20,25 @@ or a mock until it arrives.
   `on` and redeploy. Your page's check of what is live then says "Software an owner's own AI writes" is on. Done the other way round it simply stays off until
   the tables are there. It opens for the owner alone: leave `OWNER_SOFTWARE_SHARING` unset for this release. To switch it off again, take the setting away and redeploy: what was entered stays · unblocks the first client's Claude writing
   their software. Until then every owner's app is as it was
+- [ ] An owner's software kept in their own GitHub (2027-01-01; `docs/build/BUILDER.md`, section 12). Built, tested against a GitHub of our own and switched off. It
+  needs the software above to be on first. Five steps, in this order, once it is on `main`:
+  (1) `privacy.html` needs new wording, in a pull request of its own, with your yes: that an owner can connect GitHub, that the code of their software is then
+  saved in their own account, and what we keep of it (the repository's name and number). Not written yet, and nothing is switched on before it is live.
+  (2) On GitHub, signed in to the account Hubricon should own this with: Settings, Developer settings, GitHub Apps, New GitHub App. The form, from the top:
+  **GitHub App name**: `Hubricon` (34 characters at most, and nobody else on GitHub may have it; if it is taken, `Hubricon Software`) ·
+  **Description**: may stay empty · **Homepage URL**: `https://hubricon.com` · **Callback URL**: `https://www.hubricon.com/app`, letter for letter ·
+  **Expire user authorization tokens**: ticked (GitHub may no longer show this; then it is always so) · **Request user authorization (OAuth) during
+  installation**: not ticked, or the Setup URL can't be filled in · **Enable Device Flow**: not ticked · **Setup URL**: `https://www.hubricon.com/app` ·
+  **Redirect on update**: ticked · **Webhook, Active**: not ticked · **Repository permissions**: Contents, Read and write (Metadata, Read-only, comes with
+  it), and nothing else · **Organization permissions** and **Account permissions**: nothing · **Where can this GitHub App be installed?**: Any account. Then
+  Create GitHub App.
+  (3) On the page that opens: copy the **Client ID**. Press **Generate a new client secret** and copy it, since it is shown once. Under Private keys press
+  **Generate a private key**: a `.pem` file is saved to your computer. The app's own address ends in its short name, `github.com/apps/<short name>`.
+  (4) In Vercel, Production, set `GITHUB_APP_SLUG` to that short name, `GITHUB_APP_CLIENT_ID` to the Client ID (not the App ID), `GITHUB_APP_SECRET` to the client
+  secret, and `GITHUB_APP_KEY` to everything in the `.pem` file, its first and last lines too. Then delete the file. None of them goes in git or in a chat.
+  (5) Set `OWNER_GITHUB` to `on` and redeploy. First look with an account of your own and an empty private repository: Connect, Save now, a change made
+  there, Bring in changes, Disconnect. To switch it off again, take `OWNER_GITHUB` away and redeploy: what is saved in an owner's GitHub stays theirs · unblocks
+  an owner holding the code of their own software
 - [ ] Teams of callers (2026-12-22, your words "it has to be easy for the lead to get access and to segment 300 numbers per
   day to each employee"). Done on your yes, 2026-12-22: `supabase/migrations/20261222000003_call_teams.sql` is applied to
   production and read back. Left, once it is on `main`: on hubricon.com/admin, Team, make a team (a lead's name

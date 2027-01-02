@@ -36,6 +36,7 @@
  *     lists: true, a few plain lists of their own files; "before", the ones Hubris made until 2026-12-29, for the tests of the code that reads them; piece: true, Deliveries written through the connector, on, with three drops going out today
  *     quickbooks: true, an invented company's QuickBooks answered here (lib/qbo_fakes.mjs), returned as `intuit`
  *     database: true, an invented shop's database answered here (lib/live_database_fakes.mjs). Its password is "right"
+ *     github: a stand-in GitHub (lib/github_fakes.mjs), and the owner's own software may be kept there (lib/owner_github.js)
  *     folder: { "daily/nov.csv": text }, a drop folder made here, and live connections on (docs/build/LIVE.md; off
  *     everywhere else). Its key's secret is "right"; any other is refused
  */
@@ -146,7 +147,7 @@ function invented(today) {
   return { Item: things.map((t) => t.it), Invoice, Payment, Bill: [bought(200, "Quickstep Metals", back(40), [[things[0].of, 500, 0.9]])], PurchaseOrder: [bought(210, "Quickstep Metals", back(6), [[things[1].of, 900, 0.3]], { DocNumber: "QB-PO-7", POStatus: "Open" })] };
 }
 
-export async function appOf({ key = "ashgrove", day = 12, lists = false, piece = false, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt(undefined, { sharing: isShared(process.env) }) } = {}) {
+export async function appOf({ key = "ashgrove", day = 12, lists = false, piece = false, gaps = false, drafts = false, folder = null, quickbooks = false, database = false, github = null, proposals: proposing = false, slips = false, papers = false, today = null, fresh = false, built = memoryBuilt(undefined, { sharing: isShared(process.env) }) } = {}) {
   const company = COMPANIES[key];
   if (!company) throw new Error(`no company "${key}": one of ${Object.keys(COMPANIES).join(", ")}`);
   const trial = await runTrial({ company, months: 0, days: day });
@@ -158,6 +159,7 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   let ahead = 0;   // app.later(ms): the same business on another day
   const now = () => new Date(base + ahead + (Date.now() - began));
 
+  if (github) github.now = now;
   if (slips && !fresh) await slipInto(store, at);
 
   // the owner after the call: the three answers carried, and, where asked for, each list the product used to build from them kept
@@ -198,9 +200,9 @@ export async function appOf({ key = "ashgrove", day = 12, lists = false, piece =
   // (lib/people.js). A Supabase token is no session here: only the cookie is
   const db = fakeDb({ clients: [{ id: ID, company_name: setup.business, contact_name: setup.owner, retainer_started_at: startedAt }], client_users: [{ user_id: owner.id, client_id: ID, role: "owner" }] }, { users: [owner] });
   const signIn = memorySignInStore({ users: db.users });
-  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks || database ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}), ...(folder || database ? { HUBRIS_LIVE_OTHER: "on" } : {}) };
+  const env = { SUPABASE_URL: "in-memory", SUPABASE_SERVICE_ROLE_KEY: "in-memory", ...(quickbooks ? QBO_ENV : {}), ...(folder || quickbooks || database ? { HUBRIS_LIVE: "on", LIVE_KEY: Buffer.alloc(32, 7).toString("base64url") } : {}), ...(folder || database ? { HUBRIS_LIVE_OTHER: "on" } : {}), ...(github?.env ?? {}) };
   const intuit = quickbooks ? fakeIntuit({ now, books: invented(at.slice(0, 10)), company: "Ledger Test Works" }) : null;
-  const live = memoryLiveStore(), reach = { ...(intuit ? { fetch: intuit.fetch } : {}), ...(database ? { openDatabase: fakeDatabase({ tables: shopTables() }).openDatabase } : {}), ...(folder ? {
+  const live = memoryLiveStore(), reach = { ...(github ? { github: github.fetch } : {}), ...(intuit ? { fetch: intuit.fetch } : {}), ...(database ? { openDatabase: fakeDatabase({ tables: shopTables() }).openDatabase } : {}), ...(folder ? {
     listFolder: async (s) => {
       if (s.secretAccessKey !== "right") throw new LiveError("The drop folder's key was refused. It needs to be allowed to list the folder and read its files.");
       return Object.entries(folder).filter(([k]) => k.startsWith(s.prefix)).map(([k, t]) => ({ key: k, tag: `${t.length}`, at, bytes: t.length }));
