@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { PAGES, mainWords } from "./build-pages.mjs";
 import { CLOSE, FILM_NOTE, FDE, FEATURED, HERO, HIRING, ENGINE, QUESTIONS, SERVED, SOFTWARE } from "./pages-home.mjs";
-import { STACK, VALUE } from "./pages-v2.mjs";
+import { FILMS } from "./site-blocks.mjs";import { STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
 const read = (p) => readFileSync(new URL(p, root), "utf8");
@@ -137,7 +137,9 @@ test("the home page says what it needs to and no more", () => {
 
 test("the footage is ours, small, and labelled; it plays only on screen and never against a request for less motion", () => {
   const used = new Set([...PAGES.map((p) => read(p.file)).join(" ").matchAll(/\/assets\/broll\/([a-z-]+)\.mp4/g)].map(([, n]) => n));
-  assert.deepEqual([...used].sort(), ["aisle", "machining"], "a film of the software goes back up with the test that it shows the software as it is");
+  // the four films of the software are the ones the filming makes by pressing through it, and fails on when a screen is not there any more
+  assert.deepEqual([...used].sort(), ["aisle", ...Object.keys(FILMS).sort(), "machining"]);
+  const filming = read("scripts/broll/clips.mjs"); for (const n of Object.keys(FILMS)) assert.match(filming, new RegExp(`\\b${n.slice(4)}\\b`), `${n} is filmed`);
   for (const n of used) {
     assert.ok(exists(`assets/broll/${n}.jpg`), `${n} has a poster`);
     assert.ok(statSync(new URL(`assets/broll/${n}.mp4`, root)).size < 1.5e6, `${n} is under 1.5 MB`);
@@ -146,10 +148,10 @@ test("the footage is ours, small, and labelled; it plays only on screen and neve
   assert.match(js, /prefers-reduced-motion: reduce/);
   assert.match(js, /let paused = calm;/);
   assert.match(js, /IntersectionObserver/);
-  // every film of the product is filmed from the signed-in app itself (scripts/broll/film-app.cjs), and the product is
+  // every film of the product is filmed from the signed-in app itself (scripts/broll/clips.mjs), and the product is
   // the only screen the site shows: no drawn stand-in for it is left
   for (const n of used) if (!["aisle", "machining"].includes(n)) assert.match(n, /^app-/, `${n}: a film of the product, not a drawing of it`);
-  assert.match(read("scripts/broll/film-app.cjs"), /scripts\/trial\/serve\.mjs/);
+  assert.match(filming, /appWorld\(\{ fresh: true, builder: true/);
   assert.ok(!exists("scripts/broll/reels.html"), "the drawn reels are gone");
 });
 

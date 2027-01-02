@@ -14,7 +14,7 @@
 // Video, stacks of paper and voice are not built and are not said. Every number on a page comes from
 // data/offer.json or the code.
 import { readFileSync } from "node:fs";
-import { ARROW, CALL, CLOSE, closeBlocks, drawn, esc, reel } from "./site-blocks.mjs";
+import { APP_NOTE, ARROW, CALL, CLOSE, FILMS, closeBlocks, drawn, esc, reel } from "./site-blocks.mjs";
 import { COST_EXAMPLE, costOf, homeProof, STACK, VALUE } from "./pages-v2.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -269,15 +269,15 @@ export function homeBlocks7() {
 
 /* ------------------------------------------------------------------------------------------------ /hubris ---- */
 /** The engine's own page (2026-12-21, the founder: "Do the same for Foundry"): the name large with its line beside it, the
- *  whole system in one drawing, the model it stands on, who it is for as an index, and what an owner sees in six lines.
- *  The films and the working piece that stood here showed ready-made lists and came off 2026-12-31 (docs/history/DECISIONS.md). The drawings are made by scripts/platform-art/product_pages.py. */
+ *  whole system in one drawing, the model it stands on, who it is for as an index, and what an owner sees: four
+ *  films of the software as it is (scripts/broll/clips.mjs, back 2027-01-01) and two lines. The drawings are made by scripts/platform-art/product_pages.py. */
 export const ENGINE = [
+  ["Your files", "Ties in", "It reads the exports and spreadsheets you have, and asks when it can't tell which column is which.", "app-files"],
+  ["Your business, mapped", "Shows where it came from", "Open any customer, item or order and follow it down to the lines of your own file.", "app-map"],
+  ["What it built", "Builds", "Lists you keep, and quotes, packing lists and reports ready to print, built on your own data and around how you run.", "app-build"],
+  ["Your morning", "Shows you today", "What needs you is at the top. Every list you kept is worked out again on every file you send.", "app-day"],
   ["Your words", "What you said was missing", "A list built from something you said, on the call or in the app, keeps your words on it."],
-  ["Your files", "Ties in", "It reads the exports and spreadsheets you have, and asks when it can't tell which column is which."],
   ["What it found", "Finds more", "What you didn't name is shown to you first. Nothing is kept until you say so."],
-  ["What it built", "Builds", "Lists you keep, and quotes, packing lists and reports ready to print, built on your own data and around how you run."],
-  ["Your morning", "Shows you today", "What needs you is at the top. Every list you kept is worked out again on every file you send."],
-  ["Your business, mapped", "Shows where it came from", "Open any customer, item or order and follow it down to the lines of your own file."],
 ];
 const WHERE = { Manufacturing: "manufacturers", "Wholesale and distribution": "wholesalers", Warehousing: "wholesalers", Makers: "makers" };
 function hubrisMain(offer) {
@@ -301,9 +301,10 @@ function hubrisMain(offer) {
 </section>
 <section class="pu-screens pa-in" id="screens" aria-labelledby="screens-h">
   <h2 id="screens-h">One engineer. Your whole operation.</h2>
-  <ul>${ENGINE.map(([k, t, d]) => `
-    <li><p class="pu-k">${esc(k)}</p><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}
+  <ul>${ENGINE.map(([k, t, d, film]) => `
+    <li>${film ? reel(film, FILMS[film]) : ""}<p class="pu-k">${esc(k)}</p><h3>${esc(t)}</h3><p>${esc(d)}</p></li>`).join("")}
   </ul>
+  <p class="x-soft-note">${esc(APP_NOTE)}</p>
 </section>
 </div>
 ${closeBlocks(VALUE)}`;

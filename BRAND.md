@@ -198,7 +198,8 @@ pane's rows arriving, and nothing at all when they ask for less motion.
 
 Hubris's and Argo's pieces and the six films of the software came off on 2026-12-31: they showed ready-made lists about quiet
 customers, late invoices and prices, which we do not sell (`docs/foundation/COMPANY.md`, "Not the offer"). `scripts/live.test.mjs`
-fails a page that shows one again. Photos of the trade stand in their place until the new films are made.
+fails a page that shows one again. Since 2027-01-01 four films of the software as it is stand on How it works, The offer and
+Hubris: spreadsheets dropped in, the map, a build, and a morning (`scripts/broll/clips.mjs`, the same four the demo plays).
 
 ## v11, 2026-12-21: the platform page
 
@@ -333,8 +334,8 @@ stay. `assets/enterprise.css` and `assets/enterprise.js` hold it; the home page 
   mono capitals. A section opens on its name.
 - **Footage, not pictures in boxes.** The hero is full bleed over a moving reel, the words at the bottom left, with a
   pause button and a line that says the footage is generated. Every film of the product is the signed-in product
-  itself, filmed live on the proving ground's invented company (`node scripts/broll/film-app.cjs` against
-  `scripts/trial/serve.mjs`) into `assets/broll/` (an MP4 and a poster each, under 1.5 MB), labelled "The signed-in
+  itself, filmed on an invented machine shop (`node scripts/broll/clips.mjs`, on GitHub's machine, which has the video
+  maker) into `assets/broll/` (an MP4 and a poster each, under 1.5 MB), labelled "The signed-in
   product, filmed on an invented company", and plays only while on screen and never against a request for less
   motion. No drawing stands in for the product (2026-12-19, the founder: "make sure the demo videos on the site show
   the actual software").

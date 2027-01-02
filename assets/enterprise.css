@@ -827,8 +827,12 @@
 .sys .pu-for p { margin-bottom: 22px; color: var(--s-grey); }
 .pu-for p a { color: var(--s-ink); }
 .sys .pu-for .sys-links { margin-top: 40px; }
-.sys .pu-screens > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 56px 28px; margin: clamp(48px, 6vw, 88px) 0 40px; }
-.pu-screens video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; background: #f0f2f7; }
+/* two to a row, so the software in a film is large enough to read */
+.sys .pu-screens > ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px 28px; margin: clamp(48px, 6vw, 88px) 0 40px; }
+.pu-screens video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; margin-bottom: 24px; border: 1px solid #d9dce2; border-radius: 8px; background: #f0f2f7; }
+.x-soft { margin: 0; }
+.sys .x-soft > video { aspect-ratio: 16 / 10; border: 1px solid #d9dce2; border-radius: 8px; background: #f0f2f7; }
+.sys :is(.x-soft figcaption, .x-soft-note) { margin-top: 12px; font-size: 14px; line-height: 1.45; color: var(--s-grey); }
 .sys .pu-k { margin-bottom: 10px; font-size: 12px; text-transform: uppercase; color: var(--s-grey); }
 .sys .pu-screens h3 { margin-top: 16px; font-size: 22px; letter-spacing: -0.015em; }
 .sys .pu-screens li p:last-child { margin-top: 8px; font-size: 17px; color: var(--s-grey); }

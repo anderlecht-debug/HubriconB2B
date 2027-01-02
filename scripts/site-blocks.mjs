@@ -149,8 +149,17 @@ export function siteBlocks() {
 export const reel = (name, alt, cls = "") =>
   `<video class="x-reel${cls ? ` ${cls}` : ""}" data-reel muted loop playsinline preload="none" poster="/assets/broll/${name}.jpg" aria-label="${esc(alt)}"><source src="/assets/broll/${name}.mp4" type="video/mp4"></video>`;
 /** What every film of the product says under it: it is the signed-in product itself, filmed on a company we invented
- *  (scripts/broll/film-app.cjs, on the proving ground's test company), never a customer's screen. */
+ *  (scripts/broll/clips.mjs, on scripts/broll/shop.mjs), never a customer's screen. */
 export const APP_NOTE = "The signed-in product, filmed on an invented company. Not a customer of ours.";
+/** The four films of it, and what each shows, for somebody who hears the page. The same four the demo plays. */
+export const FILMS = {
+  "app-files": "A shop's spreadsheets dropped in together, and the map of the business they make.",
+  "app-map": "The map of the business: a customer opened, what it is tied to, and what is missing beside it.",
+  "app-build": "The owner says what is missing in their own words, their AI app writes it, and they look it over and turn it on.",
+  "app-day": "A morning: what the software says today, a job that will miss its day, and the job moved to one that makes it.",
+};
+/** One of those films with its note under it. */
+export const filmed = (name) => `<figure class="x-soft">${reel(name, FILMS[name])}<figcaption>${esc(APP_NOTE)}</figcaption></figure>`;
 /** A drawing or a working piece of the product (scripts/platform-art/). */
 export const drawn = (name) => readFileSync(new URL(`platform-art/drawn/${name}`, import.meta.url), "utf8");
 /** The end of every page: two blocks side by side. The one ending the site has; no page writes its own. */
