@@ -415,6 +415,15 @@ document.addEventListener("click", async (e) => {
   if (status === 200) { const now = data.view ?? (await api("GET").catch(() => null))?.data?.view; if (now) view = now; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
   const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-yours-said]") ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";
 });
+// whether a number on a list of theirs is a count or dollars (lib/counts_said.js)
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest?.("[data-count-said]"); if (!b) return;
+  const card = b.closest("[data-counts]"), all = card.querySelectorAll("button"); for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", { define: { do: "count", id: b.dataset.kind, p: b.dataset.countSaid, money: b.hasAttribute("data-money") } });
+  if (status === 401) return showSignin();
+  if (status === 200) { redrawn(data.html); const at = saidAt(); if (at) at.textContent = data.said; return; }
+  for (const x of all) x.disabled = false; card.querySelector("[data-count-told]").textContent = data.say ?? "That didn't go through. Try it again.";
+});
 /** What was chosen or dropped: papers (a PDF, a photo, a saved email) are read as papers, anything else as an export. */
 async function take(files) {
   const papers = files.filter(isPaper);
