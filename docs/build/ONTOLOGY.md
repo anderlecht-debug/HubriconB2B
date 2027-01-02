@@ -416,6 +416,9 @@ again on the server.
   names the file. A name several customers share is said to be several, and each is shown.
 - **"This month" is by today's date; "the last 90 days" counts back from the last day in the files**, and the answer
   prints the dates it used.
+- **A list their software keeps is read from the software** (`lib/built/live_lists.js`). Where a piece that is on keeps one of their lists, the
+  question, its count and the questions offered read the software's own lines, as that person may see them, by the same words, and the answer
+  opens the software. Somebody who can't open it, and two lists one piece took in, get no figure: it says where the list is kept now.
 - **Roles.** It reads the map already cut to the person's role (`docs/build/ACCESS.md`), so a figure they may not see is
   not in the answer, its order, or the questions offered. Keeping one is the owner's.
 
@@ -743,8 +746,8 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
   Software that is on stays in Hubris meanwhile and says it has no invoices to read.
 - **Which list is the newest.** Software that brought a sheet in keeps its own copy, so the sheet's list on the map goes old. Where 8 in 10 of
   a list's names are in a kind a piece keeps (`copiesOf` in `lib/built/on_map.js`), the map, that list and each thing on it say which piece
-  keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. The search
-  and the connector still read both.
+  keeps them now and open it. What is logged in Hubris beside a list of the same name ("Quotes logged here") says so on both. A question
+  is answered from the software's lines ("Asking a question"); what the search finds by name, and the connector, still show both.
 - **What their customer list says of each customer** (`lib/customer_list.js`). The payment terms ("Net 45" is 45 days, "Due on receipt" is 0) and the
   kind of business on it stand on the customer's own page, in the same places a hand would set them, and the list stays a list. Set by hand wins.
   Terms that are no count of days from the invoice ("15th of next month") and two lines that disagree are left empty.
