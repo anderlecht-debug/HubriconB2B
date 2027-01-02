@@ -915,7 +915,7 @@ An export with an `Item` written as a code beside its `Description` is read as b
 so the lines already here go on under the same item.
 What an item is called holds: where a newer file has another name for its code, the item keeps the name the owner knew, and its code and
 the other name both stand under its title (`desc` on a line, `holds` in `lib/file_history.js`).
-"Lines on your map" counts what is held, so a line two files both have is one (`heldOf` in `lib/files_sent.js`), and what a file's page says is on Today is
+"Lines on your map" counts what is held, so a line two files both have is one and a list taken off the map counts for nothing (`heldOf` in `lib/files_sent.js`), and what a file's page says is on Today is
 all that Today counts.
 Whole invoices the newer file leaves out of the days it covers are named, and stay until the owner says they were voided;
 then they count for nothing, as does a line whose status says void or cancelled.
