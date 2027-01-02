@@ -112,6 +112,8 @@ Later only a name nobody has answered is asked about.
   in its name, bought often or by the number (`ITSELF`, `STAPLE`, `BY_COUNT` in `lib/line_kinds.js`). A steady price and several customers prove nothing, for a fee has both. What is plainly a fee by its name (freight, a storage fee, a drop ship fee) isn't either, unless it is a
   real share of what they sell. At most 5 at once (`MOST_ASKED`), the rest after those, and every one of them carries its note till then [sourced: lib/line_names.js] [count].
   The note stands only by what rests on that name: how often a customer orders, that item when they stopped buying it, an invoice it is on. Never by money owed or one wrong line.
+- **Work and what is made up are sold, whoever bills for them:** no supplier bills a shop for its own hours, so "Shop labor hr" is sold by its unit (`BY_HOUR`), and a small line that goes in
+  numbers at prices that move ("Hydraulic hose made up") is read as sold and asked about (`MEASURED`). Until 2027-01-01 both were read as fees, and left out of orders, averages and last sold.
 - **Only the owner or a manager answers,** for it changes every figure.
 
 Each line of an invoice is one thing, decided once for the whole file and read by everything else:
