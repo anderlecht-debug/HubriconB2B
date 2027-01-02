@@ -1,0 +1,1024 @@
+{
+  "pass": true,
+  "results": [
+    {
+      "id": "admin/closer-runs-demo",
+      "width": "desktop",
+      "says": "a closer opens only the demos given to them, with no sign-in, and what the owner says reaches Hagen",
+      "pass": true,
+      "seconds": 20.4,
+      "checks": [
+        {
+          "what": "a name half typed is still there after a pick",
+          "ok": true
+        },
+        {
+          "what": "the box is empty once the name is added",
+          "ok": true
+        },
+        {
+          "what": "it says whose it is now",
+          "ok": true
+        },
+        {
+          "what": "a double click takes nobody off",
+          "ok": true
+        },
+        {
+          "what": "a long name's picker fits its card",
+          "ok": true
+        },
+        {
+          "what": "their link can be copied, on a phone too",
+          "ok": true
+        },
+        {
+          "what": "only the demo given to them is there",
+          "ok": true
+        },
+        {
+          "what": "the time is the owner's, and theirs beside it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "closers-page is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "what was saved is said where they are looking",
+          "ok": true
+        },
+        {
+          "what": "the owner's link leads to their closer's own room",
+          "ok": true
+        },
+        {
+          "what": "closers-room is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "the demo opens with their name on it",
+          "ok": true
+        },
+        {
+          "what": "the presenter has no word about signing in",
+          "ok": true
+        },
+        {
+          "what": "presenter is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "a double click saves once, under the closer's name",
+          "ok": true
+        },
+        {
+          "what": "someone else's demo shows nothing of theirs",
+          "ok": true
+        },
+        {
+          "what": "nothing broke on the closer's side",
+          "ok": true
+        },
+        {
+          "what": "what the owner said is under Demos",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-desktop-given.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-desktop-closers-page.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-desktop-closers-room.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-desktop-presenter.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-desktop-heard.png"
+      ]
+    },
+    {
+      "id": "admin/closer-runs-demo",
+      "width": "phone",
+      "says": "a closer opens only the demos given to them, with no sign-in, and what the owner says reaches Hagen",
+      "pass": true,
+      "seconds": 20.8,
+      "checks": [
+        {
+          "what": "a name half typed is still there after a pick",
+          "ok": true
+        },
+        {
+          "what": "the box is empty once the name is added",
+          "ok": true
+        },
+        {
+          "what": "it says whose it is now",
+          "ok": true
+        },
+        {
+          "what": "a double click takes nobody off",
+          "ok": true
+        },
+        {
+          "what": "a long name's picker fits its card",
+          "ok": true
+        },
+        {
+          "what": "their link can be copied, on a phone too",
+          "ok": true
+        },
+        {
+          "what": "only the demo given to them is there",
+          "ok": true
+        },
+        {
+          "what": "the time is the owner's, and theirs beside it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "closers-page is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "what was saved is said where they are looking",
+          "ok": true
+        },
+        {
+          "what": "the owner's link leads to their closer's own room",
+          "ok": true
+        },
+        {
+          "what": "closers-room is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "the demo opens with their name on it",
+          "ok": true
+        },
+        {
+          "what": "the presenter has no word about signing in",
+          "ok": true
+        },
+        {
+          "what": "presenter is no wider than the screen",
+          "ok": true
+        },
+        {
+          "what": "a double click saves once, under the closer's name",
+          "ok": true
+        },
+        {
+          "what": "someone else's demo shows nothing of theirs",
+          "ok": true
+        },
+        {
+          "what": "nothing broke on the closer's side",
+          "ok": true
+        },
+        {
+          "what": "what the owner said is under Demos",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-phone-given.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-phone-closers-page.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-phone-closers-room.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-phone-presenter.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/admin-closer-runs-demo-phone-heard.png"
+      ]
+    },
+    {
+      "id": "app/connect-business",
+      "width": "desktop",
+      "says": "every way in stands on one screen, and an owner connects a database by saying which of the tables found to read (switched on for this journey only)",
+      "pass": true,
+      "seconds": 25.7,
+      "checks": [
+        {
+          "what": "QuickBooks and a file are in sight, and the other two wait behind one line",
+          "ok": true
+        },
+        {
+          "what": "each of those is there with what it needs",
+          "ok": true
+        },
+        {
+          "what": "a whole line pasted fills every box, its password out of sight",
+          "ok": true
+        },
+        {
+          "what": "what they typed is still there, but not the password",
+          "ok": true
+        },
+        {
+          "what": "the lines are ticked, the same invoices again are not, and the bank is not offered",
+          "ok": true
+        },
+        {
+          "what": "nothing is on before they say yes",
+          "ok": true
+        },
+        {
+          "what": "it says what it read",
+          "ok": true
+        },
+        {
+          "what": "nothing is on",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-connect-business-desktop-ways.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-connect-business-desktop-refused.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-connect-business-desktop-found.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-connect-business-desktop-on.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-connect-business-desktop-customer.png"
+      ]
+    },
+    {
+      "id": "app/days-bagpipe",
+      "width": "desktop",
+      "says": "bagpipe repair: a day gone by on their own board is said under the map and on Today, as the sheet proves it, with one Build it",
+      "pass": true,
+      "seconds": 14,
+      "checks": [
+        {
+          "what": "under the map with no sales in: the list kept by hand, by its file, with its one Build it",
+          "ok": true
+        },
+        {
+          "what": "how many are past their day, in one line",
+          "ok": true
+        },
+        {
+          "what": "never called late",
+          "ok": true
+        },
+        {
+          "what": "on Today, one row",
+          "ok": true
+        },
+        {
+          "what": "opened, it says the same with its facts",
+          "ok": true
+        },
+        {
+          "what": "and one blue button, Build it",
+          "ok": true
+        },
+        {
+          "what": "nothing on it can be pressed that does nothing",
+          "ok": true
+        },
+        {
+          "what": "Build it hands it over",
+          "ok": true
+        },
+        {
+          "what": "and the list opens from it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-days-bagpipe-desktop-bagpipe-repair-map.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-days-bagpipe-desktop-bagpipe-repair-today.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-days-bagpipe-desktop-bagpipe-repair-build-it.png"
+      ]
+    },
+    {
+      "id": "app/made-room",
+      "width": "desktop",
+      "says": "their software with a sheet open beside a table: every row's button is whole and no day runs into the next; and what it will say on Today keeps the day off the words",
+      "pass": true,
+      "seconds": 14,
+      "checks": [
+        {
+          "what": "the software is written",
+          "ok": true
+        },
+        {
+          "what": "1440: with nothing beside it every button is whole",
+          "ok": true
+        },
+        {
+          "what": "1440: with the sheet open too",
+          "ok": true
+        },
+        {
+          "what": "1280: with nothing beside it every button is whole",
+          "ok": true
+        },
+        {
+          "what": "1280: with the sheet open too",
+          "ok": true
+        },
+        {
+          "what": "three days ahead are told",
+          "ok": true
+        },
+        {
+          "what": "1440: the day stands off the words",
+          "ok": true
+        },
+        {
+          "what": "1280: the day stands off the words",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-made-room-desktop-beside-1440.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-made-room-desktop-beside-1280.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-made-room-desktop-says-1440.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-made-room-desktop-says-1280.png"
+      ]
+    },
+    {
+      "id": "app/own-request-out-and-back",
+      "width": "desktop",
+      "says": "the owner takes a request out of Hubris with the mouse, is asked first, undoes it at once, and after a reload; a manager is shown none of the owner's and can't take one out by any way; and who wrote a piece goes by the name it signed in with",
+      "pass": true,
+      "seconds": 28.6,
+      "checks": [
+        {
+          "what": "what they asked for stands under what is missing, with Build it",
+          "ok": true
+        },
+        {
+          "what": "asked first, and a no leaves it",
+          "ok": true
+        },
+        {
+          "what": "gone, with Undo beside what is said",
+          "ok": true
+        },
+        {
+          "what": "Undo puts it back at once",
+          "ok": true
+        },
+        {
+          "what": "after a reload it waits as taken out",
+          "ok": true
+        },
+        {
+          "what": "and one press puts it back",
+          "ok": true
+        },
+        {
+          "what": "a key made by hand says nothing of who wrote it",
+          "ok": true
+        },
+        {
+          "what": "one that signed in is called by its name",
+          "ok": true
+        },
+        {
+          "what": "a manager is shown none of it",
+          "ok": true
+        },
+        {
+          "what": "and can't take it out by asking the server",
+          "ok": true
+        },
+        {
+          "what": "it still stands",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-own-request-out-and-back-desktop-taken-out.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-own-request-out-and-back-desktop-after-a-reload.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-own-request-out-and-back-desktop-claude-wrote-this.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-own-request-out-and-back-desktop-manager.png"
+      ]
+    },
+    {
+      "id": "app/pile-out-and-back",
+      "width": "desktop",
+      "says": "taking the business's files out, with the mouse: it says what goes and asks, No keeps them, Undo beside it puts them back, and so does a press after the page is opened again; software that is on stays in Hubris and says it has no data; a manager is offered no press and refused by the server",
+      "pass": true,
+      "seconds": 39.5,
+      "checks": [
+        {
+          "what": "software is written",
+          "ok": true
+        },
+        {
+          "what": "and is on",
+          "ok": true
+        },
+        {
+          "what": "it says what goes, and that software is kept",
+          "ok": true
+        },
+        {
+          "what": "No keeps them all",
+          "ok": true
+        },
+        {
+          "what": "Undo stands beside it, and who took them out and when",
+          "ok": true
+        },
+        {
+          "what": "Undo puts them back",
+          "ok": true
+        },
+        {
+          "what": "out from Your business too",
+          "ok": true
+        },
+        {
+          "what": "software that is on is still in Hubris, and it says it has no data",
+          "ok": true
+        },
+        {
+          "what": "after the page is opened again, Put them back still does",
+          "ok": true
+        },
+        {
+          "what": "a manager is offered no press for the owner's files",
+          "ok": true
+        },
+        {
+          "what": "and the server refuses it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-1-out.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-2-undone-1440.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-2-undone-1280.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-3-business-out-1440.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-3-business-out-1280.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-4-build-no-data-1440.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-4-build-no-data-1280.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-5-back.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-pile-out-and-back-desktop-6-manager.png"
+      ]
+    },
+    {
+      "id": "app/quote",
+      "width": "desktop",
+      "says": "no customer's page offers a quote to write; by its own address an owner writes one with several lines, Hubris fills the prices, a changed item loses the old one, and it opens to print adding up",
+      "pass": true,
+      "seconds": 28.4,
+      "checks": [
+        {
+          "what": "the customer's page offers no quote to write",
+          "ok": true
+        },
+        {
+          "what": "a price is filled and can be seen",
+          "ok": true
+        },
+        {
+          "what": "it says where the price is from",
+          "ok": true
+        },
+        {
+          "what": "another item does not keep the first one's price",
+          "ok": true
+        },
+        {
+          "what": "it prints every line",
+          "ok": true
+        },
+        {
+          "what": "the lines add up to the total",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-quote-desktop-priced.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-quote-desktop-paper.png"
+      ]
+    },
+    {
+      "id": "app/several-files",
+      "width": "desktop",
+      "says": "files dropped together are all read before anything is asked, so a question left open loses none of the others",
+      "pass": true,
+      "seconds": 27.7,
+      "checks": [
+        {
+          "what": "the last file is in before the first question",
+          "ok": true
+        },
+        {
+          "what": "the question names its file, and the one behind it is named",
+          "ok": true
+        },
+        {
+          "what": "left there, Today names both that wait",
+          "ok": true
+        },
+        {
+          "what": "a file with no invoice numbers and only some of the sales is not added, and nothing changed",
+          "ok": true
+        },
+        {
+          "what": "Today says both weren't added",
+          "ok": true
+        },
+        {
+          "what": "each file is named once in what is said of it",
+          "ok": true
+        },
+        {
+          "what": "the line stays while no file covers those days",
+          "ok": true
+        },
+        {
+          "what": "let go, the line is gone",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-several-files-desktop-asked.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-several-files-desktop-not-added.png"
+      ]
+    },
+    {
+      "id": "app/slow-line",
+      "width": "desktop",
+      "says": "on a slow connection a press shows it was heard and a late answer never replaces the screen opened since; going back lands where the list was left",
+      "pass": true,
+      "seconds": 18.8,
+      "checks": [
+        {
+          "what": "a page opened from a list starts at its top",
+          "ok": true
+        },
+        {
+          "what": "going back lands where the list was left",
+          "ok": true
+        },
+        {
+          "what": "a tap on a slow signal shows it was heard",
+          "ok": true
+        },
+        {
+          "what": "a late answer does not replace the screen opened since",
+          "ok": true
+        },
+        {
+          "what": "the search box is in the bar, open",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": []
+    },
+    {
+      "id": "app/today",
+      "width": "desktop",
+      "says": "Today opens on what they said is missing, in few words, with every list they keep there whatever its day; a press made on a list with no connection loses nothing, and their customers are a plain table",
+      "pass": true,
+      "seconds": 38.9,
+      "checks": [
+        {
+          "what": "it opens in few words",
+          "ok": true
+        },
+        {
+          "what": "nothing runs off the side",
+          "ok": true
+        },
+        {
+          "what": "the first row is open beside the list",
+          "ok": true
+        },
+        {
+          "what": "the count beside Today is the rows on it, and the first has one button, Build it",
+          "ok": true
+        },
+        {
+          "what": "no folder for what was handled or waits on a customer, and nothing to tick",
+          "ok": true
+        },
+        {
+          "what": "Cutting fluid prices is on Today",
+          "ok": true
+        },
+        {
+          "what": "Customers this quarter is on Today",
+          "ok": true
+        },
+        {
+          "what": "Open invoices is on Today",
+          "ok": true
+        },
+        {
+          "what": "Cutting fluid buyers is on Today",
+          "ok": true
+        },
+        {
+          "what": "Jobs to finish is on Today",
+          "ok": true
+        },
+        {
+          "what": "with no connection it says it can't tell yet, and nothing is kept",
+          "ok": true
+        },
+        {
+          "what": "then that one job is done, once",
+          "ok": true
+        },
+        {
+          "what": "every customer is on Your business, and none is sorted by who is slipping",
+          "ok": true
+        },
+        {
+          "what": "the search opens on Your business, from the one box there is",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-today-desktop-home.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-today-desktop-no-connection.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-today-desktop-their-software.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-today-desktop-search.png"
+      ]
+    },
+    {
+      "id": "app/today-names",
+      "width": "desktop",
+      "says": "a list whose rule is moved takes the name of its new rule; one the owner named keeps theirs, says the two disagree and offers the change",
+      "pass": true,
+      "seconds": 16.8,
+      "checks": [
+        {
+          "what": "ours follows the rule",
+          "ok": true
+        },
+        {
+          "what": "theirs stays, and is said to hold the old number",
+          "ok": true
+        },
+        {
+          "what": "one press changes it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-today-names-desktop-ours.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-today-names-desktop-theirs.png"
+      ]
+    },
+    {
+      "id": "app/undo-whole",
+      "width": "desktop",
+      "says": "one press in their software saves 142 things 50 at a time, and one Undo takes all of them back and says so",
+      "pass": true,
+      "seconds": 15.1,
+      "checks": [
+        {
+          "what": "nothing in yet",
+          "ok": true
+        },
+        {
+          "what": "142 are in",
+          "ok": true
+        },
+        {
+          "what": "all are back out, and it says how many",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-undo-whole-desktop-undone-1280.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-undo-whole-desktop-undone-1440.png"
+      ]
+    },
+    {
+      "id": "app/who-buys",
+      "width": "desktop",
+      "says": "an owner clicks from the map to a customer, sees what they buy and nothing of what they stopped buying, opens an item, and sees who buys it and what each pays",
+      "pass": true,
+      "seconds": 21.4,
+      "checks": [
+        {
+          "what": "what they buy is said, and nothing they stopped buying",
+          "ok": true
+        },
+        {
+          "what": "the item opens on who buys it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-who-buys-desktop-customer.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/app-who-buys-desktop-item.png"
+      ]
+    },
+    {
+      "id": "book/many-links",
+      "width": "desktop",
+      "says": "an old link, a new tab or a slow server never hides or loses the call they have",
+      "pass": true,
+      "seconds": 12,
+      "checks": [
+        {
+          "what": "a dead link leaves the live call alone",
+          "ok": true
+        },
+        {
+          "what": "a slow server still shows the call at once",
+          "ok": true
+        },
+        {
+          "what": "a failing server is not called a missing booking",
+          "ok": true
+        },
+        {
+          "what": "cancelled from the email, a new time needs no second form",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/book-many-links-desktop-kept.png"
+      ]
+    },
+    {
+      "id": "book/many-links",
+      "width": "phone",
+      "says": "an old link, a new tab or a slow server never hides or loses the call they have",
+      "pass": true,
+      "seconds": 6.1,
+      "checks": [
+        {
+          "what": "a dead link leaves the live call alone",
+          "ok": true
+        },
+        {
+          "what": "a slow server still shows the call at once",
+          "ok": true
+        },
+        {
+          "what": "a failing server is not called a missing booking",
+          "ok": true
+        },
+        {
+          "what": "cancelled from the email, a new time needs no second form",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/book-many-links-phone-kept.png"
+      ]
+    },
+    {
+      "id": "demo/rehearse",
+      "width": "desktop",
+      "says": "a rehearsal is marked, fills itself, acts out the save and sends nothing",
+      "pass": true,
+      "seconds": 16.4,
+      "checks": [
+        {
+          "what": "the shared window says it is practice",
+          "ok": true
+        },
+        {
+          "what": "an owner's answers fill themselves in",
+          "ok": true
+        },
+        {
+          "what": "saving is acted out",
+          "ok": true
+        },
+        {
+          "what": "nothing was sent anywhere",
+          "ok": true
+        },
+        {
+          "what": "a real demo opened after it has none of it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/demo-rehearse-desktop-presenter.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/demo-rehearse-desktop-after.png"
+      ]
+    },
+    {
+      "id": "site/page-platform",
+      "width": "desktop",
+      "says": "/platform opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 5.1,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-platform-desktop-top.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-platform-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-platform",
+      "width": "phone",
+      "says": "/platform opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 5.1,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-platform-phone-top.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-platform-phone-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-your-data",
+      "width": "desktop",
+      "says": "/your-data opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 4,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-your-data-desktop-top.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-your-data-desktop-whole.png"
+      ]
+    },
+    {
+      "id": "site/page-your-data",
+      "width": "phone",
+      "says": "/your-data opens, reads and links somewhere real",
+      "pass": true,
+      "seconds": 3,
+      "checks": [
+        {
+          "what": "the tab says Hubricon.com",
+          "ok": true
+        },
+        {
+          "what": "every link on the page leads somewhere",
+          "ok": true
+        },
+        {
+          "what": "every jump link lands on this page",
+          "ok": true
+        },
+        {
+          "what": "the page has words on it",
+          "ok": true
+        },
+        {
+          "what": "no price is on it",
+          "ok": true
+        },
+        {
+          "what": "nothing broke behind it",
+          "ok": true
+        }
+      ],
+      "pictures": [
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-your-data-phone-top.png",
+        ".cache/verify/2027-01-02T01-53-42-712Z/site-page-your-data-phone-whole.png"
+      ]
+    }
+  ]
+}
