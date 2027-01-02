@@ -104,6 +104,12 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     data.said = got.data.said; data.ran = got.data.ran; data.tried = got.data.tried; data.came = got.data.came; examples(); data.reminders = got.data.reminders; data.team = got.data.team;
     ask(onBox({ data, post, go: (r) => open(r), reminds: data.reminders?.length ? remindBox() : null, done: (d) => went(d.said, { piece: data.piece }), close: () => { parts.ask.replaceChildren(); parts.on?.focus(); } }));
   }
+  /** Taken out at the press, unless other software of theirs reads what this one keeps: then it says which first. */
+  async function outAsk() {
+    const mine = turn, out = async (sure) => { doing = true; return post({ do: "out", piece: data.piece, ...(sure ? { sure: true } : {}) }).finally(() => { doing = false; }); }, { status, data: d } = await out(false); if (mine !== turn || !root()) return;
+    if (status === 200) return went(d.said, { piece: data.piece }); if (!d?.ask) return say(d?.say ?? LOST);
+    ask(h("section", { class: "md-ask", "aria-label": "Before it is taken out" }, h("h2", {}, `Take out ${data.name}?`), h("p", {}, d.ask), h("div", { class: "md-acts" }, button("Leave it on", () => parts.ask.replaceChildren()), button("Take it out anyway", async () => { const r = await out(true); if (r.status !== 200) return say(r.data?.say ?? LOST); went(r.data.said, { piece: data.piece }); }))));
+  }
   /** The version before: what that would change, read before the press, and the way forward again after it. One that was taken out comes back as it was. */
   async function backAsk() {
     const mine = turn, { status, data: d } = await post({ do: "back", piece: data.piece, look: true }); if (mine !== turn || !root()) return;
@@ -212,7 +218,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
         data.waiting ? h("a", { class: "ws-btn", href: hash({ piece: data.piece, draft: 1 }) }, "Try the newer version") : null,
         data.draft && data.on ? h("a", { class: "ws-btn", href: hash({ piece: data.piece }) }, "Open the one that's on") : null,
         data.left ? button("What was left out", () => ask(leftBox({ left: data.left, piece: data.piece, post, done: (d) => went(d.said), close: () => parts.ask.replaceChildren() }))) : null,
-        !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", act("out")) : null,
+        !data.draft && can.back ? button("Put the last version back", backAsk) : null, !data.draft && can.out ? button("Take it out", outAsk) : null,
         data.draft && can.back && !data.on ? button("Put the last version back", backAsk) : null,
         data.draft && can.on ? (parts.on = button("Turn it on", consent, true)) : null)),
     shutBox(), asksBox(), by(), cashBox({ data, post, done: (x) => went(x), say }), besideBox({ data, post, done: (x) => went(x), say, go: open, held: asksHere() }), remindsBox(), goneBox(), olderBox(),
@@ -248,7 +254,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
   function goneBox() {
     if (!data.missing.length) return null;
     const put = (g) => button(data.gone.length > 1 ? `Put ${g.what} back` : "Put it back", async () => {
-      const { status, data: d } = await api("POST", g.back.kind ? { define: { do: "back", id: g.back.kind } } : { drop: { do: "back", at: g.back.files } }).catch(() => ({ status: 0 }));
+      const { status, data: d } = await api("POST", g.back.kind ? { define: { do: "back", id: g.back.kind } } : g.back.piece ? { made: { do: "back", piece: g.back.piece } } : { drop: { do: "back", at: g.back.files } }).catch(() => ({ status: 0 }));
       if (status !== 200) return say(d?.say ?? LOST);
       moved(); after = d.said; open(seen);
     });

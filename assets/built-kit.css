@@ -40,6 +40,7 @@ main > * + *, .k-stack > * + * { margin-top: var(--s-4); }
 .k-col-0 { color: var(--ink-3); font-size: var(--t-12); }
 .k-card { min-width: 0; padding: var(--s-2) var(--s-3); background: var(--paper-3); border: 1px solid var(--rule); border-left: 3px solid var(--rule-2); border-radius: 3px; }
 .k-card[draggable] { cursor: grab; }
+.k-card.is-press { cursor: pointer; }
 .k-card.is-held { opacity: 0.5; }
 .k-card.is-late { border-left-color: var(--ws-red); }
 .k-card.is-late .k-tag { background: none; padding-left: 0; color: var(--ws-red); }
@@ -47,14 +48,20 @@ main > * + *, .k-stack > * + * { margin-top: var(--s-4); }
 .k-card.is-done > * { color: var(--ink-3); }
 /* the days after the first of something that lasts several */
 .k-card.is-on .k-card-t { font-weight: 400; color: var(--ink-2); }
-.k-card-t { display: block; width: 100%; padding: 0; border: 0; background: none; font-weight: var(--strong); text-align: left; overflow-wrap: anywhere; }
+.k-card-t { display: block; min-width: 100%; padding: 0; border: 0; background: none; font-weight: var(--strong); text-align: left; overflow-wrap: break-word; }
 button.k-card-t { cursor: pointer; }
 button.k-card-t:hover { color: var(--blue-ink); }
-.k-card-l { color: var(--ink-2); font-size: var(--t-14); overflow-wrap: anywhere; }
+.k-card-l { color: var(--ink-2); font-size: var(--t-14); overflow-wrap: break-word; }
+/* a whole word never breaks: what is wider than its window is moved along, with who or what it is for staying in sight. One longer than any word still breaks */
+.k-card .is-long { overflow-wrap: anywhere; }
+.k-wide { overflow-x: auto; padding-bottom: 1px; }
+.k-wide > * { min-width: min-content; }
+.k-wide .k-lane { position: sticky; left: 0; z-index: 1; background: var(--paper-3); }
+.k-wide .k-plan-h.k-lane { background: var(--paper); }
 .k-tag { display: inline-block; margin-top: var(--s-1); padding: 1px 6px; border-radius: 3px; background: var(--paper-2); font-size: var(--t-12); font-weight: 500; }
 .k-move { width: 100%; min-height: 28px; margin-top: var(--s-2); padding: 0 var(--s-1); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); font-size: var(--t-12); color: var(--ink-2); }
 .k-plan, .k-cal { display: grid; border: 1px solid var(--rule); border-width: 1px 0 0 1px; }
-.k-cal { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.k-cal { grid-template-columns: repeat(7, minmax(min-content, 1fr)); }
 .k-plan > *, .k-cal > * { min-width: 0; padding: var(--s-2); border: 1px solid var(--rule); border-width: 0 1px 1px 0; }
 .k-plan-h { background: var(--paper); font-size: var(--t-12); font-weight: var(--strong); color: var(--ink-2); }
 .k-plan-h.is-today { color: var(--blue-ink); }
@@ -62,10 +69,10 @@ button.k-card-t:hover { color: var(--blue-ink); }
 .k-plan-h .is-late { color: var(--ws-red); font-weight: 500; }
 .k-slot.is-shut { background: var(--paper); }
 .k-lane span { display: block; color: var(--ink-3); font-size: var(--t-12); }
-.k-slot { min-height: 72px; display: grid; gap: var(--s-1); align-content: start; }
+.k-slot { min-height: 72px; display: grid; grid-template-columns: minmax(min-content, 1fr); gap: var(--s-1); align-content: start; }
 .k-slot.is-today { background: var(--blue-wash); }
 .k-slot.is-out { background: var(--paper); color: var(--ink-3); }
-.k-slot .k-card { padding: var(--s-1) var(--s-2); }
+.k-slot .k-card { min-width: min-content; padding: var(--s-1) var(--s-2); }
 .k-add, .k-date { justify-self: start; border: 0; background: none; padding: 0 4px; color: var(--ink-3); font-size: var(--t-14); }
 button.k-add, button.k-date { cursor: pointer; min-width: 24px; min-height: 24px; }
 button.k-add:hover, button.k-date:hover { color: var(--blue-ink); }

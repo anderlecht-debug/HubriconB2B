@@ -46,11 +46,14 @@ const button = (label, onPress, { main = false, quiet = false, off = false } = {
 const nothing = (words) => h("p", { class: "k-none" }, words ?? "Nothing here yet.");
 
 /** One card, on a board, a plan or a calendar. what: { title, lines: [words], tag, tone: "late" | "done" }. */
+const long = (w) => (typeof w === "string" && /\S{24}/.test(w) ? " is-long" : "");
 function cardOf(row, what, { onOpen, moves = null, grab = null }) {
   const w = typeof what === "string" ? { title: what } : what, tone = ["late", "done", "on"].includes(w.tone) ? ` is-${w.tone}` : "";
-  const el = h("article", { class: `k-card${tone}`, "data-key": row.key, draggable: grab ? "true" : null },
-    onOpen ? h("button", { type: "button", class: "k-card-t", onClick: () => onOpen(row) }, w.title || "No name") : h("p", { class: "k-card-t" }, w.title || "No name"),
-    (w.lines ?? []).filter(Boolean).map((l) => h("p", { class: "k-card-l" }, l)), w.tag ? h("p", { class: "k-tag" }, w.tag) : null, moves);
+  const el = h("article", { class: `k-card${tone}${onOpen ? " is-press" : ""}`, "data-key": row.key, draggable: grab ? "true" : null },
+    onOpen ? h("button", { type: "button", class: `k-card-t${long(w.title)}`, onClick: () => onOpen(row) }, w.title || "No name") : h("p", { class: `k-card-t${long(w.title)}` }, w.title || "No name"),
+    (w.lines ?? []).filter(Boolean).map((l) => h("p", { class: `k-card-l${long(l)}` }, l)), w.tag ? h("p", { class: "k-tag" }, w.tag) : null, moves);
+  // the whole card opens it, whatever on it was pressed: the name is a button for whoever has no mouse
+  if (onOpen) el.addEventListener("click", (e) => { if (!e.target.closest("button, a, input, select")) guard(onOpen)(row); });
   if (grab) { el.addEventListener("dragstart", (e) => { e.dataTransfer.setData("text/plain", row.key); e.dataTransfer.effectAllowed = "move"; el.classList.add("is-held"); grab(row); }); el.addEventListener("dragend", () => el.classList.remove("is-held")); }
   return el;
 }
@@ -59,13 +62,13 @@ const pick = (label, options, value, onPick) => h("select", { class: "k-move", "
 
 /** Where each board was left: a piece draws it again after every change, and what was moved stays in sight. By its columns, since the piece makes its place anew. */
 const LEFT = new Map();
-/** What a board wider than its window says: how many columns are past each edge, and a press that goes there. */
-function edges(box) {
-  const cols = [...box.children], past = { left: h("button", { type: "button", class: "k-past", onClick: () => turn(-1) }), right: h("button", { type: "button", class: "k-past", onClick: () => turn(1) }) };
+/** What a board wider than its window says: how many columns are past each edge, and a press that goes there. cols: its columns, or the heads of them. stuck: what stays at its left edge, over them. */
+function edges(box, cols = [...box.children], stuck = null) {
+  const past = { left: h("button", { type: "button", class: "k-past", onClick: () => turn(-1) }), right: h("button", { type: "button", class: "k-past", onClick: () => turn(1) }) };
   const bar = h("div", { class: "k-pasts k-no-paper", hidden: true }, past.left, past.right), key = cols.map((c) => c.dataset.step).join("|");
   const turn = (way) => box.scrollBy({ left: way * Math.max(200, box.clientWidth - 200), behavior: "smooth" });
   const say = () => {
-    const from = box.scrollLeft, to = from + box.clientWidth, off = (f) => cols.filter(f).map((c) => c.dataset.step), before = off((c) => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 < from), after = off((c) => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 > to);
+    const from = box.scrollLeft + (stuck?.offsetWidth ?? 0), to = box.scrollLeft + box.clientWidth, off = (f) => cols.filter(f).map((c) => c.dataset.step), before = off((c) => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 < from), after = off((c) => c.offsetLeft - box.offsetLeft + c.offsetWidth / 2 > to);
     for (const [b, names, words] of [[past.left, before, "to the left"], [past.right, after, "to the right"]]) { b.hidden = !names.length; b.textContent = names.length ? `${names.length > 2 ? `${names.slice(0, 2).join(", ")} and ${names.length - 2} more` : names.join(" and ")} ${words}` : ""; }
     bar.hidden = !before.length && !after.length;
   };
@@ -96,19 +99,20 @@ function plan(el, { rows, lanes, lane, day: by, until = null, total = null, clos
   // what lasts several days is told in full on the first of them in sight, and by its name on the others
   const one = (r, d) => { const n = Math.round((date(last(r)) - date(first(r))) / 86400000) + 1, i = Math.round((date(d) - date(first(r))) / 86400000) + 1, w = card(r), whole = typeof w === "string" ? { title: w } : w, grab = onMove && i === 1 ? (x) => { held = x; } : null;
     return cardOf(r, n === 1 ? whole : i === 1 || d === from ? { ...whole, lines: [...(whole.lines ?? []), `Day ${i} of ${n}`] } : { title: whole.title, lines: [`Day ${i} of ${n}`], tone: whole.tone ?? "on" }, { onOpen, grab }); };
-  const head = (d) => { const t = total ? total(on(d), d) : null, w = t && typeof t === "object" ? t : { says: t }; return h("div", { class: `k-plan-h${d === today ? " is-today" : ""}` }, day(d), w.says ? h("span", { class: w.tone === "late" ? "is-late" : null }, w.says) : null, (names.length ? names.every((l) => shut(d, l.name)) : shut(d)) ? h("span", {}, "Closed") : null); };
+  const head = (d) => { const t = total ? total(on(d), d) : null, w = t && typeof t === "object" ? t : { says: t }; return h("div", { class: `k-plan-h${d === today ? " is-today" : ""}`, "data-step": day(d) }, day(d), w.says ? h("span", { class: w.tone === "late" ? "is-late" : null }, w.says) : null, (names.length ? names.every((l) => shut(d, l.name)) : shut(d)) ? h("span", {}, "Closed") : null); };
   const cell = (l, d) => (shut(d, l) ? (x) => x : takes)(h("div", { class: `k-slot${d === today ? " is-today" : ""}${shut(d, l) ? " is-shut" : ""}` }, on(d).filter((r) => r[lane] === l).map((r) => one(r, d)),
     onAdd && !shut(d, l) ? h("button", { type: "button", class: "k-add", "aria-label": `Add on ${l}, ${day(d)}`, onClick: () => onAdd({ lane: l, day: d }) }, "+") : null), () => { if (held && onMove) guard(onMove)(held, { lane: l, day: d }); held = null; });
   const loose = rows.filter((r) => !r[lane] || !r[by] || !names.some((l) => l.name === r[lane]));
-  at(el).replaceChildren(h("div", { class: "k-plan", style: { gridTemplateColumns: `minmax(120px, 0.8fr) repeat(${days}, minmax(0, 1fr))` } }, h("div", { class: "k-plan-h" }), cols.map(head),
-    names.map((l) => [h("div", { class: "k-lane" }, h("b", {}, l.name), l.says ? h("span", {}, l.says) : null), cols.map((d) => cell(l.name, d))])),
-  loose.length ? h("section", { class: "k-loose" }, h("h3", { class: "k-col-h" }, none, h("span", { class: "k-n" }, loose.length)), h("div", { class: "k-loose-in" }, loose.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null })))) : "");
+  const heads = cols.map(head), corner = h("div", { class: "k-plan-h k-lane" }), box = h("div", { class: "k-wide" }, h("div", { class: "k-plan", style: { gridTemplateColumns: `minmax(112px, 0.8fr) repeat(${days}, minmax(min-content, 1fr))` } }, corner, heads,
+    names.map((l) => [h("div", { class: "k-lane" }, h("b", {}, l.name), l.says ? h("span", {}, l.says) : null), cols.map((d) => cell(l.name, d))])));
+  at(el).replaceChildren(edges(box, heads, corner), box, loose.length ? h("section", { class: "k-loose" }, h("h3", { class: "k-col-h" }, none, h("span", { class: "k-n" }, loose.length)), h("div", { class: "k-loose-in" }, loose.map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null })))) : "");
 }
 /** A month. closed: as a plan has it: such a day takes nothing new. */
 function calendar(el, { rows, day: by, month, card, onOpen, onMove, onDay, closed = [], today = null, onMonth }) {
-  let held = null; const first = `${month.slice(0, 7)}-01`, start = plus(first, -date(first).getUTCDay()), next = plus(`${month.slice(0, 7)}-28`, 5).slice(0, 7), weeks = Math.ceil((date(`${next}-01`) - date(start)) / 604800000);
+  let held = null; const first = `${month.slice(0, 7)}-01`, start = plus(first, -date(first).getUTCDay()), next = plus(`${month.slice(0, 7)}-28`, 5).slice(0, 7), weeks = Math.ceil((date(`${next}-01`) - date(start)) / 604800000), heads = DAYS.map((d) => h("div", { class: "k-plan-h", "data-step": d }, d)), box = h("div", { class: "k-wide" });
   at(el).replaceChildren(h("div", { class: "k-cal-h" }, h("h3", {}, `${MONTHS[+month.slice(5, 7) - 1]} ${month.slice(0, 4)}`), onMonth ? [button("Earlier", () => onMonth(plus(first, -1).slice(0, 7))), button("Later", () => onMonth(next))] : null),
-    h("div", { class: "k-cal" }, DAYS.map((d) => h("div", { class: "k-plan-h" }, d)), Array.from({ length: weeks * 7 }, (_, i) => { const d = plus(start, i), off = isShut(closed, d); return (off ? (x) => x : takes)(h("div", { class: `k-slot${d.slice(0, 7) === first.slice(0, 7) ? "" : " is-out"}${d === today ? " is-today" : ""}${off ? " is-shut" : ""}` },
+    edges(box, heads), box);
+  box.append(h("div", { class: "k-cal" }, heads, Array.from({ length: weeks * 7 }, (_, i) => { const d = plus(start, i), off = isShut(closed, d); return (off ? (x) => x : takes)(h("div", { class: `k-slot${d.slice(0, 7) === first.slice(0, 7) ? "" : " is-out"}${d === today ? " is-today" : ""}${off ? " is-shut" : ""}` },
       onDay && !off ? h("button", { type: "button", class: "k-date", "aria-label": day(d), onClick: () => onDay(d) }, +d.slice(8)) : h("span", { class: "k-date" }, +d.slice(8)), rows.filter((r) => r[by] === d).map((r) => cardOf(r, card(r), { onOpen, grab: onMove ? (x) => { held = x; } : null }))), () => { if (held && onMove) guard(onMove)(held, d); held = null; }); })));
 }
 /**

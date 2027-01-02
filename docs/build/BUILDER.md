@@ -390,7 +390,8 @@ a piece's own page). That is only while something was written or checked in the 
 "Copy your request" gives their words with "(Hubricon request id)" under them, says how to connect an LLM that isn't, and "Start from a spreadsheet" leads to the page that takes
 one. `software_write` takes that id as `request`, and `build_guide` lists the requests nothing answers yet. An id we don't know is kept out and never refused. A
 request whose very words stand in what the piece was asked is tied too. Build then shows the row as a draft or as running, with a link. Where neither happened,
-the piece's page asks "Did you ask for this in Hubris?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing.
+the piece's page asks "Did you ask for this in Hubris?" and one press ties it, or takes a wrong tie off (`answers`). A piece taken out answers nothing. Where another piece reads a list this one keeps, the press that takes it out
+says which first and counts at the second (`sure`); the one left without says what to put back, with the press that does it (`lib/gone.js`).
 Where "Build it" stands open on several gaps at once, each is told only of what was written for its own request (`writtenFor`). A piece that names none is taken as the
 answer only where that request alone waits: with two waiting, neither says so.
 A request is the person's who typed it (`whose` in `lib/owner_gaps.js`): the owner's is taken out by the owner alone, a manager's by that manager or the owner, asked

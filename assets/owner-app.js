@@ -408,9 +408,9 @@ function undoFiles(data, said) {
 }
 document.addEventListener("click", async (e) => {
   // a list of their own that came off the map, put back from the row of the software that reads it (lib/built_table.js)
-  const b = e.target.closest?.("[data-files-back], [data-list-back]"); if (!b) return;
-  const all = [...document.querySelectorAll("[data-files-back], [data-list-back]")], kind = b.dataset.listBack; for (const x of all) x.disabled = true;
-  const { status, data } = await api("POST", kind ? { define: { do: "back", id: kind } } : { drop: { do: "back", at: b.dataset.filesBack } });
+  const b = e.target.closest?.("[data-files-back], [data-list-back], [data-piece-back]"); if (!b) return;
+  const all = [...document.querySelectorAll("[data-files-back], [data-list-back], [data-piece-back]")], kind = b.dataset.listBack; for (const x of all) x.disabled = true;
+  const { status, data } = await api("POST", kind ? { define: { do: "back", id: kind } } : b.dataset.pieceBack ? { made: { do: "back", piece: b.dataset.pieceBack } } : { drop: { do: "back", at: b.dataset.filesBack } });
   if (status === 401) return showSignin();
   if (status === 200) { const now = data.view ?? (await api("GET").catch(() => null))?.data?.view; if (now) view = now; if (businessNow() != null) await loadBusiness(); draw(); } else for (const x of all) x.disabled = false;
   const told = (status === 200 ? null : b.closest("section")?.querySelector("[data-files-said]")) ?? $("[data-yours-said]") ?? $("[data-pile-said]") ?? $("[data-files-said]") ?? saidAt(); if (told) told.textContent = status === 200 ? data.said : data.say ?? "That didn't go through. Try it again.";

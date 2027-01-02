@@ -653,6 +653,19 @@ const stages = ${JSON.stringify(stages)}, at = {}; let rows = []; const draw = (
   assert.ok(await s.until(async () => (await s.frame.locator('.k-col[data-step="Gone"] .k-card').count()) === 1)); await wait(200); assert.ok(Math.abs(await from() - was) < 3, `${was} became ${await from()}`); await s.close();
 });
 
+test("a card opens wherever it is pressed, and no word on a plan breaks when a sheet beside it leaves less room: the days past the edge are said and reached", async () => {
+  const jobs = `["Greenhollow Landscaping", "Township of Marlow", "Oakline Builders", "Environmental Services", "City of Dunmore Parks", "Amelanchier Autumn", "Platanus Bloodgood"].map((who, i) => ({ key: "k" + i, who, truck: i % 2 ? "F-650" : "Flatbed", day: "2026-06-0" + (i + 1) }))`;
+  const { s } = await overParcels(`
+const rows = ${jobs}, open = (r) => kit.open({ title: "Order of " + r.who, fill: (el) => kit.form(el, { fields: [{ id: "who", label: "Customer" }], row: r, onSave: () => {} }) });
+kit.plan("#board", { rows, lanes: ["Flatbed", "F-650"], lane: "truck", day: "day", from: "2026-06-01", days: 7, today: "2026-06-02", onOpen: open, onMove: () => {}, onAdd: () => {}, card: (r) => ({ title: r.who, lines: ["12 pieces, Brilliance"], tag: "To dig" }) });`, ["P-1"], "parcel_w");
+  await s.p.setViewportSize({ width: 1280, height: 800 }); await s.sees(/Greenhollow/);
+  const broken = () => s.frame.locator(".k-card-t, .k-card-l").evaluateAll((all) => all.flatMap((e) => { const t = e.firstChild, out = []; for (const m of t.data.matchAll(/\S+/g)) { const r = document.createRange(); r.setStart(t, m.index); r.setEnd(t, m.index + m[0].length); if (r.getClientRects().length > 1 || r.getBoundingClientRect().right > e.closest(".k-card").getBoundingClientRect().right) out.push(m[0]); } return out; }));
+  assert.deepEqual(await broken(), []);
+  for (const on of [".k-card-l", ".k-tag"]) { await s.frame.locator(".k-card", { hasText: "Oakline" }).locator(on).first().click(); await s.sees(/Order of Oakline Builders/); await wait(200); assert.deepEqual(await broken(), []); if (on === ".k-tag") break; await s.frame.getByRole("button", { name: "Close" }).click(); }
+  const past = s.frame.locator(".k-past:visible"); await s.p.screenshot({ path: ".cache/plan-beside.png" }); assert.match((await past.allInnerTexts()).join("|"), /to the right$/); await past.last().click();
+  assert.ok(await s.until(async () => /to the left/.test((await past.allInnerTexts()).join("|")))); assert.ok(await s.frame.locator(".k-lane b").first().evaluate((e) => e.getBoundingClientRect().left >= 0), "whose row it is stays in sight"); await s.p.screenshot({ path: ".cache/plan-beside2.png" }); await s.close();
+});
+
 test("one press covers what follows it closely, and code can't stretch it, make one up, or pass its own work off as typed", async () => {
   const { s, told } = await overParcels(`
 const add = (code, n = 1) => hub.save([{ do: "add", kind: "parcel_p", values: { code, step: "Here", n } }]).catch(() => {}), wait = (ms) => new Promise((r) => setTimeout(r, ms)); let on = true;
