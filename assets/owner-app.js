@@ -190,6 +190,7 @@ function draw({ glide = false } = {}) {
   half.back();
   desk.drawn();
   if ($(".om-graph")) pickBox(picked, { look: false }); else picked = null;
+  const drawn = $(".om-canvas"); if (drawn) drawn.style.setProperty("--above", `${Math.max(0, Math.round(drawn.getBoundingClientRect().top + scrollY - 49))}px`);
   if (pairsNow) pairsAsked(pairsNow);
   if (held) work.put(held);
   const box = $("[data-gap-words]");
