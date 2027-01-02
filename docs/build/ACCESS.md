@@ -112,7 +112,7 @@ changed in size, never in sign: whether a line is a credit or free decides what 
   owner sent included: that is their daily work. Each change is kept in `setup.line_changes` (the last 300) with who, from
   what, to what and when. The owner alone reads it, on the line ("What was changed here") and on the list ("Changed by your
   team"), and puts it back in one press, through the same checks as any edit, and only while the line still says it. A file changes lines too: each
-  box it said otherwise over something that was there is kept the same way with the file's name (the last 1,000, apart from what was typed), and is
+  box it said otherwise on a line that was there, one that stood empty included, is kept the same way with the file's name (the last 1,000, apart from what was typed), and is
   also read under that file on "What came in", there by a manager as well, without the press. Taken back out, the file takes them with it.
 - **Taking out what was logged** (`lib/lines_out.js`): a job, a quote, an agreed price, a material, what a customer said or a wrong bill, entered by mistake. Whoever may
   log one may take one out, whoever logged it, since the office tidies up its own and the owner's alike. It waits whole in `setup.taken_out`, a quote with its lines. The
