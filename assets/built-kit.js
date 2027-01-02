@@ -70,7 +70,7 @@ function edges(box) {
     bar.hidden = !before.length && !after.length;
   };
   box.addEventListener("scroll", () => { LEFT.set(key, box.scrollLeft); say(); }, { passive: true });
-  new ResizeObserver(() => { if (LEFT.has(key) && box.scrollLeft !== LEFT.get(key)) box.scrollLeft = LEFT.get(key); say(); }).observe(box);
+  new ResizeObserver(() => { if (LEFT.has(key) && box.scrollLeft !== LEFT.get(key)) box.scrollLeft = LEFT.get(key); requestAnimationFrame(say); /* in the frame after: what it says takes room of its own */ }).observe(box);
   return bar;
 }
 /** Columns of cards, moved from one to the next by dragging or with the pick on each. */
@@ -126,7 +126,7 @@ function table(el, { rows: every, columns, onOpen, empty, most = 200, find = fal
       h("tbody", {}, list.slice(0, shown).map(line)))),
     rows.length > shown ? h("p", { class: "k-more k-no-paper" }, `Showing ${number(shown)} of ${number(rows.length)}. `, button("Show more", () => { shown += most; draw(); })) : "");
     // shares of the width hold while each fits what stands in it: a figure over its neighbour, or a day or a word broken in the middle, is worse than two tables that don't line up
-    const t = set && box.querySelector(".k-table.is-set"); if (t) { const fit = () => { t.classList.remove("is-tight"); t.classList.add("is-measured"); const over = [...t.querySelectorAll(".is-num, td:not(.is-long)")].some((c) => c.scrollWidth > c.clientWidth + 1); t.classList.remove("is-measured"); t.classList.toggle("is-tight", over); }; fit();
+    const t = set && box.querySelector(".k-table.is-set"); if (t) { const fit = () => { t.classList.remove("is-tight"); t.classList.add("is-measured"); const over = [...t.querySelectorAll(".is-num, td:not(.is-long)")].some((c) => c.scrollWidth > c.clientWidth + 1); t.classList.remove("is-measured"); t.classList.toggle("is-tight", over); }; fit(); document.fonts?.ready.then(fit);   // its letters may come after it is drawn, and are wider than the ones it was measured in
       // and again when the room changes: a sheet that opens beside it takes a third of it
       let was = t.clientWidth; new ResizeObserver(() => { if (t.clientWidth !== was) { was = t.clientWidth; requestAnimationFrame(fit); /* in the frame after: a change made while sizes are told is an error of its own */ } }).observe(t); }
     if (rows.length > shown) box.querySelector("tbody")._rest = () => list.slice(shown).map(line);   // for paper, which leaves none out (assets/built-paper.js)
