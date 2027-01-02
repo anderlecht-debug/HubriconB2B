@@ -556,8 +556,10 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   beside J-1040. "Is this the same number, written another way?" A changed line whose own number is blank is asked about too.
 - **A sheet of the same shape and mostly the same lines is the same list**, whatever the file is called: what differs in it is asked about, line by line.
   Where no line is exactly as it was (next week's sheet), the lines come in as new, how many are close to one here is said, and one tick asks about each.
-- **What can't be told is asked.** A new line beside one that is gone and differs in one thing is asked about: "Is this the same one, changed?" Until
-  they answer it isn't kept. A box emptied in the sheet, and a line no longer in it, are listed by name, the first ticked. A newer file that only lost lines is offered too, and lines off two files each say which line of which file they are.
+- **A line changed in several boxes is still that line** (`lib/line_pairs.js`), where no column names each one: what a new line and one that is gone both say counts by how rarely it is said.
+  The same number of its own, said once in the sheet and once here, with half of all else the same and no other line as like it, is that line, and comes in as a change.
+- **What can't be told is asked.** A new line beside one that is gone and differs in one thing, shares a number that stands on several lines, or says mostly the same, is asked about: "Is this the same one, changed?" Until
+  they answer it isn't kept, whichever button is pressed, and a newer file with nothing else in it is offered all the same. A box emptied in the sheet, and a line no longer in it, are listed by name, the first ticked. A newer file that only lost lines is offered too, and lines off two files each say which line of which file they are.
 - **Money somebody isn't shown** is dropped from the kind before a sheet is read for them, so no change, count or right guess gives it away.
 - **Numbers.** The owner's own job numbers fill a numbered property as they are (`sheet` may name their heading), blank ones get the next, and the next is past the highest. A number
   another thing ever had is left out and said by line. A number that stands on two lines of the sheet leaves both in: the second gets a new one, with what the sheet said kept beside it, and that is said. Only the owner's sheet does this: for anybody else, and in `hub.save`, Hubricon gives the number. What is
