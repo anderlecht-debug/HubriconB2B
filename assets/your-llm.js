@@ -45,7 +45,9 @@ export function mountLlm({ api, view, took, showSignin, gave = () => {} }) {
       else (b.closest("[data-gap-row]") ?? b.parentElement).append(made);
       quiet(made);
     }
-    const form = under && $("[data-gap-form]");
+    // one that is built is not handed over again on the next screen with a box to say something in, and where what was said has a screen of its own it stands there already
+    if (under && under.at !== location.hash && doneFor(under)) under = null;
+    const form = under && $("[data-gap-form]:not([data-instead])");
     if (form && !$(`[data-give="${CSS.escape(under.id)}"]`)) { const made = panel(under); form.after(made); quiet(made); }
   }
   // Today's right side and a whole page are drawn again under them: what was open is put back
@@ -128,5 +130,5 @@ export function mountLlm({ api, view, took, showSignin, gave = () => {} }) {
   return { shown: () => Boolean(dialog()?.open), show, handed: () => copied,
     // what was written while this page waited, for a request its writer didn't name: the hand-over goes on saying so when the page is drawn again
     wrote(request, piece) { for (const g of [...open.values(), under]) if (g?.id === request) g.wrote = piece; },
-    give(g) { under = g; place(); gave(); $(`[data-give="${CSS.escape(g.id)}"]`)?.scrollIntoView({ block: "nearest" }); } };
+    give(g) { under = { ...g, at: location.hash }; place(); gave(); $(`[data-give="${CSS.escape(g.id)}"]`)?.scrollIntoView({ block: "nearest" }); } };
 }

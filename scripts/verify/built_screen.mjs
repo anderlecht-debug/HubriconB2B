@@ -800,6 +800,8 @@ await cut("R-1", 99).catch((err) => { document.querySelector("#was").textContent
   await s.sees(/On opening: Over 40 pounds isn't cut in one go\. It asks first, and nobody has said yes/); assert.equal(await asks.count(), 0); await s.sees(/0 cuts kept/);
   await press("Cut a bare one"); assert.ok(await s.until(async () => (await s.p.locator("[data-made]").innerText()).includes(SAY))); assert.equal(await asks.count(), 0);
   await press("Cut a big one"); await asks.waitFor(); assert.match(await asks.innerText(), /Over 40 pounds isn't cut in one go/); await asks.getByRole("button", { name: "Don't save it" }).click(); await s.sees(/0 cuts kept/);
+  // no is an answer, and nothing that went wrong: it is said quietly, where "Kept." is
+  assert.ok(await s.until(async () => (await s.said()) === "Nothing was saved."), await s.said()); assert.equal(await s.p.locator(".md-said.is-no").count(), 0);
   await press("Cut a big one"); await asks.getByRole("button", { name: "Save it all the same" }).click(); await s.sees(/1 cuts kept/);
   // one press is asked about once, whatever the code goes on to try
   await press("Ask again and again"); await asks.getByRole("button", { name: "Don't save it" }).click(); await s.sees(/asked three times/); assert.equal(await asks.count(), 0); await s.sees(/1 cuts kept/);
