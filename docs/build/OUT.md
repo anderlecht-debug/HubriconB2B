@@ -16,7 +16,7 @@ lib/owner*.js, 2026-12-21].
 
 ## The file (`lib/xlsx.js`, `lib/get_out.js`)
 
-- **Numbers are numbers and dates are dates**, so a sheet adds up and sorts as it comes. A percent is kept as its
+- **Numbers are numbers and dates are dates**, a day with its time too (`lib/day_time.js`), so a sheet adds up and sorts as it comes. A percent is kept as its
   fraction. A code keeps the zeros it starts with. A day that is no day ("2026-02-30") stays as it was written.
 - **Words that start as a formula would** (`=`, `+`, `-`, `@`, a tab, a return) stay words and read as the business
   wrote them; they are marked so an edit keeps them words.

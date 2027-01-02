@@ -501,7 +501,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   that takes it out, the same list at Turn it on. The list the request was about goes first, then the one most of whose headings are named. Two that fit the same are never guessed between: the
   page asks, one press each. It happens once: not for a newer version, not after it was taken out, and not where something is entered already. "Bring in a spreadsheet" offers the list again, and
   the same file sent later changes those lines as any sheet does. A list that software which is on keeps is not copied into another. `software_write` says what is in, so nobody is asked for the file, and
-  `build_guide` gives each list's headings. The file's own text is not kept, and the words of a box that couldn't be read when it was dropped ("ASAP" under a day) are kept beside it (`_wrote`, `lib/pile_keep.js`), so they come as `as_written` and the software can show them. Only the owner's
+  `build_guide` gives each list's headings. The file's own text is not kept, and the words of a box that couldn't be read when it was dropped ("ASAP" under a day) are kept beside it (`_wrote`, `lib/pile_keep.js`), so they come as `as_written` and the software can show them. A day that had a time with it comes with its time (`lib/day_time.js`): `build_guide` and `software_sheets` say which headings hold both, a property of type `time` holds them, and beside a `date` the time is in `as_written`. Only the owner's
   draft is filled, and money is marked as money on the way in, so it is hidden from the roles it is hidden from on any sheet.
 - **Before a piece exists**, the owner puts the sheet on the page where new software opens (`piece=new`). `software_sheets` then tells their Claude its
   shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
@@ -532,12 +532,12 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   in `sheet`. The owner can say a heading is an entry after all, or a line a heading.
 - **A line can be left out.** Every line has a tick before yes, and how many the owner left out is said. Lines with only a name, or that read like a note, have a tick each: likely
   headings and notes start unticked, and a name among names starts ticked.
-- **What it can't read is kept beside the empty box** (`wrote` on an entry, `as_written` in `hub.read`): "every yr by March 1", "240 or up". It is said on the panel, listed under
+- **What it can't read is kept beside the empty box** (`wrote` on an entry, `as_written` in `hub.read`): "every yr by March 1", "240 or up". So is the time of a day that went into a `date` ("4/9/26 7:40 PM"), and another time on the same day in a newer sheet is a change of that line. It is said on the panel, listed under
   "Still empty, with what your sheet said" until somebody fills the box, and gone once they do. "n/a" is kept the same way, so a piece can tell "doesn't apply" from "not filled in",
   but isn't listed as something to put right. Struck through words, a formula's error and one box over several lines are said, and their words aren't kept.
 - **Half a value is read where it is plain, and said** (`lib/built/sheet_parts.js`): "Nov 2026" takes the first day of the month, or the last if the owner picks it. "12/16" takes the year
   the sheet's other days have, and stays empty where it could be a month and a year. "2 cans" and "10M" are read as a number only on the owner's tick, for that column. The words are kept beside all of them. Where only some days of a column
-  say their year, the panel, `software_check` and `software_sheets` say by line which did, and the first two which got one, what year, and which of those now come after today. `as_written` is on those alone, so a button of the piece that moves a year can leave the others be.
+  say their year, the panel, `software_check` and `software_sheets` say by line which did, and the first two which got one, what year, and which of those now come after today. `as_written` is on those, and on a day that had a time with it, so a button of the piece that moves a year can leave the others be.
 - **A column with no heading** is named by its place, "column 7" or "column G", in the panel and in `sheet`. A `sheet` line that fills nothing is refused with what the sheet has.
   One heading may fill two properties, a day and a text: each reads it its own way.
 - **A sheet handed over is said to be waiting only on a piece it is for**, and only until its lines are in, whichever piece took them.
