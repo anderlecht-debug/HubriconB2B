@@ -322,7 +322,7 @@ export function mountMade({ api, signin, builds = () => false, stands = () => un
     document.querySelector(".md-back")?.remove(); const main = document.querySelector(".ow-main"); if (document.hidden || !main || (!missed && !tries.size)) return;
     const names_ = [...tries.values()], at = missed ? new Date(missed.heard - missed.ago).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "";
     main.before(h("div", { class: "md-back", role: "status" }, h("p", {}, missed ? `${Llm()} asked to check ${missed.name} at ${at} and this window didn't answer in time. Ask it to check again.` : `While you were away, ${llm()} checked ${list(names_)} in this window.`),
-      h("a", { class: "ws-btn", href: hash({ piece: missed ? missed.piece : [...tries.keys()].at(-1), draft: 1 }) }, "Open it"), h("button", { type: "button", class: "ws-btn", onClick: () => { missed = null; tries.clear(); back_(); } }, "OK")));
+      h("a", { class: "ws-btn", href: hash({ piece: missed ? missed.piece : [...tries.keys()].at(-1), draft: 1 }), onClick: () => setTimeout(() => { missed = null; tries.clear(); back_(); }, 0) }, "Open it"), h("button", { type: "button", class: "ws-btn", onClick: () => { missed = null; tries.clear(); back_(); } }, "OK")));
   }
   /** A check that got no answer, once each, and only one that was asked while this page was open. */
   function unanswered(m) { const id = m && `${m.piece}/${m.turn}`; if (!m || told.has(id) || m.ago > Date.now() - openedAt) return; told.add(id); missed = { ...m, heard: Date.now() }; back_(); }

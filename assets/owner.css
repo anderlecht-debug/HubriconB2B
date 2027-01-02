@@ -2909,6 +2909,7 @@ a.bw-n:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
 /* ── Today (lib/today_screen.js, lib/today_panes.js): the rows an owner works, on the frame above ── */
 .td-hi { margin: 0; font: var(--strong) var(--t-14) / var(--l-14) var(--font); letter-spacing: 0; color: var(--ink); }
 .td-line1 { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); margin: 0; }
+.om-more > .td-line1 { grid-column: 1 / -1; padding: var(--s-3) var(--s-4); border: 1px solid var(--rule); border-radius: 3px; background: var(--paper-3); font-size: var(--t-14); }
 .tp-line:has(> .td-line1 + .td-line1) { flex-direction: column; align-items: stretch; gap: var(--s-2); }
 .ow-hold > span { flex: 1 1 32ch; min-width: 0; line-height: var(--l-run); }
 .ow-hold { font-size: var(--t-14); }

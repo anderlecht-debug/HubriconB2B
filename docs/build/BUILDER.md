@@ -501,7 +501,7 @@ On an invented company, held in memory (section 7). Nothing is sent, and no mode
   that takes it out, the same list at Turn it on. The list the request was about goes first, then the one most of whose headings are named. Two that fit the same are never guessed between: the
   page asks, one press each. It happens once: not for a newer version, not after it was taken out, and not where something is entered already. "Bring in a spreadsheet" offers the list again, and
   the same file sent later changes those lines as any sheet does. A list that software which is on keeps is not copied into another. `software_write` says what is in, so nobody is asked for the file, and
-  `build_guide` gives each list's headings. The file's own text is not kept, so what can't come is the words of a box that couldn't be read when it was dropped: that box is empty. Only the owner's
+  `build_guide` gives each list's headings. The file's own text is not kept, and the words of a box that couldn't be read when it was dropped ("ASAP" under a day) are kept beside it (`_wrote`, `lib/pile_keep.js`), so they come as `as_written` and the software can show them. Only the owner's
   draft is filled, and money is marked as money on the way in, so it is hidden from the roles it is hidden from on any sheet.
 - **Before a piece exists**, the owner puts the sheet on the page where new software opens (`piece=new`). `software_sheets` then tells their Claude its
   shape and never a line of it. The words of a short list are told, since they become the choices. At most five are held.
