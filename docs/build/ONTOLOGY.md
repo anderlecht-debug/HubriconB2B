@@ -256,6 +256,8 @@ Five rules:
 - **Two people never undo each other.** A move carries what the page showed, and one somebody else has moved since is
   refused in words and drawn again as it is. An open board asks once a minute whether anything was saved (`?stamp=1`) and draws
   itself again only then. The last move has "Put it back", which leaves a job or a quote with just the days and the order it had.
+- **Today and Hubris are right at the next look.** Coming to either, from another screen or back to the window, asks one small question
+  (`?stamp=1`): only where somebody saved something since is it asked for again and drawn where it stands. Nothing asks while nobody moves (`lookAgain`, `assets/owner-app.js`).
 - **A slow or lost connection loses nothing.** A card is on its new place at once and saved in the order the moves were made; one
   that is refused, or that never got through, goes back where it was and says so. The page is never drawn again under a card being
   held, an open box or a form half typed: it waits.

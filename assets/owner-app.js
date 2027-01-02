@@ -663,10 +663,23 @@ async function freshToday() {
 }
 // their own AI, at work while they watch (assets/ai-here.js): what it puts in front of them is on Today as it lands
 const aiHere = mountAiHere({ api, view: () => view, arrived: async () => { if (roomNow() === "home" && !writing() && await freshToday() && roomNow() === "home" && !writing()) draw(); } });
-document.addEventListener("visibilitychange", async () => {
-  if (document.hidden || !view || view.state === "setup" || !["home", "built"].includes(roomNow()) || writing() || Date.now() - todayAt < TODAY_REST) return;
-  if (await freshToday() && ["home", "built"].includes(roomNow()) && !writing()) draw();
-});
+/**
+ * Somebody comes to Today or Hubris, from another screen or from another window: one small question says whether anything was saved since these were drawn, by
+ * anybody, and only then are they asked for again and drawn where they stand. Nothing asks while nobody moves.
+ */
+let looks = 0, coming = 0;
+async function lookAgain({ back = false } = {}) {
+  const at = location.hash, nth = ++looks, here = () => nth === looks && location.hash === at && Boolean(view) && view.state !== "setup" && ["home", "built"].includes(roomNow()) && !writing();
+  if (document.hidden || sitLoad() || !here()) return;
+  // left open a while, what waits for them there may have changed with no save of the files: all of it is asked for again
+  if (!back || Date.now() - todayAt < TODAY_REST) { if (!view.stamp) return; const { status, data } = await api("GET", null, "?stamp=1"); if (status !== 200 || data.stamp == null || data.stamp === view?.stamp || !here()) return; }
+  if (!await freshToday() || !here()) return;
+  const y = scrollY, folds = gapsAsLeft(); keepPicture(draw); folds(); scrollTo({ top: y, behavior: "instant" });
+}
+// two windows side by side are both in sight, so coming back to this one is only said by its focus; where both are said, it is one look
+const cameBack = () => { clearTimeout(coming); coming = setTimeout(() => void lookAgain({ back: true }), 50); };
+document.addEventListener("visibilitychange", cameBack);
+addEventListener("focus", cameBack);
 /**
  * What their LLM wrote, or what is on, is another than this page was drawn from: whichever screen it is, setup's too, is asked for again and drawn where it
  * stands. Never while somebody is typing on it: the next look asks again (assets/made.js). -> whether it was drawn
@@ -773,7 +786,7 @@ addEventListener("hashchange", async () => {
   scrollTo({ top: to, behavior: "instant" });
   if (stays && innerWidth <= 900) $("[data-trace]")?.scrollIntoView({ block: "start" });
   if (build && !stays && !back) $("[data-wiring]")?.classList.add("is-new");   // its lines are drawn in as it opens (assets/owner.css)
-  if (reminds && ["home", "built"].includes(roomNow())) void showReminders();
+  if (["home", "built"].includes(roomNow())) { if (reminds) void showReminders(); void lookAgain(); }
   arrive();
   if (place) longBoxes().forEach((b, i) => { b.scrollTop = place.boxes[i] ?? 0; });
   if (toPanel) panelShown();
@@ -1397,6 +1410,7 @@ document.addEventListener("submit", async (e) => {
   if (status === 401) return showSignin();
   if (status === 200) half.done(f);
   if (status === 200 && data.at) { history.replaceState(null, "", data.at); shownAt = location.href; }
+  if (status === 200) todayMoved = true;   // Today is asked for again before it is next drawn
   if (status === 200 && view) { view = { ...view, businessMap: { html: data.html } }; draw(); if (f.dataset.act === "add_note") intro.did("note"); }
   const out = status === 200 ? $(".om-obj-acts") : f.querySelector("[data-act-said]");
   if (out && status === 200) out.insertAdjacentHTML("afterend", `<p class="ow-note ob-kept" role="status">${String(data.said ?? "").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c])}</p>`);
@@ -1406,7 +1420,7 @@ document.addEventListener("submit", async (e) => {
   if (btn) btn.disabled = false;
 });
 // a kind of the business's own filled from a spreadsheet, looked at before it is kept
-const redrawn = (html) => { if (view) { view = { ...view, businessMap: { html } }; draw(); } };
+const redrawn = (html) => { todayMoved = true; if (view) { view = { ...view, businessMap: { html } }; draw(); } };
 // paperwork for a whole list: looked over, made and opened to print
 mountPaperwork({ today, post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn });
 const ownSheet = mountOwnSheet({ post: (body) => api("POST", body), signin: () => showSignin(), drawn: redrawn, undo: undoFiles });
