@@ -1180,9 +1180,13 @@ a.ws-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .ob-act > summary { display: inline-flex; align-items: center; list-style: none; cursor: pointer; }
 .ob-act > summary::-webkit-details-marker { display: none; }
 .ob-act[open] { display: block; width: 100%; margin-block: var(--s-2); }
-/* an open form stands alone under its own button until it is closed: nothing slides under the pointer where that button was */
-:is(.ws-tool-acts, .om-obj-acts) .ob-act[open] { margin-block: 0; }
-.om-obj-acts:has(.ob-act[open]) > :not(.ob-act[open], :has(.ob-act[open]), [data-download-said]) { display: none; }
+/* an open form stands under the whole row, and every button keeps its place, its own too: nothing slides under the pointer */
+:is(.ws-tool-acts, .om-obj-acts) .ob-act[open] { order: 2; margin-block: 0; }
+@supports selector(::details-content) {
+  :is(.ws-tool-acts, .om-obj-acts) .ob-act[open] { display: contents; }
+  :is(.ws-tool-acts, .om-obj-acts) .ob-act[open]::details-content { order: 2; flex: 0 0 100%; }
+  :is(.ws-tool-acts, .om-obj-acts):has(.ob-act[open]) :is(.ws-actions, .ob-docs):not(form *) { display: contents; }
+}
 .ob-act-f { display: grid; gap: var(--s-3); max-width: 520px; margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--paper-3); }
 /* every field: its name above it at 12px, then a white box 32px tall on a hairline */
 .ob-in { display: grid; align-content: start; gap: var(--s-1); font-size: var(--t-14); }
