@@ -1,0 +1,1 @@
+npm run verify -- site/page-argo site/page-privacy book/long-words app/kept-list app/papers app/worked-software app/list-whole app/running-low app/shape app/work app/click-file app/pile-one app/build-walk app/file-through app/own-software-sheet-changed app/said-truly app/kept-by-hand 
