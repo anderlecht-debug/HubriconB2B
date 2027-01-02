@@ -69,6 +69,7 @@ The server decides with the manifest it stored and the person's own seat, on eve
 |---|---|
 | `hub.read(ask)` or `hub.read([ask, ...])` | One or several reads in one trip. An ask is `{ kind, fields, where, sort, group, linked, limit, page }`. Works on the map as this person may see it (`veil`, `lib/access.js`), cut to what the manifest declares. Conditions, sorting and sums run after both, so a hidden price can't be worked out. Says which file each property came from (`from.of`, `lib/built/sources.js`), and one name for all of them only where that is true. Says its last day. Each row also has its `key` and its name, `title`, and `as_written`: the words a spreadsheet had in a box that stands empty or was half read, by property (section 9) |
 | `hub.save([...])` | Adds, edits, removes and sign-offs, over several kinds, all kept or none. An edit carries what each value was, and is refused if somebody changed it since |
+| A list another piece keeps | Read live from that piece, by the same kind and headings (`lib/built/now_on.js`); the source named beside it is that piece |
 | `hub.history(kind, key)` | Who changed what, from the saves the server keeps, newest first: cut to the properties this piece reads and this person sees. A piece can't write it |
 | `hub.me()` | Name, role, whether they see prices and costs, the day and time it is, and the time zone |
 | `hub.changed(fn)` | Called after an undo, to read and draw again |

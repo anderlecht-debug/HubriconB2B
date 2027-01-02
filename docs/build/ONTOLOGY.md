@@ -421,6 +421,9 @@ again on the server.
 - **A list their software keeps is read from the software** (`lib/built/live_lists.js`). Where a piece that is on keeps one of their lists, the
   question, its count and the questions offered read the software's own lines, as that person may see them, by the same words, and the answer
   opens the software. Somebody who can't open it, and two lists one piece took in, get no figure: it says where the list is kept now.
+- **Every other piece of their software, and their own AI, read it there too** (`lib/built/now_on.js`): a board that reads the crew list shows what the
+  crew planner says now, not what the sheet said. Somebody who can't open the keeper sees the sheet's lines, and is told so. The AI can't change a
+  list another piece keeps.
 - **Roles.** It reads the map already cut to the person's role (`docs/build/ACCESS.md`), so a figure they may not see is
   not in the answer, its order, or the questions offered. Keeping one is the owner's.
 

@@ -462,10 +462,12 @@ test("before their first file is in, while the welcome is up, a piece opens by i
   try {
     const welcome = await screen("all", { from }); assert.ok(await welcome.until(async () => /Nothing has been written yet/.test(await welcome.around())), await welcome.p.locator("#app").innerText());
     const { pid } = await write(...namedTrucks("lorry_w")), s = await screen(pid, { from }), page = () => s.p.locator("#app").innerText();
+    // what was just written stands first where they are, with its one way in
+    const near = await screen("all", { from }); await near.p.goto(`${from}/#home`); await near.p.reload(); assert.ok(await near.until(async () => /Trucks is ready to try\./.test(await near.p.locator("#app").innerText()))); await near.p.locator("[data-ready] a").click(); await near.sees(/Seen by owner/); await near.close();
     await s.sees(/Seen by owner/); await addNamed(s, "Lorry 1"); await s.sees(/Lorry 1/); await turnOn(s); await s.sees(/Lorry 1/);
     // back to where they were, which says it is there, and to it again from Hubris, however its address is spelled
     await s.p.getByRole("link", { name: /Back to setting up/ }).click(); assert.ok(await s.until(async () => /Welcome/.test(await page()))); await s.p.reload();
-    await s.p.getByRole("link", { name: /1 piece of your own software/ }).click(); await s.p.getByRole("link", { name: "Trucks" }).click(); await s.sees(/Lorry 1/);
+    await s.p.getByRole("link", { name: "Trucks" }).click(); await s.sees(/Lorry 1/);
     for (const hash of ["#build", "#built"]) { await s.p.goto(`${from}/${hash}`); await s.p.reload(); assert.ok(await s.until(async () => /Your software[\s\S]*Trucks[\s\S]*On/.test(await s.around())), `${hash}: ${await page()}`); }
     await welcome.close(); await s.close();
   } finally { [app, map] = was; on.server.close(); }
