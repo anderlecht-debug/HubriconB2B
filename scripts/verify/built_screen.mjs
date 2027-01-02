@@ -1,7 +1,7 @@
 // The page around a piece of the owner's own software (docs/build/BUILDER.md, section 5), in real Chrome: what the owner sees while they try a
 // draft, and what stands around one that is on. The pieces that mean harm are in built_frame.mjs.
 //   npm run verify:frame
-import { after, before, test } from "node:test";
+import { after, afterEach, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { GENERAL } from "../../lib/built/asked.js";
 import { movedRows } from "../../lib/built/check.js";
@@ -26,6 +26,8 @@ async function write(manifest, files, pid = null, when = null, asked = []) {
   return { pid: piece.id, n: version.n };
 }
 /** Signed in as the owner, or as a role, with the piece on the screen. */
+// a page a failed test left open would answer for the next one: none outlives its test
+afterEach(async () => { await Promise.all((browser?.contexts() ?? []).map((c) => c.close().catch(() => {}))); });
 async function screen(pid, { as = null, width = 1280, height = 860, from = url } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height } }), p = await ctx.newPage(); await p.goto(`${from}/${as ? `as/${as}` : ""}#business?piece=${pid}`);
   const frame = p.frameLocator(".md-box iframe"), until = async (fn, ms = 10000) => { for (const t = Date.now(); Date.now() - t < ms; await wait(100)) if (await Promise.resolve().then(fn).catch(() => false)) return true; return false; };
@@ -647,7 +649,8 @@ test("a board wider than its window says which columns are past its edge, goes t
 const stages = ${JSON.stringify(stages)}, at = {}; let rows = []; const draw = () => kit.board("#board", { rows: rows.map((r) => ({ ...r, where: at[r.code] ?? "Loaded" })), step: "where", steps: stages, card: (r) => ({ title: r.code }), onMove: (r, to) => { at[r.code] = to; draw(); } });
 ({ rows } = await hub.read({ kind: "parcel_e", sort: "code" })); draw();`, ["P-1", "P-2"], "parcel_e");
   await s.sees(/P-1/); const past = s.frame.locator(".k-past:visible"), from = () => s.frame.locator(".k-board").evaluate((b) => b.scrollLeft), box = (l) => l.boundingBox();
-  assert.match((await past.allInnerTexts()).join("|"), /^\S+.* and \d more to the right$/); await past.last().click(); assert.ok(await s.until(async () => /to the left/.test((await past.allInnerTexts()).join("|")) && !/to the right/.test((await past.allInnerTexts()).join("|"))), (await past.allInnerTexts()).join("|"));
+  // said a frame after the board is drawn, when its width is known
+  assert.ok(await s.until(async () => /^\S+.* and \d more to the right$/.test((await past.allInnerTexts()).join("|"))), (await past.allInnerTexts()).join("|")); await past.last().click(); assert.ok(await s.until(async () => /to the left/.test((await past.allInnerTexts()).join("|")) && !/to the right/.test((await past.allInnerTexts()).join("|"))), (await past.allInnerTexts()).join("|"));
   await wait(400); const was = await from(), card = await box(s.frame.locator(".k-card", { hasText: "P-1" })), to = await box(s.frame.locator('.k-col[data-step="Gone"]')); assert.ok(was > 100);
   await s.p.mouse.move(card.x + 30, card.y + 10); await s.p.mouse.down(); await s.p.mouse.move(card.x + 60, card.y + 20, { steps: 4 }); await s.p.mouse.move(to.x + 60, to.y + 40, { steps: 8 }); await s.p.mouse.up();
   assert.ok(await s.until(async () => (await s.frame.locator('.k-col[data-step="Gone"] .k-card').count()) === 1)); await wait(200); assert.ok(Math.abs(await from() - was) < 3, `${was} became ${await from()}`); await s.close();
