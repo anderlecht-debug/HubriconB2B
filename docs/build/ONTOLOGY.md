@@ -744,8 +744,9 @@ An owner drops in every spreadsheet they have, or a folder of them, and the next
 - **Kept** (`lib/pile_keep.js`): sent again, a list updates its own things and what was typed in Hubricon stays. A newer copy of
   the same whole sheet is the truth about its own lines: a box emptied in it is emptied here and told like any change, and a line deleted from it comes off the
   list, said by name in "What came in" with "Put it back". It is the same sheet under the same name (a day or "copy" in it aside) with most of its lines
-  in common, or under another name with the same headings and three lines in four. Anything less may be a part of the list: it takes nothing off and says
-  what isn't in it. What was typed in, changed here since, put back by hand or brought by another file is never taken off. Capitals and spaces alone are no
+  in common, or under another name with the same headings and three lines in four. Anything less may be a part of the list: it takes nothing off and empties nothing, and says
+  which lines aren't in it and which boxes are empty in it. A log cut to its last months (its first days alone are gone) keeps those days, and the boxes emptied in the lines it has are
+  emptied; where only its very oldest line is gone, of ten or more, and its name says no such cut, that line was deleted and comes off. What was typed in, changed here since, put back by hand or brought by another file is never taken off. Capitals and spaces alone are no
   change, and a box that couldn't be read leaves what was there, and is said. Sent by somebody who may not take the list's lines out (`ownersAlone`, `docs/build/ACCESS.md`),
   the same copy adds lines and changes what differs, and nothing else: the lines and boxes it lacks stay, and the card over the map says how many. A newer
   copy is read the way the first one was (`asBefore` in `lib/pile_own.js`): a column that held words keeps its words, though "x", "yes" and "no" alone would pass
