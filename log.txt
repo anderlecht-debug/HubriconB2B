@@ -1,0 +1,25 @@
+
+> verify
+> node scripts/verify/verify.mjs site/page-who-we-serve book/qualified book/other-trade app/intro app/fill-in-tool app/waits app/phone-rings app/no-number app/own-sheet app/rules app/click-first-build app/boards-map app/today-slow app/follow-back app/own-software-paper app/two-asked app/list-fills-draft
+
+PASS site/page-who-we-serve at desktop (6 checks, 3.9 s)
+PASS site/page-who-we-serve at phone (6 checks, 4.3 s)
+PASS book/qualified at desktop (4 checks, 5.9 s)
+PASS book/other-trade at desktop (3 checks, 2.2 s)
+PASS book/other-trade at phone (3 checks, 4.3 s)
+PASS book/qualified at phone (4 checks, 9.5 s)
+PASS app/waits at desktop (5 checks, 14.2 s)
+PASS app/fill-in-tool at desktop (8 checks, 22.1 s)
+PASS app/own-sheet at desktop (11 checks, 11.2 s)
+PASS app/intro at desktop (13 checks, 40.3 s)
+PASS app/phone-rings at desktop (7 checks, 21.7 s)
+PASS app/boards-map at desktop (24 checks, 50.5 s)
+PASS app/rules at desktop (12 checks, 69.7 s)
+PASS app/follow-back at desktop (5 checks, 17.2 s)
+PASS app/today-slow at desktop (12 checks, 35.1 s)
+PASS app/own-software-paper at desktop (11 checks, 17.6 s)
+PASS app/click-first-build at desktop (13 checks, 110.2 s)
+PASS app/two-asked at desktop (4 checks, 29 s)
+PASS app/list-fills-draft at desktop (16 checks, 30.4 s)
+PASS app/no-number at desktop (10 checks, 7.8 s)
+20 of 20 passed. Pictures and result.json: .cache/verify/2027-01-02T01-53-44-234Z
